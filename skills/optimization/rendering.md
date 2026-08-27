@@ -2,6 +2,7 @@
 name: Skill: Optimize Rendering Performance
 description: Skill reference for: **Skill: Optimize Rendering Performance**.
 ---
+
 # Skill: Optimize Rendering Performance
 
 Skill reference for: **Skill: Optimize Rendering Performance**.

@@ -2,6 +2,7 @@
 name: Skill: Prepare a Next.js App for Deployment
 description: Skill reference for: **Skill: Prepare a Next.js App for Deployment**.
 ---
+
 # Skill: Prepare a Next.js App for Deployment
 
 Skill reference for: **Skill: Prepare a Next.js App for Deployment**.

@@ -2,6 +2,7 @@
 name: Skill: Debug a Hydration Mismatch (Next.js/SSR)
 description: Skill reference for: **Skill: Debug a Hydration Mismatch (Next.js/SSR)**.
 ---
+
 # Skill: Debug a Hydration Mismatch (Next.js/SSR)
 
 Skill reference for: **Skill: Debug a Hydration Mismatch (Next.js/SSR)**.

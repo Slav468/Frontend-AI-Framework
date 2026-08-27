@@ -2,6 +2,7 @@
 name: Skill: Build a Client Component
 description: Skill reference for: **Skill: Build a Client Component**.
 ---
+
 # Skill: Build a Client Component
 
 Skill reference for: **Skill: Build a Client Component**.

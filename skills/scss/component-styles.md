@@ -2,6 +2,7 @@
 name: Skill: Write Component Styles (SCSS)
 description: Skill reference for: **Skill: Write Component Styles (SCSS)**.
 ---
+
 # Skill: Write Component Styles (SCSS)
 
 Skill reference for: **Skill: Write Component Styles (SCSS)**.

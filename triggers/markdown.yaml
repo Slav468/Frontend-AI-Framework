@@ -13,6 +13,8 @@ include:
     - markdown/markdown-policy
   rules:
     - general/markdown
+  skills:
+    - markdown/format-markdown
   commands:
     - write-markdown
   workflows:

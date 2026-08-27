@@ -2,6 +2,7 @@
 name: Skill: Create a Route Handler (API Route)
 description: Skill reference for: **Skill: Create a Route Handler (API Route)**.
 ---
+
 # Skill: Create a Route Handler (API Route)
 
 Skill reference for: **Skill: Create a Route Handler (API Route)**.

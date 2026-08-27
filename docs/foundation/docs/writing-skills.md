@@ -3,6 +3,7 @@
 A Skill describes how to perform one focused capability.
 
 Include:
+
 - name
 - description
 - trigger/use case

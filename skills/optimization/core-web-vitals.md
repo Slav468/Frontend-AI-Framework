@@ -5,15 +5,17 @@ tags:
   - optimization
 ---
 
-# Purpose
+# Core Web Vitals
+
+## Purpose
 
 Perform a focused performance task based on measurement, bottleneck analysis and validation.
 
-# When To Use
+## When To Use
 
 Use when the task specifically requires **core web vitals**.
 
-# Workflow
+## Workflow
 
 1. Inspect the relevant existing implementation.
 2. Identify project conventions and applicable Rules and Standards.
@@ -24,7 +26,7 @@ Use when the task specifically requires **core web vitals**.
 7. Validate types, imports, exports and project checks.
 8. Review the final diff for duplication, regressions and unnecessary complexity.
 
-# Constraints
+## Constraints
 
 - Do not invent project conventions, APIs or dependencies.
 - Do not rewrite unrelated code.
@@ -32,9 +34,10 @@ Use when the task specifically requires **core web vitals**.
 - Do not silently ignore failures.
 - Prefer sound existing abstractions.
 
-# Output
+## Output
 
 Report:
+
 - changes made;
 - important decisions;
 - affected files;

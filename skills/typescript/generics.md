@@ -2,6 +2,7 @@
 name: Skill: Write Generic Types/Functions
 description: Skill reference for: **Skill: Write Generic Types/Functions**.
 ---
+
 # Skill: Write Generic Types/Functions
 
 Skill reference for: **Skill: Write Generic Types/Functions**.

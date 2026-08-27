@@ -2,6 +2,7 @@
 name: Skill: Optimize Images for Performance
 description: Skill reference for: **Skill: Optimize Images for Performance**.
 ---
+
 # Skill: Optimize Images for Performance
 
 Skill reference for: **Skill: Optimize Images for Performance**.

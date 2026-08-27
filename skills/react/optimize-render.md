@@ -2,6 +2,7 @@
 name: Skill: Optimize Unnecessary Re-renders
 description: Skill reference for: **Skill: Optimize Unnecessary Re-renders**.
 ---
+
 # Skill: Optimize Unnecessary Re-renders
 
 Skill reference for: **Skill: Optimize Unnecessary Re-renders**.

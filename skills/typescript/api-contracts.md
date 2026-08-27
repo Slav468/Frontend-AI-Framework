@@ -5,15 +5,17 @@ tags:
   - typescript
 ---
 
-# Purpose
+# Api Contracts
+
+## Purpose
 
 Perform a focused TypeScript task with strict type safety and explicit runtime boundaries.
 
-# When To Use
+## When To Use
 
 Use when the task specifically requires **api contracts**.
 
-# Workflow
+## Workflow
 
 1. Inspect the relevant existing implementation.
 2. Identify project conventions and applicable Rules and Standards.
@@ -24,7 +26,7 @@ Use when the task specifically requires **api contracts**.
 7. Validate types, imports, exports and project checks.
 8. Review the final diff for duplication, regressions and unnecessary complexity.
 
-# Constraints
+## Constraints
 
 - Do not invent project conventions, APIs or dependencies.
 - Do not rewrite unrelated code.
@@ -32,9 +34,10 @@ Use when the task specifically requires **api contracts**.
 - Do not silently ignore failures.
 - Prefer sound existing abstractions.
 
-# Output
+## Output
 
 Report:
+
 - changes made;
 - important decisions;
 - affected files;

@@ -2,6 +2,7 @@
 name: Skill: Create an API Client Layer
 description: Skill reference for: **Skill: Create an API Client Layer**.
 ---
+
 # Skill: Create an API Client Layer
 
 Skill reference for: **Skill: Create an API Client Layer**.

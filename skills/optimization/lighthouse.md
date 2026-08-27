@@ -2,6 +2,7 @@
 name: Skill: Improve Lighthouse Score
 description: Skill reference for: **Skill: Improve Lighthouse Score**.
 ---
+
 # Skill: Improve Lighthouse Score
 
 Skill reference for: **Skill: Improve Lighthouse Score**.

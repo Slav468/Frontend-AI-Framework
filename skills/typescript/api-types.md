@@ -2,6 +2,7 @@
 name: Skill: Type API Requests/Responses
 description: Skill reference for: **Skill: Type API Requests/Responses**.
 ---
+
 # Skill: Type API Requests/Responses
 
 Skill reference for: **Skill: Type API Requests/Responses**.
