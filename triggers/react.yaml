@@ -1,0 +1,16 @@
+name: react
+match:
+  paths:
+    - "**/*.tsx"
+    - "**/*.jsx"
+  keywords:
+    - "React"
+    - "component"
+    - "hook"
+include:
+  rules:
+    - frontend/react.md
+    - frontend/hooks.md
+  skills:
+    - react/create-component
+    - react/create-custom-hook

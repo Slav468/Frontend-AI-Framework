@@ -1,0 +1,20 @@
+name: markdown
+match:
+  paths:
+    - "**/*.md"
+    - "**/*.markdown"
+  keywords:
+    - "markdown"
+    - "md file"
+    - "docs"
+    - "README"
+include:
+  policies:
+    - markdown/markdown-policy
+  rules:
+    - general/markdown
+  skills:
+    - writing/markdown-style
+    - writing/write-context
+  workflows:
+    - writing/markdown-quality

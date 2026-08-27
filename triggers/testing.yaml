@@ -1,0 +1,15 @@
+name: testing
+match:
+  paths:
+    - "**/*.test.*"
+    - "**/*.spec.*"
+    - "tests/**/*"
+    - "e2e/**/*"
+  keywords:
+    - "test"
+    - "testing"
+include:
+  rules:
+    - frontend/testing.md
+  skills:
+    - quality/test-review

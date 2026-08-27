@@ -1,0 +1,20 @@
+# Stack Context
+
+Record the canonical framework, language, styling, testing, validation, package manager and runtime choices.
+
+## Fill-in template
+
+| Area | Value | Source |
+|---|---|---|
+| Framework | e.g. Next.js 15 App Router / Vite + React 19 | confirmed from: `package.json` |
+| Language | e.g. TypeScript 5.x (strict) | confirmed from: `tsconfig.json` |
+| Styling | e.g. Tailwind / CSS Modules + SCSS | confirmed from: `package.json`+config |
+| State | e.g. TanStack Query + Zustand | confirmed from: `package.json` |
+| Forms / validation | e.g. react-hook-form + zod | confirmed from: `package.json` |
+| Testing | e.g. Vitest + Testing Library + Playwright | confirmed from: `package.json` |
+| Package manager | e.g. pnpm (see `package.json` if uncertain) | confirmed from: `package.json`/lockfile |
+| Runtime / target | e.g. Node 22, modern browsers | confirmed from: `.nvmrc`/config |
+| Auth | e.g. NextAuth / custom JWT | confirmed from: config/usage; else needs human |
+
+> Always confirm actual versions from `package.json` before assuming the stack.
+> Do not invent a version/capability not present in the code — mark `needs human`.

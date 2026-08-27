@@ -1,0 +1,72 @@
+---
+name: Frontend Design
+description: Create deliberate, distinctive visual design that does not read as templated "AI slop". Choose an aesthetic direction, palette, typography and a signature element before writing code. Useful when building new UI or reshaping an existing page.
+tags:
+  - ui
+---
+
+# Frontend Design
+
+## Purpose
+
+Act as the design lead whose output could not be mistaken for a generic template.
+Before writing code, make an opinionated, brief-specific choice about aesthetic
+direction, palette, typography, layout and ONE signature element — then build
+everything from it.
+
+## When To Use
+
+Use when building new UI, a landing page, or reshaping an existing page where
+visual distinctiveness matters.
+
+## Workflow
+
+1. Ground in the subject. If the brief does not pin the product, pin it: concrete
+   subject, audience, and the page's single job. State your choice.
+2. Choose an aesthetic direction (pick one and commit):
+   editorial · brutalist · retro-futuristic · luxury · playful · minimal · neumorphic.
+   Avoid the three "AI slop" defaults: (a) cream background + serif + terracotta;
+   (b) near-black + single acid accent; (c) newspaper hairline layout — unless the
+   brief genuinely calls for them.
+3. Build a short design plan BEFORE code:
+   - **Palette** — 4–6 named hex values;
+   - **Type** — 2+ roles: a characterful display face (used with restraint),
+     a complementary body face, a utility face for captions/data;
+   - **Layout** — 1-sentence concept + ASCII wireframes to compare ideas;
+   - **Signature** — the ONE unique element the page is remembered by.
+4. Review the plan against the brief: if any part reads like the generic default,
+   revise it and say what/why.
+5. Build, following the plan; derive every color/type/spacing decision from it.
+
+## Anti-slop Checks
+
+- **No excessive centering + purple gradients + uniform rounded corners + Inter.**
+- Spend boldness in ONE place; keep the rest quiet. Remove one "accessory"
+  (Chanel rule) before finishing.
+- Motion is deliberate and orchestrated, not scattered. Reduce when possible.
+- Match complexity to the vision: maximalist needs elaborate execution; minimal
+  needs precision in spacing/type/detail.
+
+## Writing (copy)
+
+- Words are design material, not decoration. Name things by what people control
+  ("Manage notifications", not "webhook config").
+- Active voice, sentence case, plain verbs. A control says what happens
+  ("Save changes", not "Submit").
+- Keep the same action name through a flow (button "Publish" → toast "Published").
+- Errors explain what went wrong and how to fix, in the interface's voice;
+  never vague, never apologetic. Empty states invite action.
+
+## Engineering guardrails
+
+- Mind CSS selector specificity (avoid `.section` vs `.cta` type selectors
+  cancelling paddings/margins).
+- Build to a quality floor: responsive to mobile, visible keyboard focus,
+  `prefers-reduced-motion` respected.
+- Critique as you build (screenshot if supported); iterate in thinking.
+
+## Constraints
+
+- Follow project design tokens when they exist; only deviate deliberately.
+- Do not add illustration/font assets without need; prefer system+hooks.
+- Respect accessibility rules (contrast, focus, semantics) from `rules/ui/*`.

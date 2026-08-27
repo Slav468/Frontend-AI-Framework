@@ -1,0 +1,13 @@
+name: review
+match:
+  keywords:
+    - "review"
+    - "audit"
+    - "code review"
+include:
+  persona:
+    - code-reviewer
+  skills:
+    - quality/code-review
+  workflows:
+    - review/code-review

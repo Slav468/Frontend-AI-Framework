@@ -1,0 +1,26 @@
+name: accessibility
+match:
+  paths:
+    - "**/*.tsx"
+    - "**/*.ts"
+  keywords:
+    - "a11y"
+    - "accessibility"
+    - "WCAG"
+    - "semantic"
+    - "aria"
+    - "keyboard"
+    - "focus"
+    - "screen reader"
+include:
+  rules:
+    - ui/accessibility.md
+  skills:
+    - quality/accessibility-review
+  standards:
+    - accessibility/wcag-basics
+    - accessibility/semantic-html
+    - accessibility/keyboard-navigation
+    - accessibility/forms
+  persona:
+    - accessibility-expert

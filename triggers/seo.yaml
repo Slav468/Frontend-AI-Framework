@@ -1,0 +1,23 @@
+name: seo
+match:
+  paths:
+    - "app/**/layout.tsx"
+    - "app/**/page.tsx"
+    - "**/metadata.ts"
+  keywords:
+    - "SEO"
+    - "meta"
+    - "metadata"
+    - "og:"
+    - "canonical"
+    - "sitemap"
+    - "structured data"
+include:
+  rules:
+    - ui/seo.md
+  skills:
+    - nextjs/seo
+  standards:
+    - seo/metadata
+    - seo/technical-seo
+    - seo/structured-content

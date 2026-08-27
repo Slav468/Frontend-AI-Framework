@@ -1,0 +1,21 @@
+name: git
+match:
+  keywords:
+    - "commit"
+    - "branch"
+    - "rebase"
+    - "merge"
+    - "git"
+    - "PR"
+    - "pull request"
+include:
+  policies:
+    - git/commit-policy
+    - git/git-policy
+  rules:
+    - general/git.md
+  workflows:
+    - review/pull-request
+  standards:
+    - git/commit-conventions
+    - git/git-workflow

@@ -1,0 +1,21 @@
+name: behavior
+match:
+  keywords:
+    - 'behave'
+    - 'process'
+    - 'plan this'
+    - 'before you start'
+    - 'over-engineer'
+    - 'keep it simple'
+    - 'test first'
+    - 'verify'
+    - 'is this correct'
+    - 'does it work'
+include:
+  policies:
+    - behavior/anti-sycophancy
+    - behavior/complexity-minimalism
+    - behavior/verification-before-completion
+    - behavior/test-driven
+  commands:
+    - clarify-task

@@ -1,0 +1,15 @@
+name: typescript
+match:
+  paths:
+    - "**/*.ts"
+    - "**/*.tsx"
+  keywords:
+    - "TypeScript"
+    - "type"
+    - "interface"
+include:
+  rules:
+    - frontend/typescript.md
+  skills:
+    - typescript/type-review
+    - typescript/type-narrowing

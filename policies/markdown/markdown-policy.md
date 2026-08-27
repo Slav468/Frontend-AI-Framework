@@ -1,0 +1,42 @@
+# Markdown Policy
+
+Non-negotiable rules for writing and editing Markdown. Applies to every `.md`
+file: docs, rules, skills, ADRs, changelogs, comments, READMEs.
+
+## Structure
+
+1. **One `#` H1 per document** at the top; use it for the title only.
+2. Nest headings by level; never skip (no `##` → `####`).
+3. Keep headings sparse and descriptive; no heading with empty content.
+
+## Content
+
+4. Markdown text is written for humans **and** for agents — clarity first.
+5. Use **fenced code blocks** with an explicit language for code, YAML, JSON,
+   statuses: ` ```ts `, ` ```yaml `, etc. Never use the fence without a language
+   when the content is code/data.
+6. Lists are consistent: use `- ` for bullets and `1.` for ordered steps; do not
+   mix markers mid-list.
+7. **Headers** (`##`/`###`) and `<hN>` are not for styling-only separation.
+
+## Links & references
+
+8. Prefer relative links (`../context/stack.md`) over absolute or pasted URLs for
+   framework-internal references.
+9. Paths, commands and file names go in backticks (`` `src/utils/api.ts` ``).
+10. Do not paste large inline JSON/YAML in prose; reference or embed in a fence.
+
+## Editing / diff hygiene
+
+11. Preserve the surrounding markdown; edit the smallest slice.
+12. Never break a heading's underline (`=` for h1, `-` for h2) if it uses Setext style.
+13. Keep table column alignment consistent; rebuild alignment when a row changes.
+14. Do not leave stray whitespace-only lines or trailing spaces.
+15. After editing, re-read the block to ensure fences and lists are balanced.
+
+## Meta
+
+16. In the framework, a `.md` fact file must keep a "Referenced by"/"Fill-in"
+    header consistent with `context/*` and `commands/*` conventions.
+17. If a heading references code (e.g. "Triggers"), show representative code inside
+    a fenced block — don't describe code in prose alone.

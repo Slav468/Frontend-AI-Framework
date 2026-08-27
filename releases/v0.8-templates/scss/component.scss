@@ -1,0 +1,21 @@
+# Component SCSS Template
+
+```scss
+.component {
+  display: block;
+
+  &__element {
+    // styles
+  }
+
+  &--modifier {
+    // variant
+  }
+
+  @include breakpoint($md) {
+    // responsive styles
+  }
+}
+```
+
+Keep nesting shallow and use design tokens.

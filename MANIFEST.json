@@ -1,0 +1,30 @@
+{
+  "name": "Frontend AI Framework",
+  "version": "1.1.0",
+  "new_layers": [
+    "policies",
+    "triggers",
+    "context",
+    "commands"
+  ],
+  "content": {
+    "policies": 17,
+    "triggers": 17,
+    "context": 8,
+    "commands": 18,
+    "workflows": 4,
+    "adapters": 5,
+    "skills": 7,
+    "release_folders": {
+      "v0.1-foundation": "docs & conventions",
+      "v0.2-rules": 46,
+      "v0.3-standards": 52,
+      "v0.4-personas": 21,
+      "v0.5-skills": 121,
+      "v0.6-workflows": 41,
+      "v0.7-playbooks": 31,
+      "v0.8-templates": 29,
+      "v0.9-snippets": 42
+    }
+  }
+}

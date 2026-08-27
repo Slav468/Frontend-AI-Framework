@@ -1,0 +1,23 @@
+name: performance
+match:
+  paths:
+    - "**/*.tsx"
+    - "**/*.{ts,js}"
+  keywords:
+    - "performance"
+    - "bundle"
+    - "Core Web Vitals"
+    - "LCP"
+    - "lazy"
+    - "memo"
+    - "re-render"
+include:
+  rules:
+    - frontend/performance.md
+  skills:
+    - optimization/performance-audit
+    - optimization/core-web-vitals
+    - optimization/cache-optimization
+  standards:
+    - performance/web-performance
+    - performance/rendering

@@ -1,0 +1,17 @@
+name: api
+match:
+  paths:
+    - "**/api/**/*"
+    - "**/route.ts"
+    - "**/services/**/*"
+  keywords:
+    - "API"
+    - "endpoint"
+    - "fetch"
+include:
+  rules:
+    - frontend/api.md
+    - frontend/security.md
+  skills:
+    - api/create-api-service
+    - api/api-review

@@ -1,0 +1,25 @@
+name: context
+match:
+  keywords:
+    - "context"
+    - "understand the project"
+    - "documentation"
+    - "onboarding"
+    - "scan the repo"
+    - "what is this project"
+    - "clarify"
+    - "requirements"
+include:
+  policies:
+    - context/context-truthfulness
+    - context/clarify-policy
+  commands:
+    - init-context
+    - sync-context
+    - clarify-task
+    - write-docs
+  workflows:
+    - analysis/init-context
+    - analysis/sync-context
+    - analysis/clarify-task
+    - writing/write-docs

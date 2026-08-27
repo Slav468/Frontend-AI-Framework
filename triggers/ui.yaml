@@ -1,0 +1,20 @@
+name: ui
+match:
+  keywords:
+    - "Figma"
+    - "UI"
+    - "UX"
+    - "accessibility"
+    - "responsive"
+include:
+  rules:
+    - ui/uiux.md
+    - ui/accessibility.md
+    - ui/figma.md
+  skills:
+    - ui/figma-to-code
+    - ui/accessibility-audit
+    - ui/frontend-design
+    - ui/shadcn-blocks
+    - ui/product-showcase
+    - ui/web-artifacts-builder

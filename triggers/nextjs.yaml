@@ -1,0 +1,17 @@
+name: nextjs
+match:
+  paths:
+    - "app/**/*"
+    - "pages/**/*"
+    - "**/route.ts"
+  keywords:
+    - "Next.js"
+    - "App Router"
+    - "Server Component"
+include:
+  rules:
+    - frontend/nextjs.md
+  skills:
+    - nextjs/create-page
+    - nextjs/create-server-component
+    - nextjs/create-client-component

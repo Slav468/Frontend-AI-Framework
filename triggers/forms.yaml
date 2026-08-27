@@ -1,0 +1,21 @@
+name: forms
+match:
+  paths:
+    - "**/{form,forms,Form,Forms}/**/*"
+    - "**/*form*.tsx"
+    - "**/*Form*.tsx"
+  keywords:
+    - "form"
+    - "validation"
+    - "submit"
+    - "zod"
+    - "react-hook-form"
+    - "field"
+include:
+  rules:
+    - ui/forms.md
+  skills:
+    - react/create-form
+  standards:
+    - accessibility/forms
+    - ui/form-handoff

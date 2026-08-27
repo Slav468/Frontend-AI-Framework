@@ -1,0 +1,18 @@
+name: scss
+match:
+  paths:
+    - "**/*.scss"
+    - "**/*.sass"
+  keywords:
+    - "SCSS"
+    - "responsive"
+    - "styles"
+include:
+  rules:
+    - styling/scss.md
+    - styling/scss-architecture.md
+    - styling/responsive.md
+  skills:
+    - scss/responsive-layout
+    - scss/animations
+    - scss/tailwind-theme-builder

@@ -1,0 +1,22 @@
+name: security
+match:
+  keywords:
+    - "security"
+    - "XSS"
+    - "session"
+    - "token"
+    - "auth"
+    - "trust boundary"
+    - "secret"
+include:
+  policies:
+    - security/security-policy
+    - security/data-handling-policy
+  rules:
+    - frontend/security.md
+  skills:
+    - quality/security-review
+  standards:
+    - security/frontend-security
+    - security/secrets-and-environment
+    - security/xss-prevention
