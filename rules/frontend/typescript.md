@@ -1,6 +1,22 @@
-# TypeScript
+# TypeScript Rules
 
-- Maintain strict type safety.
-- Avoid `any`; use precise types or `unknown` at uncertain boundaries.
-- Prefer discriminated unions for state machines and variant data.
-- Keep types aligned with actual runtime behavior.
+Type-safety conventions for TS projects.
+
+## Strictness
+
+- Keep `strict: true` in tsconfig; never disable it to silence errors.
+- Avoid `any` — use `unknown` plus narrowing, or a proper type/generic instead.
+- Don't use non-null assertions (`!`) to bypass a type error; fix the underlying null-check.
+
+## Types vs Interfaces
+
+- Use `interface` for object shapes that might be extended (props, entities); use `type` for unions, intersections, and utility compositions.
+
+## Inference
+
+- Let TypeScript infer return types for simple functions; annotate explicitly for public APIs and complex logic.
+- Avoid duplicating types that can be derived (`ReturnType<>`, `Pick<>`, `Partial<>`) instead of hand-rewriting them.
+
+## Errors
+
+- Never use `// @ts-ignore` to suppress an error without a comment explaining why and a follow-up plan.

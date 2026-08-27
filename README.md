@@ -1,4 +1,19 @@
-# Frontend AI Framework v1.2.0
+# Frontend AI Framework v1.3.0
+
+## What's new in v1.3
+
+- **Cline installation library backported** (~130 files): new top-level layers
+  `checklists/` (pre-coding / commit / PR gates), `examples/` (7 scenario
+  walkthroughs), `prompts/` (utility prompts); `rules/frontend` gained
+  conditional-stack rules (`react-19`, `react-compiler`) and agent-conduct rules
+  (`ai-behavior`, `ai-verification`); 25 new skills, 4 end-to-end workflows,
+  14 templates and 9 snippets added.
+- **Content upgraded**: the 45 rule files that had been enriched in practice
+  during real usage (architecture, frontend, general, styling, ui) now carry
+  the detailed in-repo versions instead of thin canonical stubs;
+  `personas/senior-frontend-engineer` includes the Working Mode contract.
+- Validators stay green: 151 skills with frontmatter, 454 md files, 89/89
+  trigger includes resolve.
 
 ## What's new in v1.2
 
@@ -47,14 +62,17 @@ Task
 | triggers/  | topic routing (paths/keywords)                        | 17 yaml    |
 | context/   | project facts (fill-in templates + sourcing)          | 8 files    |
 | commands/  | `/`-style task entry points                           | 18 files   |
-| rules/     | coding & process rules (canonical library)            | 47 files   |
+| rules/     | coding & process rules (enriched library)             | 51 files   |
 | standards/ | verifiable quality standards                          | 52 files   |
 | personas/  | expert-reviewer perspectives                          | 21 files   |
-| skills/    | focused capability guides                             | 126 files  |
-| workflows/ | repeatable processes                                  | 45 files   |
+| skills/    | focused capability guides                             | 152 files  |
+| workflows/ | repeatable processes                                  | 49 files   |
 | playbooks/ | end-to-end scenario playbooks                         | 31 files   |
-| templates/ | scaffolding templates                                 | 29 files   |
-| snippets/  | drop-in code snippets                                 | 42 files   |
+| templates/ | scaffolding templates                                 | 43 files   |
+| snippets/  | drop-in code snippets                                 | 51 files   |
+| checklists/| verification gates (coding / commit / PR / release)   | 11 files   |
+| examples/  | scenario walkthroughs                                 | 7          |
+| prompts/   | utility prompts                                       | 9 files    |
 | docs/      | authoring guides + foundation docs                    | 20 files   |
 | adapters/  | platform bridges (cli, cursor, codex, claude, gemini) | 5          |
 

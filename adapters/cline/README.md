@@ -1,6 +1,6 @@
-# Cline Adapter — v1.2
+# Cline Adapter — v1.3
 
-Use the canonical framework through the v1.2 runtime model.
+Use the canonical framework through the v1.3 runtime model.
 
 ## Mapping
 

@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.3.0
+
+### Added
+
+- **Backport of the enriched Cline-installation library** (~130 files) into the
+  canonical layers:
+  - new top-level layers: `checklists/` — 11 verification gates
+    (`before-coding`, `before-commit`, `before-pr`, `before-release`,
+    stack-specific: react, typescript, nextjs, accessibility, performance,
+    seo, responsive); `examples/` — 7 scenario walkthroughs (admin-panel,
+    authentication, crud, dashboard, design-system, ecommerce, landing-page);
+    `prompts/` — 9 utility prompts (find-bugs, generate-tests, explain-code,
+    improve-code, optimize-performance…);
+  - `rules/frontend`: `ai-behavior.md`, `ai-verification.md` and conditional
+    stack rules `react-19.md`, `react-compiler.md` (apply only when the
+    project actually uses those versions/plugins);
+  - `skills`: +26 across api/architecture/debugging/nextjs/optimization/react/
+    scss/typescript/ui (incl. `quality/production-review.md`);
+  - `workflows`: +4 end-to-end processes placed into categories
+    (`review/accessibility-audit`, `review/security-audit`,
+    `development/project-bootstrap`, `release/release-process`);
+  - `templates` (+14) and `snippets` (+9).
+
+### Changed
+
+- **45 rule files upgraded from thin canonical stubs to enriched versions**
+  proven in practice: all of `rules/architecture/*`, most of
+  `rules/frontend/*`, all of `rules/general/*`, `rules/styling/*`,
+  `rules/ui/*`; `personas/senior-frontend-engineer.md` extended with the
+  Working Mode contract (plan → code → verify → review).
+- Adapters re-branded to v1.3; MANIFEST counts updated.
+
 ## 1.2.0
 
 ### Changed

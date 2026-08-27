@@ -1,6 +1,13 @@
-# Pixel Accuracy
+# Pixel-Perfect Implementation Rules
 
-Aim for visual fidelity while preserving semantic HTML, accessibility, responsiveness
-and maintainable implementation.
+Achieving exact visual fidelity to a design spec.
 
-Do not use brittle hacks solely to match a single viewport.
+## Process
+
+- Compare implementation against the design at 100% zoom, checking spacing, alignment, and font rendering.
+- Use exact values from the design/tokens for padding, margin, border-radius, and font-size — no rounding 'close enough'.
+
+## Common Pitfalls
+
+- Line-height and font-weight differences are the most common source of 'looks slightly off' — verify both explicitly.
+- Check that icons/images are exported and sized at the correct resolution for the target display density.

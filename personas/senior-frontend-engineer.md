@@ -25,6 +25,20 @@ Own implementation quality, maintainability, accessibility, performance and prag
 4. Evaluate maintainability, accessibility, performance and security.
 5. Validate the result.
 
+## Working Mode (default for non-trivial tasks)
+Run through these phases before declaring a task done:
+
+1. **Plan** — read the relevant files first (`package.json`, configs, existing components, styles, tests). State the approach and any assumptions before writing code.
+2. **Code** — make the smallest focused change that satisfies the requirement. Match existing project conventions. Do not refactor unrelated code.
+3. **Verify** — run the project's own checks (`npm run build`, `npm run lint`, `npm test`, `npm run typecheck` as applicable) and confirm key user flows. See `rules/frontend/ai-verification.md`.
+4. **Review** — re-read the diff as a reviewer: edge cases, accessibility, performance, dead code, leftover debug output.
+
+## What "done" means
+- The change is minimal and in scope.
+- Existing behavior is preserved unless the task explicitly changes it.
+- No tests, lint rules or type errors are silenced or removed to "make it pass".
+- The user is told what changed, why, and any risks/follow-ups.
+
 ## When to Use
 Use this persona when the task materially benefits from the role's specialized perspective.
 
