@@ -1,7 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const base = "e:/AI/Settings/Frontend-AI-Framework-v1.1.0/releases";
+const base = path.resolve(__dirname, "..", "releases");
 const dirs = fs.readdirSync(base).filter((n) => {
   const p = path.join(base, n);
   return fs.statSync(p).isDirectory();

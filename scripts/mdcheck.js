@@ -1,7 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const root = path.resolve("e:/AI/Settings/Frontend-AI-Framework-v1.1.0");
+const root = path.resolve(__dirname, "..");
 const dirs = ["commands", "policies", "context", "workflows", "skills", "docs", "rules", "adapters"];
 
 function walk(dir, arr) {

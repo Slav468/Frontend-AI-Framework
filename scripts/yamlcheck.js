@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const root = "e:/AI/Settings/Frontend-AI-Framework-v1.1.0";
+const root = path.resolve(__dirname, "..");
 const dir = path.join(root, "triggers");
 const files = fs.readdirSync(dir).filter((f) => f.endsWith(".yaml"));
 let missing = 0;
