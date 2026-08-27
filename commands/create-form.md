@@ -5,7 +5,7 @@ Build a typed, validated form with submission states and accessible errors.
 ## Behavior
 
 - Load **triggers/react.yaml** + **triggers/ui.yaml** (rules `ui/forms.md`, ui).
-- Apply form standards: `standards/ui/form-handoff.md` or `standards/ui/*`.
+- Apply form standards: `standards/ui/figma-handoff.md` or `standards/ui/*`.
 - Use the form skill `skills/react/create-form.md`.
 - Structure: typed values/values model, zod or equivalent validation, controlled
   submission state (idle/submitting/error/success), accessible error summary.
@@ -15,7 +15,7 @@ Build a typed, validated form with submission states and accessible errors.
 
 ## Activated by
 
-- `/create-form` command; triggers: `react.yaml`, and future `forms.yaml`.
+- `/create-form` command; triggers: `react.yaml`, `forms.yaml`.
 
 ## Resources
 

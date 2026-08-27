@@ -15,7 +15,7 @@ include:
   rules:
     - general/git.md
   workflows:
-    - review/pull-request
+    - release/pull-request
   standards:
     - git/commit-conventions
     - git/git-workflow

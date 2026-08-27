@@ -1,12 +1,12 @@
 const fs = require("fs");
 const path = require("path");
-const root = "e:/AI/Settings/Frontend-AI-Framework-v1.1.0";
+
 const files = [];
 (function walk(d) {
   fs.readdirSync(d, { withFileTypes: true }).forEach((e) => {
     const p = path.join(d, e.name);
     if (e.isDirectory()) walk(p);
-    else if (e.name.endsWith(".md")) files.push(p);
+    else if (e.name.endsWith(".md") && e.name !== "README.md") files.push(p);
   });
 })("skills");
 

@@ -1,4 +1,16 @@
-# Frontend AI Framework v1.1.0
+# Frontend AI Framework v1.2.0
+
+## What's new in v1.2
+
+- **Canonical library unpacked to the repo root** — `rules/`, `standards/`,
+  `personas/`, `skills/`, `workflows/`, `playbooks/`, `templates/`, `snippets/`
+  are now first-class top-level layers; every `triggers/*.yaml` include
+  resolves literally against them (verified: 89/89 refs).
+- The `releases/v0.1–v0.9` archive is gone; original foundation documents were
+  kept under `docs/foundation/` (`LICENSE`, `CONTRIBUTING.md`,
+  `CODE_OF_CONDUCT.md` promoted to the repo root).
+- Validators extended: `mdcheck.js` covers all 420 md files; `releases-mdcheck`
+  retired with `releases/`.
 
 ## Architecture Upgrade
 
@@ -35,9 +47,16 @@ Task
 | triggers/  | topic routing (paths/keywords)                        | 17 yaml    |
 | context/   | project facts (fill-in templates + sourcing)          | 8 files    |
 | commands/  | `/`-style task entry points                           | 18 files   |
-| workflows/ | repeatable processes (context init/sync/clarify)      | 4 files    |
+| rules/     | coding & process rules (canonical library)            | 47 files   |
+| standards/ | verifiable quality standards                          | 52 files   |
+| personas/  | expert-reviewer perspectives                          | 21 files   |
+| skills/    | focused capability guides                             | 126 files  |
+| workflows/ | repeatable processes                                  | 45 files   |
+| playbooks/ | end-to-end scenario playbooks                         | 31 files   |
+| templates/ | scaffolding templates                                 | 29 files   |
+| snippets/  | drop-in code snippets                                 | 42 files   |
+| docs/      | authoring guides + foundation docs                    | 20 files   |
 | adapters/  | platform bridges (cli, cursor, codex, claude, gemini) | 5          |
-| releases/  | canonical library v0.1–v0.9 (unpacked)                | 9 folders  |
 
 ## Agent behavior
 
@@ -54,8 +73,8 @@ root-cause cycle (reproduce → isolate → fix → verify).
 
 ## Frontend skills layer
 
-`skills/ui/*` and `skills/scss/*` extend the canonical v0.5 skills with
-techniques inspired by the best community skills:
+`skills/ui/*` and `skills/scss/*` extend the canonical library skills (merged
+from v0.5) with techniques inspired by the best community skills:
 
 - **frontend-design** — choose a distinctive aesthetic direction before code and
   avoid generic "AI slop" (palette, type, signature element, copy).

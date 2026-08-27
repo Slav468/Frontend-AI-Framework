@@ -2,7 +2,21 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.resolve(__dirname, "..");
-const dirs = ["commands", "policies", "context", "workflows", "skills", "docs", "rules", "adapters"];
+const dirs = [
+  "adapters",
+  "commands",
+  "context",
+  "docs",
+  "policies",
+  "personas",
+  "playbooks",
+  "rules",
+  "skills",
+  "snippets",
+  "standards",
+  "templates",
+  "workflows",
+];
 
 function walk(dir, arr) {
   if (!fs.existsSync(dir)) return;
@@ -16,6 +30,24 @@ function walk(dir, arr) {
 const files = [];
 dirs.forEach((d) => walk(path.join(root, d), files));
 files.push(path.join(root, "README.md"), path.join(root, "CHANGELOG.md"));
+
+// Skills that came from the canonical v0.x library use a deliberate multi-H1
+// section format ("# Purpose", "# When To Use", "# Workflow"...). The H1 rule
+// applies everywhere else, plus these hand-authored v1.1 skills:
+const h1StrictSkills = [
+  "skills/scss/animations.md",
+  "skills/scss/responsive-layout.md",
+  "skills/scss/tailwind-theme-builder.md",
+  "skills/ui/frontend-design.md",
+  "skills/ui/product-showcase.md",
+  "skills/ui/shadcn-blocks.md",
+  "skills/ui/web-artifacts-builder.md",
+];
+function h1RuleApplies(p) {
+  if (!p.replace(/\\/g, "/").includes("/skills/")) return true;
+  const rel = path.relative(root, p).replace(/\\/g, "/");
+  return h1StrictSkills.includes(rel);
+}
 
 const problems = [];
 
@@ -63,7 +95,7 @@ function check(p) {
   }
 
   if (inFence) problems.push(`${p}: unbalanced fence (${fenceChar})`);
-  if (h1count !== 1 && !p.endsWith("CHANGELOG.md")) {
+  if (h1count !== 1 && !p.endsWith("CHANGELOG.md") && h1RuleApplies(p)) {
     problems.push(`${p}: H1 count = ${h1count} (expected 1)`);
   }
 }

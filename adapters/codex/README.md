@@ -1,6 +1,6 @@
-# Codex Adapter — v1.1
+# Codex Adapter — v1.2
 
-Use the canonical framework through the v1.1 runtime model.
+Use the canonical framework through the v1.2 runtime model.
 
 ## Mapping
 

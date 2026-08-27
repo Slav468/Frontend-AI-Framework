@@ -1,30 +1,26 @@
 {
   "name": "Frontend AI Framework",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "new_layers": [
     "policies",
     "triggers",
     "context",
     "commands"
   ],
+  "note": "Since v1.2.0 the canonical library (former releases/v0.1-v0.9) is unpacked as top-level layers; trigger includes resolve literally against them.",
   "content": {
     "policies": 17,
     "triggers": 17,
     "context": 8,
     "commands": 18,
-    "workflows": 4,
-    "adapters": 5,
-    "skills": 7,
-    "release_folders": {
-      "v0.1-foundation": "docs & conventions",
-      "v0.2-rules": 46,
-      "v0.3-standards": 52,
-      "v0.4-personas": 21,
-      "v0.5-skills": 121,
-      "v0.6-workflows": 41,
-      "v0.7-playbooks": 31,
-      "v0.8-templates": 29,
-      "v0.9-snippets": 42
-    }
+    "rules": 47,
+    "standards": 52,
+    "personas": 21,
+    "skills": 126,
+    "workflows": 45,
+    "playbooks": 31,
+    "templates": 29,
+    "snippets": 42,
+    "adapters": 5
   }
 }

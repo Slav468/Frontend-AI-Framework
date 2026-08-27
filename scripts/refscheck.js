@@ -1,0 +1,47 @@
+const fs = require('fs'), path = require('path');
+
+// refscheck — verify that every include ref in triggers/*.yaml resolves
+// against the root layer directories (run alongside fmcheck/mdcheck/yamlcheck).
+
+const sectionDirs = {
+  policies: ['policies'],
+  rules: ['rules'],
+  skills: ['skills'],
+  standards: ['standards'],
+  persona: ['personas'],
+  workflows: ['workflows'],
+  commands: ['commands'],
+};
+
+function existsAny(ref, dirs) {
+  const bases = ['', '.md', '.yaml'];
+  for (const d of dirs) for (const ext of bases) {
+    if (fs.existsSync(path.join(d, ref + ext))) return path.join(d, ref + ext);
+  }
+  return null;
+}
+
+let total = 0, unresolved = [];
+for (const t of fs.readdirSync('triggers')) {
+  const y = fs.readFileSync('triggers/' + t, 'utf8');
+  const inc = y.slice(y.indexOf('include:'));
+  // parse section blocks
+  let section = null;
+  for (const line of inc.split(/\r?\n/)) {
+    const sec = line.match(/^\s{2}(\w+):\s*$/);
+    if (sec) { section = sec[1]; continue; }
+    const item = line.match(/^\s*-\s*(.+?)\s*$/);
+    if (!item || !section || !sectionDirs[section]) continue;
+    const ref = item[1].replace(/^["']|["']$/g, '');
+    total++;
+    const hit = existsAny(ref, sectionDirs[section]);
+    if (!hit) unresolved.push(`${t} [${section}] ${ref}`);
+  }
+}
+console.log('include refs checked:', total);
+if (unresolved.length === 0) {
+  console.log('OK: all trigger includes resolve.');
+} else {
+  console.log(`UNRESOLVED (${unresolved.length}):`);
+  unresolved.forEach((x) => console.log(' - ' + x));
+}

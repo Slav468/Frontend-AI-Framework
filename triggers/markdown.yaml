@@ -13,8 +13,7 @@ include:
     - markdown/markdown-policy
   rules:
     - general/markdown
-  skills:
-    - writing/markdown-style
-    - writing/write-context
+  commands:
+    - write-markdown
   workflows:
-    - writing/markdown-quality
+    - writing/write-docs

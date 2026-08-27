@@ -18,4 +18,4 @@ include:
     - react/create-form
   standards:
     - accessibility/forms
-    - ui/form-handoff
+    - ui/figma-handoff
