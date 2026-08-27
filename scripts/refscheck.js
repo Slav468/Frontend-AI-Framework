@@ -1,29 +1,54 @@
 const fs = require('fs'), path = require('path');
 
 // refscheck — verify that every include ref in triggers/*.yaml resolves
-// against the root layer directories (run alongside fmcheck/mdcheck/yamlcheck).
+// against the layer directories (run alongside fmcheck/mdcheck/yamlcheck).
+//
+// Usage: node scripts/refscheck.js [targetDir] [layout]
+//   targetDir — directory containing triggers/ (default: '.')
+//   layout    — 'root' (framework repo, default) or 'cline' (installed
+//               .cline copy where policies live under rules/policies and
+//               commands under prompts/commands)
 
-const sectionDirs = {
-  policies: ['policies'],
-  rules: ['rules'],
-  skills: ['skills'],
-  standards: ['standards'],
-  persona: ['personas'],
-  workflows: ['workflows'],
-  commands: ['commands'],
+const layouts = {
+  root: {
+    policies: ['policies'],
+    rules: ['rules'],
+    skills: ['skills'],
+    standards: ['standards'],
+    persona: ['personas'],
+    workflows: ['workflows'],
+    commands: ['commands'],
+  },
+  cline: {
+    policies: ['rules/policies'],
+    rules: ['rules'],
+    skills: ['skills'],
+    standards: ['standards'],
+    persona: ['personas'],
+    workflows: ['workflows'],
+    commands: ['prompts/commands'],
+  },
 };
+
+const target = process.argv[2] || '.';
+const layoutName = process.argv[3] || 'root';
+const sectionDirs = layouts[layoutName];
+if (!sectionDirs) {
+  console.log(`unknown layout: ${layoutName} (expected: ${Object.keys(layouts).join(', ')})`);
+  process.exit(1);
+}
 
 function existsAny(ref, dirs) {
   const bases = ['', '.md', '.yaml'];
   for (const d of dirs) for (const ext of bases) {
-    if (fs.existsSync(path.join(d, ref + ext))) return path.join(d, ref + ext);
+    if (fs.existsSync(path.join(target, d, ref + ext))) return path.join(d, ref + ext);
   }
   return null;
 }
 
 let total = 0, unresolved = [];
-for (const t of fs.readdirSync('triggers')) {
-  const y = fs.readFileSync('triggers/' + t, 'utf8');
+for (const t of fs.readdirSync(path.join(target, 'triggers'))) {
+  const y = fs.readFileSync(path.join(target, 'triggers', t), 'utf8');
   const inc = y.slice(y.indexOf('include:'));
   // parse section blocks
   let section = null;
