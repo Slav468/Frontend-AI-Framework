@@ -9,5 +9,7 @@ include:
     - code-reviewer
   skills:
     - quality/code-review
+    - architecture/architecture-review
+    - architecture/dependency-review
   workflows:
     - review/code-review

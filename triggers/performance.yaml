@@ -18,5 +18,10 @@ include:
     - optimization/performance-audit
     - optimization/core-web-vitals
     - optimization/cache-optimization
+    - optimization/bundle-analysis
+    - optimization/code-splitting
+    - optimization/lazy-loading
+    - optimization/font-optimization
+    - optimization/images
   standards:
     - performance/performance

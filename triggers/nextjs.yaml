@@ -16,6 +16,9 @@ include:
     - nextjs/create-page
     - nextjs/create-server-component
     - nextjs/create-client-component
+    - nextjs/create-layout
+    - nextjs/create-route-handler
+    - nextjs/metadata
     - nextjs/seo
   standards:
     - nextjs/nextjs.md

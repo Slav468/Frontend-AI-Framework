@@ -18,5 +18,10 @@ include:
     - debugging/debug-process
     - debugging/root-cause-analysis
     - debugging/debug-explainer
+    - debugging/css-debug
+    - debugging/debug-react
+    - debugging/state-debug
+    - debugging/network-debug
+    - debugging/production-debug
   personas:
     - frontend-mentor.md

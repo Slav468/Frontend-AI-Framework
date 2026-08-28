@@ -23,5 +23,6 @@ include:
     - scss/animations
     - scss/tailwind-theme-builder
     - scss/naming-methodology
+    - scss/create-component-styles
   standards:
     - scss/scss.md

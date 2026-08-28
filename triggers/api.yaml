@@ -15,3 +15,8 @@ include:
   skills:
     - api/create-api-service
     - api/api-review
+    - api/pagination
+    - api/error-normalization
+    - api/authentication
+    - api/file-upload
+    - api/caching
