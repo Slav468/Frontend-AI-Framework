@@ -17,7 +17,7 @@ Responsive-layout checklist
 ## Touch & input
 
 - [ ] Tap targets ≥ ~44×44px with ≥8px separation on touch devices.
-- [ ] No hover-only affordances — hover has a touch/focus equivalent.
+- [ ] No hover-only affordance — hover has a touch/focus equivalent.
 - [ ] On-screen keyboard doesn't cover the focused input; visual viewport
       handled on input screens.
 
