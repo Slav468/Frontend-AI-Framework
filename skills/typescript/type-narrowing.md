@@ -1,29 +1,53 @@
 ---
 name: Type Narrowing
-description: Perform a focused TypeScript task with strict type safety and explicit runtime boundaries.
+description: Narrow TypeScript types soundly — type guards, exhaustiveness checks and discriminated unions — replacing assertions with proofs the compiler can verify.
 tags:
   - typescript
 ---
 
 # Type Narrowing
 
-## Purpose
-
-Deliver the outcome for **Type Narrowing** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Make impossible states unrepresentable and prove shape at runtime with
+narrowing — not with casts that silence the compiler.
 
 ## When To Use
 
-- Typed code work where type safety and runtime boundaries matter.
+- A union isn't narrowing where expected, forcing `as` casts.
+- Handling a sum type (API result, event, state machine) with missing branches.
 
-## Process
+## Techniques (prefer the top ones)
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the typescript checkpoints below inside each step.
+- **Discriminated unions**: a literal `kind`/`status` field + `switch` narrows
+  cleanly. If you're casting instead, the union is missing its discriminant —
+  fix the model, not the call site.
+- **Exhaustiveness**: end switches with `default: return assertNever(value)`
+  (a function accepting `never`). Adding a variant then becomes a *compile*
+  error, not a runtime bug.
+- **Type guards**: `function isUser(x: unknown): x is User` with real runtime
+  checks — for data crossing untyped boundaries. A guard that only casts
+  (`x as User`) is a lie; check at least one distinctive field/shape.
+- **Built-in narrowing**: `typeof`, `instanceof`, `in`, truthiness — but
+  beware truthiness narrowing erasing valid falsy values (`0`, `""`); compare
+  explicitly when falsy is meaningful.
+- **`satisfies`** over `as` for validating literals against a type while
+  keeping inference (configs, route maps, theme tokens).
 
-## Checkpoints (typescript)
+## Anti-patterns
 
-- Explicit typed boundaries (DTOs/contracts); narrow at edges; avoid `any`.
-- Discriminated unions/nullable handling for states; generics only where they earn use.
+- `as unknown as X` double casts — highest-severity smell; the types disagree
+  and someone papered over it.
+- Non-null `!` to "fix" optional chaining — make the invariant explicit or
+  guard it, don't assert it.
+- Narrowing via `any` intermediate; `Array.prototype.filter(Boolean)` without
+  a type predicate losing `T | undefined` removal.
+
+## Checkpoints
+
+- Unions have discriminants; switches exhaustive with `assertNever`.
+- Runtime boundaries guarded with real checks; zero new `as`/`!` casts.
+- Falsy-value semantics preserved; `satisfies` used for literal conformance.
 
 ## Done-when
 
-- Strict type-check passes; no unsound casts introduced.
+- The target union narrows without casts; `tsc --strict` passes; adding a new
+  variant to the union produces a compile error at every relevant switch.

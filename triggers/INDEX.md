@@ -30,7 +30,7 @@ commands. Load only the relevant slice — not the whole framework.
 | `scss.yaml` | `*.scss/*.sass` | SCSS, responsive, styles | styling rules, scss skills |
 | `security.yaml` | — | security, XSS, session, token, auth, secret | security policies/rules/standard, `quality/security-review` |
 | `seo.yaml` | `layout.tsx`, `page.tsx`, `metadata.ts` | SEO, meta, og:, canonical, sitemap | `ui/seo`, `nextjs/seo`, `seo/seo` standard |
-| `testing.yaml` | `*.test.*`, `*.spec.*`, `tests/**`, `e2e/**` | test | `frontend/testing`, `quality/test-review` |
+| `testing.yaml` | `*.test.*`, `*.spec.*`, `tests/**`, `e2e/**` | test | `frontend/testing`, `testing/*` skills, `quality/test-review` |
 | `typescript.yaml` | `*.ts/*.tsx` | TypeScript, type, interface | `frontend/typescript`, `typescript/type-review`, `type-narrowing` |
 | `ui.yaml` | — | Figma, UI, UX, responsive | `ui/*` rules, ui/figma/frontend-design skills |
 

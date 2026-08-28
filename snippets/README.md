@@ -7,9 +7,10 @@ versions and runtime targets.
 ## Layout
 
 - API/data layer under `snippets/api/`; React hooks/states under `snippets/react/`;
-  Next.js under `snippets/nextjs/`; testing helpers under `snippets/testing/`;
-  TypeScript utilities under `snippets/typescript/`; SCSS under `snippets/scss/`;
-  generic utils under `snippets/utils/`.
+  Next.js under `snippets/nextjs/`; testing helpers under `snippets/testing/`
+  (axe/Playwright/MSW, fetch mocks, render helpers); TypeScript utilities under
+  `snippets/typescript/`; SCSS under `snippets/scss/`; generic utils under
+  `snippets/utils/`.
 - Root-level files are single-purpose standalone examples (`api-service.ts`,
   `react-component.tsx`, `form.tsx`, `table.tsx`, …).
 

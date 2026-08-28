@@ -1,30 +1,60 @@
 ---
 name: Security Review
-description: Perform a focused quality or audit task and produce actionable findings with verification.
+description: Audit a changeset for web security defects — XSS vectors, exposed secrets, broken authz, unsafe data flows — with severity-rated, evidence-backed findings.
 tags:
   - quality
+  - security
 ---
 
 # Security Review
 
-## Purpose
-
-Deliver the outcome for **Security Review** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Hunt for exploitable defects, not theoretical purity. Every finding states
+the attack scenario it enables.
 
 ## When To Use
 
-- Reviewing code/UI/tests for correctness, security, accessibility, performance or standards compliance.
+- Reviewing changes that touch auth, forms, API calls, rendering of user
+  content, redirects, file uploads, or config/env handling.
 
-## Process
+## Checklist (frontend-specific)
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the quality review checkpoints below inside each step.
+- **XSS**: `dangerouslySetInnerHTML`/`v-html` with non-static content; URLs
+  from user data (`javascript:`/`data:` hrefs); `target="_blank"` without
+  `rel="noopener"`; markdown/rich-text rendered without sanitization.
+- **Secrets & config**: API keys/tokens in client bundles (`NEXT_PUBLIC_`
+  abuse), secrets in repo/config/logs, privileged operations reachable from
+  client code that should be server-side.
+- **Trust boundaries**: client validation treated as authorization (server
+  must re-validate every input); IDOR — object access by raw ID without
+  ownership check; auth checks only in UI (hidden button ≠ hidden route).
+- **Injection into queries/storage**: string-built queries/paths; SSRF via
+  user-controlled fetch URLs; open redirects (`?next=` unchecked).
+- **Transport & storage**: sensitive data in localStorage where httpOnly
+  cookies belong; tokens in URLs; missing `SameSite`/`Secure` cookie flags.
+- **Supply chain**: new dependencies without justification (see dependency
+  policy); `postinstall` scripts in newly added packages.
 
-## Checkpoints (quality review)
+## Method
 
-- Flag severity + evidence, not preferences; suggest concrete remediation.
-- Cover trust boundaries, a11y, performance and security dimensions.
-- Do not edit code during a review task unless explicitly asked.
+1. Map data flow: where does untrusted input enter, where does it reach
+   DOM/URL/query/server? One untrusted source → sink is a finding.
+2. Assume every client-side check is bypassable; verify the server-side
+   counterpart exists (in the diff or confirmed from repo code).
+3. Rate severity by impact × reachability; a hardening suggestion is not a
+   vulnerability — label it as such.
+
+## Report format
+
+- `file:line` — severity (critical/high/medium/low) — attack scenario —
+  concrete fix (e.g. "sanitize via DOMPurify at sink X").
+
+## Checkpoints
+
+- Every untrusted source traced to its sinks; no unmitigated XSS/authz holes.
+- No secrets in client code or repo; server re-validates client input.
+- Findings separate vulnerabilities from hardening suggestions.
 
 ## Done-when
 
-- Findings prioritized by severity with remediation; no unrelated changes.
+- All findings severity-rated with attack scenario + fix; no critical/high
+  finding left without a concrete remediation path.

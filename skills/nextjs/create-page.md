@@ -1,31 +1,52 @@
 ---
 name: Create Page
-description: Perform a focused Next.js task while preserving the project's rendering, routing and data-fetching architecture.
+description: Build a Next.js route (page/layout) with deliberate rendering model, correct data fetching, streaming boundaries and route-level error/SEO handling.
 tags:
   - nextjs
 ---
 
 # Create Page
 
-## Purpose
-
-Deliver the outcome for **Create Page** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Create or restructure a route with the right rendering and data model for its
+content — not the default that happens to work.
 
 ## When To Use
 
-- Pages, layouts, route handlers or components in a Next.js (App/Pages Router) project.
-- Rendering, data-fetching or caching decisions are being made for a route.
+- Adding a page/layout/route handler; changing how a route renders or loads.
+- A route is slow, hydrating too much, or mis-cached.
 
-## Process
+## Choose the rendering model deliberately
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the next.js checkpoints below inside each step.
+- Marketing/content pages: static (SSG) or ISR; dashboards: dynamic SSR;
+  genuinely per-request data: dynamic with `no-store`. State the choice.
+- Prefer static + client islands over full SSR when the interactivity is
+  small; prefer streaming (`<Suspense>` + async components) over blocking the
+  whole route on one slow query.
 
-## Checkpoints (next.js)
+## Route anatomy
 
-- Server/Client boundary is deliberate; `'use client'` only where interactivity/browser APIs require it.
-- Data fetching matches the route model (SSR/SSG/ISR/streaming); caching used correctly.
-- SEO metadata, loading/error boundaries and revalidation handled.
+- `layout.tsx` for shared chrome (nav, footer, providers) — never re-fetched
+  per navigation; `page.tsx` for route content.
+- `loading.tsx` for instant navigation feedback; `error.tsx` (client) for
+  failures; `not-found.tsx` for missing resources. All three exist where they
+  make sense — a bare `page.tsx` with no error boundary is incomplete.
+- Route handlers (`route.ts`): validate input, return proper status codes,
+  never proxy secrets through them.
+
+## Data & params
+
+- Params/searchParams are **async** (promises) in modern Next.js — `await`
+  them; typing them sync is a classic build-breaking mistake.
+- Keyed revalidation: mutate after write (`revalidatePath`/`revalidateTag`),
+  so lists don't show stale data after create/update/delete.
+
+## Checkpoints
+
+- Rendering model explicit and matches content type; slow data streams.
+- loading/error/not-found boundaries present; params awaited.
+- Metadata per page (see `nextjs/seo`); no over-blocking client providers.
 
 ## Done-when
 
-- Rendering/caching correct for the route; project build passes.
+- Route builds, renders correct content, streams on slow data, survives an
+  error without crashing the layout, and navigates without layout refetch.

@@ -12,4 +12,9 @@ include:
   rules:
     - frontend/testing.md
   skills:
+    - testing/test-strategy
+    - testing/component-testing
+    - testing/e2e-playwright
+    - testing/mock-boundaries
+    - testing/a11y-testing
     - quality/test-review

@@ -1,33 +1,55 @@
 ---
 name: Api Review
-description: Perform a focused API integration task with explicit contracts, error handling and secure boundaries.
+description: Review API integration code — typed contracts, error taxonomy, auth/secret boundaries, cancellation and retries — as an audit with severity-rated findings.
 tags:
   - api
 ---
 
 # Api Review
 
-## Purpose
-
-Deliver the outcome for **Api Review** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Audit the backend boundary as a reviewer: contracts honest, errors
+classified, failures graceful, secrets server-side.
 
 ## When To Use
 
-- A backend boundary is new or changing: endpoints, services, data fetching, error handling.
-- An integration needs typed contracts, auth, retries, upload/download or pagination.
+- Reviewing a changeset touching data fetching/services/route handlers.
+- Auditing an existing integration that misbehaves in production.
 
-## Process
+## What to check
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the api integration checkpoints below inside each step.
+- **Contracts**: request/response typed from a single schema source
+  (zod/valibot) — hand-rolled interfaces next to a validator drift. Runtime
+  validation at the boundary, not `as SomeDto` casts. Check the actual
+  backend contract (or confirmed docs), not the interface the client wishes
+  existed.
+- **Error taxonomy**: transport failures (offline/timeout/5xx), validation
+  (4xx), business errors (domain rules) distinguishable in code — one
+  `catch (e)` treating them identically is a finding. User-facing error
+  paths exist (toast/inline/retry), not just console.
+- **Lifecycle**: cancellation (`AbortSignal`) on unmount/route change/superseded
+  queries; double-submit guards on mutations; retry policy deliberate
+  (which methods, backoff, idempotency) — default fetch does not retry, and
+  retrying non-idempotent POSTs corrupts state.
+- **Security**: secrets/tokens not in client code or URLs; server
+  re-validates everything the client validated; auth errors (401/403)
+  handled distinctly (logout/redirect) not swallowed.
+- **Conventions**: base URL/headers/interceptors via the project's service
+  pattern (`templates/api/*`, `snippets/api-service.ts`), not ad-hoc
+  `fetch` calls per component.
 
-## Checkpoints (api integration)
+## Report format
 
-- Typed contracts at the boundary — request/response schemas, no raw `any` payloads.
-- Error normalization: transport vs validation vs business errors are distinguishable.
-- Base URL, headers and auth follow the project's service pattern (`templates/api/*` / `snippets/api-service.ts`).
-- Timeouts and `AbortSignal` wiring for long/cancellable requests.
-- No secrets in client code; sensitive operations stay server-side.
+- `file:line` — severity — failure scenario (what the user sees when this
+  breaks) — concrete fix.
+
+## Checkpoints
+
+- Contracts validated at runtime from one schema source.
+- Error classes distinguished and user-handled; cancellation + retry policy
+  deliberate; no secrets client-side.
+- Integration follows the project's service pattern.
 
 ## Done-when
 
-- Contracts typed and validated; error paths exercised for the domain's states.
+- Findings severity-rated with the production failure each one causes, and
+  fixes map to the service pattern.

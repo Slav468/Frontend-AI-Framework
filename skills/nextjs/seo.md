@@ -1,31 +1,53 @@
 ---
 name: Seo
-description: Perform a focused Next.js task while preserving the project's rendering, routing and data-fetching architecture.
+description: Implement Next.js SEO — metadata API, structured data, canonicals, sitemap/robots and social previews — with content-driven, index-safe rendering.
 tags:
   - nextjs
 ---
 
 # Seo
 
-## Purpose
-
-Deliver the outcome for **Seo** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Make the route discoverable, shareable and correctly indexed using Next.js
+metadata APIs — no hand-written `<head>` tags.
 
 ## When To Use
 
-- Pages, layouts, route handlers or components in a Next.js (App/Pages Router) project.
-- Rendering, data-fetching or caching decisions are being made for a route.
+- New/changed public pages: titles, descriptions, Open Graph, canonicals.
+- SEO issues: duplicate titles, wrong canonical, missing sitemap/robots,
+  broken social previews.
 
-## Process
+## Metadata (App Router)
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the next.js checkpoints below inside each step.
+- `export const metadata` (static) or `generateMetadata` (dynamic, data-driven)
+  in `layout.tsx`/`page.tsx` — never manual `<head>` tags alongside it.
+- Per-page `title` + `description` from real content; layout provides
+  `title.template` (`"%s · Site"`) so pages can't produce duplicate titles.
+- `metadataBase` set once in root layout, so OG/Twitter URLs resolve
+  absolutely; missing `metadataBase` is a common silent social-preview bug.
+- Canonicals: `alternates.canonical` per page; paginated lists get their own
+  canonical (`/blog?page=2`), not all pointing to page 1.
 
-## Checkpoints (next.js)
+## Structured data & assets
 
-- Server/Client boundary is deliberate; `'use client'` only where interactivity/browser APIs require it.
-- Data fetching matches the route model (SSR/SSG/ISR/streaming); caching used correctly.
-- SEO metadata, loading/error boundaries and revalidation handled.
+- JSON-LD (`Product`, `Article`, `BreadcrumbList`, `Organization`) rendered in
+  the page matching its real content — never mark up what isn't visible.
+- `sitemap.ts` and `robots.ts` generated from routes/data, not hand-listed;
+  verify `noindex` pages are absent from the sitemap.
+
+## Index-safety
+
+- Content must be server-rendered: SEO-critical text behind `'use client'` +
+  client-side fetch is a defect. Keep it in server components.
+- No blocked-by-auth or redirect loops for crawlers; check `next.config`
+  redirects don't chain.
+
+## Checkpoints
+
+- Unique title/description per page; template + `metadataBase` + canonical set.
+- OG/Twitter images exist and resolve; JSON-LD matches visible content.
+- Sitemap/robots correct; noindex respected on private routes.
 
 ## Done-when
 
-- Rendering/caching correct for the route; project build passes.
+- Metadata validated (view-source + a social preview debugger), sitemap and
+  robots served correctly, no client-only rendering of SEO-critical content.

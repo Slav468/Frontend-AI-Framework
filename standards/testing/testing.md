@@ -34,5 +34,7 @@ Verifiable testing expectations: what to test, with what tool, and when it's
 - New features ship with tests for their key behaviors; fixes ship with a
   regression test.
 
-See `rules/frontend/testing.md`, skills `quality/test-review`,
-`templates/testing/*`, `snippets/testing/*`, playbook `crud`.
+See `rules/frontend/testing.md`, skills `testing/*` (test-strategy,
+component-testing, e2e-playwright, mock-boundaries, a11y-testing) and
+`quality/test-review`, `templates/testing/*`, `snippets/testing/*`, playbook
+`crud`.

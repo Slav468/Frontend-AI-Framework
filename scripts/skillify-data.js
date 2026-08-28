@@ -148,6 +148,22 @@ nextjs: {
       "Strict type-check passes; no unsound casts introduced.",
     ],
   },
+  testing: {
+    title: "Testing",
+    triggers: [
+      "Writing or reviewing tests, or deciding what a feature should test.",
+      "A test is brittle, asserts implementation details, or a suite is flaky.",
+    ],
+    checks: [
+      "Tests assert user-visible behavior via roles/names, not internals.",
+      "Mock at the network/service boundary; error + empty paths covered.",
+      "E2E reserved for the critical journeys; selectors are role/label-based and web-first.",
+      "Accessibility asserted (axe + keyboard/manual on interactive components).",
+    ],
+    done: [
+      "Tests are green, fast and order-independent; a failing test isolates the broken behavior.",
+    ],
+  },
   ui: {
     title: "UI",
     triggers: [

@@ -1,31 +1,56 @@
 ---
 name: Create Component
-description: Perform a focused React implementation task using project conventions and applicable Rules and Standards.
+description: Build a React component that follows project conventions — typed props, colocated state, accessible markup and designed loading/empty/error states.
 tags:
   - react
 ---
 
 # Create Component
 
-## Purpose
-
-Deliver the outcome for **Create Component** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Create a component that a teammate could extend without asking questions:
+typed, accessible, state-local, and covering its data states.
 
 ## When To Use
 
-- Components, hooks, context or state work in a React app.
-- Re-render/optimization or state-management decisions are being made.
+- A new UI element (widget, section, list item, modal) is needed.
+- An existing component needs restructuring without changing its behavior.
 
-## Process
+## Structure & props
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the react checkpoints below inside each step.
+- Check `components/` first: similar component, primitive (design system), or
+  utility that already solves part of the job — extend rather than parallel-
+  build. One component per file; co-locate truly private subcomponents.
+- Type props explicitly (interface/type); destructure in the signature; no
+  `React.FC`, no `props: any`. Variants are a union prop (`variant: "primary" |
+  "ghost"`), not boolean soup (`isPrimary`, `isGhost`).
+- Composition over configuration: accept `children`/render props instead of
+  accumulating `renderX`/boolean flags.
 
-## Checkpoints (react)
+## State & logic
 
-- Component structure matches project conventions; props typed; one component per file.
-- State as local as possible; derived values computed, not duplicated; Rules of Hooks.
-- Stable list keys; memoization only where profiling shows a cost.
+- State as local as possible; lift only when a sibling genuinely needs it.
+  Derived values are computed in render (or `useMemo` if actually expensive),
+  never duplicated into state.
+- Extract reusable logic into a custom hook (see `react/create-custom-hook`)
+  when it crosses ~2 effects/effects+state pairs.
+- Side effects: cleanup subscriptions/timers/observers; keys stable and
+  semantic (ID), never array index for dynamic lists.
+
+## Markup & states
+
+- Semantic HTML first (`button`, `nav`, `ul`) — not `div` with role patches.
+  Interactive elements are keyboard-operable with visible focus.
+- Design all data states: loading (skeleton matching layout), empty (with a
+  next action), error (recoverable, `role="alert"`), success. A component
+  that only renders the happy path is not done.
+
+## Checkpoints
+
+- Props typed with unions for variants; composition over flag-creep.
+- State local and minimal; no derived state; hooks rules respected.
+- All four data states designed; keyboard + focus verified.
 
 ## Done-when
 
-- Component/hook follows conventions; build/typecheck/tests pass.
+- Component follows existing conventions, passes build/lint/typecheck, and
+  renders every state sensibly — verified in the running app.

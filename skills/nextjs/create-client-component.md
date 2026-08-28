@@ -1,31 +1,51 @@
 ---
 name: Create Client Component
-description: Perform a focused Next.js task while preserving the project's rendering, routing and data-fetching architecture.
+description: Build a Next.js client component with the smallest possible client boundary — interactivity isolated in leaves, server data passed as serializable props.
 tags:
   - nextjs
 ---
 
 # Create Client Component
 
-## Purpose
-
-Deliver the outcome for **Create Client Component** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Create an interactive island: the smallest client component that provides the
+needed interactivity, everything around it staying on the server.
 
 ## When To Use
 
-- Pages, layouts, route handlers or components in a Next.js (App/Pages Router) project.
-- Rendering, data-fetching or caching decisions are being made for a route.
+- A part of the UI needs state, effects, event handlers, browser APIs
+  (localStorage, IntersectionObserver), or imperative libraries.
 
-## Process
+## Boundary discipline
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the next.js checkpoints below inside each step.
+- `'use client'` marks a **boundary**, not a file-type: everything imported
+  below it ships to the browser. Push the directive as deep as possible —
+  prefer a leaf `<InteractivePart>` over marking the whole page.
+- Server components **cannot** be imported into client components. If a client
+  component needs server-rendered children, pass them via `children` /
+  render props from the server side.
+- Props crossing the boundary must be serializable; pass IDs/callback-free
+  data and re-fetch or derive on the client where needed.
 
-## Checkpoints (next.js)
+## Interactivity patterns
 
-- Server/Client boundary is deliberate; `'use client'` only where interactivity/browser APIs require it.
-- Data fetching matches the route model (SSR/SSG/ISR/streaming); caching used correctly.
-- SEO metadata, loading/error boundaries and revalidation handled.
+- Local state (`useState`/`useReducer`) by default; global store only when the
+  state is genuinely shared across distant trees — check existing project
+  state management before adding one.
+- Effects for **synchronization with external systems**, not for deriving
+  render data; no effect that just mirrors props to state.
+- Hydration-safe rendering: no `typeof window` branches that differ between
+  server and first client render; use `useSyncExternalStore` or mounted-gate
+  only for genuinely browser-only data.
+
+## Checkpoints
+
+- Smallest possible client subtree; server content passed as `children` where
+  possible; props serializable.
+- No state duplication, no derive-in-effect, hydration-safe output.
+- Bundle impact considered: heavy libs only inside client components that
+  need them; consider dynamic `next/dynamic` import for large widgets.
 
 ## Done-when
 
-- Rendering/caching correct for the route; project build passes.
+- Interactive behavior works with keyboard + screen reader; build passes; the
+  client boundary is the smallest subtree that could do the job.

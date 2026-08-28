@@ -1,0 +1,31 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run validators
+        run: npm run validate
+
+      - name: Verify MANIFEST counts are fresh
+        run: |
+          cp MANIFEST.json /tmp/manifest-before.json
+          node scripts/count.js --count-only
+          node scripts/count.js
+          if ! diff -q /tmp/manifest-before.json MANIFEST.json > /dev/null; then
+            echo "::error::MANIFEST.json is out of date. Run 'npm run manifest' and commit the change."
+            exit 1
+          fi

@@ -1,30 +1,55 @@
 ---
 name: Performance Audit
-description: Perform a focused performance task based on measurement, bottleneck analysis and validation.
+description: Audit performance measurement-first — profile, isolate the dominant bottleneck (bundle, network, render, images, fonts), fix it and prove the delta with numbers.
 tags:
   - optimization
 ---
 
 # Performance Audit
 
-## Purpose
-
-Deliver the outcome for **Performance Audit** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+No fix before a measurement proves the bottleneck. Speculative optimization
+is a finding, not a contribution.
 
 ## When To Use
 
-- A measured performance problem: LCP/CLS/INP, bundle size, re-renders, images, fonts, network.
+- A page/feature is measurably slow (LCP/CLS/INP, long tasks, big bundle).
+- "Make it faster" without numbers — the first deliverable is numbers.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the performance optimization checkpoints below inside each step.
+1. **Baseline**: measure the real thing — Lighthouse (lab) + field data if
+   available (CrUX/RUM). Record LCP, CLS, INP, TBT, bundle size, request
+   waterfall. A number with no baseline is an anecdote.
+2. **Isolate the dominant bottleneck** with the right tool: bundle analyzer
+   (what's in the JS?), network waterfall (what blocks?), React profiler
+   (what re-renders?), performance panel (long tasks, layout shifts).
+3. **Fix the biggest cost first**, smallest change that moves the number:
+   - *Bundle*: dedupe deps, dynamic-import heavy widgets/routes, drop
+     moment/lodash-style imports for native/tree-shakable equivalents.
+   - *Network*: image formats + sizes (`next/image`-style), font
+     `font-display` + preload, defer non-critical third-parties.
+   - *Render*: memoize only profiler-proven hot paths, stabilize keys/props,
+     virtualize long lists.
+   - *Caching*: see `optimization/cache-optimization`.
+4. **Re-measure the same way**. Report before → after with the same metric,
+   same environment. If the delta isn't measurable, revert or state why it
+   still ships.
 
-## Checkpoints (performance optimization)
+## Guardrails
 
-- Measure before/after with the project's tooling (Lighthouse, profiler, bundle analysis).
-- Focus on the dominant bottleneck; no speculative optimization.
-- Ship source-level fixes: images, fonts, code-splitting, caching — only where justified.
+- Never trade correctness or a11y for speed without flagging it (lazy-loaded
+  content that breaks SEO or keyboard flow is a regression elsewhere).
+- One bottleneck per iteration; stacking five fixes makes attribution
+  impossible.
+- Document the measurement setup so the next person reproduces it.
+
+## Checkpoints
+
+- Baseline + tool-measured bottleneck identified before any change.
+- Fix is minimal and attributed; before/after numbers reported.
+- No regression to correctness, a11y or SEO introduced by the fix.
 
 ## Done-when
 
-- Improvement validated by measurement; no regression elsewhere.
+- The dominant bottleneck is fixed with a measured delta (before → after),
+  and the report states what was measured, how, and what improved.
