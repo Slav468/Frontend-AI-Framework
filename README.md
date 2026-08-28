@@ -61,19 +61,19 @@ Task
 | Layer       | Purpose                                               | Count     |
 | ----------- | ----------------------------------------------------- | --------- |
 | policies/   | always-on, non-negotiable                             | 17 files  |
-| triggers/   | topic routing (paths/keywords) + INDEX                | 18 files  |
+| triggers/   | topic routing (paths/keywords) + INDEX                | 22 files  |
 | context/    | project facts (fill-in templates + sourcing)          | 9 files   |
 | commands/   | `/`-style task entry points                           | 18 files  |
-| rules/      | coding & process rules (enriched library)             | 51 files  |
+| rules/      | coding & process rules (enriched library)             | 54 files  |
 | standards/  | verifiable quality standards                          | 14 files  |
 | personas/   | expert-reviewer perspectives                          | 21 files  |
-| skills/     | focused capability guides (delta over CONTRACT)       | 154 files |
+| skills/     | focused capability guides (delta over CONTRACT)       | 148 files |
 | workflows/  | repeatable processes                                  | 49 files  |
 | playbooks/  | end-to-end scenario playbooks (scenario-specific)     | 31 files  |
 | templates/  | scaffolding templates                                 | 36 files  |
-| snippets/   | drop-in code snippets                                 | 51 files  |
+| snippets/   | drop-in code snippets                                 | 54 files  |
 | checklists/ | verification gates (coding / commit / PR / release)   | 11 files  |
-| examples/   | scenario walkthroughs                                 | 7         |
+| examples/   | example topic skeletons (crud fully coded)            | 13 files  |
 | prompts/    | utility prompts                                       | 9 files   |
 | docs/       | authoring guides + foundation docs                    | 20 files  |
 | adapters/   | platform bridges (cli, cursor, codex, claude, gemini) | 5         |
