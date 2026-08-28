@@ -1,0 +1,15 @@
+# Pin LF endings so count.js / CI diff checks stay deterministic across OS.
+# (Prevents the `Verify MANIFEST counts are fresh` step from flaking on
+# Windows dev machines that autocrlf to CRLF.)
+
+* text=auto eol=lf
+
+# CI / build-critical text files must always be LF.
+*.json text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.sh   text eol=lf
+*.md   text eol=lf
+
+# Husky shell scripts must stay LF + executable.
+.husky/pre-commit text eol=lf
