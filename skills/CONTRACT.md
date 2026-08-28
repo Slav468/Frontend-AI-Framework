@@ -34,7 +34,9 @@ and apply the skill's deltas at each step.
 7. **Review** — re-read the diff for duplication, hidden coupling, unnecessary
    complexity, regressions and leftover debug output.
 8. **Report** — state what changed, why, how it was verified, and remaining risks
-   or assumptions.
+   or assumptions. For debugging tasks the report must teach: root cause with
+   evidence, why the fix works, and the recurrence guard (see
+   `skills/debugging/debug-explainer.md`) — a silently fixed bug is unfinished.
 
 ## Hard constraints (apply to every skill)
 

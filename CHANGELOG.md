@@ -4,6 +4,16 @@
 
 ### Added
 
+- **Mentoring loop (debug explanations).** New `skills/debugging/debug-explainer.md`:
+  mandatory mentor report for debugging — symptom → proven root cause →
+  mechanism → fix rationale → recurrence guard ("a silently fixed bug is
+  unfinished"). `skills/CONTRACT.md` step 8 (Report) now requires the
+  teaching payload for debug tasks; `personas/frontend-mentor.md` rebuilt
+  from template into real behavior (Teaching output section, guide-with-
+  questions style); `rules/general/senior-mindset.md` gained "Teach While
+  Solving". New `triggers/debugging.yaml` routes debug/bug/error tasks
+  (debugging skills were previously unreachable by triggers) and pairs them
+  with the mentor persona.
 - **HTML layer (new).** `rules/ui/html.md` (semantic structure, forms,
   media/head discipline, anti-patterns) + skills `html/create-semantic-layout`,
   `html/forms-and-validation`, `html/native-interactive` (decision table:

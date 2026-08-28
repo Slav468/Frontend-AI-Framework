@@ -29,7 +29,7 @@ focus and screen-reader behavior. Rebuilding it in JS+ARIA is a liability.
 - **Tooltips / click-popovers** → `popover` attribute + `popovertarget`
   (top-layer, light dismiss, no JS for the basic case).
 - **Copy-to-clipboard button** → `<button>` + Clipboard API with fallback.
-- **Tabs** → no native primitive: use ARIA tabs pattern *or* reconsider
+- **Tabs** → no native primitive: use ARIA tabs pattern _or_ reconsider
   whether `details`/links serve; don't fake it with buttons + hidden divs.
 
 ## Rules

@@ -1,0 +1,22 @@
+name: debugging
+match:
+  keywords:
+    - "debug"
+    - "bug"
+    - "fix"
+    - "error"
+    - "не работает"
+    - "ошибка"
+    - "почему"
+    - "regression"
+    - "reproduce"
+include:
+  rules:
+    - general/senior-mindset.md
+    - frontend/error-handling.md
+  skills:
+    - debugging/debug-process
+    - debugging/root-cause-analysis
+    - debugging/debug-explainer
+  personas:
+    - frontend-mentor.md

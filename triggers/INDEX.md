@@ -20,6 +20,7 @@ commands. Load only the relevant slice — not the whole framework.
 | `api.yaml` | `api/**`, `route.ts`, `services/**` | API, endpoint, fetch | `frontend/api`, `frontend/security`, `api/create-api-service`, `api/api-review` |
 | `behavior.yaml` | — | behave, process, verify, keep it simple, test first | behavior policies, `/clarify-task` |
 | `context.yaml` | — | context, understand the project, clarify, requirements | context policies, init/sync/context commands |
+| `debugging.yaml` | — | debug, bug, fix, error, не работает, ошибка, regression | `general/senior-mindset`, debugging skills (process, root-cause, debug-explainer), frontend-mentor persona |
 | `forms.yaml` | `*form*.tsx`, `**/forms/**` | form, validation, submit, zod, react-hook-form | `ui/forms`, `react/create-form`, a11y + ui standards |
 | `git.yaml` | — | commit, branch, rebase, merge, git, PR | git policies/rules, `git/git` standard, PR workflow |
 | `html.yaml` | `*.html` | HTML, semantic, markup, разметка, layout | `ui/html`, a11y rule, html/* skills (semantic layout, forms, native interactive) |
