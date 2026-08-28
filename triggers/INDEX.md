@@ -27,7 +27,7 @@ commands. Load only the relevant slice — not the whole framework.
 | `markdown.yaml` | `*.md`, `*.markdown` | markdown, README, docs | markdown policy/rule, `markdown/format-markdown`, `/write-markdown` |
 | `nextjs.yaml` | `app/**`, `pages/**`, `route.ts` | Next.js, App Router, Server Component | `frontend/nextjs` + data-caching, nextjs create-*/seo skills, nextjs standard |
 | `performance.yaml` | `*.tsx/*.ts` | performance, bundle, LCP, lazy, memo, re-render | perf rule/standard, optimization skills |
-| `react.yaml` | `*.tsx/*.jsx` | React, component, hook | `frontend/react`, `frontend/hooks`, react create-*/data-fetching skills, react standard |
+| `react.yaml` | `*.tsx/*.jsx` | React, component, hook | `frontend/react`, `frontend/hooks`, react create-*/data-fetching/tsx-jsx-editing skills, react + ts standards |
 | `review.yaml` | — | review, audit, code review | code-reviewer persona, `quality/code-review`, review workflow |
 | `scss.yaml` | `*.scss/*.sass/*.css` | SCSS, CSS, styles, responsive, BEM, стили | styling rules (incl. naming-methodology), scss skills (incl. naming-methodology), scss standard |
 | `security.yaml` | — | security, XSS, session, token, auth, secret | security policies/rules/standard, `quality/security-review` |

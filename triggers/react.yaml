@@ -15,5 +15,7 @@ include:
     - react/create-component
     - react/create-custom-hook
     - react/data-fetching
+    - react/tsx-jsx-editing
   standards:
     - react/react.md
+    - typescript/typescript.md

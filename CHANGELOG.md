@@ -38,6 +38,11 @@
   Path, tagged invalidation, optimistic mutations).
 - **React data fetching.** New `skills/react/data-fetching.md` (RSC-first →
   TanStack Query, derived query keys, invalidation graph, cancellation).
+- **TSX/JSX editing.** New `skills/react/tsx-jsx-editing.md` — safe edits of
+  existing `.tsx/.jsx`: JSX-specific typing (events, refs, `ReactNode`
+  children, generics, `ComponentProps<>`), rendering idioms (`&&` number
+  trap, keys on fragments, spread order), hook-order/memo-boundary
+  discipline and `.jsx → .tsx` conversion rules. Wired into `react.yaml`.
 - Triggers `nextjs`/`react` include the new content + standards;
   `triggers/INDEX.md` updated (19 triggers).
 
