@@ -1,30 +1,45 @@
 ---
 name: Code Splitting
-description: Perform a focused performance task based on measurement, bottleneck analysis and validation.
+description: Split the bundle along real usage boundaries — route-level first, heavy widgets second, dynamic imports with designed loading states — not random React.lazy sprinkles.
 tags:
   - optimization
 ---
 
 # Code Splitting
 
-## Purpose
-
-Deliver the outcome for **Code Splitting** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Ship only the code a view needs, at the boundaries the framework already
+gives you — routes first, heavy leaves second.
 
 ## When To Use
 
-- A measured performance problem: LCP/CLS/INP, bundle size, re-renders, images, fonts, network.
+- First-load JS is bloated while much of the app is unreachable from the
+  landing route.
+- A heavy, rarely-used piece (editor, chart lib, map) rides along on every
+  page.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the performance optimization checkpoints below inside each step.
+1. **Routes are free splitting**: framework routers split per route by
+   default. If a single route is huge, split inside it, not across it.
+2. **Heavy, conditionally-used modules get `next/dynamic`/`import()`**:
+   modals, tab panels, below-fold widgets. Each dynamic import needs a
+   designed loading state (skeleton matching layout) — a layout jump at
+   chunk-load trades CLS for bytes.
+3. **Split data-heavy constants**: locale files, big lookup tables,
+   JSON datasets loaded on demand instead of bundled.
+4. **Preload deliberately**: chunks the user will certainly hit next
+   (`next/link` prefetches by default; custom `import()` on hover/idle).
+   Don't prefetch everything — that's the bundle again, just later.
+5. **Verify the split**: build output shows the chunk; the network tab shows
+   it loading only on use. Splitting that never triggers is just indirection.
 
-## Checkpoints (performance optimization)
+## Checkpoints
 
-- Measure before/after with the project's tooling (Lighthouse, profiler, bundle analysis).
-- Focus on the dominant bottleneck; no speculative optimization.
-- Ship source-level fixes: images, fonts, code-splitting, caching — only where justified.
+- Route-level splitting intact; heavy libs dynamically imported with
+  loading states.
+- No barrel-file imports defeating splitting (`rules/frontend/performance.md`).
 
 ## Done-when
 
-- Improvement validated by measurement; no regression elsewhere.
+- First-load JS of the audited route measurably dropped (numbers recorded),
+  and each split chunk loads with a designed state when exercised.

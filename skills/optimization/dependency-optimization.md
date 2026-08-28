@@ -1,30 +1,42 @@
 ---
 name: Dependency Optimization
-description: Perform a focused performance task based on measurement, bottleneck analysis and validation.
+description: Trim dependency weight and risk — swap fat libs for lean equivalents, import submodules, dedupe versions, drop unused — with install and bundle deltas recorded.
 tags:
   - optimization
 ---
 
 # Dependency Optimization
 
-## Purpose
-
-Deliver the outcome for **Dependency Optimization** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Dependencies are pre-made mistakes if unexamined. Audit the heaviest and
+riskiest packages and fix them with measured swaps.
 
 ## When To Use
 
-- A measured performance problem: LCP/CLS/INP, bundle size, re-renders, images, fonts, network.
+- Install/bundle weight creeping; duplicate libs for one job; CVE or
+  unmaintained-package alerts.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the performance optimization checkpoints below inside each step.
+1. **Rank by cost**: bundle size (bundle analyzer), install size
+   (`npm ls` + package stats), and maintenance risk (last publish, issue
+   backlog). Fix the top offenders, not everything.
+2. **Import what you use**: `lodash` → `lodash-es` per-function or native
+   equivalents; `date-fns` per-function; icon packs per-icon. Tree-shaking
+   only works when the module graph allows it (ESM, side-effect-free).
+3. **Replace, don't micro-tune, when the job is small**: `Intl.DateTimeFormat`
+   over a date lib's locale pack; `crypto.randomUUID` over a uuid lib; CSS
+   over a 40KB animation lib. Native-first (`rules/frontend/javascript.md`).
+4. **Dedupe and align**: same lib at two versions costs double; `npm dedupe`
+   / resolutions; align on one utility per job (one date lib, one fetch lib).
+5. **Remove the unused**: `depcheck`/`knip` output is a candidate list —
+   verify with grep before deleting; remove from package.json AND lockfile.
 
-## Checkpoints (performance optimization)
+## Checkpoints
 
-- Measure before/after with the project's tooling (Lighthouse, profiler, bundle analysis).
-- Focus on the dominant bottleneck; no speculative optimization.
-- Ship source-level fixes: images, fonts, code-splitting, caching — only where justified.
+- Each swap/remove has a recorded before/after (KB installed, KB shipped).
+- No new duplicate-purpose libraries introduced.
 
 ## Done-when
 
-- Improvement validated by measurement; no regression elsewhere.
+- Deltas are measured and stated, and the app still passes its full check
+  suite — a "faster" build with a broken runtime is a regression.

@@ -1,31 +1,47 @@
 ---
 name: Create Provider
-description: Perform a focused React implementation task using project conventions and applicable Rules and Standards.
+description: Compose app providers deliberately — one composed component, typed props, env-gated dev-only providers — not a JSX pyramid of twenty nested wrappers.
 tags:
   - react
 ---
 
 # Create Provider
 
-## Purpose
-
-Deliver the outcome for **Create Provider** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+The provider stack is app plumbing: every feature adds one, and the entry
+file becomes an unreadable pyramid. Compose it once, on purpose.
 
 ## When To Use
 
-- Components, hooks, context or state work in a React app.
-- Re-render/optimization or state-management decisions are being made.
+- A new context/query/theme provider is added to the app shell.
+- The root file's provider nesting is unreadable or order-dependent.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the react checkpoints below inside each step.
+1. **One composed `AppProviders` component** (`snippets/provider.tsx`):
+   the entry file renders it once; ordering lives in one place with
+   comments on why the order matters (e.g. router before theme, auth before
+   feature flags).
+2. **Order is a contract**: providers that depend on others (query client
+   before hooks that use it, i18n before components that translate) are
+   ordered explicitly; a reorder regression is worse than the verbosity it
+   saved.
+3. **Props threaded, not assumed**: providers needing config (API base,
+   keys) get it via props from the entry — no env reads deep inside
+   provider files.
+4. **Dev-only and conditional providers gated**: devtools, mock service
+   worker, storybook decorators — included by env check, not by comment
+   toggling.
+5. **Keep each provider thin**: a provider that fetches its own data or
+   owns business logic becomes a god object; it should provide state /
+   utilities and let consumers fetch.
 
-## Checkpoints (react)
+## Checkpoints
 
-- Component structure matches project conventions; props typed; one component per file.
-- State as local as possible; derived values computed, not duplicated; Rules of Hooks.
-- Stable list keys; memoization only where profiling shows a cost.
+- Single composed provider at the entry; order documented for dependencies.
+- Config via props; dev-only providers env-gated.
 
 ## Done-when
 
-- Component/hook follows conventions; build/typecheck/tests pass.
+- The app boots identically after the change, the provider list is legible
+  in one screen, and removing the new provider breaks nothing but its own
+  feature.

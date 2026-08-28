@@ -1,29 +1,46 @@
 ---
 name: Create Types
-description: Perform a focused TypeScript task with strict type safety and explicit runtime boundaries.
+description: Design types for a domain — unions over booleans, derived over duplicated, minimal exports — types that make invalid states unrepresentable.
 tags:
   - typescript
 ---
 
 # Create Types
 
-## Purpose
-
-Deliver the outcome for **Create Types** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Good types make wrong code not compile. Design the domain's types so the
+compiler catches the mistakes humans would otherwise find in QA.
 
 ## When To Use
 
-- Typed code work where type safety and runtime boundaries matter.
+- A new domain (entity, feature state, form values) needs its type layer.
+- Types are being written by copy-paste and drift between files.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the typescript checkpoints below inside each step.
+1. **Unrepresentable invalid states**: mutually exclusive options are
+   unions, not booleans (`status: "draft" | "sent" | "failed"` beats
+   `isSent` + `isFailed`, which compile fine into nonsense). State machines
+   become discriminated unions (`snippets/typescript/async-result.ts`).
+2. **Derive, don't duplicate**: `type User = z.infer<typeof UserSchema>`,
+   `Pick<User, "id" | "name">`, `ReturnType<typeof fn>` — one declaration,
+   everything else derived (`typescript/utility-types`). Two hand-written
+   shapes that must stay in sync is a bug factory.
+3. **Narrow the domain**: `string` for an email/id/status is `string`-
+   shaped permission to be wrong — branded/union types where confusion is
+   plausible (`snippets/typescript/brand-type.ts`).
+4. **Minimal exports**: export the types consumers need, not the internal
+   machinery; component props typed explicitly (no inferred `any` from
+   default props); avoid `I`/`T` prefixes unless the project uses them.
+5. **Precision where it bites**: `Record<OrderStatus, number>` instead of
+   a loose object — exhaustiveness for free; `as const` for literal lists
+   and their derived unions.
 
-## Checkpoints (typescript)
+## Checkpoints
 
-- Explicit typed boundaries (DTOs/contracts); narrow at edges; avoid `any`.
-- Discriminated unions/nullable handling for states; generics only where they earn use.
+- Invalid states unrepresentable (unions/discriminators, not boolean soup).
+- Types derived from one source; no parallel hand-written shapes.
 
 ## Done-when
 
-- Strict type-check passes; no unsound casts introduced.
+- Breaking the domain's rules produces a compile error (try one
+  deliberately — that's the test), and consumers get types by derivation.

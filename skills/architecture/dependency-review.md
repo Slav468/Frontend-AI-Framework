@@ -1,32 +1,43 @@
 ---
 name: Dependency Review
-description: Perform a focused architecture task while preserving clear boundaries, dependency direction and maintainability.
+description: Audit what the change pulls in — new packages, deep imports, version drift, dead dependencies — before they harden into architecture.
 tags:
   - architecture
 ---
 
 # Dependency Review
 
-## Purpose
-
-Deliver the outcome for **Dependency Review** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Every new import is a long-term commitment. Review the dependency surface of
+a changeset or module before it becomes load-bearing.
 
 ## When To Use
 
-- A module/feature is extracted, split, moved or has unclear ownership.
-- Coupling, boundaries or folder structure need a reviewed adjustment.
+- A PR adds packages or imports across module/package boundaries.
+- Bundle size, install weight or "who depends on whom" questions arise.
 
-## Process
+## What to check
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the architecture checkpoints below inside each step.
+- **Necessity**: does the codebase already solve this? One utility function
+  doesn't justify a library; check `shared/`/utils first. A 3-line helper
+  beats a 40-dependency transitive tree.
+- **Weight and health**: bundle impact (tree-shakeable? ESM?), last publish,
+  open issues, install size. A library unmaintained for 2+ years is a finding,
+  not a style preference.
+- **Import hygiene**: deep imports (`pkg/dist/esm/sub/module`) bypass the
+  package's public API and break on upgrades; barrel imports that defeat
+  tree-shaking; side-effectful module-level setup.
+- **Direction**: does the import create a cycle or invert the intended
+  layering (`rules/architecture/dependencies.md`)? `madge`/`dpdm` if present,
+  otherwise trace manually.
+- **Version drift**: same library at two versions across workspaces; peer
+  dep conflicts; duplicated functionality (two date libs, two state libs).
 
-## Checkpoints (architecture)
+## Checkpoints
 
-- Single responsibility per file/module; dependencies point inward, not up.
-- Coupling is actually reduced, not reshuffled; boundaries are explicit.
-- Shared code lives in a shared location; no cross-feature imports.
-- Migration kept minimal and reversible; dead code removed in-scope.
+- New packages justified vs existing alternatives, with size/health noted.
+- No deep imports or layering violations; no version drift introduced.
 
 ## Done-when
 
-- Boundaries clear, references updated, no new circular/cross-layer imports.
+- The dependency delta of the change is listed (added/removed + why), and
+  anything removed is actually gone from package.json and lockfile.

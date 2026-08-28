@@ -1,29 +1,57 @@
 ---
 name: Typography Review
-description: Perform a focused UI implementation or review task with accessibility, responsiveness and design consistency.
+description: Audit text presentation — type scale conformance, line length and height, hierarchy, truncation — so text is readable and hierarchy legible at every size.
 tags:
   - ui
 ---
 
 # Typography Review
 
-## Purpose
-
-Deliver the outcome for **Typography Review** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Most of the UI is text. Typography review checks the type system is
+conformed to and that text survives real content — the long title, the
+translated string, the cramped viewport.
 
 ## When To Use
 
-- UI implementation or review where design consistency, responsive behavior and accessibility matter.
+- Reviewing text-heavy changesets, or hierarchy/readability complaints.
 
-## Process
+## What to check
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the ui checkpoints below inside each step.
+- **Scale conformance**: font sizes/weights/line-heights from the type
+  scale (`scss/design-tokens`); one-off sizes are findings. Weights limited
+  to the scale (a random 550 breaks loading of that font face if not
+  shipped).
+- **Hierarchy legible**: at arm's length, headings vs body vs captions are
+  distinguishable by more than size alone (weight/color/spacing) — and no
+  skipped levels in the document outline (h1→h3 is an a11y bug).
+- **Measure (line length)**: body text ~45–75 characters per line
+  (`max-width` in `ch`); full-bleed paragraphs are the classic readability
+  bug.
+- **Line-height and rhythm**: body ≥1.5; headings tighter but not
+  colliding; `text-wrap: balance/pretty` for headings/paragraphs where
+  supported.
+- **Truncation as a decision**: `text-overflow: ellipsis` needs
+  `min-width: 0` in flex/grid to work at all, a `title`/tooltip for the
+  full value, and a line-count rule (1 line? 2?) — silent truncation of
+  user-critical data (names, amounts) is a finding.
+- **Real-content stress**: longest realistic strings, CJK/RTL if
+  localized, all-caps letter-spacing, numbers in tables (`tabular-nums`
+  for alignment).
+- **Minimum sizes**: no body text below ~12px equivalents; user font-size
+  settings respected (no px-locked text that ignores zoom — use rem).
 
-## Checkpoints (ui)
+## Report format
 
-- Design tokens + visual consistency; responsive to mobile; focus visible.
-- Semantic/accessible markup; `prefers-reduced-motion` respected; all interaction states.
+- `file:line` — issue → scale value or CSS fix — the readability
+  consequence.
+
+## Checkpoints
+
+- Type values from the scale; measure within range; truncation deliberate
+  and discoverable.
+- Stress-tested with longest content and rem-based scaling.
 
 ## Done-when
 
-- UI passes a11y/responsive/design checks; keyboard + screen-reader verification done.
+- Text in the audited scope conforms to the scale, survives the
+  longest-content pass, and hierarchy reads correctly at body sizes.

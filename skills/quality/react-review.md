@@ -1,30 +1,51 @@
 ---
 name: React Review
-description: Perform a focused quality or audit task and produce actionable findings with verification.
+description: Review React changes for correctness bugs hooks/rules/state — the class of issues that compiles fine and breaks in the browser.
 tags:
   - quality
+  - react
 ---
 
 # React Review
 
-## Purpose
-
-Deliver the outcome for **React Review** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Review React changes for the bugs the compiler can't see: hook rule
+violations, stale closures, derived state, effect misuse.
 
 ## When To Use
 
-- Reviewing code/UI/tests for correctness, security, accessibility, performance or standards compliance.
+- Reviewing any changeset touching components, hooks or stores.
 
-## Process
+## What to check
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the quality review checkpoints below inside each step.
+- **Hook rules**: unconditional top-level calls; deps arrays honest —
+  missing deps that read "stale value bugs waiting", deps that change every
+  render (`[]` where `[obj]` belongs, objects/arrays/functions inline).
+- **Effects**: effects for synchronizing with externals, not for deriving
+  state (compute in render) or reacting to events (handle in handlers).
+  Cleanup for subscriptions/timers/observers present; async effects guard
+  against set-state-after-unmount.
+- **State**: no duplicated/derived state; no state mirroring props; keys
+  stable and semantic (no index for reorderable lists); state updates
+  functional where they depend on previous.
+- **Render purity**: no side effects in render, no mutations of props/state
+  objects, no `Math.random()`/`Date.now()` during render.
+- **Component shape**: variant props as unions, not boolean soup; logic
+  extracted into hooks when effects+state tangle exceeds ~2 pairs; children
+  over render-flags.
+- **Lists & forms**: controlled vs uncontrolled deliberate; refs not used
+  as state; context value identity stabilized.
 
-## Checkpoints (quality review)
+## Report format
 
-- Flag severity + evidence, not preferences; suggest concrete remediation.
-- Cover trust boundaries, a11y, performance and security dimensions.
-- Do not edit code during a review task unless explicitly asked.
+- `file:line` — the concrete failure scenario (what the user sees, when) —
+  the fix. Reference `rules/frontend/react.md`/`hooks.md` where apt.
+
+## Checkpoints
+
+- Every finding is a scenario, not a style preference.
+- Hook deps and effect cleanups verified line by line in the diff.
 
 ## Done-when
 
-- Findings prioritized by severity with remediation; no unrelated changes.
+- Findings cover the hook/state/effect classes above (explicitly noting
+  "checked, clean" areas), each with a failure scenario and minimal fix.

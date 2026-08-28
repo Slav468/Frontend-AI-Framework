@@ -1,29 +1,53 @@
 ---
 name: Interaction States
-description: Perform a focused UI implementation or review task with accessibility, responsiveness and design consistency.
+description: Cover every interactive element's full state matrix — hover, focus-visible, active, disabled, loading, selected — deliberately per element, keyboard included.
 tags:
   - ui
 ---
 
 # Interaction States
 
-## Purpose
-
-Deliver the outcome for **Interaction States** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+An element with a hover style but no focus ring is broken for everyone who
+doesn't use a mouse. The state matrix is small; missing cells are visible
+bugs.
 
 ## When To Use
 
-- UI implementation or review where design consistency, responsive behavior and accessibility matter.
+- Interactive elements (buttons, links, inputs, cards, rows) are built or
+  restyled.
 
-## Process
+## The matrix per element
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the ui checkpoints below inside each step.
+- **hover**: affordance change (not for touch-primary UIs — hover lies on
+  tap).
+- **focus-visible**: keyboard-focus indicator, always visible, from
+  `snippets/scss/focus-ring.scss`; never `outline: none` without a
+  replacement. Mouse users shouldn't see it (`focus-visible`, not `focus`).
+- **active**: pressed feedback — the smallest "the click registered" cue.
+- **disabled**: reduced-contrast but still perceivable, plus a reason where
+  the user is stuck (tooltip/title/text) — a silent disabled button is a
+  dead end. Disabled ≠ hide when the element explains the feature.
+- **loading**: on async actions the control itself shows progress and
+  blocks double-submit (`aria-busy`), keeping its width (no layout jump).
+- **selected/current**: for toggles, tabs (`aria-selected`/`aria-current`),
+  and list rows — a selected state distinguishable beyond color.
 
-## Checkpoints (ui)
+## Method
 
-- Design tokens + visual consistency; responsive to mobile; focus visible.
-- Semantic/accessible markup; `prefers-reduced-motion` respected; all interaction states.
+1. Write the matrix for the element before styling: which of the seven
+   states exist, what each shows.
+2. States compose: disabled+loading, selected+hover — define combinations
+   that can co-occur.
+3. Verify by keyboard tab-through and by forcing async (throttle network)
+   to see loading states.
+
+## Checkpoints
+
+- Every interactive element has designed focus-visible and active states.
+- Loading on async actions with double-submit guard; disabled explains or
+  is paired with context.
 
 ## Done-when
 
-- UI passes a11y/responsive/design checks; keyboard + screen-reader verification done.
+- Tab-only traversal shows a visible focus state on every interactive
+  element, and the matrix has no "undefined" cells in the built UI.

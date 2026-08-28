@@ -1,30 +1,50 @@
 ---
 name: Seo Review
-description: Perform a focused quality or audit task and produce actionable findings with verification.
+description: Review changes for SEO impact — indexability, renderability, metadata, structured data, crawl hygiene — from the crawler's point of view.
 tags:
   - quality
+  - seo
 ---
 
 # Seo Review
 
-## Purpose
-
-Deliver the outcome for **Seo Review** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Review like a crawler: can it reach the page, render the content, and
+understand what it is?
 
 ## When To Use
 
-- Reviewing code/UI/tests for correctness, security, accessibility, performance or standards compliance.
+- Changesets touching routes, metadata, rendering strategy, or content
+  structure of public pages.
 
-## Process
+## What to check
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the quality review checkpoints below inside each step.
+- **Indexability**: pages that should rank aren't noindexed (or in robots.txt
+  by accident); staging/preview environments are; canonicals correct and
+  self-referential on canonical pages.
+- **Renderability**: content-critical text present in server-rendered HTML
+  (curl the page, not the browser); client-only rendering of primary content
+  is a finding; internal links are real `<a href>`, not click handlers.
+- **Metadata**: unique title/description per route, one `<h1>`, logical
+  heading order (no skipped levels), descriptive link text ("read more" with
+  no context is a finding).
+- **Structured data**: JSON-LD present and valid for the page type
+  (Article, Product, Breadcrumb) where the project uses it.
+- **Media & perf**: images with alt text, sitemap includes new routes,
+  LCP-relevant resources prioritized (perf is ranking).
+- **Redirects & params**: moved pages 301 (not JS redirects), parametric
+  duplicates (sort/filter) handled via canonical or robots.
 
-## Checkpoints (quality review)
+## Report format
 
-- Flag severity + evidence, not preferences; suggest concrete remediation.
-- Cover trust boundaries, a11y, performance and security dimensions.
-- Do not edit code during a review task unless explicitly asked.
+- `file:line` — finding — crawler/user impact — fix. Verify claims against
+  the built HTML (`curl`), not dev-server output.
+
+## Checkpoints
+
+- Curl-test the changed route: content, meta, canonical visible in HTML.
+- robots/sitemap/noindex state correct for every affected route + env.
 
 ## Done-when
 
-- Findings prioritized by severity with remediation; no unrelated changes.
+- The changeset's SEO impact is reviewed from fetched production-like HTML,
+  findings ranked by traffic impact, and fixes verified in the build.

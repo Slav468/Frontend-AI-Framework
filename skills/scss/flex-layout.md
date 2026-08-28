@@ -1,30 +1,48 @@
 ---
 name: Flex Layout
-description: Perform a focused CSS/SCSS task while preserving maintainable selectors, responsive behavior and design tokens.
+description: Build one-dimensional layouts with flexbox correctly — direction, gap, wrap, alignment, min-width traps — and know when grid is the right tool instead.
 tags:
   - scss
 ---
 
 # Flex Layout
 
-## Purpose
-
-Deliver the outcome for **Flex Layout** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Flexbox is for one axis: a row of items or a column of blocks. Most flex
+bugs are direction confusion, forgotten wrapping, or the min-width squeeze.
 
 ## When To Use
 
-- SCSS/Sass styles, tokens, responsive layout or theming work.
+- Toolbars, button rows, form rows, card internals, nav bars — items in one
+  direction with dynamic sizing.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the scss / styling checkpoints below inside each step.
+1. **`gap`, not margins-between-children**: spacing via `gap` handles wrap,
+   first/last, and never needs `:last-child` hacks (`snippets/scss/flow.scss`).
+2. **Wrapping is a decision**: `flex-wrap: wrap` for content-driven rows
+   (tag lists, toolbars); nowrap with `min-width: 0` on shrinking items for
+   controlled bars. A row that overflows on narrow screens forgot one of
+   these.
+3. **The min-width squeeze**: flex items can't shrink below content size by
+   default — text truncation inside flex needs `min-width: 0` on the
+   flexing child. The "flex child ignores overflow: hidden" mystery is this.
+4. **Alignment pairs**: `justify-content` on the main axis, `align-items`
+   on the cross axis — say which axis you're solving before writing
+   `center` five times. `align-self`/`margin-inline-start: auto` for the
+   one-off pusher.
+5. **Flex vs grid honestly**: two-dimensional placement (rows AND columns
+   aligned) is grid's job — flex in a grid costume produces brittle
+   `calc()` hacks (`scss/grid-layout` for those).
+6. **Growth ratios explicit**: `flex: 1` vs `flex: 0 0 auto` chosen per
+   item; the sidebar that randomly grows forgot which children may flex.
 
-## Checkpoints (scss / styling)
+## Checkpoints
 
-- Design tokens used; no magic values; file/partial architecture respected.
-- Responsive approach (breakpoints/container queries) and `prefers-reduced-motion` handled.
-- Focus-visible and interaction states styled consistently.
+- Gap-based spacing; wrap/min-width handled; axis alignment deliberate.
+- No overflow at supported widths; layout holds at content extremes
+  (longest label, empty state).
 
 ## Done-when
 
-- Styles follow token/architecture conventions; no style regressions.
+- The layout verified at extreme content (longest string, no content) and
+  narrow/wide widths without overflow or squashed text.

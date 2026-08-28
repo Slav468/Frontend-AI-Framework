@@ -18,5 +18,6 @@ include:
     - api/pagination
     - api/error-normalization
     - api/authentication
+    - api/authorization
     - api/file-upload
     - api/caching

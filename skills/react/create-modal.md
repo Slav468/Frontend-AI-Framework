@@ -1,31 +1,47 @@
 ---
 name: Create Modal
-description: Perform a focused React implementation task using project conventions and applicable Rules and Standards.
+description: Build a dialog with correct focus management, stacking, scroll-lock and dismissal rules — the a11y and z-index traps solved once, per templates/react/modal.md.
 tags:
   - react
+  - a11y
 ---
 
 # Create Modal
 
-## Purpose
-
-Deliver the outcome for **Create Modal** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+A modal steals focus and traps it, blocks scroll, and stacks above
+everything. Every one of those is a chance to break. Use the project's
+dialog primitive; if building one, get the lifecycle right.
 
 ## When To Use
 
-- Components, hooks, context or state work in a React app.
-- Re-render/optimization or state-management decisions are being made.
+- A dialog/sheet/drawer is needed and the project has no primitive yet.
+- The existing modal misbehaves (focus leaks, scroll bleeds, Esc closes data).
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the react checkpoints below inside each step.
+1. **Start from `templates/react/modal.md`** (`snippets/modal.tsx`): portal
+   to body, `role="dialog"` + `aria-modal`, accessible name from the title.
+2. **Focus lifecycle**: focus moves into the dialog on open (first
+   focusable, or the dialog itself), tabs are trapped inside, focus returns
+   to the trigger on close. A modal that drops focus on the body is a
+   screen-reader blackout.
+3. **Dismissal rules**: Esc and backdrop click close non-critical dialogs —
+   but a form with unsaved data must confirm, not vaporize the user's work.
+   Decide per-dialog; don't make destructive flows Esc-dismissable.
+4. **Scroll lock without layout shift**: lock body scroll and compensate the
+   scrollbar width; nested/stacked modals count locks (opening modal B
+   while A is open must not unlock on B's close).
+5. **State and placement**: open/close state owned by the caller (controlled
+   component); the modal doesn't self-close on route change silently —
+   navigate-and-close is an explicit decision. Loading/error content inside
+   the modal designed like any other container.
 
-## Checkpoints (react)
+## Checkpoints
 
-- Component structure matches project conventions; props typed; one component per file.
-- State as local as possible; derived values computed, not duplicated; Rules of Hooks.
-- Stable list keys; memoization only where profiling shows a cost.
+- Focus trapped, restored, and announced; Esc/backdrop per dismissal rules.
+- Scroll locked with no shift; stacking verified with two open dialogs.
 
 ## Done-when
 
-- Component/hook follows conventions; build/typecheck/tests pass.
+- Keyboard-only use opens, fills, submits or cancels, and closes with focus
+  back on the trigger; screen reader announces the dialog by name.

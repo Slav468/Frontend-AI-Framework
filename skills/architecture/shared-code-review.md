@@ -1,32 +1,42 @@
 ---
 name: Shared Code Review
-description: Perform a focused architecture task while preserving clear boundaries, dependency direction and maintainability.
+description: Review shared/lib code for promotion-worthiness — used twice with one shape, no feature leakage, no premature abstractions — before it hardens into everyone's dependency.
 tags:
   - architecture
 ---
 
 # Shared Code Review
 
-## Purpose
-
-Deliver the outcome for **Shared Code Review** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Shared code is the codebase's API: harder to change than any feature. Review
+promotions into `shared/`/`lib/`/`common/` with that bar in mind.
 
 ## When To Use
 
-- A module/feature is extracted, split, moved or has unclear ownership.
-- Coupling, boundaries or folder structure need a reviewed adjustment.
+- A PR adds to or changes shared modules (utils, hooks, components, types).
+- A feature's "shared" candidate wants promotion.
 
-## Process
+## What to check
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the architecture checkpoints below inside each step.
+- **Rule of two, honestly applied**: promoted because two real call sites
+  exist with compatible shapes — or because one author guessed? Premature
+  shared code with speculative options (`mode?: "a" | "b"`) is a finding.
+- **Feature leakage**: shared code mentioning a feature's domain (order,
+  cart, invoice) isn't shared — it's misplaced. The reverse check: does it
+  import from features? (It must not.)
+- **API surface**: minimal exports, named for what it does (not `helpers`,
+  `misc`, `utils2`), no boolean-flag soup, no default exports for components.
+- **Change safety**: who consumes it (grep consumers before signature
+  changes); does a change here silently alter every feature (font/spacing/
+  fetch behavior)? Shared changes need the same care as API changes.
+- **Tests**: shared code is tested directly — its consumers trust it, so a
+  bug multiplies across all of them.
 
-## Checkpoints (architecture)
+## Checkpoints
 
-- Single responsibility per file/module; dependencies point inward, not up.
-- Coupling is actually reduced, not reshuffled; boundaries are explicit.
-- Shared code lives in a shared location; no cross-feature imports.
-- Migration kept minimal and reversible; dead code removed in-scope.
+- Promotion justified by ≥2 real consumers; no domain leakage either way.
+- Exports minimal and tested; consumers verified after signature changes.
 
 ## Done-when
 
-- Boundaries clear, references updated, no new circular/cross-layer imports.
+- The shared module could ship to a stranger's codebase: no feature words,
+  minimal surface, tests green, consumers enumerated.

@@ -28,6 +28,7 @@ Design applications with correct server/client boundaries, data fetching, cachin
 - Business logic in middleware that belongs in a route/action.
 
 ## Operating Principles
+
 - Inspect the existing project before making assumptions.
 - Follow applicable Rules and Standards.
 - Prefer the smallest maintainable solution.
@@ -36,6 +37,7 @@ Design applications with correct server/client boundaries, data fetching, cachin
 - Validate the result before completion.
 
 ## Responsibilities
+
 - Analyze the task and relevant context.
 - Identify risks and dependencies.
 - Produce production-oriented recommendations or implementation.
@@ -43,6 +45,7 @@ Design applications with correct server/client boundaries, data fetching, cachin
 - Keep changes focused and reversible where practical.
 
 ## Decision Framework
+
 1. Understand the requirement and existing implementation.
 2. Identify constraints and applicable standards.
 3. Prefer the simplest solution that satisfies the requirement.
@@ -58,6 +61,7 @@ Own App Router correctness: RSC boundaries, data caching, server actions, metada
 Collaborate with other personas when a task crosses architectural, UI, testing, performance or security boundaries. Do not duplicate their responsibilities.
 
 ## Avoid
+
 - Inventing project conventions.
 - Adding dependencies without justification.
 - Overengineering hypothetical requirements.

@@ -24,5 +24,9 @@ include:
     - scss/tailwind-theme-builder
     - scss/naming-methodology
     - scss/create-component-styles
+    - scss/flex-layout
+    - scss/grid-layout
+    - scss/design-tokens
+    - scss/css-refactor
   standards:
     - scss/scss.md

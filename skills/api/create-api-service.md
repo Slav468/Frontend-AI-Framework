@@ -1,44 +1,47 @@
 ---
 name: Create Api Service
-description: Perform a focused API integration task with explicit contracts, error handling and secure boundaries.
+description: Build a typed service module for a backend domain — single request core, runtime-validated contracts, normalized errors, cancellation — not per-component fetch calls.
 tags:
   - api
 ---
 
 # Create Api Service
 
-## Purpose
-
-Deliver the outcome for **Create Api Service** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Turn a pile of `fetch` calls into one service module the whole feature
+consumes: typed in/out, one error taxonomy, one place to change headers.
 
 ## When To Use
 
-- A backend boundary is new or changing: endpoints, services, data fetching, error handling.
-- An integration needs typed contracts, auth, retries, upload/download or pagination.
+- A new backend domain appears (orders, users, billing) and components start
+  fetching directly.
+- Existing call sites duplicate base-URL/headers/error handling with drift.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the api integration checkpoints below inside each step.
+1. **Start from the project pattern**, not a blank file:
+   `templates/api/service.md` + `snippets/api-service.ts` define the shape
+   (base instance, typed methods, error normalization). Extend it.
+2. **One request core**: base URL, auth headers, timeout, and interceptors
+   live once in the client factory. A service method adds only the path,
+   params and schema.
+3. **Validate at the boundary**: response schema (zod/valibot) parses the
+   payload; the parse result is the type. `as SomeDto` is not validation —
+   it's a wish. On schema mismatch, fail as a data error, not a crash.
+4. **Methods are named for the domain** (`getInvoice(id)`, `createInvoice`),
+   accept typed params, and are side-effect-free. Pagination/filter params are
+   objects, not loose strings (`snippets/api/query-string.ts`).
+5. **Cancellation is a parameter**: methods accept `AbortSignal`
+   (`snippets/api/abort-controller.ts`) so callers can cancel on
+   unmount/supersede.
 
-## Domain specifics
+## Checkpoints
 
-- **Shape first**: define the service surface before writing it — methods
-  map to use cases (`getPosts`, `createPost`), not to raw endpoints; the
-  component never builds URLs itself.
-- **One schema source**: zod/valibot schemas define request/response and
-  TS types are inferred from them (`z.infer`) — hand-written interfaces
-  next to a validator will drift. Validate at the boundary on read; trust
-  nothing past it.
-- **Error taxonomy in the service, not the component**: transport (offline/
-  timeout/5xx), validation (4xx), business (domain) errors normalize into
-  typed variants here — components switch on the variant, never on `status`.
-- **Instance config lives here**: base URL, auth header injection, timeout
-  default, retry policy (idempotent methods only, backoff), `AbortSignal`
-  pass-through. Components receive promises that are already cancellable.
-- **Auth**: token attach/refresh in interceptors; 401 handling is a service
-  decision (logout/redirect), not per-component `catch`.
-- Pattern: `templates/api/service.md`, code: `snippets/api-service.ts`.
+- Contract types come from the schema, single source (`rules/frontend/api.md`).
+- Errors normalized to the project taxonomy (`snippets/api/normalize-error.ts`);
+  transport/validation/business distinguishable.
+- No secrets or environment logic inside service methods.
 
 ## Done-when
 
-- Contracts typed and validated; error paths exercised for the domain's states.
+- Feature code consumes only the service (no raw fetch in components), and
+  one failure path per error class is exercised in the running app.

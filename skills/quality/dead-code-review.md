@@ -1,30 +1,52 @@
 ---
 name: Dead Code Review
-description: Perform a focused quality or audit task and produce actionable findings with verification.
+description: Find and remove unreachable, unused and commented-out code with evidence — every removal backed by a search, every "maybe used" case verified, not guessed.
 tags:
   - quality
 ---
 
 # Dead Code Review
 
-## Purpose
-
-Deliver the outcome for **Dead Code Review** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Dead code is read by every future maintainer. Remove it with proof, not a
+hunch — and keep git as the archive.
 
 ## When To Use
 
-- Reviewing code/UI/tests for correctness, security, accessibility, performance or standards compliance.
+- A module/feature was replaced or deleted and its leftovers linger.
+- Periodic hygiene pass, or "what does this even call" moments in review.
 
-## Process
+## What to check
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the quality review checkpoints below inside each step.
+- **Unreachable exports**: exported functions/components with zero import
+  sites (grep per symbol, including dynamic imports and string-based
+  references in configs/routes — the reason "maybe used" needs a check).
+- **Commented-out code**: delete; the git history holds it better. A
+  comment explaining *why* code is absent stays; the code itself goes.
+- **Zombie files**: components/hooks/utils imported by nothing; empty or
+  near-empty utility files; deprecated folders with one orphan inside.
+- **Disabled flags**: code behind feature flags fully rolled out (or
+  abandoned) — clean the flag and the dead branch per the flag's lifecycle.
+- **Dead dependencies**: packages whose only consumer was the deleted code
+  (see `optimization/dependency-optimization`).
 
-## Checkpoints (quality review)
+## Method
 
-- Flag severity + evidence, not preferences; suggest concrete remediation.
-- Cover trust boundaries, a11y, performance and security dimensions.
-- Do not edit code during a review task unless explicitly asked.
+1. Grep each candidate symbol across the repo (all extensions, configs
+   included) before removal.
+2. Remove in one mechanical PR — deletions only, no "while I'm here" edits.
+3. Build + full test suite + smoke the affected route in the running app.
+
+## Report format
+
+- Removed item — evidence (zero references, flag status) — LOC/package
+  delta. Anything uncertain is left and listed as "needs human check".
+
+## Checkpoints
+
+- Every removal has reference evidence; nothing removed on vibes.
+- Verification suite passes on the deletion-only diff.
 
 ## Done-when
 
-- Findings prioritized by severity with remediation; no unrelated changes.
+- The listed dead code is gone, the diff is deletions-only and green, and
+  uncertain cases are explicitly handed to a human.

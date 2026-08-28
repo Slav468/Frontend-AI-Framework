@@ -1,30 +1,51 @@
 ---
 name: Nextjs Review
-description: Perform a focused quality or audit task and produce actionable findings with verification.
+description: Review Next.js changes for framework correctness — server/client boundaries, caching semantics, metadata, route handlers — the bugs dev mode hides.
 tags:
   - quality
+  - nextjs
 ---
 
 # Nextjs Review
 
-## Purpose
-
-Deliver the outcome for **Nextjs Review** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Review Next.js changes for the bugs that only exist in production: caching
+that serves the wrong user, client/server boundary mistakes, missing
+metadata. Dev mode hides all of them.
 
 ## When To Use
 
-- Reviewing code/UI/tests for correctness, security, accessibility, performance or standards compliance.
+- Reviewing any changeset under `app/**`, `next.config.*`, or middleware.
 
-## Process
+## What to check
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the quality review checkpoints below inside each step.
+- **Server/client boundary**: `"use client"` only where needed (state,
+  effects, browser APIs); server components not importing client-only libs;
+  props crossing the boundary serializable — functions passed down are a
+  finding unless render-prop-legal.
+- **Caching semantics**: fetch/query caches with user-specific data must be
+  dynamic (`cookies()`/`auth()` usage) — statically cached personalized data
+  is a security-adjacent bug; `revalidate` windows match data freshness.
+  Route handlers: correct dynamic/static classification.
+- **Data flow**: no fetch in client components that should be server-side;
+  server actions / handlers validate input and check auth (reachable by
+  curl); secrets only in server scope.
+- **Navigation & metadata**: new routes have metadata (title/OG),
+  `not-found`/`error` boundaries at sensible segments, layouts don't
+  re-mount on nav.
+- **next.config**: image hosts configured, redirects/headers intentional,
+  no risky flags enabled to silence warnings.
 
-## Checkpoints (quality review)
+## Report format
 
-- Flag severity + evidence, not preferences; suggest concrete remediation.
-- Cover trust boundaries, a11y, performance and security dimensions.
-- Do not edit code during a review task unless explicitly asked.
+- `file:line` — severity — the production symptom (wrong data shown, slow
+  route, leak) — fix. Mark "verify in production build" for cache issues.
+
+## Checkpoints
+
+- Server/client boundary and cache classification correct per route.
+- Handlers/actions validated + authed; metadata/boundaries present.
 
 ## Done-when
 
-- Findings prioritized by severity with remediation; no unrelated changes.
+- Findings name the production behavior each would cause, and cache-sensitive
+  ones include a step to verify against the production build.

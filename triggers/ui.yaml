@@ -15,6 +15,10 @@ include:
     - ui/figma-to-code
     - ui/accessibility-audit
     - ui/frontend-design
+    - ui/ui-review
+    - ui/loading-states
+    - ui/empty-states
+    - ui/interaction-states
     - ui/shadcn-blocks
     - ui/product-showcase
     - ui/web-artifacts-builder

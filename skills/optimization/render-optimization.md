@@ -1,30 +1,46 @@
 ---
 name: Render Optimization
-description: Perform a focused performance task based on measurement, bottleneck analysis and validation.
+description: Fix actual re-render cost found in the React Profiler — memo at proven hot spots, keys and identity fixes first, memoization last.
 tags:
   - optimization
+  - react
 ---
 
 # Render Optimization
 
-## Purpose
-
-Deliver the outcome for **Render Optimization** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Memoization without a profiler is decoration. Find the component that
+actually re-renders too much or too expensively, fix the cause, and only
+then reach for memo.
 
 ## When To Use
 
-- A measured performance problem: LCP/CLS/INP, bundle size, re-renders, images, fonts, network.
+- Typing/scrolling feels janky; React DevTools Profiler shows wide render
+  storms on small interactions.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the performance optimization checkpoints below inside each step.
+1. **Profile first**: record the slow interaction in the Profiler
+   (`rules/frontend/performance.md`). Identify: which components re-render,
+   how often, how long. The fix depends on which of the three is wrong.
+2. **Fix identity at the source**: inline object/array/function props
+   recreated per render defeat memo everywhere — stabilize at the parent
+   (move constant objects out, `useCallback` only props passed to memo'd
+   children or listed in effect deps).
+3. **State colocation**: state that re-renders half the page on each
+   keystroke belongs in a smaller component (or a store selector). Move the
+   state down or the subscription narrower before memoizing anything.
+4. **Keys and lists**: index keys on reorderable lists cause full subtree
+   re-renders and state bugs; virtualize lists beyond a few hundred rows.
+5. **Memo last, with proof**: `React.memo`/`useMemo` on the profiler-verified
+   hot spot, then re-profile to confirm the win. Every memo is a contract
+   you now maintain — unearned memo is negative value.
 
-## Checkpoints (performance optimization)
+## Checkpoints
 
-- Measure before/after with the project's tooling (Lighthouse, profiler, bundle analysis).
-- Focus on the dominant bottleneck; no speculative optimization.
-- Ship source-level fixes: images, fonts, code-splitting, caching — only where justified.
+- Before/after Profiler recordings for the targeted interaction.
+- Identity fixes and state colocation applied before memoization.
 
 ## Done-when
 
-- Improvement validated by measurement; no regression elsewhere.
+- The interaction's render time/count measurably dropped (numbers recorded),
+  and no memo was added without a profiler-proven reason.

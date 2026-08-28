@@ -1,30 +1,48 @@
 ---
 name: Grid Layout
-description: Perform a focused CSS/SCSS task while preserving maintainable selectors, responsive behavior and design tokens.
+description: Build two-dimensional layouts with CSS grid — named areas, repeatable tracks, auto-fit card grids, subgrid for aligned children — without magic numbers.
 tags:
   - scss
 ---
 
 # Grid Layout
 
-## Purpose
-
-Deliver the outcome for **Grid Layout** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Grid is for two dimensions: page shells, card grids, dashboard panels, forms
+with aligned labels. Define tracks by intent, not by pixel archaeology.
 
 ## When To Use
 
-- SCSS/Sass styles, tokens, responsive layout or theming work.
+- Page-level shells, repeatable card/list grids, alignment of both rows and
+  columns.
+- A flex layout needed `calc()` gymnastics to align two axes — that's grid.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the scss / styling checkpoints below inside each step.
+1. **Track patterns over magic numbers**: `repeat(auto-fill, minmax(240px,
+   1fr))` for responsive card grids (no media queries needed), explicit
+   `grid-template-columns` for fixed shells, `minmax()` for sidebar/content
+   splits (`snippets/scss/container.scss` for page frames).
+2. **Name the areas** for page/component shells: `grid-template-areas`
+   makes the layout readable and re-orderable per breakpoint by editing a
+   string — reordering via area names beats re-parenting DOM for
+   responsive shifts.
+3. **`gap` on both axes** (`snippets/scss/flow.scss`); item placement via
+   `grid-column: span 2` / named lines — never negative margins to "fix" a
+   gap.
+4. **Subgrid when children must align to the parent's tracks** (card
+   internals aligning across a grid) where support allows; otherwise a
+   shared internal grid definition.
+5. **Overflow discipline**: tracks sized `minmax(0, 1fr)` when children can
+   overflow (prevents the 1fr-tracks-don't-shrink blowout); long unbroken
+   strings get `overflow-wrap`.
 
-## Checkpoints (scss / styling)
+## Checkpoints
 
-- Design tokens used; no magic values; file/partial architecture respected.
-- Responsive approach (breakpoints/container queries) and `prefers-reduced-motion` handled.
-- Focus-visible and interaction states styled consistently.
+- Tracks/areas declarative (no magic px in item styles); gaps via `gap`.
+- Card grids verified at 2, 5, and 50 items; shell verified at all
+  supported widths.
 
 ## Done-when
 
-- Styles follow token/architecture conventions; no style regressions.
+- The grid reflows at breakpoints by changing track/area definitions only,
+  and children align without per-item pixel hacks.

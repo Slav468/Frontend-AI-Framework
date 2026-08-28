@@ -1,32 +1,46 @@
 ---
 name: Extract Module
-description: Perform a focused architecture task while preserving clear boundaries, dependency direction and maintainability.
+description: Pull a cohesive piece of logic out of a bloated file/feature into a properly placed, well-interfaced module — without changing behavior.
 tags:
   - architecture
 ---
 
 # Extract Module
 
-## Purpose
-
-Deliver the outcome for **Extract Module** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Move a cohesive responsibility out of a file that does too much, so it can be
+found, tested and reused — with behavior provably unchanged.
 
 ## When To Use
 
-- A module/feature is extracted, split, moved or has unclear ownership.
-- Coupling, boundaries or folder structure need a reviewed adjustment.
+- A file mixes responsibilities (data + UI + formatting) and grows past the
+  team's read-in-one-sitting size.
+- The same logic is copy-pasted across features and drifts.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the architecture checkpoints below inside each step.
+1. **Choose the seam, not the scissors**: extract one responsibility with its
+   data, not a random half of a function. Name the module after the
+   responsibility; if you can't name it, it isn't one.
+2. **Placement follows the project's structure**: shared logic →
+   `shared/`/`lib/`, feature-private → stays inside the feature folder
+   (`rules/architecture/folder-structure.md`). Don't promote to shared until
+   two features actually need it.
+3. **Move, then interface**: cut-paste code, fix imports, define the public
+   interface (exported functions/types only); everything else stays private.
+   No reformatting, no "small improvements" in the move commit.
+4. **Prove behavior is unchanged**: tests moved with the code pass untouched;
+   where coverage was thin, add characterization tests BEFORE moving.
+5. **Update the origin**: the original file keeps a thin delegation or loses
+   the dead code entirely — no husk with 200 unused lines left behind.
 
-## Checkpoints (architecture)
+## Checkpoints
 
-- Single responsibility per file/module; dependencies point inward, not up.
-- Coupling is actually reduced, not reshuffled; boundaries are explicit.
-- Shared code lives in a shared location; no cross-feature imports.
-- Migration kept minimal and reversible; dead code removed in-scope.
+- One responsibility per new module; interface minimal (no "just in case"
+  exports).
+- Move commit contains only the move; behavior verified by tests run before
+  and after.
 
 ## Done-when
 
-- Boundaries clear, references updated, no new circular/cross-layer imports.
+- Old call sites use the new module, build/tests green, and the diff shows
+  move-only changes (verifiable in review).

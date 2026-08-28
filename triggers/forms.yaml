@@ -16,6 +16,7 @@ include:
     - ui/forms.md
   skills:
     - react/create-form
+    - ui/form-ux
   standards:
     - accessibility/accessibility
     - ui/ui

@@ -1,29 +1,52 @@
 ---
 name: Design Generics
-description: Perform a focused TypeScript task with strict type safety and explicit runtime boundaries.
+description: Write generics that earn their complexity — inference first, constraints where structure is relied on, defaults where sensible — and no single-use type theater.
 tags:
   - typescript
 ---
 
 # Design Generics
 
-## Purpose
-
-Deliver the outcome for **Design Generics** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+A generic is a promise: "this works for any T satisfying this constraint".
+Write them when the variance is real, not to look clever.
 
 ## When To Use
 
-- Typed code work where type safety and runtime boundaries matter.
+- A function/type works across multiple concrete shapes with their
+  relationships preserved (typed hooks, request wrappers, form utilities).
+- A utility loses type information at its boundary (returns `any`/`unknown`
+  where the caller knows the type).
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the typescript checkpoints below inside each step.
+1. **Inference is the API**: generics that must be spelled out at call
+   sites (`fn<Foo>(...)`) have failed the ergonomics test — design so T
+   flows from the arguments (`function useData<T>(fetcher: () =>
+   Promise<T>)`). Write the call site first, then make it type-check
+   without annotations.
+2. **Constrain what you rely on**: `T extends { id: string }` when you read
+   `.id`; the constraint documents the requirement and enables
+   autocomplete. No constraint = `unknown`-in-`any`-out theater.
+3. **Preserve relationships**: keyed maps (`getObjectKeys<T extends
+   object>(obj: T): (keyof T)[]`), tuple passthroughs — the classic win is
+   correlating input type to output type, not just parameterizing.
+4. **Defaults and bounds**: sensible defaults (`T = string`) for the common
+   case; defaults must not silently degrade to `any` (`T = any` is an
+   escape hatch wearing a default's clothes).
+5. **One concrete use = no generic**: if every call uses one type, delete
+   the parameter. Generics with a single instantiation are complexity debt
+   the next reader pays.
+6. **Error messages matter**: over-clever conditional types produce
+   unreadable mismatches — prefer two readable overloads over one
+   inferno-level signature when errors get cryptic.
 
-## Checkpoints (typescript)
+## Checkpoints
 
-- Explicit typed boundaries (DTOs/contracts); narrow at edges; avoid `any`.
-- Discriminated unions/nullable handling for states; generics only where they earn use.
+- Call sites need no explicit type arguments; constraints match usage.
+- No single-concrete-type generics; no `T = any` defaults.
 
 ## Done-when
 
-- Strict type-check passes; no unsound casts introduced.
+- The utility keeps precise types through its boundary (call site test:
+  the returned value's fields autocomplete), and the generic count is the
+  minimum that achieves that.

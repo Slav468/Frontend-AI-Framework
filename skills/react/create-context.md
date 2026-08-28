@@ -1,31 +1,45 @@
 ---
 name: Create Context
-description: Perform a focused React implementation task using project conventions and applicable Rules and Standards.
+description: Build a React context that solves one ambient problem — stable value identity, typed hook, no provider-nesting sprawl — following templates/react/context.md.
 tags:
   - react
 ---
 
 # Create Context
 
-## Purpose
-
-Deliver the outcome for **Create Context** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Context is for ambient data many levels deep (theme, auth, locale) — not a
+prop-drilling bypass for everything. Build it so its consumers don't
+accidentally re-render the world.
 
 ## When To Use
 
-- Components, hooks, context or state work in a React app.
-- Re-render/optimization or state-management decisions are being made.
+- Data genuinely needed by distant subtrees, changing rarely or owned at the
+  top (theme, session, i18n).
+- A prop is threaded through 4+ components that never use it themselves.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the react checkpoints below inside each step.
+1. **Start from `templates/react/context.md`** (`snippets/context.tsx`):
+   Provider + typed `useX()` hook thrown if used outside the provider —
+   an unguarded `useContext` returning `undefined` is a runtime bomb.
+2. **Split value and setters** when consumers differ: one context for
+   state, one for actions — readers don't re-render when setters change
+   (setter identity is stable anyway via `useCallback`).
+3. **Value identity**: `useMemo` the value object; every inline object
+   literal re-renders every consumer. Better: colocate state so the
+   provider rarely re-renders (e.g. keep low-frequency state in context,
+   high-frequency state in local components).
+4. **One concern per context**: a "DataContext" with theme + user + cart +
+   flags means every change re-renders everyone. Split by change frequency.
+5. **Document the contract**: what the provider owns, when values change,
+   and that consumers must not derive state from context into local state.
 
-## Checkpoints (react)
+## Checkpoints
 
-- Component structure matches project conventions; props typed; one component per file.
-- State as local as possible; derived values computed, not duplicated; Rules of Hooks.
-- Stable list keys; memoization only where profiling shows a cost.
+- Typed hook with out-of-provider guard; `useMemo`'d (or split) value.
+- Contexts split by concern/change frequency; setter identity stable.
 
 ## Done-when
 
-- Component/hook follows conventions; build/typecheck/tests pass.
+- Consumers render correctly, and a profiler check confirms unrelated
+  consumers don't re-render on unrelated context changes.

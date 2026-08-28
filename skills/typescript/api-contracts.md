@@ -1,29 +1,49 @@
 ---
 name: Api Contracts
-description: Perform a focused TypeScript task with strict type safety and explicit runtime boundaries.
+description: Derive frontend types from the real API contract — schema-first, single source, versioned drift detection — so client types stop lying about the server.
 tags:
   - typescript
+  - api
 ---
 
 # Api Contracts
 
-## Purpose
-
-Deliver the outcome for **Api Contracts** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+The client's types describe what the server sends — or they describe a
+fiction. Contracts are schema-first, derived, and checked against reality.
 
 ## When To Use
 
-- Typed code work where type safety and runtime boundaries matter.
+- A new endpoint is integrated, or client types and actual payloads have
+  drifted (the "it works but the type says otherwise" class).
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the typescript checkpoints below inside each step.
+1. **Source of truth is one of**: a shared schema package, OpenAPI/GraphQL
+   codegen, or a zod/valibot schema next to the service. Hand-written
+   interfaces beside a validator drift within weeks — derive types from the
+   schema (`z.infer`), never the reverse.
+2. **Reality check**: the type is written from the actual response (a real
+   payload, docs, or the backend team) — not from what the UI wishes.
+   Nullability, dates-as-strings, and number-ids-as-strings are the classic
+   lies.
+3. **Encode the semantics**: discriminated unions for response variants
+   (success/error), branded ids (`snippets/typescript/brand-type.ts`) so an
+   `OrderId` can't be passed as `UserId`, exact optional props.
+4. **Drift protection**: contract tests (MSW handlers replaying real
+   payloads against schemas — `snippets/testing/msw-handlers.ts`) fail the
+   build when the server changes shape; stale fixtures are worse than none.
+5. **Version boundaries**: breaking API changes get new types
+   (`InvoiceV2`), not silent edits — a type silently changing under ten
+   consumers is a refactor in disguise.
 
-## Checkpoints (typescript)
+## Checkpoints
 
-- Explicit typed boundaries (DTOs/contracts); narrow at edges; avoid `any`.
-- Discriminated unions/nullable handling for states; generics only where they earn use.
+- Types derived from one schema source; validated at the boundary
+  (`typescript/runtime-validation`).
+- Drift test/fixture covers the contract; nullability/dates verified
+  against real payloads.
 
 ## Done-when
 
-- Strict type-check passes; no unsound casts introduced.
+- Types are generated/derived from the contract source, a changed-payload
+  test exists, and no consumer hand-declares a parallel shape.

@@ -20,5 +20,7 @@ include:
     - nextjs/create-route-handler
     - nextjs/metadata
     - nextjs/seo
+    - nextjs/image-optimization
+    - nextjs/middleware
   standards:
     - nextjs/nextjs.md

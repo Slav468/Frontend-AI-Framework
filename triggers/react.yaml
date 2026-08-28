@@ -14,7 +14,11 @@ include:
   skills:
     - react/create-component
     - react/create-custom-hook
+    - react/create-context
+    - react/create-modal
     - react/data-fetching
+    - react/refactor-component
+    - react/optimize-rendering
     - react/tsx-jsx-editing
   standards:
     - react/react.md

@@ -1,32 +1,46 @@
 ---
 name: Split Feature
-description: Perform a focused architecture task while preserving clear boundaries, dependency direction and maintainability.
+description: Divide an oversized feature into deployable slices — vertical cuts that each ship value, not horizontal layers that ship nothing.
 tags:
   - architecture
 ---
 
 # Split Feature
 
-## Purpose
-
-Deliver the outcome for **Split Feature** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+A feature too big for one PR/iteration gets cut into slices that each ship
+working value — vertical cuts through UI + logic + data, not "all the types
+first".
 
 ## When To Use
 
-- A module/feature is extracted, split, moved or has unclear ownership.
-- Coupling, boundaries or folder structure need a reviewed adjustment.
+- The feature estimate exceeds one PR / sprint and the scope can't shrink.
+- Review stalls because one changeset mixes several concerns.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the architecture checkpoints below inside each step.
+1. **Cut vertically**: each slice is user-visible or user-adjacent and
+   deployable alone — "list + read", then "create", then "edit + delete".
+   Horizontal slices ("build the data layer for everything") ship no value
+   and rot while waiting.
+2. **Order by learning value**: the first slice answers the riskiest
+   questions (does the API contract hold? does the UX pattern work?) — not
+   the easiest one.
+3. **Define slice boundaries explicitly**: what each slice includes, its
+   entry point (route/button), and what's explicitly later. A slice without
+   a stated "not yet" list regrows into the whole feature.
+4. **Keep the trunk shippable**: feature-flag or hidden route for incomplete
+   slices; no `// TODO finish in Q3` dead-ends on main.
+5. **One pattern per slice**: slice 1 sets the pattern (structure, states,
+   tests); later slices copy it. If slice 2 can't reuse slice 1's shape, the
+   pattern is wrong — fix it before slice 3.
 
-## Checkpoints (architecture)
+## Checkpoints
 
-- Single responsibility per file/module; dependencies point inward, not up.
-- Coupling is actually reduced, not reshuffled; boundaries are explicit.
-- Shared code lives in a shared location; no cross-feature imports.
-- Migration kept minimal and reversible; dead code removed in-scope.
+- Each slice is independently deployable and demonstrable.
+- Slice 1 resolves the highest-risk unknown; each has an explicit out-of-scope.
+- Incomplete slices are flag-gated or unreachable from production UI.
 
 ## Done-when
 
-- Boundaries clear, references updated, no new circular/cross-layer imports.
+- The slice plan is written (3–5 slices with boundaries), the first slice is
+  merged and demonstrable, and each later slice is a copy of its pattern.

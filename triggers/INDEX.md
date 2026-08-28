@@ -18,6 +18,7 @@ commands. Load only the relevant slice — not the whole framework.
 | --- | --- | --- | --- |
 | `accessibility.yaml` | `*.tsx/*.ts` | a11y, WCAG, aria, keyboard, focus, screen reader | a11y rules + standard, `quality/accessibility-review`, accessibility-expert |
 | `api.yaml` | `api/**`, `route.ts`, `services/**` | API, endpoint, fetch | `frontend/api`, `frontend/security`, `api/create-api-service`, `api/api-review` |
+| `architecture.yaml` | `features/**`, `modules/**` | architecture, refactor, module, coupling, migration, technical debt | `architecture/*` rules, architecture create-feature/split-feature/extract-module/reduce-coupling/migration-plan/technical-debt skills, frontend-architect |
 | `behavior.yaml` | — | behave, process, verify, keep it simple, test first | behavior policies, `/clarify-task` |
 | `context.yaml` | — | context, understand the project, clarify, requirements | context policies, init/sync/context commands |
 | `debugging.yaml` | — | debug, bug, fix, error, не работает, ошибка, regression | `general/senior-mindset`, debugging skills (process, root-cause, debug-explainer), frontend-mentor persona |

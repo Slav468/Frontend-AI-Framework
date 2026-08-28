@@ -1,30 +1,47 @@
 ---
 name: Consistency Review
-description: Perform a focused quality or audit task and produce actionable findings with verification.
+description: Review a changeset for consistency with the codebase — patterns, naming, structure, error handling — so the codebase stays one codebase, not many authors' styles.
 tags:
   - quality
 ---
 
 # Consistency Review
 
-## Purpose
-
-Deliver the outcome for **Consistency Review** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+The reviewer's quiet duty: every PR either reinforces the project's existing
+patterns or forks them. This review catches forks.
 
 ## When To Use
 
-- Reviewing code/UI/tests for correctness, security, accessibility, performance or standards compliance.
+- Reviewing any non-trivial changeset before approval.
 
-## Process
+## What to check
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the quality review checkpoints below inside each step.
+- **Pattern match**: does the change do things the way neighboring code
+  does — same data-fetch approach, same state placement, same modal/tooltip
+  mechanism? Two ways to solve one problem in one repo is a finding.
+- **Naming**: files, components, hooks, functions follow the established
+  vocabulary (`rules/general/naming.md`). `getUserData` next to twenty
+  `fetchUser`s is drift.
+- **Structure**: new files in the folders siblings use; private helpers not
+  exported "for later"; feature boundaries respected.
+- **Error & logging style**: errors handled the project way (taxonomy,
+  boundaries, toasts), logs via the project's logger (`rules/frontend/logging.md`).
+- **Styling**: the recorded methodology (`rules/styling/naming-methodology.md`),
+  tokens over hard-coded values, no private breakpoint scale.
+- **Tests**: follow the existing test conventions (helpers, factories,
+  naming), not a private style.
 
-## Checkpoints (quality review)
+## Report format
 
-- Flag severity + evidence, not preferences; suggest concrete remediation.
-- Cover trust boundaries, a11y, performance and security dimensions.
-- Do not edit code during a review task unless explicitly asked.
+- `file:line` — "codebase does X (at `<path>`), this change does Y" — pick
+  one: align to X or record a deliberate new pattern in `context/decisions.md`.
+
+## Checkpoints
+
+- Each inconsistency points at the existing pattern it diverges from.
+- Deliberate new patterns are recorded, not silently mixed.
 
 ## Done-when
 
-- Findings prioritized by severity with remediation; no unrelated changes.
+- The changeset either follows existing patterns everywhere or explicitly
+  introduces and records the new pattern — no silent third way.

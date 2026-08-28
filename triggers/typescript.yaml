@@ -13,3 +13,6 @@ include:
   skills:
     - typescript/type-review
     - typescript/type-narrowing
+    - typescript/remove-any
+    - typescript/runtime-validation
+    - typescript/discriminated-unions

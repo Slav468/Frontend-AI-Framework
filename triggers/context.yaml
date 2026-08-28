@@ -18,6 +18,8 @@ include:
     - sync-context
     - clarify-task
     - write-docs
+  skills:
+    - architecture/analyze-project
   workflows:
     - analysis/init-context
     - analysis/sync-context

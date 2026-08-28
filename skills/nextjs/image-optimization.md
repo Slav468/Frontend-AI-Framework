@@ -1,31 +1,45 @@
 ---
 name: Image Optimization
-description: Perform a focused Next.js task while preserving the project's rendering, routing and data-fetching architecture.
+description: Serve images that cost what they should — next/image sizing, priority hints, correct formats, no layout shift — instead of raw <img> with vibes.
 tags:
   - nextjs
+  - optimization
 ---
 
 # Image Optimization
 
-## Purpose
-
-Deliver the outcome for **Image Optimization** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Images are usually the page's heaviest bytes. Serve sized, well-formatted,
+non-shifting images or the LCP report will name you.
 
 ## When To Use
 
-- Pages, layouts, route handlers or components in a Next.js (App/Pages Router) project.
-- Rendering, data-fetching or caching decisions are being made for a route.
+- Images are added to any page, or Lighthouse flags LCP/CLS from media.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the next.js checkpoints below inside each step.
+1. **`next/image` by default**: it sizes, formats (AVIF/WebP) and lazy-loads.
+   Raw `<img>` needs an explicit reason (SVG icons, special art direction)
+   and a comment saying it.
+2. **Set `width`/`height` or `fill` + sized container** — the anti-CLS rule.
+   Layout shift from images loading late is a preventable Core Web Vitals
+   failure, and `sizes` mis-declared means the browser downloads 2–4× the
+   needed bytes.
+3. **`priority` for the LCP image only** (hero/above-fold): preloading
+   everything is how you make everything slower. Everything below fold stays
+   lazy — verify lazy actually triggers on scroll.
+4. **Remote images configured**: `remotePatterns` in next.config for external
+   hosts; unconfigured hosts throw at runtime, not build time — check in the
+   running app.
+5. **SVG discipline**: user-uploaded SVGs sanitized (script injection vector);
+   decorative SVGs get `aria-hidden`, meaningful ones get accessible names.
 
-## Checkpoints (next.js)
+## Checkpoints
 
-- Server/Client boundary is deliberate; `'use client'` only where interactivity/browser APIs require it.
-- Data fetching matches the route model (SSR/SSG/ISR/streaming); caching used correctly.
-- SEO metadata, loading/error boundaries and revalidation handled.
+- Every image has explicit dimensions and correct `sizes`; no CLS from media.
+- LCP image preloaded; others lazy; no full-resolution originals served to
+  mobile (`rules/frontend/performance.md`).
 
 ## Done-when
 
-- Rendering/caching correct for the route; project build passes.
+- The page's network tab shows appropriately sized images, LCP element is
+  prioritized, and Lighthouse/DevTools shows no image-driven CLS.

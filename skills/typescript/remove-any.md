@@ -1,29 +1,52 @@
 ---
 name: Remove Any
-description: Perform a focused TypeScript task with strict type safety and explicit runtime boundaries.
+description: Eliminate `any` from real code — trace the true shape, use unknown + narrowing, or justify the remainder — without breaking the runtime the types pretend to describe.
 tags:
   - typescript
 ---
 
 # Remove Any
 
-## Purpose
-
-Deliver the outcome for **Remove Any** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Every `any` switches off the compiler for everything downstream of it. The
+goal isn't zero (some are justified) — it's *every remaining `any` has a
+written reason*.
 
 ## When To Use
 
-- Typed code work where type safety and runtime boundaries matter.
+- `any` appears in the diff, in lint output (`no-explicit-any`), or a
+  codebase section is typed with escape hatches.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the typescript checkpoints below inside each step.
+1. **Classify before fixing**: (a) unknown external data → `unknown` +
+   schema validation, (b) genuinely dynamic (console args, generic passthrough)
+   → `unknown` or a proper generic, (c) legacy untyped dependency → a
+   minimal local interface for what you use, (d) temporary → `// TODO` with
+   an issue number. Only (d) may remain, briefly.
+2. **`unknown` is the honest `any`**: it forces narrowing at the use site —
+   `typeof`, `in`, schema parse, or a type guard
+   (`snippets/typescript/brand-type.ts` for the id-pattern). The narrowing
+   code you're forced to write is often the bug the `any` was hiding.
+3. **Type guards for repeated narrowing**: `function isUser(x: unknown): x
+   is User` — but the guard must actually check (a `x is User` returning
+   `true` unconditionally is an `any` with a nicer name). Schema-parse
+   where a validator exists.
+4. **Catch is `unknown`**: `catch (e)` in modern TS is `unknown` — handle
+   it via the project error taxonomy (`api/error-normalization`), never
+   `catch (e: any)`.
+5. **Silent anys**: untyped callbacks, third-party libs without types, JSON
+   parsing, `Object.entries` misuse, event handlers on dynamic elements —
+   each is its own mini-fix pattern; grep `: any`, `as any`, `<any>` to
+   find them all.
 
-## Checkpoints (typescript)
+## Checkpoints
 
-- Explicit typed boundaries (DTOs/contracts); narrow at edges; avoid `any`.
-- Discriminated unions/nullable handling for states; generics only where they earn use.
+- No new `any` from the change; existing ones converted to `unknown` +
+  narrowing, generic, or interface — or justified with TODO + issue.
+- Type guards genuinely discriminate (they'd fail on the wrong type).
 
 ## Done-when
 
-- Strict type-check passes; no unsound casts introduced.
+- The audited scope has zero unjustified `any` (grep-verified), and the
+  code compiles and behaves identically — the narrowing added was
+  behavior-preserving.

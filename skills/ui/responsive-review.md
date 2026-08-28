@@ -1,29 +1,53 @@
 ---
 name: Responsive Review
-description: Perform a focused UI implementation or review task with accessibility, responsiveness and design consistency.
+description: Audit a page/feature across real viewports and input modes — overflow, reflow, touch targets, orientation, zoom — from a device matrix, not a resized desktop window.
 tags:
   - ui
 ---
 
 # Responsive Review
 
-## Purpose
-
-Deliver the outcome for **Responsive Review** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Resizing a desktop window is not mobile testing. Review responsiveness as a
+device-and-context matrix: narrow screens, touch input, zoom, orientation,
+and bad content (the longest label in the system).
 
 ## When To Use
 
-- UI implementation or review where design consistency, responsive behavior and accessibility matter.
+- A page/feature claims responsiveness and needs verification.
+- Users report horizontal scroll, clipped UI, or tap misses on phones.
 
-## Process
+## What to check
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the ui checkpoints below inside each step.
+- **Overflow**: no horizontal scroll at any supported width; test with the
+  longest realistic content (long words, unbroken URLs, many-digit prices)
+  — the overflow only shows with real data (`overflow-wrap`/`minmax(0,)`
+  fixes).
+- **Reflow order**: content reflows in sensible order (hierarchy kept),
+  navigation reachable, nothing critical below the fold that belongs above.
+- **Touch targets**: ≥44×44px with spacing; hover-only affordances have
+  touch paths (hover menus, tooltips, drag-only interactions).
+- **Breakpoint discipline**: shared breakpoint scale
+  (`snippets/scss/media-query.scss`), mobile-first; fluid type/spacing
+  where designed; container queries for component-in-variable-width.
+- **Zoom & scaling**: 200% browser zoom / large font settings keep the
+  layout functional (WCAG reflow at 320px equivalent); no fixed-px text
+  that ignores user font size.
+- **Orientation & keyboards**: landscape mobile, and on-screen keyboard
+  pushing/covering the focused input (visual viewport, scroll-into-view).
+- **Media behavior**: images/video sized to containers, no distorted
+  aspect ratios, `object-fit` deliberate.
 
-## Checkpoints (ui)
+## Report format
 
-- Design tokens + visual consistency; responsive to mobile; focus visible.
-- Semantic/accessible markup; `prefers-reduced-motion` respected; all interaction states.
+- Viewport × issue — what breaks (screenshot/rect) — the CSS-level fix.
+  Note which are content-dependent (only with long data) vs structural.
+
+## Checkpoints
+
+- Matrix covers narrow/wide, touch, zoom 200%, and long-content cases.
+- No horizontal overflow anywhere in the matrix; targets sized.
 
 ## Done-when
 
-- UI passes a11y/responsive/design checks; keyboard + screen-reader verification done.
+- The full matrix is walked with findings fixed or ticketed, and the
+  longest-content + 200%-zoom cases demonstrably hold.

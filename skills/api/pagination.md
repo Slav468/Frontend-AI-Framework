@@ -1,33 +1,45 @@
 ---
 name: Pagination
-description: Perform a focused API integration task with explicit contracts, error handling and secure boundaries.
+description: Implement list pagination end-to-end — URL-driven page state, stable sorting, correct totals/edges, and back-button behavior that shows the same page.
 tags:
   - api
 ---
 
 # Pagination
 
-## Purpose
-
-Deliver the outcome for **Pagination** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Make long lists navigable: page state lives in the URL, requests are
+predictable, and edges (empty page, last page, stale totals) behave.
 
 ## When To Use
 
-- A backend boundary is new or changing: endpoints, services, data fetching, error handling.
-- An integration needs typed contracts, auth, retries, upload/download or pagination.
+- A list endpoint gains pagination or an existing list misbehaves on
+  navigation/back/refresh.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the api integration checkpoints below inside each step.
+1. **Page state in the URL** (`?page=3&sort=date` — `snippets/api/query-string.ts`):
+   refresh, share and back must land on the same view. State only in component
+   state is the bug this skill exists to prevent.
+2. **Request shape is explicit**: page/limit or cursor, sort field + direction,
+   filters serialized consistently. Client and server must agree on "page 0 vs
+   page 1" — off-by-one here shows as duplicated first rows.
+3. **Trust the server's metadata for edges**: `total`, `hasNext`, `pageCount`
+   from the response drive the controls. Computing "has next" by
+   `items.length === limit` breaks when the last page is exactly full.
+4. **Out-of-range pages**: after deleting the last row of the last page,
+   `page=7` returns empty — clamp back to the highest valid page instead of
+   rendering an empty state that looks like "no data".
+5. **Consistency under mutation**: deleting an item mid-list shouldn't shift
+   other rows' identities — stable keys from the server, not indexes.
+   Prefetch the next page when the control is hovered/visible if the API is cheap.
 
-## Checkpoints (api integration)
+## Checkpoints
 
-- Typed contracts at the boundary — request/response schemas, no raw `any` payloads.
-- Error normalization: transport vs validation vs business errors are distinguishable.
-- Base URL, headers and auth follow the project's service pattern (`templates/api/*` / `snippets/api-service.ts`).
-- Timeouts and `AbortSignal` wiring for long/cancellable requests.
-- No secrets in client code; sensitive operations stay server-side.
+- URL is the single source for page/sort/filter; back returns the same page.
+- Edge pages (first, last, empty, out-of-range) verified, not just page 1.
+- Server metadata drives the controls; no `items.length` heuristics.
 
 ## Done-when
 
-- Contracts typed and validated; error paths exercised for the domain's states.
+- Deep-linking to a page, refreshing and browser-back all show the same data
+  in the running app; empty and out-of-range cases render designed states.

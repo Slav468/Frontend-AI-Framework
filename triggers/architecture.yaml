@@ -1,0 +1,31 @@
+name: architecture
+match:
+  paths:
+    - "**/features/**/*"
+    - "**/modules/**/*"
+  keywords:
+    - "architecture"
+    - "refactor"
+    - "module"
+    - "structure"
+    - "coupling"
+    - "migration"
+    - "technical debt"
+    - "split"
+    - "extract"
+include:
+  rules:
+    - architecture/architecture.md
+    - architecture/modularity.md
+    - architecture/refactoring.md
+  skills:
+    - architecture/create-feature
+    - architecture/split-feature
+    - architecture/extract-module
+    - architecture/reduce-coupling
+    - architecture/migration-plan
+    - architecture/technical-debt
+  standards:
+    - architecture/architecture
+  persona:
+    - frontend-architect

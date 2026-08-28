@@ -1,33 +1,45 @@
 ---
 name: Infinite Query
-description: Perform a focused API integration task with explicit contracts, error handling and secure boundaries.
+description: Implement infinite scroll / load-more data — cursor pages, sentinel triggering, dedup, back/forward cache correctness and scroll restoration.
 tags:
   - api
 ---
 
 # Infinite Query
 
-## Purpose
-
-Deliver the outcome for **Infinite Query** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Append pages of data as the user scrolls (or clicks "load more") without
+duplicates, gaps, or a memory leak of unbounded DOM.
 
 ## When To Use
 
-- A backend boundary is new or changing: endpoints, services, data fetching, error handling.
-- An integration needs typed contracts, auth, retries, upload/download or pagination.
+- A feed, log, or list grows unboundedly and pagination links are wrong UX.
+- The backend exposes cursor/offset pages and the client must stitch them.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the api integration checkpoints below inside each step.
+1. **Prefer cursor over offset** when the backend offers it: offset pages
+   shift when rows insert concurrently (duplicates/skips); cursors don't.
+   With offset, sort by a stable column and say so.
+2. **Trigger via sentinel + IntersectionObserver** (`rootMargin` prefetch),
+   or an explicit "Load more" button when scroll hijacking is unwanted.
+   Guard the sentinel: one in-flight fetch at a time; observer events during
+   fetch are ignored, not queued as requests.
+3. **Pages are a cache, not an array appended to state**: use the project
+   query layer's infinite mode (TanStack Query `useInfiniteQuery`) so pages
+   dedupe, retry per page, and refetch coherently.
+4. **Design the ends**: initial loading (skeleton), a page loading (inline
+   indicator at list bottom), exhausted ("no more" state), page error
+   (retry button — not a toast and dead list).
+5. **Bound the DOM**: at thousands of items, virtualize the merged list;
+   infinite append without virtualization is a guaranteed jank report.
 
-## Checkpoints (api integration)
+## Checkpoints
 
-- Typed contracts at the boundary — request/response schemas, no raw `any` payloads.
-- Error normalization: transport vs validation vs business errors are distinguishable.
-- Base URL, headers and auth follow the project's service pattern (`templates/api/*` / `snippets/api-service.ts`).
-- Timeouts and `AbortSignal` wiring for long/cancellable requests.
-- No secrets in client code; sensitive operations stay server-side.
+- Cursor/page token managed by the query layer; no manual dedup hacks.
+- Concurrent-trigger guard exists; errors are per-page recoverable.
+- Exhausted and error states designed; memory bounded for long sessions.
 
 ## Done-when
 
-- Contracts typed and validated; error paths exercised for the domain's states.
+- Scrolling (or load-more) fetches pages in order with no duplicates in the
+  running app, and network tab shows exactly one request per trigger.

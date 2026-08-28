@@ -23,5 +23,6 @@ include:
     - debugging/state-debug
     - debugging/network-debug
     - debugging/production-debug
+    - typescript/typescript-debug
   personas:
     - frontend-mentor.md

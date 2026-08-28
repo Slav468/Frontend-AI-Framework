@@ -1,32 +1,44 @@
 ---
 name: Create Feature
-description: Perform a focused architecture task while preserving clear boundaries, dependency direction and maintainability.
+description: Scaffold a feature end-to-end as the project structures features — folder per convention, typed data layer, four UI states, tests — following the feature-development workflow.
 tags:
   - architecture
 ---
 
 # Create Feature
 
-## Purpose
-
-Deliver the outcome for **Create Feature** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Build a new feature slice (route/page + components + data + tests) that looks
+like it was always part of the codebase — same structure, same patterns as
+the neighboring features.
 
 ## When To Use
 
-- A module/feature is extracted, split, moved or has unclear ownership.
-- Coupling, boundaries or folder structure need a reviewed adjustment.
+- A new page/module with its own data flow and components is requested.
+- An existing feature needs a sibling (same shape, different domain).
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the architecture checkpoints below inside each step.
+1. **Clone an existing feature's shape first.** Find the closest existing
+   feature and mirror its folder layout, naming and layering — that IS the
+   project convention (`rules/architecture/folder-structure.md`). New shapes
+   need a stated reason.
+2. **Boundaries up front**: what's in scope, what's explicitly out, where the
+   feature's public interface ends (what other modules may import). Write it
+   down before the third file.
+3. **Data layer before UI**: types from the API contract, service/query
+   functions, then hooks, then components. Components never fetch directly.
+4. **Four states per data view**: loading, empty, error, success — designed,
+   not discovered (`snippets/react/*-state.tsx`). Route-level: not-found.
+5. **Tests proportional to risk**: the core logic unit-tested, one
+   component/flow test, no vanity coverage (`testing/test-strategy`).
 
-## Checkpoints (architecture)
+## Checkpoints
 
-- Single responsibility per file/module; dependencies point inward, not up.
-- Coupling is actually reduced, not reshuffled; boundaries are explicit.
-- Shared code lives in a shared location; no cross-feature imports.
-- Migration kept minimal and reversible; dead code removed in-scope.
+- Folder structure and naming mirror an existing feature, deviations justified.
+- Public interface defined; internals not importable from outside.
+- All data states + not-found handled; verification commands run.
 
 ## Done-when
 
-- Boundaries clear, references updated, no new circular/cross-layer imports.
+- The feature passes build/lint/typecheck/tests, works end-to-end in the
+  running app, and a reviewer can't tell it apart from the original features.

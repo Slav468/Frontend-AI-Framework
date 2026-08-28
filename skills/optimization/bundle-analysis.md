@@ -1,30 +1,44 @@
 ---
 name: Bundle Analysis
-description: Perform a focused performance task based on measurement, bottleneck analysis and validation.
+description: Diagnose what the JS bundle actually contains and why — before cutting anything, measure; after cutting, re-measure.
 tags:
   - optimization
 ---
 
 # Bundle Analysis
 
-## Purpose
-
-Deliver the outcome for **Bundle Analysis** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+"Bundle is slow" is not a task. This skill turns the bundle into numbers:
+which dependency, which module, why it's there.
 
 ## When To Use
 
-- A measured performance problem: LCP/CLS/INP, bundle size, re-renders, images, fonts, network.
+- First-load JS budget exceeded, or TBT/LCP implicated in JS execution.
+- Before/after any dependency change with bundle impact.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the performance optimization checkpoints below inside each step.
+1. **Measure with a real tool**: `@next/bundle-analyzer` or
+   `rollup-plugin-visualizer` on a production build (dev builds lie — no
+   minification, different tree-shaking). Save the treemap; compare against
+   the previous one, not against feelings.
+2. **Classify the biggest chunks**: (a) app code, (b) known necessary libs
+   (framework runtime), (c) fat dependencies, (d) accidental imports.
+   Only (c) and (d) are findings.
+3. **Hunt accidental imports**: the classic offenders — the whole icon pack
+   imported for 5 icons, `lodash` instead of `lodash-es`/specific modules,
+   `moment` (+locales), a server lib reaching the client via a shared file,
+   `devDependencies`-only code in the prod path.
+4. **Check duplicates**: same lib at two versions (dedupe via lockfile/
+   resolutions), two libs solving one problem.
+5. **Re-measure after each change** and record the delta. An optimization
+   without a before/after number didn't happen (`rules/frontend/performance.md`).
 
-## Checkpoints (performance optimization)
+## Checkpoints
 
-- Measure before/after with the project's tooling (Lighthouse, profiler, bundle analysis).
-- Focus on the dominant bottleneck; no speculative optimization.
-- Ship source-level fixes: images, fonts, code-splitting, caching — only where justified.
+- Analysis on production build; before/after numbers recorded.
+- Each removed/updated dependency justified with size delta.
 
 ## Done-when
 
-- Improvement validated by measurement; no regression elsewhere.
+- The report states top chunks with responsibility classification, fixes
+  applied where cheap, and the measured first-load JS delta is stated.

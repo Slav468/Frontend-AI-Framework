@@ -9,6 +9,10 @@ include:
     - code-reviewer
   skills:
     - quality/code-review
+    - quality/consistency-review
+    - quality/react-review
+    - quality/typescript-review
+    - quality/nextjs-review
     - architecture/architecture-review
     - architecture/dependency-review
   workflows:

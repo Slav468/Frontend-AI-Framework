@@ -1,30 +1,53 @@
 ---
 name: Scss Review
-description: Perform a focused quality or audit task and produce actionable findings with verification.
+description: Review style changes for cascade health — methodology conformance, specificity, token use, responsive consistency — before styles fossilize.
 tags:
   - quality
+  - scss
 ---
 
 # Scss Review
 
-## Purpose
-
-Deliver the outcome for **Scss Review** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Style reviews fail late: cascade damage is invisible until unrelated pages
+break. Check methodology, specificity and tokens in every styling diff.
 
 ## When To Use
 
-- Reviewing code/UI/tests for correctness, security, accessibility, performance or standards compliance.
+- Reviewing any changeset touching `.scss`/`.css` or inline styles.
 
-## Process
+## What to check
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the quality review checkpoints below inside each step.
+- **Methodology conformance**: selectors follow the recorded naming
+  methodology (`rules/styling/naming-methodology.md`) — BEM violations
+  (elements outside blocks, `__el__el` chains, orphan modifiers), or
+  utility/CSS-Modules mixing.
+- **Specificity**: flat selectors, no `!important` (justified exceptions
+  commented), no `#id` styling, no deep nesting (≤3 levels, `@use`-composed
+  over nested overrides).
+- **Tokens over values**: colors, spacing, radii, shadows from the token
+  scale (`rules/styling/design-tokens.md`); raw hex/px values are findings —
+  each is a future theme-breaker.
+- **Layer hygiene**: changes go in the right layer of the architecture
+  (`rules/styling/scss-architecture.md`) — no component styles written into
+  globals, no element defaults re-defined per component.
+- **Responsive**: project breakpoints only (`snippets/scss/media-query.scss`),
+  mobile-first, no one-off widths; dark/high-contrast handled via tokens if
+  the project themes.
+- **Dead & duplicate rules**: selectors matching nothing (check class usage
+  in TSX), re-declared properties, near-identical blocks that belong in a
+  placeholder/mixin.
 
-## Checkpoints (quality review)
+## Report format
 
-- Flag severity + evidence, not preferences; suggest concrete remediation.
-- Cover trust boundaries, a11y, performance and security dimensions.
-- Do not edit code during a review task unless explicitly asked.
+- `file:line` — finding — the breakage it causes later (theme change, page
+  X breaks) — the token/structure fix.
+
+## Checkpoints
+
+- Methodology + token conformance verified; specificity flat.
+- New selectors' class names actually exist in markup (or are removed).
 
 ## Done-when
 
-- Findings prioritized by severity with remediation; no unrelated changes.
+- The styling diff conforms to one methodology and the token scale, and any
+  exception is justified in a comment at the site.

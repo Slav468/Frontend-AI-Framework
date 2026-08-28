@@ -1,31 +1,51 @@
 ---
 name: Debug React
-description: Perform a focused React implementation task using project conventions and applicable Rules and Standards.
+description: Systematically debug React-specific failures — stale closures, effect loops, state mysteries, hydration mismatches — with the profiler/components tree, not guesswork.
 tags:
   - react
+  - debugging
 ---
 
 # Debug React
 
-## Purpose
-
-Deliver the outcome for **Debug React** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+React bugs hide behind "it should re-render but doesn't" or "it re-renders
+but shows old data". Use the tools that see the tree, not console.log luck.
 
 ## When To Use
 
-- Components, hooks, context or state work in a React app.
-- Re-render/optimization or state-management decisions are being made.
+- A component shows stale data, re-renders unexpectedly, or an effect fires
+  wrong.
+- Hydration mismatch or "setState on unmounted component" appears.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the react checkpoints below inside each step.
+1. **See the renders**: React DevTools Profiler / "highlight updates" —
+   confirm *whether* the expected render happens before theorizing. Half of
+   React bugs die at this step (it renders fine, the data is wrong — that's
+   a different bug).
+2. **Stale closure suspects**: effect/callback reading state without listing
+   it in deps; `[]` deps capturing initial props; timers/observers created
+   once holding old state. Fix with deps, functional updates, or refs for
+   latest-value.
+3. **Effect loop suspects**: effect setState of an object recreated every
+   render (deps change every render → loop); derive instead of sync; check
+   the network tab for the refetch storm.
+4. **State mystery**: log in the reducer/updater (one place), not in render;
+   check for state duplicated from props or two sources of truth fighting.
+5. **Hydration mismatch**: read the actual diff in the error — usually
+   Date/random/locale rendering, invalid nesting (`<p>` in `<p>`), or
+   server/client conditional on window. Make the divergent part
+   client-only (`useEffect`-set) deliberately.
+6. **Keep the fix lesson**: record root cause per `debugging/debug-explainer`
+   — React bugs recur in new costumes.
 
-## Checkpoints (react)
+## Checkpoints
 
-- Component structure matches project conventions; props typed; one component per file.
-- State as local as possible; derived values computed, not duplicated; Rules of Hooks.
-- Stable list keys; memoization only where profiling shows a cost.
+- Profiler/tree evidence collected before fixes; cause identified, not
+  guessed.
+- Fix at the cause (deps/derive/colocate), not a `useEffect` band-aid.
 
 ## Done-when
 
-- Component/hook follows conventions; build/typecheck/tests pass.
+- The symptom is gone, the root cause is stated with evidence, and a
+  regression guard (test or lint rule like exhaustive-deps) is in place.

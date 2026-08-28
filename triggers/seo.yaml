@@ -17,5 +17,6 @@ include:
     - ui/seo.md
   skills:
     - nextjs/seo
+    - quality/seo-review
   standards:
     - seo/seo

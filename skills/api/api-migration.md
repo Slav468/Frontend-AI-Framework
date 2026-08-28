@@ -1,33 +1,45 @@
 ---
 name: Api Migration
-description: Perform a focused API integration task with explicit contracts, error handling and secure boundaries.
+description: Migrate an existing integration to a new client/transport/version without breaking callers — strangler order, dual-run checks, rollback plan.
 tags:
   - api
 ---
 
 # Api Migration
 
-## Purpose
-
-Deliver the outcome for **Api Migration** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Move consumers from one API surface to another (new client lib, new endpoint
+version, fetch → service layer) one module at a time, keeping the app working
+at every commit.
 
 ## When To Use
 
-- A backend boundary is new or changing: endpoints, services, data fetching, error handling.
-- An integration needs typed contracts, auth, retries, upload/download or pagination.
+- The backend ships a new API version and the old one is deprecated.
+- The team decides to replace an ad-hoc fetch approach with the project
+  service pattern (`templates/api/service.md`, `snippets/api-service.ts`).
+- Switching data layer (e.g. raw fetch → TanStack Query, REST → tRPC).
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the api integration checkpoints below inside each step.
+1. **Inventory**: list every call site of the old surface (grep the client,
+   not memory). Count them — this is the migration size.
+2. **Order by blast radius**: start with low-traffic, low-complexity call
+   sites; keep auth/payment flows last. Never migrate everything in one PR.
+3. **Dual-run where risk is high**: call new + old, log divergence, compare
+   payloads before deleting the old path. Remove the old one only after the
+   comparison is clean in production.
+4. **Preserve the contract**: new calls produce the same normalized errors
+   (`snippets/api/normalize-error.ts`) and the same UI behavior on failure;
+   a migration that silently changes error handling is a behavior change.
+5. **Delete, don't strand**: after the last call site moves, delete the old
+   client/helpers in the same change set. Dead endpoints outlive their owners.
 
-## Checkpoints (api integration)
+## Checkpoints
 
-- Typed contracts at the boundary — request/response schemas, no raw `any` payloads.
-- Error normalization: transport vs validation vs business errors are distinguishable.
-- Base URL, headers and auth follow the project's service pattern (`templates/api/*` / `snippets/api-service.ts`).
-- Timeouts and `AbortSignal` wiring for long/cancellable requests.
-- No secrets in client code; sensitive operations stay server-side.
+- Inventory of call sites exists and the migration order is deliberate.
+- Error normalization and cancellation semantics are preserved per module.
+- Each PR is a small, revertable step; old surface fully deleted at the end.
 
 ## Done-when
 
-- Contracts typed and validated; error paths exercised for the domain's states.
+- Zero references to the old surface remain, build/tests green, and one
+  rollback point (revert of the final deletion PR) is identified.

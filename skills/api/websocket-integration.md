@@ -1,33 +1,48 @@
 ---
 name: Websocket Integration
-description: Perform a focused API integration task with explicit contracts, error handling and secure boundaries.
+description: Integrate realtime messaging (WebSocket/SSE) with reconnect/backoff, heartbeats, outbox ordering and a UI that degrades gracefully when the socket dies.
 tags:
   - api
 ---
 
 # Websocket Integration
 
-## Purpose
-
-Deliver the outcome for **Websocket Integration** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Keep a live connection useful: reconnect when it drops, detect silent death,
+and never let the UI claim "live" while the socket is closed.
 
 ## When To Use
 
-- A backend boundary is new or changing: endpoints, services, data fetching, error handling.
-- An integration needs typed contracts, auth, retries, upload/download or pagination.
+- Realtime features (chat, presence, live dashboards, notifications) are
+  added, or the existing socket reconnects unreliably / duplicates events.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the api integration checkpoints below inside each step.
+1. **Model connection states explicitly**: `connecting / open / reconnecting /
+   closed` — the UI reflects them (badge, banner, retry affordance). A silent
+   dead socket presenting stale data as live is the worst failure mode.
+2. **Reconnect with backoff + jitter**, capped, with a reset after a healthy
+   period. On reconnect, resync: refetch current state (query invalidation) —
+   messages missed while offline are recovered by fetch, not assumed.
+3. **Heartbeat/timeout**: periodic ping; if no pong within N seconds, treat
+   as dead and reconnect. Browsers do not always fire `close` on half-open
+   connections (mobile network switches) — heartbeats are the only reliable
+   signal.
+4. **Ordering and idempotency**: attach client-generated ids to outgoing
+   messages; handle server acks and duplicates. Outgoing sends while
+   disconnected go to an outbox (with a visible "unsent" state) or fail
+   explicitly — never silently vanish into a closed socket.
+5. **Lifecycle and multiplexing**: one connection per app (a manager/store),
+   not one per component; teardown on logout/route change closes the socket
+   and clears handlers — stale handler arrays are a memory leak and a
+   security smell.
 
-## Checkpoints (api integration)
+## Checkpoints
 
-- Typed contracts at the boundary — request/response schemas, no raw `any` payloads.
-- Error normalization: transport vs validation vs business errors are distinguishable.
-- Base URL, headers and auth follow the project's service pattern (`templates/api/*` / `snippets/api-service.ts`).
-- Timeouts and `AbortSignal` wiring for long/cancellable requests.
-- No secrets in client code; sensitive operations stay server-side.
+- Reconnect + backoff + resync implemented; state machine exposed to UI.
+- Heartbeat detects dead sockets; missed-time data recovered on reconnect.
+- Connection is app-scoped; cleanup verified on unmount/logout.
 
 ## Done-when
 
-- Contracts typed and validated; error paths exercised for the domain's states.
+- Killing the server (or devtools offline) shows the reconnecting state, then
+  recovers with correct data; no duplicate messages after resync.

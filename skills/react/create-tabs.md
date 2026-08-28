@@ -1,31 +1,45 @@
 ---
 name: Create Tabs
-description: Perform a focused React implementation task using project conventions and applicable Rules and Standards.
+description: Build accessible tabs — proper ARIA tablist semantics, keyboard navigation, URL-synced selection and lazy content — not styled buttons pretending to be tabs.
 tags:
   - react
+  - a11y
 ---
 
 # Create Tabs
 
-## Purpose
-
-Deliver the outcome for **Create Tabs** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Tabs are a semantics problem wearing a styling problem's clothes. The ARIA
+pattern, keyboard map and URL state matter more than the underline.
 
 ## When To Use
 
-- Components, hooks, context or state work in a React app.
-- Re-render/optimization or state-management decisions are being made.
+- Tabbed navigation within a page (panels swapped in place) is built or
+  fixed.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the react checkpoints below inside each step.
+1. **Real tab semantics**: container `role="tablist"`, buttons
+   `role="tab"` + `aria-selected` + `aria-controls`, panels
+   `role="tabpanel"` + labelled by their tab. Screen readers navigate tabs
+   as tabs only if the roles are right.
+2. **Keyboard map from the ARIA pattern**: arrows move between tabs (roving
+   `tabindex`), Home/End jump, Tab moves out of the tablist into the panel.
+   Click-only tabs are broken by definition.
+3. **Selection in the URL** when tabs are navigation-like (`?tab=billing`):
+   deep links, back button, and refresh land on the right tab. Ephemeral
+   in-component state loses all three.
+4. **Content strategy**: lazy-render panels on first activation (heavy
+   panels don't pay for unvisited tabs), keep mounted after (preserve form
+   state) unless memory demands otherwise — decide per tab group.
+5. **Not-tabs**: if the tabs navigate between pages/routes, they're links —
+   style them as navigation with `aria-current`, don't fake panels.
 
-## Checkpoints (react)
+## Checkpoints
 
-- Component structure matches project conventions; props typed; one component per file.
-- State as local as possible; derived values computed, not duplicated; Rules of Hooks.
-- Stable list keys; memoization only where profiling shows a cost.
+- ARIA roles + roving tabindex + arrow keys implemented and tested.
+- URL-synced selection (if navigation-like); lazy-mount strategy explicit.
 
 ## Done-when
 
-- Component/hook follows conventions; build/typecheck/tests pass.
+- Keyboard-only traversal works (arrows, Tab out, focus ring visible), a
+  deep link opens the right tab, and panels behave per the mount strategy.

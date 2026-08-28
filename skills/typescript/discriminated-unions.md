@@ -1,29 +1,49 @@
 ---
 name: Discriminated Unions
-description: Perform a focused TypeScript task with strict type safety and explicit runtime boundaries.
+description: Model multi-state domains as discriminated unions with exhaustive switches — the type system becomes the checklist for every new state.
 tags:
   - typescript
 ---
 
 # Discriminated Unions
 
-## Purpose
-
-Deliver the outcome for **Discriminated Unions** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+When a value can be one of several shapes, a union with a discriminant makes
+the compiler track every case — so adding a state breaks every switch until
+it's handled.
 
 ## When To Use
 
-- Typed code work where type safety and runtime boundaries matter.
+- Request state (loading/success/error), workflow statuses, message/event
+  types, form step flows — anything with exclusive states carrying
+  different data.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the typescript checkpoints below inside each step.
+1. **One literal discriminant per member**: `{ status: "loading" } |
+   { status: "success"; data: User[] } | { status: "error"; error: ApiError }`.
+   The discriminant (`status`/`type`/`kind`) is a literal — booleans as
+   discriminants multiply into impossible combinations.
+2. **Data lives on its member only**: `error` exists when status is
+   "error" — not `error?: Error` on every member. Optional fields on
+   everyone re-introduce "invalid states representable".
+3. **Exhaustive switch with a floor**: switch on the discriminant with
+   `default` calling `assertNever(x)` (`snippets/typescript/assert-never.ts`)
+   — adding a member then fails compilation, not production. Returning
+   `undefined` from an unhandled case is the bug this replaces.
+4. **Narrow with the discriminant, not casts**: `if (res.status ===
+   "success")` narrows for free; `as SuccessResponse` dodging the check is
+   the escape the union exists to remove.
+5. **Build helpers at the edges**: constructors per state
+   (`loading()`, `success(data)`, `failure(err)`) so producers can't forge
+   invalid members; consumers switch, producers construct.
 
-## Checkpoints (typescript)
+## Checkpoints
 
-- Explicit typed boundaries (DTOs/contracts); narrow at edges; avoid `any`.
-- Discriminated unions/nullable handling for states; generics only where they earn use.
+- Discriminant literal per member; member-only data; no optional-field soup.
+- Every consumer switch exhaustive with `assertNever` default.
 
 ## Done-when
 
-- Strict type-check passes; no unsound casts introduced.
+- Adding a hypothetical new state produces compile errors at every
+  unhandled switch (verified by trying it locally), and no cast-based
+  narrowing remains in the domain.

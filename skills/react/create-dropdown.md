@@ -1,31 +1,48 @@
 ---
 name: Create Dropdown
-description: Perform a focused React implementation task using project conventions and applicable Rules and Standards.
+description: Build a select/combobox/menu that behaves — keyboard, focus, outside clicks, screen-reader semantics — instead of a div that opens a div.
 tags:
   - react
+  - a11y
 ---
 
 # Create Dropdown
 
-## Purpose
-
-Deliver the outcome for **Create Dropdown** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Dropdowns are where hand-rolled components go wrong: half the interactions
+are invisible until a keyboard user or screen reader hits them. Build the
+whole behavior or use a headless lib.
 
 ## When To Use
 
-- Components, hooks, context or state work in a React app.
-- Re-render/optimization or state-management decisions are being made.
+- A select, combobox, menu, or autocomplete is built that native `<select>`
+  can't cover (rich options, async search, multi-select).
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the react checkpoints below inside each step.
+1. **Native first**: a styled `<select>` covers simple cases — use it unless
+   there's a real reason. Custom dropdowns cost you: keyboard, a11y,
+   positioning, scroll locking, mobile.
+2. **Semantics from the APM (authoring practices patterns)**: trigger with
+   `aria-expanded`/`aria-haspopup`, listbox with `aria-activedescendant` or
+   roving `tabindex`, options as `option` with `aria-selected`. Screen-reader
+   semantics are not optional polish.
+3. **Keyboard is the contract**: Enter/Space open & select, arrows move
+   (with typeahead), Escape closes and restores focus to the trigger, Tab
+   closes (menu) or moves (combobox). Test without the mouse before shipping.
+4. **Outside-click and focus-loss close**: pointer-down outside (not click —
+   it fires after selection), and onBlur/`focusout` for keyboard users.
+5. **Positioning**: portal + measured positioning (or a positioning lib)
+   that flips near viewport edges; the dropdown clipped by a parent's
+   `overflow: hidden` is the classic regression.
+6. **Async options**: loading/empty/no-results states inside the menu, not
+   a disabled trigger; debounce search (`snippets/react/use-debounce.ts`).
 
-## Checkpoints (react)
+## Checkpoints
 
-- Component structure matches project conventions; props typed; one component per file.
-- State as local as possible; derived values computed, not duplicated; Rules of Hooks.
-- Stable list keys; memoization only where profiling shows a cost.
+- Full keyboard map works; ARIA roles/attrs correct; focus restored on close.
+- Outside-click, Escape, viewport-edge positioning, and empty/loading
+  states verified in the browser.
 
 ## Done-when
-
-- Component/hook follows conventions; build/typecheck/tests pass.
+- The dropdown is operable keyboard-only with a screen reader announcing
+  options, and matches the layout at viewport edges.

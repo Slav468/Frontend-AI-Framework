@@ -1,30 +1,44 @@
 ---
 name: Network Optimization
-description: Perform a focused performance task based on measurement, bottleneck analysis and validation.
+description: Cut request cost — batching, caching, compression, HTTP priorities, waterfalls — diagnosed from the network tab, fixed at the cause.
 tags:
   - optimization
 ---
 
 # Network Optimization
 
-## Purpose
-
-Deliver the outcome for **Network Optimization** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Open the network tab on a throttled connection and watch the page load: the
+waterfall shows exactly where time goes. Fix what the picture shows.
 
 ## When To Use
 
-- A measured performance problem: LCP/CLS/INP, bundle size, re-renders, images, fonts, network.
+- Slow initial load or slow interactions; API chattiness suspected.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the performance optimization checkpoints below inside each step.
+1. **Kill waterfalls first**: sequential awaits that could be parallel
+   (`Promise.all`), request chains where B needs only an id known earlier,
+   render-time fetch cascades (parent fetch → child fetch). Waterfalls are
+   the cheapest seconds you'll ever save.
+2. **Batch and dedupe**: N small requests per render → one batched request
+   or the query layer's dedupe (identical keys share one request). N+1 API
+   patterns are the same bug at the network level.
+3. **Cache at the right layer**: HTTP caching headers for static/immutables,
+   query-layer caching + stale-while-revalidate for server data
+   (`rules/frontend/nextjs-data-caching.md`), service worker only if the
+   project already has one.
+4. **Compression and formats**: gzip/brotli on (check response headers),
+   JSON payloads trimmed (no SELECT * serialized into the client), images
+   covered by the image skill.
+5. **Measure throttled**: Fast 3G profiles, before/after timing for each
+   fix. Localhost WiFi hides every problem this skill solves.
 
-## Checkpoints (performance optimization)
+## Checkpoints
 
-- Measure before/after with the project's tooling (Lighthouse, profiler, bundle analysis).
-- Focus on the dominant bottleneck; no speculative optimization.
-- Ship source-level fixes: images, fonts, code-splitting, caching — only where justified.
+- No sequential awaits that can be parallel; N+1 patterns batched/deduped.
+- Caching layers deliberate per resource class; payloads trimmed.
 
 ## Done-when
 
-- Improvement validated by measurement; no regression elsewhere.
+- Before/after network traces show the waterfall flattened and request
+  count/bytes reduced, with numbers recorded.

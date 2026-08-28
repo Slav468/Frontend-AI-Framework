@@ -1,33 +1,48 @@
 ---
 name: File Upload
-description: Perform a focused API integration task with explicit contracts, error handling and secure boundaries.
+description: Implement uploads with progress, cancellation, retry and validation — big files, multiple files and failures are designed, not accidental.
 tags:
   - api
 ---
 
 # File Upload
 
-## Purpose
-
-Deliver the outcome for **File Upload** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Move files to the server with a UX that survives slow networks: visible
+progress, cancelable, resumable-or-retryable, and validated on both ends.
 
 ## When To Use
 
-- A backend boundary is new or changing: endpoints, services, data fetching, error handling.
-- An integration needs typed contracts, auth, retries, upload/download or pagination.
+- Avatars, attachments, imports or media uploads are added to a feature.
+- Current uploads hang silently, can't be canceled, or fail without recourse.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the api integration checkpoints below inside each step.
+1. **Choose the transport deliberately**: multipart POST for small files,
+   pre-signed URLs / chunked upload for large ones (bypasses server memory
+   limits, enables resume). The size threshold is a backend decision — ask,
+   don't guess.
+2. **Validate before bytes move**: MIME type + extension + size on the client
+   for fast feedback; the server re-validates everything (client checks are
+   UX, not security). Show the accepted types/sizes before the user picks.
+3. **Progress and cancellation are mandatory**: `XMLHttpRequest.upload.onprogress`
+   or `fetch` + `ReadableStream` for progress; `AbortController`
+   (`snippets/api/abort-controller.ts`) wired to an explicit Cancel button.
+   Closing the page mid-upload must not corrupt state (cleanup + server TTL).
+4. **Failures are recoverable**: network drop during upload → retry with
+   backoff (idempotency key for POST), partial/chunked → resume. An upload
+   that dies at 90% with no retry is the bug this skill prevents.
+5. **UI states per file**: queued, uploading (progress), processing (if
+   server-side work), done (link/thumbnail), failed (reason + retry). Multi-file
+   uploads are a list with independent states — one global spinner is not a
+   state design.
 
-## Checkpoints (api integration)
+## Checkpoints
 
-- Typed contracts at the boundary — request/response schemas, no raw `any` payloads.
-- Error normalization: transport vs validation vs business errors are distinguishable.
-- Base URL, headers and auth follow the project's service pattern (`templates/api/*` / `snippets/api-service.ts`).
-- Timeouts and `AbortSignal` wiring for long/cancellable requests.
-- No secrets in client code; sensitive operations stay server-side.
+- Client validation matches server rules; server is authoritative.
+- Progress visible, cancel works, retry exists; uploads never block the UI.
+- Server response (URL, id) is typed and validated like any other contract.
 
 ## Done-when
 
-- Contracts typed and validated; error paths exercised for the domain's states.
+- A large file and a deliberately failed upload are exercised: progress
+  shown, cancel stops it, retry recovers, and the success state is verified.

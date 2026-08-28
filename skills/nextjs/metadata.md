@@ -1,31 +1,45 @@
 ---
 name: Metadata
-description: Perform a focused Next.js task while preserving the project's rendering, routing and data-fetching architecture.
+description: Define per-route metadata (title, description, OG/Twitter, canonical, robots) via the Metadata API — unique per page, generated from real data, verified in the built HTML.
 tags:
   - nextjs
+  - seo
 ---
 
 # Metadata
 
-## Purpose
-
-Deliver the outcome for **Metadata** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Every route needs its own title/description/social cards. The Metadata API
+makes this mechanical — use it instead of hand-rolled `<head>` tags.
 
 ## When To Use
 
-- Pages, layouts, route handlers or components in a Next.js (App/Pages Router) project.
-- Rendering, data-fetching or caching decisions are being made for a route.
+- A new page/route is added, or social previews/canonicals are wrong.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the next.js checkpoints below inside each step.
+1. **Static where possible, dynamic where data-driven**: `export const
+   metadata` for fixed pages; `generateMetadata` for entity pages, pulling
+   the same data the page uses (one fetch — Next dedupes). Title templates
+   (`%s | Site`) in the root layout; every child gets a real title, never
+   the template default.
+2. **Canonical URLs**: set `alternates.canonical` on pages reachable via
+   multiple paths/params; pagination gets its own canonical, not the list's.
+3. **Social cards**: OG + Twitter with real content (`snippets/nextjs/generate-metadata.ts`).
+   Images need absolute URLs and the right dimensions — a broken preview card
+   is how most "SEO work" is judged by humans.
+4. **Robots per environment**: `robots: { index: false }` on previews/staging
+   (`metadataBase` differing per env); noindex on search results and
+   duplicated parametric views.
+5. **Verify in the build, not dev**: `curl` the deployed page and check the
+   rendered `<head>` — dev overlays and missing `metadataBase` hide these
+   bugs until production.
 
-## Checkpoints (next.js)
+## Checkpoints
 
-- Server/Client boundary is deliberate; `'use client'` only where interactivity/browser APIs require it.
-- Data fetching matches the route model (SSR/SSG/ISR/streaming); caching used correctly.
-- SEO metadata, loading/error boundaries and revalidation handled.
+- Unique title + description per route; no template fallbacks leaking.
+- Canonical, OG/Twitter, robots set deliberately per route type.
 
 ## Done-when
 
-- Rendering/caching correct for the route; project build passes.
+- Built HTML of each route type shows correct meta tags, and a social
+  preview (or validator) renders the intended card.

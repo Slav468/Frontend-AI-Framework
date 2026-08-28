@@ -1,31 +1,47 @@
 ---
 name: Deployment Review
-description: Perform a focused Next.js task while preserving the project's rendering, routing and data-fetching architecture.
+description: Pre-ship audit of a Next.js app — env vars, build output, headers, ISR/cache correctness, error monitoring, runtime config — before the deploy happens, not after.
 tags:
   - nextjs
 ---
 
 # Deployment Review
 
-## Purpose
-
-Deliver the outcome for **Deployment Review** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+The gap between "works in dev" and "works in production" is a known list of
+holes. Walk the list before shipping.
 
 ## When To Use
 
-- Pages, layouts, route handlers or components in a Next.js (App/Pages Router) project.
-- Rendering, data-fetching or caching decisions are being made for a route.
+- First deploy of an app or a major config change (hosting, caching, env).
+- Post-incident hardening of the deploy pipeline.
 
-## Process
+## What to check
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the next.js checkpoints below inside each step.
+- **Env vars**: every `process.env.X` read exists in the host's env config;
+  server-only secrets not prefixed `NEXT_PUBLIC_` (grep for leaked keys);
+  build-time vs runtime evaluation understood (values inlined into the
+  client bundle can't be rotated).
+- **Build output**: `next build` passes with types and lint — no disabling to
+  "make CI green". Check what's static vs dynamic in the route table; a
+  personalized page rendered statically is a real bug, not a note.
+- **Caching/ISR**: revalidation windows match data freshness needs
+  (`rules/frontend/nextjs-data-caching.md`); after a deploy, stale caches
+  behave intentionally.
+- **Headers & middleware**: security headers (CSP, HSTS, X-Frame-Options)
+  present; redirects/rewrites verified; middleware doesn't run on assets
+  (matcher scoped).
+- **Failure surfaces**: error monitoring wired (Sentry or similar),
+  `error.tsx`/`not-found.tsx` reachable, API 5xx rate alerts exist. Deploy
+  day is the wrong day to discover no errors are being reported.
+- **Rollback**: previous build redeployable in one command/step — verified,
+  not assumed.
 
-## Checkpoints (next.js)
+## Checkpoints
 
-- Server/Client boundary is deliberate; `'use client'` only where interactivity/browser APIs require it.
-- Data fetching matches the route model (SSR/SSG/ISR/streaming); caching used correctly.
-- SEO metadata, loading/error boundaries and revalidation handled.
+- Env audit clean; route table's static/dynamic matches intent.
+- Monitoring + error boundaries live; rollback tested at least once.
 
 ## Done-when
 
-- Rendering/caching correct for the route; project build passes.
+- The checklist ran against the actual build (not dev), every finding is
+  fixed or ticketed, and the first production error would be seen by the team.

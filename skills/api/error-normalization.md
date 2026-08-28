@@ -1,33 +1,48 @@
 ---
 name: Error Normalization
-description: Perform a focused API integration task with explicit contracts, error handling and secure boundaries.
+description: Design the error taxonomy for an integration — transport vs validation vs business vs auth errors — and normalize them once so the UI never parses raw exceptions.
 tags:
   - api
 ---
 
 # Error Normalization
 
-## Purpose
-
-Deliver the outcome for **Error Normalization** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Give every failure the same shape before it reaches UI code, so components
+switch on meaning instead of parsing `e.message`.
 
 ## When To Use
 
-- A backend boundary is new or changing: endpoints, services, data fetching, error handling.
-- An integration needs typed contracts, auth, retries, upload/download or pagination.
+- Different layers throw different shapes (Error, string, response object)
+  and UI `catch` blocks guess.
+- A feature needs distinct behavior for "offline", "invalid input", "server
+  says no", and "you're logged out".
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the api integration checkpoints below inside each step.
+1. **Define the taxonomy once** (`snippets/api/normalize-error.ts`): at minimum
+   `Network` (offline/timeout), `Validation` (4xx, retryable with fixed input),
+   `Business` (domain rule violations, user-actionable), `Auth` (401/403 →
+   re-auth/forbidden), `Unknown`. Each carries a user-safe message plus the
+   original for logging.
+2. **Normalize at the lowest layer** — the request core/interceptor — not in
+   every call site. One `catch` that maps HTTP/status/library errors to the
+   taxonomy; everything above it consumes typed errors.
+3. **Never leak raw server text to users**: server messages can be internal
+   ("SQL error at line…"). Each class maps to a user-safe message; log the
+   detail (`rules/frontend/logging.md`), show the safe one.
+4. **Keep the original error**: normalization wraps (`cause`), doesn't
+   discard — otherwise debugging production becomes impossible.
+5. **Test the mapping**: an MSW handler per class
+   (`snippets/testing/msw-handlers.ts`) proves the mapping holds; the
+   regression this prevents is "500 shows 'Invalid input'".
 
-## Checkpoints (api integration)
+## Checkpoints
 
-- Typed contracts at the boundary — request/response schemas, no raw `any` payloads.
-- Error normalization: transport vs validation vs business errors are distinguishable.
-- Base URL, headers and auth follow the project's service pattern (`templates/api/*` / `snippets/api-service.ts`).
-- Timeouts and `AbortSignal` wiring for long/cancellable requests.
-- No secrets in client code; sensitive operations stay server-side.
+- Every error path of the integration maps to exactly one taxonomy class.
+- UI code never reads `error.message` from unknown shapes.
+- 401/403 reach the auth flow, not a generic toast.
 
 ## Done-when
 
-- Contracts typed and validated; error paths exercised for the domain's states.
+- A table (or test names) shows class → user behavior, and forcing each class
+  (offline mock, 422, 403, 500) produces the mapped behavior in the app.

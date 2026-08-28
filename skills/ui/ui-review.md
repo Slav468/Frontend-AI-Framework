@@ -1,29 +1,53 @@
 ---
 name: Ui Review
-description: Perform a focused UI implementation or review task with accessibility, responsiveness and design consistency.
+description: General UI review of a changeset — visual correctness, states, a11y basics, consistency with the system — the pass every UI diff gets before a specialist review.
 tags:
   - ui
 ---
 
 # Ui Review
 
-## Purpose
-
-Deliver the outcome for **Ui Review** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+The first review any UI change gets: does it look right, behave right in
+every state, and stay inside the design system — before domain-specific
+reviews (a11y, responsive, SEO) go deep.
 
 ## When To Use
 
-- UI implementation or review where design consistency, responsive behavior and accessibility matter.
+- Reviewing any changeset that renders UI.
 
-## Process
+## What to check
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the ui checkpoints below inside each step.
+- **Visual correctness**: matches design/spec; tokens from the scales
+  (`scss/design-tokens`); alignment/rhythm consistent with neighboring UI;
+  no hardcoded one-offs.
+- **State completeness** (`ui/interaction-states`, `loading-states`,
+  `empty-states`): hover/focus/active/disabled on interactive elements;
+  loading/empty/error for data views. One missing state per element is the
+  most common UI review finding.
+- **System consistency**: existing primitives used instead of parallel
+  builds (is there already a Button/Modal?); spacing/typography patterns
+  match the system; icon set consistent.
+- **A11y basics** (deep pass in `quality/accessibility-review`): semantic
+  elements, labels, focus visible, contrast — catch the cheap ones now.
+- **Behavior**: keyboard operability of new interactions; text overflow
+  and truncation deliberate; z-index additions justified (a new z-index
+  war is a finding).
+- **Responsiveness basics** (`ui/responsive-review` for depth): no
+  overflow at the supported minimum width.
 
-## Checkpoints (ui)
+## Report format
 
-- Design tokens + visual consistency; responsive to mobile; focus visible.
-- Semantic/accessible markup; `prefers-reduced-motion` respected; all interaction states.
+- `file:line` or element — finding — the state/breakage the user hits —
+  fix or system reference ("use `<Button variant='ghost'>`").
+
+## Checkpoints
+
+- Every interactive element and data view checked against the state
+  matrices.
+- Primitives reused; deviations from the system justified.
 
 ## Done-when
 
-- UI passes a11y/responsive/design checks; keyboard + screen-reader verification done.
+- The diff is walked element by element with states exercised in the
+  browser, findings rated (blocker/should-fix/note), and system-level
+  fixes referenced rather than ad-hoc.

@@ -1,32 +1,46 @@
 ---
 name: Technical Debt
-description: Perform a focused architecture task while preserving clear boundaries, dependency direction and maintainability.
+description: Register, triage and pay down technical debt deliberately — a ledger with interest rates, not a guilt list; every debt item names its future cost and paydown trigger.
 tags:
   - architecture
 ---
 
 # Technical Debt
 
-## Purpose
-
-Deliver the outcome for **Technical Debt** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Debt is fine when it's a decision with a recorded cost and a due date. This
+skill turns "we know it's bad" into a managed ledger.
 
 ## When To Use
 
-- A module/feature is extracted, split, moved or has unclear ownership.
-- Coupling, boundaries or folder structure need a reviewed adjustment.
+- A shortcut ships deliberately (deadline, spike, uncertainty) and must not
+  be silently forgotten.
+- The team argues about "that old mess" without data on what it costs.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the architecture checkpoints below inside each step.
+1. **Register the debt where work lives** (issue, `context/decisions.md`
+   entry), not in tribal memory. Format: what was shortcut, why it was
+   acceptable then, the concrete future cost (who's slowed, how often), and
+   the trigger for paydown ("when next feature touches this file").
+2. **Triage by interest rate, not shame**: debt paid monthly by every task
+   (the god-component everyone edits, the untyped API layer) outranks the
+   ugly-but-stable module nobody touches. Leave stable ugliness alone.
+3. **Pay opportunistically**: when a task already touches the debt area,
+   budget 20–30% of the change for paydown — not a rewrite, the smallest
+   structural fix that lowers the rate.
+4. **Never piggyback debt paydown on unrelated PRs silently** — it explodes
+   the diff and hides regressions. Separate PR, referenced from the original.
+5. **Retire honestly**: closing the ledger entry states what was actually
+   done. "Fixed" entries that only renamed the problem are how ledgers rot.
 
-## Checkpoints (architecture)
+## Checkpoints
 
-- Single responsibility per file/module; dependencies point inward, not up.
-- Coupling is actually reduced, not reshuffled; boundaries are explicit.
-- Shared code lives in a shared location; no cross-feature imports.
-- Migration kept minimal and reversible; dead code removed in-scope.
+- Every deliberate shortcut lands with a ledger entry before merge.
+- Paydown triggered by proximity (task touches the area), scoped small,
+  separate from feature diffs.
 
 ## Done-when
 
-- Boundaries clear, references updated, no new circular/cross-layer imports.
+- The ledger reflects reality (entries match the code), each entry has cost
+  + trigger, and the highest-interest item has a scheduled or opportunistic
+  paydown path.

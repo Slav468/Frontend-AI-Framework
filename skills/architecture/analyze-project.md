@@ -1,32 +1,44 @@
 ---
 name: Analyze Project
-description: Perform a focused architecture task while preserving clear boundaries, dependency direction and maintainability.
+description: Build a verified map of an unfamiliar codebase — stack, structure, conventions, entry points, gotchas — recorded into context files so the next task starts warm.
 tags:
   - architecture
 ---
 
 # Analyze Project
 
-## Purpose
-
-Deliver the outcome for **Analyze Project** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Turn "I don't know this repo" into a recorded, evidence-backed map: stack,
+conventions, boundaries and known traps, saved where future tasks read first.
 
 ## When To Use
 
-- A module/feature is extracted, split, moved or has unclear ownership.
-- Coupling, boundaries or folder structure need a reviewed adjustment.
+- First task in an unfamiliar repository.
+- The project's `context/` files are empty, stale, or contradict the code.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the architecture checkpoints below inside each step.
+1. **Facts over vibes**: derive everything from `package.json`, configs,
+   directory structure and actual code — every fact marked
+   `confirmed from: <path>`. Guesses are labeled `needs human`, never
+   silently mixed into facts.
+2. **Trace one vertical slice**: pick one feature and follow it end-to-end
+   (route → component → hook → service → types). One slice teaches the real
+   conventions better than listing every folder.
+3. **Find the non-obvious rules**: where do types live? Who owns API calls?
+   How are errors surfaced? Where do tests sit? Record answers even when the
+   answer is "inconsistently, mostly X".
+4. **Note the traps**: generated code, legacy zones to not touch, env
+   requirements, build quirks. Traps unstated get rediscovered painfully.
+5. **Record**: update `context/stack.md`, `context/decisions.md`
+   (`/sync-context`). The output is the context files, not a chat answer.
 
-## Checkpoints (architecture)
+## Checkpoints
 
-- Single responsibility per file/module; dependencies point inward, not up.
-- Coupling is actually reduced, not reshuffled; boundaries are explicit.
-- Shared code lives in a shared location; no cross-feature imports.
-- Migration kept minimal and reversible; dead code removed in-scope.
+- Stack, structure and conventions all carry `confirmed from:` provenance.
+- One vertical slice traced and described.
+- Traps/exceptions recorded separately from the happy-path conventions.
 
 ## Done-when
 
-- Boundaries clear, references updated, no new circular/cross-layer imports.
+- A fresh task in this repo can start from `context/*.md` alone, and every
+  claim in them is either code-confirmed or explicitly flagged.

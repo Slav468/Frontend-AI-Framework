@@ -1,30 +1,52 @@
 ---
 name: Typescript Review
-description: Perform a focused quality or audit task and produce actionable findings with verification.
+description: Review type changes for honesty — no escapes, no lying types, boundaries validated, generics justified — types that match runtime reality.
 tags:
   - quality
+  - typescript
 ---
 
 # Typescript Review
 
-## Purpose
-
-Deliver the outcome for **Typescript Review** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Review types for truthfulness: every type claims "the runtime really looks
+like this". Find the lies — casts, escapes, types with no validator.
 
 ## When To Use
 
-- Reviewing code/UI/tests for correctness, security, accessibility, performance or standards compliance.
+- Reviewing any changeset touching `.ts`/`.tsx` types or adding libraries.
 
-## Process
+## What to check
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the quality review checkpoints below inside each step.
+- **Escapes**: `any` (and its sneaky forms — `as any`, generic default
+  `any`, untyped catch), unjustified `@ts-ignore`/`@ts-expect-error`
+  (expected-error must have the error text in a comment), non-null `!` on
+  values that can be null.
+- **Assertions**: `as X` casts — each one is a claim overriding the
+  compiler; is it justified in a comment, or is the real fix upstream
+  (validate at the boundary, narrow properly)?
+- **Boundary honesty**: external data (API, storage, URL params, user
+  input) parsed by a schema, not just annotated; types imported from the
+  schema source, not hand-duplicated.
+- **Type design**: unions over booleans where states are mutually
+  exclusive; discriminated unions for state machines; exported types
+  minimal; no `interface IThing`/`TPrefix` noise unless the project does it.
+- **Generics**: justified by actual call-site variance — a generic used with
+  one concrete type is complexity theater; constraints present where
+  structure is relied upon.
+- **Strictness regressions**: new tsconfig relaxations, function parameter
+  widening, `unknown` cast to concrete without a check.
 
-## Checkpoints (quality review)
+## Report format
 
-- Flag severity + evidence, not preferences; suggest concrete remediation.
-- Cover trust boundaries, a11y, performance and security dimensions.
-- Do not edit code during a review task unless explicitly asked.
+- `file:line` — the runtime mismatch the type hides — fix (validate, narrow,
+  or justify in a comment).
+
+## Checkpoints
+
+- No new escapes; every cast/ignore justified or fixed at the source.
+- External data validated at the boundary; types derived from schemas.
 
 ## Done-when
 
-- Findings prioritized by severity with remediation; no unrelated changes.
+- The diff's types match runtime reality at every boundary, and remaining
+  escapes are minimal, justified inline, and listed in the report.

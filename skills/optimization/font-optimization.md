@@ -1,30 +1,43 @@
 ---
 name: Font Optimization
-description: Perform a focused performance task based on measurement, bottleneck analysis and validation.
+description: Ship webfonts without layout shift or blocked text — subset, preload what renders first, declare fallback metrics, avoid FOIT/FOUT surprises.
 tags:
   - optimization
 ---
 
 # Font Optimization
 
-## Purpose
-
-Deliver the outcome for **Font Optimization** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Fonts block text rendering and cause layout shift when fallbacks don't
+match. Treat them as performance-critical assets with a metric strategy.
 
 ## When To Use
 
-- A measured performance problem: LCP/CLS/INP, bundle size, re-renders, images, fonts, network.
+- Webfonts added or swapped, or LCP/CLS reports implicate text rendering.
 
-## Process
+## Method
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the performance optimization checkpoints below inside each step.
+1. **Self-host with the framework's loader**: `next/font` (or equivalent)
+   subsets, self-hosts, and preloads automatically — no render-blocking
+   third-party request. Manual `<link>` to Google Fonts is a finding.
+2. **Preload only the fonts the first paint uses** (usually one or two
+   weights); every other weight lazy or on-use. A 5-weight family all
+   preloaded is the classic over-ship.
+3. **Subset to the script actually used**: latin-only pages don't ship
+   cyrillic+greek+latin-ext. `next/font` subsets; manual setups use
+   `unicode-range` splits.
+4. **Fallback metrics matter**: use `size-adjust`/`ascent-override` (or
+   `fontaine`) so the fallback's metrics match — the fallback-swap that
+   shifts layout by 20px is the CLS this skill kills.
+5. **`font-display` deliberate**: `swap` for body text (fast text, brief
+   FOUT), `optional` for non-critical display fonts (no shift, cached only).
+   Know which you chose and why.
 
-## Checkpoints (performance optimization)
+## Checkpoints
 
-- Measure before/after with the project's tooling (Lighthouse, profiler, bundle analysis).
-- Focus on the dominant bottleneck; no speculative optimization.
-- Ship source-level fixes: images, fonts, code-splitting, caching — only where justified.
+- Fonts self-hosted, subset, first-paint fonts preloaded.
+- Fallback metrics adjusted; measured CLS contribution ~0.
 
 ## Done-when
 
-- Improvement validated by measurement; no regression elsewhere.
+- DevTools shows fonts loading without blocking text, and a cold-cache load
+  has no font-driven layout shift (before/after numbers if changed).
