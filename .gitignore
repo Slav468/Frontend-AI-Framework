@@ -3,3 +3,12 @@ node_modules/
 .DS_Store
 Thumbs.db
 __pycache__/
+# Windows device names (prevents git add of artefacts on Windows hosts)
+nul
+con
+prn
+aux
+# Env / local
+.env*
+# Husky internal cache (v9)
+.husky/_/

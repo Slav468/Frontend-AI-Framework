@@ -3,10 +3,11 @@
   "version": "1.3.0",
   "private": true,
   "description": "Canonical frontend engineering rules, standards, skills and workflows for AI coding agents (agent-agnostic).",
-  "scripts": {
-        "validate": "node scripts/mdcheck.js && node scripts/fmcheck.js && node scripts/refscheck.js . root && node scripts/yamlcheck.js && node scripts/simcheck.js && node scripts/count.js --check",
+    "scripts": {
+    "validate": "node scripts/mdcheck.js && node scripts/fmcheck.js && node scripts/refscheck.js . root && node scripts/yamlcheck.js && node scripts/simcheck.js && node scripts/count.js --check",
     "validate:cline": "node scripts/refscheck.js . cline",
     "manifest": "node scripts/count.js",
+    "type-check:examples": "tsc --noEmit -p examples/tsconfig.json",
     "skillify": "node scripts/skillify.js",
     "scenarioify": "node scripts/scenarioify.js"
   },

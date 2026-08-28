@@ -20,6 +20,12 @@ jobs:
       - name: Run validators
         run: npm run validate
 
+      - name: "[best-effort] Type-check coded examples"
+        # examples/ is illustrative (no vendored react/zod); type-check
+        # is informational only, must not break the build.
+        continue-on-error: true
+        run: npx tsc --noEmit -p examples/tsconfig.json
+
       - name: Verify MANIFEST counts are fresh
         run: |
           cp MANIFEST.json /tmp/manifest-before.json

@@ -1,0 +1,23 @@
+// Best-effort type-check for coded examples (examples/ is illustrative,
+// external runtime deps like react/zod are NOT vendored in this repo).
+// Used by `npm run type-check:examples` locally and as a [best-effort]
+// step in CI (continue-on-error: true). Do NOT gate `npm run validate` on it.
+{
+  "compilerOptions": {
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strict": false,
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "allowJs": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+        "types": []
+  },
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules"]
+}

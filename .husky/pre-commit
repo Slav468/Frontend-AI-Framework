@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+# Local guard equivalent to the CI truthfulness policy in CLAUDE.md.
+# Heals counts first, then validates. Fails commit on any error.
+npm run manifest
+npm run validate
