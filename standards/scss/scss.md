@@ -10,8 +10,11 @@ Verifiable styling conventions: tokens, architecture, responsive behavior.
 2. **Architecture.** Follow the project's file structure (partials: tokens,
    base, components, utilities; or `@use` modules). No deep nesting beyond
    3 levels; prefer explicit class names and low specificity.
-3. **Naming.** BEM (`block__element--modifier`) or the project's chosen
-   convention — consistent, descriptive, no single-letter/generic names.
+3. **Naming.** Follow the project's methodology chosen per
+   `rules/styling/naming-methodology.md` (BEM `block__element--modifier` /
+   ITCSS / CSS Modules / utility-first — detect → ask → record). Consistent,
+   descriptive, no single-letter/generic names; never mix methodologies in
+   one codebase.
 4. **Responsive.** Mobile-first; use breakpoints from tokens. Prefer modern
    approaches where supported (container queries, `clamp()` for fluid type) over
    copy-paste media-query stacks.

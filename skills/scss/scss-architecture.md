@@ -1,6 +1,6 @@
 ---
 name: Scss Architecture
-description: Perform a focused CSS/SCSS task while preserving maintainable selectors, responsive behavior and design tokens.
+description: Organize SCSS with 7-1 structure and modern @use/@forward modules — no deprecated @import, abstracts produce no CSS, components stay context-free.
 tags:
   - scss
 ---
@@ -14,10 +14,11 @@ Deliver the outcome for **Scss Architecture** — the smallest correct change in
 ## When To Use
 
 - SCSS/Sass styles, tokens, responsive layout or theming work.
+- New partials/folders, or a legacy `@import`-based codebase being modernized.
 
 ## Process
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the scss / styling checkpoints below inside each step.
+Follow `skills/CONTRACT.md` — the canonical 8-step skill process. Apply the scss / styling checkpoints below inside each step.
 
 ## Checkpoints (scss / styling)
 
@@ -25,6 +26,13 @@ Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → 
 - Responsive approach (breakpoints/container queries) and `prefers-reduced-motion` handled.
 - Focus-visible and interaction states styled consistently.
 
+## Domain specifics
+
+- 7-1 folders: `abstracts/`, `base/`, `components/`, `layout/`, `pages/`, `themes/`, `main.scss`; abstracts emit no CSS.
+- **Modern Sass modules**: `@use` with namespaces (`@use 'abstracts/variables' as v;` → `v.$color`), `@forward` in `abstracts/_index.scss` for single-point re-exports. `@import` is a finding — deprecated, removed in Dart Sass 3.
+- Built-in modules: `math.div()` (not `/`), `sass:color` for color math.
+- Members are namespace-scoped: no global variable soup; re-exports are deliberate (`@forward`), not accidental.
+
 ## Done-when
 
-- Styles follow token/architecture conventions; no style regressions.
+- Styles follow token/architecture conventions; no style regressions; no `@import` introduced, and the structure matches 7-1.

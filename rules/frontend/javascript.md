@@ -14,11 +14,28 @@ Core JS conventions, applicable with or without a framework.
 - Use `async`/`await` over raw `.then()` chains for readability.
 - Always handle rejected promises — wrap in try/catch or attach `.catch`.
 - Avoid unnecessary sequential `await`s when calls could run in parallel (`Promise.all`).
+- Wire `AbortSignal` through async work tied to UI lifetime (unmount, route
+  change, superseded query); create it at the scope that owns the teardown.
+- Heavy CPU work goes off the main thread (Web Worker) or is chunked —
+  never freeze the interaction.
 
-## Arrays/Objects
+## DOM & Events
+
+- Event delegation on stable ancestors for dynamic lists (see `skills/javascript/dom-performance`).
+- Read layout properties in batches, then write — no read/write interleaving loops.
+- Remove listeners/observers on teardown; one `AbortController` per component scope is enough.
+- Query the DOM once and cache the reference; don't re-query inside loops/handlers.
+
+## State & Data
 
 - Prefer immutable operations (`map`, `filter`, spread) over mutating methods when working with state.
 - Use destructuring for extracting multiple properties/values.
+- Keep a single source of truth per piece of state; derive values, don't copy them.
+
+## Errors
+
+- Distinguish expected failures (network, validation) from bugs; expected ones get user-visible handling, bugs get logged.
+- Global safety nets (`window.onerror`, `unhandledrejection`) report — they don't swallow.
 
 ## Modules
 

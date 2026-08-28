@@ -1,6 +1,6 @@
 ---
 name: Theme System
-description: Perform a focused CSS/SCSS task while preserving maintainable selectors, responsive behavior and design tokens.
+description: Design theming with CSS custom properties as the runtime contract and SCSS variables as build-time only — dark mode, density and brand switching without FOUC.
 tags:
   - scss
 ---
@@ -13,11 +13,11 @@ Deliver the outcome for **Theme System** — the smallest correct change inside 
 
 ## When To Use
 
-- SCSS/Sass styles, tokens, responsive layout or theming work.
+- Light/dark themes, brand variants, density modes, or token restructuring.
 
 ## Process
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the scss / styling checkpoints below inside each step.
+Follow `skills/CONTRACT.md`. Apply the scss / styling checkpoints below inside each step.
 
 ## Checkpoints (scss / styling)
 
@@ -25,6 +25,24 @@ Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → 
 - Responsive approach (breakpoints/container queries) and `prefers-reduced-motion` handled.
 - Focus-visible and interaction states styled consistently.
 
+## Domain specifics
+
+- **Split the token layers**: SCSS variables compile away — use them for
+  build-time math only; CSS custom properties (`--color-bg`) are the
+  runtime theme contract, redefined per theme scope (`:root[data-theme="dark"]`,
+  `[data-density="compact"]`). Never hardcode hex in components — theme
+  values resolve through the token contract.
+- Semantic tokens, not raw: components read `--color-surface`,
+  `--color-text-primary`; the dark theme remaps those, not every component.
+- Apply the theme class/attribute **before first paint** (inline script in
+  `<head>` reading localStorage/system preference) — otherwise dark mode
+  flashes white (FOUC).
+- System preference default: `@media (prefers-color-scheme: dark)` for the
+  unset state; user choice stored and wins over system.
+- Contrast verified per theme pair (`4.5:1` text) — a "dark theme" with
+  `--color-text: #999` on `#222` is a finding; respect `forced-colors`.
+
 ## Done-when
 
-- Styles follow token/architecture conventions; no style regressions.
+- Switching themes touches only token definitions, no component CSS; no
+  flash of wrong theme; contrast verified in both themes.

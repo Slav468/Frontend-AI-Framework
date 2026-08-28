@@ -1,8 +1,9 @@
 ---
 name: Style Debug
-description: Perform a focused CSS/SCSS task while preserving maintainable selectors, responsive behavior and design tokens.
+description: Debug CSS/SCSS systematically — isolate via computed styles and cascade layers, distinguish inheritance/specificity/layout bugs, verify the fix visually.
 tags:
   - scss
+  - debugging
 ---
 
 # Style Debug
@@ -13,11 +14,11 @@ Deliver the outcome for **Style Debug** — the smallest correct change inside t
 
 ## When To Use
 
-- SCSS/Sass styles, tokens, responsive layout or theming work.
+- "Styles don't apply", "override doesn't work", layout shifts, style regressions after a change.
 
 ## Process
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the scss / styling checkpoints below inside each step.
+Follow `skills/CONTRACT.md`. Apply the scss / styling checkpoints below inside each step.
 
 ## Checkpoints (scss / styling)
 
@@ -25,6 +26,25 @@ Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → 
 - Responsive approach (breakpoints/container queries) and `prefers-reduced-motion` handled.
 - Focus-visible and interaction states styled consistently.
 
+## Domain specifics
+
+- **Classify the bug first** (different tools): property *not applied at
+  all* (wrong selector/syntax/layer not loaded) → *applied but overridden*
+  (cascade: open DevTools Computed panel, the struck-through winner tells
+  the exact source file) → *applied but no visual effect* (inheritance,
+  `display` type making properties inert, collapsed parent) → *layout*
+  (box model: check `box-sizing`, collapsed margins, missing `min-width: 0`
+  in flex children).
+- **Isolate**: disable suspects in DevTools before editing; reproduce at
+  the component level, not page level; check the compiled CSS, not the
+  SCSS, for what actually shipped (mixin/`@use` surprises show here).
+- **Cascade forensics**: same property from two sources → the Computed
+  panel shows both with their `@layer`/file origin; the fix is moving one
+  source, not adding a third with `!important`.
+- Verify the fix at all breakpoints/states it touches, then check the
+  sibling components that shared the stylesheet.
+
 ## Done-when
 
-- Styles follow token/architecture conventions; no style regressions.
+- Root cause named (selector/cascade/layout) with evidence from DevTools,
+  the fix is minimal, and no neighboring rule silently changed.

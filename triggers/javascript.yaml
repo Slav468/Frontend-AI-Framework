@@ -1,0 +1,23 @@
+name: javascript
+match:
+  paths:
+    - "**/*.js"
+  keywords:
+    - "JavaScript"
+    - "vanilla"
+    - "DOM"
+    - "event"
+    - "делегирование"
+    - "IntersectionObserver"
+    - "localStorage"
+    - "fetch"
+include:
+  rules:
+    - frontend/javascript.md
+    - frontend/error-handling.md
+  skills:
+    - javascript/dom-performance
+    - javascript/vanilla-patterns
+    - javascript/browser-apis
+  standards:
+    - javascript/javascript.md

@@ -11,7 +11,11 @@ match:
 include:
   rules:
     - frontend/nextjs.md
+    - frontend/nextjs-data-caching.md
   skills:
     - nextjs/create-page
     - nextjs/create-server-component
     - nextjs/create-client-component
+    - nextjs/seo
+  standards:
+    - nextjs/nextjs.md

@@ -1,6 +1,6 @@
 ---
 name: Reduce Specificity
-description: Perform a focused CSS/SCSS task while preserving maintainable selectors, responsive behavior and design tokens.
+description: Flatten selector specificity with @layer, :where() and naming methodology — no !important wars, styles stay overridable and predictable.
 tags:
   - scss
 ---
@@ -13,11 +13,11 @@ Deliver the outcome for **Reduce Specificity** — the smallest correct change i
 
 ## When To Use
 
-- SCSS/Sass styles, tokens, responsive layout or theming work.
+- Styles fight each other, `!important` accumulates, overrides need ever-longer selector chains.
 
 ## Process
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the scss / styling checkpoints below inside each step.
+Follow `skills/CONTRACT.md`. Apply the scss / styling checkpoints below inside each step.
 
 ## Checkpoints (scss / styling)
 
@@ -25,6 +25,24 @@ Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → 
 - Responsive approach (breakpoints/container queries) and `prefers-reduced-motion` handled.
 - Focus-visible and interaction states styled consistently.
 
+## Domain specifics
+
+- Cascade order over specificity: declare layers once
+  (`@layer base, components, utilities;`) — an earlier layer always loses
+  to a later one regardless of specificity. `!important` inside a layer is
+  weaker than `!important` outside it — know the inversion.
+- `:where()` wraps zero-specificity defaults (reset-ish styles that any
+  component class may override); `:is()` keeps specificity of its most
+  specific argument — choose deliberately.
+- Cap selector weight: max one class + one pseudo/state
+  (`.card.is-active:hover`), never ID/element chains
+  (`div#app .sidebar ul li a` is a finding).
+- Fight the symptom at the source: an override war means two layers both
+  style the same element — move one into the right `@layer`/file, don't
+  add a third selector.
+
 ## Done-when
 
-- Styles follow token/architecture conventions; no style regressions.
+- The changed styles override predictably without `!important`, and the
+  cascade architecture (layers/files) explains who wins — no profiler
+  needed to guess.

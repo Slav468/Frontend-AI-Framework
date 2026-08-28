@@ -9,6 +9,7 @@ Record the canonical framework, language, styling, testing, validation, package 
 | Framework | e.g. Next.js 15 App Router / Vite + React 19 | confirmed from: `package.json` |
 | Language | e.g. TypeScript 5.x (strict) | confirmed from: `tsconfig.json` |
 | Styling | e.g. Tailwind / CSS Modules + SCSS | confirmed from: `package.json`+config |
+| Naming methodology | e.g. BEM / ITCSS / CSS Modules / utility-first | confirmed from: class patterns in code; else ask human (`rules/styling/naming-methodology.md`) |
 | State | e.g. TanStack Query + Zustand | confirmed from: `package.json` |
 | Forms / validation | e.g. react-hook-form + zod | confirmed from: `package.json` |
 | Testing | e.g. Vitest + Testing Library + Playwright | confirmed from: `package.json` |

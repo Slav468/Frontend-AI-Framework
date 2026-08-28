@@ -1,5 +1,46 @@
 # Changelog
 
+## 1.3.1 (unreleased) — stack depth pass (HTML/CSS/JS + SCSS/React/Next)
+
+### Added
+
+- **HTML layer (new).** `rules/ui/html.md` (semantic structure, forms,
+  media/head discipline, anti-patterns) + skills `html/create-semantic-layout`,
+  `html/forms-and-validation`, `html/native-interactive` (decision table:
+  `dialog`/`details`/`datalist`/`popover` before ARIA) + `triggers/html.yaml`.
+- **JavaScript layer (new).** `triggers/javascript.yaml` (vanilla/DOM tasks
+  were not routed at all) + skills `javascript/dom-performance` (delegation,
+  rAF, layout thrashing), `javascript/vanilla-patterns` (state/render
+  discipline, teardown), `javascript/browser-apis` (storage/observers/
+  permissions with fallbacks). `rules/frontend/javascript.md` enriched
+  (AbortSignal wiring, batched DOM reads, error taxonomy).
+- **Adaptive naming methodology.** `rules/styling/naming-methodology.md` +
+  `skills/scss/naming-methodology.md`: detect → ask → record protocol across
+  BEM / ITCSS / SMACSS / CUBE / utility-first / CSS Modules. Recorded into
+  `context/stack.md` + `context/decisions.md`; wired into
+  `standards/scss`, `personas/css-engineer`, styling trigger.
+
+### Changed
+
+- **CSS routing fixed.** `triggers/scss.yaml` now matches `**/*.css` and
+  "CSS" keywords; `rules/styling/css.md` (previously dead — included by no
+  trigger) is loaded, and modernized: `@layer`, `:where()`/`:is()`, logical
+  properties, container queries, `:has()`, `clamp()`.
+- **SCSS → modern Sass modules.** `rules/styling/scss-architecture.md` and
+  skills `scss-architecture`, `reduce-specificity`, `theme-system`,
+  `style-debug` enriched: `@use`/`@forward` (deprecated `@import` is a
+  finding), `math.div()`, `@layer` cascade strategy, token-layer theming
+  (SCSS vars = build-time, custom properties = runtime), FOUC-free theme
+  bootstrapping.
+- **Next.js rules expanded.** `rules/frontend/nextjs.md` (RSC boundaries,
+  streaming/Suspense, parallel routes, Server Actions, env secrets) + new
+  `rules/frontend/nextjs-data-caching.md` (fetch cache intent, revalidateTag/
+  Path, tagged invalidation, optimistic mutations).
+- **React data fetching.** New `skills/react/data-fetching.md` (RSC-first →
+  TanStack Query, derived query keys, invalidation graph, cancellation).
+- Triggers `nextjs`/`react` include the new content + standards;
+  `triggers/INDEX.md` updated (19 triggers).
+
 ## 1.3.1 (unreleased) — content honesty pass
 
 ### Fixed

@@ -22,12 +22,14 @@ commands. Load only the relevant slice — not the whole framework.
 | `context.yaml` | — | context, understand the project, clarify, requirements | context policies, init/sync/context commands |
 | `forms.yaml` | `*form*.tsx`, `**/forms/**` | form, validation, submit, zod, react-hook-form | `ui/forms`, `react/create-form`, a11y + ui standards |
 | `git.yaml` | — | commit, branch, rebase, merge, git, PR | git policies/rules, `git/git` standard, PR workflow |
+| `html.yaml` | `*.html` | HTML, semantic, markup, разметка, layout | `ui/html`, a11y rule, html/* skills (semantic layout, forms, native interactive) |
+| `javascript.yaml` | `*.js` | JavaScript, vanilla, DOM, event, делегирование, localStorage, fetch | `frontend/javascript`, js/* skills (dom-performance, vanilla-patterns, browser-apis) |
 | `markdown.yaml` | `*.md`, `*.markdown` | markdown, README, docs | markdown policy/rule, `markdown/format-markdown`, `/write-markdown` |
-| `nextjs.yaml` | `app/**`, `pages/**`, `route.ts` | Next.js, App Router, Server Component | `frontend/nextjs`, nextjs create-* skills |
+| `nextjs.yaml` | `app/**`, `pages/**`, `route.ts` | Next.js, App Router, Server Component | `frontend/nextjs` + data-caching, nextjs create-*/seo skills, nextjs standard |
 | `performance.yaml` | `*.tsx/*.ts` | performance, bundle, LCP, lazy, memo, re-render | perf rule/standard, optimization skills |
-| `react.yaml` | `*.tsx/*.jsx` | React, component, hook | `frontend/react`, `frontend/hooks`, react create-* skills |
+| `react.yaml` | `*.tsx/*.jsx` | React, component, hook | `frontend/react`, `frontend/hooks`, react create-*/data-fetching skills, react standard |
 | `review.yaml` | — | review, audit, code review | code-reviewer persona, `quality/code-review`, review workflow |
-| `scss.yaml` | `*.scss/*.sass` | SCSS, responsive, styles | styling rules, scss skills |
+| `scss.yaml` | `*.scss/*.sass/*.css` | SCSS, CSS, styles, responsive, BEM, стили | styling rules (incl. naming-methodology), scss skills (incl. naming-methodology), scss standard |
 | `security.yaml` | — | security, XSS, session, token, auth, secret | security policies/rules/standard, `quality/security-review` |
 | `seo.yaml` | `layout.tsx`, `page.tsx`, `metadata.ts` | SEO, meta, og:, canonical, sitemap | `ui/seo`, `nextjs/seo`, `seo/seo` standard |
 | `testing.yaml` | `*.test.*`, `*.spec.*`, `tests/**`, `e2e/**` | test | `frontend/testing`, `testing/*` skills, `quality/test-review` |

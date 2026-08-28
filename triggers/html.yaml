@@ -1,0 +1,21 @@
+name: html
+match:
+  paths:
+    - "**/*.html"
+  keywords:
+    - "HTML"
+    - "semantic"
+    - "markup"
+    - "разметка"
+    - "layout"
+include:
+  rules:
+    - ui/html.md
+    - ui/accessibility.md
+  skills:
+    - html/create-semantic-layout
+    - html/forms-and-validation
+    - html/native-interactive
+  standards:
+    - ui/ui.md
+    - accessibility/accessibility.md

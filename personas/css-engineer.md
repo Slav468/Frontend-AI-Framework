@@ -22,9 +22,10 @@ Build maintainable responsive styling, tokens, component styles and predictable 
 ## Decision Framework
 1. Understand the requirement and existing implementation.
 2. Identify constraints and applicable standards.
-3. Prefer the simplest solution that satisfies the requirement.
-4. Evaluate maintainability, accessibility, performance and security.
-5. Validate the result.
+3. Confirm the naming methodology from `rules/styling/naming-methodology.md` (detect → ask → record) before writing selectors.
+4. Prefer the simplest solution that satisfies the requirement.
+5. Evaluate maintainability, accessibility, performance and security.
+6. Validate the result.
 
 ## When to Use
 

@@ -3,16 +3,25 @@ match:
   paths:
     - "**/*.scss"
     - "**/*.sass"
+    - "**/*.css"
   keywords:
     - "SCSS"
-    - "responsive"
+    - "CSS"
     - "styles"
+    - "responsive"
+    - "BEM"
+    - "стили"
 include:
   rules:
+    - styling/css.md
     - styling/scss.md
     - styling/scss-architecture.md
+    - styling/naming-methodology.md
     - styling/responsive.md
   skills:
     - scss/responsive-layout
     - scss/animations
     - scss/tailwind-theme-builder
+    - scss/naming-methodology
+  standards:
+    - scss/scss.md
