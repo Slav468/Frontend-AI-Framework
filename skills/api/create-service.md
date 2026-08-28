@@ -1,11 +1,9 @@
 ---
 name: Skill: Create a Service Module
-description: Skill reference for: **Skill: Create a Service Module**.
+description: Create a Service Module — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Create a Service Module
-
-Skill reference for: **Skill: Create a Service Module**.
 
 ## When to Use
 

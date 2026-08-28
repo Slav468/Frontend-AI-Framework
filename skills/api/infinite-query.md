@@ -9,37 +9,25 @@ tags:
 
 ## Purpose
 
-Perform a focused API integration task with explicit contracts, error handling and secure boundaries.
+Deliver the outcome for **Infinite Query** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
 
 ## When To Use
 
-Use when the task specifically requires **infinite query**.
+- A backend boundary is new or changing: endpoints, services, data fetching, error handling.
+- An integration needs typed contracts, auth, retries, upload/download or pagination.
 
-## Workflow
+## Process
 
-1. Inspect the relevant existing implementation.
-2. Identify project conventions and applicable Rules and Standards.
-3. Find reusable solutions before creating new code.
-4. Define the smallest maintainable implementation.
-5. Implement only the required changes.
-6. Handle relevant states and edge cases.
-7. Validate types, imports, exports and project checks.
-8. Review the final diff for duplication, regressions and unnecessary complexity.
+Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the api integration checkpoints below inside each step.
 
-## Constraints
+## Checkpoints (api integration)
 
-- Do not invent project conventions, APIs or dependencies.
-- Do not rewrite unrelated code.
-- Avoid `any` unless explicitly justified.
-- Do not silently ignore failures.
-- Prefer sound existing abstractions.
+- Typed contracts at the boundary — request/response schemas, no raw `any` payloads.
+- Error normalization: transport vs validation vs business errors are distinguishable.
+- Base URL, headers and auth follow the project's service pattern (`templates/api/*` / `snippets/api-service.ts`).
+- Timeouts and `AbortSignal` wiring for long/cancellable requests.
+- No secrets in client code; sensitive operations stay server-side.
 
-## Output
+## Done-when
 
-Report:
-
-- changes made;
-- important decisions;
-- affected files;
-- verification performed;
-- remaining risks or assumptions.
+- Contracts typed and validated; error paths exercised for the domain's states.

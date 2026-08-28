@@ -1,11 +1,9 @@
 ---
 name: Skill: Optimize Unnecessary Re-renders
-description: Skill reference for: **Skill: Optimize Unnecessary Re-renders**.
+description: Optimize Unnecessary Re-renders — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Optimize Unnecessary Re-renders
-
-Skill reference for: **Skill: Optimize Unnecessary Re-renders**.
 
 ## When to Use
 

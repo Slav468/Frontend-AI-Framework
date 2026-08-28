@@ -1,11 +1,9 @@
 ---
 name: Skill: Create a Route Handler (API Route)
-description: Skill reference for: **Skill: Create a Route Handler (API Route)**.
+description: Create a Route Handler (API Route) — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Create a Route Handler (API Route)
-
-Skill reference for: **Skill: Create a Route Handler (API Route)**.
 
 ## When to Use
 

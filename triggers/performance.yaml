@@ -19,5 +19,4 @@ include:
     - optimization/core-web-vitals
     - optimization/cache-optimization
   standards:
-    - performance/web-performance
-    - performance/rendering
+    - performance/performance

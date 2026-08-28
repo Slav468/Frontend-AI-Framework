@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.3.1 (unreleased) — content honesty pass
+
+### Fixed
+
+- **Skills layer de-boilerplated.** 118 files that shared one generic 8-step
+  workflow were collapsed into delta skills referencing the new
+  `skills/CONTRACT.md` (canonical shared process). The 26 canonical v0.x skills
+  with lazy "Skill reference for:" frontmatter got meaningful descriptions and
+  their redundant body line removed. `npm run skillify` keeps new skills honest.
+- **Standards consolidated 52 → 14.** All 51 seven-line stubs were replaced by
+  one verifiable standard per subdomain (accessibility, architecture, git,
+  javascript, nextjs, performance, react, scss, security, seo, testing,
+  typescript, ui) with concrete requirements + executable verification steps.
+  Triggers and commands referencing old paths were updated; `refscheck` still
+  resolves 81/81 includes.
+- **Playbooks scenario-specific.** 30/30 playbooks now carry per-scenario
+  purpose, specifics and pitfalls (typed data in `scripts/scenarioify-data*.js`)
+  instead of one shared generic body; the shared skeleton lives in
+  `playbooks/README.md`.
+- **Root↔subfolder template duplicates removed** (7 files); canonical versions
+  stay under `templates/react/`, `templates/api/`.
+- **Stale artifacts fixed**: `rules/README.md` version, `standards/README.md`,
+  `templates/README.md`, `snippets/README.md`, `docs/foundation/ROADMAP.md` (now
+  shows v1.0–v1.3 as done); dead table-check code removed from `mdcheck.js`.
+
+### Added
+
+- `scripts/simcheck.js` — content-honesty validator (stubs, lazy frontmatter,
+  boilerplate sentinels, near-duplicate bodies), wired into `npm run validate`
+  together with mdcheck/fmcheck/refscheck/yamlcheck.
+- `scripts/count.js` + `npm run manifest` — regenerates `MANIFEST.json` counts
+  so the README inventory can't drift.
+- `package.json` with `validate` / `manifest` / `skillify` / `scenarioify`.
+- `triggers/INDEX.md` — the index the adapters expect (was missing from repo).
+- `context/decisions.md` — ADR log template with confirmed-from sourcing.
+
 ## 1.3.0
 
 ### Added

@@ -8,63 +8,24 @@ version: 0.7.0
 
 ## Purpose
 
-Implement multi-step forms with persistent values, per-step validation and recoverable navigation.
+Long forms split into steps with guarded navigation and a summary.
 
-## Scope
+## Scenario specifics
 
-Define the user outcome, technical boundary and non-goals before implementation.
+- Step model: ordered steps, current index, per-step validity, visited set.
+- Navigation guards: cannot advance past an invalid step; back preserves values.
+- State: single source (form store) vs per-step; persistence across refresh if required.
+- Final review step before submit; submit progress visible from any step.
+- Accessibility: step indicator semantics; focus moved on step change.
 
-## Discovery
+## Common pitfalls
 
-1. Inspect the existing architecture and related features.
-2. Identify reusable components, hooks, services, types and utilities.
-3. Identify data ownership and state boundaries.
-4. Identify functional states and edge cases.
-5. Identify accessibility, security, performance and SEO constraints.
+- Data loss on back/refresh; fields validated at the wrong time.
 
-## Design
+## Process
 
-1. Define feature boundaries.
-2. Define state ownership.
-3. Define API and domain contracts.
-4. Define component composition.
-5. Define validation and error behavior.
-6. Define the relevant test strategy.
+Follow the canonical playbook skeleton in `playbooks/README.md` (Discovery → Design → Implementation → Verification → Final Review) and `workflows/feature-development.md` for the step-level process. Apply the scenario specifics above at each step.
 
-## Implementation
+## Done-when
 
-1. Build the smallest coherent vertical slice.
-2. Reuse established project conventions.
-3. Separate business logic from presentation where appropriate.
-4. Implement relevant loading, empty, error and success states.
-5. Preserve responsive and accessible behavior.
-6. Avoid unrelated refactoring.
-
-## Verification
-
-Check:
-
-- functional behavior;
-- TypeScript safety;
-- lint/build/test checks;
-- accessibility;
-- responsive behavior;
-- error handling;
-- security boundaries;
-- performance impact.
-
-## Final Review
-
-Look for:
-
-- duplication;
-- hidden coupling;
-- unnecessary abstraction;
-- accidental behavior changes;
-- unnecessary dependencies;
-- missing edge cases;
-- unrelated modifications.
-
-## Completion Criteria
-
-The scenario works end-to-end, follows project architecture, passes relevant validation and has no known blocking regressions.
+- The scenario works end-to-end, follows project architecture, passes the project's validation and has no known blocking regressions.

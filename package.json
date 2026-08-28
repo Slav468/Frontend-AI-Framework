@@ -1,0 +1,16 @@
+{
+  "name": "frontend-ai-framework",
+  "version": "1.3.0",
+  "private": true,
+  "description": "Canonical frontend engineering rules, standards, skills and workflows for AI coding agents (agent-agnostic).",
+  "scripts": {
+    "validate": "node scripts/mdcheck.js && node scripts/fmcheck.js && node scripts/refscheck.js . root && node scripts/yamlcheck.js && node scripts/simcheck.js",
+    "validate:cline": "node scripts/refscheck.js . cline",
+    "manifest": "node scripts/count.js",
+    "skillify": "node scripts/skillify.js",
+    "scenarioify": "node scripts/scenarioify.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

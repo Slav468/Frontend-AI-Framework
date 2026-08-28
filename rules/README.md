@@ -1,6 +1,6 @@
 # Frontend AI Framework — Rules
 
-Version 0.2.0
+Version 1.3.0
 
 This package contains the canonical engineering rules for AI-assisted frontend development.
 

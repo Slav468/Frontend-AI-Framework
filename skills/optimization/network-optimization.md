@@ -9,37 +9,22 @@ tags:
 
 ## Purpose
 
-Perform a focused performance task based on measurement, bottleneck analysis and validation.
+Deliver the outcome for **Network Optimization** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
 
 ## When To Use
 
-Use when the task specifically requires **network optimization**.
+- A measured performance problem: LCP/CLS/INP, bundle size, re-renders, images, fonts, network.
 
-## Workflow
+## Process
 
-1. Inspect the relevant existing implementation.
-2. Identify project conventions and applicable Rules and Standards.
-3. Find reusable solutions before creating new code.
-4. Define the smallest maintainable implementation.
-5. Implement only the required changes.
-6. Handle relevant states and edge cases.
-7. Validate types, imports, exports and project checks.
-8. Review the final diff for duplication, regressions and unnecessary complexity.
+Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the performance optimization checkpoints below inside each step.
 
-## Constraints
+## Checkpoints (performance optimization)
 
-- Do not invent project conventions, APIs or dependencies.
-- Do not rewrite unrelated code.
-- Avoid `any` unless explicitly justified.
-- Do not silently ignore failures.
-- Prefer sound existing abstractions.
+- Measure before/after with the project's tooling (Lighthouse, profiler, bundle analysis).
+- Focus on the dominant bottleneck; no speculative optimization.
+- Ship source-level fixes: images, fonts, code-splitting, caching — only where justified.
 
-## Output
+## Done-when
 
-Report:
-
-- changes made;
-- important decisions;
-- affected files;
-- verification performed;
-- remaining risks or assumptions.
+- Improvement validated by measurement; no regression elsewhere.

@@ -1,11 +1,9 @@
 ---
 name: Skill: Debug a Performance Issue
-description: Skill reference for: **Skill: Debug a Performance Issue**.
+description: Debug a Performance Issue — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Debug a Performance Issue
-
-Skill reference for: **Skill: Debug a Performance Issue**.
 
 ## When to Use
 

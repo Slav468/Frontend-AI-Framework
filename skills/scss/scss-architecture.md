@@ -9,37 +9,22 @@ tags:
 
 ## Purpose
 
-Perform a focused CSS/SCSS task while preserving maintainable selectors, responsive behavior and design tokens.
+Deliver the outcome for **Scss Architecture** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
 
 ## When To Use
 
-Use when the task specifically requires **scss architecture**.
+- SCSS/Sass styles, tokens, responsive layout or theming work.
 
-## Workflow
+## Process
 
-1. Inspect the relevant existing implementation.
-2. Identify project conventions and applicable Rules and Standards.
-3. Find reusable solutions before creating new code.
-4. Define the smallest maintainable implementation.
-5. Implement only the required changes.
-6. Handle relevant states and edge cases.
-7. Validate types, imports, exports and project checks.
-8. Review the final diff for duplication, regressions and unnecessary complexity.
+Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the scss / styling checkpoints below inside each step.
 
-## Constraints
+## Checkpoints (scss / styling)
 
-- Do not invent project conventions, APIs or dependencies.
-- Do not rewrite unrelated code.
-- Avoid `any` unless explicitly justified.
-- Do not silently ignore failures.
-- Prefer sound existing abstractions.
+- Design tokens used; no magic values; file/partial architecture respected.
+- Responsive approach (breakpoints/container queries) and `prefers-reduced-motion` handled.
+- Focus-visible and interaction states styled consistently.
 
-## Output
+## Done-when
 
-Report:
-
-- changes made;
-- important decisions;
-- affected files;
-- verification performed;
-- remaining risks or assumptions.
+- Styles follow token/architecture conventions; no style regressions.

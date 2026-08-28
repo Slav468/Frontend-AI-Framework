@@ -1,11 +1,9 @@
 ---
 name: Skill: Review a React Component/PR
-description: Skill reference for: **Skill: Review a React Component/PR**.
+description: Review a React Component/PR — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Review a React Component/PR
-
-Skill reference for: **Skill: Review a React Component/PR**.
 
 ## When to Use
 

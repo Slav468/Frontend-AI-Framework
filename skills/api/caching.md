@@ -1,11 +1,9 @@
 ---
 name: Skill: Implement API-Layer Caching
-description: Skill reference for: **Skill: Implement API-Layer Caching**.
+description: Implement API-Layer Caching — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Implement API-Layer Caching
-
-Skill reference for: **Skill: Implement API-Layer Caching**.
 
 ## When to Use
 

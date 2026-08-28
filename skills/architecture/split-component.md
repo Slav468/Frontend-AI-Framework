@@ -1,11 +1,9 @@
 ---
 name: Skill: Split an Oversized Component/Module
-description: Skill reference for: **Skill: Split an Oversized Component/Module**.
+description: Split an Oversized Component/Module — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Split an Oversized Component/Module
-
-Skill reference for: **Skill: Split an Oversized Component/Module**.
 
 ## When to Use
 

@@ -1,11 +1,9 @@
 ---
 name: Skill: Type API Requests/Responses
-description: Skill reference for: **Skill: Type API Requests/Responses**.
+description: Type API Requests/Responses — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Type API Requests/Responses
-
-Skill reference for: **Skill: Type API Requests/Responses**.
 
 ## When to Use
 

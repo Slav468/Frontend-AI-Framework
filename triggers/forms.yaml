@@ -17,5 +17,5 @@ include:
   skills:
     - react/create-form
   standards:
-    - accessibility/forms
-    - ui/figma-handoff
+    - accessibility/accessibility
+    - ui/ui

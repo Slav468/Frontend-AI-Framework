@@ -1,0 +1,51 @@
+---
+name: Skill Contract
+description: The canonical shared 8-step process every skills/* file is built on. Skill files are deltas (when to use, category checkpoints, done-when) that reference this contract instead of repeating it.
+tags:
+  - meta
+---
+
+# Skill Contract
+
+The canonical process every `skills/*` file is built on. Skill files are **deltas**:
+they state _When to use_, _category checkpoints_, and _done-when_ on top of this
+shared contract. They must not repeat the generic steps below.
+
+## When a skill applies
+
+A skill name user (or a trigger) pulls the relevant `skills/*.md`. That file pairs
+with this contract plus applicable rules/standards/personas. Load the contract once
+and apply the skill's deltas at each step.
+
+## The eight-step process
+
+1. **Inspect** — read the relevant existing implementation, not just a spec. Note
+   the real structure and behavior before touching anything.
+2. **Identify conventions** — confirm the project rules, standards, personas and
+   skills that apply from `triggers/*.yaml` and `context/*.md`. Do not invent them.
+3. **Reuse** — find existing components/services/hooks/utils that solve part of the
+   problem before writing new code.
+4. **Define** — the smallest maintainable change that satisfies the requirement;
+   state boundaries (in/out) and edge cases up front.
+5. **Implement** — write only the required change. Handle loading/empty/error/
+   success states and security/accessibility constraints.
+6. **Validate** — run the project's own checks (build/lint/typecheck/test) scoped
+   to the change, and confirm the actual behavior the task asked for.
+7. **Review** — re-read the diff for duplication, hidden coupling, unnecessary
+   complexity, regressions and leftover debug output.
+8. **Report** — state what changed, why, how it was verified, and remaining risks
+   or assumptions.
+
+## Hard constraints (apply to every skill)
+
+- Do not invent project conventions, APIs or dependencies.
+- Do not rewrite unrelated code.
+- Avoid `any` unless explicitly justified and documented.
+- Do not silently ignore failures or skip verification.
+- Prefer sound existing abstractions over new ones.
+
+## Output contract
+
+Report: changes made · important decisions · affected files · verification
+performed · remaining risks/assumptions. Never claim completion without
+verification (`policies/behavior/verification-before-completion.md`).

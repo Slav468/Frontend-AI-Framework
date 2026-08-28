@@ -9,37 +9,21 @@ tags:
 
 ## Purpose
 
-Perform a focused UI implementation or review task with accessibility, responsiveness and design consistency.
+Deliver the outcome for **Loading States** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
 
 ## When To Use
 
-Use when the task specifically requires **loading states**.
+- UI implementation or review where design consistency, responsive behavior and accessibility matter.
 
-## Workflow
+## Process
 
-1. Inspect the relevant existing implementation.
-2. Identify project conventions and applicable Rules and Standards.
-3. Find reusable solutions before creating new code.
-4. Define the smallest maintainable implementation.
-5. Implement only the required changes.
-6. Handle relevant states and edge cases.
-7. Validate types, imports, exports and project checks.
-8. Review the final diff for duplication, regressions and unnecessary complexity.
+Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the ui checkpoints below inside each step.
 
-## Constraints
+## Checkpoints (ui)
 
-- Do not invent project conventions, APIs or dependencies.
-- Do not rewrite unrelated code.
-- Avoid `any` unless explicitly justified.
-- Do not silently ignore failures.
-- Prefer sound existing abstractions.
+- Design tokens + visual consistency; responsive to mobile; focus visible.
+- Semantic/accessible markup; `prefers-reduced-motion` respected; all interaction states.
 
-## Output
+## Done-when
 
-Report:
-
-- changes made;
-- important decisions;
-- affected files;
-- verification performed;
-- remaining risks or assumptions.
+- UI passes a11y/responsive/design checks; keyboard + screen-reader verification done.

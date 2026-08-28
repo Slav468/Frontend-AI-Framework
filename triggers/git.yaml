@@ -17,5 +17,4 @@ include:
   workflows:
     - release/pull-request
   standards:
-    - git/commit-conventions
-    - git/git-workflow
+    - git/git

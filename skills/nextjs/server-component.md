@@ -1,11 +1,9 @@
 ---
 name: Skill: Build/Work with a Server Component
-description: Skill reference for: **Skill: Build/Work with a Server Component**.
+description: Build/Work with a Server Component — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Build/Work with a Server Component
-
-Skill reference for: **Skill: Build/Work with a Server Component**.
 
 ## When to Use
 

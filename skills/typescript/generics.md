@@ -1,11 +1,9 @@
 ---
 name: Skill: Write Generic Types/Functions
-description: Skill reference for: **Skill: Write Generic Types/Functions**.
+description: Write Generic Types/Functions — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Write Generic Types/Functions
-
-Skill reference for: **Skill: Write Generic Types/Functions**.
 
 ## When to Use
 

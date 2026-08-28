@@ -1,11 +1,9 @@
 ---
 name: Skill: Create an API Client Layer
-description: Skill reference for: **Skill: Create an API Client Layer**.
+description: Create an API Client Layer — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Create an API Client Layer
-
-Skill reference for: **Skill: Create an API Client Layer**.
 
 ## When to Use
 

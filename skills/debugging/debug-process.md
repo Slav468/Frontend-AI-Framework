@@ -1,11 +1,9 @@
 ---
 name: Skill: General Debugging Process
-description: Skill reference for: **Skill: General Debugging Process**.
+description: General Debugging Process — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: General Debugging Process
-
-Skill reference for: **Skill: General Debugging Process**.
 
 ## When to Use
 

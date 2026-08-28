@@ -25,7 +25,7 @@ frontend rules and the matching skill.
 ## Resources
 - Skill: `skills/react/create-component.md` (v0.5)
 - Rules: `rules/frontend/react.md`, `rules/ui/accessibility.md`, `rules/ui/usability.md`
-- Standards: `standards/react/component-design.md`, `standards/ui/*` (v0.3)
+- Standards: `standards/react/react.md`, `standards/ui/ui.md`
 - Templates: `templates/react/react-component.md`
 
 ## Done-when

@@ -9,37 +9,24 @@ tags:
 
 ## Purpose
 
-Perform a focused architecture task while preserving clear boundaries, dependency direction and maintainability.
+Deliver the outcome for **Reduce Coupling** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
 
 ## When To Use
 
-Use when the task specifically requires **reduce coupling**.
+- A module/feature is extracted, split, moved or has unclear ownership.
+- Coupling, boundaries or folder structure need a reviewed adjustment.
 
-## Workflow
+## Process
 
-1. Inspect the relevant existing implementation.
-2. Identify project conventions and applicable Rules and Standards.
-3. Find reusable solutions before creating new code.
-4. Define the smallest maintainable implementation.
-5. Implement only the required changes.
-6. Handle relevant states and edge cases.
-7. Validate types, imports, exports and project checks.
-8. Review the final diff for duplication, regressions and unnecessary complexity.
+Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the architecture checkpoints below inside each step.
 
-## Constraints
+## Checkpoints (architecture)
 
-- Do not invent project conventions, APIs or dependencies.
-- Do not rewrite unrelated code.
-- Avoid `any` unless explicitly justified.
-- Do not silently ignore failures.
-- Prefer sound existing abstractions.
+- Single responsibility per file/module; dependencies point inward, not up.
+- Coupling is actually reduced, not reshuffled; boundaries are explicit.
+- Shared code lives in a shared location; no cross-feature imports.
+- Migration kept minimal and reversible; dead code removed in-scope.
 
-## Output
+## Done-when
 
-Report:
-
-- changes made;
-- important decisions;
-- affected files;
-- verification performed;
-- remaining risks or assumptions.
+- Boundaries clear, references updated, no new circular/cross-layer imports.

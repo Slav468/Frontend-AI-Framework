@@ -1,11 +1,9 @@
 ---
 name: Skill: Debug a Hydration Mismatch (Next.js/SSR)
-description: Skill reference for: **Skill: Debug a Hydration Mismatch (Next.js/SSR)**.
+description: Debug a Hydration Mismatch (Next.js/SSR) — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Debug a Hydration Mismatch (Next.js/SSR)
-
-Skill reference for: **Skill: Debug a Hydration Mismatch (Next.js/SSR)**.
 
 ## When to Use
 

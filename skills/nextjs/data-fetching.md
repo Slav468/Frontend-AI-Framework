@@ -9,37 +9,23 @@ tags:
 
 ## Purpose
 
-Perform a focused Next.js task while preserving the project's rendering, routing and data-fetching architecture.
+Deliver the outcome for **Data Fetching** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
 
 ## When To Use
 
-Use when the task specifically requires **data fetching**.
+- Pages, layouts, route handlers or components in a Next.js (App/Pages Router) project.
+- Rendering, data-fetching or caching decisions are being made for a route.
 
-## Workflow
+## Process
 
-1. Inspect the relevant existing implementation.
-2. Identify project conventions and applicable Rules and Standards.
-3. Find reusable solutions before creating new code.
-4. Define the smallest maintainable implementation.
-5. Implement only the required changes.
-6. Handle relevant states and edge cases.
-7. Validate types, imports, exports and project checks.
-8. Review the final diff for duplication, regressions and unnecessary complexity.
+Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the next.js checkpoints below inside each step.
 
-## Constraints
+## Checkpoints (next.js)
 
-- Do not invent project conventions, APIs or dependencies.
-- Do not rewrite unrelated code.
-- Avoid `any` unless explicitly justified.
-- Do not silently ignore failures.
-- Prefer sound existing abstractions.
+- Server/Client boundary is deliberate; `'use client'` only where interactivity/browser APIs require it.
+- Data fetching matches the route model (SSR/SSG/ISR/streaming); caching used correctly.
+- SEO metadata, loading/error boundaries and revalidation handled.
 
-## Output
+## Done-when
 
-Report:
-
-- changes made;
-- important decisions;
-- affected files;
-- verification performed;
-- remaining risks or assumptions.
+- Rendering/caching correct for the route; project build passes.

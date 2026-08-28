@@ -1,11 +1,9 @@
 ---
 name: Skill: Create a Custom Hook
-description: Skill reference for: **Skill: Create a Custom Hook**.
+description: Create a Custom Hook — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Create a Custom Hook
-
-Skill reference for: **Skill: Create a Custom Hook**.
 
 ## When to Use
 

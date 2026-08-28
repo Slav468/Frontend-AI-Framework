@@ -82,16 +82,6 @@ function check(p) {
       }
       hLevels.push(lvl);
     }
-
-    // table separator vs content: check column-count mismatch
-    // (a line starting/containing | and another | in code handled by inFence)
-    if (/^\|/.test(trimmed)) {
-      // count unescaped pipes
-      const cols = (trimmed.match(/\|/g) || []).length - 1;
-      if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
-        // fine; real alignment check needs the block — skip strict table check here
-      }
-    }
   }
 
   if (inFence) problems.push(`${p}: unbalanced fence (${fenceChar})`);

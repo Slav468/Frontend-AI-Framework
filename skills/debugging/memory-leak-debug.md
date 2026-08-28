@@ -9,37 +9,23 @@ tags:
 
 ## Purpose
 
-Investigate and resolve a focused frontend problem using evidence, root-cause analysis and regression prevention.
+Deliver the outcome for **Memory Leak Debug** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
 
 ## When To Use
 
-Use when the task specifically requires **memory leak debug**.
+- A focused bug exists: UI misbehavior, hydration, memory leaks, perf or network issues.
+- A systematic root-cause pass is required instead of a drive-by patch.
 
-## Workflow
+## Process
 
-1. Inspect the relevant existing implementation.
-2. Identify project conventions and applicable Rules and Standards.
-3. Find reusable solutions before creating new code.
-4. Define the smallest maintainable implementation.
-5. Implement only the required changes.
-6. Handle relevant states and edge cases.
-7. Validate types, imports, exports and project checks.
-8. Review the final diff for duplication, regressions and unnecessary complexity.
+Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the debugging checkpoints below inside each step.
 
-## Constraints
+## Checkpoints (debugging)
 
-- Do not invent project conventions, APIs or dependencies.
-- Do not rewrite unrelated code.
-- Avoid `any` unless explicitly justified.
-- Do not silently ignore failures.
-- Prefer sound existing abstractions.
+- Reproduce first; isolate the smallest failing case.
+- Confirm root cause with evidence (profiler, network trace, snapshot) before fixing.
+- Fix the smallest slice; add a regression guard (test or check).
 
-## Output
+## Done-when
 
-Report:
-
-- changes made;
-- important decisions;
-- affected files;
-- verification performed;
-- remaining risks or assumptions.
+- Reproduction + root cause stated; fix verified to remove the symptom; regression guard added.

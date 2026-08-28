@@ -9,37 +9,22 @@ tags:
 
 ## Purpose
 
-Perform a focused quality or audit task and produce actionable findings with verification.
+Deliver the outcome for **Consistency Review** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
 
 ## When To Use
 
-Use when the task specifically requires **consistency review**.
+- Reviewing code/UI/tests for correctness, security, accessibility, performance or standards compliance.
 
-## Workflow
+## Process
 
-1. Inspect the relevant existing implementation.
-2. Identify project conventions and applicable Rules and Standards.
-3. Find reusable solutions before creating new code.
-4. Define the smallest maintainable implementation.
-5. Implement only the required changes.
-6. Handle relevant states and edge cases.
-7. Validate types, imports, exports and project checks.
-8. Review the final diff for duplication, regressions and unnecessary complexity.
+Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the quality review checkpoints below inside each step.
 
-## Constraints
+## Checkpoints (quality review)
 
-- Do not invent project conventions, APIs or dependencies.
-- Do not rewrite unrelated code.
-- Avoid `any` unless explicitly justified.
-- Do not silently ignore failures.
-- Prefer sound existing abstractions.
+- Flag severity + evidence, not preferences; suggest concrete remediation.
+- Cover trust boundaries, a11y, performance and security dimensions.
+- Do not edit code during a review task unless explicitly asked.
 
-## Output
+## Done-when
 
-Report:
-
-- changes made;
-- important decisions;
-- affected files;
-- verification performed;
-- remaining risks or assumptions.
+- Findings prioritized by severity with remediation; no unrelated changes.

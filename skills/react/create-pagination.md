@@ -1,11 +1,9 @@
 ---
 name: Skill: Create Pagination
-description: Skill reference for: **Skill: Create Pagination**.
+description: Create Pagination — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Create Pagination
-
-Skill reference for: **Skill: Create Pagination**.
 
 ## When to Use
 

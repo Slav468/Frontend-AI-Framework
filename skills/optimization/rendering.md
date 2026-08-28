@@ -1,11 +1,9 @@
 ---
 name: Skill: Optimize Rendering Performance
-description: Skill reference for: **Skill: Optimize Rendering Performance**.
+description: Optimize Rendering Performance — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Optimize Rendering Performance
-
-Skill reference for: **Skill: Optimize Rendering Performance**.
 
 ## When to Use
 

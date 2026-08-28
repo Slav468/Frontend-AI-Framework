@@ -17,6 +17,4 @@ include:
   skills:
     - quality/security-review
   standards:
-    - security/frontend-security
-    - security/secrets-and-environment
-    - security/xss-prevention
+    - security/security

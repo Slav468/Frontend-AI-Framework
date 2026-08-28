@@ -1,11 +1,9 @@
 ---
 name: Skill: Prepare a Next.js App for Deployment
-description: Skill reference for: **Skill: Prepare a Next.js App for Deployment**.
+description: Prepare a Next.js App for Deployment — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Prepare a Next.js App for Deployment
-
-Skill reference for: **Skill: Prepare a Next.js App for Deployment**.
 
 ## When to Use
 

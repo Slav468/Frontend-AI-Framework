@@ -9,37 +9,23 @@ tags:
 
 ## Purpose
 
-Perform a focused React implementation task using project conventions and applicable Rules and Standards.
+Deliver the outcome for **Create Context** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
 
 ## When To Use
 
-Use when the task specifically requires **create context**.
+- Components, hooks, context or state work in a React app.
+- Re-render/optimization or state-management decisions are being made.
 
-## Workflow
+## Process
 
-1. Inspect the relevant existing implementation.
-2. Identify project conventions and applicable Rules and Standards.
-3. Find reusable solutions before creating new code.
-4. Define the smallest maintainable implementation.
-5. Implement only the required changes.
-6. Handle relevant states and edge cases.
-7. Validate types, imports, exports and project checks.
-8. Review the final diff for duplication, regressions and unnecessary complexity.
+Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the react checkpoints below inside each step.
 
-## Constraints
+## Checkpoints (react)
 
-- Do not invent project conventions, APIs or dependencies.
-- Do not rewrite unrelated code.
-- Avoid `any` unless explicitly justified.
-- Do not silently ignore failures.
-- Prefer sound existing abstractions.
+- Component structure matches project conventions; props typed; one component per file.
+- State as local as possible; derived values computed, not duplicated; Rules of Hooks.
+- Stable list keys; memoization only where profiling shows a cost.
 
-## Output
+## Done-when
 
-Report:
-
-- changes made;
-- important decisions;
-- affected files;
-- verification performed;
-- remaining risks or assumptions.
+- Component/hook follows conventions; build/typecheck/tests pass.

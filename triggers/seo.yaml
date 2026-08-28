@@ -18,6 +18,4 @@ include:
   skills:
     - nextjs/seo
   standards:
-    - seo/metadata
-    - seo/technical-seo
-    - seo/structured-content
+    - seo/seo

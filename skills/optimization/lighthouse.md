@@ -1,11 +1,9 @@
 ---
 name: Skill: Improve Lighthouse Score
-description: Skill reference for: **Skill: Improve Lighthouse Score**.
+description: Improve Lighthouse Score — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Improve Lighthouse Score
-
-Skill reference for: **Skill: Improve Lighthouse Score**.
 
 ## When to Use
 

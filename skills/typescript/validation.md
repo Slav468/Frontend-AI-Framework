@@ -1,11 +1,9 @@
 ---
 name: Skill: Add Runtime Validation
-description: Skill reference for: **Skill: Add Runtime Validation**.
+description: Add Runtime Validation — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Add Runtime Validation
-
-Skill reference for: **Skill: Add Runtime Validation**.
 
 ## When to Use
 

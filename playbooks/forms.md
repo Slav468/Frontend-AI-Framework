@@ -8,63 +8,24 @@ version: 0.7.0
 
 ## Purpose
 
-Build robust forms with typed values, validation, submission state, accessible errors and server validation.
+Validated forms with submission states and accessible errors.
 
-## Scope
+## Scenario specifics
 
-Define the user outcome, technical boundary and non-goals before implementation.
+- Field model: typed values, per-field validation, cross-field rules (e.g. password match).
+- Submission machine: idle → submitting → success | error (field + form errors).
+- Accessible errors: `aria-invalid` + `role='alert'`, focus first invalid field.
+- Use the project's form stack (react-hook-form + zod or equivalent); don't hand-roll state.
+- Mode: client validation for UX, server validation as the real gate.
 
-## Discovery
+## Common pitfalls
 
-1. Inspect the existing architecture and related features.
-2. Identify reusable components, hooks, services, types and utilities.
-3. Identify data ownership and state boundaries.
-4. Identify functional states and edge cases.
-5. Identify accessibility, security, performance and SEO constraints.
+- Clearing fields on an unrelated re-render; error text lost on resubmit.
 
-## Design
+## Process
 
-1. Define feature boundaries.
-2. Define state ownership.
-3. Define API and domain contracts.
-4. Define component composition.
-5. Define validation and error behavior.
-6. Define the relevant test strategy.
+Follow the canonical playbook skeleton in `playbooks/README.md` (Discovery → Design → Implementation → Verification → Final Review) and `workflows/feature-development.md` for the step-level process. Apply the scenario specifics above at each step.
 
-## Implementation
+## Done-when
 
-1. Build the smallest coherent vertical slice.
-2. Reuse established project conventions.
-3. Separate business logic from presentation where appropriate.
-4. Implement relevant loading, empty, error and success states.
-5. Preserve responsive and accessible behavior.
-6. Avoid unrelated refactoring.
-
-## Verification
-
-Check:
-
-- functional behavior;
-- TypeScript safety;
-- lint/build/test checks;
-- accessibility;
-- responsive behavior;
-- error handling;
-- security boundaries;
-- performance impact.
-
-## Final Review
-
-Look for:
-
-- duplication;
-- hidden coupling;
-- unnecessary abstraction;
-- accidental behavior changes;
-- unnecessary dependencies;
-- missing edge cases;
-- unrelated modifications.
-
-## Completion Criteria
-
-The scenario works end-to-end, follows project architecture, passes relevant validation and has no known blocking regressions.
+- The scenario works end-to-end, follows project architecture, passes the project's validation and has no known blocking regressions.

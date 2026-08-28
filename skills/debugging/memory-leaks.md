@@ -1,11 +1,9 @@
 ---
 name: Skill: Debug a Memory Leak
-description: Skill reference for: **Skill: Debug a Memory Leak**.
+description: Debug a Memory Leak — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Debug a Memory Leak
-
-Skill reference for: **Skill: Debug a Memory Leak**.
 
 ## When to Use
 

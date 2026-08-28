@@ -1,11 +1,9 @@
 ---
 name: Skill: Optimize Images for Performance
-description: Skill reference for: **Skill: Optimize Images for Performance**.
+description: Optimize Images for Performance — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Optimize Images for Performance
-
-Skill reference for: **Skill: Optimize Images for Performance**.
 
 ## When to Use
 

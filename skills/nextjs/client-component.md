@@ -1,11 +1,9 @@
 ---
 name: Skill: Build a Client Component
-description: Skill reference for: **Skill: Build a Client Component**.
+description: Build a Client Component — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Build a Client Component
-
-Skill reference for: **Skill: Build a Client Component**.
 
 ## When to Use
 

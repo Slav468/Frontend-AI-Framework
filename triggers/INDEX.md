@@ -1,0 +1,43 @@
+# Trigger Index
+
+`triggers/*.yaml` maps a task topic (paths + keywords) to the slice of the
+framework to load: rules, skills, standards, personas, policies, workflows,
+commands. Load only the relevant slice — not the whole framework.
+
+## How to use
+
+1. Match the task to **one or two** triggers below (paths win, then keywords).
+2. Read that trigger's `include` set and load those files.
+3. When a task spans topics (e.g. form + a11y + react), merge the include sets
+   and deduplicate.
+4. Default persona for non-trivial work: `personas/senior-frontend-engineer.md`.
+
+## Topics
+
+| Trigger | Paths | Keywords | Loads (abridged) |
+| --- | --- | --- | --- |
+| `accessibility.yaml` | `*.tsx/*.ts` | a11y, WCAG, aria, keyboard, focus, screen reader | a11y rules + standard, `quality/accessibility-review`, accessibility-expert |
+| `api.yaml` | `api/**`, `route.ts`, `services/**` | API, endpoint, fetch | `frontend/api`, `frontend/security`, `api/create-api-service`, `api/api-review` |
+| `behavior.yaml` | — | behave, process, verify, keep it simple, test first | behavior policies, `/clarify-task` |
+| `context.yaml` | — | context, understand the project, clarify, requirements | context policies, init/sync/context commands |
+| `forms.yaml` | `*form*.tsx`, `**/forms/**` | form, validation, submit, zod, react-hook-form | `ui/forms`, `react/create-form`, a11y + ui standards |
+| `git.yaml` | — | commit, branch, rebase, merge, git, PR | git policies/rules, `git/git` standard, PR workflow |
+| `markdown.yaml` | `*.md`, `*.markdown` | markdown, README, docs | markdown policy/rule, `markdown/format-markdown`, `/write-markdown` |
+| `nextjs.yaml` | `app/**`, `pages/**`, `route.ts` | Next.js, App Router, Server Component | `frontend/nextjs`, nextjs create-* skills |
+| `performance.yaml` | `*.tsx/*.ts` | performance, bundle, LCP, lazy, memo, re-render | perf rule/standard, optimization skills |
+| `react.yaml` | `*.tsx/*.jsx` | React, component, hook | `frontend/react`, `frontend/hooks`, react create-* skills |
+| `review.yaml` | — | review, audit, code review | code-reviewer persona, `quality/code-review`, review workflow |
+| `scss.yaml` | `*.scss/*.sass` | SCSS, responsive, styles | styling rules, scss skills |
+| `security.yaml` | — | security, XSS, session, token, auth, secret | security policies/rules/standard, `quality/security-review` |
+| `seo.yaml` | `layout.tsx`, `page.tsx`, `metadata.ts` | SEO, meta, og:, canonical, sitemap | `ui/seo`, `nextjs/seo`, `seo/seo` standard |
+| `testing.yaml` | `*.test.*`, `*.spec.*`, `tests/**`, `e2e/**` | test | `frontend/testing`, `quality/test-review` |
+| `typescript.yaml` | `*.ts/*.tsx` | TypeScript, type, interface | `frontend/typescript`, `typescript/type-review`, `type-narrowing` |
+| `ui.yaml` | — | Figma, UI, UX, responsive | `ui/*` rules, ui/figma/frontend-design skills |
+
+## Guards
+
+- Do not load more than ~3 triggers' includes per task; the framework is
+  designed to stay lean (`policies/behavior/complexity-minimalism.md`).
+- If no trigger matches, use the general rules + `personas/senior-frontend-engineer.md`.
+- When adding a skill/standard/workflow, run `npm run validate` to keep the
+  include references resolvable.

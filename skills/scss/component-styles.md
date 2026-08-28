@@ -1,11 +1,9 @@
 ---
 name: Skill: Write Component Styles (SCSS)
-description: Skill reference for: **Skill: Write Component Styles (SCSS)**.
+description: Write Component Styles (SCSS) — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
 ---
 
 # Skill: Write Component Styles (SCSS)
-
-Skill reference for: **Skill: Write Component Styles (SCSS)**.
 
 ## When to Use
 
