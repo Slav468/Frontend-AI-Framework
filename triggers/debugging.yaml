@@ -19,7 +19,7 @@ include:
     - debugging/root-cause-analysis
     - debugging/debug-explainer
     - debugging/css-debug
-    - debugging/debug-react
+    - react/debug-react
     - debugging/state-debug
     - debugging/network-debug
     - debugging/production-debug
