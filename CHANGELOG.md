@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.3 (unreleased) — reachability & content-honesty gate
+## 1.3.3 (2026-08-29) — reachability & content-honesty gate
 
 ### Added
 
@@ -80,7 +80,7 @@
   workflows/ (broken links + stale inline paths).
 - `existsSync` deprecation warning in the coverage token-size guard.
 
-## 1.3.2 (unreleased) — quality pass (validators, tests, rule depth)
+## 1.3.2 (2026-08-29) — quality pass (validators, tests, rule depth)
 
 ### Fixed
 
@@ -131,7 +131,7 @@
   - testing (`e2e-playwright`): agent-driven browser verification loop
     (reconnaissance-then-action, networkidle, console-error capture).
 
-## 1.3.1 (unreleased) — stack depth pass (HTML/CSS/JS + SCSS/React/Next)
+## 1.3.1 (2026-08-29) — stack depth pass (HTML/CSS/JS + SCSS/React/Next)
 
 ### Added
 
