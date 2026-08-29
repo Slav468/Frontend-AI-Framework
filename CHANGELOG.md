@@ -32,6 +32,15 @@
 - refscheck and coverage both parse `persona:` and `personas:` include
   sections (the debugging trigger's persona was previously unchecked).
 - 4 new validator tests (coverage clean/orphan, linkcheck broken/clean).
+- **Examples: self-contained testable workspace.** `examples/` now has its own
+  pinned `package.json` (react, zod, vitest, testing-library — zero runtime
+  deps at the repo root), a vitest config with `globals` + jest-dom setup, and
+  two new coded topics (dashboard: derived state + client-side filters;
+  ecommerce: cart context + optimistic add with server reconciliation), on
+  top of crud and authentication. CI runs a **hard** gate on them
+  (`npm ci && type-check && vitest`) — the previous `continue-on-error`
+  best-effort is gone. Fetch mocks route by URL, not call order, so
+  concurrent cart/product queries can't race.
 
 ### Fixed
 

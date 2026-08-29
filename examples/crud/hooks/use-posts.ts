@@ -1,30 +1,32 @@
 // Data layer: derived keys, invalidation graph, optimistic update with rollback.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { postsService, PostsServiceError } from '../api/posts-service';
-import type { CreatePostInput, Post, UpdatePostInput } from '../schema';
+import { PostsServiceError, postsService } from '../api/posts-service';
+import { type CreatePostInput, type Post, type UpdatePostInput } from '../schema';
 
 // One key factory per domain — invalidation is nameable, never string-guessed
 // (see skills/react/data-fetching).
 export const postKeys = {
   all: ['posts'] as const,
-  list: (cursor: string | null) => [...postKeys.all, 'list', { cursor }] as const,
+  list: ['posts', 'list'] as const,
   detail: (id: string) => [...postKeys.all, 'detail', id] as const,
 };
 
-export function usePosts(cursor: string | null = null) {
-  return useQuery({
-    queryKey: postKeys.list(cursor),
-    queryFn: ({ signal }) => postsService.list(cursor, signal),
+// TError is the service error class — react-query surfaces thrown errors,
+// so the UI narrows on error.payload, not on HTTP codes.
+export function usePosts() {
+  return useQuery<{ items: Post[]; nextCursor: string | null }, PostsServiceError>({
+    queryKey: postKeys.list,
+    queryFn: ({ signal }) => postsService.list(null, signal),
     // Stale time is a decision: list data is refetched on window focus
     // unless we say otherwise — say otherwise deliberately.
     staleTime: 30_000,
   });
 }
 
-export function useCreatePost(cursor: string | null = null) {
+export function useCreatePost() {
   const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (input: CreatePostInput) => postsService.create(input),
+  return useMutation<Post, PostsServiceError, CreatePostInput>({
+    mutationFn: (input) => postsService.create(input),
     onSuccess: (created) => {
       // A create invalidates the list it appeared in. Detail cache is seeded,
       // not fetched — the server already gave us the entity.
@@ -36,8 +38,8 @@ export function useCreatePost(cursor: string | null = null) {
 
 export function useUpdatePost(id: string) {
   const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (input: UpdatePostInput) => postsService.update(id, input),
+  return useMutation<Post, PostsServiceError, UpdatePostInput, { previous: Post | undefined }>({
+    mutationFn: (input) => postsService.update(id, input),
     // Optimistic update with explicit rollback — the failed case is designed.
     onMutate: async (input) => {
       await qc.cancelQueries({ queryKey: postKeys.detail(id) });
@@ -56,13 +58,11 @@ export function useUpdatePost(id: string) {
 
 export function useDeletePost() {
   const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => postsService.remove(id),
+  return useMutation<void, PostsServiceError, string>({
+    mutationFn: (id) => postsService.remove(id),
     onSuccess: (_data, id) => {
       qc.removeQueries({ queryKey: postKeys.detail(id) });
       void qc.invalidateQueries({ queryKey: postKeys.all });
     },
   });
 }
-
-export { PostsServiceError };

@@ -1,20 +1,36 @@
-# Example: Dashboard
+# Dashboard Example — full walkthrough
 
-Reference pattern for a data-heavy dashboard: filters, charts, and tables working together over live/aggregated data.
+A complete, framework-realistic implementation of an analytics dashboard over
+an orders feed: contract → service → data → UI → tests. Demonstrates the
+derived-state and finite-filter patterns.
 
-## Suggested Structure
+Stack assumed: React 18/19 + TypeScript + TanStack Query + zod. Adapt to the
+project's actual stack from `context/stack.md`.
 
-- `features/dashboard/components/` — widgets (charts, stat cards, tables).
-- `features/dashboard/hooks/` — data-fetching + filter-state hooks.
-- `features/dashboard/api/` — typed endpoints for aggregated data.
+## Files (read in order)
 
-## Key Patterns to Follow
+| File | Layer | What it demonstrates |
+|---|---|---|
+| [`schema.ts`](./schema.ts) | contract | zod schemas + inferred types; one `status` enum source |
+| [`api/orders-service.ts`](./api/orders-service.ts) | service | typed service, error taxonomy, timeout+cancellation wiring |
+| [`hooks/use-orders.ts`](./hooks/use-orders.ts) | data | derived query key from a domain constant, staleTime decision |
+| [`components/dashboard.tsx`](./components/dashboard.tsx) | UI | derived stats (never duplicated state), finite filter state, skeleton + error + empty states |
+| [`components/dashboard.test.tsx`](./components/dashboard.test.tsx) | tests | behavior-focused (states, filter, no extra fetch) |
 
-- Filter state lives in the URL (query params) so views are shareable/bookmarkable.
-- Data is cached and revalidated per `skills/api/caching.md`, not refetched on every filter tweak naively.
-- Large tables are paginated/virtualized (`skills/react/create-table.md`).
-- Charts and tables show loading/empty/error states independently, not one blanket spinner for the whole page.
+## The rules this feature obeys (trace them)
 
-## Related
+- Contract typed from one schema source — `skills/api/create-api-service`.
+- Components never call `fetch` — the service owns transport — `rules/frontend/api.md`.
+- Query key derived in one factory; `staleTime` is a decision, not an accident —
+  `skills/react/data-fetching`.
+- Stats are derived in render (`useMemo`), not stored in state — `rules/frontend/react.md`.
+- Loading skeleton (no spinners), empty with next action, retryable error —
+  `skills/react/create-component`.
+- Filter is a finite state, rendered with `aria-pressed` — `skills/ui/interface-guidelines.md`.
 
-- See `workflows/CONTRACT.md` and the relevant `skills/` files for step-by-step guidance when building this.
+## Extending it
+
+- Add a "shipped this week" metric: derive from `placedAt` with `Intl`.
+- Add server-side pagination: extend the service with `cursor` and the schema
+  with `nextCursor`, mirroring `examples/crud`.
+- Suggested project placement: `features/dashboard/`.

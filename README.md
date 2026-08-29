@@ -74,7 +74,7 @@ Task
 | templates/  | scaffolding templates                                 | 36 files  |
 | snippets/   | drop-in code snippets                                 | 54 files  |
 | checklists/ | verification gates (coding / commit / PR / release)   | 11 files  |
-| examples/   | example topic skeletons (crud fully coded)            | 20 files  |
+| examples/   | example topic skeletons (crud fully coded)            | 36 files |
 | prompts/    | utility prompts                                       | 9 files   |
 | docs/       | authoring guides + foundation docs                    | 20 files  |
 | adapters/   | platform bridges (cli, cursor, codex, claude, gemini) | 5 files   |

@@ -2,7 +2,7 @@
 import { usePosts } from '../hooks/use-posts';
 
 export function PostList({ onSelect }: { onSelect: (id: string) => void }) {
-  const { data, isPending, isError, error, fetchNextPage, isFetchingNextPage } = usePosts();
+  const { data, isPending, isError, error, refetch, isFetching } = usePosts();
 
   if (isPending) {
     // Skeleton matches the real layout shape — no CLS when data arrives.
@@ -20,7 +20,7 @@ export function PostList({ onSelect }: { onSelect: (id: string) => void }) {
       <div role="alert" className="post-list__error">
         <p>Не удалось загрузить записи. Проверьте соединение.</p>
         {error.payload.kind === 'transport' && error.payload.retryable && (
-          <button type="button" onClick={() => fetchNextPage()}>Повторить</button>
+          <button type="button" onClick={() => void refetch()}>Повторить</button>
         )}
       </div>
     );
@@ -37,7 +37,7 @@ export function PostList({ onSelect }: { onSelect: (id: string) => void }) {
   }
 
   return (
-    <ul className="post-list" aria-busy={isFetchingNextPage}>
+    <ul className="post-list" aria-busy={isFetching}>
       {data.items.map((post) => (
         <li key={post.id}>
           <button type="button" onClick={() => onSelect(post.id)}>
@@ -46,13 +46,8 @@ export function PostList({ onSelect }: { onSelect: (id: string) => void }) {
           </button>
         </li>
       ))}
-      {data.nextCursor && (
-        <li>
-          <button type="button" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
-            {isFetchingNextPage ? 'Загрузка…' : 'Ещё'}
-          </button>
-        </li>
-      )}
     </ul>
   );
 }
+
+// The create/update form lives in ./post-form — one component, one job.

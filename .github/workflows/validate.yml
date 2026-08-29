@@ -23,11 +23,12 @@ jobs:
       - name: Run validator test suite
         run: npm test
 
-      - name: "[best-effort] Type-check coded examples"
-        # examples/ is illustrative (no vendored react/zod); type-check
-        # is informational only, must not break the build.
-        continue-on-error: true
-        run: npx tsc --noEmit -p examples/tsconfig.json
+      - name: "Examples: hard gate (type-check + tests)"
+        working-directory: examples
+        run: |
+          npm ci
+          npm run type-check
+          npm test
 
       - name: Verify MANIFEST counts are fresh
         run: |

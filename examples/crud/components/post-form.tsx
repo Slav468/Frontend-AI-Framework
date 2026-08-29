@@ -1,16 +1,21 @@
-// Form lifecycle: native validation → schema → mutation. Double-submit guarded without disabling.
-import { useActionState } from 'react';
+// Form lifecycle: native validation → schema → mutation. Double-submit guarded
+// without disabling (skills/html/forms-and-validation, skills/ui/form-ux).
+import { useState, type FormEvent } from 'react';
 import { createPostInput, type PostStatus } from '../schema';
 import { useCreatePost } from '../hooks/use-posts';
 import { PostsServiceError } from '../api/posts-service';
 
-type FormState = { errors: Record<string, string[]>; success: boolean } | null;
-
 export function PostForm({ onCreated }: { onCreated: () => void }) {
   const createPost = useCreatePost();
+  const [errors, setErrors] = useState<Record<string, string[]> | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  async function action(_prev: FormState, formData: FormData): Promise<FormState> {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy) return;
+
     // 1) Schema validation (cross-field rules live here, not in JSX).
+    const formData = new FormData(e.currentTarget);
     const parsed = createPostInput.safeParse({
       title: String(formData.get('title') ?? ''),
       body: String(formData.get('body') ?? ''),
@@ -22,28 +27,30 @@ export function PostForm({ onCreated }: { onCreated: () => void }) {
       for (const issue of parsed.error.issues) {
         (fieldErrors[issue.path[0] as string] ??= []).push(issue.message);
       }
-      return { errors: fieldErrors, success: false };
+      setErrors(fieldErrors);
+      return;
     }
 
-    // 2) Mutation; service errors arrive typed.
+    // 2) Mutation; service errors arrive typed (PostsServiceError).
+    setBusy(true);
     try {
       await createPost.mutateAsync(parsed.data);
+      setErrors(null);
       onCreated();
-      return { errors: {}, success: true };
-    } catch (e) {
-      if (e instanceof PostsServiceError && e.payload.kind === 'validation') {
-        return { errors: e.payload.fieldErrors, success: false };
+    } catch (err) {
+      if (err instanceof PostsServiceError && err.payload.kind === 'validation') {
+        setErrors(err.payload.fieldErrors);
+      } else {
+        setErrors({ form: ['Не удалось сохранить. Попробуйте ещё раз.'] });
       }
-      return { errors: { form: ['Не удалось сохранить. Попробуйте ещё раз.'] }, success: false };
+    } finally {
+      setBusy(false);
     }
   }
 
-  const [state, formAction, isPending] = useActionState<FormState, FormData>(action, null);
-
   return (
-    <form action={formAction} noValidate={false}>
-      {state?.success && <p role="status">Запись создана.</p>}
-      {state?.errors.form && <p role="alert">{state.errors.form[0]}</p>}
+    <form onSubmit={handleSubmit}>
+      {errors?.form && <p role="alert">{errors.form[0]}</p>}
 
       <label htmlFor="title">Заголовок</label>
       <input
@@ -53,13 +60,13 @@ export function PostForm({ onCreated }: { onCreated: () => void }) {
         minLength={1}
         maxLength={120}
         autoComplete="off"
-        aria-invalid={Boolean(state?.errors.title)}
-        aria-describedby={state?.errors.title ? 'title-error' : undefined}
+        aria-invalid={Boolean(errors?.title)}
+        aria-describedby={errors?.title ? 'title-error' : undefined}
       />
-      {state?.errors.title && <p id="title-error">{state.errors.title[0]}</p>}
+      {errors?.title && <p id="title-error">{errors.title[0]}</p>}
 
       <label htmlFor="body">Текст</label>
-      <textarea id="body" name="body" required aria-invalid={Boolean(state?.errors.body)} />
+      <textarea id="body" name="body" required aria-invalid={Boolean(errors?.body)} />
 
       <label htmlFor="status">Статус</label>
       <select id="status" name="status" defaultValue="draft">
@@ -68,9 +75,9 @@ export function PostForm({ onCreated }: { onCreated: () => void }) {
         ))}
       </select>
 
-      {/* In-flight state, not disabled-after-error — resubmission stays possible. */}
-      <button type="submit" aria-busy={isPending}>
-        {isPending ? 'Сохранение…' : 'Сохранить'}
+      {/* In-flight state on the button, not disabled-after-error — resubmission stays possible. */}
+      <button type="submit" aria-busy={busy}>
+        {busy ? 'Сохранение…' : 'Сохранить'}
       </button>
     </form>
   );

@@ -18,24 +18,38 @@ export class PostsServiceError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const signal = init?.signal ?? undefined;
-  const response = await fetch(`${BASE}${path}`, {
-    ...init,
-    signal,
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
-    // Transport errors are retryable; 4xx are not (see skills/api/create-api-service).
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const signal = init?.signal ?? controller.signal;
+  const external = init?.signal;
+  const onAbort = () => controller.abort();
+  external?.addEventListener('abort', onAbort);
 
-  if (!response.ok) {
-    if (response.status === 404) throw new PostsServiceError({ kind: 'notFound' });
-    if (response.status === 403) throw new PostsServiceError({ kind: 'forbidden' });
-    if (response.status === 422) {
-      const body = (await response.json().catch(() => ({}))) as { errors?: Record<string, string[]> };
-      throw new PostsServiceError({ kind: 'validation', fieldErrors: body.errors ?? {} });
+  try {
+    const response = await fetch(`${BASE}${path}`, {
+      ...init,
+      signal,
+      headers: { 'Content-Type': 'application/json', ...init?.headers },
+      // Transport errors are retryable; 4xx are not (see skills/api/create-api-service).
+    });
+
+    if (!response.ok) {
+      if (response.status === 404) throw new PostsServiceError({ kind: 'notFound' });
+      if (response.status === 403) throw new PostsServiceError({ kind: 'forbidden' });
+      if (response.status === 422) {
+        const body = (await response.json().catch(() => ({}))) as { errors?: Record<string, string[]> };
+        throw new PostsServiceError({ kind: 'validation', fieldErrors: body.errors ?? {} });
+      }
+      throw new PostsServiceError({ kind: 'transport', retryable: response.status >= 500 });
     }
-    throw new PostsServiceError({ kind: 'transport', retryable: response.status >= 500 });
+    return response.json() as Promise<T>;
+  } catch (e) {
+    if (e instanceof PostsServiceError) throw e;
+    throw new PostsServiceError({ kind: 'transport', retryable: true });
+  } finally {
+    clearTimeout(timer);
+    external?.removeEventListener('abort', onAbort);
   }
-  return response.json() as Promise<T>;
 }
 
 export const postsService = {

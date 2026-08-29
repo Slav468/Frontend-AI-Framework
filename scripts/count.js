@@ -23,6 +23,8 @@ function countFiles(dir) {
   let n = 0;
   (function walk(d) {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      // Never descend into installed trees (examples/node_modules) or VCS internals.
+      if (e.isDirectory() && (e.name === "node_modules" || e.name === ".git")) continue;
       const p = path.join(d, e.name);
       if (e.isDirectory()) walk(p);
       else n++;

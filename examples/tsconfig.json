@@ -1,23 +1,26 @@
-// Best-effort type-check for coded examples (examples/ is illustrative,
-// external runtime deps like react/zod are NOT vendored in this repo).
-// Used by `npm run type-check:examples` locally and as a [best-effort]
-// step in CI (continue-on-error: true). Do NOT gate `npm run validate` on it.
+// Self-contained workspace for the coded examples. Real types (not the old
+// best-effort stub-mode) + noUnusedLocals so example code must be clean,
+// not just type-instantiable. Import paths are Preact-compatible for
+// @testing-library/react's JSX factory.
 {
   "compilerOptions": {
     "noEmit": true,
     "skipLibCheck": true,
-    "strict": false,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "target": "ES2022",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
+    "jsxImportSource": "react",
     "allowJs": true,
     "resolveJsonModule": true,
     "esModuleInterop": true,
     "isolatedModules": true,
-        "types": []
+    "types": ["vitest/globals", "@testing-library/jest-dom"]
   },
   "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "**/dist/**"]
 }

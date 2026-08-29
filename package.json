@@ -7,6 +7,7 @@
     "validate": "node scripts/mdcheck.js && node scripts/fmcheck.js && node scripts/refscheck.js . root && node scripts/yamlcheck.js && node scripts/simcheck.js && node scripts/linkcheck.js && node scripts/coverage.js --check && node scripts/count.js --check",
     "validate:cline": "node scripts/refscheck.js . cline",
     "manifest": "node scripts/count.js",
+    "test:examples": "bash examples/run-ci.sh",
     "type-check:examples": "tsc --noEmit -p examples/tsconfig.json",
     "skillify": "node scripts/skillify.js",
     "scenarioify": "node scripts/scenarioify.js",

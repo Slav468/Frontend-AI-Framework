@@ -1,27 +1,38 @@
 // A route guard that branches on the auth state machine — never on raw flags.
-// Mirrors skills/api/authorization (hide vs disable) and skills/ui/empty-states.
+// The redirect is injected (onUnauthenticated), so the guard stays router-agnostic:
+// the app decides whether that is Next.js router.replace, react-router navigate
+// or a plain location.assign (skills/api/authorization, skills/ui/empty-states).
 'use client';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useSession } from '../hooks/use-auth';
 
-// Authenticated users proceed; everyone else is sent to login. 401 (no session)
-// and 403 (forbidden) are distinct states with distinct UIs.
-export function SessionGuard({ children }: { children: React.ReactNode }) {
+export function SessionGuard({
+  children,
+  onUnauthenticated,
+}: {
+  children: ReactNode;
+  onUnauthenticated?: () => void;
+}) {
   const { data: session, isPending, isError } = useSession();
-  const router = useRouter();
 
-  // Redirect to login only when we *know* there's no session; while loading,
-  // render nothing (avoids flashing the public page then swapping).
+  // Latest-ref pattern: the effect depends on session state only, so a new
+  // inline callback identity cannot re-trigger the redirect every render.
+  const redirect = useRef(onUnauthenticated);
+  useEffect(() => {
+    redirect.current = onUnauthenticated;
+  });
+
+  // Redirect only when we *know* there's no session; while loading, render
+  // nothing (avoids flashing the public page then swapping).
   useEffect(() => {
     if (!isPending && !session) {
-      router.replace('/login');
+      (redirect.current ?? (() => window.location.assign('/login')))();
     }
-  }, [session, isPending, router]);
+  }, [session, isPending]);
 
   if (isPending) return null; // authenticating
   if (isError) return <SessionError />; // unexpected fetch failure
-  return session ? <>{children}</> : null; // forbidden/redirect in flight
+  return session ? <>{children}</> : null; // redirect in flight
 }
 
 function SessionError() {
