@@ -58,3 +58,10 @@ Conventions for writing React components. The deep-dive techniques live in `skil
 - Test behavior the user sees (render → interact → assert), not internal state or implementation details.
 - Every stateful component has at least a default render test, one interaction test, and one failure-state test.
 - Query by accessibility roles and labels (`getByRole`, `getByLabelText`) — this keeps tests and accessibility aligned.
+
+## Styling
+
+- Use CSS Modules (`.module.scss`) for component-scoped styles — never global `.scss` imports in component files.
+- Prefer SCSS variables and CSS custom properties (see `skills/scss/design-tokens` and `rules/styling/design-tokens.md`) over inline styles for static values.
+- Dynamic styles that depend on props/context use CSS custom properties set via inline `style` — see `skills/react/styling` and `skills/react/design-tokens`.
+- See `skills/scss/responsive-layout` for breakpoint usage inside React components.
