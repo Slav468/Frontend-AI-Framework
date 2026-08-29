@@ -31,16 +31,24 @@ the token scale — so the component survives theme changes and redesigns.
    block — focus always via `snippets/scss/focus-ring.scss`, never
    `outline: none` without a replacement.
 4. **Selector hygiene**: flat specificity, no `!important`, no parent-page
-   selectors leaking in; modifier classes over descendant overrides.
+   selectors leaking in; modifier classes over descendant overrides. No tag
+   selectors (`p`, `a`) outside content-specific rules; no ID selectors;
+   no inline combinations (`.content-box.wide-box`); media queries placed
+   inside the selector block they modify.
 5. **Responsive**: project breakpoints via `snippets/scss/media-query.scss`,
    mobile-first; container queries where the component lives in varying
    widths.
+6. **Mixins/functions**: extract repeated patterns into mixins with default
+   argument values; use dash notation for names; prefer `@function` for
+   value computation; use `%` placeholder for extend-only styles.
 
 ## Checkpoints
 
 - Correct layer + methodology; tokens everywhere; states including focus.
 - No specificity escalation; no layout via magic numbers (explain any).
 - All `var()` calls have appropriate fallbacks; SCSS token variables use `!default`.
+- Selectors follow hygiene rules (no tag/ID, no inline combinations, media queries inside blocks).
+- Mixins have default values, use dash notation; `@function` for computations.
 
 ## Done-when
 

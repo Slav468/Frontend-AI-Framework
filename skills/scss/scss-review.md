@@ -27,6 +27,8 @@ into specificity monsters.
 - **Mixins/placeholders**: mixin for generated variations with parameters,
   placeholder (`%`) for pure extension; mixins that emit one property or
   never vary are candidates for inlining; no utility-mixin graveyard.
+  Mixins must have default values for arguments; prefer `@function` for
+  value computation; use dash notation for mixin names.
 - **Computed values**: `math.div` over `/` (deprecation), `color.scale`
   over hand-mixed hexes, functions pure (no globals).
 - **Cascade output sanity**: check the compiled CSS for surprises — a
@@ -38,6 +40,11 @@ into specificity monsters.
   styles must include a fallback (`var(--x, <value>)`); flag bare `var()`
   calls that break if the theme scope is missing. SCSS token variables
   must use `!default` so they are overridable.
+- **Selectors**: no tag selectors (`p`, `a`) outside content-specific rules;
+  no ID selectors for styling; no combinations on a single line
+  (`.content-box.wide-box`); media queries placed inside the selector block.
+- **File naming and imports**: partials start with `_`, lowercase with dash
+  notation; no direct `.css` imports; mixin/function partials emit no CSS.
 
 ## Report format
 
@@ -49,6 +56,8 @@ into specificity monsters.
 - `@use`-only imports; nesting within depth; mixins parameterized and used.
 - Compiled output spot-checked for specificity/duplication regressions.
 - All `var()` calls have fallbacks; SCSS token variables use `!default`.
+- Selectors follow rules (no tag/ID, no inline combinations, media queries inside blocks).
+- File naming follows conventions (`_` prefix, dash notation).
 
 ## Done-when
 

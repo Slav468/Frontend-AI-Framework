@@ -40,6 +40,12 @@ break. Check methodology, specificity and tokens in every styling diff.
 - **Dead & duplicate rules**: selectors matching nothing (check class usage
   in TSX), re-declared properties, near-identical blocks that belong in a
   placeholder/mixin.
+- **Selectors hygiene**: no tag selectors (`p`, `a`) outside content-specific
+  rules; no ID selectors; no inline combinations (`.content-box.wide-box`);
+  media queries placed inside the selector block they modify.
+- **Mixins/placeholders**: mixins have default argument values; prefer
+  `@function` for value computation; use dash notation for names; `%`
+  placeholder used for extend-only styles.
 
 ## Report format
 
@@ -51,6 +57,8 @@ break. Check methodology, specificity and tokens in every styling diff.
 - Methodology + token conformance verified; specificity flat.
 - New selectors' class names actually exist in markup (or are removed).
 - All `var()` calls have appropriate fallbacks; SCSS token variables use `!default`.
+- Selectors follow hygiene rules (no tag/ID, no inline combinations).
+- Mixins have default values, use dash notation; `@function` for computations.
 
 ## Done-when
 

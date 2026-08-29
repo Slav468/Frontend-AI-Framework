@@ -16,6 +16,7 @@ Core JS conventions, applicable with or without a framework.
 - Avoid unnecessary sequential `await`s when calls could run in parallel (`Promise.all`).
 - Wire `AbortSignal` through async work tied to UI lifetime (unmount, route
   change, superseded query); create it at the scope that owns the teardown.
+- See `skills/javascript/async-best-practices` for throttling, debouncing, and cancellation patterns.
 - Heavy CPU work goes off the main thread (Web Worker) or is chunked —
   never freeze the interaction.
 
@@ -36,6 +37,7 @@ Core JS conventions, applicable with or without a framework.
 
 - Distinguish expected failures (network, validation) from bugs; expected ones get user-visible handling, bugs get logged.
 - Global safety nets (`window.onerror`, `unhandledrejection`) report — they don't swallow.
+- See `skills/javascript/error-handling` for custom error patterns and best practices.
 
 ## Modules
 

@@ -17,15 +17,23 @@ Verifiable styling conventions: tokens, architecture, responsive behavior.
    ITCSS / CSS Modules / utility-first — detect → ask → record). Consistent,
    descriptive, no single-letter/generic names; never mix methodologies in
    one codebase.
-4. **Responsive.** Mobile-first; use breakpoints from tokens. Prefer modern
+4. **Selectors.** No tag selectors (`p`, `a`) outside content-specific rules;
+   no ID selectors for styling; no inline combinations (`.content-box.wide-box`);
+   media queries placed inside the selector block they modify.
+5. **Mixins/functions.** Extract repeated patterns into mixins with default
+   argument values; use dash notation for names; prefer `@function` for value
+   computation; use `%` placeholder for extend-only styles.
+6. **File naming and imports.** Partials start with `_`, lowercase with dash
+   notation; no direct `.css` imports; mixin/function partials emit no CSS.
+7. **Responsive.** Mobile-first; use breakpoints from tokens. Prefer modern
    approaches where supported (container queries, `clamp()` for fluid type) over
    copy-paste media-query stacks.
-5. **Motion.** Animation on compositor-only properties (`transform`, `opacity`);
+8. **Motion.** Animation on compositor-only properties (`transform`, `opacity`);
    respect `prefers-reduced-motion` (disable/scale down non-essential).
-6. **Focus and states.** Visible `:focus-visible` styles; hover/active/disabled
+9. **Focus and states.** Visible `:focus-visible` styles; hover/active/disabled
    states defined for every interactive element.
-7. **Scoping.** Leave styles scoped to their component; no global resets inside
-   feature components.
+10. **Scoping.** Leave styles scoped to their component; no global resets inside
+    feature components.
 
 ## Verification
 
