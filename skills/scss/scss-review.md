@@ -34,6 +34,10 @@ into specificity monsters.
   three parts.
 - **Responsiveness/theme**: media queries from the shared scale,
   theme-conditional values via tokens not `@if` per component.
+- **Variables with fallbacks**: every `var(--x)` consumed in component
+  styles must include a fallback (`var(--x, <value>)`); flag bare `var()`
+  calls that break if the theme scope is missing. SCSS token variables
+  must use `!default` so they are overridable.
 
 ## Report format
 
@@ -44,8 +48,10 @@ into specificity monsters.
 
 - `@use`-only imports; nesting within depth; mixins parameterized and used.
 - Compiled output spot-checked for specificity/duplication regressions.
+- All `var()` calls have fallbacks; SCSS token variables use `!default`.
 
 ## Done-when
 
 - The SCSS diff compiles clean (no deprecation warnings), and the module
   graph, nesting and mixin usage follow the recorded architecture.
+- All `var()` calls have appropriate fallbacks; SCSS token variables use `!default`.

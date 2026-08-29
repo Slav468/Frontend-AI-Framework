@@ -33,6 +33,9 @@ source and stay consistent with the existing design language.
   Tailwind theme keys (colors, spacing, type scale).
 - Name tokens semantically (`primary`, `surface`, `danger`) not by value.
 - Single source of truth: Tailwind theme ↔ design tokens must not drift.
+- **Every CSS variable exposed by Tailwind must include a fallback** when
+  consumed in component styles: `var(--color-text, #1a1a1a)`. The fallback
+  is the safe default if the theme scope is missing.
 
 ### Dark mode
 

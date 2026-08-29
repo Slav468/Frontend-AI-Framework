@@ -10,14 +10,14 @@ Baseline scaffold for a component's SCSS partial following the 7-1 architecture.
 
 .thing {
   padding: $spacing-md;
-  color: var(--color-text);
+  color: var(--color-text, $color-text);
 
   &__title {
     font-size: $font-size-lg;
   }
 
   &--active {
-    color: var(--color-primary);
+    color: var(--color-primary, $color-primary);
   }
 
   &:hover {

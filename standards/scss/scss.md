@@ -6,7 +6,9 @@ Verifiable styling conventions: tokens, architecture, responsive behavior.
 
 1. **Tokens, not magic values.** Colors, spacing, radii, shadows and type scale
    come from the design-token layer (variables/CSS custom properties). No
-   ad-hoc hex/rgb in components.
+   ad-hoc hex/rgb in components. **Every `var()` must include a fallback**
+   (`var(--color-text, #1a1a1a)`) — the fallback is the safe default if the
+   theme scope is missing. SCSS token variables must use `!default`.
 2. **Architecture.** Follow the project's file structure (partials: tokens,
    base, components, utilities; or `@use` modules). No deep nesting beyond
    3 levels; prefer explicit class names and low specificity.
@@ -32,6 +34,7 @@ Verifiable styling conventions: tokens, architecture, responsive behavior.
 - Visual regression or responsive review on the changed components.
 - No `!important` (unless token-level override) and no inline `style` for
   themable values.
+- All `var()` calls have appropriate fallbacks; SCSS token variables use `!default`.
 
 See `rules/styling/scss.md`, `rules/styling/scss-architecture.md`,
 skills `scss/*`, snippets `scss/*`.

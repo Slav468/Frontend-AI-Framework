@@ -17,6 +17,21 @@ File/folder organization for larger SCSS codebases.
 - Abstracts never produce CSS output directly — only variables/mixins/functions.
 - Component partials should be usable independent of page context.
 
+## Variables with Fallbacks
+
+- **SCSS variables use `!default`** so theme configs can override them:
+  `$color-primary: #0066dd !default;`. The `!default` value is the safe baseline.
+- **Every `var()` consumed in component styles must include a fallback**:
+  `var(--color-text, #1a1a1a)`, `var(--space-md, 1rem)`. The fallback is the
+  safe default when the theme scope is missing or the custom property is
+  undefined.
+- **Bridge SCSS → CSS with fallbacks**: when a SCSS variable feeds a custom
+  property, the SCSS value becomes the CSS fallback:
+  `color: var(--color-text, $color-text)`.
+- **Fallbacks match the value type**: a spacing fallback is a valid spacing
+  value, a color fallback is a valid color — not `none` or `initial` unless
+  that is genuinely the desired default.
+
 ## Modern Sass modules (mandatory for new code)
 
 - `@use` instead of `@import` — `@import` is deprecated and removed in

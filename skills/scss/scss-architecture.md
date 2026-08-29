@@ -32,7 +32,9 @@ Follow `skills/CONTRACT.md` — the canonical 8-step skill process. Apply the sc
 - **Modern Sass modules**: `@use` with namespaces (`@use 'abstracts/variables' as v;` → `v.$color`), `@forward` in `abstracts/_index.scss` for single-point re-exports. `@import` is a finding — deprecated, removed in Dart Sass 3.
 - Built-in modules: `math.div()` (not `/`), `sass:color` for color math.
 - Members are namespace-scoped: no global variable soup; re-exports are deliberate (`@forward`), not accidental.
+- **Variables with fallbacks**: SCSS token variables use `!default` (`$color-primary: #0066dd !default;`); every `var()` consumed in component styles includes a fallback (`var(--color-text, $color-text)`).
 
 ## Done-when
 
 - Styles follow token/architecture conventions; no style regressions; no `@import` introduced, and the structure matches 7-1.
+- All `var()` calls have appropriate fallbacks; SCSS token variables use `!default`.

@@ -29,20 +29,28 @@ into one map — named by role, not by appearance.
 3. **Register in one place**: the tokens file is the only place values
    appear; components read tokens only. New tokens get a one-line reason in
    the file, and map to the design source (Figma variables) if one exists.
+   **SCSS token variables use `!default`** (`$color-primary: #0066dd !default;`)
+   so theme configs can override them safely.
 4. **Theming baked in from day one**: tokens defined per theme scope
    (`[data-theme]`/class) even with one theme — switching later without the
    structure is a rewrite.
 5. **Audit consumption**: grep raw hex/px in styles after the token pass;
    new exceptions need inline justification. Primitives (raw palette) stay
    out of component code — only semantic tokens are consumable.
+6. **Fallbacks everywhere**: every `var()` consumed in component styles
+   must include a fallback (`var(--color-text, #1a1a1a)`). The fallback is
+   the safe default when the theme scope is missing. Bridge SCSS → CSS by
+   using the SCSS variable as the fallback: `var(--color-text, $color-text)`.
 
 ## Checkpoints
 
 - Token names role-based; scale-based; single source registered.
 - Themes structured; component code contains zero raw values (or justified).
+- All `var()` calls have appropriate fallbacks; SCSS token variables use `!default`.
 
 ## Done-when
 
 - The audited scope consumes only semantic tokens, a theme-scope switch
   demonstrably recolors without component edits, and the token list matches
   the design source.
+- All `var()` calls have appropriate fallbacks; SCSS token variables use `!default`.

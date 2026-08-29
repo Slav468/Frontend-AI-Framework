@@ -27,6 +27,10 @@ break. Check methodology, specificity and tokens in every styling diff.
 - **Tokens over values**: colors, spacing, radii, shadows from the token
   scale (`rules/styling/design-tokens.md`); raw hex/px values are findings —
   each is a future theme-breaker.
+- **Variables with fallbacks**: every `var()` consumed in component styles
+  must include a fallback (`var(--color-text, #1a1a1a)`); flag bare `var()`
+  calls that break if the theme scope is missing. SCSS token variables must
+  use `!default` so they are overridable.
 - **Layer hygiene**: changes go in the right layer of the architecture
   (`rules/styling/scss-architecture.md`) — no component styles written into
   globals, no element defaults re-defined per component.
@@ -46,8 +50,10 @@ break. Check methodology, specificity and tokens in every styling diff.
 
 - Methodology + token conformance verified; specificity flat.
 - New selectors' class names actually exist in markup (or are removed).
+- All `var()` calls have appropriate fallbacks; SCSS token variables use `!default`.
 
 ## Done-when
 
 - The styling diff conforms to one methodology and the token scale, and any
   exception is justified in a comment at the site.
+- All `var()` calls have appropriate fallbacks; SCSS token variables use `!default`.

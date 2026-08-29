@@ -19,7 +19,7 @@ with aligned labels. Define tracks by intent, not by pixel archaeology.
 ## Method
 
 1. **Track patterns over magic numbers**: `repeat(auto-fill, minmax(240px,
-   1fr))` for responsive card grids (no media queries needed), explicit
+1fr))` for responsive card grids (no media queries needed), explicit
    `grid-template-columns` for fixed shells, `minmax()` for sidebar/content
    splits (`snippets/scss/container.scss` for page frames).
 2. **Name the areas** for page/component shells: `grid-template-areas`
@@ -41,8 +41,10 @@ with aligned labels. Define tracks by intent, not by pixel archaeology.
 - Tracks/areas declarative (no magic px in item styles); gaps via `gap`.
 - Card grids verified at 2, 5, and 50 items; shell verified at all
   supported widths.
+- All `var()` calls have appropriate fallbacks; SCSS token variables use `!default`.
 
 ## Done-when
 
 - The grid reflows at breakpoints by changing track/area definitions only,
   and children align without per-item pixel hacks.
+- All `var()` calls have appropriate fallbacks.

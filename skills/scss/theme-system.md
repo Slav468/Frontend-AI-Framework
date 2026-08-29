@@ -34,6 +34,12 @@ Follow `skills/CONTRACT.md`. Apply the scss / styling checkpoints below inside e
   values resolve through the token contract.
 - Semantic tokens, not raw: components read `--color-surface`,
   `--color-text-primary`; the dark theme remaps those, not every component.
+- **Every `var()` must include a fallback** — `var(--color-text, #1a1a1a)`,
+  `var(--space-md, 1rem)`. The fallback is the safe default when the theme
+  scope is missing or the custom property is undefined. Bridge SCSS → CSS by
+  using the SCSS variable as the fallback: `var(--color-text, $color-text)`.
+- **SCSS token variables use `!default`** so theme configs can override them
+  safely: `$color-primary: #0066dd !default;`.
 - Apply the theme class/attribute **before first paint** (inline script in
   `<head>` reading localStorage/system preference) — otherwise dark mode
   flashes white (FOUC).
@@ -46,3 +52,4 @@ Follow `skills/CONTRACT.md`. Apply the scss / styling checkpoints below inside e
 
 - Switching themes touches only token definitions, no component CSS; no
   flash of wrong theme; contrast verified in both themes.
+- All `var()` calls have appropriate fallbacks; SCSS token variables use `!default`.

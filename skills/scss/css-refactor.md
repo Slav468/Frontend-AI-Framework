@@ -26,7 +26,9 @@ the visual baseline, then restructure with proof at each step.
    in markup first), (2) collapse duplicate/near-duplicate blocks into
    shared rules, (3) extract raw values to tokens, (4) flatten specificity
    — highest-depth selectors first, removing `!important` pairs together
-   with the override that forced them.
+   with the override that forced them. When extracting to tokens, **every
+   `var()` must include a fallback** (`var(--color-text, #1a1a1a)`) — the
+   fallback is the safe default if the theme scope is missing.
 3. **One move per commit**: deletions, extractions and specificity changes
    are separate commits — a visual regression in a mixed diff is
    unattributable.
@@ -41,8 +43,10 @@ the visual baseline, then restructure with proof at each step.
 - Visual baseline recorded; every commit verified against it.
 - Specificity monotonically decreasing; each `!important` removed with its
   forcing override.
+- All `var()` calls have appropriate fallbacks; SCSS token variables use `!default`.
 
 ## Done-when
 
 - The refactor diff is structure-only, visual checks pass on all curated
   views, and the specificity/`!important` count measurably dropped.
+- All `var()` calls have appropriate fallbacks; SCSS token variables use `!default`.

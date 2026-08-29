@@ -40,9 +40,13 @@ Follow `skills/CONTRACT.md`. Apply the scss / styling checkpoints below inside e
 - Fight the symptom at the source: an override war means two layers both
   style the same element — move one into the right `@layer`/file, don't
   add a third selector.
+- **Variables with fallbacks**: when refactoring, ensure every `var()` call
+  includes a fallback (`var(--color-text, #1a1a1a)`). The fallback is the safe
+  default if the theme scope is missing. SCSS token variables use `!default`.
 
 ## Done-when
 
 - The changed styles override predictably without `!important`, and the
   cascade architecture (layers/files) explains who wins — no profiler
   needed to guess.
+- All `var()` calls have appropriate fallbacks; SCSS token variables use `!default`.

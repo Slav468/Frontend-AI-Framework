@@ -41,8 +41,10 @@ bugs are direction confusion, forgotten wrapping, or the min-width squeeze.
 - Gap-based spacing; wrap/min-width handled; axis alignment deliberate.
 - No overflow at supported widths; layout holds at content extremes
   (longest label, empty state).
+- All `var()` calls have appropriate fallbacks; SCSS token variables use `!default`.
 
 ## Done-when
 
 - The layout verified at extreme content (longest string, no content) and
   narrow/wide widths without overflow or squashed text.
+- All `var()` calls have appropriate fallbacks.

@@ -58,3 +58,5 @@ fixed-width media queries.
 
 - Respect `prefers-reduced-motion` and accessibility rules.
 - Do not over-nest container queries; one container type per wrapper.
+- **Variables with fallbacks**: when using `var()` for spacing, breakpoints,
+  or fluid values, always include a fallback (`var(--space-md, 1rem)`).

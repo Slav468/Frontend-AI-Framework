@@ -41,6 +41,10 @@ Follow `skills/CONTRACT.md`. Apply the scss / styling checkpoints below inside e
 - **Cascade forensics**: same property from two sources → the Computed
   panel shows both with their `@layer`/file origin; the fix is moving one
   source, not adding a third with `!important`.
+- **Variable fallbacks**: if a `var()` resolves to an invalid value
+  (missing custom property, no fallback), the property inherits or falls
+  back to initial — check Computed panel for unexpected `initial` values.
+  A missing fallback is a finding.
 - Verify the fix at all breakpoints/states it touches, then check the
   sibling components that shared the stylesheet.
 
@@ -48,3 +52,4 @@ Follow `skills/CONTRACT.md`. Apply the scss / styling checkpoints below inside e
 
 - Root cause named (selector/cascade/layout) with evidence from DevTools,
   the fix is minimal, and no neighboring rule silently changed.
+- All `var()` calls have appropriate fallbacks; SCSS token variables use `!default`.

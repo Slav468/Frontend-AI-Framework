@@ -1,6 +1,6 @@
 ---
 name: Create Component Styles
-description: Style a component inside the project's SCSS architecture — right layer, methodology-conformant selectors, tokens, states — per templates/scss/component.scss.
+description: Style a component inside the project's SCSS architecture — right layer, methodology-conformant selectors, tokens, states — per templates/scss/component.md.
 tags:
   - scss
 ---
@@ -17,14 +17,16 @@ the token scale — so the component survives theme changes and redesigns.
 
 ## Method
 
-1. **Start from `templates/scss/component.scss`.** One block per component,
+1. **Start from `templates/scss/component.md`.** One block per component,
    methodology-conformant naming (detect/ask/record per
    `scss/naming-methodology`), placed in the layer the architecture
    prescribes (`rules/styling/scss-architecture.md`) — not into globals.
 2. **Tokens before values**: colors, spacing, radii, shadows, motion from
    the token scale (`rules/styling/design-tokens.md`); a raw `#hex`/`13px`
    is a one-off that breaks the next theme pass. New token → justified and
-   registered, not invented inline.
+   registered, not invented inline. **Every `var()` must include a fallback**
+   (`var(--color-text, #1a1a1a)`, `var(--space-md, 1rem)`) — the fallback is
+   the safe default if the theme scope is missing.
 3. **States first**: hover/focus-visible/active/disabled defined in the same
    block — focus always via `snippets/scss/focus-ring.scss`, never
    `outline: none` without a replacement.
@@ -38,8 +40,10 @@ the token scale — so the component survives theme changes and redesigns.
 
 - Correct layer + methodology; tokens everywhere; states including focus.
 - No specificity escalation; no layout via magic numbers (explain any).
+- All `var()` calls have appropriate fallbacks; SCSS token variables use `!default`.
 
 ## Done-when
 
 - The component matches the design at all states and breakpoints, verified
   in the browser, and its styles live only in its own block.
+- All `var()` calls have appropriate fallbacks.
