@@ -95,13 +95,13 @@ function main() {
     console.log("not a git repository — skipping commit and tag.");
     return;
   }
-  git("add", "CHANGELOG.md", "package.json");
-  const commit = git("commit", "-m", `release v${target}`);
+  git(["add", "CHANGELOG.md", "package.json"]);
+  const commit = git(["commit", "-m", `release v${target}`]);
   if (commit.status !== 0) {
     console.log(`git commit failed (nothing to commit?): ${commit.stderr.trim().split("\n")[0]}`);
     return;
   }
-  const tag = git("tag", `v${target}`);
+  const tag = git(["tag", `v${target}`]);
   console.log(tag.status === 0 ? `committed and tagged v${target}.` : `committed; tag failed: ${tag.stderr.trim().split("\n")[0]}`);
 }
 
