@@ -20,3 +20,5 @@ Type-safety conventions for TS projects.
 ## Errors
 
 - Never use `// @ts-ignore` to suppress an error without a comment explaining why and a follow-up plan.
+- See `skills/typescript/type-safe-errors` for error class patterns and `skills/typescript/testing` for type-safe error testing.
+- See `skills/typescript/security` for secure handling of external data and credentials.
