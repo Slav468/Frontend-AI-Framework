@@ -1,21 +1,22 @@
-// Form lifecycle: native validation → schema → mutation. Double-submit guarded
-// without disabling (skills/html/forms-and-validation, skills/ui/form-ux).
-import { useState, type FormEvent } from 'react';
+// Form lifecycle via a React 19 form action: useActionState owns the whole
+// submit pipeline (validation -> mutation -> field errors) as one state
+// machine. Double-submit is guarded by isPending, not by disabling the button
+// (skills/ui/form-ux) — resubmission after an error stays possible.
+import { useActionState } from 'react';
 import { createPostInput, type PostStatus } from '../schema';
 import { useCreatePost } from '../hooks/use-posts';
 import { PostsServiceError } from '../api/posts-service';
 
+type FormState = { errors: Record<string, string[]> | null; created: boolean };
+const initialFormState: FormState = { errors: null, created: false };
+
 export function PostForm({ onCreated }: { onCreated: () => void }) {
   const createPost = useCreatePost();
-  const [errors, setErrors] = useState<Record<string, string[]> | null>(null);
-  const [busy, setBusy] = useState(false);
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (busy) return;
-
+  // The action is the single submit handler — React serializes submissions
+  // while it is pending, so no hand-rolled `busy` boolean is needed.
+  async function submitAction(_prev: FormState, formData: FormData): Promise<FormState> {
     // 1) Schema validation (cross-field rules live here, not in JSX).
-    const formData = new FormData(e.currentTarget);
     const parsed = createPostInput.safeParse({
       title: String(formData.get('title') ?? ''),
       body: String(formData.get('body') ?? ''),
@@ -27,29 +28,27 @@ export function PostForm({ onCreated }: { onCreated: () => void }) {
       for (const issue of parsed.error.issues) {
         (fieldErrors[issue.path[0] as string] ??= []).push(issue.message);
       }
-      setErrors(fieldErrors);
-      return;
+      return { errors: fieldErrors, created: false };
     }
 
     // 2) Mutation; service errors arrive typed (PostsServiceError).
-    setBusy(true);
     try {
       await createPost.mutateAsync(parsed.data);
-      setErrors(null);
       onCreated();
+      return { errors: null, created: true };
     } catch (err) {
       if (err instanceof PostsServiceError && err.payload.kind === 'validation') {
-        setErrors(err.payload.fieldErrors);
-      } else {
-        setErrors({ form: ['Не удалось сохранить. Попробуйте ещё раз.'] });
+        return { errors: err.payload.fieldErrors, created: false };
       }
-    } finally {
-      setBusy(false);
+      return { errors: { form: ['Не удалось сохранить. Попробуйте ещё раз.'] }, created: false };
     }
   }
 
+  const [state, formAction, isPending] = useActionState(submitAction, initialFormState);
+  const errors = state.errors;
+
   return (
-    <form onSubmit={handleSubmit}>
+    <form action={formAction}>
       {errors?.form && <p role="alert">{errors.form[0]}</p>}
 
       <label htmlFor="title">Заголовок</label>
@@ -75,9 +74,9 @@ export function PostForm({ onCreated }: { onCreated: () => void }) {
         ))}
       </select>
 
-      {/* In-flight state on the button, not disabled-after-error — resubmission stays possible. */}
-      <button type="submit" aria-busy={busy}>
-        {busy ? 'Сохранение…' : 'Сохранить'}
+      {/* In-flight state on the button, not disabled-after-error. */}
+      <button type="submit" aria-busy={isPending}>
+        {isPending ? 'Сохранение…' : 'Сохранить'}
       </button>
     </form>
   );

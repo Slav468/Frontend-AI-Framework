@@ -10,6 +10,8 @@ match:
 include:
   rules:
     - frontend/react.md
+    - frontend/react-19.md
+    - frontend/react-18.md
     - frontend/hooks.md
   skills:
     - react/create-component

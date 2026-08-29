@@ -2,6 +2,8 @@
 
 Conventions for writing React components. The deep-dive techniques live in `skills/react/*` — this file is the always-on bar every component must meet.
 
+**Step 0 — version slice (mandatory):** before writing or changing component code, read the `react` version in the project's `package.json`. Apply the matching delta on top of this base: `rules/frontend/react-19.md` for ^19, `rules/frontend/react-18.md` for ^18. Writing 19-only patterns (`useActionState`, `use()`) into an 18 project — or 18 workarounds into a 19 project — is a defect, not a style choice.
+
 ## Components
 
 - Function components only; no class components in new code.

@@ -9,7 +9,7 @@ export const postSchema = z.object({
   body: z.string().min(1),
   status: postStatus,
   authorId: z.string().min(1),
-  createdAt: z.string().datetime(),
+  createdAt: z.iso.datetime(),
 });
 
 export const createPostInput = postSchema.omit({ id: true, createdAt: true });

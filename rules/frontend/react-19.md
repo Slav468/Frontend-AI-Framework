@@ -1,23 +1,27 @@
-# React 19 Rules
+# React 19 Delta
 
-Применяются **ТОЛЬКО если в `package.json` стоит `react`/`react-dom` версии 19.x**. Для React <19 эти фичи недоступны — не используй их.
+Applies **when the project's `package.json` has `react` ^19**. These rules extend the base in `rules/frontend/react.md` — read that first, then apply the deltas below.
 
-## Гатеры (проверь перед применением)
+## Forms and actions
 
-- Версия `react` в `dependencies` >= `19`. Если 18 или ниже — skip: работай с классическим API (для 18 доступны `createRoot`, `useTransition`, Suspense).
+- Prefer `<form action={formAction}>` with `useActionState` over `onSubmit` + `useState` pipelines: the action owns validation, mutation and field errors as one state machine.
+- Use the `isPending` third element of `useActionState` for in-flight UI. React serializes submissions while an action is pending — never hand-roll a `busy` boolean for that purpose.
+- Keep the action pure-ish at the boundary: parse input from `FormData` with the project schema, return a plain state object; side effects (navigation, cache invalidation) belong in the action body via the data layer, not scattered across handlers.
+- For progress on long-running actions use `useFormStatus` inside the form component instead of prop-drilling pending state.
 
-## Доступные здесь (React 19+)
+## Async and transitions
 
-- **Actions и form actions**: передача функции в `<form action={...}>` и `formAction`
-- Хуки: `useActionState`, `useOptimistic`, `useTransition` (pending), и `use()` для чтения promise/context внутри render
-- **`ref` как обычный проп** в функциональных компонентах — `forwardRef` больше не нужен
-- `<title>`, `<meta>`, `<link>` можно рендерить прямо в компонентах (hoisting в `<head>`)
-- Документ-метадаты и стили `<style>` автоматически поднимаются
+- Use `use()` to unwrap promises and context in render (Suspense-gated). Never wrap `use()` results in `useEffect` re-sync.
+- Route non-urgent state updates through `useTransition` (`isPending` on the transition, not a second loading boolean).
+- Server responses and slow client work stream through Suspense boundaries; do not block the whole tree on one query.
 
-## Правила
+## Refs and components
 
-- Проверь фактическую версию React в `package.json`, прежде чем использовать новые фичи.
-- Для форм предпочитай Actions/`useActionState` вместо ручного state + обработчиков.
-- `use()` можно вызывать в компоненте/хуке и в условных ветках (в отличие от обычных хуков), но только для React-ресурсов.
-- Не используй устаревшее: `forwardRef`, `ReactDOM.render`, legacy context (если только не поддерживаешь legacy-код).
-- С React Compiler (см. `react-compiler.md`) не дублируй мемоизацию вручную.
+- `ref` is a regular prop for function components — do not use `forwardRef` in new React 19 code.
+- A `ref` callback may return a cleanup function; use it to detach listeners/timers instead of doing it in an effect.
+- Prefer explicit `key`-based reconciliation; do not rely on `<Context>` array children order.
+
+## React Compiler (if enabled in the project)
+
+- Do not add manual `memo`/`useMemo`/`useCallback` for re-render prevention the compiler already handles; add them only for correctness (referential stability of non-React deps).
+- Follow the Rules of React literally — the compiler assumes them: no mutation of props/state during render, no side effects outside effects, stable hook order.

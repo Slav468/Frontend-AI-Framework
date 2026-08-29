@@ -1,20 +1,17 @@
-// UI for the login form lifecycle: native validation -> schema -> mutation.
-// Double-submit guarded without disabling (skills/html/forms-and-validation,
-// skills/ui/form-ux). Mirrors examples/crud/components/post-form.tsx.
-import { useState, type FormEvent } from 'react';
+// UI for the login form lifecycle via a React 19 form action (useActionState).
+// Double-submit guarded by isPending, not disabling (skills/ui/form-ux).
+// Mirrors examples/crud/components/post-form.tsx.
+import { useActionState } from 'react';
 import { AuthServiceError, loginInput, type LoginInput } from '../schema';
 import { useLogin } from '../hooks/use-auth';
 
+type FormState = { errors: Record<string, string[]> | null; loggedIn: boolean };
+const initialFormState: FormState = { errors: null, loggedIn: false };
+
 export function LoginForm({ onLogin }: { onLogin: () => void }) {
   const login = useLogin();
-  const [errors, setErrors] = useState<Record<string, string[]> | null>(null);
-  const [busy, setBusy] = useState(false);
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (busy) return;
-
-    const formData = new FormData(e.currentTarget);
+  async function submitAction(_prev: FormState, formData: FormData): Promise<FormState> {
     const parsed = loginInput.safeParse({
       email: String(formData.get('email') ?? ''),
       password: String(formData.get('password') ?? ''),
@@ -24,29 +21,27 @@ export function LoginForm({ onLogin }: { onLogin: () => void }) {
       for (const issue of parsed.error.issues) {
         (fieldErrors[issue.path[0] as string] ??= []).push(issue.message);
       }
-      setErrors(fieldErrors);
-      return;
+      return { errors: fieldErrors, loggedIn: false };
     }
 
-    setBusy(true);
     try {
       await login.mutateAsync(parsed.data satisfies LoginInput);
-      setErrors(null);
       onLogin();
+      return { errors: null, loggedIn: true };
     } catch (err) {
       // Service errors arrive typed (AuthServiceError from ../schema).
       if (err instanceof AuthServiceError && err.payload.kind === 'validation') {
-        setErrors(err.payload.fieldErrors);
-      } else {
-        setErrors({ form: ['Не удалось войти. Проверьте email и пароль.'] });
+        return { errors: err.payload.fieldErrors, loggedIn: false };
       }
-    } finally {
-      setBusy(false);
+      return { errors: { form: ['Не удалось войти. Проверьте email и пароль.'] }, loggedIn: false };
     }
   }
 
+  const [state, formAction, isPending] = useActionState(submitAction, initialFormState);
+  const errors = state.errors;
+
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <form action={formAction} noValidate>
       {errors?.form && <p role="alert">{errors.form[0]}</p>}
 
       <label htmlFor="email">Email</label>
@@ -75,8 +70,8 @@ export function LoginForm({ onLogin }: { onLogin: () => void }) {
       {errors?.password && <p id="password-error">{errors.password[0]}</p>}
 
       {/* In-flight shows busy on the button, not a disabled field — resubmit stays possible. */}
-      <button type="submit" aria-busy={busy}>
-        {busy ? 'Вход…' : 'Войти'}
+      <button type="submit" aria-busy={isPending}>
+        {isPending ? 'Вход…' : 'Войти'}
       </button>
     </form>
   );

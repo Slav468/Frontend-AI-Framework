@@ -1,5 +1,5 @@
 // Behavior-focused tests: survive internal refactors (personas/test-engineer).
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LoginForm } from '../components/login-form';
@@ -48,7 +48,8 @@ describe('LoginForm', () => {
     await user.type(screen.getByLabelText(/email/i), 'user@example.com');
     await user.type(screen.getByLabelText(/пароль/i), 'password123');
     await user.click(screen.getByRole('button', { name: /войти/i }));
-    expect(onLogin).toHaveBeenCalled();
+    // The form action is async — the callback fires after the action settles.
+    await waitFor(() => expect(onLogin).toHaveBeenCalled());
   });
 });
 

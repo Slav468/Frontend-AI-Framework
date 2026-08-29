@@ -5,13 +5,13 @@ import { z } from 'zod';
 // (With httpOnly cookies the source of truth is the server; this is the cached hint.)
 export const sessionSchema = z.object({
   userId: z.string().min(1),
-  email: z.string().email(),
+  email: z.email(),
   role: z.enum(['user', 'admin']).default('user'),
 });
 export type Session = z.infer<typeof sessionSchema>;
 
 export const loginInput = z.object({
-  email: z.string().email(),
+  email: z.email(),
   password: z.string().min(8),
 });
 export type LoginInput = z.infer<typeof loginInput>;
