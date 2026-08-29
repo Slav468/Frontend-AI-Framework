@@ -43,12 +43,13 @@
   concurrent cart/product queries can't race.
 
 ### Fixed
+
 - **Security: vitest upgraded past a known critical (9.6) advisory** (examples
   workspace pinned 1.6.0). The full dependency set is now current:
-  react 19.2, zod 4.5, vitest 4.1, typescript 5.9 (not the new 7.x Go
-  compiler — too fresh to showcase), jsdom 30, testing-library 7/16.3.
-  `npm audit` is clean; dependabot now watches `/examples` and github-actions
-  weekly so advisories can't accumulate again.
+  react 19.2, zod 4.5, vitest 4.1, typescript **7.0 (the Go-native compiler —
+  verified against type-check and the test suite)**, jsdom 30,
+  testing-library 7/16.3. `npm audit` is clean; dependabot now watches
+  `/examples` and github-actions weekly so advisories can't accumulate again.
 - **Version-aware React guidance.** The examples and the rules no longer
   disagree: forms migrated to React 19 `useActionState` (isPending instead of
   a busy boolean), schemas to zod 4 (`z.email()`, `z.iso.datetime()`).
