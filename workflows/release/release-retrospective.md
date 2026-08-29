@@ -6,52 +6,22 @@ category: release
 
 # Release Retrospective
 
-## Purpose
+## When to use
 
-Prepare, ship, verify or recover a production change with explicit safety checks.
+- Closing a release cycle: capture what went well and what the process should
+  change before the next one.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Collect facts over feelings: measure cycle metrics (planned vs. actual,
+  hotfixes needed, review time) before opinions.
+- Separate "worked" / "didn't work" / "unknown" — an unknown is an invitation
+  to instrument, not a shrug.
+- Turn each actionable into a small, owned follow-up task (this repo's own
+  workflow: fix → verify → guard).
+- Update the release playbook/checklists with what the retrospective proved.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The cycle is summarized with metrics and outcomes, action items have owners,
+  and the release process docs incorporate the lessons.

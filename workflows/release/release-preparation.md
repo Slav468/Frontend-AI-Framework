@@ -6,52 +6,22 @@ category: release
 
 # Release Preparation
 
-## Purpose
+## When to use
 
-Prepare, ship, verify or recover a production change with explicit safety checks.
+- Getting a release candidate out: everything merged, verified, versioned.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Confirm the planned changes are merged and the build is green; run the
+  project's full validation (not just the touched area).
+- Update version and changelog per the project's convention (semver; each
+  entry user-visible, tying changes to commits).
+- Run a production-readiness pass (`skills/quality/production-review.md`):
+  secrets, errors, CWV, a11y, docs.
+- Deploy to staging first and verify the critical flows there before
+  production.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The candidate is validated end-to-end, version/changelog are consistent, and
+  staging verification passed — production promotion is a decision away.

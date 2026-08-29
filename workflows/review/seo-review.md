@@ -1,57 +1,25 @@
 ---
-name: Seo Review
+name: SEO Review
 type: workflow
 category: review
 ---
 
-# Seo Review
+# SEO Review
 
-## Purpose
+## When to use
 
-Evaluate a specific quality dimension and produce actionable findings with evidence.
+- Reviewing pages, routes or metadata for indexability and share quality.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Check the page essentials: unique title, meta description, canonical, one
+  `h1` with logical heading order (`rules/ui/seo.md`).
+- Open Graph / Twitter tags for pages that get shared.
+- Verify meaningful text is server/static-rendered (indexable content not
+  exclusively client-rendered), and robots/sitemap cover the routes.
+- Spot canonical/duplicate-content issues for paginated or filtered routes.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- Every reviewed page has correct metadata and structure, and the indexable
+  content path is confirmed, not assumed.

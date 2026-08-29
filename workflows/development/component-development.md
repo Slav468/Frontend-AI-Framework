@@ -6,52 +6,23 @@ category: development
 
 # Component Development
 
-## Purpose
+## When to use
 
-Move from a clear requirement to a validated implementation while preserving project conventions.
+- Building a new UI element or restructuring an existing one without changing
+  its public behavior.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Follow the always-on rule set: function components, typed props with union
+  variants, composition over config flags
+  (`skills/react/create-component.md`, `rules/frontend/react.md`).
+- Design all data states up front — loading skeleton matching layout, empty
+  with a next action, recoverable error — not the happy path alone.
+- Semantic markup first (`button`, `nav`, `ul`); keyboard-operable with
+  visible focus; states from tokens, not ad hoc colors.
+- Verify at the project's breakpoints and with a keyboard Tab-through.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The component renders every state sensibly, matches conventions, and passes
+  build/lint/typecheck — verified in the running app.

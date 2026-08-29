@@ -6,52 +6,22 @@ category: review
 
 # Test Review
 
-## Purpose
+## When to use
 
-Evaluate a specific quality dimension and produce actionable findings with evidence.
+- Reviewing a test suite or a changeset's tests for quality and blind spots.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Tests should assert behavior users see (render → interact → assert), not
+  implementation details — a test that breaks on any refactor guards nothing.
+- Hunt for the classic gaps: empty-state/error-state coverage, a11y-role
+  queries, mocked-away boundaries
+  (`skills/testing/test-strategy.md`, `skills/quality/test-review.md`).
+- Flag tests that can pass falsely: `waitForTimeout`, skipped suites,
+  assertions on internals, or a test that only ever hit the happy path.
+- Confirm the suite's failure actually fails (run it against a planted bug).
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The suite covers behaviors and failure states, tests fail when behavior
+  breaks, and nothing is silenced with waits or skips.

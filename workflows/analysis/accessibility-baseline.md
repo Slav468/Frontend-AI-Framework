@@ -6,52 +6,23 @@ category: analysis
 
 # Accessibility Baseline
 
-## Purpose
+## When to use
 
-Analyze the current state, constraints, risks and relevant project context before implementation.
+- A codebase has unknown a11y state and new work should not worsen it.
+- Before a redesign or a large UI migration, to know what already breaks.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Walk the app with an automated scan (axe-core/Lighthouse) and a keyboard-only
+  pass: Tab order, visible focus, no focus traps.
+- Spot-check the high-frequency flows for the APG basics: labeled form fields,
+  semantic structure, one `h1`, toasts in `aria-live`.
+- Record what works deliberately vs. what works by accident (a `div` with
+  click handler that "just happens" to be navigable).
+- Rate severity per finding; a fixed routing/structural issue blocks UI work,
+  a contrast nit does not.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The baseline lists every reproducible barrier with severity and evidence,
+  so future changes are judged "better than baseline" rather than "equal".

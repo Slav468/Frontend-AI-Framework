@@ -27,7 +27,7 @@ from code and configs, then writing them into `context/`.
 ## Resources
 
 - Context templates: `context/*.md`
-- Rules: `rules/general/context-truthfulness.md`
+- Rules: `policies/context/context-truthfulness.md`
 
 ## Done-when
 

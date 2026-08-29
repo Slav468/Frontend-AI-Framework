@@ -6,52 +6,23 @@ category: maintenance
 
 # Technical Debt
 
-## Purpose
+## When to use
 
-Improve or repair existing software while minimizing regressions and unrelated changes.
+- Paying down accumulated debt (code smells, shortcuts, deferred fixes) in a
+  controlled way, or triaging it before new work.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Inventory the debt with its cost and risk per item — a list without
+  "why it matters" is decoration (`skills/architecture/technical-debt.md`).
+- Prioritize by what blocks productivity or safety: a smell in a hot path beats
+  one in a cold corner; a security debt beats both.
+- Either fix during push work when trivial, or route into a dedicated small
+  task — never let a review finding evaporate.
+- Re-check the debt after a fix: a paid item leaves the list only with
+  verification.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The chosen debt items are fixed and verified, the rest are itemized with
+  cost/risk and an owner, and the inventory is current.

@@ -237,3 +237,59 @@ test("count.js --check exits 1 when README is missing an inventory row", () => {
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stderr, /README missing inventory row for skills\//);
 });
+
+test("coverage --check passes when every skill is wired", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "coverage.js");
+  fs.mkdirSync(path.join(tmp, "triggers"));
+  fs.mkdirSync(path.join(tmp, "skills", "react"), { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "skills", "react", "create-component.md"),
+    "---\nname: X\ndescription: A genuinely long description with plenty of words.\n---\n\n# X\n\nReal content that keeps the skill out of stub territory entirely.\n",
+  );
+  fs.writeFileSync(
+    path.join(tmp, "triggers", "react.yaml"),
+    "name: react\nmatch:\n  keywords: [X]\ninclude:\n  skills:\n    - react/create-component\n",
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "coverage.js"), "--check"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /every skill is reachable/);
+});
+
+test("coverage --check exits 1 on an orphan skill", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "coverage.js");
+  fs.mkdirSync(path.join(tmp, "triggers"));
+  fs.mkdirSync(path.join(tmp, "skills"));
+  fs.writeFileSync(path.join(tmp, "triggers", "a.yaml"), "name: a\nmatch: {}\ninclude:\n  skills: []\n");
+  fs.writeFileSync(
+    path.join(tmp, "skills", "unwired.md"),
+    "---\nname: Unwired\ndescription: A perfectly good skill nobody can load.\n---\n\n# Unwired\n\nBody with enough lines to not be a stub.\n",
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "coverage.js"), "--check"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /ORPHAN SKILLS/);
+});
+
+test("linkcheck exits 1 on a broken markdown link", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "linkcheck.js");
+  fs.mkdirSync(path.join(tmp, "skills"));
+  fs.writeFileSync(path.join(tmp, "skills", "doc.md"), "# Doc\n\nSee [missing](./nope.md) here.\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "linkcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /broken link target/);
+});
+
+test("linkcheck passes on clean docs and ignores inline-code placeholders", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "linkcheck.js");
+  fs.mkdirSync(path.join(tmp, "skills"));
+  fs.writeFileSync(
+    path.join(tmp, "skills", "doc.md"),
+    "# Doc\n\nInline placeholder `[text](url)` is illustrative code, not a link.\n\nReal link: [exists](./real.md).\n",
+  );
+  fs.writeFileSync(path.join(tmp, "skills", "real.md"), "# Real\n\nContent.\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "linkcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});

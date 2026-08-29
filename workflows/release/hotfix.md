@@ -6,52 +6,21 @@ category: release
 
 # Hotfix
 
-## Purpose
+## When to use
 
-Prepare, ship, verify or recover a production change with explicit safety checks.
+- A production blocker needs a fast, small fix outside the normal cycle.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Keep the hotfix minimal and surgical: the smallest change that removes the
+  blocker — no refactors, no scope creep.
+- Reproduce and prove the root cause before patching (`skills/debugging/debug-process.md`).
+- Route it through the same safety net as any change (tests, build, a focused
+  review) at emergency speed, not zero checks.
+- Prepare the follow-up: the permanent fix and the regression that explains
+  why the hotfix path existed.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The blocker is gone in production, the patch passed the checks, and the
+  permanent fix/regression prevention is queued with an owner.

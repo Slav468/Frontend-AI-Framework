@@ -6,52 +6,22 @@ category: review
 
 # Production Readiness
 
-## Purpose
+## When to use
 
-Evaluate a specific quality dimension and produce actionable findings with evidence.
+- A feature or release candidate is about to ship; the question is "would I be
+  comfortable operating this at 3am?"
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Run the combined gate: security review (no secrets, authz on every protected
+  path), error handling (no silent failures), logging (correlated, no PII),
+  and performance (baseline + no obvious regression)
+  (`skills/quality/production-review.md`).
+- Check operational signals: errors are reachable in a tracking service, the
+  app survives its failure states, and the release has a rollback defined.
+- Verify accessibility and core user journeys end-to-end in a real browser.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The candidate passes the security/error/observability/perf/A11y checkpoints
+  and has a defined rollback — production promotion is a decision, not a hop.

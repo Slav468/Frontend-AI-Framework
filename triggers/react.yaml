@@ -20,6 +20,11 @@ include:
     - react/refactor-component
     - react/optimize-rendering
     - react/tsx-jsx-editing
+    - react/create-dropdown
+    - react/create-pagination
+    - react/create-provider
+    - react/create-table
+    - react/create-tabs
   standards:
     - react/react.md
     - typescript/typescript.md

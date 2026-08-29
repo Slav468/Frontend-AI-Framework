@@ -21,3 +21,6 @@ include:
     - api/authorization
     - api/file-upload
     - api/caching
+    - api/api-migration
+    - api/infinite-query
+    - api/websocket-integration

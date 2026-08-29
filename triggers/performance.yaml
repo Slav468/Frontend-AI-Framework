@@ -26,5 +26,6 @@ include:
     - optimization/render-optimization
     - optimization/network-optimization
     - optimization/dependency-optimization
+    - optimization/lighthouse
   standards:
     - performance/performance

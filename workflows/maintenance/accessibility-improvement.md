@@ -6,52 +6,23 @@ category: maintenance
 
 # Accessibility Improvement
 
-## Purpose
+## When to use
 
-Improve or repair existing software while minimizing regressions and unrelated changes.
+- Fixing known a11y barriers from a baseline (`workflows/analysis/accessibility-baseline.md`)
+  or closing gaps found in review.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Fix structural issues first (semantics, focus, labels) — they unblock the
+  most users; contrast nits last.
+- Prefer native HTML over ARIA patches: a `<button>` for a button, a `<label>`
+  for a field, not `role` + keyboard handling by hand.
+- Verify with the pairing of automated scan + a manual keyboard pass of the
+  affected flow, not just one.
+- Don't regress the adjacent interactive elements while fixing (re-check the
+  whole flow).
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The targeted barriers are gone, proven by scan + keyboard pass, and the
+  app state is no worse than the baseline elsewhere.

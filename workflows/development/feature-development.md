@@ -6,52 +6,22 @@ category: development
 
 # Feature Development
 
-## Purpose
+## When to use
 
-Move from a clear requirement to a validated implementation while preserving project conventions.
+- A task builds an end-to-end capability (not just a component): it has a UI,
+  a data dependency and a behavior contract.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- First read the existing feature that is closest to it — reuse beats rebuild:
+  components, hooks, services, types (`skills/architecture/extract-module.md`).
+- Define the vertical slice in Plan: UI → service → state, with the data
+  contracts named before code.
+- Implement loading/empty/error/success states for every async view and
+  validate as you go, per the contract loop.
+- Keep business logic out of components; keep scope to the feature only.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The feature works end-to-end in the running app, its states all render, and
+  the matching tests/checks pass for the slice that changed.

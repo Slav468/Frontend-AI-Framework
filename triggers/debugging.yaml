@@ -24,5 +24,12 @@ include:
     - debugging/network-debug
     - debugging/production-debug
     - typescript/typescript-debug
+    - debugging/bug-investigation
+    - debugging/build-debug
+    - debugging/hydration-debug
+    - debugging/memory-leak-debug
+    - debugging/performance-debug
+    - debugging/regression-analysis
+    - debugging/render-debug
   personas:
     - frontend-mentor.md

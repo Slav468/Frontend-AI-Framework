@@ -1,0 +1,175 @@
+// coverage.js — skill reachability + trigger token budget.
+//
+// The framework's promise is "load only the relevant slice via triggers".
+// refscheck verifies every include *resolves*, but not the reverse: that
+// every skill is actually reachable, or how much a trigger costs in tokens.
+// This script closes that gap:
+//
+//   1. REACHABILITY — every skills/*.md (except README/CONTRACT meta) must be
+//      listed in at least one trigger's `skills:` section. A skill no trigger
+//      can load is dead weight for an agent, period.
+//   2. TOKEN BUDGET — each trigger's resolved include set (rules + skills +
+//      standards + personas + workflows, plus skills/CONTRACT.md once) is
+//      measured as a rough token estimate (chars / 4). A trigger that would
+//      blow a whole context window defeats the "stay lean" policy.
+//
+// Usage:
+//   node scripts/coverage.js            // report (exit 0)
+//   node scripts/coverage.js --check    // CI gate: exit 1 on unallowed orphans
+//                                       // or over-budget triggers
+//
+// Per-trigger budget override: put a comment at the top of the yaml:
+//   # budget: 50000
+//
+// Orphan allowlist: a skill may be intentionally unreachable (e.g. kept as
+// canonical knowledge, superseded, or reachable only via a command). Add it
+// here with a reason — never silently.
+
+const fs = require("fs");
+const path = require("path");
+
+const root = path.resolve(__dirname, "..");
+const SKILLS_META = new Set(["README.md", "CONTRACT.md"]);
+const DEFAULT_BUDGET_TOKENS = 35000; // ~140 KB of include text per trigger
+
+// skill (relative, no ext) -> why it may stay unreachable by triggers
+const ORPHAN_ALLOWLIST = new Map([
+  // filled after the first report run — no silent exceptions
+]);
+
+const layouts = {
+  root: {
+    policies: ["policies"],
+    rules: ["rules"],
+    skills: ["skills"],
+    standards: ["standards"],
+    persona: ["personas"],
+    personas: ["personas"],
+    workflows: ["workflows"],
+    commands: ["commands"],
+  },
+  cline: {
+    policies: ["rules/policies"],
+    rules: ["rules"],
+    skills: ["skills"],
+    standards: ["standards"],
+    persona: ["personas"],
+    personas: ["personas"],
+    workflows: ["workflows"],
+    commands: ["prompts/commands"],
+  },
+};
+
+function walk(dir, arr, rootDir) {
+  if (!fs.existsSync(dir)) return;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p, arr, rootDir);
+    else if (e.name.endsWith(".md")) arr.push(path.relative(rootDir, p).replace(/\\/g, "/"));
+  }
+}
+
+function parseInclude(yaml) {
+  const include = {};
+  const i = yaml.indexOf("include:");
+  if (i === -1) return include;
+  let section = null;
+  for (const line of yaml.slice(i).split(/\r?\n/)) {
+    const s = line.match(/^\s{2}(\w+):\s*$/);
+    if (s) { section = s[1]; continue; }
+    const item = line.match(/^\s*-\s*(.+?)\s*$/);
+    if (!item || !section || !layouts.root[section]) continue;
+    const ref = item[1].trim().replace(/^["']|["']$/g, "");
+    (include[section] = include[section] || []).push(ref);
+  }
+  return include;
+}
+
+function fileTokens(p) {
+  if (!p || !fs.existsSync(p)) return 0;
+  return Math.ceil(fs.readFileSync(p, "utf8").length / 4);
+}
+
+// ---------------------------------------------------------------- gather
+
+const skills = [];
+walk(path.join(root, "skills"), skills, path.join(root, "skills"));
+const skillSet = new Set(skills.filter((f) => !SKILLS_META.has(f)).map((f) => f.replace(/\.md$/, "")));
+
+const triggers = fs
+  .readdirSync(path.join(root, "triggers"))
+  .filter((f) => f.endsWith(".yaml"))
+  .sort();
+
+const rows = [];
+const wired = new Set();
+
+for (const t of triggers) {
+  const yaml = fs.readFileSync(path.join(root, "triggers", t), "utf8");
+  const include = parseInclude(yaml);
+  const budgetMatch = yaml.match(/^#\s*budget:\s*(\d+)\s*$/m);
+  const budget = budgetMatch ? Number(budgetMatch[1]) : DEFAULT_BUDGET_TOKENS;
+
+  let tokens = 0;
+  const counts = {};
+  for (const section of Object.keys(include)) {
+    const dirs = layouts.root[section];
+    counts[section] = include[section].length || 0;
+    for (const ref of include[section]) {
+      const hit = dirs
+        .map((d) => path.join(root, d, ref + ".md"))
+        .find((p) => fs.existsSync(p));
+      tokens += hit ? fileTokens(hit) : 0;
+      if (section === "skills") wired.add(ref);
+    }
+  }
+  const anySkills = !!include.skills && include.skills.length > 0;
+  if (anySkills) {
+    const contract = path.join(root, "skills", "CONTRACT.md");
+    if (fs.existsSync(contract)) tokens += fileTokens(contract);
+  }
+  rows.push({ name: t.replace(/\.yaml$/, ""), tokens, budget, counts });
+}
+
+const orphans = [...skillSet].filter((s) => !wired.has(s)).sort();
+
+// ---------------------------------------------------------------- report
+
+console.log(`coverage: ${skillSet.size} skills, ${triggers.length} triggers`);
+console.log(
+  `reachability: ${skillSet.size - orphans.length}/${skillSet.size} skills wired to triggers`,
+);
+if (orphans.length) {
+  console.log(`ORPHAN SKILLS (${orphans.length}) — not loadable by any trigger:`);
+  for (const o of orphans) console.log("  - " + o);
+} else {
+  console.log("OK: every skill is reachable by a trigger.");
+}
+
+console.log("\nper-trigger token budget:");
+const over = [];
+for (const r of rows) {
+  const flag = r.tokens > r.budget ? "  OVER" : "";
+  if (flag) over.push(r);
+  const parts = Object.entries(r.counts).map(([k, v]) => `${k}:${v}`);
+  console.log(`  ${r.name.padEnd(16)} ${String(r.tokens).padStart(6)}/${r.budget}${flag}  [${parts.join(" ")}]`);
+}
+if (over.length) console.log(`\nOVER-BUDGET TRIGGERS (${over.length}) — raise the default or add '# budget:' to the yaml.`);
+
+// ---------------------------------------------------------------- gate
+
+if (process.argv.includes("--check")) {
+  const badOrphans = orphans.filter((o) => !ORPHAN_ALLOWLIST.has(o));
+  let fail = false;
+  if (badOrphans.length) {
+    console.error(`\nFAIL: ${badOrphans.length} orphan skill(s) not allowlisted — wire them into a trigger or add a reason to ORPHAN_ALLOWLIST.`);
+    badOrphans.forEach((o) => console.error("  - " + o));
+    fail = true;
+  }
+  if (over.length) {
+    console.error(`\nFAIL: ${over.length} trigger(s) over token budget.`);
+    fail = true;
+  }
+  if (!fail) console.log("\ncoverage check passed.");
+  process.exit(fail ? 1 : 0);
+}

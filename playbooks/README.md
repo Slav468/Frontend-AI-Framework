@@ -28,7 +28,7 @@ Every playbook runs the same lifecycle, parameterized by its scenario specifics:
 ## Using a playbook
 
 - Load the playbook for the scenario, the matching trigger's rules/skills, and
-  `workflows/feature-development.md` for step-level process.
+  `workflows/CONTRACT.md` for step-level process.
 - The playbook's "Scenario specifics" and "Common pitfalls" override the generic
   steps — implement those details, not just the skeleton.
 - A playbook is done when the scenario works end-to-end and passes the

@@ -6,52 +6,25 @@ category: analysis
 
 # Architecture Analysis
 
-## Purpose
+## When to use
 
-Analyze the current state, constraints, risks and relevant project context before implementation.
+- Evaluating whether a codebase's layering and boundaries still serve its
+  growth, before or during a large change.
+- A codebase where "everything imports everything" makes change costs equal.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Check the dependency direction: UI → logic → data, with no leaks back
+  (`rules/architecture/architecture.md`).
+- Verify feature boundaries: does each feature own its components, hooks,
+  types and tests? Is there a shared `utils` dumping ground?
+- Look for framework-coupled business logic embedded in components and for
+  data access scattered outside a service layer.
+- Separately judge the seams: is there a single entry point per feature?
+  Can one feature be extracted without a rewrite?
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The layering, dependency direction and boundary health are assessed with
+  concrete examples, and the 2–3 highest-leverage structural changes (if
+  any) are named with their cost.

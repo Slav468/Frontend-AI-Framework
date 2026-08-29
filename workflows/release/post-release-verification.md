@@ -6,52 +6,21 @@ category: release
 
 # Post Release Verification
 
-## Purpose
+## When to use
 
-Prepare, ship, verify or recover a production change with explicit safety checks.
+- After a production deployment, confirming it actually landed and behaves.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Verify in production, not just staging: the release is live on real URLs and
+  the critical user journeys work for real users.
+- Watch the production signals for the first hours: errors (tracking service),
+  performance (field CWV), and the deploy-specific behaviors.
+- Compare against the pre-release baseline; a new error class or a CWV
+  regression is a finding even if nothing "broke" visibly.
+- Log the verification evidence with the release.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The release is confirmed live, critical journeys exercised, field signals
+  reviewed against baseline, and any anomaly routed to an owner.

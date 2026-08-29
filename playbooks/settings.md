@@ -23,7 +23,7 @@ User/workspace settings forms and preferences.
 
 ## Process
 
-Follow the canonical playbook skeleton in `playbooks/README.md` (Discovery → Design → Implementation → Verification → Final Review) and `workflows/feature-development.md` for the step-level process. Apply the scenario specifics above at each step.
+Follow the canonical playbook skeleton in `playbooks/README.md` (Discovery → Design → Implementation → Verification → Final Review) and `workflows/CONTRACT.md` for the step-level process. Apply the scenario specifics above at each step.
 
 ## Done-when
 

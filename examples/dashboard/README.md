@@ -17,4 +17,4 @@ Reference pattern for a data-heavy dashboard: filters, charts, and tables workin
 
 ## Related
 
-- See `workflows/feature-development.md` and the relevant `skills/` files for step-by-step guidance when building this.
+- See `workflows/CONTRACT.md` and the relevant `skills/` files for step-by-step guidance when building this.

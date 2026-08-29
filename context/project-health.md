@@ -70,7 +70,7 @@ no evidence it runs end-to-end. Low risk, worth a note.
 `playbooks/*.md` are uniformly ~30 lines (scenario specifics + pitfalls +
 done-when) by design (commit `00c8c28` "scenario-rich playbooks"). None
 exceed 44 lines, so they're deltas over `playbooks/README.md` +
-`workflows/feature-development.md`. Consistent and green, but the word
+`workflows/CONTRACT.md`. Consistent and green, but the word
 "playbook" in README/INDEX sets expectations of a fuller narrative; the
 format is actually a tight scenario-card. Not a bug — a clarity gap.
 

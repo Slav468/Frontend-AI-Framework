@@ -6,52 +6,25 @@ category: analysis
 
 # Risk Analysis
 
-## Purpose
+## When to use
 
-Analyze the current state, constraints, risks and relevant project context before implementation.
+- A change touches auth, payments, data migration, third-party deps or any
+  shared boundary where failure is expensive.
+- Reviewing a plan before execution, to surface what could break.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- List the ways the change can fail in production, not just "doesn't work":
+  security (trust boundaries, secrets), performance (worst-case data volume),
+  compatibility (browser/version), data safety (loss, corruption).
+- Rate each risk by impact × likelihood; focus on the top few, not an
+  exhaustive catalog.
+- Map every risk to a mitigation or a deliberate decision to accept it — a
+  risk without an owner is a landmine.
+- For security, run a quick STRIDE lens over trust boundaries
+  (`skills/quality/security-review.md`).
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The top risks are named with impact × likelihood, and each has a mitigation,
+  a detection plan, or an explicit "accepted" with rationale.

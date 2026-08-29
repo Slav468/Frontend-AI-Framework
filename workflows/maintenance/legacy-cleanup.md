@@ -6,52 +6,22 @@ category: maintenance
 
 # Legacy Cleanup
 
-## Purpose
+## When to use
 
-Improve or repair existing software while minimizing regressions and unrelated changes.
+- Removing dead code, deprecated patterns or orphaned modules flagged in
+  reviews (`skills/quality/dead-code-review.md`).
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Prove dead before deleting: search usages (including dynamic imports, string
+  references), confirm nothing reachable imports it.
+- Delete code and its docs/tests/references together — orphaned docs are how
+  legacy comes back.
+- Check historical patterns: things "kept for later" get a stated reason or
+  get removed.
+- Keep cleanup scoped and reviewable; large removals separate from features.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The target is verified unreachable, removed with its docs/tests, and the
+  build/tests are green with zero dangling references.

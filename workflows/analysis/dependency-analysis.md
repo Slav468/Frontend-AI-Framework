@@ -6,52 +6,24 @@ category: analysis
 
 # Dependency Analysis
 
-## Purpose
+## When to use
 
-Analyze the current state, constraints, risks and relevant project context before implementation.
+- Planning work that could ripple through the module graph (shared util,
+  service layer change, migration).
+- Auditing a feature for coupling before you touch it.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Map what the changed module imports and who imports it; classify as core
+  (many dependents), internal or leaf.
+- Hunt for cycles — circular imports are a design bug, not a smell
+  (`rules/architecture/modularity.md`).
+- Note hidden coupling: shared globals, deep imports into other features'
+  internals, implicit ordering between modules.
+- Estimate blast radius: which tests, features and call sites are affected
+  by a signature change.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The dependency graph of the affected area is drawn (core/leaf, cycles, deep
+  imports), and the blast radius of the planned change is quantified.

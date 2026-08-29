@@ -1,5 +1,44 @@
 # Changelog
 
+## 1.3.3 (unreleased) — reachability & content-honesty gate
+
+### Added
+
+- **`scripts/coverage.js`** — two gates wired into `npm run validate`:
+  - _Skill reachability_: every `skills/*.md` must be loadable by at least one
+    trigger. The audit found **45 orphan skills** unreachable by any trigger;
+    all 45 are now wired into their domain triggers (api, architecture,
+    debugging, nextjs, performance, react, review, scss, typescript, ui) —
+    reachability is now 147/147.
+  - _Trigger token budget_: each trigger's resolved include set (rules +
+    skills + standards + personas + workflows, plus `skills/CONTRACT.md` once)
+    is measured (chars/4) against a 35k default, with a per-trigger
+    `# budget:` override. Largest trigger today: ui ~10k tokens.
+- **`scripts/linkcheck.js`** — verifies markdown links and inline-code `.md`
+  refs resolve (code fences and inline placeholder examples excluded). Found
+  and fixed 13 dead references, including 38 files (playbooks, examples,
+  scenarioify.js, project-health.md) still pointing at the old pre-CONTRACT
+  workflow path and wrong standards/context/refactoring paths.
+- **Workflows de-boilerplated (40 files).** The audit exposed that the 40
+  workflow files were 5 groups of 8 identical generic skeletons — the same
+  redistributed-boilerplate class already removed from skills and playbooks.
+  `workflows/CONTRACT.md` now owns the canonical 7-step process (Understand →
+  Inspect → Plan → Execute → Validate → Review → Report); every workflow is a
+  scenario-specific delta (when to use / category specifics / done-when).
+- `simcheck` now scans `rules/`, `workflows/`, `commands/`, `checklists/`,
+  `personas/` on top of skills/standards/playbooks (342 files) — only
+  short-form layers (policies/, context/, docs/) and scaffolds (snippets/,
+  templates/) stay out of the stub gate, by design.
+- refscheck and coverage both parse `persona:` and `personas:` include
+  sections (the debugging trigger's persona was previously unchecked).
+- 4 new validator tests (coverage clean/orphan, linkcheck broken/clean).
+
+### Fixed
+
+- 13 dead references across checklists/, commands/, playbooks/, examples/ and
+  workflows/ (broken links + stale inline paths).
+- `existsSync` deprecation warning in the coverage token-size guard.
+
 ## 1.3.2 (unreleased) — quality pass (validators, tests, rule depth)
 
 ### Fixed

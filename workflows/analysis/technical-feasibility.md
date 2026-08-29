@@ -6,52 +6,25 @@ category: analysis
 
 # Technical Feasibility
 
-## Purpose
+## When to use
 
-Analyze the current state, constraints, risks and relevant project context before implementation.
+- A proposed approach is unproven in this codebase (new library, new pattern,
+  unusual API) and committing to it is expensive.
+- The plan hinges on an assumption about the environment (browser support,
+  permissions, platform APIs).
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Verify the critical assumption first with the cheapest real evidence: a
+  spike/prototype, a documented API read, or a check of what the platform
+  actually supports — not a guess.
+- Check third-party options against the project rules: license, bundle cost,
+  maintenance, `postinstall` scripts, alternatives (policy on dependencies).
+- Time-box the spike; its only deliverable is a pass/fail on the assumption.
+- Report a recommendation with rationale and the evidence, or "not feasible"
+  with the blocker named.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The key assumption is validated or refuted by evidence, and the
+  recommendation (go / change approach / stop) is stated with the reason.

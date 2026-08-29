@@ -28,5 +28,11 @@ include:
     - scss/grid-layout
     - scss/design-tokens
     - scss/css-refactor
+    - scss/css-review
+    - scss/reduce-specificity
+    - scss/scss-architecture
+    - scss/scss-review
+    - scss/style-debug
+    - scss/theme-system
   standards:
     - scss/scss.md

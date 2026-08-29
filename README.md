@@ -69,7 +69,7 @@ Task
 | standards/  | verifiable quality standards                          | 14 files  |
 | personas/   | expert-reviewer perspectives                          | 21 files  |
 | skills/     | focused capability guides (delta over CONTRACT)       | 149 files |
-| workflows/  | repeatable processes                                  | 49 files  |
+| workflows/  | repeatable processes                                  | 50 files |
 | playbooks/  | end-to-end scenario playbooks (scenario-specific)     | 31 files  |
 | templates/  | scaffolding templates                                 | 36 files  |
 | snippets/   | drop-in code snippets                                 | 54 files  |

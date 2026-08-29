@@ -7,13 +7,25 @@
 //      8-step skill workflow that now lives once in skills/CONTRACT.md);
 //   d) near-duplicate files with identical normalized content.
 //
-// Usage: node scripts/simcheck.js [dirs...]      (default: skills standards playbooks)
+// Usage: node scripts/simcheck.js [dirs...]      (default: authored content layers)
 // Exit 0 = clean, 1 = problems found.
 
 const fs = require("fs");
 const path = require("path");
 
-const DEFAULT_DIRS = ["skills", "standards", "playbooks"];
+// Prose layers where a file must carry real content. Scaffold layers
+// (snippets/, templates/) and short-form layers (policies/, context/,
+// docs/) are intentionally excluded: stubs there are a non-goal, not a bug.
+const DEFAULT_DIRS = [
+  "skills",
+  "standards",
+  "playbooks",
+  "rules",
+  "workflows",
+  "commands",
+  "checklists",
+  "personas",
+];
 const BOILERPLATE_SENTINEL = "1. Inspect the relevant existing implementation";
 const LAZY_DESC = /description:\s*Skill reference for:|Skill reference for:/;
 // Content (non-fence, non-heading, non-blank) lines below this = stub.
@@ -69,7 +81,7 @@ for (const d of dirs) {
     filesTotal++;
     const raw = fs.readFileSync(p, "utf8");
 
-    if (/\/skills\/CONTRACT\.md$/.test(rel)) continue; // the shared contract itself
+    if (/(skills|workflows)\/CONTRACT\.md$/.test(rel)) continue; // the shared contract itself
 
     // (b) lazy frontmatter
     if (LAZY_DESC.test(raw)) {

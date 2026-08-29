@@ -6,52 +6,22 @@ category: development
 
 # Design System Change
 
-## Purpose
+## When to use
 
-Move from a clear requirement to a validated implementation while preserving project conventions.
+- Extending the shared system: a new primitive, a token addition, or a change
+  to an existing component that many screens consume.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Add the value as a token first (primitive + semantic), then consume — never
+  inline a one-off hex/px into a component
+  (`rules/styling/design-tokens.md`, `skills/react/create-component.md`).
+- Extend components rather than styling around them; check consumers of the
+  changed primitive for breakage before merging.
+- New shared components pass the full bar: a11y, responsiveness, theming
+  (all themes/contrast), tokens only.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The change is token-driven, existing consumers checked, a11y/responsive/
+  theming verified, and the new component documented with a usage example.

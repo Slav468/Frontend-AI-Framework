@@ -6,52 +6,23 @@ category: analysis
 
 # Performance Baseline
 
-## Purpose
+## When to use
 
-Analyze the current state, constraints, risks and relevant project context before implementation.
+- Before any performance work: "fast enough" must be defined by numbers,
+  not feelings.
+- A suspected regression needs a before/after comparison.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Measure twice: synthetic (Lighthouse / DevTools trace — reproducible,
+  CI-friendly) and field/RUM when available (`web-vitals`, p75 mobile).
+- Record the exact conditions: device profile, network throttling, URL, date —
+  a baseline without conditions cannot be compared against later.
+- Capture the metrics that matter for the task: CWV (LCP/CLS/INP), TTFB,
+  bundle size, or the specific interaction under investigation.
+- Confirm the regression is real before chasing it: run beyond variance.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- A written baseline exists with method, conditions and numbers, and the
+  worst offender is identified as a candidate to fix.

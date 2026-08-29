@@ -6,52 +6,23 @@ category: development
 
 # State Management
 
-## Purpose
+## When to use
 
-Move from a clear requirement to a validated implementation while preserving project conventions.
+- A view's state is getting tangled (prop drilling, duplicated sync state,
+  scattered `isLoading`/`error`) and needs a deliberate structure.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Walk the state ladder upward from the bottom: local `useState` → lifted to
+  the nearest shared parent → context (read-heavy, write-rare) → URL state for
+  shareable filters/tabs/pagination → server-state library for remote data.
+  A global store is the last resort, not the default.
+- One source of truth per piece of data; derive everything else in render.
+- Complex transitions (can't-submit-while-loading) belong in a reducer or
+  state machine, not a boolean pile.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- Each piece of state lives at the lowest sufficient tier, nothing is
+  duplicated or derived by hand, and the view's async states come from one
+  documented place.

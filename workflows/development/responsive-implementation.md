@@ -6,52 +6,24 @@ category: development
 
 # Responsive Implementation
 
-## Purpose
+## When to use
 
-Move from a clear requirement to a validated implementation while preserving project conventions.
+- Building adaptively: layouts, media, type or interaction that must hold
+  across viewports.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Mobile-first: base styles for small screens, `min-width` media queries to
+  enhance upward; a small token-set of breakpoints, not scattered pixels
+  (`skills/scss/responsive-layout.md`).
+- Fluid systems over fixed breakpoints: Grid/Flexbox with `fr`/`%`/`minmax`,
+  `clamp()` for fluid type, container queries where they fit.
+- Images sized per breakpoint (`srcset`/`sizes`) with explicit dimensions to
+  kill CLS; text reflows and tap targets hold at small widths.
+- Verify at 320 / 768 / 1024 / 1440 — including overflow, touch targets
+  (≥44px) and that nothing is hidden behind fixed or sticky chrome.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The layout reflows correctly across the four test widths with no overflow,
+  media is sized and stable (CLS-safe), and touch targets pass.

@@ -6,52 +6,22 @@ category: development
 
 # Figma Implementation
 
-## Purpose
+## When to use
 
-Move from a clear requirement to a validated implementation while preserving project conventions.
+- Translating a design file (Figma) into code with high fidelity.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Read the design like a spec: exact spacing, typography, colors, radii —
+  no eyeballing. Extract tokens instead of hard-coded values
+  (`skills/ui/figma-to-code.md`).
+- Map design values onto the project's existing tokens/scale; flag mismatches
+  rather than silently "fixing" them.
+- Implement every specified interaction state, not just the default frame.
+- When only one breakpoint is designed, follow the project's responsive
+  patterns and note the assumption.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The result matches the design at 100% zoom (spacing, type, color), states
+  exist, tokens are used — and deviations are written down, not silent.

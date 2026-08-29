@@ -22,5 +22,6 @@ include:
     - nextjs/seo
     - nextjs/image-optimization
     - nextjs/middleware
+    - nextjs/deployment-review
   standards:
     - nextjs/nextjs.md

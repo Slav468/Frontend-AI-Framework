@@ -6,52 +6,24 @@ category: analysis
 
 # Requirements Analysis
 
-## Purpose
+## When to use
 
-Analyze the current state, constraints, risks and relevant project context before implementation.
+- A request is vague ("make it better", "add a dashboard") but the work
+  needs verifiable acceptance criteria.
+- The task implies constraints (perf, a11y, security) that nobody stated.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Ask the few high-impact questions in one batch (`policies/context/clarify-policy.md`)
+  — never interrogate. Under 5 questions.
+- Split the ask into scope (what must ship), constraints (what must hold) and
+  non-goals (what is explicitly out).
+- Write acceptance criteria as observable behaviors the user can check, not
+  implementation details.
+- State assumptions that remain unconfirmed as `needs human`, don't guess.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- Scope, constraints, acceptance criteria and non-goals are written down;
+  remaining unknowns are listed as questions or `needs human`, not resolved
+  silently.

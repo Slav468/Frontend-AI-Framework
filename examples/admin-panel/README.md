@@ -15,4 +15,4 @@ Reference pattern for a permissioned back-office UI.
 
 ## Related
 
-- See `workflows/feature-development.md` and the relevant `skills/` files for step-by-step guidance when building this.
+- See `workflows/CONTRACT.md` and the relevant `skills/` files for step-by-step guidance when building this.

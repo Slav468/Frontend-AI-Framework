@@ -15,5 +15,8 @@ include:
     - quality/nextjs-review
     - architecture/architecture-review
     - architecture/dependency-review
+    - quality/dead-code-review
+    - quality/production-review
+    - quality/scss-review
   workflows:
     - review/code-review

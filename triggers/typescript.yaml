@@ -16,3 +16,12 @@ include:
     - typescript/remove-any
     - typescript/runtime-validation
     - typescript/discriminated-unions
+    - typescript/api-contracts
+    - typescript/api-types
+    - typescript/create-types
+    - typescript/design-generics
+    - typescript/generics
+    - typescript/refactor-types
+    - typescript/type-safe-errors
+    - typescript/utility-types
+    - typescript/validation

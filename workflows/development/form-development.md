@@ -6,52 +6,23 @@ category: development
 
 # Form Development
 
-## Purpose
+## When to use
 
-Move from a clear requirement to a validated implementation while preserving project conventions.
+- Building or extending a form: validation, submit lifecycle, error display,
+  or accessibility of inputs.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Choose the lowest-friction approach the project already has (controlled
+  state, react-hook-form, a schema lib) — don't introduce a new pattern.
+- Validate on submit, not on every keystroke; errors render inline next to
+  fields and the first error gets focus on submit
+  (`skills/ui/interface-guidelines.md`).
+- `autocomplete`, meaningful `name`, correct `type`/`inputmode`; keep submit
+  enabled until the request starts, then disable with a spinner.
+- Preserve input on failure; warn on unsaved changes before navigation.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The form submits, validates, reports errors accessibly, survives a failed
+  submit with input intact, and passes the keyboard/desktop and mobile viewport passes.

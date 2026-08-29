@@ -6,52 +6,23 @@ category: review
 
 # Code Review
 
-## Purpose
+## When to use
 
-Evaluate a specific quality dimension and produce actionable findings with evidence.
+- Reviewing any changeset before merge: correctness, quality, and the
+  project's own standards.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Understand the change's intent first (description/issue), then read the diff
+  against that intent — a review of unknown intent drifts into grammar.
+- Check behavior and state machines, not just style: error paths, edge cases,
+  race conditions, dead states.
+- Apply the project's review skills for the touched area (quality/*, security,
+  performance, a11y) and the UI gate when interfaces change.
+- Findings: `file:line`, severity, the user impact, and a fix or a reference
+  to the rule/skill. Separate blockers from suggestions.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- Every finding is rated and actionable, blockers are named, and the review
+  leaves the author knowing the intent was understood.

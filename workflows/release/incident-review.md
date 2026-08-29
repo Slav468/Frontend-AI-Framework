@@ -6,52 +6,23 @@ category: release
 
 # Incident Review
 
-## Purpose
+## When to use
 
-Prepare, ship, verify or recover a production change with explicit safety checks.
+- After a production incident (bug, outage, bad deploy) has been resolved; the
+  goal is prevention, not blame.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Reconstruct the timeline from evidence: what changed, what broke, when it
+  was noticed, how it was resolved. No guessing about cause.
+- Find the process failure, not just the code failure — was the change tested?
+  guarded? monitored? reversible?
+- Name the recurrence guard and who owns it; "it was bad luck" is not a
+  conclusion.
+- Write the lessons into the repo so the same incident type is cheaper next
+  time (checklists, tests, monitors).
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The timeline is documented, root causes (technical + process) are stated
+  with evidence, and each has an owned recurrence guard.

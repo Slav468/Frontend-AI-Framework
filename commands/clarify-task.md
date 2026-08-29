@@ -26,7 +26,7 @@ understood correctly. Then proceed (and optionally update context).
 
 ## Resources
 
-- Rules: `rules/general/context-truthfulness.md`
+- Rules: `policies/context/context-truthfulness.md`
 - Context templates (dose a fact changes): `context/*.md`
 
 ## Done-when

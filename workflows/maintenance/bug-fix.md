@@ -6,52 +6,22 @@ category: maintenance
 
 # Bug Fix
 
-## Purpose
+## When to use
 
-Improve or repair existing software while minimizing regressions and unrelated changes.
+- An observable failure exists — a symptom, not a refactor request.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Reproduce first and confirm the failure is real; then isolate the cause to a
+  mechanism before fixing (`skills/debugging/debug-process.md`).
+- Fix the root cause, not the symptom: a `useEffect` band-aid over a stale
+  state bug is a finding.
+- Add or adjust the test that would have caught this bug — a fixed bug without
+  a regression test stays "fixed" only until the next refactor.
+- The report must teach: symptom → proven root cause → mechanism → fix
+  rationale → recurrence guard (`skills/debugging/debug-explainer.md`).
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The symptom is gone, the cause is proven (not guessed), the regression test
+  is in, and the root cause is explainable from the evidence.

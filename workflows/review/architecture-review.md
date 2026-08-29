@@ -6,52 +6,21 @@ category: review
 
 # Architecture Review
 
-## Purpose
+## When to use
 
-Evaluate a specific quality dimension and produce actionable findings with evidence.
+- Reviewing a large change or a plan for structural health, or auditing a
+  codebase before major work.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Check dependency direction and feature boundaries against the rules
+  (`rules/architecture/architecture.md`, `rules/architecture/modularity.md`).
+- Look for coupling signals: deep imports, shared globals, cyclic imports,
+  logic embedded in components, duplicated services.
+- Evaluate whether the change honors existing abstractions or bypasses them.
+- State the cost/benefit: a pragmatic exception with a reason beats purity.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- Structural health is assessed with concrete examples, highest-leverage
+  issues are named with their cost, and the review is decision-useful.

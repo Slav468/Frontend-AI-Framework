@@ -6,52 +6,23 @@ category: maintenance
 
 # Dependency Update
 
-## Purpose
+## When to use
 
-Improve or repair existing software while minimizing regressions and unrelated changes.
+- Upgrading a dependency (patch/minor/major), adding a new package, or
+  answering "is this dependency still justified?".
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Check the changelog/breaking changes before a major: highlight breaking
+  usage in THIS codebase, not the whole release notes
+  (`skills/api/..., dependency policy`).
+- Run the package manager's audit and review `postinstall` scripts for new
+  packages — an audit pass does not mean a new package is safe
+  (`skills/quality/security-review.md`).
+- Keep version bumps as their own commit; verify the app (types, build,
+  affected tests) against the new version before considering it done.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The dependency is on the target version, breaking changes assessed against
+  this codebase, audit findings addressed, and the app verified.

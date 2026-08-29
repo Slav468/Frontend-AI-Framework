@@ -6,52 +6,22 @@ category: maintenance
 
 # Migration
 
-## Purpose
+## When to use
 
-Improve or repair existing software while minimizing regressions and unrelated changes.
+- Moving from one version/technology/API to another while keeping the product
+  working through the transition.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Write the migration plan with phases and a rollback condition per phase
+  (`skills/architecture/migration-plan.md`) — never one irreversible step.
+- Keep both paths live as long as feasible (feature flag / old-new switch);
+  the cutover is a decision, not a surprise.
+- Migrate data with verifiable counts: rows/documents/users moved vs. total,
+  and a cleanup step for the old path.
+- Verify each phase in the real environment before promoting the next.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- Every phase ran with its rollback defined, old state is verifiably gone
+  (data + code + docs), and the new path is the only one documented.

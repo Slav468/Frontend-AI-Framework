@@ -6,52 +6,22 @@ category: review
 
 # Security Review
 
-## Purpose
+## When to use
 
-Evaluate a specific quality dimension and produce actionable findings with evidence.
+- Reviewing changes that touch auth, forms, API calls, rendering of user
+  content, redirects, uploads, or config/env handling.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Threat-model the diff first: map trust boundaries, name the assets, run a
+  quick STRIDE lens per boundary (`skills/quality/security-review.md`).
+- Trace every untrusted source to its sinks (DOM, URL, query, storage, shell);
+  one source→sink path is a finding.
+- Assume client-side checks are bypassable; verify the server-side counterpart.
+- Rate by impact × reachability; distinguish a real vulnerability from a
+  hardening suggestion.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- No unmitigated XSS/authz/secrets issues remain, every source is traced to
+  its sinks, and findings are severity-rated with concrete fixes.

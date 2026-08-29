@@ -4,7 +4,7 @@ Analyze first, preserve behavior, apply the refactoring workflow, verify the res
 
 ## Behavior
 
-1. Load **refactor context**: `skills/architecture/refactoring.md` or
+1. Load **refactor context**: `rules/architecture/refactoring.md` or
    `workflows/maintenance/refactoring.md`.
 2. Analyze the current structure and behavior; define the target without changing
    semantics.
@@ -14,7 +14,7 @@ Analyze first, preserve behavior, apply the refactoring workflow, verify the res
 
 ## Resources
 
-- `workflows/maintenance/refactoring.md`, `skills/architecture/refactoring.md`
+- `workflows/maintenance/refactoring.md`, `rules/architecture/refactoring.md`
 - Rules: `rules/architecture/refactoring.md`
 - Policies: `policies/architecture/change-policy.md`
 

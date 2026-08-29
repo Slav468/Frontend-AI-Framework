@@ -6,52 +6,20 @@ category: release
 
 # Pull Request
 
-## Purpose
+## When to use
 
-Prepare, ship, verify or recover a production change with explicit safety checks.
+- Opening or preparing a PR, and making sure it is reviewable.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Keep the PR focused (one concern), sized for review, and self-explaining:
+  description states the problem, approach and how it was verified.
+- Run the author's own pre-merge checks: lint/typecheck/tests, plus the
+  project's review skills for the touched area.
+- Reference the issue and note remaining risks/assumptions; no debug leftovers.
+- Rename/restructure and behavior changes are separate PRs.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The PR has a clear description, a focused diff, green checks, and a summary
+  of what changed, why, and what remains risky.

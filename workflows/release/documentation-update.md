@@ -6,52 +6,21 @@ category: release
 
 # Documentation Update
 
-## Purpose
+## When to use
 
-Prepare, ship, verify or recover a production change with explicit safety checks.
+- Shipping docs with a change, or fixing docs that drifted from the code.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Docs describe the current behavior only — write from confirmed facts, not
+  intent (`policies/context/context-truthfulness.md`).
+- Keep public-facing docs in sync with the code in the same change; a doc that
+  lies about an API is worse than no doc.
+- Update all the places that reference the changed contract (README, API
+  reference, guides) — a stale reference is a trap.
+- Verify rendered output where it matters (links resolve, code blocks run).
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The docs match the shipped behavior, no stale references to old behavior
+  remain, and the changed contract is documented where people look for it.

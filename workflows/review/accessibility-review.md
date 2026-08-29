@@ -6,52 +6,23 @@ category: review
 
 # Accessibility Review
 
-## Purpose
+## When to use
 
-Evaluate a specific quality dimension and produce actionable findings with evidence.
+- Reviewing any changeset that renders UI, from a keyboard/screen-reader
+  perspective.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Run the scan + the manual keyboard pass over the changed flows
+  (`skills/quality/accessibility-review.md`): Tab order, visible focus,
+  no traps, labels on fields, status in `aria-live`.
+- Check the interface MUSTs the change touches: hit targets ≥24/44px, no
+  `outline: none` without replacement, `prefers-reduced-motion`
+  (`skills/ui/interface-guidelines.md`).
+- Distinguish blocker (structural: unlabeled control, focus trap, keyboard
+  impossible) from should-fix (contrast nit, prefers-reduced-motion gap).
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The changed flows pass scan + keyboard pass, blockers are fixed or routed,
+  and no new barrier was introduced.

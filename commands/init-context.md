@@ -27,7 +27,7 @@ user targeted questions until the essential facts are clear, then record them.
 ## Resources
 
 - Context templates: `context/*.md`
-- Rules: `rules/general/context-truthfulness.md`
+- Rules: `policies/context/context-truthfulness.md`
 
 ## Done-when
 

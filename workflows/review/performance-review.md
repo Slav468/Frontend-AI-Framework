@@ -6,52 +6,22 @@ category: review
 
 # Performance Review
 
-## Purpose
+## When to use
 
-Evaluate a specific quality dimension and produce actionable findings with evidence.
+- Reviewing changes for performance risk before merging, or an existing
+  feature under a perf lens.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Judge by evidence: run the relevant measure (bundle diff, trace, Lighthouse)
+  instead of debating hypotheticals
+  (`skills/optimization/performance-audit.md`).
+- Check the classic regressions in the diff: N+1 loops, missing dimensions/
+  lazy-loading on images, re-render storms, new heavy dependencies, unbatched
+  layout reads.
+- Watch for measured vs. assumed: flag only what the numbers support.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The concrete perf risks (and their evidence) are reported, and each has a
+  fix or an accepted-with-reason decision.

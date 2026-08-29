@@ -1,6 +1,6 @@
 # Checklist: Accessibility
 
-a11y checklist for any UI change (details: `standards/accessibility.md`,
+a11y checklist for any UI change (details: `standards/accessibility/accessibility.md`,
 `skills/quality/accessibility-review`).
 
 ## Structure & semantics

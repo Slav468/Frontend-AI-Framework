@@ -6,52 +6,21 @@ category: maintenance
 
 # Performance Optimization
 
-## Purpose
+## When to use
 
-Improve or repair existing software while minimizing regressions and unrelated changes.
+- Performance is slow or a vital is failing — with a metric as the contract.
 
-## When To Use
+## Category specifics
 
-Use when the task requires this workflow.
+- Follow MEASURE → IDENTIFY → FIX → VERIFY → GUARD
+  (`skills/optimization/core-web-vitals.md`): baseline first, then the actual
+  bottleneck, never the assumed one.
+- Optimize one thing at a time; re-measure with the same method and conditions;
+  revert anything that didn't beat the baseline.
+- Guard the win: a CI budget or field monitor, or it regresses silently next
+  sprint.
 
-## Workflow
+## Done-when
 
-### 1. Understand
-
-Define the goal, scope, constraints and success criteria.
-
-### 2. Inspect
-
-Inspect relevant files, architecture, configuration and existing project patterns.
-
-### 3. Plan
-
-Identify affected areas, dependencies, risks, applicable Rules, Standards, Personas and Skills.
-
-### 4. Execute
-
-Apply the smallest maintainable change that satisfies the requirement.
-
-### 5. Validate
-
-Verify functionality, types, lint/build checks and all relevant quality requirements.
-
-### 6. Review
-
-Check the diff for regressions, duplication, unnecessary complexity, security and architecture issues.
-
-### 7. Report
-
-Summarize changes, affected files, decisions, verification and remaining risks.
-
-## Decision Rules
-
-- Reuse sound existing project patterns.
-- Do not invent project conventions or APIs.
-- Do not add dependencies without justification.
-- Do not modify unrelated code.
-- Escalate ambiguous architectural decisions instead of guessing.
-
-## Completion Criteria
-
-The requested outcome is implemented and relevant validation has passed.
+- The failing metric is within threshold (or the structural gap is named with
+  its owner), before/after numbers exist, and a regression guard is in place.

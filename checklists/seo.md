@@ -2,7 +2,7 @@
 
 On-page SEO checklist for public-facing pages. Verify against the built
 HTML (`curl`), not dev-server output
-(details: `standards/seo.md`, `skills/quality/seo-review`).
+(details: `standards/seo/seo.md`, `skills/quality/seo-review`).
 
 ## Indexing
 

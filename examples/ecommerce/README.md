@@ -17,4 +17,4 @@ Reference pattern for product listing, cart, and checkout.
 
 ## Related
 
-- See `workflows/feature-development.md` and the relevant `skills/` files for step-by-step guidance when building this.
+- See `workflows/CONTRACT.md` and the relevant `skills/` files for step-by-step guidance when building this.
