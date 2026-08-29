@@ -339,3 +339,61 @@ test("doctor exits 1 when no stamp exists", () => {
   assert.equal(r.status, 1);
   assert.match(r.stdout, /no agent-version\.json found/);
 });
+
+// ---------------------------------------------------------------- release
+
+function releaseFixture(unreleasedHeadings) {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "release.js");
+  const headings = unreleasedHeadings.length
+    ? "\n" + unreleasedHeadings.join("\n") + "\n"
+    : "\n";
+  fs.writeFileSync(path.join(tmp, "CHANGELOG.md"), "# Changelog\n" + headings + "## 1.0.0\n\nOld content.\n");
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ name: "fixture", version: "1.2.0" }, null, 2));
+  return tmp;
+}
+
+test("release.js stamps all pending sections, bumps package.json (no git -> notice)", () => {
+  const tmp = releaseFixture(["## 1.4.0 (unreleased) — new stuff", "## 1.3.9 (unreleased) — pending fixes"]);
+  const r = spawnSync(node, [path.join(tmp, "scripts", "release.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /releasing 1\.4\.0/);
+  assert.match(r.stdout, /not a git repository — skipping commit and tag/);
+  const cl = fs.readFileSync(path.join(tmp, "CHANGELOG.md"), "utf8");
+  assert.ok(!/\(unreleased\)/.test(cl), "all sections must be stamped");
+  assert.match(cl, /## 1\.4\.0 \(\d{4}-\d{2}-\d{2}\)/);
+  assert.match(cl, /## 1\.3\.9 \(\d{4}-\d{2}-\d{2}\)/);
+  const pkg = JSON.parse(fs.readFileSync(path.join(tmp, "package.json"), "utf8"));
+  assert.equal(pkg.version, "1.4.0");
+});
+
+test("release.js --dry-run writes nothing", () => {
+  const tmp = releaseFixture(["## 1.4.0 (unreleased) — new stuff"]);
+  const before = fs.readFileSync(path.join(tmp, "CHANGELOG.md"), "utf8");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "release.js"), "--dry-run"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /dry run: no files written/);
+  assert.equal(fs.readFileSync(path.join(tmp, "CHANGELOG.md"), "utf8"), before);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(tmp, "package.json"), "utf8")).version, "1.2.0");
+});
+
+test("release.js exits 1 when there is nothing unreleased", () => {
+  const tmp = releaseFixture([]);
+  const r = spawnSync(node, [path.join(tmp, "scripts", "release.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /no "## X\.Y\.Z \(unreleased\)" sections found/);
+});
+
+test("release.js exits 1 when the topmost unreleased version is not ahead", () => {
+  const tmp = releaseFixture(["## 1.2.0 (unreleased) — stale"]);
+  const r = spawnSync(node, [path.join(tmp, "scripts", "release.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /is not ahead of package\.json/);
+});
+
+test("release.js exits 1 on non-descending unreleased versions", () => {
+  const tmp = releaseFixture(["## 1.4.0 (unreleased) — new", "## 1.4.0 (unreleased) — dup"]);
+  const r = spawnSync(node, [path.join(tmp, "scripts", "release.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /duplicate unreleased version/);
+});

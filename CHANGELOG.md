@@ -4,6 +4,12 @@
 
 ### Added
 
+- **`scripts/release.js`** — release automation codifying
+  `docs/foundation/VERSIONING.md`: stamps every pending `(unreleased)`
+  CHANGELOG section with the release date (batch shipping, granular history),
+  bumps `package.json`, commits and tags `vX.Y.Z`; refuses non-descending or
+  duplicate versions and versions not ahead of `package.json`; `--dry-run`
+  previews without writing. Wired as `npm run release`, 5 fixture tests.
 - **`scripts/coverage.js`** — two gates wired into `npm run validate`:
   - _Skill reachability_: every `skills/*.md` must be loadable by at least one
     trigger. The audit found **45 orphan skills** unreachable by any trigger;

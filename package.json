@@ -8,6 +8,7 @@
     "validate:cline": "node scripts/refscheck.js . cline",
     "install:agent": "node scripts/install-agent.js",
     "doctor": "node scripts/doctor.js",
+    "release": "node scripts/release.js",
     "manifest": "node scripts/count.js",
     "test:examples": "bash examples/run-ci.sh",
     "type-check:examples": "tsc --noEmit -p examples/tsconfig.json",
