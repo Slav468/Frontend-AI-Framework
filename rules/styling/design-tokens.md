@@ -16,10 +16,14 @@ Tokens (colors, spacing, typography, radii, shadows) are the single source of tr
 - **SCSS token variables use `!default`** so theme configs can override: `$blue-500: #0066dd !default;`. The `!default` value is the safe baseline.
 - **Bridge SCSS → CSS with fallbacks**: when a SCSS variable feeds a custom property, the SCSS value becomes the CSS fallback: `color: var(--color-text, $color-text)`.
 
-## Structure
+## Architecture (3 Layers)
 
-- Separate primitive tokens (raw values: `blue-500`) from semantic tokens (`color-primary`, `color-danger`) that reference primitives.
-- Components consume semantic tokens, not primitives directly, so themes can be swapped without touching component code.
+1. **Primitive tokens** — raw, context-free values (e.g. `blue-500 = #0066dd`, `space-lg = 1rem`). The canonical source for hex/px values. Never referenced by components directly.
+
+2. **Semantic tokens (alias layer)** — map primitives to roles (e.g. `--color-primary = blue-500`, `--space-card-padding = space-lg`). These are usually CSS custom properties for runtime theming capability.
+
+3. **Component tokens** — per-component overrides (e.g. `--button-padding-y`). Components reference semantic tokens, never primitives, enabling theme swaps without touching component code.
+
 - Name semantic tokens by role, not by value: `color-danger`, not `color-red` — the value may change, the role won't.
 - Scales are finite: spacing steps (4/8/16…), type ramp, radii, shadows. A new value must fit the scale or extend it deliberately.
 
