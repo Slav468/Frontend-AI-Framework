@@ -43,6 +43,15 @@
   concurrent cart/product queries can't race.
 
 ### Fixed
+- **Distribution: `install:agent` + `doctor`.** The adapters are no longer
+  copy-by-hand README instructions: `npm run install:agent -- <cline|cursor|codex|claude|gemini>`
+  installs the agent-facing layers into the adapter's layout (never deleting
+  user-authored files) and stamps `agent-version.json` (framework version,
+  git sha, per-layer file counts); `npm run doctor` detects stale or broken
+  installs (drifted counts + unresolved trigger includes) and prints the
+  reinstall command. A `/doctor` agent command wraps the same check, and all
+  five adapter READMEs now lead with a two-line install snippet.
+
 
 - **Security: vitest upgraded past a known critical (9.6) advisory** (examples
   workspace pinned 1.6.0). The full dependency set is now current:
@@ -60,7 +69,6 @@
   against the target project's `package.json`.
 - Test for the async form action waits with `waitFor` (action settles after
   the click resolves).
-
 
 - 13 dead references across checklists/, commands/, playbooks/, examples/ and
   workflows/ (broken links + stale inline paths).
@@ -281,8 +289,8 @@
 - Documentation command: `/write-docs` + `workflows/writing/write-docs.md`
   (docs from confirmed context, not invention).
 - Agent-behavior policies: `policies/behavior/{anti-sycophancy,
-  complexity-minimalism, verification-before-completion, test-driven}.md`
-  + `triggers/behavior.yaml`.
+complexity-minimalism, verification-before-completion, test-driven}.md`
+  - `triggers/behavior.yaml`.
 - `/debug` upgraded to systematic root-cause (reproduce → isolate → fix → verify).
 - Frontend skills layer (`skills/ui/*`, `skills/scss/*`): `frontend-design`
   (anti-slop, distinctive aesthetic), `responsive-layout` (container queries,

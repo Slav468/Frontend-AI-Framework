@@ -2,6 +2,13 @@
 
 Use the canonical framework through the v1.3 runtime model.
 
+## Install
+
+```bash
+npm run install:agent -- cline /path/to/your/project   # or run it inside the project
+npm run doctor /path/to/your/project/.cline            # verify the install
+```
+
 ## Mapping
 
 - **Triggers** → Cline rule files (`.cline/rules/*`); use `triggers/*.yaml` to

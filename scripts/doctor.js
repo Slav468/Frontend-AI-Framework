@@ -1,0 +1,92 @@
+// doctor.js — verify an installed framework copy against its version stamp.
+//
+// Usage: node scripts/doctor.js [adapterDir]
+//   adapterDir — the installed adapter root (.cline, .claude, .cursor, ...)
+//                containing agent-version.json. Auto-detects when omitted
+//                (looks for .cline/.claude/.cursor/.gemini/.agents in cwd).
+//
+// Checks:
+//   1. a stamp exists (i.e. the copy was installed by install-agent.js);
+//   2. per-layer file counts still match the stamp — files deleted, added or
+//     half-updated since the install are reported;
+//   3. for cline-layout copies, every trigger include still resolves
+//     (same check `npm run validate:cline` runs on the repo side).
+//
+// Exit 0 = healthy, exit 1 = stale/broken (reinstall: npm run install:agent).
+
+const fs = require("fs");
+const path = require("path");
+const { spawnSync } = require("child_process");
+
+const SCRIPTS = __dirname;
+
+const ADAPTER_ROOTS = [".cline", ".claude", ".cursor", ".gemini", ".agents"];
+
+function findStampDir(base) {
+  const direct = path.join(base, "agent-version.json");
+  if (fs.existsSync(direct)) return base;
+  for (const r of ADAPTER_ROOTS) {
+    const candidate = path.join(base, r);
+    if (fs.existsSync(path.join(candidate, "agent-version.json"))) return candidate;
+  }
+  // nested framework roots (codex/gemini keep layers under framework/)
+  for (const r of ADAPTER_ROOTS) {
+    const nested = path.join(base, r, "framework");
+    if (fs.existsSync(path.join(nested, "agent-version.json"))) return nested;
+  }
+  return null;
+}
+
+function countFiles(dir) {
+  let n = 0;
+  (function walk(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (e.name === "agent-version.json") continue;
+      if (e.isDirectory()) walk(path.join(d, e.name));
+      else n++;
+    }
+  })(dir);
+  return n;
+}
+
+function main() {
+  const base = path.resolve(process.argv[2] || process.cwd());
+  const stampDir = findStampDir(base);
+  if (!stampDir) {
+    console.log(`no agent-version.json found under ${base}`);
+    console.log("install first: npm run install:agent -- <cline|cursor|codex|claude|gemini>");
+    process.exit(1);
+  }
+
+  const stamp = JSON.parse(fs.readFileSync(path.join(stampDir, "agent-version.json"), "utf8"));
+  console.log(`stamp: framework ${stamp.framework} (adapter: ${stamp.adapter}, installed ${stamp.installedAt})`);
+
+  const problems = [];
+  for (const [rel, expected] of Object.entries(stamp.layers || {})) {
+    const dir = path.join(stampDir, rel);
+    if (!fs.existsSync(dir)) {
+      problems.push(`${rel}/: MISSING (expected ${expected} files)`);
+      continue;
+    }
+    const actual = countFiles(dir);
+    if (actual !== expected) {
+      problems.push(`${rel}/: ${actual} files on disk, ${expected} stamped`);
+    }
+  }
+
+  if (stamp.adapter === "cline") {
+    const r = spawnSync(process.execPath, [path.join(SCRIPTS, "refscheck.js"), stampDir, "cline"], { encoding: "utf8" });
+    if (r.status !== 0) problems.push(...r.stdout.split("\n").filter((l) => l.startsWith(" - ")).map((l) => `unresolved ref ${l.trim()}`));
+  }
+
+  if (problems.length === 0) {
+    console.log("OK: install matches its stamp, all trigger includes resolve.");
+    process.exit(0);
+  }
+  console.log(`DRIFT DETECTED (${problems.length}):`);
+  problems.forEach((p) => console.log(" - " + p));
+  console.log("reinstall: npm run install:agent -- " + stamp.adapter);
+  process.exit(1);
+}
+
+main();

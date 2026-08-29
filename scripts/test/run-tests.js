@@ -293,3 +293,49 @@ test("linkcheck passes on clean docs and ignores inline-code placeholders", () =
   const r = spawnSync(node, [path.join(tmp, "scripts", "linkcheck.js")], { cwd: tmp, encoding: "utf8" });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
+
+// ------------------------------------------------------------ install/doctor
+
+test("install-agent installs a cline copy with a stamp, doctor passes on it", () => {
+  const tmp = makeTmp();
+  const install = run("install-agent.js", ["cline", tmp]);
+  assert.equal(install.status, 0, install.stdout + install.stderr);
+
+  const dest = path.join(tmp, ".cline");
+  assert.ok(fs.existsSync(path.join(dest, "rules", "policies")), "policies must land in rules/policies");
+  assert.ok(fs.existsSync(path.join(dest, "prompts", "commands")), "commands must land in prompts/commands");
+  const stamp = JSON.parse(fs.readFileSync(path.join(dest, "agent-version.json"), "utf8"));
+  assert.equal(stamp.adapter, "cline");
+  assert.ok(stamp.layers["skills"] > 0, "skills must be installed");
+
+  const doctor = run("doctor.js", [dest]);
+  assert.equal(doctor.status, 0, doctor.stdout + doctor.stderr);
+  assert.match(doctor.stdout, /OK: install matches its stamp/);
+});
+
+test("doctor exits 1 when an installed file is deleted after install", () => {
+  const tmp = makeTmp();
+  const install = run("install-agent.js", ["cline", tmp]);
+  assert.equal(install.status, 0, install.stdout + install.stderr);
+
+  const skillsDir = path.join(tmp, ".cline", "skills");
+  const victim = path.join(skillsDir, fs.readdirSync(skillsDir)[0]);
+  fs.rmSync(victim, { recursive: true, force: true });
+
+  const doctor = run("doctor.js", [path.join(tmp, ".cline")]);
+  assert.equal(doctor.status, 1, doctor.stdout + doctor.stderr);
+  assert.match(doctor.stdout, /DRIFT DETECTED/);
+});
+
+test("install-agent rejects an unknown adapter", () => {
+  const r = run("install-agent.js", ["not-an-agent"]);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /unknown adapter/);
+});
+
+test("doctor exits 1 when no stamp exists", () => {
+  const tmp = makeTmp();
+  const r = run("doctor.js", [tmp]);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /no agent-version\.json found/);
+});

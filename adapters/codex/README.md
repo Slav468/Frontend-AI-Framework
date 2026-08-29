@@ -2,6 +2,16 @@
 
 Use the canonical framework through the v1.3 runtime model.
 
+## Install
+
+```bash
+npm run install:agent -- codex /path/to/your/project
+npm run doctor /path/to/your/project/.agents/framework
+```
+
+Reference the installed layers from `AGENTS.md` by path (on-demand reading);
+the installer never touches `AGENTS.md` itself.
+
 ## Mapping
 
 - **Triggers** → `AGENTS.md` (auto-loaded); use `triggers/*.yaml` to select

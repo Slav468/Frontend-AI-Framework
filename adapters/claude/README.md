@@ -2,6 +2,13 @@
 
 Use the canonical framework through the v1.3 runtime model.
 
+## Install
+
+```bash
+npm run install:agent -- claude /path/to/your/project
+npm run doctor /path/to/your/project/.claude
+```
+
 ## Mapping
 
 - **Triggers** → Claude Code rule files (`CLAUDE.md` + `.claude/rules/`); use

@@ -2,6 +2,13 @@
 
 Use the canonical framework through the v1.3 runtime model.
 
+## Install
+
+```bash
+npm run install:agent -- cursor /path/to/your/project
+npm run doctor /path/to/your/project/.cursor
+```
+
 ## Mapping
 
 - **Rules** → `.cursor/rules/*` (`.mdc`), scoped + always-on essentials.

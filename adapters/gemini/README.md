@@ -2,6 +2,16 @@
 
 Use the canonical framework through the v1.3 runtime model.
 
+## Install
+
+```bash
+npm run install:agent -- gemini /path/to/your/project
+npm run doctor /path/to/your/project/.gemini/framework
+```
+
+Reference the installed layers from `GEMINI.md` by path; the installer never
+touches `GEMINI.md` itself.
+
 ## Mapping
 
 - **Triggers** → `GEMINI.md` (project root); use `triggers/*.yaml` to select
