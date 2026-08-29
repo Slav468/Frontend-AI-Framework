@@ -13,6 +13,47 @@ Correct and idiomatic hook usage.
 - Clean up subscriptions/timers/listeners in the return function.
 - Prefer deriving state during render over syncing it with an effect when possible.
 
+### Avoid Cascading Renders in useEffect
+
+❌ **Anti-pattern** — multiple setState calls in useEffect cause cascading renders:
+
+```tsx
+// BAD: Triggers multiple re-renders
+useEffect(() => {
+  const data = loadFromStorage();
+  setItems(data);      // render 1
+  setIsLoading(false); // render 2
+}, []);
+```
+
+✅ **Use lazy useState initialization** for initial data loading:
+
+```tsx
+// GOOD: Single render with lazy initialization
+const [items, setItems] = useState<Item[]>(() => {
+  try {
+    const data = localStorage.getItem('key');
+    if (!data) return [];
+    const parsed = JSON.parse(data);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+});
+```
+
+**When to use useEffect with setState:**
+
+- Subscribing to external event listeners (WebSocket, ResizeObserver)
+- Synchronizing with third-party libraries (maps, charts)
+- Timers that need to update state on each tick
+
+**When NOT to use useEffect with setState:**
+
+- Initial data loading → use lazy useState
+- Deriving state from props → compute during render
+- Transforming data → use useMemo
+
 ## Custom Hooks
 
 - Extract reusable stateful logic into a custom hook named `use<Thing>` once it's needed in 2+ components.
