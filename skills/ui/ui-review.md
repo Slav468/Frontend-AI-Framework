@@ -34,6 +34,10 @@ reviews (a11y, responsive, SEO) go deep.
   war is a finding).
 - **Responsiveness basics** (`ui/responsive-review` for depth): no
   overflow at the supported minimum width.
+- **Hard interface MUSTs** (`ui/interface-guidelines`): hit targets ≥24px
+  (mobile ≥44px), mobile input font-size ≥16px, focus never removed without
+  replacement, URL reflects shareable state, no `transition: all` — the
+  non-negotiables from the distilled industry checklist.
 
 ## Report format
 

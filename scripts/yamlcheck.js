@@ -15,3 +15,4 @@ for (const f of files) {
   }
 }
 console.log("trigger yamls checked:", files.length, "missing:", missing);
+process.exit(missing ? 1 : 0);

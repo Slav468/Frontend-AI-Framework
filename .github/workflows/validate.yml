@@ -20,6 +20,9 @@ jobs:
       - name: Run validators
         run: npm run validate
 
+      - name: Run validator test suite
+        run: npm test
+
       - name: "[best-effort] Type-check coded examples"
         # examples/ is illustrative (no vendored react/zod); type-check
         # is informational only, must not break the build.

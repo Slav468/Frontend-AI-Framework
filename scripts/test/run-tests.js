@@ -1,0 +1,239 @@
+// scripts/test/run-tests.js — zero-dependency test suite for the scripts/ validators.
+// Built on Node's built-in `node:test` (Node >= 18, nothing to install).
+//
+// Coverage:
+//   1. every scripts/*.js parses (node --check);
+//   2. every validator passes on the real repo (the same gates as `npm run validate`);
+//   3. failure paths really fail: on temp fixtures the validators must exit 1
+//      for bad frontmatter, broken markdown, stubs, duplicates, missing
+//      trigger fields, unresolved includes, unknown layout and README/MANIFEST drift.
+//
+// Run: npm test
+
+const { spawnSync } = require("node:child_process");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const test = require("node:test");
+
+const ROOT = path.resolve(__dirname, "..", "..");
+const SCRIPTS = path.join(ROOT, "scripts");
+const node = process.execPath;
+
+function run(script, args = [], opts = {}) {
+  return spawnSync(node, [path.join(SCRIPTS, script), ...args], {
+    cwd: opts.cwd || ROOT,
+    encoding: "utf8",
+  });
+}
+
+function makeTmp() {
+  return fs.mkdtempSync(path.join(os.tmpdir(), "faif-tests-"));
+}
+
+// Copy a validator into <tmp>/scripts/ so its __dirname-based root resolves
+// to the fixture instead of the real repo.
+function fixtureScript(tmp, script) {
+  fs.mkdirSync(path.join(tmp, "scripts"), { recursive: true });
+  const dest = path.join(tmp, "scripts", script);
+  fs.copyFileSync(path.join(SCRIPTS, script), dest);
+  return dest;
+}
+
+// ---------------------------------------------------------------- syntax
+
+test("every scripts/*.js parses cleanly (node --check)", () => {
+  const scripts = fs.readdirSync(SCRIPTS).filter((f) => f.endsWith(".js"));
+  assert.ok(scripts.length > 0, "expected validator scripts to exist");
+  for (const f of scripts) {
+    const r = spawnSync(node, ["--check", path.join(SCRIPTS, f)], { encoding: "utf8" });
+    assert.equal(r.status, 0, `${f} failed syntax check:\n${r.stderr}`);
+  }
+});
+
+// ------------------------------------------------- real repo stays green
+
+test("mdcheck passes on the repo", () => {
+  const r = run("mdcheck.js");
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /OK: no structural markdown problems/);
+});
+
+test("fmcheck passes on the repo", () => {
+  const r = run("fmcheck.js");
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /bad fm: 0/);
+});
+
+test("yamlcheck passes on the repo", () => {
+  const r = run("yamlcheck.js");
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /missing: 0/);
+});
+
+test("refscheck resolves all includes (root layout)", () => {
+  const r = run("refscheck.js", [".", "root"]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /OK: all trigger includes resolve/);
+});
+
+test("refscheck cline layout expects an installed copy (unresolved on root)", () => {
+  // The cline layout maps policies -> rules/policies and commands ->
+  // prompts/commands, which only exist in an installed .cline copy. On the
+  // framework root those paths are missing, so the run must report
+  // unresolved refs and exit 1 rather than silently passing.
+  const r = run("refscheck.js", [".", "cline"]);
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /UNRESOLVED \(\d+\)/);
+});
+
+test("simcheck passes on the repo", () => {
+  const r = run("simcheck.js");
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /OK: no stubs, lazy frontmatter, boilerplate or duplicates/);
+});
+
+test("count.js --check passes on the repo", () => {
+  const r = run("count.js", ["--check"]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /in sync with disk/);
+});
+
+test("count.js --count-only is read-only and succeeds", () => {
+  const manifestBefore = fs.readFileSync(path.join(ROOT, "MANIFEST.json"), "utf8");
+  const readmeBefore = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
+  const r = run("count.js", ["--count-only"]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(
+    fs.readFileSync(path.join(ROOT, "MANIFEST.json"), "utf8"),
+    manifestBefore,
+    "--count-only must not write MANIFEST.json",
+  );
+  assert.equal(
+    fs.readFileSync(path.join(ROOT, "README.md"), "utf8"),
+    readmeBefore,
+    "--count-only must not write README.md",
+  );
+});
+
+// ---------------------------------------------- failure paths (fixtures)
+
+test("fmcheck exits 1 and reports bad frontmatter", () => {
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, "skills"));
+  fs.writeFileSync(
+    path.join(tmp, "skills", "good.md"),
+    "---\nname: Good\ndescription: Has both required keys.\n---\n\n# Good\n\nBody.\n",
+  );
+  fs.writeFileSync(
+    path.join(tmp, "skills", "bad.md"),
+    "---\nname: Bad\n---\n\n# Bad\n\nBody without a description.\n",
+  );
+  const r = run("fmcheck.js", [], { cwd: tmp });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /bad fm: 1/);
+});
+
+test("mdcheck exits 1 on a file with two H1s", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  fs.writeFileSync(path.join(tmp, "README.md"), "# Fixture\n");
+  fs.writeFileSync(path.join(tmp, "CHANGELOG.md"), "# Changelog\n");
+  fs.mkdirSync(path.join(tmp, "docs"));
+  fs.writeFileSync(path.join(tmp, "docs", "two-h1.md"), "# One\n\n# Two\n\nBody.\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /H1 count = 2/);
+});
+
+test("mdcheck exits 1 on an unbalanced code fence", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  fs.writeFileSync(path.join(tmp, "README.md"), "# Fixture\n");
+  fs.writeFileSync(path.join(tmp, "CHANGELOG.md"), "# Changelog\n");
+  fs.mkdirSync(path.join(tmp, "docs"));
+  fs.writeFileSync(path.join(tmp, "docs", "leak.md"), "# Doc\n\n```js\nunclosed fence\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /unbalanced fence/);
+});
+
+test("simcheck exits 1 on stub and duplicate content", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "simcheck.js");
+  fs.mkdirSync(path.join(tmp, "skills"));
+  fs.writeFileSync(path.join(tmp, "skills", "stub.md"), "# Stub\n\nOne lonely line.\n");
+  const dup = Array.from({ length: 12 }, (_, i) => `Sentence number ${i} about genuinely shared content.`).join(" ");
+  fs.writeFileSync(path.join(tmp, "skills", "dup-a.md"), `# A\n\n${dup}\n`);
+  fs.writeFileSync(path.join(tmp, "skills", "dup-b.md"), `# B\n\n${dup}\n`);
+  const r = spawnSync(node, [path.join(tmp, "scripts", "simcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /stub \(only \d+ content lines\)/);
+  assert.match(r.stdout, /duplicate content \(2\)/);
+});
+
+test("simcheck passes on a clean fixture", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "simcheck.js");
+  fs.mkdirSync(path.join(tmp, "skills"));
+  fs.writeFileSync(
+    path.join(tmp, "skills", "real.md"),
+    "# Real\n\nFirst distinct paragraph with enough real content lines to pass the stub threshold.\nSecond line of the first paragraph keeps the content-line count up.\n\nSecond paragraph keeps going with more meaningful substance so the file is clearly not a stub.\nIts second line adds more real substance.\n\nThird paragraph seals it.\n",
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "simcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test("yamlcheck exits 1 on a trigger missing required fields", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "yamlcheck.js");
+  fs.mkdirSync(path.join(tmp, "triggers"));
+  fs.writeFileSync(path.join(tmp, "triggers", "bad.yaml"), "name: bad\nmatch:\n  keywords: []\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "yamlcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /MISSING in bad\.yaml/);
+});
+
+test("refscheck exits 1 on an unknown layout", () => {
+  const r = run("refscheck.js", [".", "nope"]);
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /unknown layout/);
+});
+
+test("refscheck exits 1 on an unresolved include", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "refscheck.js");
+  fs.mkdirSync(path.join(tmp, "triggers"));
+  fs.writeFileSync(
+    path.join(tmp, "triggers", "broken.yaml"),
+    "name: broken\nmatch:\n  keywords: []\ninclude:\n  skills:\n    - does/not/exist\n",
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "refscheck.js"), ".", "root"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /UNRESOLVED \(1\)/);
+});
+
+test("count.js --check exits 1 when README inventory drifts from disk", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "count.js");
+  fs.writeFileSync(path.join(tmp, "MANIFEST.json"), JSON.stringify({ name: "fixture", content: { skills: 5 } }, null, 2));
+  fs.writeFileSync(
+    path.join(tmp, "README.md"),
+    "# Fixture\n\n| Layer       | Purpose | Count   |\n| ----------- | ------- | ------- |\n| skills/     | test    | 5 files |\n",
+  );
+  // No skills/ files exist on disk -> real count is 0, MANIFEST and README claim 5.
+  const r = spawnSync(node, [path.join(tmp, "scripts", "count.js"), "--check"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /drift detected/);
+});
+
+test("count.js --check exits 1 when README is missing an inventory row", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "count.js");
+  fs.writeFileSync(path.join(tmp, "MANIFEST.json"), JSON.stringify({ name: "fixture", content: { skills: 0 } }, null, 2));
+  fs.writeFileSync(path.join(tmp, "README.md"), "# Fixture with no inventory table\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "count.js"), "--check"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /README missing inventory row for skills\//);
+});

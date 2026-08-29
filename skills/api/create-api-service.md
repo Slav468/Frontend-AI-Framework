@@ -33,13 +33,29 @@ consumes: typed in/out, one error taxonomy, one place to change headers.
 5. **Cancellation is a parameter**: methods accept `AbortSignal`
    (`snippets/api/abort-controller.ts`) so callers can cancel on
    unmount/supersede.
+6. **Contract first, error semantics consistent**: typed input/output are
+   defined before implementation — input is what the caller sends; output
+   includes server-generated fields (id, timestamps). One error shape across
+   the API (`{ code, message, details? }`) with a consistent status mapping
+   (400 invalid data, 401 unauthenticated, 403 unauthorized, 404 missing,
+   409 conflict, 422 semantic validation, 500 opaque) — clients normalize
+   once, not per call. Never mix "throws" and "returns null" conventions.
+7. **Idempotency & retries are deliberate**: only idempotent reads auto-retry;
+   mutations retry only behind a designed `Idempotency-Key` (a key the client
+   sends but the server doesn't honour tells users retrying is safe when it
+   isn't). List methods carry pagination from day one — "we'll add it later"
+   means a 100k-row response in production.
 
 ## Checkpoints
 
 - Contract types come from the schema, single source (`rules/frontend/api.md`).
 - Errors normalized to the project taxonomy (`snippets/api/normalize-error.ts`);
-  transport/validation/business distinguishable.
+   transport/validation/business distinguishable.
 - No secrets or environment logic inside service methods.
+- Hyrum's law respected: every observable behavior (error text, field order,
+   timing) becomes a de facto contract once consumers depend on it — don't
+   leak internal shapes. Domain ids are branded types (`UserId` vs `TaskId`)
+   so one id can't be passed where another is expected.
 
 ## Done-when
 

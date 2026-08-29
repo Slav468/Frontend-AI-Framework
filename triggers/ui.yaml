@@ -14,6 +14,7 @@ include:
   skills:
     - ui/figma-to-code
     - ui/accessibility-audit
+    - ui/interface-guidelines
     - ui/frontend-design
     - ui/ui-review
     - ui/loading-states

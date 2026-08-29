@@ -36,12 +36,34 @@ the attack scenario it enables.
 
 ## Method
 
-1. Map data flow: where does untrusted input enter, where does it reach
+1. **Threat-model the diff first** (5 minutes): map trust boundaries — HTTP
+   requests, form fields, file uploads, webhooks, third-party API responses,
+   and LLM/model output; name the assets worth stealing; run a quick STRIDE
+   lens per boundary (Spoofing, Tampering, Repudiation, Information
+   disclosure, DoS, Elevation of privilege). A control without a threat
+   model is a guess — most breaches begin in design, not code.
+2. Map data flow: where does untrusted input enter, where does it reach
    DOM/URL/query/server? One untrusted source → sink is a finding.
-2. Assume every client-side check is bypassable; verify the server-side
+3. Assume every client-side check is bypassable; verify the server-side
    counterpart exists (in the diff or confirmed from repo code).
-3. Rate severity by impact × reachability; a hardening suggestion is not a
+4. Rate severity by impact × reachability; a hardening suggestion is not a
    vulnerability — label it as such.
+
+## Boundary rules (always / ask first / never)
+
+- **Always do**: validate all external input at the boundary; encode output
+  (never bypass framework auto-escaping); sessions in httpOnly + Secure +
+  SameSite cookies; security headers present (CSP, HSTS,
+  X-Content-Type-Options); server-side URL fetches allowlisted (SSRF).
+- **Ask first** (human approval): auth-flow changes, new PII categories,
+  CORS changes, upload handlers, rate-limit changes, elevated roles.
+- **Never do**: commit secrets (code or history), client-side-only authz,
+  trust an audit as proof of safety — audits match known advisories only;
+  a brand-new package with `postinstall` needs review regardless of its
+  audit result.
+- **LLM/model output is untrusted input**: never pass it to `innerHTML`,
+  `eval`, queries or shells; keep secrets and other users' data out of
+  prompts.
 
 ## Report format
 

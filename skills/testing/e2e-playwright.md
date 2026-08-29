@@ -47,6 +47,23 @@ Automate the critical user journeys end-to-end in a real browser, without flake.
 - Capture `trace`/`video` on failure for debugging; fail fast on a config error.
 - Triage any flake as a bug — never silence with `test.skip` or waits.
 
+## Agent-driven browser verification
+
+When an agent drives the browser to verify a change (not a committed test):
+
+- **Reconnaissance-then-action**: navigate, wait for the network to settle
+  (`wait_for_load_state('networkidle')` on dynamic apps), screenshot or
+  inspect the rendered DOM, and derive selectors from what actually rendered —
+  never act on assumed selectors. (Committed tests above assert user-visible
+  state instead; this is the exploratory loop.)
+- Static HTML can be read directly from the file; a running app needs the
+  inspect → decide → act loop.
+- Assert on outcomes users see (element visible, toast text, URL changed);
+  capture console errors and fail on new ones; take screenshots as visual
+  evidence and for self-critique.
+- Manage the server lifecycle externally (dev server up, port known) and
+  close the browser when done.
+
 ## Checkpoints
 
 - No `setTimeout`/`waitForTimeout` for synchronization; selectors are

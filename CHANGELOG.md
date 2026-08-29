@@ -1,5 +1,56 @@
 # Changelog
 
+## 1.3.2 (unreleased) — quality pass (validators, tests, rule depth)
+
+### Fixed
+
+- **Validators now fail on problems.** `mdcheck.js`, `fmcheck.js`,
+  `yamlcheck.js` and `refscheck.js` printed problems to stdout but always
+  exited 0 — structural breakage could pass CI silently. All four now exit 1
+  when problems are found (`simcheck`/`count --check` already did).
+- `package.json` formatting normalized (scripts block indentation was broken).
+- `CHANGELOG.md`: two duplicate `1.3.1 (unreleased)` sections merged into one.
+
+### Added
+
+- **Zero-dependency test suite for the validators** (`scripts/test/run-tests.js`,
+  built on Node's built-in `node:test` — nothing to install): syntax-checks
+  every script, asserts each validator passes on the real repo (both
+  `refscheck` layouts, `--count-only` stays read-only), and exercises failure
+  paths on temp fixtures — bad frontmatter, two H1s, unbalanced fence, stubs,
+  duplicate content, missing trigger fields, unresolved includes, unknown
+  layout, and README/MANIFEST drift. Wired in as `npm test`, into CI
+  (`validate.yml`) and the husky pre-commit hook.
+- **Rule files enriched**: `rules/frontend/react.md` (senior-level component,
+  props, state, hooks, rendering, performance, error and testing conventions)
+  and depth added to `rules/styling/theming.md`,
+  `rules/styling/design-tokens.md`, `rules/styling/animations.md`,
+  `rules/ui/interaction-states.md`, `rules/frontend/logging.md`,
+  `rules/frontend/error-handling.md`, `rules/frontend/api.md`,
+  `rules/architecture/modularity.md`.
+
+- **Best-of-community skill enrichment**, distilled from the highest-signal
+  agent-skill sources (`addyosmani/agent-skills` — 90k★,
+  `vercel-labs/web-interface-guidelines`, `anthropics/skills`):
+  - react (`create-component`): state ladder (local → lifted → context → URL →
+    server-state), container/presentation split, optimistic updates +
+    skeletons with `aria-busy`, breakpoint/keyboard verification;
+  - performance (`core-web-vitals`): MEASURE→IDENTIFY→FIX→VERIFY→GUARD
+    workflow, synthetic vs RUM lenses, symptom→measure tree, CI budgets,
+    revert-neutral-changes + attempts log;
+  - UI: new skill `ui/interface-guidelines` — MUST/SHOULD/NEVER pre-merge
+    gate distilled from Vercel's Web Interface Guidelines (keyboard, hit
+    targets, forms, URL state, animation, a11y, hydration), wired into
+    `triggers/ui.yaml` and referenced from `ui/ui-review`;
+  - security (`security-review`): threat-model-first with a STRIDE lens,
+    always/ask-first/never boundary tiers, LLM output as untrusted input,
+    audit-≠-safe supply-chain rule;
+  - API (`create-api-service`): contract-first error semantics with status
+    mapping, Hyrum's law, idempotency-key discipline, pagination from day one,
+    branded domain ids;
+  - testing (`e2e-playwright`): agent-driven browser verification loop
+    (reconnaissance-then-action, networkidle, console-error capture).
+
 ## 1.3.1 (unreleased) — stack depth pass (HTML/CSS/JS + SCSS/React/Next)
 
 ### Added
@@ -29,6 +80,12 @@
   BEM / ITCSS / SMACSS / CUBE / utility-first / CSS Modules. Recorded into
   `context/stack.md` + `context/decisions.md`; wired into
   `standards/scss`, `personas/css-engineer`, styling trigger.
+- **Content-honesty tooling.** `scripts/simcheck.js` (stubs, lazy frontmatter,
+  boilerplate sentinels, near-duplicate bodies) and `scripts/count.js` +
+  `npm run manifest` (regenerates `MANIFEST.json` so the README inventory
+  can't drift); `triggers/INDEX.md` (was missing from repo);
+  `context/decisions.md` (ADR log template with confirmed-from sourcing);
+  `package.json` with `validate` / `manifest` / `skillify` / `scenarioify`.
 
 ### Changed
 
@@ -56,8 +113,6 @@
 - Triggers `nextjs`/`react` include the new content + standards;
   `triggers/INDEX.md` updated (19 triggers).
 
-## 1.3.1 (unreleased) — content honesty pass
-
 ### Fixed
 
 - **Skills layer de-boilerplated.** 118 files that shared one generic 8-step
@@ -80,17 +135,6 @@
 - **Stale artifacts fixed**: `rules/README.md` version, `standards/README.md`,
   `templates/README.md`, `snippets/README.md`, `docs/foundation/ROADMAP.md` (now
   shows v1.0–v1.3 as done); dead table-check code removed from `mdcheck.js`.
-
-### Added
-
-- `scripts/simcheck.js` — content-honesty validator (stubs, lazy frontmatter,
-  boilerplate sentinels, near-duplicate bodies), wired into `npm run validate`
-  together with mdcheck/fmcheck/refscheck/yamlcheck.
-- `scripts/count.js` + `npm run manifest` — regenerates `MANIFEST.json` counts
-  so the README inventory can't drift.
-- `package.json` with `validate` / `manifest` / `skillify` / `scenarioify`.
-- `triggers/INDEX.md` — the index the adapters expect (was missing from repo).
-- `context/decisions.md` — ADR log template with confirmed-from sourcing.
 
 ## 1.3.0
 

@@ -68,7 +68,7 @@ Task
 | rules/      | coding & process rules (enriched library)             | 54 files  |
 | standards/  | verifiable quality standards                          | 14 files  |
 | personas/   | expert-reviewer perspectives                          | 21 files  |
-| skills/     | focused capability guides (delta over CONTRACT)       | 148 files |
+| skills/     | focused capability guides (delta over CONTRACT)       | 149 files |
 | workflows/  | repeatable processes                                  | 49 files  |
 | playbooks/  | end-to-end scenario playbooks (scenario-specific)     | 31 files  |
 | templates/  | scaffolding templates                                 | 36 files  |

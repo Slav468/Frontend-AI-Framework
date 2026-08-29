@@ -3,3 +3,4 @@
 # Heals counts first, then validates. Fails commit on any error.
 npm run manifest
 npm run validate
+npm test

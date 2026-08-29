@@ -70,3 +70,4 @@ if (unresolved.length === 0) {
   console.log(`UNRESOLVED (${unresolved.length}):`);
   unresolved.forEach((x) => console.log(' - ' + x));
 }
+process.exit(unresolved.length ? 1 : 0);

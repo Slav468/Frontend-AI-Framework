@@ -31,6 +31,14 @@ typed, accessible, state-local, and covering its data states.
 - State as local as possible; lift only when a sibling genuinely needs it.
   Derived values are computed in render (or `useMemo` if actually expensive),
   never duplicated into state.
+- State ladder — pick the lowest tier that works: local `useState` → lifted
+  to the nearest shared parent → context (read-heavy, write-rare: theme, auth,
+  locale) → URL state (`searchParams` for filters/tabs/pagination: shareable,
+  back/forward-correct) → server-state library (React Query/SWR) for remote
+  data. A global store is the last resort, not the default.
+- Separate data from presentation when a view grows: a container owns
+  fetching/state and renders loading/empty/error; the presentation component
+  takes props and stays pure — it is the one that gets reused and unit-tested.
 - Extract reusable logic into a custom hook (see `react/create-custom-hook`)
   when it crosses ~2 effects/effects+state pairs.
 - Side effects: cleanup subscriptions/timers/observers; keys stable and
@@ -43,6 +51,10 @@ typed, accessible, state-local, and covering its data states.
 - Design all data states: loading (skeleton matching layout), empty (with a
   next action), error (recoverable, `role="alert"`), success. A component
   that only renders the happy path is not done.
+- Optimistic updates for low-risk mutations: apply locally, reconcile on the
+  response, roll back (or offer Undo) on failure. Loading is shown as
+  skeletons with `aria-busy="true"` that mirror the final layout — not
+  spinners, which hide it.
 
 ## Checkpoints
 
@@ -53,4 +65,5 @@ typed, accessible, state-local, and covering its data states.
 ## Done-when
 
 - Component follows existing conventions, passes build/lint/typecheck, and
-  renders every state sensibly — verified in the running app.
+  renders every state sensibly — verified in the running app, including
+  keyboard Tab-through and the project's breakpoints (320 / 768 / 1024 / 1440).

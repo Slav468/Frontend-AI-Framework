@@ -98,3 +98,4 @@ if (problems.length === 0) {
   console.log("PROBLEMS (" + problems.length + "):");
   problems.forEach((x) => console.log(" - " + x));
 }
+process.exit(problems.length ? 1 : 0);

@@ -23,3 +23,4 @@ for (const f of files) {
   }
 }
 console.log("skills checked:", files.length, "bad fm:", bad);
+process.exit(bad ? 1 : 0);
