@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.3.4 (unreleased) — DX pass (docs, diagram, supply chain)
+
+### Added
+
+- **`docs/AUTHORING.md`** — the contributor entry point: how to add a skill /
+  rule / workflow / command so every mechanical gate (fmcheck, simcheck,
+  coverage reachability + token budget, linkcheck, manifest sync) stays green;
+  each requirement names the validator that enforces it.
+- **README: runtime-model diagram** (Mermaid flowchart of Task → Trigger →
+  include set → Validation) plus an install quickstart pointing at
+  `install:agent` / `doctor`.
+
+### Changed
+
+- **CI actions pinned by commit SHA** (checkout v7.0.1, setup-node v7.0.0) —
+  tag-pinned third-party actions are a supply-chain risk the project's own
+  security rules call out; dependabot keeps the pins updated.
+- README title reflects the released version (v1.3.3).
+
 ## 1.3.3 (2026-08-29) — reachability & content-honesty gate
 
 ### Added
