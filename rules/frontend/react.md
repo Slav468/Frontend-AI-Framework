@@ -43,12 +43,14 @@ Conventions for writing React components. The deep-dive techniques live in `skil
 - Guard every nullable value with optional chaining or an explicit early return — no "cannot read properties of undefined" crashes.
 - Render loading/empty/error states explicitly for every async view — a silent blank area is a bug, not a state.
 - Escape user content by default; `dangerouslySetInnerHTML` requires sanitization and a comment explaining why it exists.
+- See `skills/react/jsx-security` for JSX security patterns and `skills/react/component-composition` for composition strategies.
 
 ## Performance
 
 - Measure first (React DevTools Profiler), then optimize: `memo`/`useMemo`/`useCallback` are for proven hot paths, not prophylaxis.
 - Split bundles at the route level and for heavy below-the-fold widgets (`React.lazy` / dynamic import).
 - Keep expensive computation out of render: compute in event handlers or memoize with documented dependencies.
+- See `skills/react/performance` for detailed optimization patterns including virtualization and selective hydration.
 
 ## Errors and testing
 
