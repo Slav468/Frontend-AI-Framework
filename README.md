@@ -99,7 +99,7 @@ npm run doctor                    # verify the installed copy
 | skills/     | focused capability guides (delta over CONTRACT)       | 164 files |
 | workflows/  | repeatable processes                                  | 50 files |
 | playbooks/  | end-to-end scenario playbooks (scenario-specific)     | 31 files  |
-| templates/  | scaffolding templates                                 | 36 files  |
+| templates/  | scaffolding templates                                 | 38 files |
 | snippets/   | drop-in code snippets                                 | 54 files  |
 | checklists/ | verification gates (coding / commit / PR / release)   | 11 files  |
 | examples/   | example topic skeletons (crud fully coded)            | 36 files |

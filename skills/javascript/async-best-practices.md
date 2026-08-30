@@ -63,3 +63,4 @@ const [user, posts] = await Promise.all([
 // ❌ Sequential (unnecessary)
 const user = await fetchUser(id);
 const posts = await fetchPosts(id);
+```

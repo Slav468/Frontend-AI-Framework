@@ -12,13 +12,18 @@ and balanced, scoped diffs.
    - one `#` H1 only; nest headings, no skipping;
    - explicit-language fenced blocks for code/data; relative internal links;
    - backticks for paths/commands.
+   - For framework files (skills/rules/standards): copy the matching template
+     (`templates/skill.md` / `templates/rule.md`) — keep the frontmatter.
 4. When editing:
    - smallest scoped slice; preserve surrounding markdown;
    - rebuild table alignment; keep fences/lists balanced;
    - no stray whitespace/trailing spaces.
-5. Validate: re-read the edited block; run a final scan for broken fences, mixed
-   lists, skipped heading levels, unbalanced tables.
-6. Report files changed + the checks applied.
+5. **Validate (mandatory):** run `npm run validate`; fix **every** failure
+   (broken fences, mixed lists, skipped headings, unbalanced tables, bad
+   frontmatter, orphan skills, broken links) before continuing. After
+   count-affecting changes run `npm run manifest` so `MANIFEST.json` and
+   `README.md` stay in sync.
+6. Report files changed + the checks applied + validation result.
 
 ## Activated by
 

@@ -6,6 +6,10 @@ Everything below is enforced mechanically by `npm run validate` and `npm test`
 
 ## Adding a skill (`skills/<domain>/<name>.md`)
 
+0. **Start from `templates/skill.md`** — copy it to the target path and fill it
+   in. The template carries the required frontmatter and canonical sections
+   (When To Use / When NOT To Use / Method / Checkpoints / Done-when); deleting
+   the frontmatter skeleton is an error.
 1. **Read `skills/CONTRACT.md` first.** Skills are deltas over the canonical
    7-step process, not self-contained tutorials — write only what this
    capability adds.
@@ -27,11 +31,13 @@ Everything below is enforced mechanically by `npm run validate` and `npm test`
 
 ## Adding a rule (`rules/**.md`)
 
-Rules are the always-on bar for a topic. Requirements: substantive content
-(`simcheck` scans `rules/`), version-conditioned guidance where the topic
-depends on stack versions (see `rules/frontend/react.md` Step 0 +
-`react-19.md`/`react-18.md` as the pattern), and a trigger include if the rule
-should load dynamically rather than live in the always-on set.
+- **Start from `templates/rule.md`** — one-line scope, sectioned bullets, an
+  Anti-patterns block where useful.
+- Rules are the always-on bar for a topic. Requirements: substantive content
+  (`simcheck` scans `rules/`), version-conditioned guidance where the topic
+  depends on stack versions (see `rules/frontend/react.md` Step 0 +
+  `react-19.md`/`react-18.md` as the pattern), and a trigger include if the rule
+  should load dynamically rather than live in the always-on set.
 
 ## Adding a workflow (`workflows/**.md`)
 
@@ -57,3 +63,11 @@ npm test           # validator test suite
 
 Pre-commit runs all three; CI re-runs them plus the examples gate. If
 `count.js` reports drift, you forgot step 1 of this block.
+
+### Recommended: auto-run validate after every `.md` edit
+
+In agent environments (Cline/Claude/Cursor) add a **post-edit hook** that runs
+`npm run validate` automatically after each markdown write, so failures are
+surfaced immediately while the change is fresh. The pre-commit hook remains the
+final gate; the post-edit hook makes validation part of the edit loop rather
+than an end-of-task surprise.

@@ -35,12 +35,20 @@ Writing accessible HTML — before CSS or JavaScript, before testing.
 ```html
 <!-- ✅ Good: explicit label -->
 <label for="email">Email address</label>
-<input type="email" id="email" required>
+<input
+	type="email"
+	id="email"
+	required
+/>
 
 <!-- ✅ Good: describedby for instructions -->
 <label for="password">Password</label>
 <p id="password-hint">Must be 8 characters with a number.</p>
-<input type="password" id="password" aria-describedby="password-hint">
+<input
+	type="password"
+	id="password"
+	aria-describedby="password-hint"
+/>
 ```
 
 ## Focus Management

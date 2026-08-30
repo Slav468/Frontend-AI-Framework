@@ -24,10 +24,18 @@ README, ADR, API docs, or CHANGELOG needs to be created or updated.
    (one `#` H1, nested headings, language-tagged fences, aligned tables, relative
    links, paths in backticks). Follow `rules/general/documentation.md` (public
    APIs + non-obvious decisions; keep close to code; no over-documentation).
+   For framework files (skills/rules/standards), start from the matching
+   template (`templates/skill.md` / `templates/rule.md`) and keep the
+   frontmatter.
 5. **Flag unknowns** — anything not confirmed → `> needs human:` inline; never
    fabricate.
-6. **Validate** — markdown-style checks; re-read the edited block.
-7. **Report** — changed files + which context facts each section used.
+6. **Validate (mandatory)** — run `npm run validate`; fix every failure
+   (broken fences, mixed lists, skipped headings, unbalanced tables, bad
+   frontmatter, orphan skills, broken links). After count-affecting changes run
+   `npm run manifest` to sync `MANIFEST.json`/`README.md`. Only then re-read the
+   edited block and report.
+7. **Report** — changed files + which context facts each section used +
+   validation result.
 
 ## Guards
 

@@ -22,6 +22,13 @@
 - **`rules/styling/design-tokens.md`** — секция «Cascade Layers for Tokens»:
   токены в раннем `@layer tokens`-слое, переключение тем сменой значений
   слоя без `!important` и правок компонентов.
+- **Error-free markdown authoring.** Новые `templates/skill.md` и
+  `templates/rule.md` (валидный frontmatter + канонические секции) —
+  стартовая точка вместо пустого файла. `policies/markdown/markdown-policy.md`
+  расширена правилами 18–22: frontmatter обязателен, каждый скил wire-ится
+  в триггер, `npm run validate`/`manifest` обязательны до завершения задачи.
+  `/write-markdown` и `workflows/writing/write-docs.md` требуют обязательного
+  прогона `npm run validate` с исправлением всех падений.
 
 ### Changed
 

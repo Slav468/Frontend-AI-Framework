@@ -40,3 +40,23 @@ file: docs, rules, skills, ADRs, changelogs, comments, READMEs.
     header consistent with `context/*` and `commands/*` conventions.
 17. If a heading references code (e.g. "Triggers"), show representative code inside
     a fenced block — don't describe code in prose alone.
+
+## Framework files (skills, rules, standards, templates)
+
+18. **Start from a template, not a blank file.** Copy `templates/skill.md`
+    for a new skill, `templates/rule.md` for a new rule. The template carries
+    the required frontmatter and canonical sections — do not delete the
+    frontmatter skeleton.
+19. **Frontmatter is mandatory** for skills/standards: `name` (title case) +
+    `description` (1–2 lines). Files without both fail `fmcheck` — a `#` H1
+    is not a substitute for frontmatter.
+20. **Wire every new skill into a trigger.** Add `skills/<dir>/<name>` to the
+    matching `triggers/<domain>.yaml` `include.skills`. A skill not wired to
+    any trigger is an orphan — `npm run coverage` (reachability gate) fails.
+21. **Validate before finishing a framework task.** After creating/editing a
+    `.md` framework file, run `npm run validate` (and `npm run manifest`
+    after count-affecting changes) and fix every failure **before** reporting
+    the task done. The pre-commit hook re-runs this as a final gate.
+22. **One H1 per file; H1 is the title only.** For skills, this matches the
+    frontmatter `name`; for rules, the rule title. Do not nest another `#`
+    below an existing `#`.
