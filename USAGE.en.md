@@ -1,0 +1,368 @@
+# Frontend AI Framework — Usage Guide
+
+> Framework version: **v1.3.3**. This document is the single entry point: it
+> explains the project to both a human and an AI agent. For a short overview
+> and "what's new" see [README.md](README.md); change history lives in
+> [CHANGELOG.md](CHANGELOG.md). Русская версия: [USAGE.md](USAGE.md).
+
+## Contents
+
+- [Frontend AI Framework — Usage Guide](#frontend-ai-framework--usage-guide)
+  - [Contents](#contents)
+  - [What this is](#what-this-is)
+  - [Requirements](#requirements)
+  - [Quick start](#quick-start)
+  - [Installing into an AI agent](#installing-into-an-ai-agent)
+    - [Supported agents](#supported-agents)
+    - [What exactly gets copied](#what-exactly-gets-copied)
+    - [Updating and verifying](#updating-and-verifying)
+  - [How it works at task time](#how-it-works-at-task-time)
+  - [Framework layers](#framework-layers)
+  - [Triggers: task routing](#triggers-task-routing)
+  - [Commands](#commands)
+  - [Project context](#project-context)
+  - [Skills, standards, workflows, playbooks](#skills-standards-workflows-playbooks)
+  - [Agent behavior](#agent-behavior)
+  - [npm scripts reference](#npm-scripts-reference)
+  - [Validators and quality gates](#validators-and-quality-gates)
+  - [Adding content](#adding-content)
+  - [Troubleshooting](#troubleshooting)
+  - [Quick contract for AI agents](#quick-contract-for-ai-agents)
+  - [Where to go next](#where-to-go-next)
+
+## What this is
+
+**Frontend AI Framework** is not a code library and not an application. It is
+an agent-agnostic knowledge base for AI agents that write frontend code: rules,
+standards, skills, workflows, playbooks, templates and snippets that the agent
+loads in "slices" (per task topic), never as a whole.
+
+The framework plugs into Cline, Claude Code, Cursor, Codex CLI and Gemini CLI
+via adapters (`adapters/*/README.md`). The key idea: **the agent loads only the
+relevant slice**, capped by a token budget (35k by default), not the entire
+library.
+
+What it is **not**:
+
+- not a runtime dependency of your application — nothing lands in
+  `node_modules`;
+- not a code generator — it is the rules and processes the agent follows
+  when writing code;
+- not a replacement for lint/CI — on the contrary, the framework **requires**
+  the agent to run the project's own checks (build/lint/typecheck/test) and
+  report facts, not assumptions.
+
+## Requirements
+
+- Node.js **≥ 18** (the `engines` field in `package.json`);
+- npm — everything runs through `npm run ...`;
+- one of the supported agents: Cline, Claude Code, Cursor, Codex CLI,
+  Gemini CLI.
+
+## Quick start
+
+```bash
+# 1. get the repository (clone it anywhere — it is the "distribution")
+git clone https://github.com/Slav468/Frontend-AI-Framework.git
+cd Frontend-AI-Framework
+
+# 2. make sure the repository is intact (all validators green)
+npm run validate
+
+# 3. install into your project for the agent you use
+npm run install:agent -- cline /path/to/your/project
+
+# 4. verify the install
+npm run doctor /path/to/your/project/.cline
+```
+
+Then open your project in the agent and work as usual: policies and rules are
+picked up automatically, and files from `commands/` become slash commands
+(e.g. `/create-component`, `/review-code`, `/debug`).
+
+## Installing into an AI agent
+
+Installer: `node scripts/install-agent.js <adapter> [targetDir]` (wrapper —
+`npm run install:agent -- <adapter> [targetDir]`); `targetDir` defaults to the
+current directory.
+
+### Supported agents
+
+| Adapter  | Installed to                   | Layout specifics                                               |
+| -------- | ------------------------------ | -------------------------------------------------------------- |
+| `cline`  | `<project>/.cline/`            | `policies` → `rules/policies`, `commands` → `prompts/commands` |
+| `claude` | `<project>/.claude/`           | `policies` → `rules/policies`                                  |
+| `cursor` | `<project>/.cursor/`           | `policies` → `rules/policies`                                  |
+| `codex`  | `<project>/.agents/framework/` | `policies` → `rules/policies`                                  |
+| `gemini` | `<project>/.gemini/framework/` | `policies` → `rules/policies`                                  |
+
+### What exactly gets copied
+
+Only the layers the agent consumes are copied: `policies`, `rules`, `skills`,
+`standards`, `personas`, `workflows`, `playbooks`, `checklists`, `commands`,
+`triggers`, `context`. **Not** copied: `docs/`, `templates/`, `examples/`,
+`scripts/` — those belong to the distribution repository, not to the agent's
+working files.
+
+Install properties:
+
+- only framework-owned paths are overwritten — your own project rules survive
+  an upgrade;
+- a stamp `<adapter-root>/agent-version.json` is written (framework version,
+  git SHA, per-layer file counts) — `doctor` uses it to verify the copy.
+
+### Updating and verifying
+
+```bash
+npm run install:agent -- cline   # reinstall on top (this is also the update path)
+npm run doctor                   # auto-detect .cline/.claude/.cursor/.gemini/.agents
+```
+
+`doctor` compares on-disk file counts against the stamp and, for the Cline
+layout, checks that all trigger include refs still resolve. Exit code 1 means
+the install is stale or broken → reinstall with the same `install:agent`
+command.
+
+## How it works at task time
+
+```txt
+Task
+→ Understand / Clarify  (/clarify-task: goal, scope, acceptance — ask if unclear)
+→ Trigger               (triggers/*.yaml: task topic → file slice)
+→ Context               (context/*.md: project facts)
+→ Persona               (personas/*.md: expert-reviewer lens)
+→ Rules                 (rules/*.md: the quality bar)
+→ Skill                 (skills/*.md: delta over skills/CONTRACT.md)
+→ Workflow              (workflows/*.md: 7-step CONTRACT)
+→ Validation            (checklists/ + standards/)
+```
+
+The trigger resolves a **token-budgeted include set** (rules + skills +
+standards + personas, ≤ 35k by default) — the agent loads the relevant slice,
+not the whole library. Reachability (every skill loadable by at least one
+trigger) and the budget are enforced mechanically by `npm run validate`.
+
+```mermaid
+flowchart LR
+    T[Task] --> U["Understand / Clarify<br>/clarify-task"]
+    U --> TR{Trigger<br>triggers/*.yaml}
+    TR --> C[Context<br>project facts]
+    TR --> P[Persona<br>review lens]
+    TR --> R[Rules<br>version-aware]
+    TR --> S[Skill<br>delta over CONTRACT]
+    S --> W[Workflow<br>7-step CONTRACT]
+    P --> V[Validation<br>checklists + standards]
+    R --> V
+    W --> V
+    V --> D[Done]
+```
+
+## Framework layers
+
+| Layer         | Purpose                                                 | Files |
+| ------------- | ------------------------------------------------------- | ----- |
+| `policies/`   | always-on, non-negotiable constraints                   | 17    |
+| `triggers/`   | topic routing (paths/keywords) + INDEX                  | 22    |
+| `context/`    | project facts (fill-in templates + sourcing markers)    | 10    |
+| `commands/`   | slash commands — task entry points                      | 19    |
+| `rules/`      | coding & process rules (enriched library)               | 55    |
+| `standards/`  | verifiable quality standards                            | 14    |
+| `personas/`   | expert-reviewer perspectives                            | 21    |
+| `skills/`     | focused capability guides (delta over CONTRACT)         | 164   |
+| `workflows/`  | repeatable processes                                    | 50    |
+| `playbooks/`  | end-to-end scenario playbooks                           | 31    |
+| `templates/`  | scaffolding templates for new content                   | 38    |
+| `snippets/`   | drop-in code snippets                                   | 54    |
+| `checklists/` | verification gates (coding / commit / PR / release)     | 11    |
+| `examples/`   | example topics (`crud` is fully coded)                  | 36    |
+| `prompts/`    | utility prompts                                         | 9     |
+| `docs/`       | authoring guides + foundation documents                 | 22    |
+| `adapters/`   | platform bridges (cline, cursor, codex, claude, gemini) | 5     |
+
+The counts are generated by `npm run manifest` (`scripts/count.js`) — a drift
+against `MANIFEST.json` means the repository is out of sync.
+
+## Triggers: task routing
+
+`triggers/*.yaml` maps a task topic (paths + keywords) to the set of files to
+load. The full topic index is [triggers/INDEX.md](triggers/INDEX.md).
+
+Routing rules for the agent:
+
+1. Match the task to **one or two** triggers: by file paths first, then by
+   keywords.
+2. Read that trigger's `include` set and load those files.
+3. A task spanning several topics (e.g. form + a11y + React) — merge the
+   include sets and deduplicate.
+4. Do not load more than ~3 triggers per task; if nothing matches, use the
+   general rules + `personas/senior-frontend-engineer.md`.
+
+## Commands
+
+`commands/*.md` are task entry points. Each command has `## Behavior` (steps +
+which layers to load) and `## Done-when` (a verifiable finish condition). A
+supported agent surfaces them as slash commands.
+
+| Command              | What it does                                                 |
+| -------------------- | ------------------------------------------------------------ |
+| `/analyze-project`   | analyze the project's structure and conventions              |
+| `/clarify-task`      | clarify goal/scope/acceptance before building                |
+| `/init-context`      | initialize `context/` for a new (greenfield) project         |
+| `/sync-context`      | extract facts from an existing repository into `context/`    |
+| `/create-component`  | create a component following project conventions             |
+| `/create-feature`    | plan and build a feature                                     |
+| `/create-form`       | create a form (validation, states, a11y)                     |
+| `/create-page`       | create a page (layout, SEO, states)                          |
+| `/implement-figma`   | implement a Figma mockup                                     |
+| `/refactor`          | refactor without changing behavior                           |
+| `/debug`             | systematic debugging: reproduce → isolate → fix → verify     |
+| `/review-code`       | code review                                                  |
+| `/a11y-audit`        | accessibility audit                                          |
+| `/performance-audit` | performance audit                                            |
+| `/security-audit`    | security audit                                               |
+| `/doctor`            | verify the installed framework copy                          |
+| `/prepare-release`   | prepare a release                                            |
+| `/write-docs`        | docs from confirmed context, not invention                   |
+| `/write-markdown`    | markdown per project conventions (with mandatory validation) |
+
+## Project context
+
+`context/` is a sourced, verifiable set of project facts, not a place to guess.
+Two sourcing markers: `confirmed from:` (confirmed by a source) and
+`needs human` (must be clarified with a human).
+
+- **New project** — `/init-context`: the agent asks a short set of high-impact
+  questions and records the answers; whatever is not stated stays
+  `needs human`.
+- **Existing repository** — `/sync-context`: the agent extracts facts from code
+  and configs (`package.json`, configs, structure, services), each tagged
+  `confirmed from:`.
+- **Per task** — `/clarify-task`: only the unclear, high-impact questions
+  (≤ 5, one batch, not an interrogation) — goal / scope / acceptance criteria;
+  the answers can update `context/`.
+
+Two policies keep this honest: `policies/context/context-truthfulness.md`
+(never fabricate facts) and `policies/context/clarify-policy.md` (ask only
+what matters).
+
+## Skills, standards, workflows, playbooks
+
+All of these are **deltas** over contracts, not self-contained tutorials:
+
+- `skills/CONTRACT.md` — the canonical 8-step process: Inspect → Conventions →
+  Reuse → Define → Implement → Validate → Review → Report. A skill adds only
+  "when to use / category checkpoints / done-when".
+- `workflows/CONTRACT.md` — the canonical 7 steps: Understand → Inspect → Plan
+  → Execute → Validate → Review → Report.
+- `standards/` — verifiable quality standards; `playbooks/` — end-to-end
+  scenarios (bodies are regenerated by `npm run scenarioify` from typed data).
+
+## Agent behavior
+
+`policies/behavior/*` shape the agent's general conduct (activated via
+`triggers/behavior.yaml`):
+
+- **anti-sycophancy** — never just agree; verify and push back with evidence;
+- **complexity-minimalism** — the smallest maintainable solution; no
+  over-engineering;
+- **verification-before-completion** — never claim "done" without shown
+  evidence;
+- **test-driven** — write tests first where the project's test setup supports
+  it.
+
+Separately: `/debug` follows the cycle "reproduce → isolate → fix → verify",
+and the report must teach — root cause with evidence, why the fix works, and
+a recurrence guard.
+
+## npm scripts reference
+
+| Script                                     | Purpose                                                                                              |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `npm run validate`                         | all 8 validators in one command                                                                      |
+| `npm run validate:cline`                   | refscheck for the cline layout                                                                       |
+| `npm run install:agent -- <adapter> [dir]` | install the framework into an agent's project                                                        |
+| `npm run doctor [dir]`                     | verify an installed copy against its `agent-version.json` stamp                                      |
+| `npm run release`                          | release: stamps `(unreleased)` sections, bumps the version, commits and tags (`--dry-run` available) |
+| `npm run manifest`                         | regenerate `MANIFEST.json` and README inventory counts                                               |
+| `npm test`                                 | validator test suite (`scripts/test/run-tests.js`)                                                   |
+| `npm run test:examples`                    | examples CI (`examples/run-ci.sh`)                                                                   |
+| `npm run type-check:examples`              | `tsc --noEmit` over the examples                                                                     |
+| `npm run skillify`                         | collapse a skill that copies the generic workflow into a CONTRACT delta (`--dry-run`)                |
+| `npm run scenarioify`                      | regenerate playbook bodies from typed scenario data                                                  |
+
+## Validators and quality gates
+
+| Gate        | What it checks                                                                                                          |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `mdcheck`   | markdown structure: exactly one H1, heading nesting, links, image alt text, checklists, table columns, paired HTML tags |
+| `fmcheck`   | required frontmatter (`name:`, `description:`) where required                                                           |
+| `refscheck` | all trigger include refs resolve literally against the layers                                                           |
+| `yamlcheck` | trigger YAML shape                                                                                                      |
+| `simcheck`  | content honesty: stub files, lazy frontmatter, redistributed boilerplate, near-duplicates                               |
+| `linkcheck` | internal links and inline-code `.md` refs resolve                                                                       |
+| `coverage`  | reachability (every skill loadable by ≥ 1 trigger) + token budget (35k)                                                 |
+| `count`     | `MANIFEST.json` matches the real file counts                                                                            |
+
+The gates: pre-commit (`.husky/pre-commit`: `npm run manifest && npm run
+validate && npm test`) and CI (`.github/workflows/validate.yml` — the same plus
+the examples gate). A stub or duplicate entering `skills/`, `standards/` or
+`playbooks/` fails `npm run validate` — fail fast.
+
+## Adding content
+
+The full guide is [docs/AUTHORING.md](docs/AUTHORING.md). In short:
+
+1. **Skill** (`skills/<domain>/<name>.md`) — start from `templates/skill.md`,
+   read `skills/CONTRACT.md`, write only the delta, wire it into a trigger
+   (otherwise the validator reports ORPHAN), keep the token budget.
+2. **Rule** (`rules/**.md`) — from `templates/rule.md`; version-conditioned
+   guidance when the topic depends on stack versions
+   (see `rules/frontend/react.md`).
+3. **Workflow** (`workflows/**.md`) — a delta over `workflows/CONTRACT.md`
+   without repeating the generic steps.
+4. **Command** (`commands/*.md`) — structure: `# /name`, `## Behavior`,
+   `## Done-when`; reference layers by path, don't inline them.
+
+Final steps (all content types):
+
+```bash
+npm run manifest
+npm run validate
+npm test
+```
+
+## Troubleshooting
+
+| Symptom                                   | Cause                                             | Fix                                              |
+| ----------------------------------------- | ------------------------------------------------- | ------------------------------------------------ |
+| `doctor`: DRIFT DETECTED                  | files added/removed after the install             | `npm run install:agent -- <adapter>`             |
+| validator: ORPHAN                         | skill/standard not wired into any trigger         | add an include to the fitting `triggers/*.yaml`  |
+| validator: budget exceeded                | a trigger's include set exceeded the token budget | tighten the skill or split the domain            |
+| validator: stub / duplicate / boilerplate | a thin file or copied text                        | write a real delta; shared text goes to CONTRACT |
+| validator: missing inline ref             | a broken inline `.md` reference                   | fix the path                                     |
+| `count.js`: drift                         | files added/removed without updating the manifest | `npm run manifest`                               |
+| pre-commit rejected the commit            | at least one gate failed                          | fix per the output, commit again                 |
+
+## Quick contract for AI agents
+
+If you are an AI agent working in a project with this framework (or in this
+framework's own repository), follow this:
+
+- [ ] Determine the task topic and pick ≤ 2 triggers from [triggers/INDEX.md](triggers/INDEX.md); load their include set.
+- [ ] Never invent project facts; take them from `context/` or confirm them with a `confirmed from:` marker; unclear things — `needs human` or a question to the user.
+- [ ] Work per `workflows/CONTRACT.md` (7 steps) or `skills/CONTRACT.md` (8 steps); a skill and a workflow are deltas — do not repeat the generic steps.
+- [ ] Apply the `policies/behavior/*` policies: don't agree blindly, minimal complexity, verify before saying "done".
+- [ ] Report per the output contract: changes · decisions · files · verification performed · remaining risks.
+- [ ] In this repository, before finishing a task: `npm run manifest`, then `npm run validate`, then `npm test` — all three must pass.
+- [ ] Markdown in this repo: exactly one H1, no skipped heading levels, consistent table columns, no empty links or malformed checklists.
+- [ ] After adding/removing files — always run `npm run manifest`.
+
+## Where to go next
+
+- [README.md](README.md) — overview, "what's new", layer inventory.
+- [docs/AUTHORING.md](docs/AUTHORING.md) — how to add content while keeping the gates green.
+- [triggers/INDEX.md](triggers/INDEX.md) — the full trigger index.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — contribution rules.
+- [docs/foundation/VERSIONING.md](docs/foundation/VERSIONING.md) and [CHANGELOG.md](CHANGELOG.md) — versions and history.
+- [docs/markdown-basics.md](docs/markdown-basics.md) and [docs/markdown-style.md](docs/markdown-style.md) — markdown conventions.
+- `adapters/<agent>/README.md` — the layout for a specific agent.
