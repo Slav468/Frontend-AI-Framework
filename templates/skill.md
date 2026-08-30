@@ -17,6 +17,7 @@ matters. 2–4 sentences.>
 
 - <Triggering scenario 1 — concrete signal that this skill applies.>
 - <Triggering scenario 2.>
+
 ## When NOT To Use
 
 - <Case where a sibling skill should be used instead — with a cross-ref.>
