@@ -7,7 +7,9 @@ and balanced, scoped diffs.
 
 1. Load **markdown trigger**: `triggers/markdown.yaml` (policy
    `markdown/markdown-policy`, rules `general/markdown`).
-2. Pull the guide: `docs/markdown-style.md`.
+2. Pull the guides: `docs/markdown-style.md` (conventions/verification) and
+   `docs/markdown-basics.md` (full syntax: line breaks, nested lists,
+   checklists, images, anchors, HTML, comments, emoji).
 3. Before writing:
    - one `#` H1 only; nest headings, no skipping;
    - explicit-language fenced blocks for code/data; relative internal links;
@@ -33,6 +35,7 @@ and balanced, scoped diffs.
 ## Resources
 
 - Policy: `policies/markdown/markdown-policy.md`
+- Syntax reference: `docs/markdown-basics.md`
 - Guide: `docs/markdown-style.md`
 - Rules: `rules/general/markdown.md`
 

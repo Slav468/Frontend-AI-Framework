@@ -60,3 +60,14 @@ file: docs, rules, skills, ADRs, changelogs, comments, READMEs.
 22. **One H1 per file; H1 is the title only.** For skills, this matches the
     frontmatter `name`; for rules, the rule title. Do not nest another `#`
     below an existing `#`.
+
+## Syntax reference
+
+23. **Consult `docs/markdown-basics.md` for full syntax** — headings, paragraphs
+    and line breaks (2 trailing spaces), emphasis, lists (nested = 4 spaces),
+    links, images (alt text mandatory), code blocks with language, quotes,
+    horizontal rules, tables (+HTML), checklists, anchor links, auto-links,
+    inline HTML, HTML-entities, comments `[//]: # (...)`, GitHub emoji.
+24. **Use the syntax from `docs/markdown-basics.md` for any element not covered
+    by the structure rules above** (e.g. checklist renders as interactive
+    checkboxes on GitHub, comments stay hidden in rendered output).

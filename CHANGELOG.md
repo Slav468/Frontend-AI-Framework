@@ -29,6 +29,12 @@
   в триггер, `npm run validate`/`manifest` обязательны до завершения задачи.
   `/write-markdown` и `workflows/writing/write-docs.md` требуют обязательного
   прогона `npm run validate` с исправлением всех падений.
+- **`docs/markdown-basics.md`** — канонический справочник синтаксиса Markdown
+  (на основе [gist Jekins/Markdown-docs](https://gist.githubusercontent.com/Jekins/2bf2d0638163f1294637/raw/ff4b10e45c1e4e3a8873115817fab88c5ce06ae9/Markdown-docs.md)):
+  заголовки, переносы строк (2 пробела), вложенные списки (4 пробела),
+  чек-листы, изображения, комментарии `[//]: # (...)`, эмодзи. Подключён в
+  `rules/general/markdown.md` (always-on, правила перенесены), policy 23–24,
+  `/write-markdown` и `workflows/writing/write-docs.md`.
 
 ### Changed
 

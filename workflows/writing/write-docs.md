@@ -20,7 +20,10 @@ README, ADR, API docs, or CHANGELOG needs to be created or updated.
    - ADR → `architecture.md`, `policies/architecture/*`;
    - API docs → `api.md`;
    - CHANGELOG → git history/diff (confirmed).
-4. **Write** — follow `docs/markdown-style.md` and `policies/markdown/*`
+4. **Write** — follow `docs/markdown-style.md` (conventions) and
+   `docs/markdown-basics.md` (full syntax: line breaks, nested lists,
+   checklists, images, anchors, HTML, comments, emoji), and
+   `policies/markdown/*`
    (one `#` H1, nested headings, language-tagged fences, aligned tables, relative
    links, paths in backticks). Follow `rules/general/documentation.md` (public
    APIs + non-obvious decisions; keep close to code; no over-documentation).
