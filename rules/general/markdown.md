@@ -13,7 +13,7 @@ tables, checklists, anchors, HTML, entities, comments, emoji): `docs/markdown-ba
 - Re-read the edited block before considered done.
 - **Line break inside a paragraph**: end the line with two spaces (`  `) — a
   single newline is not a `<br/>`.
-- **Nested list items**: indent with 4 spaces (`1. item` → `    - sub-item`).
+- **Nested list items**: indent with 4 spaces (`1. item` → `- sub-item`).
 - **Checklists**: `- [ ] task` for open, `- [x] task` for done.
 - **Images**: `![alt text](src)`; always provide alt text (empty for decorative).
 - **Comments**: `[//]: # (comment text)` — not rendered in the final output.

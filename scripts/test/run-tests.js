@@ -159,6 +159,75 @@ test("mdcheck exits 1 on an unbalanced code fence", () => {
   assert.match(r.stdout, /unbalanced fence/);
 });
 
+// A one-line mdcheck fixture: valid README/CHANGELOG plus a single docs/ file.
+function mdcheckFixture(content, name = "case.md") {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  fs.writeFileSync(path.join(tmp, "README.md"), "# Fixture\n");
+  fs.writeFileSync(path.join(tmp, "CHANGELOG.md"), "# Changelog\n");
+  fs.mkdirSync(path.join(tmp, "docs"));
+  fs.writeFileSync(path.join(tmp, "docs", name), content);
+  return spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+}
+
+test("mdcheck exits 1 on a heading deeper than H6 (guide §Headings)", () => {
+  const r = mdcheckFixture("# Doc\n\n####### Seven levels\n");
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /invalid heading level \(max is H6\)/);
+});
+
+test("mdcheck exits 1 on an image without alt text (guide §Images)", () => {
+  const r = mdcheckFixture("# Doc\n\n![](img.png)\n");
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /image without alt text/);
+});
+
+test("mdcheck exits 1 on an empty link text or target (guide §Links)", () => {
+  const r = mdcheckFixture("# Doc\n\n[](https://x.com) and [text]()\n");
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /link without text/);
+  assert.match(r.stdout, /link without target/);
+});
+
+test("mdcheck exits 1 on a malformed checklist item (guide §Task lists)", () => {
+  const r = mdcheckFixture("# Doc\n\n- [x ] not a valid checkbox\n");
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /malformed checklist item/);
+});
+
+test("mdcheck exits 1 on a table row with the wrong column count (guide §Tables)", () => {
+  const r = mdcheckFixture("# Doc\n\n| A | B |\n| --- | --- |\n| only-one |\n");
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /table column mismatch/);
+});
+
+test("mdcheck exits 1 on unbalanced paired HTML tags (guide §HTML)", () => {
+  const r = mdcheckFixture("# Doc\n\n<kbd>Ctrl</kbd> and <div>left open\n");
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /unbalanced <div> tags/);
+});
+
+test("mdcheck passes on guide-syntax used correctly", () => {
+  const md = [
+    "# Doc",
+    "",
+    "- [x] done item",
+    "- [ ] open item",
+    "",
+    "![Alt text](img.png)",
+    "",
+    "Real [link](https://x.com) and <kbd>Ctrl</kbd> + <a id=\"anchor\"></a>.",
+    "",
+    "| A | B |",
+    "| --- | --- |",
+    "| 1 | 2 |",
+    "",
+    "",
+  ].join("\n");
+  const r = mdcheckFixture(md);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
 test("simcheck exits 1 on stub and duplicate content", () => {
   const tmp = makeTmp();
   fixtureScript(tmp, "simcheck.js");
@@ -290,6 +359,30 @@ test("linkcheck passes on clean docs and ignores inline-code placeholders", () =
     "# Doc\n\nInline placeholder `[text](url)` is illustrative code, not a link.\n\nReal link: [exists](./real.md).\n",
   );
   fs.writeFileSync(path.join(tmp, "skills", "real.md"), "# Real\n\nContent.\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "linkcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test("linkcheck exits 1 on an unresolved heading anchor (guide §Anchor links)", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "linkcheck.js");
+  fs.mkdirSync(path.join(tmp, "skills"));
+  fs.writeFileSync(path.join(tmp, "skills", "doc.md"), "# Doc\n\n[Broken](./other.md#nope).\n");
+  fs.writeFileSync(path.join(tmp, "skills", "other.md"), "# Other\n\n## Real Title\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "linkcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /unresolved anchor "nope"/);
+});
+
+test("linkcheck resolves heading slugs and explicit <a id> anchors", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "linkcheck.js");
+  fs.mkdirSync(path.join(tmp, "skills"));
+  fs.writeFileSync(
+    path.join(tmp, "skills", "doc.md"),
+    "# Doc\n\n[Slug](./other.md#real-title) and [explicit](./other.md#custom).\n",
+  );
+  fs.writeFileSync(path.join(tmp, "skills", "other.md"), "# Other\n\n## Real Title\n\n<a id=\"custom\"></a>\n");
   const r = spawnSync(node, [path.join(tmp, "scripts", "linkcheck.js")], { cwd: tmp, encoding: "utf8" });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });

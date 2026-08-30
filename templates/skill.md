@@ -2,7 +2,7 @@
 name: <Skill Name — Title Case, matches skill focus>
 description: >-
   <One sentence: what the skill delivers, when to use it, key constraints.
-  Continuation lines (if needed) are still plain text, no leading `#`.>
+  A second description line (if needed) is indented — never start it with `#`.
 tags:
   - <domain>          # must match a trigger domain: scss, react, nextjs, typescript, javascript, html, ui, api, debugging, performance, testing, security, seo, accessibility, etc.
   - <secondary-domain> # optional second tag (e.g. performance, security, testing)

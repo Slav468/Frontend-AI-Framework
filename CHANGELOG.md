@@ -4,6 +4,15 @@
 
 ### Added
 
+- **Валидация по руководству Markdown**: `mdcheck` теперь проверяет синтаксис
+  из `docs/markdown-basics.md` — уровни заголовков (макс. H6), alt-текст
+  изображений, пустые ссылки (`[](...)` / `[text]()`), чек-листы
+  (`[ ]`/`[x]`/`[X]`), согласованность колонок таблиц, баланс парных
+  HTML-тегов (`<kbd>`, `<div>`, …). `linkcheck` валидирует якорные ссылки:
+  GitHub-слаги заголовков и явные `<a id=...>`/`<a name=...>`.
+- **Регрессионные тесты**: +9 fixture-тестов в `scripts/test/run-tests.js`
+  покрывают каждое новое правило (41 тест всего).
+
 - **`docs/AUTHORING.md`** — the contributor entry point: how to add a skill /
   rule / workflow / command so every mechanical gate (fmcheck, simcheck,
   coverage reachability + token budget, linkcheck, manifest sync) stays green;

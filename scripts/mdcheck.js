@@ -1,3 +1,20 @@
+// mdcheck — structural markdown validation, aligned with docs/markdown-basics.md
+// (syntax reference) and docs/markdown-style.md (project conventions).
+//
+// Checks per file (code fences and inline code are excluded from all of them):
+//   1. unbalanced code fences (``` / ~~~)
+//   2. exactly one H1 (with a deliberate exception for v0.x skills)
+//   3. heading levels nest (no skips) and never exceed H6
+//   4. links have text and a target: `[](...)` / `[text]()` are errors
+//   5. images carry alt text: `![](...)` is an error (accessibility)
+//   6. task-list items are well-formed: `- [ ]` / `- [x]` / `- [X]`
+//   7. pipe tables: a separator row exists under the header, and every
+//      row keeps the header's column count (renders broken otherwise)
+//   8. paired inline HTML tags balance (`<kbd>`, `<table>`, `<tr>`, …)
+//
+// Usage: node scripts/mdcheck.js
+// Exit 0 = clean, 1 = problems found.
+
 const fs = require("fs");
 const path = require("path");
 
@@ -51,15 +68,33 @@ function h1RuleApplies(p) {
 
 const problems = [];
 
+// Strip inline code spans so syntax examples inside `` ` `` don't trip checks.
+function stripInline(line) {
+  return line.replace(/`[^`]*`/g, " ");
+}
+
+// Paired HTML tags whose balance is checked. Void/self-closing tags
+// (br, hr, img, input, …) are not in this set.
+const PAIRED_TAGS = new Set([
+  "a", "b", "div", "details", "em", "i", "kbd", "span", "strong", "sub",
+  "summary", "sup", "table", "tbody", "td", "tfoot", "th", "thead", "tr", "u",
+]);
+const tagRe = /<\/?([a-zA-Z][a-zA-Z0-9]*)((?:"[^"]*"|'[^']*'|[^"'>])*)>/g;
+
 function check(p) {
   const lines = fs.readFileSync(p, "utf8").split(/\r?\n/);
   let inFence = false;
   let fenceChar = "";
   let h1count = 0;
   const hLevels = [];
+  const tagStack = {}; // tag name -> open count
+
+  // Per-line text checks run outside fences with inline code stripped.
+  const textLines = []; // { ln, text } for table grouping
 
   for (let i = 0; i < lines.length; i++) {
-    const trimmed = lines[i].trim();
+    const raw = lines[i];
+    const trimmed = raw.trim();
     const ln = i + 1;
 
     // fence open/close
@@ -71,7 +106,9 @@ function check(p) {
     }
     if (inFence) continue;
 
-    // ATX headings (skip setext underline lines like --- or ===)
+    const text = stripInline(raw);
+
+    // ATX headings — 1..6 only. `#######` (7+) is not a valid heading at all.
     const h = trimmed.match(/^(#{1,6})\s+\S/);
     if (h) {
       const lvl = h[1].length;
@@ -81,7 +118,81 @@ function check(p) {
         problems.push(`${p}:${ln} skip heading H${prev}->H${lvl}`);
       }
       hLevels.push(lvl);
+    } else if (/^#{7,}\s+\S/.test(trimmed)) {
+      problems.push(`${p}:${ln} invalid heading level (max is H6)`);
     }
+
+    // Links: `[](...)` empty text, `[text]()` empty target.
+    const linkRe = /(!?)\[([^\]]*)\]\(([^)]*)\)/g;
+    let lm;
+    while ((lm = linkRe.exec(text))) {
+      const isImage = lm[1] === "!";
+      const label = lm[2].trim();
+      const target = lm[3].trim();
+      if (isImage) {
+        if (!label) problems.push(`${p}:${ln} image without alt text: ![](${target})`);
+      } else {
+        if (!label) problems.push(`${p}:${ln} link without text: [](${target})`);
+        if (!target) problems.push(`${p}:${ln} link without target: [${label}]()`);
+      }
+    }
+
+    // Task lists: only `- [ ]`, `- [x]`, `- [X]` are valid checkbox forms.
+    const task = text.match(/^\s*[-*+]\s+\[([^\]]*)\]/);
+    if (task && ![" ", "x", "X"].includes(task[1])) {
+      problems.push(`${p}:${ln} malformed checklist item: [${task[1]}] (use [ ], [x] or [X])`);
+    }
+
+    // Paired HTML tag balance.
+    let tm;
+    tagRe.lastIndex = 0;
+    while ((tm = tagRe.exec(text))) {
+      const tag = tm[1].toLowerCase();
+      if (!PAIRED_TAGS.has(tag)) continue;
+      const isClose = tm[0].startsWith("</");
+      const isSelfClose = /\/\s*>$/.test(tm[0]);
+      if (isClose) tagStack[tag] = (tagStack[tag] || 0) - 1;
+      else if (!isSelfClose) tagStack[tag] = (tagStack[tag] || 0) + 1;
+    }
+
+    textLines.push({ ln, text });
+  }
+
+  // Pipe tables: for each separator row the block above (header) and below
+  // (body rows) must keep the same column count.
+  const isTableRow = (t) => /^\s*\|.*\|\s*$/.test(t) || (t.includes("|") && /\S/.test(t) && !/^\s*[-:| ]+\s*$/.test(t));
+  const isSeparator = (t) => /^\s*\|?[\s:|-]+\|\s*$/.test(t) && t.includes("-") && t.includes("|");
+  const columnCount = (t) => {
+    let s = t.trim().replace(/\\\|/g, "·");
+    if (s.startsWith("|")) s = s.slice(1);
+    if (s.endsWith("|")) s = s.slice(0, -1);
+    return s.split("|").length;
+  };
+
+  for (let i = 0; i < textLines.length; i++) {
+    if (!isSeparator(textLines[i].text)) continue;
+    const sep = textLines[i];
+    const header = textLines[i - 1];
+    if (!header || !isTableRow(header.text) || isSeparator(header.text)) {
+      problems.push(`${p}:${sep.ln} table separator without a header row`);
+      continue;
+    }
+    const cols = columnCount(header.text);
+    if (columnCount(sep.text) !== cols) {
+      problems.push(`${p}:${sep.ln} table column mismatch: header ${cols} vs separator ${columnCount(sep.text)}`);
+    }
+    for (let j = i + 1; j < textLines.length; j++) {
+      const row = textLines[j];
+      if (!isTableRow(row.text) || isSeparator(row.text)) break;
+      const rc = columnCount(row.text);
+      if (rc !== cols) {
+        problems.push(`${p}:${row.ln} table column mismatch: header ${cols} vs row ${rc}`);
+      }
+    }
+  }
+
+  for (const [tag, n] of Object.entries(tagStack)) {
+    if (n !== 0) problems.push(`${p}: unbalanced <${tag}> tags (${n > 0 ? `${n} unclosed` : `${-n} extra closing`})`);
   }
 
   if (inFence) problems.push(`${p}: unbalanced fence (${fenceChar})`);
