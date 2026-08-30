@@ -558,10 +558,10 @@ test("doctor exits 1 when an installed file is deleted after install", () => {
   assert.match(doctor.stdout, /DRIFT DETECTED/);
 });
 
-test("install-agent rejects an unknown adapter", () => {
+test("install-agent rejects an unknown agent", () => {
   const r = run("install-agent.js", ["not-an-agent"]);
   assert.equal(r.status, 1);
-  assert.match(r.stdout, /unknown adapter/);
+  assert.match(r.stdout, /unknown agent/);
 });
 
 test("doctor exits 1 when no stamp exists", () => {

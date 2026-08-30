@@ -9,8 +9,10 @@
 //   1. a stamp exists (i.e. the copy was installed by install-agent.js);
 //   2. per-layer file counts still match the stamp — files deleted, added or
 //     half-updated since the install are reported;
-//   3. for cline-layout copies, every trigger include still resolves
-//     (same check `npm run validate:cline` runs on the repo side).
+//   3. for cline-layout copies with skills installed locally, every trigger
+//     include still resolves (same check `npm run validate:cline` runs on the
+//     repo side). For Cline per-project installs skills live in ~/.cline/skills/
+//     and refscheck runs there instead.
 //
 // Exit 0 = healthy, exit 1 = stale/broken (reinstall: npm run install:agent).
 
@@ -74,7 +76,10 @@ function main() {
     }
   }
 
-  if (stamp.adapter === "cline") {
+  // refscheck: only when skills are installed locally in the checked directory.
+  // For Cline per-project, skills live in ~/.cline/skills/ (checked separately),
+  // not in the per-project .cline/ directory.
+  if (stamp.adapter === "cline" && stamp.skillsInstalled !== false) {
     const r = spawnSync(process.execPath, [path.join(SCRIPTS, "refscheck.js"), stampDir, "cline"], { encoding: "utf8" });
     if (r.status !== 0) problems.push(...r.stdout.split("\n").filter((l) => l.startsWith(" - ")).map((l) => `unresolved ref ${l.trim()}`));
   }

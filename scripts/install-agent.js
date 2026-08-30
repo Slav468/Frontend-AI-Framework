@@ -1,40 +1,54 @@
 // install-agent.js — install the framework into an agent adapter layout.
 //
-// Usage: node scripts/install-agent.js <cline|cursor|codex|claude|gemini> [targetDir]
+// Usage: node scripts/install-agent.js <cline|cursor|codex|claude|gemini> [targetDir] [flags]
 //   targetDir defaults to the current directory (the user's project).
+//   --global, -g    install to agent HOME instead of per-project
 //
 // What it does:
 //   1. copies the agent-facing layers (policies, rules, skills, standards,
 //      personas, workflows, playbooks, checklists, commands, triggers, context)
 //      into the adapter's layout, overwriting framework-owned paths but NEVER
 //      deleting files it does not own (user-authored rules survive an upgrade);
-//   2. writes a version stamp (<adapter-root>/agent-version.json) with the
+//   2. for "cline": also runs export-to-cline.js to sync skills to ~/.cline/skills/
+//      (always, both --global and per-project).
+//   3. writes a version stamp (<adapter-root>/agent-version.json) with the
 //      framework version, git sha and per-destination file counts — the input
 //      for `doctor.js` to detect stale or broken installs.
 //
-// After installing, reference the stamp via `npm run doctor`.
+// Environment:
+//   CLINE_HOME, CLAUDE_HOME, CURSOR_HOME, GEMINI_HOME, CODEX_HOME
+//     override default agent home (used with --global)
+//
+// Examples:
+//   npm run install:cline                  # per-project: ./cline/ (skills → ~/.cline/skills/)
+//   npm run install:cline -- --global      # global: ~/.cline/ (skills → ~/.cline/skills/)
+//   npm run install:codex /project        # per-project codex
 
 const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "..");
-
-// Adapter layout: adapter root dir + per-layer destination (relative to it).
-// Layers not listed for an adapter are copied 1:1 into the adapter root.
-const ADAPTERS = {
-  cline: { root: ".cline", overrides: { policies: "rules/policies", commands: "prompts/commands" } },
-  claude: { root: ".claude", overrides: { policies: "rules/policies" } },
-  cursor: { root: ".cursor", overrides: { policies: "rules/policies" } },
-  codex: { root: ".agents/framework", overrides: { policies: "rules/policies" } },
-  gemini: { root: ".gemini/framework", overrides: { policies: "rules/policies" } },
-};
+const { AGENTS, resolveAgentHome, parseArgs } = require("./agent-paths");
 
 // Layers an agent consumes (docs/, templates/, examples/ and scripts/ stay out).
 const LAYERS = [
   "policies", "rules", "skills", "standards", "personas", "workflows",
   "playbooks", "checklists", "commands", "triggers", "context",
 ];
+
+// Adapter layer overrides: where to put each layer relative to adapter root.
+const ADAPTER_OVERRIDES = {
+  cline:   { policies: "rules/policies", commands: "prompts/commands" },
+  claude:  { policies: "rules/policies" },
+  cursor:  { policies: "rules/policies" },
+  codex:   { policies: "rules/policies" },
+  gemini:  { policies: "rules/policies" },
+};
+
+// For Cline: never copy skills per-project (Cline reads only ~/.cline/skills/).
+// Skills always go to global ~/.cline/skills/ via runExportSkills().
+const SKIP_LAYERS_PER_PROJECT = { cline: ["skills"] };
 
 function countFiles(dir) {
   let n = 0;
@@ -57,23 +71,60 @@ function gitSha() {
   return r.status === 0 ? r.stdout.trim() : "unknown";
 }
 
+function runExportSkills() {
+  // Always export skills to the global cline home (not per-project)
+  const skillsHome = resolveAgentHome("cline", { global: true });
+  const skillsDir = path.join(skillsHome, "skills");
+  console.log(`exporting skills to ${skillsDir}`);
+
+  const r = spawnSync("node", [path.join(__dirname, "export-to-cline.js")], {
+    cwd: ROOT,
+    encoding: "utf8",
+    stdio: "inherit",
+  });
+
+  if (r.status !== 0) {
+    console.error("warning: skill export failed, continuing anyway");
+  }
+}
+
 function main() {
-  const [adapter, targetArg] = process.argv.slice(2);
-  const conf = ADAPTERS[adapter];
+  const args = parseArgs(process.argv);
+  const [adapter, targetArg] = args.positional;
+
+  const conf = AGENTS[adapter];
   if (!conf) {
-    console.log(`unknown adapter: ${adapter || "(none)"} (expected: ${Object.keys(ADAPTERS).join(", ")})`);
+    console.log(
+      `unknown agent: ${adapter || "(none)"}\n` +
+      `known agents: ${Object.keys(AGENTS).join(", ")}\n` +
+      `\nUsage: node install-agent.js <agent> [targetDir] [--global]\n` +
+      `  --global, -g    install to agent HOME (~/.cline, ~/.claude, etc.)`
+    );
     process.exit(1);
   }
-  const target = path.resolve(targetArg || process.cwd());
-  const destRoot = path.join(target, conf.root);
 
+  // Resolve destination:
+  //   --global → agent home (~/.cline)
+  //   no arg   → targetDir/.cline (or --cwd if set)
+  let destRoot;
+  if (args.global) {
+    destRoot = resolveAgentHome(adapter, { global: true });
+  } else {
+    const cwd = args.cwd || targetArg || process.cwd();
+    destRoot = resolveAgentHome(adapter, { global: false, cwd });
+  }
+
+  const overrides = ADAPTER_OVERRIDES[adapter] || {};
   const counts = {};
+
+  const skipLayers = SKIP_LAYERS_PER_PROJECT[adapter] || [];
   for (const layer of LAYERS) {
+    if (skipLayers.includes(layer)) continue;
     const src = path.join(ROOT, layer);
     if (!fs.existsSync(src)) continue;
-    const dest = path.join(destRoot, conf.overrides[layer] || layer);
+    const dest = path.join(destRoot, overrides[layer] || layer);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
-    counts[conf.overrides[layer] || layer] = copyLayer(src, dest);
+    counts[overrides[layer] || layer] = copyLayer(src, dest);
   }
 
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
@@ -83,13 +134,26 @@ function main() {
     installedAt: new Date().toISOString(),
     gitSha: gitSha(),
     layers: counts,
+    skillsInstalled: !skipLayers.includes("skills"),
   };
-  fs.writeFileSync(path.join(destRoot, "agent-version.json"), JSON.stringify(stamp, null, 2) + "\n");
+  fs.writeFileSync(
+    path.join(destRoot, "agent-version.json"),
+    JSON.stringify(stamp, null, 2) + "\n"
+  );
 
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  console.log(`installed ${total} files -> ${path.relative(process.cwd(), destRoot) || destRoot}`);
-  console.log(`framework ${stamp.framework} @ ${stamp.gitSha.slice(0, 7)}; stamped agent-version.json`);
+  console.log(
+    `installed ${total} files -> ${path.relative(process.cwd(), destRoot) || destRoot}`
+  );
+  console.log(
+    `framework ${stamp.framework} @ ${stamp.gitSha.slice(0, 7)}; stamped agent-version.json`
+  );
   console.log(`run "node scripts/doctor.js ${destRoot}" to verify the install.`);
+
+  // For cline: always sync skills to ~/.cline/skills/ (both global and per-project).
+  if (adapter === "cline") {
+    runExportSkills();
+  }
 }
 
 main();
