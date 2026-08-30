@@ -1,3 +1,10 @@
+---
+name: Error Handling
+description: Strategies for robust error handling in JavaScript — expected vs unexpected errors, try/catch patterns, custom errors, global handlers.
+tags:
+  - javascript
+---
+
 # Error Handling
 
 Strategies for robust error handling in JavaScript applications.

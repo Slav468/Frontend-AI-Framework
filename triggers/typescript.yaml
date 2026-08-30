@@ -25,3 +25,5 @@ include:
     - typescript/type-safe-errors
     - typescript/utility-types
     - typescript/validation
+    - typescript/testing
+    - typescript/security

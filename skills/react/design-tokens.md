@@ -1,3 +1,11 @@
+---
+name: React Design Tokens
+description: Integrating design tokens with React components — theme provider, type-safe token access, CSS variable fallbacks via SCSS bridge, dark mode.
+tags:
+  - react
+  - scss
+---
+
 # React Design Tokens
 
 Integrating design tokens (colors, spacing, typography) with React components.

@@ -1,3 +1,10 @@
+---
+name: HTML Accessibility
+description: Writing accessible HTML — semantic elements, landmark structure, heading hierarchy, labels, focus management, images and tables — before CSS or JavaScript.
+tags:
+  - html
+---
+
 # HTML Accessibility
 
 Writing accessible HTML — before CSS or JavaScript, before testing.

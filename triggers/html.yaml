@@ -16,6 +16,8 @@ include:
     - html/create-semantic-layout
     - html/forms-and-validation
     - html/native-interactive
+    - html/accessibility
+    - html/security
   standards:
     - ui/ui.md
     - accessibility/accessibility.md

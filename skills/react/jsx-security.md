@@ -1,3 +1,11 @@
+---
+name: JSX Security
+description: Patterns for writing secure JSX/TSX components — XSS prevention, dangerouslySetInnerHTML sanitization, URL safety, form security, credential handling.
+tags:
+  - react
+  - security
+---
+
 # JSX Security
 
 Patterns for writing secure JSX/TSX components.

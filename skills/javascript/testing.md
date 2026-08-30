@@ -1,3 +1,11 @@
+---
+name: JavaScript Testing
+description: Strategies for testing JavaScript — testing pyramid, unit testing, mocking, test isolation, snapshot testing.
+tags:
+  - javascript
+  - testing
+---
+
 # Testing Patterns
 
 Strategies for testing JavaScript code effectively.

@@ -27,6 +27,34 @@ Tokens (colors, spacing, typography, radii, shadows) are the single source of tr
 - Name semantic tokens by role, not by value: `color-danger`, not `color-red` — the value may change, the role won't.
 - Scales are finite: spacing steps (4/8/16…), type ramp, radii, shadows. A new value must fit the scale or extend it deliberately.
 
+## Cascade Layers for Tokens
+
+- Declare token definitions in the earliest layer so later layers override
+  deliberately: `@layer tokens, base, components, utilities;`.
+- Tokens (CSS custom properties on `:root`/theme scopes) live in `tokens`
+  layer; component styles override via their own layer, never by out-
+  specificifying the token layer.
+- Theme switching = swapping custom property values inside the `tokens`
+  layer — no component-file edits, no `!important` escalation.
+
+```css
+@layer tokens, base, components, utilities;
+
+@layer tokens {
+  :root {
+    --color-primary: #0066dd;
+    --color-background: #ffffff;
+  }
+  [data-theme='dark'] {
+    --color-primary: #66aaff;
+    --color-background: #1a1a1a;
+  }
+}
+```
+
+- Components consume tokens with fallbacks (`var(--x, <fallback>)`); the
+  `tokens` layer simply never redefines a fallback chain in component scope.
+
 ## Hygiene
 
 - Prune dead tokens: a token with no consumers gets removed, not kept "for later" (check against the design tool export).

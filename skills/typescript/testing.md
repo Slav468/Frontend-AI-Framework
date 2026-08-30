@@ -1,3 +1,11 @@
+---
+name: TypeScript Testing
+description: Type-safe testing in TypeScript — type assertions in tests, mock factories, type-level utility testing, async rejection testing, ts-expect-error.
+tags:
+  - typescript
+  - testing
+---
+
 # Testing TypeScript
 
 Patterns for type-safe testing in TypeScript projects.

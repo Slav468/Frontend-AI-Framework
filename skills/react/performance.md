@@ -1,3 +1,11 @@
+---
+name: React Performance
+description: Patterns for optimizing React — memoization, useCallback/useMemo, batch updates, virtualization, bundle splitting, avoiding anonymous functions in render.
+tags:
+  - react
+  - performance
+---
+
 # React Performance
 
 Patterns for optimizing React application performance.

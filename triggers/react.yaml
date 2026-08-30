@@ -27,6 +27,11 @@ include:
     - react/create-provider
     - react/create-table
     - react/create-tabs
+    - react/component-composition
+    - react/design-tokens
+    - react/jsx-security
+    - react/performance
+    - react/styling
   standards:
     - react/react.md
     - typescript/typescript.md

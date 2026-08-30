@@ -19,5 +19,9 @@ include:
     - javascript/dom-performance
     - javascript/vanilla-patterns
     - javascript/browser-apis
+    - javascript/async-best-practices
+    - javascript/error-handling
+    - javascript/security
+    - javascript/testing
   standards:
     - javascript/javascript.md

@@ -1,3 +1,10 @@
+---
+name: HTML Security
+description: Patterns for writing secure HTML — XSS prevention, form security, CSP, clickjacking, input constraints.
+tags:
+  - html
+---
+
 # HTML Security
 
 Patterns for writing secure HTML that resists common client-side attacks.

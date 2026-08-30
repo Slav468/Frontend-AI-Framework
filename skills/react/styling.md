@@ -1,3 +1,11 @@
+---
+name: React Styling
+description: Styling React components — CSS Modules, SCSS, className composition, dynamic styles via CSS variables, theming, animation and responsive integration.
+tags:
+  - react
+  - scss
+---
+
 # React Styling
 
 Patterns for styling React components with CSS, SCSS, and CSS-in-JS.

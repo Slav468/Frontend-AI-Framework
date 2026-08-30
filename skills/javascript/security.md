@@ -1,3 +1,11 @@
+---
+name: JavaScript Security
+description: Patterns for writing secure JavaScript — XSS prevention, CSP, input validation, credential handling, secure communication.
+tags:
+  - javascript
+  - security
+---
+
 # Security Best Practices
 
 Patterns for writing secure JavaScript applications.

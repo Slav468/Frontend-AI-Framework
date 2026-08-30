@@ -11,6 +11,17 @@
 - **README: runtime-model diagram** (Mermaid flowchart of Task → Trigger →
   include set → Validation) plus an install quickstart pointing at
   `install:agent` / `doctor`.
+- **`skills/scss/modern-css.md`** — «Modern CSS Specialist»: OKLCH,
+  `color-mix()`, anchor positioning, Popover API, scroll-driven animations,
+  `:has()`, container queries — with progressive-enhancement fallbacks and
+  token consumption intact (wired into `triggers/scss.yaml`).
+- **`skills/nextjs/app-router-patterns.md`** — продвинутые App Router
+  паттерны: streaming/HTML-асинхронные границы, parallel routes (`@slot`),
+  intercepting routes, ISR/static/dynamic стратегии, точная инвалидация
+  кэша (wired into `triggers/nextjs.yaml`).
+- **`rules/styling/design-tokens.md`** — секция «Cascade Layers for Tokens»:
+  токены в раннем `@layer tokens`-слое, переключение тем сменой значений
+  слоя без `!important` и правок компонентов.
 
 ### Changed
 
@@ -68,6 +79,7 @@
   concurrent cart/product queries can't race.
 
 ### Fixed
+
 - **Distribution: `install:agent` + `doctor`.** The adapters are no longer
   copy-by-hand README instructions: `npm run install:agent -- <cline|cursor|codex|claude|gemini>`
   installs the agent-facing layers into the adapter's layout (never deleting
@@ -76,8 +88,6 @@
   installs (drifted counts + unresolved trigger includes) and prints the
   reinstall command. A `/doctor` agent command wraps the same check, and all
   five adapter READMEs now lead with a two-line install snippet.
-
-
 - **Security: vitest upgraded past a known critical (9.6) advisory** (examples
   workspace pinned 1.6.0). The full dependency set is now current:
   react 19.2, zod 4.5, vitest 4.1, typescript **7.0 (the Go-native compiler —

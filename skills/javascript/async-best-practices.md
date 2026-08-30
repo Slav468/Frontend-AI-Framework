@@ -1,3 +1,10 @@
+---
+name: Async Best Practices
+description: Patterns for predictable, cancellable async code — AbortController, throttling/debouncing, parallel vs sequential execution.
+tags:
+  - javascript
+---
+
 # Async Best Practices
 
 Patterns for writing predictable, cancellable async code.

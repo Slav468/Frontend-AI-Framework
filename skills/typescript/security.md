@@ -1,3 +1,11 @@
+---
+name: TypeScript Security
+description: Patterns for secure, type-safe TypeScript — runtime validation, safe defaults, injection prevention, credential handling, error info leakage.
+tags:
+  - typescript
+  - security
+---
+
 # TypeScript Security
 
 Patterns for writing secure, type-safe TypeScript applications.

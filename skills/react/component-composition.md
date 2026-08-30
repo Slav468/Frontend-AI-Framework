@@ -1,3 +1,10 @@
+---
+name: Component Composition
+description: Patterns for composing React/TSX components — children as render functions, slots, compound components, prop drilling prevention, ref forwarding.
+tags:
+  - react
+---
+
 # Component Composition
 
 Patterns for composing React/TSX components effectively.

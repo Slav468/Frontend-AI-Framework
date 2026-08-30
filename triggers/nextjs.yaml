@@ -23,5 +23,6 @@ include:
     - nextjs/image-optimization
     - nextjs/middleware
     - nextjs/deployment-review
+    - nextjs/app-router-patterns
   standards:
     - nextjs/nextjs.md

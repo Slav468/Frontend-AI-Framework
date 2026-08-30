@@ -34,5 +34,6 @@ include:
     - scss/scss-review
     - scss/style-debug
     - scss/theme-system
+    - scss/modern-css
   standards:
     - scss/scss.md
