@@ -293,7 +293,7 @@
     scss/typescript/ui (incl. `quality/production-review.md`);
   - `workflows`: +4 end-to-end processes placed into categories
     (`review/accessibility-audit`, `review/security-audit`,
-    `development/project-bootstrap`, `release/release-process`);
+    `development/project-init`, `release/release-process`);
   - `templates` (+14) and `snippets` (+9).
 
 ### Changed

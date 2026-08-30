@@ -4,18 +4,31 @@ Record the canonical framework, language, styling, testing, validation, package 
 
 ## Fill-in template
 
-| Area | Value | Source |
-|---|---|---|
-| Framework | e.g. Next.js 15 App Router / Vite + React 19 | confirmed from: `package.json` |
-| Language | e.g. TypeScript 5.x (strict) | confirmed from: `tsconfig.json` |
-| Styling | e.g. Tailwind / CSS Modules + SCSS | confirmed from: `package.json`+config |
+| Area               | Value                                          | Source                                                                                         |
+| ------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Framework          | e.g. Next.js 15 App Router / Vite + React 19   | confirmed from: `package.json`                                                                 |
+| Language           | e.g. TypeScript 5.x (strict)                   | confirmed from: `tsconfig.json`                                                                |
+| Styling            | e.g. Tailwind / CSS Modules + SCSS             | confirmed from: `package.json`+config                                                          |
 | Naming methodology | e.g. BEM / ITCSS / CSS Modules / utility-first | confirmed from: class patterns in code; else ask human (`rules/styling/naming-methodology.md`) |
-| State | e.g. TanStack Query + Zustand | confirmed from: `package.json` |
-| Forms / validation | e.g. react-hook-form + zod | confirmed from: `package.json` |
-| Testing | e.g. Vitest + Testing Library + Playwright | confirmed from: `package.json` |
-| Package manager | e.g. pnpm (see `package.json` if uncertain) | confirmed from: `package.json`/lockfile |
-| Runtime / target | e.g. Node 22, modern browsers | confirmed from: `.nvmrc`/config |
-| Auth | e.g. NextAuth / custom JWT | confirmed from: config/usage; else needs human |
+| State              | e.g. TanStack Query + Zustand                  | confirmed from: `package.json`                                                                 |
+| Forms / validation | e.g. react-hook-form + zod                     | confirmed from: `package.json`                                                                 |
+| Testing            | e.g. Vitest + Testing Library + Playwright     | confirmed from: `package.json`                                                                 |
+| Package manager    | e.g. pnpm (see `package.json` if uncertain)    | confirmed from: `package.json`/lockfile                                                        |
+| Runtime / target   | e.g. Node 22, modern browsers                  | confirmed from: `.nvmrc`/config                                                                |
+| Auth               | e.g. NextAuth / custom JWT                     | confirmed from: config/usage; else needs human                                                 |
+
+## Methodology choices (locked at project start)
+
+Record the foundational methodology decisions made during project bootstrap.
+These are **not** per-file choices — they apply to the whole codebase.
+
+| Methodology      | Choice                                         | Rationale                     | Source                                |
+| ---------------- | ---------------------------------------------- | ----------------------------- | ------------------------------------- |
+| CSS naming       | e.g. BEM / ITCSS / CSS Modules / utility-first | why this fits the project     | provided by user / detected from code |
+| Folder structure | e.g. feature-based / layer-based / hybrid      | how code is organized         | provided by user                      |
+| API layer        | e.g. typed services / GraphQL / tRPC           | how frontend talks to backend | provided by user                      |
+| State management | e.g. TanStack Query + Zustand / RTK Query      | server/client state strategy  | provided by user                      |
+| Token usage      | yes / no                                       | design token scale            | provided by user                      |
 
 > Always confirm actual versions from `package.json` before assuming the stack.
 > Do not invent a version/capability not present in the code — mark `needs human`.

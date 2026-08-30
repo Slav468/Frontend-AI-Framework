@@ -16,6 +16,44 @@ extracted during analysis (`confirmed from: <path>`), never invented.
 - **Source:** confirmed from: `<path>` | provided by user | needs human
 ```
 
+## Example entries (project bootstrap)
+
+```markdown
+## CSS Naming Methodology — 2026-08-30
+
+- **Status:** accepted
+- **Context:** Need a consistent, grep-able naming convention for a large SCSS
+  codebase with multiple developers. BEM provides clear structure and avoids
+  specificity wars.
+- **Decision:** Use BEM (`block__element--modifier`) for all CSS class names.
+  No bare modifiers, no elements outside their block context.
+- **Consequences:** Predictable class names, easy to search, no specificity
+  escalation. Cost: longer class names, strict hierarchy rules.
+- **Source:** provided by user
+
+## Folder Structure — 2026-08-30
+
+- **Status:** accepted
+- **Context:** Project has distinct domains (auth, dashboard, admin) that evolve
+  independently. Feature-based structure keeps related code colocated.
+- **Decision:** Use feature-based folder structure: `features/<domain>/`
+  containing components, hooks, services, types per domain.
+- **Consequences:** High cohesion within features, clear boundaries. Cost:
+  potential duplication of shared utilities (mitigated by `shared/` layer).
+- **Source:** provided by user
+
+## State Management — 2026-08-30
+
+- **Status:** accepted
+- **Context:** Need to manage both server state (API data) and client state
+  (UI preferences, modals). Mixing them causes unnecessary re-renders.
+- **Decision:** Use TanStack Query for server state, Zustand for client state.
+  No Redux — the project doesn't need time-travel debugging.
+- **Consequences:** Clear separation, automatic caching/refetching for server
+  state, simple global store for client state. Cost: two libraries to learn.
+- **Source:** provided by user
+```
+
 ## Referenced by
 
 - `/clarify-task`, `/sync-context` — read before proposing architecture changes.
