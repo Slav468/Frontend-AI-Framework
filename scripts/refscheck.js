@@ -21,14 +21,17 @@ const layouts = {
     commands: ['commands'],
   },
   cline: {
-    policies: ['rules/policies'],
+    // Cline layout tolerates both the repo root layout (policies/, commands/)
+    // and an installed copy (rules/policies, prompts/commands) — so
+    // `validate:cline` passes whether run from the repo or against a copy.
+    policies: ['rules/policies', 'policies'],
     rules: ['rules'],
     skills: ['skills'],
     standards: ['standards'],
     persona: ['personas'],
     personas: ['personas'],
     workflows: ['workflows'],
-    commands: ['prompts/commands'],
+    commands: ['prompts/commands', 'commands'],
   },
 };
 

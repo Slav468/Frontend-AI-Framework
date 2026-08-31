@@ -40,27 +40,6 @@ function defaultCursorHome() {
 }
 
 function defaultGeminiHome() {
-  if (os.platform() === "win32") {
-    return path.join(os.homedir(), ".gemini");
-function parseArgs(argv) {
-  const result = { global: false, cwd: null, positional: [] };
-  const args = argv.slice(2); // skip node + script
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i];
-    if (arg === "--global" || arg === "-g") {
-      result.global = true;
-    } else if (arg === "--cwd" && i + 1 < args.length) {
-      result.cwd = args[++i];
-    } else if (arg.startsWith("--cwd=")) {
-      result.cwd = arg.slice(6);
-    } else if (!arg.startsWith("-")) {
-      result.positional.push(arg);
-    }
-  }
-  return result;
-}
-
-  }
   return path.join(os.homedir(), ".gemini");
 }
 

@@ -139,7 +139,9 @@ if (isCheck) {
   process.exit(0);
 }
 
-writeManifest();
+if (!isCountOnly) {
+  writeManifest();
+}
 
 if (!isCountOnly) {
   const readme = fs.readFileSync(README, "utf8");

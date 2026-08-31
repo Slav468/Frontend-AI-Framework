@@ -16,14 +16,18 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname);
 
 function run(cmd, args, opts = {}) {
-  const r = spawnSync(cmd, args, {
+  // On Windows npm shims are `npx.cmd`/`npm.cmd` and need a shell to spawn.
+  const winExePatched =
+    process.platform === "win32" && !cmd.includes(".") ? `${cmd}.cmd` : cmd;
+  const r = spawnSync(winExePatched, args, {
     cwd: root,
     encoding: "utf8",
     stdio: "inherit",
+    shell: process.platform === "win32",
     ...opts,
   });
   if (r.error) {
-    console.error(`FAIL: could not spawn "${cmd}" —`, r.error.message);
+    console.error(`FAIL: could not spawn "${winExePatched}" —`, r.error.message);
     process.exit(1);
   }
   return r.status;

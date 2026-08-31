@@ -120,10 +120,10 @@ test("refscheck resolves all includes (root layout)", () => {
   assert.match(r.stdout, /OK: all trigger includes resolve/);
 });
 
-test("refscheck cline layout expects an installed copy (unresolved on root)", () => {
+test("refscheck cline layout resolves on the repo root", () => {
   const r = run("refscheck.js", [".", "cline"]);
-  assert.equal(r.status, 1, r.stdout + r.stderr);
-  assert.match(r.stdout, /UNRESOLVED \(\d+\)/);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /OK: all trigger includes resolve/);
 });
 
 test("simcheck passes on the repo", () => {
