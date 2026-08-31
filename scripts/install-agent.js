@@ -71,13 +71,16 @@ function gitSha() {
   return r.status === 0 ? r.stdout.trim() : "unknown";
 }
 
-function runExportSkills() {
+function runExportSkills(args) {
   // Always export skills to the global cline home (not per-project)
   const skillsHome = resolveAgentHome("cline", { global: true });
   const skillsDir = path.join(skillsHome, "skills");
   console.log(`exporting skills to ${skillsDir}`);
 
-  const r = spawnSync("node", [path.join(__dirname, "export-to-cline.js")], {
+  const exportArgs = [path.join(__dirname, "export-to-cline.js")];
+  if (args && args.global) exportArgs.push("--global");
+
+  const r = spawnSync("node", exportArgs, {
     cwd: ROOT,
     encoding: "utf8",
     stdio: "inherit",
@@ -152,7 +155,7 @@ function main() {
 
   // For cline: always sync skills to ~/.cline/skills/ (both global and per-project).
   if (adapter === "cline") {
-    runExportSkills();
+    runExportSkills(args);
   }
 }
 
