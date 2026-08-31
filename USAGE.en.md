@@ -54,7 +54,8 @@ What it is **not**:
 
 ## Requirements
 
-- Node.js **≥ 18** (the `engines` field in `package.json`);
+- Node.js **≥ 22.13** (the `engines` field in `package.json`; the floor comes
+  from the examples toolchain — vitest 4 / jsdom 30);
 - npm — everything runs through `npm run ...`;
 - one of the supported agents: Cline, Claude Code, Cursor, Codex CLI,
   Gemini CLI.

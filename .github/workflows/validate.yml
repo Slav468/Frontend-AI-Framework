@@ -11,7 +11,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: [18, 20, 22]
+        # Node >= 22.13 is required by the examples toolchain (vitest 4 / jsdom 30:
+        # @asamuzakjp/css-color demands ^22.13.0 || >=24.0.0). The framework itself
+        # is zero-dependency, but keeping one matrix keeps CI simple.
+        node-version: [22, 24]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

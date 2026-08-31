@@ -53,7 +53,8 @@
 
 ## Требования
 
-- Node.js **≥ 18** (поле `engines` в `package.json`);
+- Node.js **≥ 22.13** (поле `engines` в `package.json`; нижняя граница задана
+  тулчейном примеров — vitest 4 / jsdom 30);
 - npm — все операции идут через `npm run ...`;
 - один из поддерживаемых агентов: Cline, Claude Code, Cursor, Codex CLI,
   Gemini CLI.
