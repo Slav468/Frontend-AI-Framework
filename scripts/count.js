@@ -12,6 +12,11 @@ const path = require("path");
 const root = path.resolve(__dirname, "..");
 const README = path.join(root, "README.md");
 const MANIFEST_PATH = path.join(root, "MANIFEST.json");
+
+// Generated/build artifacts that are untracked (see .gitignore) and must not be
+// counted — otherwise the count drifts between a fresh CI checkout and a local
+// dev machine that has regenerated the file.
+const IGNORED_FILES = new Set(["coverage-report.html"]);
 const LAYERS = [
   "policies", "triggers", "context", "commands", "rules", "standards",
   "personas", "skills", "workflows", "playbooks", "templates", "snippets",
@@ -27,7 +32,7 @@ function countFiles(dir) {
       if (e.isDirectory() && (e.name === "node_modules" || e.name === ".git")) continue;
       const p = path.join(d, e.name);
       if (e.isDirectory()) walk(p);
-      else n++;
+      else if (!IGNORED_FILES.has(e.name)) n++;
     }
   })(path.join(root, dir));
   return n;
