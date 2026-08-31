@@ -63,6 +63,17 @@ function main() {
   const stamp = JSON.parse(fs.readFileSync(path.join(stampDir, "agent-version.json"), "utf8"));
   console.log(`stamp: framework ${stamp.framework} (adapter: ${stamp.adapter}, installed ${stamp.installedAt})`);
 
+  // A stale install is not "broken", but the user should know it's behind the
+  // current framework version — otherwise doctor says OK on an outdated copy.
+  let staleNote = null;
+  const pkgPath = path.join(__dirname, "..", "package.json");
+  if (fs.existsSync(pkgPath)) {
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+    if (pkg.version && stamp.framework && stamp.framework !== pkg.version) {
+      staleNote = `installed framework ${stamp.framework}, repo is ${pkg.version} — reinstall to update (npm run install:agent -- ${stamp.adapter})`;
+    }
+  }
+
   const problems = [];
   for (const [rel, expected] of Object.entries(stamp.layers || {})) {
     const dir = path.join(stampDir, rel);
@@ -86,10 +97,12 @@ function main() {
 
   if (problems.length === 0) {
     console.log("OK: install matches its stamp, all trigger includes resolve.");
+    if (staleNote) console.log(`NOTE: ${staleNote}`);
     process.exit(0);
   }
   console.log(`DRIFT DETECTED (${problems.length}):`);
   problems.forEach((p) => console.log(" - " + p));
+  if (staleNote) console.log(`NOTE: ${staleNote}`);
   console.log("reinstall: npm run install:agent -- " + stamp.adapter);
   process.exit(1);
 }

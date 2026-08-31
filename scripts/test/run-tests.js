@@ -453,6 +453,27 @@ test("count.js --check exits 1 when README is missing an inventory row", () => {
   assert.match(r.stderr, /drift/);
 });
 
+test("count.js --check exits 1 when MANIFEST version drifts from package.json", () => {
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, "skills"));
+  fixtureScript(tmp, "count.js");
+  fs.writeFileSync(
+    path.join(tmp, "package.json"),
+    JSON.stringify({ name: "fixture", version: "2.0.0" }),
+  );
+  fs.writeFileSync(
+    path.join(tmp, "MANIFEST.json"),
+    JSON.stringify({ version: "1.0.0", content: { skills: 1 } }),
+  );
+  fs.writeFileSync(
+    path.join(tmp, "README.md"),
+    "| Layer | Purpose | Count |\n| ----- | ------- | ----- |\n| skills/ | Rules for agents | 1 files |\n",
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "count.js"), "--check"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /MANIFEST version: 1\.0\.0 != 2\.0\.0/);
+});
+
 test("coverage --check passes when every skill is wired", () => {
   const r = run("coverage.js", ["--check"]);
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -569,6 +590,19 @@ test("doctor exits 1 when no stamp exists", () => {
   const r = run("doctor.js", [tmp]);
   assert.equal(r.status, 1);
   assert.match(r.stdout, /no agent-version\.json found/);
+});
+
+test("doctor notes a stale install when stamp.framework is behind the repo version", () => {
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, "rules"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "rules", "a.md"), "# A\n");
+  fs.writeFileSync(
+    path.join(tmp, "agent-version.json"),
+    JSON.stringify({ framework: "0.0.1", adapter: "cline", installedAt: "2026-01-01", layers: { rules: 1 } }),
+  );
+  const r = run("doctor.js", [tmp]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /NOTE: installed framework 0\.0\.1/);
 });
 
 // ---------------------------------------------------------------- release

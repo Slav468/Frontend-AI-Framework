@@ -88,13 +88,27 @@ function syncReadme(text, content) {
   return changed ? lines.join("\n") : text;
 }
 
+function pkgVersion() {
+  const pkgPath = path.join(root, "package.json");
+  if (!fs.existsSync(pkgPath)) return null;
+  return JSON.parse(fs.readFileSync(pkgPath, "utf8")).version;
+}
+
 function writeManifest() {
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
   let changed = 0;
-  for (const [k, v] of Object.entries(content)) {
-    if (manifest.content[k] !== v) {
-      console.log(`  ${k}: ${manifest.content[k]} -> ${v}`);
-      manifest.content[k] = v;
+  // Version must mirror package.json so the manifest can't drift from the package.
+  // Guarded: fixtures/repos without package.json simply keep the version as-is.
+  const v = pkgVersion();
+  if (v !== null && manifest.version !== v) {
+    console.log(`  version: ${manifest.version} -> ${v}`);
+    manifest.version = v;
+    changed++;
+  }
+  for (const [k, vv] of Object.entries(content)) {
+    if (manifest.content[k] !== vv) {
+      console.log(`  ${k}: ${manifest.content[k]} -> ${vv}`);
+      manifest.content[k] = vv;
       changed++;
     }
   }
@@ -113,9 +127,16 @@ const isCountOnly = process.argv.includes("--count-only");
 const isCheck = process.argv.includes("--check");
 
 if (isCheck) {
-  // CI guard: README and MANIFEST must match disk. No writes.
+  // CI guard: README and MANIFEST must match disk, and MANIFEST version must
+  // match package.json. No writes.
   let drift = [];
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
+  const v = pkgVersion();
+  if (v !== null && manifest.version !== v) {
+    drift.push(
+      `MANIFEST version: ${manifest.version} != ${v} in package.json`,
+    );
+  }
   for (const layer of LAYERS) {
     if (manifest.content[layer] !== content[layer]) {
       drift.push(`MANIFEST ${layer}: ${manifest.content[layer]} != ${content[layer]} on disk`);

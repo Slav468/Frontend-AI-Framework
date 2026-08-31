@@ -203,6 +203,7 @@ function main() {
 
   const pkgPath = path.join(ROOT, "package.json");
   const clPath = path.join(ROOT, "CHANGELOG.md");
+  const manifestPath = path.join(ROOT, "MANIFEST.json");
   const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
   const lines = fs.readFileSync(clPath, "utf8").split("\n");
 
@@ -258,13 +259,25 @@ function main() {
   fs.writeFileSync(clPath, next.join("\n"));
   pkg.version = target;
   fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
-  console.log("CHANGELOG.md stamped, package.json bumped.");
+
+  // Keep MANIFEST.json version in sync with package.json so the two can't drift.
+  // Guarded: not all copies/fixtures ship a manifest.
+  if (fs.existsSync(manifestPath)) {
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    if (manifest.version !== target) {
+      manifest.version = target;
+      fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+    }
+  }
+  console.log("CHANGELOG.md stamped, package.json and MANIFEST.json bumped.");
 
   if (git(["rev-parse", "--git-dir"]).status !== 0) {
     console.log("not a git repository — skipping commit and tag.");
     return;
   }
-  git(["add", "CHANGELOG.md", "package.json"]);
+  const gitAddFiles = ["CHANGELOG.md", "package.json"];
+  if (fs.existsSync(manifestPath)) gitAddFiles.push("MANIFEST.json");
+  git(["add", ...gitAddFiles]);
   const commit = git(["commit", "-m", `release v${target}`]);
   if (commit.status !== 0) {
     console.log(
