@@ -243,6 +243,71 @@ test("detect-context detects stack from a fixture project", () => {
   assert.match(updated, /npm/, "should detect npm from lockfile");
 });
 
+test("detect-context --deep appends idempotent auto-detected sections", () => {
+  const tmp = makeTmp();
+  const ctxDir = path.join(tmp, "context");
+  fs.mkdirSync(ctxDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "package.json"),
+    JSON.stringify({
+      name: "deep-project",
+      version: "1.0.0",
+      scripts: { test: "vitest run", lint: "eslint ." },
+      dependencies: { react: "19.0.0" },
+    }, null, 2),
+  );
+  fs.writeFileSync(
+    path.join(tmp, "tsconfig.json"),
+    JSON.stringify({ compilerOptions: { strict: true, paths: { "@/*": ["./src/*"] } } }),
+  );
+  fs.writeFileSync(path.join(tmp, "eslint.config.js"), "export default [];\n");
+  fs.mkdirSync(path.join(tmp, "src", "components"), { recursive: true });
+
+  // minimal context templates mirroring the framework's structure
+  fs.writeFileSync(
+    path.join(ctxDir, "stack.md"),
+    "# Stack Context\n\n| Area | Value |\n| --- | --- |\n| Framework | e.g. |\n",
+  );
+  fs.writeFileSync(
+    path.join(ctxDir, "folder-structure.md"),
+    "# Folder Structure Context\n\n## Fill-in template\n\n```txt\n<root>/\n```\n",
+  );
+  fs.writeFileSync(
+    path.join(ctxDir, "conventions.md"),
+    "# Project Conventions\n\n## Fill-in template\n\n- Naming — TBD.\n",
+  );
+
+  const r = spawnSync(node, [path.join(SCRIPTS, "detect-context.js"), tmp, "--deep"], {
+    encoding: "utf8",
+  });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+
+  const folders = fs.readFileSync(path.join(ctxDir, "folder-structure.md"), "utf8");
+  assert.match(folders, /## Auto-detected/, "folder-structure should gain the section");
+  assert.match(folders, /src\/components\//, "should list src subdirectories");
+
+  const conventions = fs.readFileSync(path.join(ctxDir, "conventions.md"), "utf8");
+  assert.match(conventions, /## Auto-detected/, "conventions should gain the section");
+  assert.match(conventions, /strict mode.*on/, "should detect tsconfig strict");
+  assert.match(conventions, /@\/\*/, "should detect path aliases");
+  assert.match(conventions, /ESLint/, "should detect eslint config");
+  assert.match(conventions, /npm run lint/, "should list quality scripts");
+
+  // idempotency: a second --deep run must not duplicate the section
+  const r2 = spawnSync(node, [path.join(SCRIPTS, "detect-context.js"), tmp, "--deep"], {
+    encoding: "utf8",
+  });
+  assert.equal(r2.status, 0, r2.stdout + r2.stderr);
+  const folders2 = fs.readFileSync(path.join(ctxDir, "folder-structure.md"), "utf8");
+  assert.equal(
+    folders2.match(/## Auto-detected/g).length,
+    1,
+    "section must not be duplicated on re-run",
+  );
+  // human content above the section must survive
+  assert.match(folders2, /## Fill-in template/, "original content preserved");
+});
+
 // ---------------------------------------------- failure paths (fixtures)
 
 test("fmcheck exits 1 and reports bad frontmatter", () => {

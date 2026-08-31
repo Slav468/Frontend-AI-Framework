@@ -1,41 +1,62 @@
 # /init-context
 
-Initialize the project context for a **new / greenfield** project by asking the
-user targeted questions until the essential facts are clear, then record them.
+Initialize the project context by combining **auto-detection** with a **focused
+interview**. Three phases: script scans the project → agent asks only about
+what the script could not detect → user reviews the result.
 
 ## Behavior
 
-1. **Detect greenfield**: no `package.json` (or empty repo). Do NOT guess the stack.
-2. **Run the pre-flight survey** from `workflows/development/project-init.md`:
-   - Ask the user a **focused set of questions** (one batch, prioritize by impact):
-     - Framework & runtime (Next.js / Vite / Astro / plain HTML)
-     - Language (TypeScript / JavaScript)
-     - Styling approach (Tailwind / CSS Modules / SCSS / CSS-in-JS / plain CSS)
-     - Naming methodology (BEM / ITCSS / SMACSS / CUBE / CSS Modules / utility-first)
-     - State & data fetching (TanStack Query / RTK / SWR / server components)
-     - Forms & validation (react-hook-form+Zod / Formik+Yup / native)
-     - Testing (Vitest+TL+Playwright / Jest / Playwright only / none)
-     - Folder structure (feature-based / layer-based / hybrid)
-     - API layer (typed services / GraphQL / tRPC)
-     - Design tokens (yes / no)
-   - Ask ≤7 core questions; stop once the essentials are clear.
-3. **Record answers** into `context/` fill-in templates:
-   - `stack.md` — fill the table + "Methodology choices" section
-   - `decisions.md` — create ADR entries for each major choice (framework, styling,
-     methodology, state, folder structure)
-   - `conventions.md` — naming, exports, component patterns
-   - `project-context.md` — product purpose, target audience
-4. **Do not invent** what the user did not state — leave those fields blank/"needs human".
-5. **Confirm** the recorded plan with the user before proceeding to scaffold.
+### Phase 1 — auto-detect (no questions)
+
+1. Run the detector against the project root:
+
+   ```bash
+   node <framework>/scripts/detect-context.js <project-root> --deep
+   ```
+
+2. It fills, with `detected from:` tags and without overwriting human edits:
+   - `stack.md` — framework, language, styling, state, forms, testing, auth,
+     package manager, runtime (from `package.json`, lockfiles, `tsconfig.json`)
+   - `dependencies.md` — summary header from `package.json`
+   - `folder-structure.md` — appended "Auto-detected" section: directory scan
+   - `conventions.md` — appended "Auto-detected" section: tsconfig strictness,
+     path aliases, ESLint/Prettier/Stylelint/Husky, quality npm scripts
+3. Everything it could not detect stays `needs human`.
+
+### Phase 2 — interview (only the gaps)
+
+1. Read the generated files; collect every `needs human` / blank field.
+2. Ask the user **only about those gaps** (one batch, ≤7 questions), e.g.:
+   - state management, if not present in deps
+   - naming methodology (BEM / ITCSS / CSS Modules / utility-first)
+   - folder-structure responsibilities ("what lives in `src/features/`?")
+   - design tokens (yes / no)
+3. Do NOT invent what the user did not state. Record answers with
+   `confirmed from: user (<date>)` tags.
+4. For major choices (framework, styling, state, folder structure) create ADR
+   entries in `context/decisions.md`.
+
+### Phase 3 — review gate
+
+1. Show a summary: which files changed, which facts are still `needs human`.
+2. Proceed only after the user approves the recorded context.
+
+## Greenfield vs existing project
+
+- **Greenfield** (no `package.json`): skip Phase 1, go straight to the survey
+  (see `workflows/development/project-init.md`) and fill templates manually.
+- **Existing project**: full 3-phase flow above.
 
 ## Activated by
 
 - `/init-context`
-- Use when starting a new project (no repo / empty repo).
-- Also triggered automatically when the agent detects a greenfield project.
+- When the agent is installed into a project and needs its context filled.
+- Also triggered automatically when the agent detects unfilled `needs human`
+  fields in `context/stack.md` of the working project.
 
 ## Resources
 
+- Detector: `scripts/detect-context.js` (`--deep` for Phase 1)
 - Survey questions: `workflows/development/project-init.md`
 - Context templates: `context/stack.md`, `context/decisions.md`, `context/conventions.md`
 - Rules: `policies/context/context-truthfulness.md`, `policies/context/clarify-policy.md`
@@ -43,9 +64,11 @@ user targeted questions until the essential facts are clear, then record them.
 
 ## Done-when
 
-- [ ] All survey questions answered (or explicitly skipped)
-- [ ] `context/stack.md` fully filled (no `needs human` in core fields)
-- [ ] ADR entries created for: framework, language, styling, naming methodology,
-      state management, folder structure
-- [ ] User confirms the recorded plan
-- [ ] Ready to scaffold (`project-init.md` step 2)
+- [ ] Phase 1 ran (`--deep`): `stack.md`, `folder-structure.md`,
+      `conventions.md` contain auto-detected sections or values
+- [ ] Every gap was either asked about (≤7 questions) or explicitly skipped
+- [ ] No invented facts: all values carry `detected from:` / `confirmed from:` /
+      `needs human` tags
+- [ ] ADR entries created for: framework, language, styling, naming
+      methodology, state management, folder structure
+- [ ] User confirms the recorded context

@@ -2,11 +2,16 @@
 // and populate context/stack.md + context/dependencies.md with confirmed facts.
 //
 // Usage:
-//   node scripts/detect-context.js [project-root]
+//   node scripts/detect-context.js [project-root] [--deep]
 //
 // Default project root is the current working directory.
 // Writes to <project-root>/context/stack.md and <project-root>/context/dependencies.md.
 // Only overwrites lines that have a `confirmed from:` source — leaves `needs human` lines intact.
+//
+// --deep additionally APPENDS idempotent "## Auto-detected" sections to
+// context/folder-structure.md and context/conventions.md (directory layout,
+// tsconfig/lint tooling facts). It never modifies existing content — safe to
+// re-run; already-present sections are skipped.
 
 const fs = require("fs");
 const path = require("path");
@@ -245,10 +250,134 @@ function syncDependenciesMd(pkg) {
   return false;
 }
 
+// ── Deep mode: additive, idempotent sections ─────────────────────────────
+
+const DEEP = process.argv.includes("--deep");
+const DEEP_MARKER = "## Auto-detected";
+
+function listDirs(dir, maxDepth, prefix = "") {
+  const out = [];
+  let entries = [];
+  try {
+    entries = fs.readdirSync(path.resolve(root, dir), { withFileTypes: true });
+  } catch {
+    return out;
+  }
+  const dirs = entries
+    .filter((e) => e.isDirectory() && !e.name.startsWith("."))
+    .map((e) => e.name)
+    .sort();
+  for (const name of dirs) {
+    const rel = prefix ? `${prefix}/${name}` : name;
+    out.push(rel);
+    if (maxDepth > 1) out.push(...listDirs(`${dir}/${name}`, maxDepth - 1, rel));
+  }
+  return out;
+}
+
+function appendSection(file, body) {
+  const p = path.join(contextDir, file);
+  if (!fs.existsSync(p)) {
+    console.log(`  context/${file}: not found, skipped`);
+    return false;
+  }
+  let text = fs.readFileSync(p, "utf8");
+  if (text.includes(DEEP_MARKER)) {
+    console.log(`  context/${file}: auto-detected section already present, skipped`);
+    return false;
+  }
+  const section = `\n${DEEP_MARKER} (detect-context.js --deep, ${new Date()
+    .toISOString()
+    .slice(0, 10)})\n\n${body}\n`;
+  fs.writeFileSync(p, text.trimEnd() + "\n" + section, "utf8");
+  console.log(`✓ Appended auto-detected section to context/${file}`);
+  return true;
+}
+
+function syncFolderStructure() {
+  const top = listDirs(".", 1);
+  if (top.length === 0) {
+    console.log("  context/folder-structure.md: no directories found, skipped");
+    return false;
+  }
+  const lines = [];
+  lines.push("```txt");
+  for (const dir of top) lines.push(`${dir}/`);
+  lines.push("```");
+  lines.push("");
+  lines.push("Detected from: directory scan (top-level, 1 level deep).");
+  const srcSubs = listDirs("src", 1);
+  if (srcSubs.length > 0) {
+    lines.push("");
+    lines.push("**Under `src/`:**");
+    lines.push("");
+    lines.push("```txt");
+    for (const dir of srcSubs) lines.push(`src/${dir}/`);
+    lines.push("```");
+    lines.push("");
+    lines.push("Detected from: directory scan (src/, 1 level deep).");
+  }
+  lines.push("");
+  lines.push(
+    "Responsibility notes are still `needs human` — describe each directory's role above this section."
+  );
+  return appendSection("folder-structure.md", lines.join("\n"));
+}
+
+function syncConventions(pkg) {
+  const lines = [];
+  const tsconfig = readJson("tsconfig.json");
+  if (tsconfig?.compilerOptions?.strict) {
+    lines.push("- **TypeScript strict mode**: on (detected from: tsconfig.json)");
+  }
+  const paths = tsconfig?.compilerOptions?.paths;
+  if (paths) {
+    const aliases = Object.keys(paths).join(", ");
+    lines.push(`- **Path aliases**: ${aliases} (detected from: tsconfig.json)`);
+  }
+  const configs = [
+    [".eslintrc", "ESLint"],
+    ["eslint.config.js", "ESLint (flat config)"],
+    [".eslintrc.json", "ESLint"],
+    [".prettierrc", "Prettier"],
+    ["prettier.config.js", "Prettier"],
+    [".stylelintrc", "Stylelint"],
+    ["stylelint.config.js", "Stylelint"],
+    [".husky", "Husky git hooks"],
+  ];
+  for (const [file, label] of configs) {
+    if (fs.existsSync(path.resolve(root, file))) {
+      lines.push(`- **${label}**: configured (detected from: \`${file}\`)`);
+    }
+  }
+  const scripts = pkg.scripts || {};
+  const scriptNames = Object.keys(scripts).filter((s) =>
+    /test|lint|type-?check|format/.test(s)
+  );
+  if (scriptNames.length > 0) {
+    lines.push(
+      `- **Quality scripts**: ${scriptNames
+        .map((s) => `\`npm run ${s}\``)
+        .join(", ")} (detected from: package.json scripts)`
+    );
+  }
+  if (lines.length === 0) {
+    console.log("  context/conventions.md: nothing tooling-related detected, skipped");
+    return false;
+  }
+  return appendSection("conventions.md", lines.join("\n"));
+}
+
 console.log(`\n🔍 Detecting context for ${root} …\n`);
 console.log(`  package.json: ${pkg.name} v${pkg.version}\n`);
 
 syncStackMd(detected);
 syncDependenciesMd(pkg);
+
+if (DEEP) {
+  console.log("\n  — deep mode —");
+  syncFolderStructure();
+  syncConventions(pkg);
+}
 
 console.log(`\n✅ Detection complete. Review context/stack.md and fill any remaining 'needs human' fields.`);
