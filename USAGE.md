@@ -14,6 +14,8 @@
   - [Быстрый старт](#быстрый-старт)
   - [Установка в ИИ-агента](#установка-в-ии-агента)
     - [Поддерживаемые агенты](#поддерживаемые-агенты)
+    - [Режимы: per-project и global](#режимы-per-project-и-global)
+    - [Экспорт скиллов в UI Cline](#экспорт-скиллов-в-ui-cline)
     - [Что именно копируется](#что-именно-копируется)
     - [Обновление и проверка](#обновление-и-проверка)
   - [Как работает во время задачи](#как-работает-во-время-задачи)
@@ -92,6 +94,34 @@ npm run doctor /путь/к/вашему/проекту/.cline
 | `cursor` | `<проект>/.cursor/`           | `policies` → `rules/policies`                                  |
 | `codex`  | `<проект>/.agents/framework/` | `policies` → `rules/policies`                                  |
 | `gemini` | `<проект>/.gemini/framework/` | `policies` → `rules/policies`                                  |
+
+### Режимы: per-project и global
+
+```bash
+npm run install:cline                  # слои → <проект>/.cline/ (изолированно)
+npm run install:cline -- --global      # слои → ~/.cline/ (одна копия на все проекты)
+```
+
+- **per-project** — правила и workflows изолированы в проекте; подходит, когда
+  разные проекты требуют разных правил.
+- **global** — одна копия для всех проектов; проще поддерживать.
+
+Путь установки резолвится по приоритету: CLI-флаг → ENV-переменная →
+платформенный default. ENV-переменные: `CLINE_HOME`, `CLAUDE_HOME`,
+`CURSOR_HOME`, `CODEX_HOME`, `GEMINI_HOME`.
+
+### Экспорт скиллов в UI Cline
+
+Интерфейс Cline читает скиллы только из `~/.cline/skills/<имя>/SKILL.md`,
+поэтому `install:cline` после копирования слоёв автоматически запускает
+`export-to-cline.js`: 162 скилла фреймворка конвертируются в формат Cline UI.
+Ручной запуск и опции:
+
+```bash
+npm run export:cline-skills              # экспорт в глобальный home Cline
+npm run export:cline-skills -- --dry-run # предпросмотр без записи
+npm run export:cline-skills -- --stats   # разбивка по категориям
+```
 
 ### Что именно копируется
 
@@ -276,13 +306,23 @@ flowchart LR
 | Скрипт                                     | Назначение                                                                                |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------- |
 | `npm run validate`                         | все 8 валидаторов одной командой                                                          |
+| `npm run validate:fast`                    | те же валидаторы параллельно (`scripts/validate-parallel.js`)                             |
 | `npm run validate:cline`                   | refscheck для cline-раскладки                                                             |
 | `npm run install:agent -- <adapter> [dir]` | установить фреймворк в проект агента                                                      |
+| `npm run install:cline [-- --global]`      | установка для Cline (+ автоэкспорт скиллов в `~/.cline/skills/`)                          |
+| `npm run export:cline-skills`              | конвертация скиллов фреймворка в формат Cline UI (`--dry-run`, `--stats`)                 |
+| `npm run context:detect`                   | авто-заполнение `context/stack.md` из `package.json` проекта                              |
+| `npm run coverage`                         | отчёт о достижимости скиллов и токен-бюджетах триггеров                                   |
+| `npm run coverage:check`                   | то же в режиме проверки (exit 1 при нарушениях)                                           |
+| `npm run coverage:html`                    | HTML-дашборд покрытия → `docs/coverage-report.html` (`--open`, `--out`)                   |
+| `npm run coverage:dev`                     | локальный сервер для просмотра дашборда (`localhost:3000`)                                |
+| `npm run adr "<Title>"`                    | создать новый ADR в `docs/adr/` с автонумерацией                                          |
 | `npm run doctor [dir]`                     | проверить установленную копию по штампу `agent-version.json`                              |
 | `npm run release`                          | релиз: штампует `(unreleased)` секции, бампит версию, коммит и тег (`--dry-run` доступен) |
+| `npm run release -- --changelog <section>` | перенести conventional-коммиты в секцию CHANGELOG (`Added`/`Fixed`/`Breaking`)            |
 | `npm run manifest`                         | пересобрать `MANIFEST.json` и счётчики в README                                           |
 | `npm test`                                 | тесты валидаторов (`scripts/test/run-tests.js`)                                           |
-| `npm run test:examples`                    | CI примеров (`examples/run-ci.sh`)                                                        |
+| `npm run test:examples`                    | CI примеров (`examples/run-ci.js`)                                                        |
 | `npm run type-check:examples`              | `tsc --noEmit` по примерам                                                                |
 | `npm run skillify`                         | свернуть скилл-копию generic workflow в дельту над CONTRACT (`--dry-run`)                 |
 | `npm run scenarioify`                      | регенерация тел плейбуков из типизированных данных                                        |

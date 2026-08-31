@@ -96,6 +96,34 @@ current directory.
 | `codex`  | `<project>/.agents/framework/` | `policies` → `rules/policies`                                  |
 | `gemini` | `<project>/.gemini/framework/` | `policies` → `rules/policies`                                  |
 
+### Install modes: per-project and global
+
+```bash
+npm run install:cline                  # layers → <project>/.cline/ (isolated)
+npm run install:cline -- --global      # layers → ~/.cline/ (one copy for all projects)
+```
+
+- **per-project** — rules and workflows are isolated inside the project; use
+  when different projects need different rules.
+- **global** — a single copy shared by all projects; easier to maintain.
+
+The install path is resolved by priority: CLI flag → environment variable →
+platform default. Environment variables: `CLINE_HOME`, `CLAUDE_HOME`,
+`CURSOR_HOME`, `CODEX_HOME`, `GEMINI_HOME`.
+
+### Exporting skills to the Cline UI
+
+The Cline UI reads skills only from `~/.cline/skills/<name>/SKILL.md`, so
+`install:cline` automatically runs `export-to-cline.js` after copying layers:
+the framework's 162 skills are converted to the Cline UI format. Manual run
+and options:
+
+```bash
+npm run export:cline-skills              # export to the global Cline home
+npm run export:cline-skills -- --dry-run # preview without writing
+npm run export:cline-skills -- --stats   # breakdown by category
+```
+
 ### What exactly gets copied
 
 Only the layers the agent consumes are copied: `policies`, `rules`, `skills`,
@@ -279,13 +307,23 @@ a recurrence guard.
 | Script                                     | Purpose                                                                                              |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | `npm run validate`                         | all 8 validators in one command                                                                      |
+| `npm run validate:fast`                    | the same validators run in parallel (`scripts/validate-parallel.js`)                                 |
 | `npm run validate:cline`                   | refscheck for the cline layout                                                                       |
 | `npm run install:agent -- <adapter> [dir]` | install the framework into an agent's project                                                        |
+| `npm run install:cline [-- --global]`      | Cline install (+ automatic skill export to `~/.cline/skills/`)                                       |
+| `npm run export:cline-skills`              | convert framework skills to the Cline UI format (`--dry-run`, `--stats`)                             |
+| `npm run context:detect`                   | auto-fill `context/stack.md` from the project's `package.json`                                       |
+| `npm run coverage`                         | skill reachability and trigger token-budget report                                                   |
+| `npm run coverage:check`                   | the same in check mode (exit 1 on violations)                                                        |
+| `npm run coverage:html`                    | HTML coverage dashboard → `docs/coverage-report.html` (`--open`, `--out`)                            |
+| `npm run coverage:dev`                     | local server to view the dashboard (`localhost:3000`)                                                |
+| `npm run adr "<Title>"`                    | create a new ADR in `docs/adr/` with auto-numbering                                                  |
 | `npm run doctor [dir]`                     | verify an installed copy against its `agent-version.json` stamp                                      |
 | `npm run release`                          | release: stamps `(unreleased)` sections, bumps the version, commits and tags (`--dry-run` available) |
+| `npm run release -- --changelog <section>` | move conventional commits into a CHANGELOG section (`Added`/`Fixed`/`Breaking`)                      |
 | `npm run manifest`                         | regenerate `MANIFEST.json` and README inventory counts                                               |
 | `npm test`                                 | validator test suite (`scripts/test/run-tests.js`)                                                   |
-| `npm run test:examples`                    | examples CI (`examples/run-ci.sh`)                                                                   |
+| `npm run test:examples`                    | examples CI (`examples/run-ci.js`)                                                                   |
 | `npm run type-check:examples`              | `tsc --noEmit` over the examples                                                                     |
 | `npm run skillify`                         | collapse a skill that copies the generic workflow into a CONTRACT delta (`--dry-run`)                |
 | `npm run scenarioify`                      | regenerate playbook bodies from typed scenario data                                                  |
