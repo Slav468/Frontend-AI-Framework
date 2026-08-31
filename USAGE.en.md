@@ -106,7 +106,11 @@ npm run install:cline -- --global      # layers → ~/.cline/ (one copy for all 
 
 - **per-project** — rules and workflows are isolated inside the project; use
   when different projects need different rules.
-- **global** — a single copy shared by all projects; easier to maintain.
+- **global** — a single copy shared by all projects; easier to maintain. For
+  Cline, a global install copies only the layers it natively consumes:
+  `rules/` (with `policies` → `rules/policies`), `workflows/` and skills in
+  the UI format. The remaining layers (`context`, `personas`, `standards`,
+  etc.) install per-project or come from the repository.
 
 The install path is resolved by priority: CLI flag → environment variable →
 platform default. Environment variables: `CLINE_HOME`, `CLAUDE_HOME`,

@@ -50,6 +50,12 @@ const ADAPTER_OVERRIDES = {
 // Skills always go to global ~/.cline/skills/ via runExportSkills().
 const SKIP_LAYERS_PER_PROJECT = { cline: ["skills"] };
 
+// Global Cline install: Cline manages ~/.cline and only consumes rules/,
+// workflows/ and skills/ (in its own UI format) there. Other layers are not
+// recognized by Cline — keep global installs to what it actually reads;
+// the full layer set is available per-project or from the repo.
+const CLINE_GLOBAL_LAYERS = ["policies", "rules", "workflows"];
+
 function countFiles(dir) {
   let n = 0;
   (function walk(d) {
@@ -121,7 +127,9 @@ function main() {
   const counts = {};
 
   const skipLayers = SKIP_LAYERS_PER_PROJECT[adapter] || [];
-  for (const layer of LAYERS) {
+  const layers =
+    adapter === "cline" && args.global ? CLINE_GLOBAL_LAYERS : LAYERS;
+  for (const layer of layers) {
     if (skipLayers.includes(layer)) continue;
     const src = path.join(ROOT, layer);
     if (!fs.existsSync(src)) continue;

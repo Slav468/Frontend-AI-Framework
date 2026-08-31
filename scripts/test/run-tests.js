@@ -550,6 +550,33 @@ test("install-agent installs a cline copy with a stamp, doctor passes on it", ()
   assert.match(doctor.stdout, /OK: install matches/);
 });
 
+test("global cline install copies only Cline-native layers (rules, workflows)", () => {
+  const tmp = makeTmp();
+  const r = spawnSync(
+    node,
+    [path.join(SCRIPTS, "install-agent.js"), "cline", "--global"],
+    { cwd: ROOT, encoding: "utf8", env: { ...process.env, CLINE_HOME: tmp } }
+  );
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(fs.existsSync(path.join(tmp, "rules")), "rules/ not installed");
+  assert.ok(
+    fs.existsSync(path.join(tmp, "workflows")),
+    "workflows/ not installed"
+  );
+  assert.ok(fs.existsSync(path.join(tmp, "skills")), "skills/ not exported");
+  assert.ok(
+    fs.existsSync(path.join(tmp, "agent-version.json")),
+    "stamp not written"
+  );
+  // layers Cline does not consume globally must stay out
+  for (const absent of ["context", "triggers", "personas", "standards", "playbooks", "checklists", "prompts"]) {
+    assert.ok(
+      !fs.existsSync(path.join(tmp, absent)),
+      `${absent}/ should not be installed globally`
+    );
+  }
+});
+
 test("doctor exits 1 when an installed file is deleted after install", () => {
   const tmp = makeTmp();
   const r = run("install-agent.js", ["cline", tmp]);
