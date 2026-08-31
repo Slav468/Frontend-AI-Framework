@@ -21,3 +21,10 @@ Cross-cutting habits that consistently produce better code.
 
 - Don't optimize prematurely — profile before assuming something is slow.
 - Do avoid obviously wasteful patterns (N+1 requests, re-rendering entire trees, unbounded loops over large lists).
+
+## KISS (Keep It Simple, Stupid)
+
+- Prefer straightforward solutions over clever ones.
+- If a solution requires explanation, it's probably too complex.
+- Choose readability over cleverness.
+- Simple code is easier to test, debug, and maintain.
