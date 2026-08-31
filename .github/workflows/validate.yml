@@ -8,6 +8,10 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [18, 20, 22]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -15,15 +19,11 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: 22
+          node-version: ${{ matrix.node-version }}
 
-      - name: Cache node_modules
-        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
-        with:
-          path: node_modules
-          key: node-modules-ubuntu-npm-${{ hashFiles('package-lock.json') }}
-          restore-keys: |
-            node-modules-ubuntu-npm-
+      # NOTE: the repo root has no dependencies (zero-dependency: validators/tests
+      # run on bare Node) — so no cache is needed here. The only dependency tree
+      # lives under examples/, cached below.
 
       - name: Run validators
         run: npm run validate
@@ -31,20 +31,20 @@ jobs:
       - name: Run validator test suite
         run: npm test
 
+      - name: Cache examples/node_modules
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: examples/node_modules
+          key: examples-node-modules-ubuntu-${{ matrix.node-version }}-npm-${{ hashFiles('examples/package-lock.json') }}
+          restore-keys: |
+            examples-node-modules-ubuntu-${{ matrix.node-version }}-npm-
+
       - name: "Examples: hard gate (type-check + tests)"
         working-directory: examples
         run: |
           npm ci
           npm run type-check
           npm test
-
-      - name: Cache examples/node_modules
-        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
-        with:
-          path: examples/node_modules
-          key: examples-node-modules-ubuntu-npm-${{ hashFiles('examples/package-lock.json') }}
-          restore-keys: |
-            examples-node-modules-ubuntu-npm-
 
       - name: Verify MANIFEST counts are fresh
         run: |
