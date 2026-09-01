@@ -324,6 +324,8 @@ a recurrence guard.
 | `npm run context:detect`                   | auto-fill `context/stack.md` from the project's `package.json`                                       |
 | `npm run report-gap`                       | interactively record a skill/rule gap into `docs/gaps.md`                                            |
 | `npm run onboard`                          | stack interview for a new project → `context/stack.md` (then `detect-context --deep`)                |
+| `npm run health`                           | aggregated repo health check: scripts, version drift, MANIFEST sync, artifacts                       |
+| `npm run evals:check`                      | validate the eval catalog in `docs/evals/` (required sections + resolvable skill refs)               |
 | `npm run coverage`                         | skill reachability and trigger token-budget report                                                   |
 | `npm run coverage:check`                   | the same in check mode (exit 1 on violations)                                                        |
 | `npm run coverage:html`                    | HTML coverage dashboard → `docs/coverage-report.html` (`--open`, `--out`)                            |

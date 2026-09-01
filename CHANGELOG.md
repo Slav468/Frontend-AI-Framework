@@ -4,6 +4,15 @@
 
 ### Added
 
+- **`docs/evals/` — эталонные задачи для агента**: 8 сценариев (react-компонент,
+  nextjs route handler, аудит доступности, ревью безопасности, рефакторинг,
+  тестирование, производительность, scss-рефакторинг) со ссылками на скиллы и
+  чек-листами проверки; `npm run evals:check` валидирует каталог (обязательные
+  секции + разрешимость ссылок на скиллы) и включён в `npm run validate`.
+- **`npm run health`** — агрегированная проверка здоровья репо: целостность
+  npm-скриптов, version drift (package.json / MANIFEST / CHANGELOG / упоминания
+  в docs), sync README+MANIFEST, отслеживаемые build-артефакты.
+
 - **Валидация по руководству Markdown**: `mdcheck` теперь проверяет синтаксис
   из `docs/markdown-basics.md` — уровни заголовков (макс. H6), alt-текст
   изображений, пустые ссылки (`[](...)` / `[text]()`), чек-листы
@@ -119,6 +128,10 @@
 
 ### Fixed
 
+- **`release --changelog`: молча пустой результат.** `parseCommits` передавал
+  имя тега (`1.0.0`) в `git log --since`, но `--since` ожидает дату —
+  approxidate git угадывал произвольный (иногда будущий) timestamp и возвращал
+  ноль коммитов. Теперь тег резолвится в свою committer-дату.
 - **Distribution: `install:agent` + `doctor`.** The adapters are no longer
   copy-by-hand README instructions: `npm run install:agent -- <cline|cursor|codex|claude|gemini>`
   installs the agent-facing layers into the adapter's layout (never deleting

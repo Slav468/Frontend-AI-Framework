@@ -28,6 +28,7 @@ const VALIDATORS = [
   { name: "yamlcheck", script: "yamlcheck.js",  args: [] },
   { name: "simcheck",  script: "simcheck.js",   args: [] },
   { name: "linkcheck", script: "linkcheck.js",  args: [] },
+  { name: "evals",     script: "evals-check.js", args: [] },
 ];
 
 // These depend on each other (refscheck, coverage, count) and must run last

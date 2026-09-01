@@ -14,7 +14,9 @@
 //      lead the file, newest first, strictly descending, no duplicates);
 //   2. stamps every unreleased section with today's date (batch release);
 //   3. bumps package.json to the topmost section's version;
-//   4. commits both files and tags `vX.Y.Z` (skipped outside a git repo).
+//   4. syncs MANIFEST.json and updates "vX.Y.Z" mentions in README.md,
+//      USAGE.md and USAGE.en.md so docs can't drift behind the release;
+//   5. commits all touched files and tags `vX.Y.Z` (skipped outside a git repo).
 
 const fs = require("fs");
 const path = require("path");
@@ -46,7 +48,15 @@ function getLastTag(cwd) {
 }
 
 function parseCommits(cwd, tag) {
-  const since = tag ? `v${tag}` : "";
+  // NOTE: --since expects a DATE, not a tag name. Passing the raw tag
+  // (e.g. "1.0.0") makes git's approxidate guess an arbitrary timestamp —
+  // sometimes in the future — silently yielding zero commits. Resolve the
+  // tag to its committer date instead so the range is deterministic.
+  let since = "";
+  if (tag) {
+    const d = git(["log", "-1", "--format=%cI", `v${tag}`], { cwd });
+    if (d.status === 0) since = d.stdout.trim();
+  }
   const args = [
     "log",
     "--pretty=format:%H|%s|%b||",
@@ -205,6 +215,7 @@ function main() {
   const clPath = path.join(ROOT, "CHANGELOG.md");
   const manifestPath = path.join(ROOT, "MANIFEST.json");
   const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+  const prevVersion = pkg.version;
   const lines = fs.readFileSync(clPath, "utf8").split("\n");
 
   const headings = [];
@@ -269,7 +280,23 @@ function main() {
       fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
     }
   }
-  console.log("CHANGELOG.md stamped, package.json and MANIFEST.json bumped.");
+
+  // Keep "vX.Y.Z" mentions in docs in sync so they can't drift behind a release.
+  // Guarded per file: fixtures and partial checkouts may not ship them.
+  const bumpedDocs = [];
+  for (const doc of ["README.md", "USAGE.md", "USAGE.en.md"]) {
+    const docPath = path.join(ROOT, doc);
+    if (!fs.existsSync(docPath)) continue;
+    const text = fs.readFileSync(docPath, "utf8");
+    if (text.includes(`v${prevVersion}`)) {
+      fs.writeFileSync(docPath, text.split(`v${prevVersion}`).join(`v${target}`));
+      bumpedDocs.push(doc);
+    }
+  }
+  console.log(
+    "CHANGELOG.md stamped, package.json and MANIFEST.json bumped" +
+      (bumpedDocs.length ? `, version mentions updated in: ${bumpedDocs.join(", ")}.` : ".")
+  );
 
   if (git(["rev-parse", "--git-dir"]).status !== 0) {
     console.log("not a git repository — skipping commit and tag.");
@@ -277,6 +304,7 @@ function main() {
   }
   const gitAddFiles = ["CHANGELOG.md", "package.json"];
   if (fs.existsSync(manifestPath)) gitAddFiles.push("MANIFEST.json");
+  gitAddFiles.push(...bumpedDocs);
   git(["add", ...gitAddFiles]);
   const commit = git(["commit", "-m", `release v${target}`]);
   if (commit.status !== 0) {

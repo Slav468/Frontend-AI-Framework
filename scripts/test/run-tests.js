@@ -790,6 +790,16 @@ test("release.js --changelog Added prepends conventional commits to the Added se
   // Write CHANGELOG with an unreleased section
   fs.writeFileSync(path.join(tmp, "CHANGELOG.md"), "# Changelog\n\n## 1.1.0 (unreleased) — stuff\n\n### Added\n\n- existing entry\n\n### Fixed\n\n### Changed\n\n## 1.0.0\n\nOld.\n");
 
+  // Sync/verify point: the fixture repo really contains the commits and the
+  // tag before release.js parses it (guards against fs/refs flush races
+  // between `git commit` above and the spawned release process).
+  const diagLog = git(["log", "--oneline"], { cwd: tmp });
+  assert.equal(diagLog.status, 0, `git log failed: ${diagLog.stderr}`);
+  assert.match(diagLog.stdout, /feat\(api\): add feature B/);
+  const diagTag = git(["describe", "--tags", "--abbrev=0", "--match=v*"], { cwd: tmp });
+  assert.equal(diagTag.status, 0, `git describe failed: ${diagTag.stderr}`);
+  assert.equal(diagTag.stdout.trim(), "v1.0.0");
+
   const r = spawnSync(node, [path.join(tmp, "scripts", "release.js"), "--changelog", "Added"], { cwd: tmp, encoding: "utf8" });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /added 2 entry/);
@@ -865,4 +875,58 @@ test("onboard.js parses and builds a stack.md template without answers", () => {
   const text = fs.readFileSync(stack, "utf8");
   assert.match(text, /Framework/);
   assert.match(text, /needs human/);
+});
+
+test("evals-check.js passes on the real catalog", () => {
+  const r = run("evals-check.js", [], { cwd: ROOT, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /evals check passed/);
+});
+
+test("evals-check.js fails on a broken eval fixture", () => {
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, "docs", "evals"), { recursive: true });
+  fs.mkdirSync(path.join(tmp, "skills"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "docs", "evals", "README.md"), "# Evals\n");
+  fs.writeFileSync(
+    path.join(tmp, "docs", "evals", "EVAL-99-broken.md"),
+    "# EVAL-99: Broken\n\nNo required sections here.\n"
+  );
+  const r = run("evals-check.js", [tmp], { cwd: ROOT, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout + r.stderr, /missing section/);
+  assert.match(r.stdout + r.stderr, /Скиллы/);
+});
+
+test("health.js is green on the real repo", () => {
+  const r = run("health.js", [], { cwd: ROOT, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /health: OK/);
+  assert.match(r.stdout, /\[npm-scripts\]/);
+  assert.match(r.stdout, /\[version-drift\]/);
+});
+
+test("health.js detects version drift in a fixture", () => {
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, "scripts"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ name: "fixture", version: "1.0.0", scripts: {} }));
+  fs.writeFileSync(path.join(tmp, "USAGE.md"), "Usage v9.9.9 docs.\n");
+  const r = run("health.js", ["--quick"], { cwd: ROOT, env: { ...process.env, FAIF_ROOT: tmp }, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /FAIL \[version-drift\]/);
+  assert.match(r.stdout, /9\.9\.9/);
+});
+
+test("release.js bumps version mentions in README/USAGE docs", () => {
+  const tmp = releaseFixture(["## 1.4.0 (unreleased) — new stuff"]);
+  fs.writeFileSync(path.join(tmp, "USAGE.md"), "Usage v1.2.0.\n");
+  fs.writeFileSync(path.join(tmp, "README.md"), "# Fixture v1.2.0\n");
+  // Fixture copy of release.js so __dirname-based ROOT resolves to tmp,
+  // never to the real repo (a stray real run would stamp the real CHANGELOG).
+  const r = spawnSync(node, [path.join(tmp, "scripts", "release.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /version mentions updated in: README\.md, USAGE\.md/);
+  assert.match(fs.readFileSync(path.join(tmp, "USAGE.md"), "utf8"), /v1\.4\.0/);
+  assert.match(fs.readFileSync(path.join(tmp, "README.md"), "utf8"), /v1\.4\.0/);
+  assert.doesNotMatch(fs.readFileSync(path.join(tmp, "USAGE.md"), "utf8"), /v1\.2\.0/);
 });

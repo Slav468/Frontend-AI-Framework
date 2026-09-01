@@ -321,6 +321,8 @@ flowchart LR
 | `npm run context:detect`                   | авто-заполнение `context/stack.md` из `package.json` проекта                              |
 | `npm run report-gap`                       | интерактивно зафиксировать пробел скилла/правила в `docs/gaps.md`                         |
 | `npm run onboard`                          | интервью по стеку нового проекта → `context/stack.md` (`detect-context --deep` после)     |
+| `npm run health`                           | агрегированная проверка репо: скрипты, version drift, sync MANIFEST, артефакты            |
+| `npm run evals:check`                      | валидация каталога эталонных задач `docs/evals/` (секции + ссылки на скиллы)              |
 | `npm run coverage`                         | отчёт о достижимости скиллов и токен-бюджетах триггеров                                   |
 | `npm run coverage:check`                   | то же в режиме проверки (exit 1 при нарушениях)                                           |
 | `npm run coverage:html`                    | HTML-дашборд покрытия → `docs/coverage-report.html` (`--open`, `--out`)                   |
