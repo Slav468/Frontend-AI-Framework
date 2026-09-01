@@ -18,6 +18,7 @@ include:
     - sync-context
     - clarify-task
     - write-docs
+    - onboard
   skills:
     - architecture/analyze-project
   workflows:

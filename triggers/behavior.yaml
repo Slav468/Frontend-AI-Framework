@@ -19,3 +19,4 @@ include:
     - behavior/test-driven
   commands:
     - clarify-task
+    - report-gap
