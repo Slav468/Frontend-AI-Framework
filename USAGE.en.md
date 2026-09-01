@@ -14,6 +14,8 @@
   - [Quick start](#quick-start)
   - [Installing into an AI agent](#installing-into-an-ai-agent)
     - [Supported agents](#supported-agents)
+    - [Install modes: per-project and global](#install-modes-per-project-and-global)
+    - [Exporting skills to the Cline UI](#exporting-skills-to-the-cline-ui)
     - [What exactly gets copied](#what-exactly-gets-copied)
     - [Updating and verifying](#updating-and-verifying)
   - [How it works at task time](#how-it-works-at-task-time)
@@ -236,27 +238,29 @@ Routing rules for the agent:
 which layers to load) and `## Done-when` (a verifiable finish condition). A
 supported agent surfaces them as slash commands.
 
-| Command              | What it does                                                 |
-| -------------------- | ------------------------------------------------------------ |
-| `/analyze-project`   | analyze the project's structure and conventions              |
-| `/clarify-task`      | clarify goal/scope/acceptance before building                |
-| `/init-context`      | initialize `context/` for a new (greenfield) project         |
-| `/sync-context`      | extract facts from an existing repository into `context/`    |
-| `/create-component`  | create a component following project conventions             |
-| `/create-feature`    | plan and build a feature                                     |
-| `/create-form`       | create a form (validation, states, a11y)                     |
-| `/create-page`       | create a page (layout, SEO, states)                          |
-| `/implement-figma`   | implement a Figma mockup                                     |
-| `/refactor`          | refactor without changing behavior                           |
-| `/debug`             | systematic debugging: reproduce → isolate → fix → verify     |
-| `/review-code`       | code review                                                  |
-| `/a11y-audit`        | accessibility audit                                          |
-| `/performance-audit` | performance audit                                            |
-| `/security-audit`    | security audit                                               |
-| `/doctor`            | verify the installed framework copy                          |
-| `/prepare-release`   | prepare a release                                            |
-| `/write-docs`        | docs from confirmed context, not invention                   |
-| `/write-markdown`    | markdown per project conventions (with mandatory validation) |
+| Command              | What it does                                                              |
+| -------------------- | ------------------------------------------------------------------------- |
+| `/analyze-project`   | analyze the project's structure and conventions                           |
+| `/clarify-task`      | clarify goal/scope/acceptance before building                             |
+| `/init-context`      | initialize `context/` for a new (greenfield) project                      |
+| `/sync-context`      | extract facts from an existing repository into `context/`                 |
+| `/create-component`  | create a component following project conventions                          |
+| `/create-feature`    | plan and build a feature                                                  |
+| `/create-form`       | create a form (validation, states, a11y)                                  |
+| `/create-page`       | create a page (layout, SEO, states)                                       |
+| `/implement-figma`   | implement a Figma mockup                                                  |
+| `/refactor`          | refactor without changing behavior                                        |
+| `/debug`             | systematic debugging: reproduce → isolate → fix → verify                  |
+| `/review-code`       | code review                                                               |
+| `/a11y-audit`        | accessibility audit                                                       |
+| `/performance-audit` | performance audit                                                         |
+| `/security-audit`    | security audit                                                            |
+| `/doctor`            | verify the installed framework copy                                       |
+| `/prepare-release`   | prepare a release                                                         |
+| `/write-docs`        | docs from confirmed context, not invention                                |
+| `/write-markdown`    | markdown per project conventions (with mandatory validation)              |
+| `/onboard`           | stack interview: fill `context/stack.md` with `confirmed from: user` tags |
+| `/report-gap`        | record a skill/rule gap into `docs/gaps.md`                               |
 
 ## Project context
 
@@ -318,6 +322,8 @@ a recurrence guard.
 | `npm run install:cline [-- --global]`      | Cline install (+ automatic skill export to `~/.cline/skills/`)                                       |
 | `npm run export:cline-skills`              | convert framework skills to the Cline UI format (`--dry-run`, `--stats`)                             |
 | `npm run context:detect`                   | auto-fill `context/stack.md` from the project's `package.json`                                       |
+| `npm run report-gap`                       | interactively record a skill/rule gap into `docs/gaps.md`                                            |
+| `npm run onboard`                          | stack interview for a new project → `context/stack.md` (then `detect-context --deep`)                |
 | `npm run coverage`                         | skill reachability and trigger token-budget report                                                   |
 | `npm run coverage:check`                   | the same in check mode (exit 1 on violations)                                                        |
 | `npm run coverage:html`                    | HTML coverage dashboard → `docs/coverage-report.html` (`--open`, `--out`)                            |

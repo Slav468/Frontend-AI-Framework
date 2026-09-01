@@ -60,6 +60,7 @@ typed, accessible, state-local, and covering its data states.
 
 - Props typed with unions for variants; composition over flag-creep.
 - State local and minimal; no derived state; hooks rules respected.
+- **useId**: ID generated with `:` colon — never use as CSS selector or as `.map()` key; only for unique element IDs (aria, form labels).
 - All four data states designed; keyboard + focus verified.
 
 ## Done-when

@@ -33,6 +33,8 @@ function run(script, args = [], opts = {}) {
   return spawnSync(node, [path.join(SCRIPTS, script), ...args], {
     cwd: opts.cwd || ROOT,
     encoding: "utf8",
+    input: opts.input,
+    env: opts.env || process.env,
   });
 }
 
@@ -823,4 +825,44 @@ test("release.js --changelog exits 1 on unknown section", () => {
   const r = spawnSync(node, [path.join(tmp, "scripts", "release.js"), "--changelog", "Unknown"], { cwd: tmp, encoding: "utf8" });
   assert.equal(r.status, 1);
   assert.match(r.stdout, /Unknown section/);
+});
+
+test("report-gap.js --add appends an entry and --list parses it", () => {
+  const tmp = makeTmp();
+  const gapFile = path.join(tmp, "gaps.md");
+  const r = run("report-gap.js", ["--add", "Test task", "missing-skill", "ctx", "exp"], { cwd: ROOT, env: { ...process.env, FAIF_GAPS_FILE: gapFile } });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /GAP-/);
+  const text = fs.readFileSync(gapFile, "utf8");
+  assert.match(text, /^## GAP-\d{8}-\d{3} — Test task$/m, "entry heading present");
+  assert.match(text, /\*\*Missing\*\*: missing-skill/);
+  assert.match(text, /\*\*Status\*\*: open/);
+  const list = run("report-gap.js", ["--list"], { cwd: ROOT, env: { ...process.env, FAIF_GAPS_FILE: gapFile } });
+  assert.equal(list.status, 0);
+  assert.match(list.stdout, /\[open\] GAP-/);
+});
+
+test("report-gap.js --resolve marks an open entry resolved", () => {
+  const tmp = makeTmp();
+  const gapFile = path.join(tmp, "gaps.md");
+  const add = run("report-gap.js", ["--add", "Task", "missing"], { cwd: ROOT, env: { ...process.env, FAIF_GAPS_FILE: gapFile } });
+  assert.equal(add.status, 0);
+  const id = add.stdout.match(/GAP-\d{8}-\d{3}/)[0];
+  const res = run("report-gap.js", ["--resolve", id], { cwd: ROOT, env: { ...process.env, FAIF_GAPS_FILE: gapFile } });
+  assert.equal(res.status, 0, res.stdout + res.stderr);
+  const text = fs.readFileSync(gapFile, "utf8");
+  assert.match(text, /\*\*Status\*\*: resolved/);
+});
+
+test("onboard.js parses and builds a stack.md template without answers", () => {
+  const tmp = makeTmp();
+  const r = run("onboard.js", [tmp], { cwd: ROOT, input: "\n\n\n\n\n\n", encoding: "utf8" });
+  // The script runs detect-context.js --deep on the fixture; no package.json
+  // means nothing to detect — exit code 0 either way.
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const stack = path.join(tmp, "context", "stack.md");
+  assert.ok(fs.existsSync(stack), "stack.md created");
+  const text = fs.readFileSync(stack, "utf8");
+  assert.match(text, /Framework/);
+  assert.match(text, /needs human/);
 });

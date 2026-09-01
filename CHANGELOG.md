@@ -12,7 +12,6 @@
   GitHub-слаги заголовков и явные `<a id=...>`/`<a name=...>`.
 - **Регрессионные тесты**: +9 fixture-тестов в `scripts/test/run-tests.js`
   покрывают каждое новое правило (41 тест всего).
-
 - **`docs/AUTHORING.md`** — the contributor entry point: how to add a skill /
   rule / workflow / command so every mechanical gate (fmcheck, simcheck,
   coverage reachability + token budget, linkcheck, manifest sync) stays green;
@@ -50,6 +49,18 @@
   контекст-жизненный цикл, справочник npm-скриптов, гейты валидации,
   troubleshooting и краткий контракт поведения для ИИ-агента. Ссылки добавлены
   в README (секция Install).
+
+- **`/report-gap`** — фиксация пробелов фреймворка: скрипт `npm run report-gap`
+  интерактивно записывает в `docs/gaps.md` задачу, чего не хватало
+  (скилл/правило/workflow), контекст и ожидание); `--add`/`--list`/`--resolve`
+  для неинтерактивного использования; каждая запись — кандидат на новый
+  скилл или триггер.
+
+- **`/onboard`** — быстрое интервью по стеку нового проекта: `npm run onboard`
+  задаёт 6 вопросов (фреймворк, язык, стилизация, состояние, тесты,
+  пакетный менеджер) и помечает ответы `confirmed from: user (<дата>)`
+  в `context/stack.md`, затем запускает `detect-context.js --deep` для фактов из
+  кода; поля без ответа остаются `needs human`.
 
 ### Changed
 

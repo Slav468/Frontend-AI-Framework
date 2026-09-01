@@ -39,6 +39,9 @@ wrong.
 
 - Baseline + after Profiler recordings; fix matched to the measured cause.
 - No speculative memoization added.
+- **useTransition**: urgent vs non-urgent update separation verified; `startTransition` wraps heavy state updates.
+- **useDeferredValue**: non-urgent values deferred; memoized child components show improved latency.
+- **useCallback/useMemo**: memoization only on profiler-proven spots; never memoize primitive `a + b` computations.
 
 ## Done-when
 

@@ -41,11 +41,15 @@ but shows old data". Use the tools that see the tree, not console.log luck.
 
 ## Checkpoints
 
-- Profiler/tree evidence collected before fixes; cause identified, not
-  guessed.
-- Fix at the cause (deps/derive/colocate), not a `useEffect` band-aid.
+- Profiler/tree evidence collected before fixes; cause identified, not guessed.
+- **useLayoutEffect**: considered only after useEffect proven insufficient; DOM measurements done synchronously before paint.
+- **useSyncExternalStore**: for concurrent mode safety; prevents Tearing; use when subscribing to browser APIs (window.innerWidth, etc.).
+- **useEffect race condition**: cleanup function with `ignore` flag prevents processing responses from unmounted component; anti-pattern: missing cleanup → setState-after-unmount warnings.
 
 ## Done-when
+
+- Profiler/tree evidence collected before fixes; cause identified, not guessed.
+- Fix at the cause (deps/derive/colocate), not a `useEffect` band-aid.
 
 - The symptom is gone, the root cause is stated with evidence, and a
   regression guard (test or lint rule like exhaustive-deps) is in place.

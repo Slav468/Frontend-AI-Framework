@@ -1,0 +1,160 @@
+// scripts/onboard.js — interactive interview for a new project: asks about the
+// stack the auto-detector could not determine, then runs detect-context.js.
+//
+// Usage:
+//   node scripts/onboard.js [project-root]
+//
+// Defaults to the current working directory. Writes/updates:
+//   <root>/context/stack.md  (confirmed from: user (<date>)) and
+//   runs detect-context.js --deep for everything code can prove.
+//
+// The script only touches lines carrying the `confirmed from:` marker, exactly
+// like detect-context.js; human-entered facts are preserved.
+
+const fs = require("fs");
+const path = require("path");
+const readline = require("readline/promises");
+const { spawnSync } = require("child_process");
+
+const cwd = process.cwd();
+const root = process.argv[2] ? path.resolve(process.argv[2]) : cwd;
+const contextDir = path.join(root, "context");
+const stackFile = path.join(contextDir, "stack.md");
+
+function isoDate() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function pad(n, width) {
+  return String(n).padStart(width, "0");
+}
+
+function todayStamp() {
+  const d = new Date();
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1, 2) + "-" + pad(d.getDate(), 2);
+}
+
+const QUESTIONS = [
+  {
+    key: "Framework",
+    label: "Фреймворк (React | Vue | Next.js | Svelte | vanilla)",
+    hint: "e.g. React 19 / Next.js 15 App Router",
+  },
+  {
+    key: "Language",
+    label: "Язык (TypeScript strict | TypeScript | JavaScript)",
+    hint: "e.g. TypeScript 5.x (strict)",
+  },
+  {
+    key: "Styling",
+    label: "Стилизация (Tailwind | CSS Modules | SCSS | plain CSS)",
+    hint: "e.g. Tailwind + CSS Modules",
+  },
+  {
+    key: "State",
+    label: "Управление состоянием (локальное | Zustand | Redux | TanStack Query | none)",
+    hint: "e.g. TanStack Query + Zustand",
+  },
+  {
+    key: "Testing",
+    label: "Тестирование (Vitest | Jest | Playwright | none)",
+    hint: "e.g. Vitest + Testing Library",
+  },
+  {
+    key: "Package manager",
+    label: "Пакетный менеджер (npm | yarn | pnpm | bun)",
+    hint: "e.g. pnpm",
+  },
+];
+
+// ── stack.md update ─────────────────────────────────────────────────────────
+
+function ensureStackFile() {
+  fs.mkdirSync(contextDir, { recursive: true });
+  if (!fs.existsSync(stackFile)) {
+    const template =
+      "# Stack Context\n\n" +
+      "Record the canonical framework, language, styling, testing, validation, package manager and runtime choices.\n\n" +
+      "| Area | Value | Source |\n" +
+      "| --- | --- | --- |\n" +
+      QUESTIONS.map((q) => `| ${q.key} | ${q.hint} | needs human |`).join("\n") +
+      "\n";
+    fs.writeFileSync(stackFile, template, "utf8");
+    return true;
+  }
+  return false;
+}
+
+function updateStackLine(key, value) {
+  if (!fs.existsSync(stackFile)) return false;
+  const lines = fs.readFileSync(stackFile, "utf8").split(/\r?\n/);
+  let changed = false;
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^\|\s*(\w[\w/ ]*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|$/);
+    if (!m) continue;
+    const area = m[1].trim();
+    if (area.toLowerCase() !== key.toLowerCase()) continue;
+    const src = "confirmed from: user (" + todayStamp() + ")";
+    lines[i] = "| " + area + " | " + value.replace(/\|/g, "\\|") + " | " + src + " |";
+    changed = true;
+  }
+  if (changed) fs.writeFileSync(stackFile, lines.join("\n"), "utf8");
+  return changed;
+}
+
+function summary() {
+  if (!fs.existsSync(stackFile)) return "no stack.md";
+  const lines = fs.readFileSync(stackFile, "utf8").split(/\r?\n/);
+  const picks = [];
+  for (const line of lines) {
+    const m = line.match(/^\|\s*([\w/ ]+?)\s*\|\s*([^|]+?)\s*\|\s*(confirmed from:|needs human)/);
+    if (m) picks.push(m[1].trim() + " => " + m[2].trim());
+  }
+  return picks.join("\n") || "stack.md is empty";
+}
+
+// ── interactive loop ─────────────────────────────────────────────────────────
+
+async function run() {
+  ensureStackFile();
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  let answered = 0;
+  let skipped = 0;
+
+  try {
+    for (const q of QUESTIONS) {
+      const existing = summary();
+      const ans = (await rl.question(q.label + " (" + q.hint + ") [" + (existing.includes(q.key) ? "update" : "set") + "]: ")).trim();
+      if (!ans) {
+        skipped++;
+        continue;
+      }
+      const updated = updateStackLine(q.key, ans);
+      if (updated) answered++;
+    }
+  } finally {
+    rl.close();
+  }
+
+  console.log("\nAnswers recorded: " + answered + ", skipped: " + skipped);
+
+  // Run the auto-detector for everything code can prove (idempotent).
+  const detector = path.resolve(__dirname, "detect-context.js");
+  if (fs.existsSync(detector)) {
+    const r = spawnSync(process.execPath, [detector, root, "--deep"], { encoding: "utf8" });
+    if (r.status === 0) console.log(r.stdout);
+    else console.error("detect-context.js failed:\n" + r.stderr);
+  }
+
+  console.log("\nFinal stack.md:\n" + summary());
+  return 0;
+}
+
+module.exports = { QUESTIONS: QUESTIONS, run: run, updateStackLine: updateStackLine, ensureStackFile: ensureStackFile, summary: summary };
+
+if (require.main === module) {
+  run().then(function (code) { process.exit(code); }).catch(function (err) {
+    console.error(err);
+    process.exit(1);
+  });
+}

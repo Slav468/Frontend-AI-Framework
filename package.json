@@ -14,6 +14,8 @@
 		"release": "node scripts/release.js",
 		"manifest": "node scripts/count.js",
 		"context:detect": "node scripts/detect-context.js",
+		"report-gap": "node scripts/report-gap.js",
+		"onboard": "node scripts/onboard.js",
 		"coverage": "node scripts/coverage.js",
 		"coverage:check": "node scripts/coverage.js --check",
 		"coverage:html": "node scripts/build-coverage.js",
