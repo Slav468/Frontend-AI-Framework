@@ -12,6 +12,10 @@
 - **`npm run health`** — агрегированная проверка здоровья репо: целостность
   npm-скриптов, version drift (package.json / MANIFEST / CHANGELOG / упоминания
   в docs), sync README+MANIFEST, отслеживаемые build-артефакты.
+- **`npm run evals:run`** — харнесс прогона evals: `scripts/run-evals.js`
+  выводит каталог с числом чек-пунктов, генерирует файл результата
+  `docs/evals/results/EVAL-XX-<дата>.md` (чек-лист + **Счёт**), `--score`
+  показывает тренд последних результатов.
 - **Tier-система скиллов** (закрывает GAP-001): необязательное поле
   frontmatter `tier: core|extended` (65 core-скиллов тегированы); `fmcheck`
   валидирует значение; `export-to-cline.js` получил `--tier core|extended|all`,

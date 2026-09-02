@@ -997,3 +997,31 @@ test("export-to-cline parses CRLF frontmatter; --global defaults to core tier", 
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /filtered 1 skills \(tier: core\)/);
 });
+
+test("run-evals.js lists evals and emits a result file with the checklist", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "run-evals.js");
+  fs.mkdirSync(path.join(tmp, "docs", "evals"), { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "docs", "evals", "EVAL-01-x.md"),
+    "---\nname: X\ndescription: d\n---\n\n# EVAL-01: Some task\n\n- **Сложность**: базовая\n\n## Задача\n\nDo the thing.\n\n## Чек-лист проверки\n\n- [ ] First\n- [ ] Second\n"
+  );
+  // list mode
+  let r = spawnSync(node, [path.join(tmp, "scripts", "run-evals.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /EVAL-01\s+\(.+,\s*2 checks\)\s+Some task/);
+  // emit a result file
+  r = spawnSync(node, [path.join(tmp, "scripts", "run-evals.js"), "EVAL-01"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const resultsDir = path.join(tmp, "docs", "evals", "results");
+  const files = fs.readdirSync(resultsDir).filter((f) => f.startsWith("EVAL-01-"));
+  assert.equal(files.length, 1, files.join(", "));
+  const text = fs.readFileSync(path.join(resultsDir, files[0]), "utf8");
+  assert.match(text, /- \[ \] First/);
+  assert.match(text, /- \[ \] Second/);
+  assert.match(text, /\*\*Счёт\*\*: 0\/2/);
+  // score mode shows the latest result
+  r = spawnSync(node, [path.join(tmp, "scripts", "run-evals.js"), "--score"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /EVAL-01\s+0\/2/);
+});

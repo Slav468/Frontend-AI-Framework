@@ -321,33 +321,34 @@ flowchart LR
 
 ## Справочник npm-скриптов
 
-| Скрипт                                     | Назначение                                                                                |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `npm run validate`                         | все 8 валидаторов одной командой                                                          |
-| `npm run validate:fast`                    | те же валидаторы параллельно (`scripts/validate-parallel.js`)                             |
-| `npm run validate:cline`                   | refscheck для cline-раскладки                                                             |
-| `npm run install:agent -- <adapter> [dir]` | установить фреймворк в проект агента                                                      |
-| `npm run install:cline [-- --global]`      | установка для Cline (+ автоэкспорт; `--global` — только core-тир)                         |
+| Скрипт                                     | Назначение                                                                                   |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `npm run validate`                         | все 8 валидаторов одной командой                                                             |
+| `npm run validate:fast`                    | те же валидаторы параллельно (`scripts/validate-parallel.js`)                                |
+| `npm run validate:cline`                   | refscheck для cline-раскладки                                                                |
+| `npm run install:agent -- <adapter> [dir]` | установить фреймворк в проект агента                                                         |
+| `npm run install:cline [-- --global]`      | установка для Cline (+ автоэкспорт; `--global` — только core-тир)                            |
 | `npm run export:cline-skills`              | конвертация скиллов в формат Cline UI (`--dry-run`, `--stats`, `--tier core\|extended\|all`) |
-| `npm run context:detect`                   | авто-заполнение `context/stack.md` из `package.json` проекта                              |
-| `npm run report-gap`                       | интерактивно зафиксировать пробел скилла/правила в `docs/gaps.md`                         |
-| `npm run onboard`                          | интервью по стеку нового проекта → `context/stack.md` (`detect-context --deep` после)     |
-| `npm run health`                           | агрегированная проверка репо: скрипты, version drift, sync MANIFEST, артефакты            |
-| `npm run evals:check`                      | валидация каталога эталонных задач `docs/evals/` (секции + ссылки на скиллы)              |
-| `npm run coverage`                         | отчёт о достижимости скиллов и токен-бюджетах триггеров                                   |
-| `npm run coverage:check`                   | то же в режиме проверки (exit 1 при нарушениях)                                           |
-| `npm run coverage:html`                    | HTML-дашборд покрытия → `docs/coverage-report.html` (`--open`, `--out`)                   |
-| `npm run coverage:dev`                     | локальный сервер для просмотра дашборда (`localhost:3000`)                                |
-| `npm run adr "<Title>"`                    | создать новый ADR в `docs/adr/` с автонумерацией                                          |
-| `npm run doctor [dir]`                     | проверить установленную копию по штампу `agent-version.json`                              |
-| `npm run release`                          | релиз: штампует `(unreleased)` секции, бампит версию, коммит и тег (`--dry-run` доступен) |
-| `npm run release -- --changelog <section>` | перенести conventional-коммиты в секцию CHANGELOG (`Added`/`Fixed`/`Breaking`)            |
-| `npm run manifest`                         | пересобрать `MANIFEST.json` и счётчики в README                                           |
-| `npm test`                                 | тесты валидаторов (`scripts/test/run-tests.js`)                                           |
-| `npm run test:examples`                    | CI примеров (`examples/run-ci.js`)                                                        |
-| `npm run type-check:examples`              | `tsc --noEmit` по примерам                                                                |
-| `npm run skillify`                         | свернуть скилл-копию generic workflow в дельту над CONTRACT (`--dry-run`)                 |
-| `npm run scenarioify`                      | регенерация тел плейбуков из типизированных данных                                        |
+| `npm run context:detect`                   | авто-заполнение `context/stack.md` из `package.json` проекта                                 |
+| `npm run report-gap`                       | интерактивно зафиксировать пробел скилла/правила в `docs/gaps.md`                            |
+| `npm run onboard`                          | интервью по стеку нового проекта → `context/stack.md` (`detect-context --deep` после)        |
+| `npm run health`                           | агрегированная проверка репо: скрипты, version drift, sync MANIFEST, артефакты               |
+| `npm run evals:check`                      | валидация каталога эталонных задач `docs/evals/` (секции + ссылки на скиллы)                 |
+| `npm run evals:run`                        | харнесс прогона evals: список, генерация файла результата, `--score` тренд                   |
+| `npm run coverage`                         | отчёт о достижимости скиллов и токен-бюджетах триггеров                                      |
+| `npm run coverage:check`                   | то же в режиме проверки (exit 1 при нарушениях)                                              |
+| `npm run coverage:html`                    | HTML-дашборд покрытия → `docs/coverage-report.html` (`--open`, `--out`)                      |
+| `npm run coverage:dev`                     | локальный сервер для просмотра дашборда (`localhost:3000`)                                   |
+| `npm run adr "<Title>"`                    | создать новый ADR в `docs/adr/` с автонумерацией                                             |
+| `npm run doctor [dir]`                     | проверить установленную копию по штампу `agent-version.json`                                 |
+| `npm run release`                          | релиз: штампует `(unreleased)` секции, бампит версию, коммит и тег (`--dry-run` доступен)    |
+| `npm run release -- --changelog <section>` | перенести conventional-коммиты в секцию CHANGELOG (`Added`/`Fixed`/`Breaking`)               |
+| `npm run manifest`                         | пересобрать `MANIFEST.json` и счётчики в README                                              |
+| `npm test`                                 | тесты валидаторов (`scripts/test/run-tests.js`)                                              |
+| `npm run test:examples`                    | CI примеров (`examples/run-ci.js`)                                                           |
+| `npm run type-check:examples`              | `tsc --noEmit` по примерам                                                                   |
+| `npm run skillify`                         | свернуть скилл-копию generic workflow в дельту над CONTRACT (`--dry-run`)                    |
+| `npm run scenarioify`                      | регенерация тел плейбуков из типизированных данных                                           |
 
 ## Валидаторы и гарантии качества
 

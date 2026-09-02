@@ -18,6 +18,7 @@
     "onboard": "node scripts/onboard.js",
     "health": "node scripts/health.js",
     "evals:check": "node scripts/evals-check.js",
+    "evals:run": "node scripts/run-evals.js",
     "coverage": "node scripts/coverage.js",
     "coverage:check": "node scripts/coverage.js --check",
     "coverage:html": "node scripts/build-coverage.js",
