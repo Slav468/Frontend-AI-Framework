@@ -117,7 +117,7 @@ Full usage guide: [USAGE.md](USAGE.md) (RU) · [USAGE.en.md](USAGE.en.md) (EN).
 | rules/      | coding & process rules (enriched library)             | 55 files  |
 | standards/  | verifiable quality standards                          | 14 files  |
 | personas/   | expert-reviewer perspectives                          | 21 files  |
-| skills/     | focused capability guides (delta over CONTRACT)       | 164 files |
+| skills/     | focused capability guides (delta over CONTRACT)       | 163 files |
 | workflows/  | repeatable processes                                  | 50 files  |
 | playbooks/  | end-to-end scenario playbooks (scenario-specific)     | 31 files  |
 | templates/  | scaffolding templates                                 | 38 files  |

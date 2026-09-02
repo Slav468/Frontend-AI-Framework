@@ -39,11 +39,18 @@ Write them when the variance is real, not to look clever.
 6. **Error messages matter**: over-clever conditional types produce
    unreadable mismatches — prefer two readable overloads over one
    inferno-level signature when errors get cryptic.
+7. **Name what you vary**: with multiple type parameters, use meaningful
+   names (`TItem`, `TResponse`) instead of a bare `T` — the name documents
+   what each parameter represents.
+8. **Prove the constraint works**: sanity-check a generic by trying an
+   invalid type at a call site — if it doesn't fail at compile time, the
+   constraint is doing nothing (and may be silently degrading to `any`).
 
 ## Checkpoints
 
 - Call sites need no explicit type arguments; constraints match usage.
 - No single-concrete-type generics; no `T = any` defaults.
+- Names of type parameters reflect their role; invalid usage is caught at compile time.
 
 ## Done-when
 

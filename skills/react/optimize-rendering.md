@@ -17,6 +17,16 @@ wrong.
 
 - A measurable jank: typing lag, scroll stutter, slow tab switches.
 
+## Compiler note
+
+If the React Compiler is enabled (React 19 stable path, `babel-plugin-react-compiler`
+in the build), automatic memoization already covers most hand-written
+`React.memo`/`useCallback`/`useMemo`. Treat manual memo as the exception, not
+the default: keep it for non-compiled boundaries (third-party components,
+store values, libs relying on referential equality) and for profiler-proven
+spots the compiler misses. Adding manual memo on top of the compiler adds
+overhead without a receipt — measure first.
+
 ## Method
 
 1. **Record the baseline**: Profiler trace of the slow interaction (render

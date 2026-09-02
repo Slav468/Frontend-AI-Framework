@@ -31,7 +31,7 @@ pattern, keyboard map and URL state matter more than the underline.
 4. **Content strategy**: lazy-render panels on first activation (heavy
    panels don't pay for unvisited tabs), keep mounted after (preserve form
    state) unless memory demands otherwise — decide per tab group.
-5. **Not-tabs**: if the tabs navigate between pages/routes, they're links —
+5. **Not-tabs**: if the tabs navigate between routes, they're links —
    style them as navigation with `aria-current`, don't fake panels.
 
 ## Checkpoints

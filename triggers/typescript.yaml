@@ -20,7 +20,6 @@ include:
     - typescript/api-types
     - typescript/create-types
     - typescript/design-generics
-    - typescript/generics
     - typescript/refactor-types
     - typescript/type-safe-errors
     - typescript/utility-types

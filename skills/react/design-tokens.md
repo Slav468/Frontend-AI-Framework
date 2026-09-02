@@ -19,15 +19,14 @@ Integrating design tokens (colors, spacing, typography) with React components.
 ## Theme Provider Pattern
 
 ```tsx
-// ThemeContext.tsx
+// ThemeContext.tsx (React 19: <Context> renders the provider, no .Provider)
 interface Theme {
 	colors: Record<string, string>;
 	spacing: Record<string, string>;
 }
 
-const ThemeContext = createContext<Theme>(defaultTheme);
+const ThemeContext = createContext<Theme>(null!);
 
-// Token mapping
 function ThemeProvider({
 	theme,
 	children,
@@ -35,19 +34,16 @@ function ThemeProvider({
 	theme: Theme;
 	children: ReactNode;
 }) {
-	const cssVars = Object.entries({
-		'--color-primary': theme.colors.primary,
-		'--color-background': theme.colors.background,
-		'--space-md': theme.spacing.md,
-	}).reduce((acc, [key, value]) => ({ ...acc, [key]: value }), {});
-
 	return (
-		<div style={cssVars}>
-			<ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>
-		</div>
+		<ThemeContext value={theme}>
+			{children}
+		</ThemeContext>
 	);
 }
 ```
+
+Strict Mode double-renders components in development; token/theme reads must be
+pure (no mutation of shared token objects inside render).
 
 ## Type-Safe Token Access
 

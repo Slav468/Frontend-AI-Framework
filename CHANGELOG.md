@@ -21,6 +21,14 @@
   description молча терялись — 36 скиллов были невидимы в UI Cline. Файлы
   нормализованы в LF, парсер экспорта устойчив к CRLF (+ регресс-тест).
   Закрывает GAP-002.
+- **Контент-аудит react/nextjs/typescript**: `react/performance.md` переписан
+  под React-Compiler эру (ручная мемоизация — исключение, а не правило;
+  виртуализация через TanStack Virtual, убран антипаттерн
+  `getDeleteHandler(item.id)`); `react/optimize-rendering.md` и
+  `react/design-tokens.md` получили compiler/React 19-ноты
+  (`<Context>` вместо `<Context.Provider>`, Strict Mode purity);
+  продублированный `typescript/generics.md` слит в `design-generics.md` и
+  удалён (уникальные пункты перенесены), ссылка убрана из триггера.
 
 - **Валидация по руководству Markdown**: `mdcheck` теперь проверяет синтаксис
   из `docs/markdown-basics.md` — уровни заголовков (макс. H6), alt-текст
