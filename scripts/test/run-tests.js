@@ -884,8 +884,8 @@ test("onboard.js records piped answers, including the Versions policy row", () =
   const r = run("onboard.js", [tmp], { cwd: ROOT, input, encoding: "utf8" });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   const text = fs.readFileSync(path.join(tmp, "context", "stack.md"), "utf8");
-  assert.match(text, /\| Framework\s*\| React 19 \| confirmed from: user \(/, "framework answer recorded");
-  assert.match(text, /\| Versions policy\s*\| pinned by user: node@20 \| confirmed from: user \(/, "versions policy recorded");
+  assert.match(text, /\| Framework\s*\| React 19 \| confirmed from: user \([^)]*\) — version unverified/, "framework answer recorded and marked version-unverified");
+  assert.match(text, /\| Versions policy\s*\| pinned by user: node@20 \| confirmed from: user \([^)]*\)\s*\|/, "versions policy recorded without the unverified marker");
 });
 
 test("evals-check.js passes on the real catalog", () => {

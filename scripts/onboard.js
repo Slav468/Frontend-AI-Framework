@@ -43,12 +43,12 @@ const QUESTIONS = [
   {
     key: "Framework",
     label: "Фреймворк (React | Vue | Next.js | Svelte | vanilla)",
-    hint: "e.g. React 19 / Next.js 15 App Router",
+    hint: "e.g. Next.js App Router / Vite + React / Vue",
   },
   {
     key: "Language",
     label: "Язык (TypeScript strict | TypeScript | JavaScript)",
-    hint: "e.g. TypeScript 5.x (strict)",
+    hint: "e.g. TypeScript (strict)",
   },
   {
     key: "Styling",
@@ -73,7 +73,7 @@ const QUESTIONS = [
   {
     key: "Versions policy",
     label: "Политика версий (follow package.json | pinned by user | latest stable)",
-    hint: "e.g. follow package.json (default) / pinned: tailwind@3, node@20",
+    hint: "e.g. follow package.json / pinned by user: <pkg>@<version> / latest stable",
   },
 ];
 
@@ -99,12 +99,18 @@ function updateStackLine(key, value) {
   if (!fs.existsSync(stackFile)) return false;
   const lines = fs.readFileSync(stackFile, "utf8").split(/\r?\n/);
   let changed = false;
+  // A user-typed answer carrying a version number ("React 19") is a claim, not
+  // a verified fact — mark it so detect-context/package.json visibly wins
+  // (rules/general/tech-versions.md). The Versions policy row legitimately
+  // contains version syntax ("pinned by user: node@20") and is exempt.
+  const versiony = /^versions policy$/i.test(key) ? false : /\d/.test(value);
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(/^\|\s*(\w[\w/ ]*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|$/);
     if (!m) continue;
     const area = m[1].trim();
     if (area.toLowerCase() !== key.toLowerCase()) continue;
-    const src = "confirmed from: user (" + todayStamp() + ")";
+    let src = "confirmed from: user (" + todayStamp() + ")";
+    if (versiony) src += " — version unverified, package.json wins";
     lines[i] = "| " + area + " | " + value.replace(/\|/g, "\\|") + " | " + src + " |";
     changed = true;
   }
