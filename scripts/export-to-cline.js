@@ -34,6 +34,9 @@ const flags = {
   dryRun: argv.includes("--dry-run") || argv.includes("-n"),
   stats: argv.includes("--stats") || argv.includes("-s"),
   help: argv.includes("--help") || argv.includes("-h"),
+  // --prune: after writing, delete target skill dirs that are not part of the
+  // current export set (removes stale skills left by older exports).
+  prune: argv.includes("--prune"),
   // --tier <t> or --tier=<t>; explicit only when the user passed the flag.
   tierExplicit: false,
   tier: "all",
@@ -202,6 +205,7 @@ function main() {
   let filtered = 0;
   const byCat = {};
   const byTier = { core: 0, extended: 0 };
+  const writtenNames = new Set();
 
   for (const skill of skills) {
     const fm = parseFrontmatter(skill.content);
@@ -213,6 +217,7 @@ function main() {
 
     byCat[skill.cat] = (byCat[skill.cat] || 0) + 1;
     byTier[tier]++;
+    writtenNames.add(skill.name);
 
     if (!flags.dryRun) {
       const outDir = path.join(SKILLS_OUT, skill.name);
@@ -222,10 +227,22 @@ function main() {
     written++;
   }
 
+  // Prune stale skill dirs in the target that the current export set no
+  // longer contains (renames, removals, tier changes with --prune).
+  let pruned = 0;
+  if (flags.prune && !flags.dryRun && fs.existsSync(SKILLS_OUT)) {
+    for (const entry of fs.readdirSync(SKILLS_OUT, { withFileTypes: true })) {
+      if (!entry.isDirectory() || writtenNames.has(entry.name)) continue;
+      fs.rmSync(path.join(SKILLS_OUT, entry.name), { recursive: true, force: true });
+      pruned++;
+    }
+  }
+
   if (flags.dryRun) {
     console.log(`[dry-run] would write ${written} skills, skip ${skipped}, filtered ${filtered} (tier: ${flags.tier})`);
   } else {
     console.log(`written ${written} Cline UI skills to ${SKILLS_OUT}`);
+    if (pruned > 0) console.log(`pruned ${pruned} stale skill dirs from ${SKILLS_OUT}`);
     if (skipped > 0) {
       console.log(`skipped ${skipped} skills (no description):`);
       skippedNames.forEach((n) => console.log(`  - ${n}`));

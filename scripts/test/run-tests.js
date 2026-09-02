@@ -998,6 +998,33 @@ test("export-to-cline parses CRLF frontmatter; --global defaults to core tier", 
   assert.match(r.stdout, /filtered 1 skills \(tier: core\)/);
 });
 
+test("export-to-cline --prune removes stale skill dirs from the target", () => {
+  const tmp = makeTmp();
+  fixtureExport(tmp);
+  const skillsDir = path.join(tmp, "skills", "x");
+  fs.mkdirSync(skillsDir, { recursive: true });
+  fixtureSkill(skillsDir, "Keep One", "core");
+  const home = path.join(tmp, "cline-home");
+  const staleDir = path.join(home, "skills", "removed-long-ago");
+  fs.mkdirSync(staleDir, { recursive: true });
+  fs.writeFileSync(path.join(staleDir, "SKILL.md"), "stale");
+  // a stray file at the top level must survive the prune (dirs only)
+  fs.mkdirSync(path.join(home, "skills"), { recursive: true });
+  fs.writeFileSync(path.join(home, "skills", "README.md"), "keep me");
+
+  const r = spawnSync(
+    node,
+    [path.join(tmp, "scripts", "export-to-cline.js"), "--global", "--tier", "all", "--prune"],
+    { cwd: tmp, encoding: "utf8", env: { ...process.env, CLINE_HOME: home } }
+  );
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /written 1 Cline UI skills/);
+  assert.match(r.stdout, /pruned 1 stale skill dirs/);
+  assert.ok(fs.existsSync(path.join(home, "skills", "keep-one", "SKILL.md")));
+  assert.ok(!fs.existsSync(staleDir));
+  assert.ok(fs.existsSync(path.join(home, "skills", "README.md")), "top-level files must not be pruned");
+});
+
 test("run-evals.js lists evals and emits a result file with the checklist", () => {
   const tmp = makeTmp();
   fixtureScript(tmp, "run-evals.js");

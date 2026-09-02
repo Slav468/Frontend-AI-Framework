@@ -119,7 +119,9 @@ npm run install:cline -- --global      # слои → ~/.cline/ (одна коп
 
 Интерфейс Cline читает скиллы только из `~/.cline/skills/<имя>/SKILL.md`,
 поэтому `install:cline` после копирования слоёв автоматически запускает
-`export-to-cline.js`: 162 скилла фреймворка конвертируются в формат Cline UI.
+`export-to-cline.js --global --prune` (всегда в глобальный home — и при
+`--global`, и при per-project установке; устаревшие каталоги скиллов
+вычищаются). 161 скилл фреймворка конвертируется в формат Cline UI.
 Ручной запуск и опции:
 
 ```bash
@@ -129,13 +131,13 @@ npm run export:cline-skills -- --stats   # разбивка по категор�
 ```
 
 **Тиры (tier).** У скилла есть необязательное поле frontmatter `tier:`
-(`core` | `extended`, по умолчанию `extended`). Глобальная установка
-(`--global`) по умолчанию экспортирует только core-тир (65 скиллов), чтобы UI
-оставался обозримым; per-project установка — все 162:
+(`core` | `extended`, по умолчанию `extended`). Экспорт в глобальный home по
+умолчанию берёт только core-тир (64 скилла), чтобы UI оставался обозримым;
+полный набор — флагом `--tier all` (или `FAIF_EXPORT_TIER=all` при установке):
 
 ```bash
-npm run export:cline-skills -- --global          # только core (65)
-npm run export:cline-skills -- --global --tier all  # все 162
+npm run export:cline-skills -- --global          # только core (64)
+npm run export:cline-skills -- --global --tier all  # все 161
 npm run export:cline-skills -- --tier extended   # только extended
 ```
 
@@ -327,7 +329,7 @@ flowchart LR
 | `npm run validate:fast`                    | те же валидаторы параллельно (`scripts/validate-parallel.js`)                                |
 | `npm run validate:cline`                   | refscheck для cline-раскладки                                                                |
 | `npm run install:agent -- <adapter> [dir]` | установить фреймворк в проект агента                                                         |
-| `npm run install:cline [-- --global]`      | установка для Cline (+ автоэкспорт; `--global` — только core-тир)                            |
+| `npm run install:cline [-- --global]`      | установка для Cline (+ автоэкспорт core в глобальный home; `--global` — плюс слои в home)    |
 | `npm run export:cline-skills`              | конвертация скиллов в формат Cline UI (`--dry-run`, `--stats`, `--tier core\|extended\|all`) |
 | `npm run context:detect`                   | авто-заполнение `context/stack.md` из `package.json` проекта                                 |
 | `npm run report-gap`                       | интерактивно зафиксировать пробел скилла/правила в `docs/gaps.md`                            |

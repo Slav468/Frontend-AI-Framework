@@ -78,13 +78,19 @@ function gitSha() {
 }
 
 function runExportSkills(args) {
-  // Always export skills to the global cline home (not per-project)
+  // Cline reads skills only from the global home (~/.cline/skills/), never
+  // per-project — so the export targets the global home on every install
+  // (matching this file's header promise). Default tier for a global export
+  // is "core"; pass FAIF_EXPORT_TIER=all to override.
   const skillsHome = resolveAgentHome("cline", { global: true });
   const skillsDir = path.join(skillsHome, "skills");
   console.log(`exporting skills to ${skillsDir}`);
 
-  const exportArgs = [path.join(__dirname, "export-to-cline.js")];
-  if (args && args.global) exportArgs.push("--global");
+  const exportArgs = [path.join(__dirname, "export-to-cline.js"), "--global", "--prune"];
+  const tier = process.env.FAIF_EXPORT_TIER;
+  if (tier && ["core", "extended", "all"].includes(tier)) {
+    exportArgs.push("--tier", tier);
+  }
 
   const r = spawnSync("node", exportArgs, {
     cwd: ROOT,

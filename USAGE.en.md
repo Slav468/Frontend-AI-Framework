@@ -121,9 +121,10 @@ platform default. Environment variables: `CLINE_HOME`, `CLAUDE_HOME`,
 ### Exporting skills to the Cline UI
 
 The Cline UI reads skills only from `~/.cline/skills/<name>/SKILL.md`, so
-`install:cline` automatically runs `export-to-cline.js` after copying layers:
-the framework's 162 skills are converted to the Cline UI format. Manual run
-and options:
+`install:cline` automatically runs `export-to-cline.js --global --prune`
+after copying layers (always to the global home — both for `--global` and
+per-project installs; stale skill dirs are pruned). The framework's 161
+skills are converted to the Cline UI format. Manual run and options:
 
 ```bash
 npm run export:cline-skills              # export to the global Cline home
@@ -132,13 +133,13 @@ npm run export:cline-skills -- --stats   # breakdown by category and tier
 ```
 
 **Tiers.** Each skill carries an optional frontmatter field `tier:`
-(`core` | `extended`, default `extended`). A global install (`--global`)
-exports only the core tier by default (65 skills) to keep the UI navigable;
-a per-project install exports all 162:
+(`core` | `extended`, default `extended`). An export to the global home
+takes only the core tier by default (64 skills) to keep the UI navigable;
+the full set — with `--tier all` (or `FAIF_EXPORT_TIER=all` on install):
 
 ```bash
-npm run export:cline-skills -- --global          # core only (65)
-npm run export:cline-skills -- --global --tier all  # all 162
+npm run export:cline-skills -- --global          # core only (64)
+npm run export:cline-skills -- --global --tier all  # all 161
 npm run export:cline-skills -- --tier extended   # extended only
 ```
 
