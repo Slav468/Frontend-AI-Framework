@@ -34,11 +34,7 @@ function ThemeProvider({
 	theme: Theme;
 	children: ReactNode;
 }) {
-	return (
-		<ThemeContext value={theme}>
-			{children}
-		</ThemeContext>
-	);
+	return <ThemeContext value={theme}>{children}</ThemeContext>;
 }
 ```
 
