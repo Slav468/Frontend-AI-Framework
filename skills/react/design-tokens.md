@@ -19,7 +19,8 @@ Integrating design tokens (colors, spacing, typography) with React components.
 ## Theme Provider Pattern
 
 ```tsx
-// ThemeContext.tsx (React 19: <Context> renders the provider, no .Provider)
+// ThemeContext.tsx (React 19: <Context> renders the provider, no .Provider;
+// on React <=18 use <ThemeContext.Provider> — see rules/frontend/react-18.md)
 interface Theme {
 	colors: Record<string, string>;
 	spacing: Record<string, string>;

@@ -294,6 +294,16 @@ Two policies keep this honest: `policies/context/context-truthfulness.md`
 (never fabricate facts) and `policies/context/clarify-policy.md` (ask only
 what matters).
 
+### Technology versions
+
+`rules/general/tech-versions.md` defines the version source-of-truth hierarchy:
+(1) an explicit user instruction in the task → (2) the installed versions from
+`package.json` → (3) decisions locked in `context/stack.md` → (4) latest
+stable — greenfield only. The agent must verify the installed version before
+using that version's APIs and must not mix majors (React 18/19 deltas live in
+separate rule files). The resolved policy is recorded in the `Versions policy`
+row of `context/stack.md` — question #7 in `/onboard`.
+
 ## Skills, standards, workflows, playbooks
 
 All of these are **deltas** over contracts, not self-contained tutorials:

@@ -867,7 +867,7 @@ test("report-gap.js --resolve marks an open entry resolved", () => {
 
 test("onboard.js parses and builds a stack.md template without answers", () => {
   const tmp = makeTmp();
-  const r = run("onboard.js", [tmp], { cwd: ROOT, input: "\n\n\n\n\n\n", encoding: "utf8" });
+  const r = run("onboard.js", [tmp], { cwd: ROOT, input: "\n\n\n\n\n\n\n", encoding: "utf8" });
   // The script runs detect-context.js --deep on the fixture; no package.json
   // means nothing to detect — exit code 0 either way.
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -876,6 +876,16 @@ test("onboard.js parses and builds a stack.md template without answers", () => {
   const text = fs.readFileSync(stack, "utf8");
   assert.match(text, /Framework/);
   assert.match(text, /needs human/);
+});
+
+test("onboard.js records piped answers, including the Versions policy row", () => {
+  const tmp = makeTmp();
+  const input = ["React 19", "", "", "", "vitest", "pnpm", "pinned by user: node@20", ""].join("\n");
+  const r = run("onboard.js", [tmp], { cwd: ROOT, input, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const text = fs.readFileSync(path.join(tmp, "context", "stack.md"), "utf8");
+  assert.match(text, /\| Framework\s*\| React 19 \| confirmed from: user \(/, "framework answer recorded");
+  assert.match(text, /\| Versions policy\s*\| pinned by user: node@20 \| confirmed from: user \(/, "versions policy recorded");
 });
 
 test("evals-check.js passes on the real catalog", () => {

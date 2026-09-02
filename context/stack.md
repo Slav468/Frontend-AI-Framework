@@ -4,18 +4,19 @@ Record the canonical framework, language, styling, testing, validation, package 
 
 ## Fill-in template
 
-| Area               | Value                                          | Source                                                                                         |
-| ------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Framework          | e.g. Next.js 15 App Router / Vite + React 19   | confirmed from: `package.json`                                                                 |
-| Language           | e.g. TypeScript 5.x (strict)                   | confirmed from: `tsconfig.json`                                                                |
-| Styling            | e.g. Tailwind / CSS Modules + SCSS             | confirmed from: `package.json`+config                                                          |
-| Naming methodology | e.g. BEM / ITCSS / CSS Modules / utility-first | confirmed from: class patterns in code; else ask human (`rules/styling/naming-methodology.md`) |
-| State              | e.g. TanStack Query + Zustand                  | confirmed from: `package.json`                                                                 |
-| Forms / validation | e.g. react-hook-form + zod                     | confirmed from: `package.json`                                                                 |
-| Testing            | e.g. Vitest + Testing Library + Playwright     | confirmed from: `package.json`                                                                 |
-| Package manager    | e.g. pnpm (see `package.json` if uncertain)    | confirmed from: `package.json`/lockfile                                                        |
-| Runtime / target   | e.g. Node 22, modern browsers                  | confirmed from: `.nvmrc`/config                                                                |
-| Auth               | e.g. NextAuth / custom JWT                     | confirmed from: config/usage; else needs human                                                 |
+| Area               | Value                                                  | Source                                                                                         |
+| ------------------ | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Framework          | e.g. Next.js 15 App Router / Vite + React 19           | confirmed from: `package.json`                                                                 |
+| Language           | e.g. TypeScript 5.x (strict)                           | confirmed from: `tsconfig.json`                                                                |
+| Styling            | e.g. Tailwind / CSS Modules + SCSS                     | confirmed from: `package.json`+config                                                          |
+| Naming methodology | e.g. BEM / ITCSS / CSS Modules / utility-first         | confirmed from: class patterns in code; else ask human (`rules/styling/naming-methodology.md`) |
+| State              | e.g. TanStack Query + Zustand                          | confirmed from: `package.json`                                                                 |
+| Forms / validation | e.g. react-hook-form + zod                             | confirmed from: `package.json`                                                                 |
+| Testing            | e.g. Vitest + Testing Library + Playwright             | confirmed from: `package.json`                                                                 |
+| Package manager    | e.g. pnpm (see `package.json` if uncertain)            | confirmed from: `package.json`/lockfile                                                        |
+| Runtime / target   | e.g. Node 22, modern browsers                          | confirmed from: `.nvmrc`/config                                                                |
+| Versions policy    | follow `package.json` / pinned by user / latest stable | provided by user; default: follow `package.json` (`rules/general/tech-versions.md`)            |
+| Auth               | e.g. NextAuth / custom JWT                             | confirmed from: config/usage; else needs human                                                 |
 
 ## Methodology choices (locked at project start)
 

@@ -114,7 +114,7 @@ Full usage guide: [USAGE.md](USAGE.md) (RU) · [USAGE.en.md](USAGE.en.md) (EN).
 | triggers/   | topic routing (paths/keywords) + INDEX                | 22 files  |
 | context/    | project facts (fill-in templates + sourcing)          | 10 files  |
 | commands/   | `/`-style task entry points                           | 21 files |
-| rules/      | coding & process rules (enriched library)             | 55 files  |
+| rules/      | coding & process rules (enriched library)             | 56 files |
 | standards/  | verifiable quality standards                          | 14 files  |
 | personas/   | expert-reviewer perspectives                          | 21 files  |
 | skills/     | focused capability guides (delta over CONTRACT)       | 163 files |

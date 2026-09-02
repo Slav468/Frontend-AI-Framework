@@ -18,8 +18,13 @@ const { spawnSync } = require("child_process");
 
 const cwd = process.cwd();
 const root = process.argv[2] ? path.resolve(process.argv[2]) : cwd;
-const contextDir = path.join(root, "context");
-const stackFile = path.join(contextDir, "stack.md");
+// Same layout fallback as detect-context.js: repo-root context/ or the
+// agent layout installed by install-agent (<root>/.cline/context).
+const CONTEXT_CANDIDATES = ["context", ".cline/context"];
+const contextDir = CONTEXT_CANDIDATES.map((d) => path.join(root, d)).find((d) =>
+  fs.existsSync(d)
+);
+const stackFile = contextDir ? path.join(contextDir, "stack.md") : path.join(root, "context", "stack.md");
 
 function isoDate() {
   return new Date().toISOString().slice(0, 10);
@@ -65,12 +70,17 @@ const QUESTIONS = [
     label: "Пакетный менеджер (npm | yarn | pnpm | bun)",
     hint: "e.g. pnpm",
   },
+  {
+    key: "Versions policy",
+    label: "Политика версий (follow package.json | pinned by user | latest stable)",
+    hint: "e.g. follow package.json (default) / pinned: tailwind@3, node@20",
+  },
 ];
 
 // ── stack.md update ─────────────────────────────────────────────────────────
 
 function ensureStackFile() {
-  fs.mkdirSync(contextDir, { recursive: true });
+  fs.mkdirSync(path.dirname(stackFile), { recursive: true });
   if (!fs.existsSync(stackFile)) {
     const template =
       "# Stack Context\n\n" +
@@ -117,14 +127,32 @@ function summary() {
 
 async function run() {
   ensureStackFile();
-  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   let answered = 0;
   let skipped = 0;
+
+  // Interactive TTY → real prompts. Piped input (agents, scripts) → readline
+  // races: 'line' events fire before the first question() awaits them, so
+  // answers would be silently lost. Read the whole pipe upfront instead.
+  const interactive = Boolean(process.stdin.isTTY);
+  const piped = interactive ? [] : fs.readFileSync(0, "utf8").split(/\r?\n/);
+  if (!interactive && piped.length && piped[piped.length - 1] === "") piped.pop();
+  const rl = interactive ? readline.createInterface({ input: process.stdin, output: process.stdout }) : null;
 
   try {
     for (const q of QUESTIONS) {
       const existing = summary();
-      const ans = (await rl.question(q.label + " (" + q.hint + ") [" + (existing.includes(q.key) ? "update" : "set") + "]: ")).trim();
+      let ans = "";
+      if (interactive) {
+        try {
+          ans = (await rl.question(q.label + " (" + q.hint + ") [" + (existing.includes(q.key) ? "update" : "set") + "]: ")).trim();
+        } catch (err) {
+          // stdin closed (EOF) — stop the interview gracefully.
+          skipped += QUESTIONS.length - QUESTIONS.indexOf(q);
+          break;
+        }
+      } else {
+        ans = (piped[QUESTIONS.indexOf(q)] ?? "").trim();
+      }
       if (!ans) {
         skipped++;
         continue;
@@ -133,7 +161,7 @@ async function run() {
       if (updated) answered++;
     }
   } finally {
-    rl.close();
+    if (rl) rl.close();
   }
 
   console.log("\nAnswers recorded: " + answered + ", skipped: " + skipped);
