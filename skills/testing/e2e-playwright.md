@@ -1,6 +1,7 @@
 ---
 name: E2E Playwright
 description: Write reliable end-to-end tests with Playwright for the few critical user journeys — resilient selectors, web-first assertions, retries, and CI friendliness.
+tier: core
 tags:
   - testing
   - e2e

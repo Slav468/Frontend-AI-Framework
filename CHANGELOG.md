@@ -12,6 +12,15 @@
 - **`npm run health`** — агрегированная проверка здоровья репо: целостность
   npm-скриптов, version drift (package.json / MANIFEST / CHANGELOG / упоминания
   в docs), sync README+MANIFEST, отслеживаемые build-артефакты.
+- **Tier-система скиллов** (закрывает GAP-001): необязательное поле
+  frontmatter `tier: core|extended` (65 core-скиллов тегированы); `fmcheck`
+  валидирует значение; `export-to-cline.js` получил `--tier core|extended|all`,
+  а `install:cline --global` экспортирует только core по умолчанию.
+- **Фикс CRLF-экспорта**: 37 файлов скиллов имели CRLF-окончания, из-за которых
+  `(.*)$` в парсере frontmatter не матчился (`.` не матчит `\r`) и name/
+  description молча терялись — 36 скиллов были невидимы в UI Cline. Файлы
+  нормализованы в LF, парсер экспорта устойчив к CRLF (+ регресс-тест).
+  Закрывает GAP-002.
 
 - **Валидация по руководству Markdown**: `mdcheck` теперь проверяет синтаксис
   из `docs/markdown-basics.md` — уровни заголовков (макс. H6), alt-текст

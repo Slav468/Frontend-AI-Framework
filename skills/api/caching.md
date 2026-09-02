@@ -1,6 +1,7 @@
 ---
 name: Skill: Implement API-Layer Caching
 description: Implement API-Layer Caching — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
+tier: core
 ---
 
 # Skill: Implement API-Layer Caching

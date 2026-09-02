@@ -1,6 +1,7 @@
 ---
 name: Create Api Service
 description: Build a typed service module for a backend domain — single request core, runtime-validated contracts, normalized errors, cancellation — not per-component fetch calls.
+tier: core
 tags:
   - api
 ---

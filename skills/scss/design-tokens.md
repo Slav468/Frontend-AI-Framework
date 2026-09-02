@@ -1,6 +1,7 @@
 ---
 name: Design Tokens
 description: Define and evolve the design token scale — colors, spacing, type, radii, motion — so values have one source of truth and themes stay swappable.
+tier: core
 tags:
   - scss
   - design-system

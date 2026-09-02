@@ -1,6 +1,7 @@
 ---
 name: Create Page
 description: Build a Next.js route (page/layout) with deliberate rendering model, correct data fetching, streaming boundaries and route-level error/SEO handling.
+tier: core
 tags:
   - nextjs
 ---

@@ -1,6 +1,7 @@
 ---
 name: Core Web Vitals
 description: Diagnose and fix Core Web Vitals — LCP, CLS, INP — with metric-specific causes and fixes, verified by lab and field measurement against thresholds.
+tier: core
 tags:
   - optimization
 ---

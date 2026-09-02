@@ -1,6 +1,7 @@
 ---
 name: Bug Investigation
 description: Investigate and resolve a focused frontend problem using evidence, root-cause analysis and regression prevention.
+tier: core
 tags:
   - debugging
 ---

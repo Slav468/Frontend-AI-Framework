@@ -6,9 +6,13 @@
 //      (title from H1, description from frontmatter, body as content)
 //   3. Preserves existing Cline-native skills (no FAIF frontmatter)
 //   4. Skips FAIF skills without a description in frontmatter
+//   5. Tier filter: skills carry an optional `tier:` frontmatter field
+//      ("core" | "extended", default "extended"). --global defaults to
+//      exporting only core skills; pass --tier all to override.
 //
 // Usage: node scripts/export-to-cline.js [flags]
-//   --global, -g    use agent home (~/.cline), not per-project
+//   --global, -g    use agent home (~/.cline), not per-project (tier: core)
+//   --tier <t>      core | extended | all (default: core for --global, else all)
 //   --dry-run, -n  show what would be done, don't write files
 //   --stats, -s    show category breakdown
 //   --help, -h     show this message
@@ -30,7 +34,26 @@ const flags = {
   dryRun: argv.includes("--dry-run") || argv.includes("-n"),
   stats: argv.includes("--stats") || argv.includes("-s"),
   help: argv.includes("--help") || argv.includes("-h"),
+  // --tier <t> or --tier=<t>; explicit only when the user passed the flag.
+  tierExplicit: false,
+  tier: "all",
 };
+{
+  const idx = argv.findIndex((a) => a === "--tier" || a.startsWith("--tier="));
+  if (idx !== -1) {
+    const val = argv[idx].startsWith("--tier=")
+      ? argv[idx].slice(7)
+      : argv[idx + 1];
+    if (!val || !["core", "extended", "all"].includes(val)) {
+      console.error("--tier must be one of: core, extended, all");
+      process.exit(1);
+    }
+    flags.tier = val;
+    flags.tierExplicit = true;
+  }
+}
+// Global installs default to the core set so the agent UI stays navigable.
+if (!flags.tierExplicit && flags.global) flags.tier = "core";
 
 if (flags.help) {
   const script = path.basename(__filename);
@@ -38,7 +61,9 @@ if (flags.help) {
 
 Usage:
   node ${script}                # per-project: ./cline/skills/
-  node ${script} --global       # global: ~/.cline/skills/
+  node ${script} --global       # global: ~/.cline/skills/ (core tier only)
+  node ${script} --global --tier all   # global: all skills
+  node ${script} --tier core     # per-project, only core skills
   node ${script} --dry-run       # preview without writing
   node ${script} --stats        # show category breakdown
 
@@ -52,7 +77,7 @@ Supported agents: ${Object.keys(AGENTS).join(", ")}
 }
 
 const SKILLS_OUT = resolveSkillsDir("cline", { global: flags.global });
-console.log(`target: ${SKILLS_OUT}`);
+console.log(`target: ${SKILLS_OUT} (tier: ${flags.tier})`);
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -84,7 +109,11 @@ function readSkills() {
 }
 
 function parseFrontmatter(content) {
-  if (!content.startsWith("---")) return {};
+  // Normalize CRLF: "(.*)$" in the per-line regex below cannot match a
+  // trailing \r (dot excludes line terminators), which silently dropped
+  // name/description for CRLF-checked-out skills.
+  if (!content.replace(/\r\n/g, "\n").startsWith("---")) return {};
+  content = content.replace(/\r\n/g, "\n");
   const end = content.indexOf("---", 3);
   if (end === -1) return {};
   const yaml = content.slice(4, end);
@@ -120,7 +149,7 @@ function parseFrontmatter(content) {
 }
 
 function extractTitle(content) {
-  const m = content.match(/^#\s+(.+)$/m);
+  const m = content.replace(/\r\n/g, "\n").match(/^#\s+(.+)$/m);
   return m ? m[1] : "Untitled";
 }
 
@@ -169,13 +198,21 @@ function main() {
 
   let written = 0;
   let skipped = 0;
+  const skippedNames = [];
+  let filtered = 0;
   const byCat = {};
+  const byTier = { core: 0, extended: 0 };
 
   for (const skill of skills) {
+    const fm = parseFrontmatter(skill.content);
+    const tier = fm.tier === "core" ? "core" : "extended";
+    if (flags.tier !== "all" && tier !== flags.tier) { filtered++; continue; }
+
     const skillMd = buildSkillMd(skill);
-    if (!skillMd) { skipped++; continue; }
+    if (!skillMd) { skipped++; skippedNames.push(`${skill.cat}/${skill.name}`); continue; }
 
     byCat[skill.cat] = (byCat[skill.cat] || 0) + 1;
+    byTier[tier]++;
 
     if (!flags.dryRun) {
       const outDir = path.join(SKILLS_OUT, skill.name);
@@ -186,10 +223,14 @@ function main() {
   }
 
   if (flags.dryRun) {
-    console.log(`[dry-run] would write ${written} skills, skip ${skipped}`);
+    console.log(`[dry-run] would write ${written} skills, skip ${skipped}, filtered ${filtered} (tier: ${flags.tier})`);
   } else {
     console.log(`written ${written} Cline UI skills to ${SKILLS_OUT}`);
-    if (skipped > 0) console.log(`skipped ${skipped} skills (no description)`);
+    if (skipped > 0) {
+      console.log(`skipped ${skipped} skills (no description):`);
+      skippedNames.forEach((n) => console.log(`  - ${n}`));
+    }
+    if (filtered > 0) console.log(`filtered ${filtered} skills (tier: ${flags.tier})`);
   }
 
   if (flags.stats) {
@@ -197,6 +238,7 @@ function main() {
     Object.entries(byCat)
       .sort((a, b) => b[1] - a[1])
       .forEach(([k, v]) => console.log(`  ${k}: ${v}`));
+    console.log(`by tier: core ${byTier.core}, extended ${byTier.extended}`);
   }
 }
 

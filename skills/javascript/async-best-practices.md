@@ -1,6 +1,7 @@
 ---
 name: Async Best Practices
 description: Patterns for predictable, cancellable async code — AbortController, throttling/debouncing, parallel vs sequential execution.
+tier: core
 tags:
   - javascript
 ---

@@ -1,6 +1,7 @@
 ---
 name: Refactor Component
 description: Restructure an existing component without changing behavior — extract hooks/subcomponents, untangle props and state — with a characterization safety net first.
+tier: core
 tags:
   - react
 ---

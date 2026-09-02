@@ -930,3 +930,70 @@ test("release.js bumps version mentions in README/USAGE docs", () => {
   assert.match(fs.readFileSync(path.join(tmp, "README.md"), "utf8"), /v1\.4\.0/);
   assert.doesNotMatch(fs.readFileSync(path.join(tmp, "USAGE.md"), "utf8"), /v1\.2\.0/);
 });
+
+test("fmcheck rejects an invalid tier value", () => {
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, "skills", "x"), { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "skills", "x", "bad.md"),
+    "---\nname: B\ndescription: d\ntier: platinum\n---\n\n# B\n"
+  );
+  const r = spawnSync(node, [path.join(SCRIPTS, "fmcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /bad fm/);
+  assert.match(r.stdout, /platinum/);
+});
+
+// Copy agent-paths.js next to a fixture script: export-to-cline requires it.
+function fixtureExport(tmp) {
+  fixtureScript(tmp, "export-to-cline.js");
+  fs.copyFileSync(path.join(SCRIPTS, "agent-paths.js"), path.join(tmp, "scripts", "agent-paths.js"));
+}
+
+function fixtureSkill(dir, name, tier) {
+  const fm = ["---", `name: ${name}`, `description: ${name} description`];
+  if (tier) fm.push(`tier: ${tier}`);
+  fm.push("tags:", "  - x", "---", "", `# ${name}`, "", "Body.", "");
+  fs.writeFileSync(path.join(dir, `${name.toLowerCase().replace(/ /g, "-")}.md`), fm.join("\n"));
+}
+
+test("export-to-cline --tier core filters out extended skills", () => {
+  const tmp = makeTmp();
+  fixtureExport(tmp);
+  const skillsDir = path.join(tmp, "skills", "x");
+  fs.mkdirSync(skillsDir, { recursive: true });
+  fixtureSkill(skillsDir, "Core One", "core");
+  fixtureSkill(skillsDir, "Ext One", null);
+  const home = path.join(tmp, "cline-home");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "export-to-cline.js"), "--tier", "core"], {
+    cwd: tmp, encoding: "utf8", env: { ...process.env, CLINE_HOME: home },
+  });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /written 1 Cline UI skills/);
+  assert.match(r.stdout, /filtered 1 skills \(tier: core\)/);
+  assert.ok(fs.existsSync(path.join(home, "skills", "core-one", "SKILL.md")));
+  assert.ok(!fs.existsSync(path.join(home, "skills", "ext-one", "SKILL.md")));
+});
+
+test("export-to-cline parses CRLF frontmatter; --global defaults to core tier", () => {
+  const tmp = makeTmp();
+  fixtureExport(tmp);
+  const skillsDir = path.join(tmp, "skills", "x");
+  fs.mkdirSync(skillsDir, { recursive: true });
+  // CRLF on purpose: "(.*)$" used to fail on \r and drop name/description.
+  fs.writeFileSync(
+    path.join(skillsDir, "crlf-one.md"),
+    "---\r\nname: CrLf One\r\ndescription: parses despite CRLF\r\ntags:\r\n  - x\r\n---\r\n\r\n# CrLf One\r\n\r\nBody.\r\n"
+  );
+  const home = path.join(tmp, "cline-home");
+  const env = { cwd: tmp, encoding: "utf8", env: { ...process.env, CLINE_HOME: home } };
+  // per-project default tier: all -> written
+  let r = spawnSync(node, [path.join(tmp, "scripts", "export-to-cline.js")], env);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /written 1 Cline UI skills/);
+  assert.match(fs.readFileSync(path.join(home, "skills", "crlf-one", "SKILL.md"), "utf8"), /parses despite CRLF/);
+  // --global defaults to tier: core -> this untagged (extended) skill filtered
+  r = spawnSync(node, [path.join(tmp, "scripts", "export-to-cline.js"), "--global"], env);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /filtered 1 skills \(tier: core\)/);
+});

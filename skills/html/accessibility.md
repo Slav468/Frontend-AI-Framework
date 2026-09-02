@@ -1,6 +1,7 @@
 ---
 name: HTML Accessibility
 description: Writing accessible HTML — semantic elements, landmark structure, heading hierarchy, labels, focus management, images and tables — before CSS or JavaScript.
+tier: core
 tags:
   - html
 ---

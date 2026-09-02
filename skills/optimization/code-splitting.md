@@ -1,6 +1,7 @@
 ---
 name: Code Splitting
 description: Split the bundle along real usage boundaries — route-level first, heavy widgets second, dynamic imports with designed loading states — not random React.lazy sprinkles.
+tier: core
 tags:
   - optimization
 ---

@@ -1,6 +1,7 @@
 ---
 name: Flex Layout
 description: Build one-dimensional layouts with flexbox correctly — direction, gap, wrap, alignment, min-width traps — and know when grid is the right tool instead.
+tier: core
 tags:
   - scss
 ---

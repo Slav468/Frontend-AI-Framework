@@ -1,6 +1,7 @@
 ---
 name: Optimize Rendering
 description: Eliminate proven render waste in React — measure with the Profiler, stabilize identities, colocate state, virtualize lists, memo only what earned it.
+tier: core
 tags:
   - react
   - optimization

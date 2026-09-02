@@ -1,6 +1,7 @@
 ---
 name: Error Handling
 description: Strategies for robust error handling in JavaScript — expected vs unexpected errors, try/catch patterns, custom errors, global handlers.
+tier: core
 tags:
   - javascript
 ---

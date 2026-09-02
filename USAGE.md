@@ -125,7 +125,18 @@ npm run install:cline -- --global      # слои → ~/.cline/ (одна коп
 ```bash
 npm run export:cline-skills              # экспорт в глобальный home Cline
 npm run export:cline-skills -- --dry-run # предпросмотр без записи
-npm run export:cline-skills -- --stats   # разбивка по категориям
+npm run export:cline-skills -- --stats   # разбивка по категориям и тирам
+```
+
+**Тиры (tier).** У скилла есть необязательное поле frontmatter `tier:`
+(`core` | `extended`, по умолчанию `extended`). Глобальная установка
+(`--global`) по умолчанию экспортирует только core-тир (65 скиллов), чтобы UI
+оставался обозримым; per-project установка — все 162:
+
+```bash
+npm run export:cline-skills -- --global          # только core (65)
+npm run export:cline-skills -- --global --tier all  # все 162
+npm run export:cline-skills -- --tier extended   # только extended
 ```
 
 ### Что именно копируется
@@ -316,8 +327,8 @@ flowchart LR
 | `npm run validate:fast`                    | те же валидаторы параллельно (`scripts/validate-parallel.js`)                             |
 | `npm run validate:cline`                   | refscheck для cline-раскладки                                                             |
 | `npm run install:agent -- <adapter> [dir]` | установить фреймворк в проект агента                                                      |
-| `npm run install:cline [-- --global]`      | установка для Cline (+ автоэкспорт скиллов в `~/.cline/skills/`)                          |
-| `npm run export:cline-skills`              | конвертация скиллов фреймворка в формат Cline UI (`--dry-run`, `--stats`)                 |
+| `npm run install:cline [-- --global]`      | установка для Cline (+ автоэкспорт; `--global` — только core-тир)                         |
+| `npm run export:cline-skills`              | конвертация скиллов в формат Cline UI (`--dry-run`, `--stats`, `--tier core\|extended\|all`) |
 | `npm run context:detect`                   | авто-заполнение `context/stack.md` из `package.json` проекта                              |
 | `npm run report-gap`                       | интерактивно зафиксировать пробел скилла/правила в `docs/gaps.md`                         |
 | `npm run onboard`                          | интервью по стеку нового проекта → `context/stack.md` (`detect-context --deep` после)     |

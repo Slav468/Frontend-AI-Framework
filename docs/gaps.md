@@ -27,7 +27,7 @@ _(пусто — первые записи появятся после выпо�
 - **Missing**: tier-system: no tier field in frontmatter, export-to-cline has no --tier filter
 - **Context**: global Cline install shows every skill equally
 - **Expected**: user sees ~40-50 core skills, extended only per-project
-- **Status**: open
+- **Status**: resolved
 - **Reported**: 20260901
 
 ## GAP-20260901-002 — Skills without description silently disappeared from Cline export

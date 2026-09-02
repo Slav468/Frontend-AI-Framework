@@ -1,6 +1,7 @@
 ---
 name: Form Ux
 description: Design forms that people finish — logical grouping, inline validation timing, error placement, keyboard flow, progress clarity — beyond the input markup.
+tier: core
 tags:
   - ui
 ---

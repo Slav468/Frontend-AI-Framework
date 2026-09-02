@@ -1,6 +1,7 @@
 ---
 name: Accessibility Audit
 description: Audit a UI implementation for accessibility with a keyboard-first pass, semantic checks and axe verification, producing severity-rated fixes.
+tier: core
 tags:
   - ui
   - accessibility

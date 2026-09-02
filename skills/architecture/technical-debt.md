@@ -1,6 +1,7 @@
 ---
 name: Technical Debt
 description: Register, triage and pay down technical debt deliberately — a ledger with interest rates, not a guilt list; every debt item names its future cost and paydown trigger.
+tier: core
 tags:
   - architecture
 ---

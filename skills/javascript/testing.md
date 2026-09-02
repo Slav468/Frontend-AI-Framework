@@ -1,6 +1,7 @@
 ---
 name: JavaScript Testing
 description: Strategies for testing JavaScript — testing pyramid, unit testing, mocking, test isolation, snapshot testing.
+tier: core
 tags:
   - javascript
   - testing

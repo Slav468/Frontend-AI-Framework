@@ -128,7 +128,18 @@ and options:
 ```bash
 npm run export:cline-skills              # export to the global Cline home
 npm run export:cline-skills -- --dry-run # preview without writing
-npm run export:cline-skills -- --stats   # breakdown by category
+npm run export:cline-skills -- --stats   # breakdown by category and tier
+```
+
+**Tiers.** Each skill carries an optional frontmatter field `tier:`
+(`core` | `extended`, default `extended`). A global install (`--global`)
+exports only the core tier by default (65 skills) to keep the UI navigable;
+a per-project install exports all 162:
+
+```bash
+npm run export:cline-skills -- --global          # core only (65)
+npm run export:cline-skills -- --global --tier all  # all 162
+npm run export:cline-skills -- --tier extended   # extended only
 ```
 
 ### What exactly gets copied
@@ -319,8 +330,8 @@ a recurrence guard.
 | `npm run validate:fast`                    | the same validators run in parallel (`scripts/validate-parallel.js`)                                 |
 | `npm run validate:cline`                   | refscheck for the cline layout                                                                       |
 | `npm run install:agent -- <adapter> [dir]` | install the framework into an agent's project                                                        |
-| `npm run install:cline [-- --global]`      | Cline install (+ automatic skill export to `~/.cline/skills/`)                                       |
-| `npm run export:cline-skills`              | convert framework skills to the Cline UI format (`--dry-run`, `--stats`)                             |
+| `npm run install:cline [-- --global]`      | Cline install (+ automatic export; `--global` exports the core tier only)                            |
+| `npm run export:cline-skills`              | convert skills to the Cline UI format (`--dry-run`, `--stats`, `--tier core\|extended\|all`)          |
 | `npm run context:detect`                   | auto-fill `context/stack.md` from the project's `package.json`                                       |
 | `npm run report-gap`                       | interactively record a skill/rule gap into `docs/gaps.md`                                            |
 | `npm run onboard`                          | stack interview for a new project → `context/stack.md` (then `detect-context --deep`)                |

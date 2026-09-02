@@ -1,6 +1,7 @@
 ---
 name: Grid Layout
 description: Build two-dimensional layouts with CSS grid — named areas, repeatable tracks, auto-fit card grids, subgrid for aligned children — without magic numbers.
+tier: core
 tags:
   - scss
 ---

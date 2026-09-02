@@ -1,6 +1,7 @@
 ---
 name: Code Review
 description: Conduct a structured code review — findings with severity and evidence, correctness/a11y/perf/security dimensions, no preference-driven nits and no edits.
+tier: core
 tags:
   - quality
 ---
