@@ -12,6 +12,14 @@
 
 ### Fixed
 
+- **Правило версий дополнено секцией «Installing a dependency»**: агенту
+  запрещено захардкоживать версию в install-команде из памяти (`pkg@X.Y.Z` —
+  это догадка). Без указания версии — установка без спецификатора (менеджер
+  сам резолвит latest stable), после установки реальная резолвнутая версия
+  читается из `package.json`/lockfile и фиксируется в `context/stack.md`
+  через `detect-context.js`. Контент фреймворка проверен сканом: пинов
+  версий в install-командах внутри skills/rules/templates/snippets нет.
+
 - **Примеры-подсказки в `/onboard` и шаблоне `context/stack.md` навязывали
   версии** (`e.g. React 19`, `TypeScript 5.x`) — вопреки новой политике
   `rules/general/tech-versions.md`. Hint'ы теперь показывают форму ответа без

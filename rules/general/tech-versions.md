@@ -16,6 +16,19 @@ dependency, runtime or toolchain. The agent must never guess versions.
    user has not specified versions. Do not proactively upgrade an existing
    project to latest stable.
 
+## Installing a dependency
+
+- Never install `pkg@X.Y.Z` from memory — a hardcoded version in the install
+  command is a guess. The only source for a pinned install is the user's
+  explicit instruction or `context/stack.md` (Versions policy).
+- No version specified → install **without a specifier** (`npm install
+  tailwindcss`): the package manager resolves latest stable; you do not pick
+  the number.
+- Immediately after installing, read the resolved version from
+  `package.json`/lockfile and treat **that** — not the version you "know" — as
+  the installed one; run `node scripts/detect-context.js` (or re-check) so
+  `context/stack.md` reflects reality before writing version-sensitive code.
+
 ## Hard rules
 
 - Never invent a version or assume a capability: before using an API introduced
