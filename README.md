@@ -1,4 +1,4 @@
-# Frontend AI Framework v1.3.5
+# Frontend AI Framework v1.3.6
 
 ## What's new in v1.3
 
