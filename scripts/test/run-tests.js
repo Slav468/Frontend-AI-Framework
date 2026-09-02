@@ -238,6 +238,7 @@ test("detect-context detects stack from a fixture project", () => {
   assert.equal(r.status, 0, r.stdout + r.stderr);
 
   const updated = fs.readFileSync(path.join(ctxDir, "stack.md"), "utf8");
+  assert.doesNotMatch(updated, /\| Framework\s*\| e\.g\./, "Framework placeholder must be replaced by detection");
   assert.match(updated, /Next\.js/, "should detect Next.js");
   assert.match(updated, /React 19/, "should detect React 19");
   assert.match(updated, /TypeScript/, "should detect TypeScript");

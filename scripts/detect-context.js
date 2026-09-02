@@ -18,7 +18,12 @@ const path = require("path");
 
 const cwd = process.cwd();
 const root = process.argv[2] ? path.resolve(process.argv[2]) : cwd;
-const contextDir = path.join(root, "context");
+// Context layer may live at the repo root (framework dev) or inside an
+// agent layout installed by install-agent (e.g. <root>/.cline/context).
+const CONTEXT_CANDIDATES = ["context", ".cline/context"];
+const contextDir = CONTEXT_CANDIDATES.map((d) => path.join(root, d)).find((d) =>
+  fs.existsSync(d)
+);
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 
@@ -56,11 +61,16 @@ function detectRuntime() {
 
 function detectFramework(pkg) {
   const deps = { ...pkg?.dependencies, ...pkg?.devDependencies };
-  if (deps?.next) return `Next.js (confirmed from: package.json dependencies.next)`;
-  if (deps?.vite) return `Vite (confirmed from: package.json dependencies.vite)`;
+  // React version is informative even inside Next/Vite projects — surface it.
+  const reactVer = deps?.react ? deps.react.replace(/^[\^~]/, "") : null;
+  if (deps?.next) {
+    return `Next.js${reactVer ? ` + React ${reactVer}` : ""} (confirmed from: package.json dependencies.next${reactVer ? ".react" : ""})`;
+  }
+  if (deps?.vite) {
+    return `Vite${reactVer ? ` + React ${reactVer}` : ""} (confirmed from: package.json dependencies.vite${reactVer ? ".react" : ""})`;
+  }
   if (deps?.react) {
-    const ver = deps.react.replace(/^[\^~]/, "");
-    return `React ${ver} (confirmed from: package.json dependencies.react)`;
+    return `React ${reactVer} (confirmed from: package.json dependencies.react)`;
   }
   if (deps?.["@angular/core"]) return `Angular (confirmed from: package.json)`;
   if (deps?.vue) return `Vue (confirmed from: package.json)`;
@@ -72,9 +82,9 @@ function detectLanguage(pkg) {
   if (tsconfig || fs.existsSync(path.join(root, "tsconfig.json"))) {
     const strict = tsconfig?.compilerOptions?.strict ? "strict" : "";
     const ver = pkg?.devDependencies?.typescript || pkg?.dependencies?.typescript;
-    const verStr = ver ? ver.replace(/^[\^~]/, "") + " " : "";
+    const verStr = ver ? ver.replace(/^[\^~]/, "") : "";
     const strictStr = strict ? ` (${strict})` : "";
-    return `TypeScript ${verStr}${strictStr}(confirmed from: package.json + tsconfig.json)`;
+    return `TypeScript ${verStr}${strictStr} (confirmed from: package.json + tsconfig.json)`;
   }
   if (pkg?.devDependencies?.typescript || pkg?.dependencies?.typescript) {
     return `TypeScript (confirmed from: package.json)`;
@@ -146,8 +156,10 @@ function detectAuth(pkg) {
 
 // ── Main ──────────────────────────────────────────────────────────────────
 
-if (!fs.existsSync(contextDir)) {
-  console.log(`No context/ directory found at ${root}. Create one first or run from a project root.`);
+if (!contextDir) {
+  console.log(`No context/ directory found at ${root}.`);
+  console.log("Looked in: " + CONTEXT_CANDIDATES.join(", "));
+  console.log("Install the framework first (npm run install:cline -- <dir>) or create context/ manually.");
   process.exit(1);
 }
 
@@ -182,36 +194,33 @@ function syncStackMd(detected) {
   let text = fs.readFileSync(stackFile, "utf8");
   let changed = false;
 
-  // Map of detected field → regex for the Value cell in the table
+  // Map of detected field → regex for the row in the stack table.
+  // Labels may be plain or bold (*Label*) — match both; \s* allows cell padding.
   const map = [
-    { field: "framework", pattern: /^\| \*Framework\*? +\*?\| .+?\|/m },
-    { field: "language", pattern: /^\| \*Language\*? +\*?\| .+?\|/m },
-    { field: "styling", pattern: /^\| \*Styling\*? +\*?\| .+?\|/m },
-    { field: "state", pattern: /^\| \*State\*? +\*?\| .+?\|/m },
-    { field: "forms", pattern: /^\| \*Forms \/ validation\*?\| .+?\|/m },
-    { field: "testing", pattern: /^\| \*Testing\*? +\*?\| .+?\|/m },
-    { field: "packageManager", pattern: /^\| \*Package manager\*?\| .+?\|/m },
-    { field: "runtime", pattern: /^\| \*Runtime \/ target\*?\| .+?\|/m },
-    { field: "auth", pattern: /^\| \*Auth\*? +\*?\| .+?\|/m },
+    { field: "framework", pattern: /^\| \*?Framework\*?\s*\|[^|]*\|/m },
+    { field: "language", pattern: /^\| \*?Language\*?\s*\|[^|]*\|/m },
+    { field: "styling", pattern: /^\| \*?Styling\*?\s*\|[^|]*\|/m },
+    { field: "state", pattern: /^\| \*?State\*?\s*\|[^|]*\|/m },
+    { field: "forms", pattern: /^\| \*?Forms \/ validation\*?\s*\|[^|]*\|/m },
+    { field: "testing", pattern: /^\| \*?Testing\*?\s*\|[^|]*\|/m },
+    { field: "packageManager", pattern: /^\| \*?Package manager\*?\s*\|[^|]*\|/m },
+    { field: "runtime", pattern: /^\| \*?Runtime \/ target\*?\s*\|[^|]*\|/m },
+    { field: "auth", pattern: /^\| \*?Auth\*?\s*\|[^|]*\|/m },
   ];
 
   for (const { field, pattern } of map) {
     if (!detected[field]) continue;
     const val = detected[field];
-    if (text.match(pattern)) {
-      // Replace the second column value (between the two | separators)
-      const oldLine = text.match(pattern)?.[0];
-      if (!oldLine) continue;
-      const parts = oldLine.split("|");
-      if (parts.length < 3) continue;
-      // parts: ['', ' Framework ', ' e.g. Next.js... ', ' confirmed from: pkg ', '']
-      // We want to rewrite the value part (index 2)
-      const label = parts[1].trim();
-      const newLine = `| ${label} | ${val} |`;
-      text = text.replace(pattern, newLine);
-      changed = true;
-      console.log(`  context/stack.md: ${label} → ${val}`);
-    }
+    const oldLine = text.match(pattern)?.[0];
+    if (!oldLine) continue;
+    // Rewrite only the Value cell (index 2) — keeps the Source column intact.
+    const parts = oldLine.split("|");
+    if (parts.length < 4) continue;
+    const label = parts[1].trim();
+    parts[2] = ` ${val} `;
+    text = text.replace(pattern, parts.join("|"));
+    changed = true;
+    console.log(`  context/stack.md: ${label} → ${val}`);
   }
 
   if (changed) {
