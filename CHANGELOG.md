@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.4 (unreleased) — DX pass (docs, diagram, supply chain)
+## 1.3.4 (2026-09-02) — DX pass (docs, diagram, supply chain)
 
 ### Added
 
