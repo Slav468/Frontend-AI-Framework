@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.7 (unreleased)
+## 1.3.7 (2026-09-04)
 
 ### Added
 
