@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.3.8 (2026-09-04)
+
+### Fixed
+
+- **CI hang (examples gate)** — vitest workers (jsdom + `node:worker_threads`)
+  never signalled exit on CI runners, leaving the workflow running forever
+  after tests passed. Fixed with `pool: 'forks'` + `teardownTimeout` in
+  `examples/vitest.config.ts`; the examples gate is split into separate steps
+  with `timeout-minutes` so any future stall fails visibly instead of hanging.
+
+### Added
+
+- **Eval catalog fully executed — 9/9 evals, 54/54 checklist items** (self-run,
+  2026-09-04): EVAL-02 Next.js route handler (live `next build`/`next start`
+  smoke test: 201/400/400), EVAL-06 component testing (fake-timer debounce,
+  unmount cleanup), EVAL-08 SCSS refactor (compiled-CSS equivalence proof,
+  10/10 subject keys identical).
+
+### Changed
+
+- **`scss/css-refactor` skill** — comparison canon for specificity-reducing
+  refactors: verify per *subject + applied states*, not full selector strings
+  (flattening `.card .icon` → `.icon` changes the chain by design).
+
 ## 1.3.7 (2026-09-04)
 
 ### Added
