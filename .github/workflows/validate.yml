@@ -8,6 +8,8 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    # Fails the run instead of hanging forever if a step stalls (e.g. npm ci).
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -47,12 +49,24 @@ jobs:
           restore-keys: |
             examples-node-modules-ubuntu-${{ matrix.node-version }}-npm-
 
-      - name: "Examples: hard gate (type-check + tests)"
+      # Split into separate steps so a stalled command is visible in the log,
+      # and each step has its own timeout (a hang fails instead of blocking).
+      - name: "Examples: npm ci"
         working-directory: examples
-        run: |
-          npm ci
-          npm run type-check
-          npm test
+        timeout-minutes: 8
+        run: npm ci --no-audit --no-fund
+
+      - name: "Examples: type-check"
+        working-directory: examples
+        timeout-minutes: 5
+        run: npm run type-check
+
+      - name: "Examples: tests"
+        working-directory: examples
+        timeout-minutes: 8
+        env:
+          CI: true
+        run: npm test
 
       - name: Verify MANIFEST counts are fresh
         run: |
