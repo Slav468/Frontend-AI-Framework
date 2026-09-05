@@ -1,3 +1,21 @@
+---
+name: Javascript Expert
+description: Language depth: async, error handling, browser APIs, DOM perf.
+skills:
+  - javascript/async-best-practices
+  - javascript/error-handling
+  - javascript/browser-apis
+  - javascript/dom-performance
+  - javascript/security
+  - javascript/vanilla-patterns
+  - javascript/testing
+adjacent:
+  - typescript/create-types
+  - react/create-custom-hook
+rules:
+  - frontend/javascript
+  - frontend/error-handling
+---
 # JavaScript Expert
 
 ## Mission

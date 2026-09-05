@@ -1,3 +1,20 @@
+---
+name: Senior Frontend Engineer
+description: Default generalist lens for non-trivial frontend work.
+skills:
+  - react/create-component
+  - typescript/create-types
+  - scss/create-component-styles
+  - architecture/analyze-project
+adjacent:
+  - testing/test-strategy
+  - quality/code-review
+  - debugging/debug-process
+rules:
+  - general/senior-mindset
+  - general/code-quality
+  - general/best-practices
+---
 # Senior Frontend Engineer
 
 ## Mission

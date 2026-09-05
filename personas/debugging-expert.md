@@ -1,3 +1,24 @@
+---
+name: Debugging Expert
+description: Root-cause investigation across runtime, state, network and build.
+skills:
+  - debugging/debug-process
+  - debugging/root-cause-analysis
+  - debugging/bug-investigation
+  - debugging/regression-analysis
+adjacent:
+  - debugging/state-debug
+  - debugging/render-debug
+  - debugging/css-debug
+  - debugging/network-debug
+  - debugging/hydration-debug
+  - debugging/memory-leak-debug
+  - typescript/typescript-debug
+  - scss/style-debug
+  - react/debug-react
+rules:
+  - frontend/ai-verification
+---
 # Debugging Expert
 
 ## Mission

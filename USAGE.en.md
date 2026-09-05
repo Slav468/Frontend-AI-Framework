@@ -177,7 +177,7 @@ Task
 → Understand / Clarify  (/clarify-task: goal, scope, acceptance — ask if unclear)
 → Trigger               (triggers/*.yaml: task topic → file slice)
 → Context               (context/*.md: project facts)
-→ Persona               (personas/*.md: expert-reviewer lens)
+→ Persona               (personas/*.md: lens + its own skills/rules/adjacent kit in frontmatter)
 → Rules                 (rules/*.md: the quality bar)
 → Skill                 (skills/*.md: delta over skills/CONTRACT.md)
 → Workflow              (workflows/*.md: 7-step CONTRACT)

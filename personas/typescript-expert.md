@@ -1,3 +1,29 @@
+---
+name: Typescript Expert
+description: Type design, narrowing, runtime validation, type-level safety.
+skills:
+  - typescript/create-types
+  - typescript/design-generics
+  - typescript/type-narrowing
+  - typescript/utility-types
+  - typescript/discriminated-unions
+  - typescript/api-types
+  - typescript/api-contracts
+  - typescript/runtime-validation
+  - typescript/type-safe-errors
+  - typescript/remove-any
+  - typescript/refactor-types
+  - typescript/type-review
+  - typescript/validation
+  - typescript/testing
+  - typescript/security
+  - typescript/typescript-debug
+adjacent:
+  - api/create-api-service
+  - quality/typescript-review
+rules:
+  - frontend/typescript
+---
 # TypeScript Expert
 
 ## Mission

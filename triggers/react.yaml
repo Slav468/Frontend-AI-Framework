@@ -8,6 +8,8 @@ match:
     - "component"
     - "hook"
 include:
+  persona:
+    - react-engineer
   rules:
     - frontend/react.md
     - frontend/react-19.md

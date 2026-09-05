@@ -119,13 +119,19 @@ test("yamlcheck passes on the repo", () => {
 test("refscheck resolves all includes (root layout)", () => {
   const r = run("refscheck.js", [".", "root"]);
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /OK: all trigger includes resolve/);
+  assert.match(r.stdout, /OK: all trigger includes and persona bindings resolve\./);
 });
 
 test("refscheck cline layout resolves on the repo root", () => {
   const r = run("refscheck.js", [".", "cline"]);
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /OK: all trigger includes resolve/);
+  assert.match(r.stdout, /OK: all trigger includes and persona bindings resolve\./);
+});
+
+test("refscheck validates persona bindings on the real repo", () => {
+  const r = run("refscheck.js", [".", "root"]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /persona bindings checked: 20/);
 });
 
 test("simcheck passes on the repo", () => {
@@ -168,7 +174,7 @@ test("build-coverage.js generates an HTML dashboard", () => {
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /coverage dashboard written/);
   assert.match(r.stdout, /skills: 161/);
-  assert.match(r.stdout, /triggers: 21/);
+  assert.match(r.stdout, /triggers: 22/);
   assert.match(r.stdout, /0 orphans/);
   const outPath = path.join(ROOT, "docs", "coverage-report.html");
   assert.ok(fs.existsSync(outPath), "dashboard HTML not written");

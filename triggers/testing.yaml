@@ -9,6 +9,8 @@ match:
     - "test"
     - "testing"
 include:
+  persona:
+    - test-engineer
   rules:
     - frontend/testing.md
   skills:

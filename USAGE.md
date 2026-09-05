@@ -174,7 +174,7 @@ npm run doctor                   # авто-детект .cline/.claude/.cursor/
 → Понять / уточнить   (/clarify-task: цель, объём, критерии приёмки — спросить, если неясно)
 → Триггер             (triggers/*.yaml: тема задачи → срез файлов)
 → Контекст            (context/*.md: факты проекта)
-→ Персона             (personas/*.md: «линза» эксперта-ревьюера)
+→ Персона             (personas/*.md: «линза» + свой набор skills/rules/adjacent в frontmatter)
 → Правила             (rules/*.md: актуальный бар качества)
 → Скилл               (skills/*.md: дельта над skills/CONTRACT.md)
 → Workflow            (workflows/*.md: 7-шаговый контракт)

@@ -12,6 +12,8 @@ match:
     - "memo"
     - "re-render"
 include:
+  persona:
+    - performance-engineer
   rules:
     - frontend/performance.md
   skills:

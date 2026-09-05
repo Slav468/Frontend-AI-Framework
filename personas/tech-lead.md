@@ -1,3 +1,19 @@
+---
+name: Tech Lead
+description: Planning, estimation, delegation and scope decisions.
+skills:
+  - architecture/analyze-project
+  - architecture/migration-plan
+  - architecture/technical-debt
+  - quality/code-review
+  - architecture/create-feature
+adjacent:
+  - architecture/scalability-review
+  - testing/test-strategy
+rules:
+  - architecture/*
+  - general/documentation
+---
 # Tech Lead
 
 ## Mission

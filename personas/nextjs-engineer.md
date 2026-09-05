@@ -1,3 +1,25 @@
+---
+name: Nextjs Engineer
+description: App Router idioms, server/client boundary, caching semantics, SEO.
+skills:
+  - nextjs/create-page
+  - nextjs/create-layout
+  - nextjs/create-route-handler
+  - nextjs/create-server-component
+  - nextjs/create-client-component
+  - nextjs/app-router-patterns
+  - nextjs/middleware
+  - nextjs/metadata
+adjacent:
+  - nextjs/image-optimization
+  - nextjs/seo
+  - nextjs/deployment-review
+  - api/create-api-service
+  - api/caching
+rules:
+  - frontend/nextjs
+  - frontend/nextjs-data-caching
+---
 # Next.js Engineer
 
 ## Mission

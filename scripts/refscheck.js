@@ -68,9 +68,64 @@ for (const t of fs.readdirSync(path.join(target, 'triggers'))) {
     if (!hit) unresolved.push(`${t} [${section}] ${ref}`);
   }
 }
+
+// ---------------------------------------------------------------- personas
+// Each persona (except README) must carry a frontmatter binding block:
+//   name, description, skills[], adjacent[], rules[]  (+ optional behavior)
+// skills/adjacent resolve like trigger includes; rules support `sub/*` globs.
+function parseFrontmatter(text) {
+  if (!text.startsWith('---')) return null;
+  const end = text.indexOf('\n---', 3);
+  if (end === -1) return null;
+  const fm = { scalar: {}, lists: {} };
+  let list = null;
+  for (const line of text.slice(4, end).split(/\r?\n/)) {
+    const li = line.match(/^\s{2}-\s*(.+?)\s*$/);
+    if (li && list) { fm.lists[list].push(li[1]); continue; }
+    const kv = line.match(/^(\w+):\s*(.*)$/);
+    if (!kv) continue;
+    if (kv[2] === '') { list = kv[1]; fm.lists[list] = []; }
+    else { fm.scalar[kv[1]] = kv[2]; list = null; }
+  }
+  return fm;
+}
+
+let personaCount = 0;
+const personaErrors = [];
+const personaDir = path.join(target, 'personas');
+if (fs.existsSync(personaDir)) {
+  for (const f of fs.readdirSync(personaDir).filter((f) => f.endsWith('.md'))) {
+    if (f === 'README.md') continue;
+    personaCount++;
+    const fm = parseFrontmatter(fs.readFileSync(path.join(personaDir, f), 'utf8'));
+    const where = `personas/${f}`;
+    if (!fm) { personaErrors.push(`${where}: missing frontmatter (name/description/skills/adjacent/rules)`); continue; }
+    if (!fm.scalar.name || !fm.scalar.description) personaErrors.push(`${where}: frontmatter requires non-empty name and description`);
+    for (const key of ['skills', 'adjacent', 'rules']) {
+      if (!Array.isArray(fm.lists[key]) || fm.lists[key].length === 0) {
+        personaErrors.push(`${where}: frontmatter list '${key}' is empty or missing`);
+        continue;
+      }
+      for (const ref of fm.lists[key]) {
+        if (key === 'rules' && ref.endsWith('/*')) {
+          const dir = path.join(target, 'rules', ref.slice(0, -2));
+          if (!fs.existsSync(dir)) personaErrors.push(`${where} [rules] ${ref} (no such rules subdir)`);
+          continue;
+        }
+        const dirs = key === 'rules' ? sectionDirs.rules : sectionDirs.skills;
+        const hit = existsAny(ref, dirs);
+        if (!hit) personaErrors.push(`${where} [${key}] ${ref}`);
+      }
+    }
+  }
+}
+total += personaCount;
+unresolved.push(...personaErrors);
+
 console.log('include refs checked:', total);
+if (personaCount) console.log(`persona bindings checked: ${personaCount}`);
 if (unresolved.length === 0) {
-  console.log('OK: all trigger includes resolve.');
+  console.log('OK: all trigger includes and persona bindings resolve.');
 } else {
   console.log(`UNRESOLVED (${unresolved.length}):`);
   unresolved.forEach((x) => console.log(' - ' + x));

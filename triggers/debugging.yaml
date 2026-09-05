@@ -33,3 +33,4 @@ include:
     - debugging/render-debug
   personas:
     - frontend-mentor.md
+    - debugging-expert.md

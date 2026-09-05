@@ -9,6 +9,8 @@ match:
     - "trust boundary"
     - "secret"
 include:
+  persona:
+    - security-reviewer
   policies:
     - security/security-policy
     - security/data-handling-policy

@@ -12,6 +12,9 @@ match:
     - "BEM"
     - "стили"
 include:
+  persona:
+    - css-engineer
+    - design-system-engineer
   rules:
     - styling/css.md
     - styling/scss.md

@@ -8,6 +8,8 @@ match:
     - "type"
     - "interface"
 include:
+  persona:
+    - typescript-expert
   rules:
     - frontend/typescript.md
   skills:

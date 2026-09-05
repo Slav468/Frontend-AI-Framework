@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.4.0 (unreleased)
+
+### Added
+
+- **Persona-routing model** — personas are now the aggregation point between
+  task routing and the skill pool (`policies/behavior/persona-routing.md`):
+  - Every persona carries machine-readable frontmatter: `skills:` (primary kit,
+    auto-loaded on adoption), `adjacent:` (on-demand cross-domain kit),
+    `rules:` (quality-bar refs, `sub/*` globs allowed).
+  - Personas wired into their natural triggers: react-engineer, nextjs-engineer,
+    css-engineer, typescript-expert, javascript-expert, test-engineer,
+    performance-engineer, security-reviewer, ui-engineer, seo-engineer,
+    debugging-expert, design-system-engineer (+ new `refactoring.yaml` trigger
+    for refactoring-specialist).
+  - `triggers/INDEX.md` usage rules updated: trigger selects the persona, the
+    persona guarantees its full toolbox; `adjacent` loads only when the task
+    crosses territory; skills stay a shared pool, never locked behind a persona.
+- **Tooling for the persona model** — `refscheck` now validates persona bindings
+  (frontmatter shape + resolvable skills/adjacent/rules refs); `coverage`
+  reports persona reachability (18/20 wired, 2 explicit-invocation allowlisted)
+  and primary-ownership (111/161 skills) and gates unreachable personas.
+
 ## 1.3.8 (2026-09-04)
 
 ### Fixed

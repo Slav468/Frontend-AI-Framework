@@ -110,8 +110,8 @@ Full usage guide: [USAGE.md](USAGE.md) (RU) · [USAGE.en.md](USAGE.en.md) (EN).
 
 | Layer       | Purpose                                               | Count     |
 | ----------- | ----------------------------------------------------- | --------- |
-| policies/   | always-on, non-negotiable                             | 17 files  |
-| triggers/   | topic routing (paths/keywords) + INDEX                | 22 files  |
+| policies/   | always-on, non-negotiable                             | 18 files |
+| triggers/   | topic routing (paths/keywords) + INDEX                | 23 files |
 | context/    | project facts (fill-in templates + sourcing)          | 10 files  |
 | commands/   | `/`-style task entry points                           | 21 files |
 | rules/      | coding & process rules (enriched library)             | 56 files |

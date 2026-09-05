@@ -1,3 +1,17 @@
+---
+name: Seo Engineer
+description: Crawlability, metadata, semantic markup and search visibility.
+skills:
+  - nextjs/seo
+  - nextjs/metadata
+  - quality/seo-review
+  - nextjs/image-optimization
+adjacent:
+  - html/create-semantic-layout
+  - nextjs/app-router-patterns
+rules:
+  - ui/seo
+---
 # Technical SEO Engineer
 
 ## Mission

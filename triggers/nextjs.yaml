@@ -9,6 +9,8 @@ match:
     - "App Router"
     - "Server Component"
 include:
+  persona:
+    - nextjs-engineer
   rules:
     - frontend/nextjs.md
     - frontend/nextjs-data-caching.md

@@ -133,9 +133,71 @@ for (const t of triggers) {
 
 const orphans = [...skillSet].filter((s) => !wired.has(s)).sort();
 
+// ------------------------------------------------- persona reachability
+// A persona is reachable if some trigger loads it (persona/personas section)
+// or it is the documented default (triggers/INDEX.md). An unreachable persona
+// is dead weight: the agent can never adopt it.
+const personaAllowlist = new Map([
+  // persona (no ext) -> why it may stay unreachable by triggers
+  ['figma-implementation-specialist', 'explicit invocation only (design-to-code tasks)'],
+  ['tech-lead', 'explicit invocation only (planning/estimation); merge candidate'],
+]);
+
+function parsePersonaRefs(yaml) {
+  const refs = new Set();
+  let section = null;
+  for (const line of yaml.split(/\r?\n/)) {
+    const s = line.match(/^\s{2}(personas?):\s*$/);
+    if (s) { section = s[1]; continue; }
+    const item = line.match(/^\s*-\s*(.+?)\s*$/);
+    if (!item || !section) continue;
+    refs.add(item[1].replace(/^["']|["']$/g, "").replace(/\.md$/, ""));
+  }
+  return refs;
+}
+
+const personaDir = path.join(root, "personas");
+const personaFiles = fs.existsSync(personaDir)
+  ? fs.readdirSync(personaDir).filter((f) => f.endsWith(".md") && f !== "README.md")
+  : [];
+
+const indexMd = fs.existsSync(path.join(root, "triggers", "INDEX.md"))
+  ? fs.readFileSync(path.join(root, "triggers", "INDEX.md"), "utf8")
+  : "";
+const reachable = new Set();
+for (const t of triggers) {
+  for (const r of parsePersonaRefs(fs.readFileSync(path.join(root, "triggers", t), "utf8"))) {
+    reachable.add(r);
+  }
+}
+for (const m of indexMd.matchAll(/personas\/([a-z0-9-]+)\.md/g)) reachable.add(m[1]);
+
+const unreachablePersonas = personaFiles
+  .map((f) => f.replace(/\.md$/, ""))
+  .filter((p) => !reachable.has(p))
+  .sort();
+
+// ------------------------------------------------- ownership report (info)
+// Which skills are in some persona's PRIMARY kit (frontmatter `skills:`).
+// Info-only: many skills are legitimately shared/global (markdown, api, html…).
+const owned = new Set();
+for (const f of personaFiles) {
+  const text = fs.readFileSync(path.join(root, "personas", f), "utf8");
+  const fmEnd = text.startsWith("---") ? text.indexOf("\n---", 3) : -1;
+  if (fmEnd === -1) continue;
+  let list = null;
+  for (const line of text.slice(4, fmEnd).split(/\r?\n/)) {
+    const li = line.match(/^\s{2}-\s*(.+?)\s*$/);
+    if (li && list === "skills") owned.add(li[1].trim());
+    const kv = line.match(/^(\w+):\s*$/);
+    if (kv) list = kv[1];
+  }
+}
+const unowned = [...skillSet].filter((s) => !owned.has(s)).sort();
+
 // ---------------------------------------------------------------- report
 
-console.log(`coverage: ${skillSet.size} skills, ${triggers.length} triggers`);
+console.log(`coverage: ${skillSet.size} skills, ${triggers.length} triggers, ${personaFiles.length} personas`);
 console.log(
   `reachability: ${skillSet.size - orphans.length}/${skillSet.size} skills wired to triggers`,
 );
@@ -145,6 +207,23 @@ if (orphans.length) {
 } else {
   console.log("OK: every skill is reachable by a trigger.");
 }
+
+const badPersonas = unreachablePersonas.filter((p) => !personaAllowlist.has(p));
+console.log(
+  `persona reachability: ${personaFiles.length - unreachablePersonas.length}/${personaFiles.length} personas wired to triggers/default`,
+);
+if (unreachablePersonas.length) {
+  console.log(`UNREACHABLE PERSONAS (${unreachablePersonas.length}):`);
+  for (const p of unreachablePersonas) {
+    console.log(`  - ${p}${personaAllowlist.has(p) ? ` (allowed: ${personaAllowlist.get(p)})` : ""}`);
+  }
+} else {
+  console.log("OK: every persona is reachable by a trigger or documented default.");
+}
+
+console.log(
+  `persona ownership (info): ${skillSet.size - unowned.length}/${skillSet.size} skills in some persona's primary kit`,
+);
 
 console.log("\nper-trigger token budget:");
 const over = [];
@@ -168,6 +247,11 @@ if (process.argv.includes("--check")) {
   }
   if (over.length) {
     console.error(`\nFAIL: ${over.length} trigger(s) over token budget.`);
+    fail = true;
+  }
+  if (badPersonas.length) {
+    console.error(`\nFAIL: ${badPersonas.length} unreachable persona(s) not allowlisted — wire into a trigger, document as default in INDEX.md, or add a reason to personaAllowlist.`);
+    badPersonas.forEach((p) => console.error("  - " + p));
     fail = true;
   }
   if (!fail) console.log("\ncoverage check passed.");

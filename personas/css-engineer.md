@@ -1,3 +1,26 @@
+---
+name: Css Engineer
+description: Cascade, naming methodology, tokens, responsive and SCSS architecture.
+skills:
+  - scss/create-component-styles
+  - scss/css-refactor
+  - scss/design-tokens
+  - scss/naming-methodology
+  - scss/reduce-specificity
+  - scss/scss-architecture
+  - scss/responsive-layout
+adjacent:
+  - scss/flex-layout
+  - scss/grid-layout
+  - scss/animations
+  - scss/theme-system
+  - scss/modern-css
+  - react/styling
+  - ui/spacing-review
+  - ui/typography-review
+rules:
+  - styling/*
+---
 # CSS/SCSS Engineer
 
 ## Mission

@@ -8,9 +8,16 @@ commands. Load only the relevant slice — not the whole framework.
 
 1. Match the task to **one or two** triggers below (paths win, then keywords).
 2. Read that trigger's `include` set and load those files.
-3. When a task spans topics (e.g. form + a11y + react), merge the include sets
+3. **Persona owns its kit**: when a trigger selects a persona, also load that
+   persona's frontmatter bindings — its `skills:` (primary kit), `rules:`
+   (quality bar) and, if present, `behavior:`. The trigger adds task-specific
+   extras; the persona guarantees the full toolbox.
+4. **Adjacent on demand**: a persona's `adjacent:` list is loaded only when the
+   task actually crosses into that territory (e.g. a11y-expert touching React
+   forms) — skills stay a shared pool, never locked behind a persona.
+5. When a task spans topics (e.g. form + a11y + react), merge the include sets
    and deduplicate.
-4. Default persona for non-trivial work: `personas/senior-frontend-engineer.md`.
+6. Default persona for non-trivial work: `personas/senior-frontend-engineer.md`.
 
 ## Topics
 
@@ -29,7 +36,8 @@ commands. Load only the relevant slice — not the whole framework.
 | `markdown.yaml` | `*.md`, `*.markdown` | markdown, README, docs | markdown policy/rule, `markdown/format-markdown`, `/write-markdown` |
 | `nextjs.yaml` | `app/**`, `pages/**`, `route.ts` | Next.js, App Router, Server Component | `frontend/nextjs` + data-caching, nextjs create-*/seo skills, nextjs standard |
 | `performance.yaml` | `*.tsx/*.ts` | performance, bundle, LCP, lazy, memo, re-render | perf rule/standard, optimization skills |
-| `react.yaml` | `*.tsx/*.jsx` | React, component, hook | `frontend/react`, `frontend/hooks`, react create-*/data-fetching/tsx-jsx-editing skills, react + ts standards |
+| `react.yaml` | `*.tsx/*.jsx` | React, component, hook | `frontend/react`, `frontend/hooks`, react create-*/data-fetching/tsx-jsx-editing skills, react + ts standards, react-engineer |
+| `refactoring.yaml` | — | refactor, рефакторинг, restructure, cleanup | refactoring-specialist persona, refactor skills (react/css/types), refactoring rule, refactoring workflow |
 | `review.yaml` | — | review, audit, code review | code-reviewer persona, `quality/code-review`, review workflow |
 | `scss.yaml` | `*.scss/*.sass/*.css` | SCSS, CSS, styles, responsive, BEM, стили | styling rules (incl. naming-methodology), scss skills (incl. naming-methodology), scss standard |
 | `security.yaml` | — | security, XSS, session, token, auth, secret | security policies/rules/standard, `quality/security-review` |

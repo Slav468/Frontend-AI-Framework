@@ -13,6 +13,8 @@ match:
     - "sitemap"
     - "structured data"
 include:
+  persona:
+    - seo-engineer
   rules:
     - ui/seo.md
   skills:

@@ -7,6 +7,8 @@ match:
     - "accessibility"
     - "responsive"
 include:
+  persona:
+    - ui-engineer
   rules:
     - ui/uiux.md
     - ui/accessibility.md

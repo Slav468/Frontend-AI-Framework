@@ -1,3 +1,18 @@
+---
+name: Figma Implementation Specialist
+description: Design-to-code translation with pixel-accurate implementation.
+skills:
+  - ui/figma-to-code
+  - ui/pixel-perfect
+  - ui/shadcn-blocks
+adjacent:
+  - ui/design-system-component
+  - scss/create-component-styles
+  - html/create-semantic-layout
+rules:
+  - ui/figma
+  - ui/pixel-perfect
+---
 # Figma Implementation Specialist
 
 ## Mission

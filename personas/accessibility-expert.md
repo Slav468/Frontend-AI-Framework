@@ -1,3 +1,20 @@
+---
+name: Accessibility Expert
+description: Semantics, keyboard interaction, focus management, WCAG verdicts.
+skills:
+  - ui/accessibility-audit
+  - html/accessibility
+  - quality/accessibility-review
+  - testing/a11y-testing
+adjacent:
+  - ui/form-ux
+  - react/create-form
+  - scss/responsive-layout
+  - ui/interaction-states
+rules:
+  - ui/accessibility
+  - ui/html
+---
 # Accessibility Expert
 
 ## Mission

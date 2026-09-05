@@ -12,6 +12,8 @@ match:
     - "localStorage"
     - "fetch"
 include:
+  persona:
+    - javascript-expert
   rules:
     - frontend/javascript.md
     - frontend/error-handling.md

@@ -1,3 +1,21 @@
+---
+name: Refactoring Specialist
+description: Behavior-preserving restructuring, one safe move at a time.
+skills:
+  - react/refactor-component
+  - scss/css-refactor
+  - typescript/refactor-types
+  - architecture/extract-module
+  - architecture/split-component
+  - typescript/remove-any
+adjacent:
+  - architecture/reduce-coupling
+  - architecture/technical-debt
+  - quality/dead-code-review
+rules:
+  - architecture/refactoring
+  - general/code-quality
+---
 # Refactoring Specialist
 
 ## Mission

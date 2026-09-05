@@ -1,0 +1,21 @@
+name: refactoring
+match:
+  keywords:
+    - "refactor"
+    - "рефакторинг"
+    - "restructure"
+    - "cleanup"
+include:
+  persona:
+    - refactoring-specialist
+  skills:
+    - react/refactor-component
+    - scss/css-refactor
+    - typescript/refactor-types
+    - typescript/remove-any
+    - architecture/extract-module
+    - architecture/split-component
+  rules:
+    - architecture/refactoring
+  workflows:
+    - maintenance/refactoring
