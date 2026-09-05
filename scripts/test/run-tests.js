@@ -96,6 +96,99 @@ test("examples/run-ci.js parses cleanly (node --check)", () => {
   assert.equal(r.status, 0, `examples/run-ci.js failed syntax check:\n${r.stderr}`);
 });
 
+// ------------------------------------------------------------ routing invariants
+// End-to-end model test: trigger -> persona -> its kit, on the REAL repo.
+// Mirrors the routing contract (policies/behavior/persona-routing.md):
+//   - every non-README persona has frontmatter with skills/adjacent/rules lists;
+//   - person selected by a trigger resolve to existing files;
+//   - a persona's primary skills are NOT duplicated inside another persona's kit
+//     (dedupe invariant: shared pool, not per-persona copies) — we assert a
+//     weaker, load-bearing form: refscheck already guarantees every ref exists;
+//     here we assert that a persona referenced by a trigger can be loaded and
+//     that its primary skills + rules all resolve on disk.
+function personaFm(name) {
+  const f = path.join(ROOT, "personas", name + ".md");
+  if (!fs.existsSync(f)) return null;
+  const text = fs.readFileSync(f, "utf8");
+  if (!text.startsWith("---")) return null;
+  const end = text.indexOf("\n---", 3);
+  if (end === -1) return null;
+  const fm = { lists: {}, scalar: {} };
+  let list = null;
+  for (const line of text.slice(4, end).split(/\r?\n/)) {
+    const li = line.match(/^\s{2}-\s*(.+?)\s*$/);
+    if (li && list) { fm.lists[list] = fm.lists[list] || []; fm.lists[list].push(li[1]); continue; }
+    const kv = line.match(/^(\w+):\s*(.*)$/);
+    if (!kv) continue;
+    if (kv[2] === "") { list = kv[1]; } else { fm.scalar[kv[1]] = kv[2]; list = null; }
+  }
+  return fm;
+}
+
+function triggerPersonas(triggerName) {
+  const f = path.join(ROOT, "triggers", triggerName);
+  if (!fs.existsSync(f)) return [];
+  const lines = fs.readFileSync(f, "utf8").split(/\r?\n/);
+  const out = [];
+  let section = null;
+  for (const line of lines) {
+    const s = line.match(/^\s{2}(personas?):\s*$/);
+    if (s) { section = s[1]; continue; }
+    const item = line.match(/^\s*-\s*(.+?)\s*$/);
+    // A bare list item without a current persona section, or a new two-space
+    // section key, ends the persona collection.
+    if (!item || !section || /^\s{2}\w+:/.test(line)) { section = null; continue; }
+    const ref = item[1].replace(/^["']|["']$/g, "").replace(/\.md$/, "");
+    if (ref) out.push(ref);
+  }
+  return out;
+}
+
+test("persona routing: every trigger-selected persona has a resolvable kit", () => {
+  const triggers = fs.readdirSync(path.join(ROOT, "triggers")).filter((f) => f.endsWith(".yaml"));
+  let checked = 0;
+  const problems = [];
+  for (const t of triggers) {
+    for (const persona of triggerPersonas(t)) {
+      const fm = personaFm(persona);
+      if (!fm) { problems.push(`${t}: persona ${persona} has no frontmatter bindings`); continue; }
+      for (const key of ["skills", "adjacent", "rules"]) {
+        const list = fm.lists[key] || [];
+        if (list.length === 0) { problems.push(`${t}->${persona}: empty ${key} kit`); continue; }
+        for (const ref of list) {
+          const subdir = key === "rules" ? "rules" : "skills";
+          // ref is like `ui/accessibility-audit` -> skills/ui/accessibility-audit.md
+          const p = path.join(ROOT, subdir, ref + ".md");
+          const ok = fs.existsSync(p) ||
+            // rules may be globs like `architecture/*` -> rules/architecture/*
+            (key === "rules" && ref.endsWith("/*") &&
+              fs.existsSync(path.join(ROOT, "rules", ref.slice(0, -1))));
+          if (!ok) problems.push(`${t}->${persona} [${key}]: ${ref} does not resolve`);
+        }
+      }
+      checked++;
+    }
+  }
+  assert.ok(checked > 0, "expected at least one trigger to reference a persona");
+  assert.deepEqual(problems, [], problems.join("\n"));
+});
+
+test("persona routing: senior-frontend-engineer is a valid default kit", () => {
+  const fm = personaFm("senior-frontend-engineer");
+  assert.ok(fm, "default persona missing frontmatter");
+  assert.ok((fm.lists.skills || []).length >= 1, "default persona has empty skills kit");
+  for (const ref of fm.lists.skills) {
+    assert.ok(fs.existsSync(path.join(ROOT, "skills", ref + ".md")), `default persona skill does not resolve: ${ref}`);
+  }
+  for (const ref of fm.lists.rules || []) {
+    assert.ok(
+      fs.existsSync(path.join(ROOT, "rules", ref + ".md")) ||
+        (ref.endsWith("/*") && fs.existsSync(path.join(ROOT, "rules", ref.slice(0, -1)))),
+      `default persona rule does not resolve: ${ref}`,
+    );
+  }
+});
+
 // ------------------------------------------------- real repo stays green
 
 test("mdcheck passes on the repo", () => {

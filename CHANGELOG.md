@@ -32,6 +32,10 @@
   `quality/seo-review` promoted to nextjs-engineer's primary kit). Both files
   deleted; `triggers/seo.yaml` keeps the SEO topic but without a persona.
   Lossless: primary-ownership held at 111/161, no skill lost a owner.
+- **End-to-end persona-routing tests** — two new suite tests assert the routing
+  contract on the real repo: every trigger-selected persona resolves to a file
+  with a non-empty skills/adjacent/rules kit whose refs all exist; the default
+  `senior-frontend-engineer` kit is valid. (72 suite tests total.)
 
 ## 1.3.8 (2026-09-04)
 
