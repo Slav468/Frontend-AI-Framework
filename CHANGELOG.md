@@ -11,16 +11,27 @@
     `rules:` (quality-bar refs, `sub/*` globs allowed).
   - Personas wired into their natural triggers: react-engineer, nextjs-engineer,
     css-engineer, typescript-expert, javascript-expert, test-engineer,
-    performance-engineer, security-reviewer, ui-engineer, seo-engineer,
-    debugging-expert, design-system-engineer (+ new `refactoring.yaml` trigger
+    performance-engineer, security-reviewer, ui-engineer, debugging-expert,
+    design-system-engineer (+ new `refactoring.yaml` trigger
     for refactoring-specialist).
   - `triggers/INDEX.md` usage rules updated: trigger selects the persona, the
     persona guarantees its full toolbox; `adjacent` loads only when the task
     crosses territory; skills stay a shared pool, never locked behind a persona.
 - **Tooling for the persona model** — `refscheck` now validates persona bindings
   (frontmatter shape + resolvable skills/adjacent/rules refs); `coverage`
-  reports persona reachability (18/20 wired, 2 explicit-invocation allowlisted)
-  and primary-ownership (111/161 skills) and gates unreachable personas.
+  reports persona reachability and primary-ownership and gates unreachable
+  personas.
+
+### Changed
+
+- **Persona set rationalized 20 → 18** — `tech-lead` merged into
+  `frontend-architect` (4/5 primary skills were identical; architect now owns
+  planning/scope/risk lens + `testing/test-strategy` adjacent +
+  `general/documentation` rule); `seo-engineer` merged into `nextjs-engineer`
+  (SEO/metadata is Next.js' concern: `nextjs/seo`, `nextjs/image-optimization`,
+  `quality/seo-review` promoted to nextjs-engineer's primary kit). Both files
+  deleted; `triggers/seo.yaml` keeps the SEO topic but without a persona.
+  Lossless: primary-ownership held at 111/161, no skill lost a owner.
 
 ## 1.3.8 (2026-09-04)
 

@@ -1,6 +1,6 @@
 ---
 name: Nextjs Engineer
-description: App Router idioms, server/client boundary, caching semantics, SEO.
+description: App Router idioms, server/client boundary, caching semantics, and SEO/metadata as a first-class concern.
 skills:
   - nextjs/create-page
   - nextjs/create-layout
@@ -10,9 +10,10 @@ skills:
   - nextjs/app-router-patterns
   - nextjs/middleware
   - nextjs/metadata
-adjacent:
-  - nextjs/image-optimization
   - nextjs/seo
+  - nextjs/image-optimization
+  - quality/seo-review
+adjacent:
   - nextjs/deployment-review
   - api/create-api-service
   - api/caching

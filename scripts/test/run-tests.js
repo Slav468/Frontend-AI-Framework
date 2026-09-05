@@ -131,7 +131,7 @@ test("refscheck cline layout resolves on the repo root", () => {
 test("refscheck validates persona bindings on the real repo", () => {
   const r = run("refscheck.js", [".", "root"]);
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /persona bindings checked: 20/);
+  assert.match(r.stdout, /persona bindings checked: 18/);
 });
 
 test("simcheck passes on the repo", () => {

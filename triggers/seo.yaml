@@ -13,12 +13,12 @@ match:
     - "sitemap"
     - "structured data"
 include:
-  persona:
-    - seo-engineer
   rules:
     - ui/seo.md
   skills:
     - nextjs/seo
+    - nextjs/metadata
+    - nextjs/image-optimization
     - quality/seo-review
   standards:
     - seo/seo

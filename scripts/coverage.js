@@ -140,7 +140,6 @@ const orphans = [...skillSet].filter((s) => !wired.has(s)).sort();
 const personaAllowlist = new Map([
   // persona (no ext) -> why it may stay unreachable by triggers
   ['figma-implementation-specialist', 'explicit invocation only (design-to-code tasks)'],
-  ['tech-lead', 'explicit invocation only (planning/estimation); merge candidate'],
 ]);
 
 function parsePersonaRefs(yaml) {

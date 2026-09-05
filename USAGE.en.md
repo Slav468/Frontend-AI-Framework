@@ -214,7 +214,7 @@ flowchart LR
 | `commands/`   | slash commands — task entry points                      | 19    |
 | `rules/`      | coding & process rules (enriched library)               | 55    |
 | `standards/`  | verifiable quality standards                            | 14    |
-| `personas/`   | expert-reviewer perspectives                            | 21    |
+| `personas/`   | expert-reviewer perspectives                            | 19    |
 | `skills/`     | focused capability guides (delta over CONTRACT)         | 164   |
 | `workflows/`  | repeatable processes                                    | 50    |
 | `playbooks/`  | end-to-end scenario playbooks                           | 31    |
