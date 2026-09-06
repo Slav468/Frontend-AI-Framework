@@ -10,6 +10,8 @@ match:
     - "почему"
     - "regression"
     - "reproduce"
+    - "error monitoring"
+    - "Sentry"
 include:
   rules:
     - general/senior-mindset.md
@@ -34,3 +36,5 @@ include:
   personas:
     - frontend-mentor.md
     - debugging-expert.md
+  playbooks:
+    - error-monitoring

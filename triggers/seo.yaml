@@ -12,6 +12,7 @@ match:
     - "canonical"
     - "sitemap"
     - "structured data"
+    - "landing page"
 include:
   rules:
     - ui/seo.md
@@ -22,3 +23,6 @@ include:
     - quality/seo-review
   standards:
     - seo/seo
+  playbooks:
+    - landing-page
+    - blog

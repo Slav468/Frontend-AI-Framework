@@ -11,6 +11,8 @@ match:
     - "responsive"
     - "BEM"
     - "стили"
+    - "theme"
+    - "design system"
 include:
   persona:
     - css-engineer
@@ -40,3 +42,6 @@ include:
     - scss/modern-css
   standards:
     - scss/scss.md
+  playbooks:
+    - design-system
+    - theme

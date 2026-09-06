@@ -11,6 +11,8 @@ match:
     - "lazy"
     - "memo"
     - "re-render"
+    - "PWA"
+    - "offline"
 include:
   persona:
     - performance-engineer
@@ -31,3 +33,6 @@ include:
     - optimization/lighthouse
   standards:
     - performance/performance
+  playbooks:
+    - pwa
+    - offline-mode

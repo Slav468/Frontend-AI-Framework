@@ -11,6 +11,8 @@ match:
     - "zod"
     - "react-hook-form"
     - "field"
+    - "multi-step"
+    - "settings"
 include:
   rules:
     - ui/forms.md
@@ -20,3 +22,8 @@ include:
   standards:
     - accessibility/accessibility
     - ui/ui
+  playbooks:
+    - forms
+    - multi-step-form
+    - settings
+    - file-upload

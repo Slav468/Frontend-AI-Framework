@@ -716,6 +716,28 @@ test("coverage --check exits 1 on an orphan skill", () => {
   assert.match(r.stdout, /ORPHAN/i);
 });
 
+test("coverage --check exits 1 on an orphan playbook", () => {
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, "skills"));
+  fs.mkdirSync(path.join(tmp, "playbooks"));
+  fs.mkdirSync(path.join(tmp, "triggers"));
+  fixtureScript(tmp, "coverage.js");
+  fs.writeFileSync(path.join(tmp, "skills", "a.md"), "# A\n");
+  fs.writeFileSync(path.join(tmp, "playbooks", "i-am-orphan-playbook.md"), "# Orphan\n\nNot in any trigger.\n");
+  fs.writeFileSync(path.join(tmp, "triggers", "okay.yaml"), "include:\n  skills:\n    - a\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "coverage.js"), "--check"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /ORPHAN PLAYBOOKS/i);
+  assert.match(r.stdout, /i-am-orphan-playbook/);
+});
+
+test("coverage --check reports playbook reachability for the real repo", () => {
+  const r = run("coverage.js", ["--check"]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /playbook reachability: \d+\/\d+ playbooks wired to triggers/);
+  assert.doesNotMatch(r.stdout, /ORPHAN PLAYBOOKS/);
+});
+
 test("linkcheck exits 1 on a broken markdown link", () => {
   const tmp = makeTmp();
   fixtureScript(tmp, "linkcheck.js");

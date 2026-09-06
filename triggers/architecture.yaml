@@ -13,6 +13,7 @@ match:
     - "technical debt"
     - "split"
     - "extract"
+    - "feature flag"
 include:
   rules:
     - architecture/architecture.md
@@ -33,3 +34,5 @@ include:
     - architecture/architecture
   persona:
     - frontend-architect
+  playbooks:
+    - feature-flags

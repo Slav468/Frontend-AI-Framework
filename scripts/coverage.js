@@ -6,8 +6,9 @@
 // This script closes that gap:
 //
 //   1. REACHABILITY — every skills/*.md (except README/CONTRACT meta) must be
-//      listed in at least one trigger's `skills:` section. A skill no trigger
-//      can load is dead weight for an agent, period.
+//      listed in at least one trigger's `skills:` section, and every
+//      playbooks/*.md (except README) in some trigger's `playbooks:` section.
+//      A file no trigger can load is dead weight for an agent, period.
 //   2. TOKEN BUDGET — each trigger's resolved include set (rules + skills +
 //      standards + personas + workflows, plus skills/CONTRACT.md once) is
 //      measured as a rough token estimate (chars / 4). A trigger that would
@@ -47,6 +48,7 @@ const layouts = {
     personas: ["personas"],
     workflows: ["workflows"],
     commands: ["commands"],
+    playbooks: ["playbooks"],
   },
   cline: {
     policies: ["rules/policies"],
@@ -57,6 +59,7 @@ const layouts = {
     personas: ["personas"],
     workflows: ["workflows"],
     commands: ["prompts/commands"],
+    playbooks: ["playbooks"],
   },
 };
 
@@ -96,6 +99,13 @@ const skills = [];
 walk(path.join(root, "skills"), skills, path.join(root, "skills"));
 const skillSet = new Set(skills.filter((f) => !SKILLS_META.has(f)).map((f) => f.replace(/\.md$/, "")));
 
+const PLAYBOOKS_META = new Set(["README.md"]);
+const playbookFiles = [];
+walk(path.join(root, "playbooks"), playbookFiles, path.join(root, "playbooks"));
+const playbookSet = new Set(
+  playbookFiles.filter((f) => !PLAYBOOKS_META.has(f)).map((f) => f.replace(/\.md$/, "")),
+);
+
 const triggers = fs
   .readdirSync(path.join(root, "triggers"))
   .filter((f) => f.endsWith(".yaml"))
@@ -103,6 +113,7 @@ const triggers = fs
 
 const rows = [];
 const wired = new Set();
+const wiredPlaybooks = new Set();
 
 for (const t of triggers) {
   const yaml = fs.readFileSync(path.join(root, "triggers", t), "utf8");
@@ -121,6 +132,7 @@ for (const t of triggers) {
         .find((p) => fs.existsSync(p));
       tokens += hit ? fileTokens(hit) : 0;
       if (section === "skills") wired.add(ref);
+      if (section === "playbooks") wiredPlaybooks.add(ref);
     }
   }
   const anySkills = !!include.skills && include.skills.length > 0;
@@ -132,6 +144,11 @@ for (const t of triggers) {
 }
 
 const orphans = [...skillSet].filter((s) => !wired.has(s)).sort();
+
+const playbookOrphans = [...playbookSet].filter((p) => !wiredPlaybooks.has(p)).sort();
+const PLAYBOOK_ALLOWLIST = new Map([
+  // playbook (no ext) -> why it may stay unreachable by triggers
+]);
 
 // ------------------------------------------------- persona reachability
 // A persona is reachable if some trigger loads it (persona/personas section)
@@ -224,6 +241,19 @@ console.log(
   `persona ownership (info): ${skillSet.size - unowned.length}/${skillSet.size} skills in some persona's primary kit`,
 );
 
+const badPlaybookOrphans = playbookOrphans.filter((p) => !PLAYBOOK_ALLOWLIST.has(p));
+console.log(
+  `playbook reachability: ${playbookSet.size - playbookOrphans.length}/${playbookSet.size} playbooks wired to triggers`,
+);
+if (playbookOrphans.length) {
+  console.log(`ORPHAN PLAYBOOKS (${playbookOrphans.length}) — not loadable by any trigger:`);
+  for (const o of playbookOrphans) {
+    console.log(`  - ${o}${PLAYBOOK_ALLOWLIST.has(o) ? ` (allowed: ${PLAYBOOK_ALLOWLIST.get(o)})` : ""}`);
+  }
+} else {
+  console.log("OK: every playbook is reachable by a trigger.");
+}
+
 console.log("\nper-trigger token budget:");
 const over = [];
 for (const r of rows) {
@@ -251,6 +281,11 @@ if (process.argv.includes("--check")) {
   if (badPersonas.length) {
     console.error(`\nFAIL: ${badPersonas.length} unreachable persona(s) not allowlisted — wire into a trigger, document as default in INDEX.md, or add a reason to personaAllowlist.`);
     badPersonas.forEach((p) => console.error("  - " + p));
+    fail = true;
+  }
+  if (badPlaybookOrphans.length) {
+    console.error(`\nFAIL: ${badPlaybookOrphans.length} orphan playbook(s) not allowlisted — wire them into a trigger's playbooks: section or add a reason to PLAYBOOK_ALLOWLIST.`);
+    badPlaybookOrphans.forEach((p) => console.error("  - " + p));
     fail = true;
   }
   if (!fail) console.log("\ncoverage check passed.");

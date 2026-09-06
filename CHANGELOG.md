@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Playbooks wired into trigger routing** — the 30 scenario playbooks
+  (crud, authentication, dashboard, kanban, forms, …) were not referenced by
+  any trigger/command/persona, so the routing layer could never load them.
+  Now distributed across 10 domain triggers (`playbooks:` include section +
+  matching scenario keywords: CRUD, dashboard, kanban, theme, blog, PWA,
+  feature flag, …).
+- **Playbook reachability gate** — `coverage.js` now verifies every
+  `playbooks/*.md` is loadable by ≥ 1 trigger (mirror of the skill
+  reachability gate, with `PLAYBOOK_ALLOWLIST` for documented exceptions) and
+  fails `--check` on orphans. Covered by 2 new tests.
+
 ## 1.4.0 (2026-09-06)
 
 ### Added

@@ -6,6 +6,12 @@ match:
     - "UX"
     - "accessibility"
     - "responsive"
+    - "dashboard"
+    - "kanban"
+    - "charts"
+    - "modal"
+    - "notifications"
+    - "admin panel"
 include:
   persona:
     - ui-engineer
@@ -31,3 +37,14 @@ include:
     - ui/spacing-review
     - ui/typography-review
     - ui/ux-improvement
+  playbooks:
+    - modal-system
+    - kanban
+    - table-heavy-ui
+    - charts
+    - dashboard
+    - notifications
+    - notifications-center
+    - admin-panel
+    - infinite-scroll
+    - activity-feed

@@ -8,6 +8,9 @@ match:
     - "API"
     - "endpoint"
     - "fetch"
+    - "CRUD"
+    - "upload"
+    - "search"
 include:
   rules:
     - frontend/api.md
@@ -24,3 +27,12 @@ include:
     - api/api-migration
     - api/infinite-query
     - api/websocket-integration
+  playbooks:
+    - crud
+    - authentication
+    - authorization
+    - file-upload
+    - pagination
+    - infinite-scroll
+    - search
+    - activity-feed

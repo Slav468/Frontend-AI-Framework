@@ -8,6 +8,9 @@ match:
     - "Next.js"
     - "App Router"
     - "Server Component"
+    - "blog"
+    - "landing"
+    - "i18n"
 include:
   persona:
     - nextjs-engineer
@@ -28,3 +31,8 @@ include:
     - nextjs/app-router-patterns
   standards:
     - nextjs/nextjs.md
+  playbooks:
+    - blog
+    - landing-page
+    - localization
+    - ecommerce
