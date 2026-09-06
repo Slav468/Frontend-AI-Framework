@@ -23,6 +23,8 @@ adjacent:
   - quality/typescript-review
 rules:
   - frontend/typescript
+standards:
+  - typescript/typescript.md
 ---
 # TypeScript Expert
 

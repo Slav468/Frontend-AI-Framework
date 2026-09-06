@@ -14,6 +14,16 @@ Every persona (except `personas/README.md`) carries frontmatter:
 - `adjacent:` — **on-demand kit**: loaded only when the task crosses into that
   territory. Never auto-loaded (context budget discipline).
 - `rules:` — quality-bar references; `sub/*` globs are allowed.
+- `standards:` — _(optional)_ verifiable checklists of the domains the persona
+  owns; resolve against `standards/`. Absence = the persona does not own a
+  checklist domain.
+- `behavior:` — _(optional)_ canonical workflow of the role (e.g. the review
+  process); resolves against `workflows/`. Absence = no canonical process.
+
+**Ownership principle:** a persona owns what it is accountable for
+(`skills`/`rules`/`standards`, optionally `behavior`). `policies/` and
+`commands/` are global and never bound to a persona; a missing optional key
+means "does not own", never an error.
 
 ## Routing rules
 

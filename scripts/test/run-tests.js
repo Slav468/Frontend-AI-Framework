@@ -188,6 +188,37 @@ test("persona routing: senior-frontend-engineer is a valid default kit", () => {
     );
   }
 });
+test("persona routing: standards/behavior bindings resolve and use known fields", () => {
+  const personasDir = path.join(ROOT, "personas");
+  const personas = fs.readdirSync(personasDir).filter((f) => f.endsWith(".md"));
+  let checked = 0;
+  const problems = [];
+  const KNOWN_FIELDS = new Set(["name", "description", "tier", "skills", "adjacent", "rules", "standards", "behavior"]);
+  for (const persona of personas) {
+    const fm = personaFm(persona.replace(/\.md$/, ""));
+    if (!fm) continue;
+    for (const key of Object.keys(fm.raw || {})) {
+      if (!KNOWN_FIELDS.has(key)) problems.push(`${persona}: unknown frontmatter field '${key}'`);
+    }
+    for (const ref of fm.lists.standards || []) {
+      const base = path.join(ROOT, "standards", ref);
+      if (!fs.existsSync(base) && !fs.existsSync(base + ".md")) {
+        problems.push(`${persona} [standards]: ${ref} does not resolve`);
+      }
+    }
+    for (const ref of fm.lists.behavior || []) {
+      const base = path.join(ROOT, "workflows", ref);
+      if (!fs.existsSync(base) && !fs.existsSync(base + ".md")) {
+        problems.push(`${persona} [behavior]: ${ref} does not resolve`);
+      }
+    }
+    if (fm.lists.standards?.length || fm.lists.behavior?.length) checked++;
+  }
+  assert.ok(checked >= 12, `expected >=12 personas with standards/behavior bindings, got ${checked}`);
+  assert.deepEqual(problems, [], problems.join("\n"));
+});
+
+// ------------------------------------------------- real repo stays green
 
 // ------------------------------------------------- real repo stays green
 

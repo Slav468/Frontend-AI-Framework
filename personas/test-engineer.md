@@ -14,6 +14,8 @@ adjacent:
   - react/create-component
 rules:
   - frontend/testing
+standards:
+  - testing/testing.md
 ---
 # Frontend Test Engineer
 

@@ -20,6 +20,8 @@ adjacent:
   - ui/typography-review
 rules:
   - styling/*
+standards:
+  - scss/scss.md
 ---
 # CSS/SCSS Engineer
 

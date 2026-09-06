@@ -18,6 +18,8 @@ adjacent:
 rules:
   - general/code-review
   - general/code-quality
+behavior:
+  - review/code-review
 ---
 # Code Reviewer
 

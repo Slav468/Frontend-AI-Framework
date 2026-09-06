@@ -21,6 +21,8 @@ adjacent:
   - debugging/performance-debug
 rules:
   - frontend/performance
+standards:
+  - performance/performance.md
 ---
 # Performance Engineer
 

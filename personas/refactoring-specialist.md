@@ -15,6 +15,8 @@ adjacent:
 rules:
   - architecture/refactoring
   - general/code-quality
+behavior:
+  - maintenance/refactoring
 ---
 # Refactoring Specialist
 

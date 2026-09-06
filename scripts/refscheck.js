@@ -117,6 +117,23 @@ if (fs.existsSync(personaDir)) {
         if (!hit) personaErrors.push(`${where} [${key}] ${ref}`);
       }
     }
+    // optional bindings: standards[] → standards/, behavior[] → workflows/.
+    // Absence of the key is fine (persona "does not own" that layer);
+    // an empty list, however, is always a mistake.
+    for (const [key, dirs] of [
+      ['standards', sectionDirs.standards],
+      ['behavior', sectionDirs.workflows],
+    ]) {
+      if (!fm.lists[key]) continue;
+      if (!Array.isArray(fm.lists[key]) || fm.lists[key].length === 0) {
+        personaErrors.push(`${where} [${key}] empty list (omit the key entirely)`);
+        continue;
+      }
+      for (const ref of fm.lists[key]) {
+        const hit = existsAny(ref, dirs);
+        if (!hit) personaErrors.push(`${where} [${key}] ${ref}`);
+      }
+    }
   }
 }
 total += personaCount;

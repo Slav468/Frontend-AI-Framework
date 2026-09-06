@@ -20,6 +20,8 @@ adjacent:
 rules:
   - frontend/nextjs
   - frontend/nextjs-data-caching
+standards:
+  - nextjs/nextjs.md
 ---
 # Next.js Engineer
 

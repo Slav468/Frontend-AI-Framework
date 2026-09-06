@@ -25,6 +25,8 @@ rules:
   - frontend/react-19
   - frontend/hooks
   - frontend/state-management
+standards:
+  - react/react.md
 ---
 # React Engineer
 

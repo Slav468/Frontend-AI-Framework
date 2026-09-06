@@ -14,6 +14,8 @@ adjacent:
 rules:
   - ui/accessibility
   - ui/html
+standards:
+  - accessibility/accessibility.md
 ---
 # Accessibility Expert
 

@@ -14,6 +14,8 @@ adjacent:
   - api/error-normalization
 rules:
   - frontend/security
+standards:
+  - security/security.md
 ---
 # Frontend Security Reviewer
 

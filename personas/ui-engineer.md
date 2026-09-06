@@ -20,6 +20,8 @@ rules:
   - ui/uiux
   - ui/usability
   - ui/forms
+standards:
+  - ui/ui.md
 ---
 # UI Engineer
 

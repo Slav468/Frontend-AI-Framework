@@ -21,6 +21,8 @@ adjacent:
 rules:
   - architecture/*
   - general/documentation
+standards:
+  - architecture/architecture.md
 ---
 
 # Frontend Architect

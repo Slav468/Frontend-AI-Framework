@@ -15,6 +15,8 @@ adjacent:
 rules:
   - frontend/javascript
   - frontend/error-handling
+standards:
+  - javascript/javascript.md
 ---
 # JavaScript Expert
 

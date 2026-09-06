@@ -18,6 +18,6 @@ include:
   skills:
     - quality/accessibility-review
   standards:
-    - accessibility/accessibility
+    - accessibility/accessibility.md
   persona:
     - accessibility-expert
