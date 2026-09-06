@@ -3,6 +3,26 @@
 Required checks before declaring frontend work complete. These are the concrete
 commands and verifications that turn "I think it works" into "it is verified".
 
+## Reality Check (before writing code)
+
+Verify claims about the tooling before acting on them — an agent that treats
+its learned guesses about a library version as fact will write code against
+APIs that do not exist.
+
+- **Version reality**: before using a package's API, option, or feature,
+  confirm the installed version — read `package.json` / `package-lock.json`
+  (or `node_modules/<pkg>/package.json`). Do not rely on memory of a
+  framework's API "as I know it".
+- **Docs reality**: for an API you are not 100% sure about, check the project's
+  actual docs or the installed package's exported surface (`@types/*`, exports)
+  before use. The docs of the latest version do not describe what is installed.
+- **"Not sure" is a valid answer**: if you cannot verify, say exactly that
+  ("I have not verified this against the installed version") instead of
+  presenting a plausible guess. Never present an unverified assumption as fact.
+- **New-dep reality**: adding a dependency must resolve to an actually published
+  package/version (`npm view <pkg> version`); keep the version managed by the
+  project's lockfile or explicit policy — never invent version numbers.
+
 ## Run The Project's Own Checks
 
 Discover the available scripts from `package.json` and run the applicable ones.

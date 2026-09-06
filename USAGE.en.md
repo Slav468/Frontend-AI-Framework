@@ -333,6 +333,22 @@ Separately: `/debug` follows the cycle "reproduce → isolate → fix → verify
 and the report must teach — root cause with evidence, why the fix works, and
 a recurrence guard.
 
+### Model choice by task type
+
+The framework is agent-agnostic (adapters for Cline/Codex/Claude/Cursor/Gemini),
+but not every task deserves the same model:
+
+- **Strong model** — architecture and large refactors, security and
+  accessibility audits, hard debugging on unfamiliar code. A wrong step here is
+  more expensive than the token premium.
+- **Cheap/fast model** — routine with a deterministic contract: formatting,
+  string work, plain CRUD on existing patterns, code search. Skills/triggers
+  work the same; delegate what needs no reasoning.
+- **Don't mix within one task**: switching the model mid-task breaks the
+  consistency of edits — keep one model per task.
+- Quality gates (`/review`, evals, `ai-verification`) catch mistakes on a cheap
+  model for less than a big model on every task.
+
 ## npm scripts reference
 
 | Script                                     | Purpose                                                                                              |

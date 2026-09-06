@@ -15,9 +15,14 @@ understood correctly. Then proceed (and optionally update context).
 3. Ask **only the unclear, high-impact questions** in one batch (≤5):
    - if a criterion is missing or ambiguous → ask;
    - if answerable from code/context → do NOT ask, proceed on evidence.
-4. Confirm a 1-line plan reflecting the answers, then continue the pipeline
+4. **State the scope explicitly before building** (one line each):
+   - `In scope:` — the acceptance criteria and what will be changed;
+   - `Out of scope:` — what is intentionally NOT changed (refactors, adjacent
+     modules, extra polish). This is the anti-scope-creep anchor: the user can
+     correct the boundary before code is written.
+5. Confirm a 1-line plan reflecting the answers, then continue the pipeline
    (Trigger → Context → Persona → Rules → Skill → Workflow → Validation).
-5. If an answer changes a project fact, update the relevant `context/*.md`.
+6. If an answer changes a project fact, update the relevant `context/*.md`.
 
 ## Activated by
 
@@ -31,4 +36,5 @@ understood correctly. Then proceed (and optionally update context).
 
 ## Done-when
 
-- Task understood (goal, scope, acceptance); only essential questions asked; plan confirmed.
+- Task understood (goal, scope, acceptance); scope stated (`In`/`Out of scope`);
+  only essential questions asked; plan confirmed.

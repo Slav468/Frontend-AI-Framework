@@ -24,6 +24,12 @@ complexity as a first-class goal, not an afterthought.
 6. **Explain trade-offs.** Where a non-minimal choice is genuinely needed, state
    why (perf, scale, safety) and keep it justified.
 
+7. **Declare the scope.** Before building anything non-trivial, state the
+   boundary explicitly — `In scope:` (what will change + acceptance),
+   `Out of scope:` (what is intentionally NOT touched). The user must be able
+   to stop scope creep from a written boundary, not by discovering it in the
+   diff.
+
 ## Application
 
 - Applies to every implementation task.

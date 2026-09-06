@@ -11,7 +11,7 @@
   "content": {
     "policies": 18,
     "triggers": 23,
-    "context": 10,
+    "context": 11,
     "commands": 21,
     "rules": 56,
     "standards": 14,

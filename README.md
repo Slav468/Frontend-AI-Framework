@@ -112,7 +112,7 @@ Full usage guide: [USAGE.md](USAGE.md) (RU) · [USAGE.en.md](USAGE.en.md) (EN).
 | ----------- | ----------------------------------------------------- | --------- |
 | policies/   | always-on, non-negotiable                             | 18 files |
 | triggers/   | topic routing (paths/keywords) + INDEX                | 23 files |
-| context/    | project facts (fill-in templates + sourcing)          | 10 files  |
+| context/    | project facts (fill-in templates + sourcing)          | 11 files |
 | commands/   | `/`-style task entry points                           | 21 files |
 | rules/      | coding & process rules (enriched library)             | 56 files |
 | standards/  | verifiable quality standards                          | 14 files  |

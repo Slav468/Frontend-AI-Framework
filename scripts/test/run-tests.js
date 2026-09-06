@@ -410,6 +410,29 @@ test("detect-context --deep appends idempotent auto-detected sections", () => {
   assert.match(folders2, /## Fill-in template/, "original content preserved");
 });
 
+test("detect-context --deep flags stale stack facts as CONFLICTS (P3 bad-data guard)", () => {
+  const tmp = makeTmp();
+  const ctxDir = path.join(tmp, "context");
+  fs.mkdirSync(ctxDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "package.json"),
+    JSON.stringify({ name: "t", version: "1.0.0", dependencies: { vue: "3.4.0" } }, null, 2),
+  );
+  fs.writeFileSync(
+    path.join(ctxDir, "stack.md"),
+    "| Framework | React 18 | confirmed from: user |\n| Language | TypeScript | confirmed from: user |\n",
+  );
+
+  const r = spawnSync(node, [path.join(SCRIPTS, "detect-context.js"), tmp, "--deep"], {
+    encoding: "utf8",
+  });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const after = fs.readFileSync(path.join(ctxDir, "stack.md"), "utf8");
+  assert.match(after, /CONFLICTS with package\.json/, "stale framework fact should be flagged");
+  assert.match(r.stdout, /stale — claims/, "conflict detail should be printed");
+  // the human source note is preserved, the flag is appended to it
+  assert.match(after, /confirmed from: user/, "original source cell preserved");
+});
 // ---------------------------------------------- failure paths (fixtures)
 
 test("fmcheck exits 1 and reports bad frontmatter", () => {

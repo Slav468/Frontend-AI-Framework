@@ -259,6 +259,49 @@ function syncDependenciesMd(pkg) {
   return false;
 }
 
+// --deep: compare what context/stack.md currently claims against the
+// freshly-detected facts. A mismatch means the human-written/older facts are
+// stale (the "bad data" failure mode) — surface it in the Source cell as
+// ⚠ CONFLICTS, don't silently overwrite human notes.
+function verifyStackConsistency(detected) {
+  const stackFile = path.join(contextDir, "stack.md");
+  if (!fs.existsSync(stackFile)) return 0;
+  let text = fs.readFileSync(stackFile, "utf8");
+  let conflicts = 0;
+  const rows = [
+    { field: "framework", label: "Framework" },
+    { field: "language", label: "Language" },
+    { field: "styling", label: "Styling" },
+    { field: "state", label: "State" },
+    { field: "forms", label: "Forms / validation" },
+    { field: "testing", label: "Testing" },
+    { field: "packageManager", label: "Package manager" },
+    { field: "auth", label: "Auth" },
+  ];
+  for (const { field, label } of rows) {
+    const val = detected[field];
+    if (!val) continue;
+    const esc = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(`^\\| \\*?${esc}\\*?\\s*\\|[^|]*\\|\\s*([^|]*)\\|`, "m");
+    const line = text.match(re);
+    if (!line) continue;
+    const cells = line[0].split("|");
+    if (cells.length < 5) continue;
+    // Already flagged by a previous run — leave it.
+    if (cells[3] && cells[3].includes("CONFLICTS")) continue;
+    const valueCell = cells[2] || "";
+    const primary = (s) => (s.match(/[A-Za-z][\w.-]*/) || [""])[0].toLowerCase();
+    if (primary(valueCell) && primary(valueCell) !== primary(val)) {
+      cells[3] = ` ${cells[3].trim()} ⚠ CONFLICTS with package.json `;
+      text = text.replace(line[0], cells.join("|"));
+      conflicts++;
+      console.log(`  context/stack.md: ⚠ ${label} stale — claims "${valueCell.trim()}", detected "${val}"`);
+    }
+  }
+  if (conflicts) fs.writeFileSync(stackFile, text, "utf8");
+  return conflicts;
+}
+
 // ── Deep mode: additive, idempotent sections ─────────────────────────────
 
 const DEEP = process.argv.includes("--deep");
@@ -379,6 +422,14 @@ function syncConventions(pkg) {
 
 console.log(`\n🔍 Detecting context for ${root} …\n`);
 console.log(`  package.json: ${pkg.name} v${pkg.version}\n`);
+
+if (DEEP) {
+  // Flag stale stack facts BEFORE syncStackMd overwrites them — this is the
+  // "bad data" guard: the human/older value is preserved in the Source cell
+  // as CONFLICTS instead of being silently replaced.
+  const n = verifyStackConsistency(detected);
+  if (n > 0) console.log(`  ⚠ ${n} stack fact(s) conflict with package.json — review context/stack.md.`);
+}
 
 syncStackMd(detected);
 syncDependenciesMd(pkg);

@@ -4,6 +4,32 @@
 
 ### Added
 
+- **Agent-risk guards** (hardening against the 9 known AI-agent failure modes):
+  - `rules/frontend/ai-verification.md` gained a **Reality Check** section —
+    before writing code, verify version/API facts against the installed
+    package (`package.json`/`node_modules`), treat "not sure" as a valid answer,
+    never invent versions. (anti-hallucination barrier)
+  - `commands/clarify-task.md` and `policies/behavior/complexity-minimalism.md`
+    now require an explicit `In scope:` / `Out of scope:` statement before
+    non-trivial changes — the user can stop scope creep from a written
+    boundary. (anti-scope-creep)
+  - **`detect-context.js --deep`** now verifies `context/stack.md` against the
+    freshly-detected `package.json` facts BEFORE `syncStackMd` overwrites them
+    and flags mismatches as `⚠ CONFLICTS with package.json` in the Source cell
+    instead of silently replacing human notes. (anti-bad-data / memory drift)
+  - **`context/README.md`** — routing table "what goes where": stack →
+    `stack.md`, decisions → `decisions.md`/ADR, gaps → `gaps.md`, plus
+    principles (one fact one place, source-in-line, no caching stale facts).
+    (anti-bad-memory)
+  - **`docs/evals/README.md`** — "Регулярность (анти-дрейф)": run the catalog
+    (or a delta subset) after every minor/major release, track the `--score`
+    trend, keep ≥2 reference runs. (anti-behavior-drift)
+  - **USAGE.md / USAGE.en.md** — "Model choice by task type": strong model for
+    architecture/security/hard debug, cheap for routine; don't mix within one
+    task. (anti-one-model-for-all)
+
+### Changed
+
 - **Persona-routing model** — personas are now the aggregation point between
   task routing and the skill pool (`policies/behavior/persona-routing.md`):
   - Every persona carries machine-readable frontmatter: `skills:` (primary kit,
