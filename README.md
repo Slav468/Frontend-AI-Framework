@@ -1,5 +1,32 @@
 # Frontend AI Framework v1.4.0
 
+## What's new in v1.4
+
+- **Persona-driven model**: 19 personas, each owning an explicit toolkit —
+  `skills:` + `rules:` + `standards:` (+ `behavior:` workflow where a canonical
+  process exists). The binding contract is validated by refscheck and covered
+  by end-to-end routing tests; `policies/behavior/persona-routing.md` documents
+  ownership: policies and commands are global, workflows optional, a missing
+  field means "does not own" — not an error.
+- **AI-risk hardening** against 9 failure modes (behavior drift, hallucination,
+  context overload, memory loss, scope creep, accountability, bad data, tool
+  overload, one-model-fits-all): reality-check rule, scope statement,
+  `context/stack.md` vs `package.json` conflict flag, memory routing, eval
+  discipline, model-choice guidance.
+- **Skill tier system**: `tier: core` (64 daily-driver skills) vs `extended`
+  (the rest). `install:cline --global` exports only core — the Cline UI stays
+  navigable; per-project install exports everything. CRLF frontmatter bug that
+  silently dropped 36 skills from export found and fixed.
+- **Eval harness**: 9 reference tasks (`docs/evals/`), validated structure
+  (`npm run evals:check`), result records with scores, trend via
+  `npm run evals:run -- --score` — closing the loop: run → gap → fix → release.
+- **Repository health gate**: `npm run health` checks npm-script integrity,
+  version drift (package.json / MANIFEST / CHANGELOG / README / USAGE),
+  manifest sync and tracked build artifacts; wired into releases.
+- **Tech-versions policy** (`rules/general/tech-versions.md`): never guess
+  versions — follow the project's `package.json`, install latest stable on
+  greenfield, honor user-pinned versions; enforced in `/onboard`.
+
 ## What's new in v1.3
 
 - **Cline installation library backported** (~130 files): new top-level layers
@@ -87,45 +114,48 @@ npm run doctor                    # verify the installed copy
 
 Install path resolution: CLI flag → env var (`CLINE_HOME`, `CLAUDE_HOME`,
 `CURSOR_HOME`, `CODEX_HOME`, `GEMINI_HOME`) → platform default. For Cline,
-`install:cline` also exports the 162 skills to `~/.cline/skills/<name>/SKILL.md`
-(the format the Cline UI reads).
+`install:cline` also exports skills to `~/.cline/skills/<name>/SKILL.md`
+(the format the Cline UI reads): **core tier (64) for `--global`**, all 161
+for a per-project install. Override with `--tier core|extended|all`.
 
 ## Tooling
 
 | Command                                      | Purpose                                                        |
 | -------------------------------------------- | -------------------------------------------------------------- |
-| `npm run validate` / `npm run validate:fast` | 8 content validators (sequential / parallel)                   |
+| `npm run validate` / `npm run validate:fast` | 9 content validators (sequential / parallel)                   |
+| `npm run health`                             | repo health: scripts, version drift, manifest sync, artifacts  |
 | `npm test`                                   | validator test suite                                           |
+| `npm run evals:check` / `npm run evals:run`  | validate eval tasks / run the reference-task harness           |
+| `npm run report-gap`                         | log a framework gap discovered in real usage (`docs/gaps.md`)  |
+| `npm run onboard`                            | interactive interview → fills `context/stack.md` + deep detect |
 | `npm run coverage:html`                      | HTML coverage dashboard → `docs/coverage-report.html`          |
 | `npm run adr "<Title>"`                      | create a numbered ADR in `docs/adr/`                           |
 | `npm run context:detect`                     | auto-fill `context/stack.md` from the project's `package.json` |
 | `npm run release -- --changelog <section>`   | move conventional commits into a CHANGELOG section             |
-| `npm run export:cline-skills`                | convert skills to the Cline UI format                          |
+| `npm run export:cline-skills`                | convert skills to the Cline UI format (`--tier core\|all`)     |
 
-Full command reference: [USAGE.md](USAGE.md) · [USAGE.en.md](USAGE.en.md).
-
-Full usage guide: [USAGE.md](USAGE.md) (RU) · [USAGE.en.md](USAGE.en.md) (EN).
+Full command reference: [USAGE.md](USAGE.md) (RU) · [USAGE.en.md](USAGE.en.md) (EN).
 
 ## Layer inventory
 
 | Layer       | Purpose                                               | Count     |
 | ----------- | ----------------------------------------------------- | --------- |
-| policies/   | always-on, non-negotiable                             | 18 files |
-| triggers/   | topic routing (paths/keywords) + INDEX                | 23 files |
-| context/    | project facts (fill-in templates + sourcing)          | 11 files |
-| commands/   | `/`-style task entry points                           | 21 files |
-| rules/      | coding & process rules (enriched library)             | 56 files |
+| policies/   | always-on, non-negotiable                             | 18 files  |
+| triggers/   | topic routing (paths/keywords) + INDEX                | 23 files  |
+| context/    | project facts (fill-in templates + sourcing)          | 11 files  |
+| commands/   | `/`-style task entry points                           | 21 files  |
+| rules/      | coding & process rules (enriched library)             | 56 files  |
 | standards/  | verifiable quality standards                          | 14 files  |
-| personas/   | expert-reviewer perspectives                          | 19 files |
+| personas/   | expert-reviewer perspectives                          | 19 files  |
 | skills/     | focused capability guides (delta over CONTRACT)       | 163 files |
 | workflows/  | repeatable processes                                  | 50 files  |
 | playbooks/  | end-to-end scenario playbooks (scenario-specific)     | 31 files  |
 | templates/  | scaffolding templates                                 | 38 files  |
 | snippets/   | drop-in code snippets                                 | 54 files  |
 | checklists/ | verification gates (coding / commit / PR / release)   | 11 files  |
-| examples/   | example topic skeletons (crud fully coded)            | 39 files |
+| examples/   | example topic skeletons (crud fully coded)            | 39 files  |
 | prompts/    | utility prompts                                       | 9 files   |
-| docs/       | authoring guides + foundation docs                    | 47 files |
+| docs/       | authoring guides + foundation docs                    | 47 files  |
 | adapters/   | platform bridges (cli, cursor, codex, claude, gemini) | 5 files   |
 
 > Counts are generated by `npm run manifest` (`scripts/count.js`); when they
@@ -157,6 +187,8 @@ fails `npm run validate`.
 - **complexity-minimalism** — smallest maintainable solution; avoid over-engineering.
 - **verification-before-completion** — never claim "done" on assumption; show evidence.
 - **test-driven** — write tests first where the project's test setup supports it.
+- **persona-routing** — a persona owns skills + rules + standards (+ a workflow
+  when a canonical process exists); policies and commands stay global.
 
 `triggers/behavior.yaml` activates these when a request is about process,
 planning, simplicity, testing, or correctness. `/debug` follows a systematic
