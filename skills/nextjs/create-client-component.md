@@ -9,7 +9,8 @@ tags:
 # Create Client Component
 
 Create an interactive island: the smallest client component that provides the
-needed interactivity, everything around it staying on the server.
+needed interactivity, everything around it staying on the server. Scaffold
+from `templates/nextjs/client-component.md`.
 
 ## When To Use
 

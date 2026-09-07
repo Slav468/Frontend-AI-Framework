@@ -10,6 +10,7 @@ tags:
 # E2E Playwright
 
 Automate the critical user journeys end-to-end in a real browser, without flake.
+Scaffold each spec from `templates/testing/e2e-test.md`.
 
 ## When To Use
 

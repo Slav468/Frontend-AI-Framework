@@ -10,6 +10,8 @@ tags:
 # Component Testing
 
 Test components the way a user experiences them, with @testing-library/react.
+Component specs scaffold from `templates/testing/component-test.md`; custom-hook
+tests (renderHook) from `templates/testing/hook-test.md`.
 
 ## When To Use
 

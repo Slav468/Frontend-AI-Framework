@@ -254,6 +254,35 @@ if (playbookOrphans.length) {
   console.log("OK: every playbook is reachable by a trigger.");
 }
 
+// ------------------------------------------- template references (info-only)
+// Templates are consumed via prose links from skills/commands (no trigger
+// section), so this stays informational: a template no file mentions is very
+// likely an unreferenced duplicate or dead scaffolding worth removing.
+const refCorpusDirs = ["skills", "playbooks", "workflows", "commands", "triggers", "personas", "rules", "standards", "docs"];
+let corpusText = "";
+for (const d of refCorpusDirs) {
+  const fl = [];
+  walk(path.join(root, d), fl, path.join(root, d));
+  for (const f of fl) corpusText += fs.readFileSync(path.join(root, d, f), "utf8") + "\n";
+}
+const templateFiles = [];
+walk(path.join(root, "templates"), templateFiles, path.join(root, "templates"));
+const unreferencedTemplates = templateFiles
+  .filter((f) => path.basename(f) !== "README.md")
+  .map((f) => path.relative(path.join(root, "templates"), f).replace(/\\/g, "/").replace(/\.md$/, ""))
+  .filter((t) => {
+    const base = t.split("/").pop();
+    return !new RegExp("(templates/)?[a-z]*/" + base.replace(/[-]/g, "\\-") + "(\\.md)?").test(corpusText);
+  })
+  .sort();
+console.log(
+  `template references (info): ${templateFiles.length - unreferencedTemplates.length - 1}/${templateFiles.length - 1} templates mentioned somewhere`,
+);
+if (unreferencedTemplates.length) {
+  console.log(`UNREFERENCED TEMPLATES (${unreferencedTemplates.length}) — likely duplicates/dead scaffolding:`);
+  for (const t of unreferencedTemplates) console.log("  - templates/" + t);
+}
+
 console.log("\nper-trigger token budget:");
 const over = [];
 for (const r of rows) {

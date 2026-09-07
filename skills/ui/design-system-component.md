@@ -10,7 +10,9 @@ tags:
 
 A design-system component serves consumers you'll never meet. Its API must
 be deliberate, its styling tokenized, and its accessibility baked in —
-because every consumer inherits both its strengths and its bugs.
+because every consumer inherits both its strengths and its bugs. Baseline
+scaffolds: `templates/ui/card.md`, `templates/ui/button.md`,
+`templates/ui/input.md`.
 
 ## When To Use
 

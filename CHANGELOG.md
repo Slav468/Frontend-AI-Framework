@@ -4,6 +4,9 @@
 
 ### Added
 
+- **Template-reference report** — `coverage.js` (info-only) lists
+  `templates/*.md` files not mentioned anywhere; catches unreferenced
+  duplicates and dead scaffolding early.
 - **Playbooks wired into trigger routing** — the 30 scenario playbooks
   (crud, authentication, dashboard, kanban, forms, …) were not referenced by
   any trigger/command/persona, so the routing layer could never load them.
@@ -14,6 +17,18 @@
   `playbooks/*.md` is loadable by ≥ 1 trigger (mirror of the skill
   reachability gate, with `PLAYBOOK_ALLOWLIST` for documented exceptions) and
   fails `--check` on orphans. Covered by 2 new tests.
+
+### Changed
+
+- **Template wiring fixed** — audit found 8 templates unreferenced anywhere:
+  3 legacy top-level duplicates deleted (`next-layout`, `next-page`,
+  `scss-component` — superseded by `nextjs/layout|page`, `scss/component`),
+  the remaining 5+3 now referenced from their owning skills
+  (`create-feature`, `e2e-playwright`, `component-testing`, `create-types`,
+  `create-client/server-component`, `create-custom-hook`,
+  `design-system-component`).
+- **`checklists/before-coding.md` wired** — `/create-component` and
+  `/create-feature` now run it as step 1 (pre-flight gate, CONTRACT 1–4).
 
 ## 1.4.0 (2026-09-06)
 

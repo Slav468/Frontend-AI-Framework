@@ -9,7 +9,8 @@ tags:
 # Create Server Component
 
 Render data-driven UI on the server: no `'use client'`, no client JS, data
-fetched close to the component that uses it.
+fetched close to the component that uses it. Scaffold from
+`templates/nextjs/server-component.md`.
 
 ## When To Use
 

@@ -10,7 +10,8 @@ tags:
 
 Build a new feature slice (route/page + components + data + tests) that looks
 like it was always part of the codebase — same structure, same patterns as
-the neighboring features.
+the neighboring features. Scaffold the slice README from
+`templates/project/feature-readme.md`.
 
 ## When To Use
 

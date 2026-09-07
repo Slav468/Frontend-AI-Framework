@@ -9,7 +9,8 @@ tags:
 # Create Custom Hook
 
 Turn repeated stateful logic into a hook with a small, typed, predictable
-API — without changing component behavior.
+API — without changing component behavior. Scaffold from
+`templates/react/custom-hook.md`.
 
 ## When To Use
 

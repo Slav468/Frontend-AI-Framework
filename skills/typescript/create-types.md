@@ -9,7 +9,9 @@ tags:
 # Create Types
 
 Good types make wrong code not compile. Design the domain's types so the
-compiler catches the mistakes humans would otherwise find in QA.
+compiler catches the mistakes humans would otherwise find in QA. Shape the
+model from `templates/typescript/domain-types.md`; model finite machine-like
+state as discriminated unions per `templates/typescript/union-state.md`.
 
 ## When To Use
 
