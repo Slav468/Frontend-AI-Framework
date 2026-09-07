@@ -16,7 +16,7 @@ self-contained `bundle.html` that can be viewed/shared as a single artifact.
 
 ## Stack default
 
-- React 18+ / TypeScript + Vite (dev) + Tailwind CSS + shadcn/ui + Parcel (bundle).
+- React (latest stable) / TypeScript + Vite (dev) + Tailwind CSS + shadcn/ui + Parcel (bundle).
 
 ## Workflow
 
