@@ -1,6 +1,6 @@
 {
   "name": "Frontend AI Framework",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "new_layers": [
     "policies",
     "triggers",

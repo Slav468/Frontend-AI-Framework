@@ -1,4 +1,4 @@
-# Frontend AI Framework v1.4.0
+# Frontend AI Framework v1.4.1
 
 ## What's new in v1.4
 
