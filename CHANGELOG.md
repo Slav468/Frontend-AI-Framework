@@ -2,7 +2,7 @@
 
 # Changelog
 
-## 1.4.9 (unreleased)
+## 1.4.9 (2026-09-08)
 
 ### Added
 
