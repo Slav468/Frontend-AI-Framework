@@ -29,6 +29,14 @@ Start of any non-trivial task: feature, refactor, fix, review, doc writing.
 - If a reasonable interpretation exists and nothing is blocking, confirm and proceed
   instead of turning it into an interview.
 
+## Mid-task block
+
+This workflow covers the task *start*. If a blocking unknown arises *during*
+execution (outcome-changing, destructive, must-not-invent data, or a conflict
+between the request and evidence), stop and ask again — see
+`policies/behavior/ask-when-blocked.md` (batched questions with default + cost
+of guessing).
+
 ## Completion criteria
 
 - Goal, scope, acceptance understood; only essential questions asked; task confirmed.

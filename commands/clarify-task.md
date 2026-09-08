@@ -38,3 +38,9 @@ understood correctly. Then proceed (and optionally update context).
 
 - Task understood (goal, scope, acceptance); scope stated (`In`/`Out of scope`);
   only essential questions asked; plan confirmed.
+
+## Mid-task
+
+If a blocking unknown appears while executing (not at start), do not guess —
+stop and ask per `policies/behavior/ask-when-blocked.md` (batched ≤5 questions,
+each with default and cost of guessing).

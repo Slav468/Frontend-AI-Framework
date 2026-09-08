@@ -28,7 +28,10 @@ and apply the skill's deltas at each step.
 4. **Define** — the smallest maintainable change that satisfies the requirement;
    state boundaries (in/out) and edge cases up front.
 5. **Implement** — write only the required change. Handle loading/empty/error/
-   success states and security/accessibility constraints.
+   success states and security/accessibility constraints. If a blocking unknown
+   arises mid-task (answer changes outcome, destructive action, data you must
+   not invent, or request conflicts with evidence) — **stop and ask** instead of
+   guessing (see `policies/behavior/ask-when-blocked.md`).
 6. **Validate** — run the project's own checks (build/lint/typecheck/test) scoped
    to the change, and confirm the actual behavior the task asked for.
 7. **Review** — re-read the diff for duplication, hidden coupling, unnecessary

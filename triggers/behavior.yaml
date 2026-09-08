@@ -14,6 +14,7 @@ match:
 include:
   policies:
     - behavior/anti-sycophancy
+    - behavior/ask-when-blocked
     - behavior/complexity-minimalism
     - behavior/verification-before-completion
     - behavior/test-driven
