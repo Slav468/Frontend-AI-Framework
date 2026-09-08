@@ -1,5 +1,18 @@
 # Changelog
 
+# Changelog
+
+## 1.4.6 (unreleased)
+
+### Added
+
+- `scripts/evals-staleness.js` — дисциплина свежести eval-результатов: сверяет дату последнего результата каждого eval с датой последнего релиза (`--max-age 30` по умолчанию); `--strict` — exit 1 при просрочке/отсутствии; `--trend` — генерирует `docs/evals/TREND.md` (тренд прогонов и счётов, а не одно число).
+- CI-гейт в `.github/workflows/validate.yml`: шаг «Evals staleness gate» со `--strict`.
+
+### Changed
+
+- `validate` теперь включает `evals:staleness` (warning-режим); `evals-check` пропускает сгенерированный `TREND.md`; +3 теста на staleness/trend (81 всего).
+
 ## 1.4.5 (2026-09-08)
 
 ### Added

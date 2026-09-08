@@ -33,6 +33,11 @@ jobs:
       - name: Run validators
         run: npm run validate
 
+      # Fails the run when eval results are older than 30 days behind the
+      # latest release (or missing) — keeps the eval suite green, not archival.
+      - name: Evals staleness gate
+        run: node scripts/evals-staleness.js --strict
+
       - name: Run validator test suite
         run: npm test
 

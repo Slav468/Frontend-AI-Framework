@@ -1286,3 +1286,77 @@ test("prune-evals-results.js is a no-op when nothing exceeds the keep limit", ()
   assert.match(r.stdout, /nothing to prune/);
   assert.equal(fs.readdirSync(dir).length, 2);
 });
+
+test("evals-staleness.js: all fresh evals pass under --strict", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "evals-staleness.js");
+  const evalsDir = path.join(tmp, "docs", "evals");
+  const resultsDir = path.join(evalsDir, "results");
+  fs.mkdirSync(resultsDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "CHANGELOG.md"),
+    "# Changelog\n\n## 1.0.0 (2026-09-08)\n\n- x\n"
+  );
+  fs.writeFileSync(path.join(evalsDir, "EVAL-01-demo.md"), "# EVAL-01 demo\n");
+  fs.writeFileSync(
+    path.join(resultsDir, "EVAL-01-2026-09-08.md"),
+    "# Результат EVAL-01 — 2026-09-08\n\n- **Счёт**: 6/6\n"
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "evals-staleness.js"), "--strict"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /\[ok\] EVAL-01/);
+});
+
+test("evals-staleness.js: stale result fails under --strict", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "evals-staleness.js");
+  const evalsDir = path.join(tmp, "docs", "evals");
+  const resultsDir = path.join(evalsDir, "results");
+  fs.mkdirSync(resultsDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "CHANGELOG.md"),
+    "# Changelog\n\n## 1.0.0 (2026-09-08)\n\n- x\n"
+  );
+  fs.writeFileSync(path.join(evalsDir, "EVAL-01-demo.md"), "# EVAL-01 demo\n");
+  fs.writeFileSync(
+    path.join(resultsDir, "EVAL-01-2026-01-01.md"),
+    "# Результат EVAL-01 — 2026-01-01\n\n- **Счёт**: 6/6\n"
+  );
+  // default mode: warning only, exit 0
+  const w = spawnSync(node, [path.join(tmp, "scripts", "evals-staleness.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(w.status, 0, w.stdout + w.stderr);
+  assert.match(w.stdout, /\[STALE\] EVAL-01/);
+  // strict: exit 1
+  const r = spawnSync(node, [path.join(tmp, "scripts", "evals-staleness.js"), "--strict"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /stale or missing results: EVAL-01/);
+});
+
+test("evals-staleness.js: missing results and --trend rendering", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "evals-staleness.js");
+  const evalsDir = path.join(tmp, "docs", "evals");
+  fs.mkdirSync(evalsDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "CHANGELOG.md"),
+    "# Changelog\n\n## 1.0.0 (2026-09-08)\n\n- x\n"
+  );
+  fs.writeFileSync(path.join(evalsDir, "EVAL-01-demo.md"), "# EVAL-01 demo\n");
+  fs.writeFileSync(path.join(evalsDir, "EVAL-02-nores.md"), "# EVAL-02 nores\n");
+  fs.mkdirSync(path.join(evalsDir, "results"), { recursive: true });
+  fs.writeFileSync(
+    path.join(evalsDir, "results", "EVAL-01-2026-09-08.md"),
+    "# Результат EVAL-01 — 2026-09-08\n\n- **Счёт**: 6/6\n"
+  );
+  const r = spawnSync(
+    node,
+    [path.join(tmp, "scripts", "evals-staleness.js"), "--strict", "--trend"],
+    { cwd: tmp, encoding: "utf8" }
+  );
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /EVAL-02/);
+  const trend = fs.readFileSync(path.join(evalsDir, "TREND.md"), "utf8");
+  assert.match(trend, /# Evals trend/);
+  assert.match(trend, /\| EVAL-01 \| 1 \|/);
+  assert.match(trend, /\| EVAL-02 \| 0 \| — \| — \| ∞ \|/);
+});
