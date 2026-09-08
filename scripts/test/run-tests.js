@@ -1360,3 +1360,50 @@ test("evals-staleness.js: missing results and --trend rendering", () => {
   assert.match(trend, /\| EVAL-01 \| 1 \|/);
   assert.match(trend, /\| EVAL-02 \| 0 \| — \| — \| ∞ \|/);
 });
+
+// --- lib.js: programmatic API (roadmap v1.4) --------------------------------
+
+test("lib.js: validators return result objects on the real repo", () => {
+  const lib = require(path.join(SCRIPTS, "lib.js"));
+  const count = lib.validate.count();
+  assert.equal(count.ok, true, count.stdout + count.stderr);
+  const md = lib.validate.mdcheck();
+  assert.equal(md.ok, true, md.stdout + md.stderr);
+  assert.equal(md.code, 0);
+  const ev = lib.validate.evals();
+  assert.equal(ev.ok, true, ev.stdout + ev.stderr);
+});
+
+test("lib.js: validate.all runs the full gate and reports per-step results", () => {
+  const lib = require(path.join(SCRIPTS, "lib.js"));
+  const all = lib.validate.all();
+  const expected = ["mdcheck", "fmcheck", "refscheck", "yamlcheck", "simcheck", "linkcheck", "coverage", "count", "evals", "staleness"];
+  for (const step of expected) {
+    assert.ok(all.results[step], `missing step ${step}`);
+    assert.equal(all.results[step].ok, true, `${step}: ${all.results[step].stdout} ${all.results[step].stderr}`);
+  }
+  assert.equal(all.ok, true);
+});
+
+test("lib.js: catalog.summary and catalog.evals expose manifest and eval data", () => {
+  const lib = require(path.join(SCRIPTS, "lib.js"));
+  const s = lib.catalog.summary();
+  assert.equal(s.name, "Frontend AI Framework");
+  assert.match(s.version, /^\d+\.\d+\.\d+$/);
+  assert.ok(s.counts.skills >= 100, `skills count: ${s.counts.skills}`);
+  const e = lib.catalog.evals();
+  assert.ok(e.releaseDate, "releaseDate missing");
+  assert.ok(e.rows.length >= 10, `rows: ${e.rows.length}`);
+  for (const row of e.rows) assert.match(row.id, /^EVAL-\d+$/);
+  const trend = lib.catalog.trendMarkdown();
+  assert.match(trend, /# Evals trend/);
+});
+
+test("lib.js: install.agents lists adapters; unknown adapter exits 1", () => {
+  const lib = require(path.join(SCRIPTS, "lib.js"));
+  const agents = lib.install.agents();
+  assert.ok(agents.includes("cline"));
+  const bad = lib.install.installAgent("definitely-not-an-agent");
+  assert.equal(bad.code, 1);
+  assert.match(bad.stdout, /unknown agent/);
+});

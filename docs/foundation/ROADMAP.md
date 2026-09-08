@@ -15,4 +15,6 @@ Status as of v1.3.0. The earlier line-item plan is kept below for history.
 - [x] v1.1 Policies / triggers / context / commands / adapters
 - [x] v1.2 Canonical library unpacked to repo root; validators
 - [x] v1.3 Cline installation library backported; content honesty pass
-- [ ] v1.4 Content-depth pass (workflows), programmatic API, install script
+- [x] v1.4 Content-depth pass (workflows), programmatic API, install script
+      (workflows depth pass in v1.4.7; programmatic API `scripts/lib.js` in
+      v1.4.7; install script shipped earlier via `scripts/install-agent.js`)

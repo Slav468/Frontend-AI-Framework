@@ -398,6 +398,33 @@ validate && npm test`) and CI (`.github/workflows/validate.yml` — the same plu
 the examples gate). A stub or duplicate entering `skills/`, `standards/` or
 `playbooks/` fails `npm run validate` — fail fast.
 
+## Programmatic API
+
+The validators and the catalog are also available as functions from
+`scripts/lib.js` (for CI jobs, editors and dashboards), not only via the CLI:
+
+```js
+const lib = require("./scripts/lib.js");
+
+// validators → { ok, code, stdout, stderr }
+lib.validate.mdcheck();            // markdown structure
+lib.validate.count();              // MANIFEST.json cross-check
+lib.validate.staleness({ strict: true, maxAgeDays: 30 });
+lib.validate.all();                // the full gate, same as npm run validate
+
+// catalog (read-only)
+lib.catalog.summary();             // { name, version, counts }
+lib.catalog.evals();               // { releaseDate, rows } — eval freshness
+lib.catalog.trendMarkdown();       // markdown trend table
+
+// install
+lib.install.agents();              // ["cline", "claude", "cursor", ...]
+lib.install.installAgent("cline"); // writes to the target directory!
+```
+
+CLI behavior of the scripts is unchanged — `lib` spawns the same scripts and
+returns their exit code and output; the single source of truth stays the same.
+
 ## Adding content
 
 The full guide is [docs/AUTHORING.md](docs/AUTHORING.md). In short:

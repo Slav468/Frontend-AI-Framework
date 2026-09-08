@@ -399,6 +399,33 @@ React 18/19 есть отдельные rule-файлы). Политика фи�
 Стаб или дубль, попавший в `skills/`, `standards/` или `playbooks/`, валит
 `npm run validate` — «fail fast».
 
+## Programmatic API
+
+Валидаторы и каталог доступны не только через CLI — как функции из
+`scripts/lib.js` (для CI-джоб, редакторов и дашбордов):
+
+```js
+const lib = require("./scripts/lib.js");
+
+// валидаторы → { ok, code, stdout, stderr }
+lib.validate.mdcheck();            // структура markdown
+lib.validate.count();              // сверка MANIFEST.json
+lib.validate.staleness({ strict: true, maxAgeDays: 30 });
+lib.validate.all();                // весь гейт, как npm run validate
+
+// каталог (только чтение)
+lib.catalog.summary();             // { name, version, counts }
+lib.catalog.evals();               // { releaseDate, rows } — свежесть eval
+lib.catalog.trendMarkdown();       // markdown-таблица тренда
+
+// установка
+lib.install.agents();              // ["cline", "claude", "cursor", ...]
+lib.install.installAgent("cline"); // запись в целевой каталог!
+```
+
+CLI-поведение скриптов не меняется — `lib` запускает их же и возвращает
+код выхода и вывод; единственный источник истины остаётся прежним.
+
 ## Добавление контента
 
 Полное руководство — [docs/AUTHORING.md](docs/AUTHORING.md). Коротко:

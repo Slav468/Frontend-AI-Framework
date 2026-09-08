@@ -2,6 +2,19 @@
 
 # Changelog
 
+## 1.4.7 (unreleased)
+
+### Added
+
+- Programmatic API `scripts/lib.js` — единая точка входа для инструментов: `validate.*` (все валидаторы как функции, `validate.all()` = полный гейт), `catalog.*` (summary/evals/trend из MANIFEST и eval-результатов), `install.*` (адаптеры + programmatic install). CLI скриптов не изменён. Документировано в `USAGE.md`/`USAGE.en.md`; +4 теста (85 всего).
+
+### Changed
+
+- Content-depth pass workflows: `review/accessibility-audit`, `review/security-audit`, `release/release-process` переведены на общий контракт (frontmatter, When to use, Category specifics со ссылками на скиллы, Done-when).
+- ROADMAP: строка v1.4 отмечена выполненной (install script был закрыт ранее `install-agent.js`).
+
+# Changelog
+
 ## 1.4.6 (2026-09-08)
 
 ### Added
