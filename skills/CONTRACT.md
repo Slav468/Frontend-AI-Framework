@@ -46,11 +46,12 @@ and apply the skill's deltas at each step.
 7. **Review** — re-read the diff for duplication, hidden coupling, unnecessary
    complexity, regressions and leftover debug output.
 8. **Report** — state what changed, why, how it was verified, and remaining risks
-   or assumptions. For debugging tasks the report must teach: root cause with
-   evidence, why the fix works, and the recurrence guard (see
-   `skills/debugging/debug-explainer.md`) — a silently fixed bug is unfinished.
-   Close the checkpoint (`context/task-state.md`) and, if a confirmed lesson
-   was learned, record one line in `context/lessons.md`
+   or assumptions, labeling claims `confirmed` (checked) / `inferred` (derived
+   from evidence) / `assumed` (unverified). For debugging tasks the report must
+   teach: root cause with evidence, why the fix works, and the recurrence guard
+   (see `skills/debugging/debug-explainer.md`) — a silently fixed bug is
+   unfinished. Close the checkpoint (`context/task-state.md`) and, if a
+   confirmed lesson was learned, record one line in `context/lessons.md`
    (`policies/context/lessons-loop.md`). When logical next steps follow from
    the result, propose 1–3 of them with their benefit — or say "no follow-ups"
    if none do; do not invent filler.

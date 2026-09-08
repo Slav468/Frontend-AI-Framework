@@ -11,6 +11,11 @@ match:
     - 'verify'
     - 'is this correct'
     - 'does it work'
+    - 'continue'
+    - 'resume'
+    - 'where were we'
+    - 'checkpoint'
+    - 'продолжай'
 include:
   policies:
     - behavior/anti-sycophancy

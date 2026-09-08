@@ -2,6 +2,19 @@
 
 # Changelog
 
+## 1.4.9 (unreleased)
+
+### Added
+
+- `EVAL-15-behavior-report` — финальный гейт отчёта одним сценарием: diff re-read (правило 6 verification), запись урока в `context/lessons.md`, uncertainty labeling, next steps (6/6); покрытие evals — 15.
+
+### Changed
+
+- `triggers/behavior.yaml`: ключевые слова возобновления (`continue`, `resume`, `where were we`, `checkpoint`, `продолжай`) — при возобновлении задачи behavior-слой с политикой `task-checkpoint` теперь загружается триггером.
+- `skills/CONTRACT.md` шаг 8: uncertainty labeling — утверждения отчёта помечаются `confirmed` / `inferred` / `assumed`.
+
+# Changelog
+
 ## 1.4.8 (2026-09-08)
 
 ### Added
