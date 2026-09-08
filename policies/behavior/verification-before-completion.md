@@ -21,6 +21,12 @@ claims."
 5. **Unverifiable → say so.** If you cannot verify (no tests, no build step),
    state it and the risk, rather than pretending it passed.
 
+6. **Re-read the full diff at the final gate.** Verification is not only running
+   checks: before declaring done, re-read your own complete diff — debug
+   leftovers (`console.log`, scratch files), unintended files and scope creep
+   are removed or explicitly explained (mid-skill this is step 7 Review; this
+   rule makes it non-skippable at the completion gate).
+
 ## Application
 
 - Final gate in the runtime model: `... → Workflow → Validation`.

@@ -20,13 +20,18 @@ and apply the skill's deltas at each step.
 ## The eight-step process
 
 1. **Inspect** — read the relevant existing implementation, not just a spec. Note
-   the real structure and behavior before touching anything.
+   the real structure and behavior before touching anything. When continuing a
+   task, read `context/task-state.md` first if it exists — the checkpoint, not
+   your memory, says where things stand
+   (`policies/behavior/task-checkpoint.md`).
 2. **Identify conventions** — confirm the project rules, standards, personas and
    skills that apply from `triggers/*.yaml` and `context/*.md`. Do not invent them.
 3. **Reuse** — find existing components/services/hooks/utils that solve part of the
    problem before writing new code.
 4. **Define** — the smallest maintainable change that satisfies the requirement;
-   state boundaries (in/out) and edge cases up front.
+   state boundaries (in/out) and edge cases up front. For a task spanning more
+   than one reply, start a checkpoint at `context/task-state.md`
+   (`policies/behavior/task-checkpoint.md`).
 5. **Implement** — write only the required change. Handle loading/empty/error/
    success states and security/accessibility constraints. If a blocking unknown
    arises mid-task (answer changes outcome, destructive action, data you must
@@ -44,6 +49,11 @@ and apply the skill's deltas at each step.
    or assumptions. For debugging tasks the report must teach: root cause with
    evidence, why the fix works, and the recurrence guard (see
    `skills/debugging/debug-explainer.md`) — a silently fixed bug is unfinished.
+   Close the checkpoint (`context/task-state.md`) and, if a confirmed lesson
+   was learned, record one line in `context/lessons.md`
+   (`policies/context/lessons-loop.md`). When logical next steps follow from
+   the result, propose 1–3 of them with their benefit — or say "no follow-ups"
+   if none do; do not invent filler.
 
 ## Hard constraints (apply to every skill)
 

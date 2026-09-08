@@ -19,6 +19,8 @@ include:
     - behavior/escape-the-loop
     - behavior/verification-before-completion
     - behavior/test-driven
+    - behavior/task-checkpoint
+    - context/lessons-loop
   commands:
     - clarify-task
     - report-gap
