@@ -1238,3 +1238,51 @@ test("run-evals.js lists evals and emits a result file with the checklist", () =
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /EVAL-01\s+0\/2/);
 });
+
+test("prune-evals-results.js keeps only the last N results per eval (by mtime)", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "prune-evals-results.js");
+  const dir = path.join(tmp, "docs", "evals", "results");
+  fs.mkdirSync(dir, { recursive: true });
+
+  // write 3 EVAL-01 results (09-01 oldest … 09-03 newest) and 2 EVAL-02 results
+  const writes = [
+    ["EVAL-01-2026-09-01.md", "2026-09-01"],
+    ["EVAL-01-2026-09-02.md", "2026-09-02"],
+    ["EVAL-01-2026-09-03.md", "2026-09-03"],
+    ["EVAL-02-2026-09-01.md", "2026-09-01"],
+    ["EVAL-02-2026-09-02.md", "2026-09-02"],
+  ];
+  for (const [name, date] of writes) {
+    const f = path.join(dir, name);
+    fs.writeFileSync(f, "# " + name + "\n");
+    fs.utimesSync(f, new Date(date), new Date(date));
+  }
+
+  const r = spawnSync(node, [path.join(tmp, "scripts", "prune-evals-results.js"), "--keep", "2"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /pruned 1 old result\(s\)/);
+  const left = fs.readdirSync(dir).sort();
+  assert.deepEqual(left, [
+    "EVAL-01-2026-09-02.md",
+    "EVAL-01-2026-09-03.md",
+    "EVAL-02-2026-09-01.md",
+    "EVAL-02-2026-09-02.md",
+  ]);
+});
+
+test("prune-evals-results.js is a no-op when nothing exceeds the keep limit", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "prune-evals-results.js");
+  const dir = path.join(tmp, "docs", "evals", "results");
+  fs.mkdirSync(dir, { recursive: true });
+  for (const [name, date] of [["EVAL-01-2026-09-01.md", "2026-09-01"], ["EVAL-01-2026-09-02.md", "2026-09-02"]]) {
+    const f = path.join(dir, name);
+    fs.writeFileSync(f, "# " + name + "\n");
+    fs.utimesSync(f, new Date(date), new Date(date));
+  }
+  const r = spawnSync(node, [path.join(tmp, "scripts", "prune-evals-results.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /nothing to prune/);
+  assert.equal(fs.readdirSync(dir).length, 2);
+});
