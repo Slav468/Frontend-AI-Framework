@@ -16,6 +16,7 @@ include:
     - behavior/anti-sycophancy
     - behavior/ask-when-blocked
     - behavior/complexity-minimalism
+    - behavior/escape-the-loop
     - behavior/verification-before-completion
     - behavior/test-driven
   commands:

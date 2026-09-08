@@ -33,7 +33,11 @@ and apply the skill's deltas at each step.
    not invent, or request conflicts with evidence) — **stop and ask** instead of
    guessing (see `policies/behavior/ask-when-blocked.md`).
 6. **Validate** — run the project's own checks (build/lint/typecheck/test) scoped
-   to the change, and confirm the actual behavior the task asked for.
+   to the change, and confirm the actual behavior the task asked for. If the same
+   failure repeats 2–3 times without new evidence, stop guessing and escape the
+   loop — write the loop summary (excluded → established → next strategy class)
+   and switch strategy or escalate (see
+   `policies/behavior/escape-the-loop.md`).
 7. **Review** — re-read the diff for duplication, hidden coupling, unnecessary
    complexity, regressions and leftover debug output.
 8. **Report** — state what changed, why, how it was verified, and remaining risks

@@ -75,3 +75,9 @@ asked again. Update `needs human` markers that the answer resolves.
 
 - The blocking unknown is resolved by the user (not guessed), the answer is
   applied and recorded, and the task resumes.
+
+## Related
+
+- Repeated failed attempts (same failure, no new evidence) are **not** a missing
+  information block — escape the loop first and escalate with the loop summary:
+  see `policies/behavior/escape-the-loop.md`.
