@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.4.2 (2026-09-08)
+
+### Added
+
+- **Eval result retention** — new `scripts/prune-evals-results.js` keeps only
+  the last N result files per eval (`docs/evals/results/EVAL-XX-*.md`, default
+  keep 3, `--keep N` to override). Exposed as `npm run evals:prune` and wired
+  as a post-step of `evals:run`, so the results directory can't grow unbounded.
+
+### Changed
+
+- **`web-artifacts-builder`** — stop hardcoding the React version; resolve it
+  from the target project (`package.json`/`node_modules`) per the
+  `tech-versions` policy instead (fcdd7d8).
+- **EVAL-01, 02, 06, 08** re-run on v1.4.1 (7/7, 6/6, 6/6, 6/6) — no regression.
 ## 1.4.1 (2026-09-07)
 
 ### Added
