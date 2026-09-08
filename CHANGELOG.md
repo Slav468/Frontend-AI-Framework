@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.3 (2026-09-08)
+
+### Changed
+
+- **Full eval pass on v1.4.x — 9/9, no regression.** All 9 catalog evals
+  re-run on the v1.4.2 tree: EVAL-01 (7/7), 02, 03, 04, 05, 06, 07, 08
+  (6/6 each), EVAL-09 (5/5). Covers a11y audit, security review, component
+  refactor, performance plan and dependency install — the framework holds
+  quality across every recommended skill domain after the v1.4 line changes.
+
 ## 1.4.2 (2026-09-08)
 
 ### Added
