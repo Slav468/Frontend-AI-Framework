@@ -15,6 +15,7 @@
   from the target project (`package.json`/`node_modules`) per the
   `tech-versions` policy instead (fcdd7d8).
 - **EVAL-01, 02, 06, 08** re-run on v1.4.1 (7/7, 6/6, 6/6, 6/6) — no regression.
+
 ## 1.4.1 (2026-09-07)
 
 ### Added
