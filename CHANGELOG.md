@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.5 (2026-09-08)
+
+### Added
+
+- Политика `behavior/escape-the-loop`: анти-зацикливание при повторяющихся сбоях — стоп после 2–3 одинаковых сбоев, сводка проверенных гипотез, смена класса стратегии, escalate через `ask-when-blocked`. (Task A)
+- Evals для ранее не покрытых доменов: `EVAL-11-debugging` (7 пунктов), `EVAL-12-typescript` (6), `EVAL-13-forms` (6). Прогнаны с исполняемыми fixture: мини-движок React-семантики (stale closure воспроизведён, наивная попытка дала ту же сигнатуру), `tsc --strict` (any-мир молча пропускает опечатку, типизированный — ловит TS2551), harness состояний формы (14/14 PASS). Итог: 13/13 evals на v1.4.x без регрессий. (Task B)
+
+### Changed
+
+- `triggers/behavior.yaml`: подключена политика `escape-the-loop`; `skills/CONTRACT.md` — анкер в шаге Validate (повторный тот же сбой → политика); `skills/debugging/debug-process.md` и `policies/behavior/ask-when-blocked.md` — перекрёстные ссылки.
+
 ## 1.4.4 (2026-09-08)
 
 ### Added

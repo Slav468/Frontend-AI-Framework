@@ -1,6 +1,6 @@
 {
   "name": "Frontend AI Framework",
-  "version": "1.4.4",
+  "version": "1.4.5",
   "new_layers": [
     "policies",
     "triggers",
@@ -9,7 +9,7 @@
   ],
   "note": "Since v1.2.0 the canonical library is unpacked as top-level layers; trigger includes resolve literally against them. Since v1.3.0 the enriched Cline-installation library was backported: new layers checklists/, examples/, prompts/ plus additions and richer versions across rules/, skills/, workflows/, templates/, snippets/.",
   "content": {
-    "policies": 19,
+    "policies": 20,
     "triggers": 23,
     "context": 11,
     "commands": 21,
@@ -25,6 +25,6 @@
     "examples": 39,
     "prompts": 9,
     "adapters": 5,
-    "docs": 58
+    "docs": 64
   }
 }
