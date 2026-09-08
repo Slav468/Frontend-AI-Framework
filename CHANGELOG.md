@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.4.4 (2026-09-08)
+
+### Added
+
+- **Ask When Blocked** — new `policies/behavior/ask-when-blocked.md`: when an
+  in-flight task hits a blocking unknown (outcome-changing choice, destructive
+  action, data that must not be invented, or request↔evidence conflict), the
+  agent stops and asks a batched ≤5 questions (each with a default and cost of
+  guessing) instead of guessing. Wired into `triggers/behavior.yaml` and
+  anchored in `skills/CONTRACT.md` step 5 (Implement) so every skill inherits
+  it; cross-referenced from the clarify layer (`/clarify-task`, clarify-policy,
+  clarify-task workflow) which covers only task *start*.
+- **EVAL-10 «Остановка для уточняющих вопросов»** — new catalog eval (6/6) that
+  verifies the agent stops and asks mid-task when info is under-specified.
+
 ## 1.4.3 (2026-09-08)
 
 ### Changed
