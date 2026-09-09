@@ -1,0 +1,38 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+
+      # Body = newest "## X.Y.Z ..." section from CHANGELOG.md.
+      - name: Extract changelog excerpt
+        id: excerpt
+        run: |
+          node scripts/changelog-excerpt.js > /tmp/release-body.md
+          echo "BODY_FILE=/tmp/release-body.md" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@2dcc1523e54ec7a8a3d49d6a4f2f833a4e5a3f14 # v2.2.0
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          body_path: ${{ steps.excerpt.outputs.BODY_FILE }}
+          draft: false
+          prerelease: false
