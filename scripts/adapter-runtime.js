@@ -1,0 +1,72 @@
+#!/usr/bin/env node
+// Generate the compact, agent-native FAIF runtime bootstrap for supported hosts.
+const fs = require('fs');
+const path = require('path');
+const ROOT = path.resolve(__dirname, '..');
+const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+
+const LABELS = { claude: 'Claude Code', codex: 'Codex', gemini: 'Gemini CLI', cursor: 'Cursor', cline: 'Cline' };
+const DEFAULT_ROOTS = { claude: '.claude/runtime', codex: '.agents/framework/runtime', gemini: '.gemini/framework/runtime', cursor: '.cursor/runtime', cline: '.cline/runtime' };
+const SPECS = {
+  claude: { file: 'CLAUDE.md', dir: '' },
+  codex: { file: 'AGENTS.md', dir: '' },
+  gemini: { file: 'GEMINI.md', dir: '' },
+  cursor: { file: '00-faif-runtime.mdc', dir: '.cursor/rules' },
+  cline: { file: '00-faif-runtime.md', dir: '.cline/rules' },
+};
+
+function common(agent, frameworkRoot) {
+  return [
+    `# FAIF Runtime — ${LABELS[agent]}`,'',
+    'FAIF is the execution and quality-control layer for this project. Do not load the whole framework.','',
+    '## Mandatory task lifecycle','',
+    'Task → Task Model → Repository Intelligence → Context Engine → Router → Persona/Skills → Implement → Verify → Judge/Rework → Memory','',
+    '## Before implementation','',
+    "1. Treat the user's request as authoritative.",
+    '2. Inspect the target project and existing conventions.',
+    '3. Run FAIF routing/context for the task when the FAIF runtime is installed.',
+    '4. Load only the returned relevant context; candidate triggers are discovery, loaded triggers are the allowed default slice.',
+    '5. Resolve framework versions before loading version-specific rules.','',
+    '## Implementation rules','',
+    '- Reuse existing project components, utilities, patterns and dependencies.',
+    '- Make the smallest change that satisfies the task.',
+    '- Do not invent project facts.',
+    '- Do not report completion before verification.','',
+    '## Completion gate','',
+    'Run FAIF Verification after implementation. A deterministic FAIL is authoritative and cannot be overridden by an LLM Judge.','',
+    'Preferred commands:','', '```bash',
+    `node ${frameworkRoot}/scripts/context-engine.js "<task>" --project "<project>" --json`,
+    `node ${frameworkRoot}/scripts/impact.js --json`,
+    `node ${frameworkRoot}/scripts/risk.js --task "<task>" --json`,
+    `node ${frameworkRoot}/scripts/verification.js --json`,
+    `node ${frameworkRoot}/scripts/verification-judge.js --json`,
+    '```','',
+    '## Agent execution contract','',
+    'Use the FAIF execution adapter as the stable machine-readable bridge. The host agent owns source-code edits; FAIF owns routing, impact/risk evidence, verification, judge evidence and state.','',
+    'Prepare: `node runtime/scripts/agent-executor.js --input=task.json`','',
+    'Run: `node runtime/scripts/agent-executor.js --input=execution.json`','',
+    'The executor returns contractVersion, status, route/context evidence and writes durable artifacts under `.faif/execution/`.','',
+    'If verification or judge requests rework, fix the evidence-backed issue and verify again. Maximum automatic rework attempts: 3.','',
+    '## Memory','',
+    'Read relevant project memory before implementation and record durable project decisions/lessons only when justified. Never promote project-specific facts to global knowledge without explicit scope.','',
+    `FAIF framework version: ${pkg.version}`,'',
+  ].join('\n');
+}
+
+function install(agent, projectRoot, opts = {}) {
+  const spec = SPECS[agent];
+  if (!spec) throw new Error(`unknown adapter: ${agent}`);
+  const frameworkRoot = opts.frameworkRoot || DEFAULT_ROOTS[agent];
+  const content = (agent === 'cursor' ? '---\ndescription: FAIF mandatory runtime and verification gate\nalwaysApply: true\n---\n\n' : '') + common(agent, frameworkRoot);
+  const dir = path.join(projectRoot, spec.dir); fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, spec.file); const existed = fs.existsSync(file);
+  if (!existed || process.env.FAIF_RUNTIME_FORCE === '1') fs.writeFileSync(file, content);
+  return { agent, file, created: !existed, updated: existed && process.env.FAIF_RUNTIME_FORCE === '1', skipped: existed && process.env.FAIF_RUNTIME_FORCE !== '1' };
+}
+
+if (require.main === module) {
+  const agent = process.argv[2]; const projectRoot = path.resolve(process.argv[3] || process.cwd());
+  if (!agent) { console.error('usage: node scripts/adapter-runtime.js <cline|cursor|codex|claude|gemini> [project]'); process.exit(1); }
+  console.log(JSON.stringify(install(agent, projectRoot), null, 2));
+}
+module.exports = { install, SPECS, DEFAULT_ROOTS, common };

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "engine": "regression-registry-v2.11",
+  "registryRoot": ".faif/regression-registry",
+  "registryFile": "registry.json",
+  "memoryRoot": "memory",
+  "adrRoot": "docs/adr",
+  "adrIndex": "docs/adr/README.md",
+  "candidateRoot": ".faif/learning",
+  "maxFindings": 50,
+  "maxProfiles": 8,
+  "recurrenceThreshold": 2,
+  "validationProfiles": {
+    "regression": ["test"],
+    "authentication": ["typecheck", "lint", "test", "build"],
+    "routing": ["typecheck", "test", "build"],
+    "forms": ["typecheck", "test"],
+    "ui": ["typecheck", "lint", "test"],
+    "state": ["typecheck", "test"],
+    "api": ["typecheck", "test", "build"],
+    "styling": ["lint", "test"]
+  }
+}

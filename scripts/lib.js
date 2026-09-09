@@ -19,6 +19,7 @@ const { spawnSync } = require("child_process");
 const path = require("path");
 const fs = require("fs");
 const { analyze, renderTrend } = require("./evals-staleness");
+const { buildReport } = require("./verification");
 
 const ROOT = path.resolve(__dirname, "..");
 
@@ -48,6 +49,7 @@ const validate = {
   refscheck: (root, layer = "root") => runScript("refscheck.js", [root || ".", layer]),
   coverage: (root) => runScript("coverage.js", ["--check", ...(root ? [root] : [])]),
   count: () => runScript("count.js", ["--check"]),
+  usageSync: () => runScript("usage-sync-check.js", []),
   evals: () => runScript("evals-check.js", []),
   staleness: (opts = {}) => {
     const a = [];
@@ -68,6 +70,7 @@ const validate = {
       linkcheck: () => validate.linkcheck(),
       coverage: () => validate.coverage(),
       count: () => validate.count(),
+      usageSync: () => validate.usageSync(),
       evals: () => validate.evals(),
       staleness: () => validate.staleness(),
     };
@@ -78,6 +81,13 @@ const validate = {
       results,
     };
   },
+};
+
+const verification = {
+  run: (root, task, opts = {}) => buildReport(path.resolve(root || process.cwd()), task || null, {
+    noRun: !!opts.noRun,
+    maxFiles: opts.maxFiles || 12,
+  }),
 };
 
 // --- catalog: read-only data about the framework ----------------------------
@@ -117,4 +127,4 @@ const install = {
   },
 };
 
-module.exports = { validate, catalog, install, runScript, ROOT };
+module.exports = { validate, verification, catalog, install, runScript, ROOT };

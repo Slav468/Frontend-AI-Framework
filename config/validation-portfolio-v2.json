@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "engine": "validation-portfolio-v2.15",
+  "maxProfiles": 8,
+  "minObservations": 3,
+  "targetCoverage": 0.85,
+  "maxRedundancy": 0.35,
+  "cost": {"typecheck": 2, "lint": 2, "test": 3, "build": 5},
+  "profileGates": {
+    "authentication": ["typecheck", "lint", "test", "build"],
+    "routing": ["typecheck", "test", "build"],
+    "forms": ["typecheck", "test"],
+    "ui": ["typecheck", "lint", "test"],
+    "state": ["typecheck", "test"],
+    "api": ["typecheck", "test", "build"],
+    "styling": ["lint", "test"],
+    "regression": ["test"]
+  }
+}

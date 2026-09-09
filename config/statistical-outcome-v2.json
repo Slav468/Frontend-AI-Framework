@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "engine": "statistical-outcome-analysis-v2.18",
+  "root": ".faif/experiments",
+  "executionFile": "execution.jsonl",
+  "maxRecords": 1000,
+  "minObservationsPerVariant": 3,
+  "confidenceZ": 1.96,
+  "successOutcomes": ["PASS"],
+  "failureOutcomes": ["FAIL"],
+  "causalClaimPolicy": "descriptive-only-no-causal-effect"
+}

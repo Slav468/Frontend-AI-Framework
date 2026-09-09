@@ -1,22 +1,24 @@
 # Changelog
 
-# Changelog
+## 1.5.0 (2026-09-09)
 
-## 1.4.10 (2026-09-09)
+### Added — Agent Runtime v2
 
-### Added
+- Детерминированный роутинг контекста: `scripts/route-task.js` скорит триггеры по path/task-доказательствам вместо свободного выбора из INDEX — устраняет ложные вторичные домены и дубли persona-kit/trigger-скиллов; рабочий бюджет ~18k токенов (было 35k).
+- Runtime-оркестрация `scripts/runtime.js`: prepare → verify → judge → bounded rework; verification-judge; project-grounded `--project` в контекст-движке; state/event артефакты в `.faif/`; все пять адаптеров обновлены до runtime-контракта.
+- Memory-слой: `memory/{decisions,history,lessons,project}` + `scripts/memory.js` (init/query/validate).
+- Негативные evals: `EVAL-16…EVAL-20` (несвязанные файлы, лишний контекст, смешивание версий React, generated-файлы, стоп при провале quality gate) — по 3/3.
+- Экспериментальный контур (causal evidence graph, replication queue/worker, counterfactual validation, evidence retention) — опциональный, в обязательный гейт не входит.
+- +63 теста (148 всего).
 
-- `policies/behavior/incremental-delivery.md` — большие задачи поставляются машильстоунами
-  (план до кода, каждый срез — рабочее состояние, пауза на фидбек, риск первым),
-  анкер в CONTRACT шаг 4 (Define)
-- `EVAL-16-incremental-delivery.md` — эталонный сценарий миграции на сервисный слой
-  (6/6); покрытие каталога evals — 16
-- GitHub Release automation: workflow на push тега `v*` создаёт GitHub Release
-  с телом из `CHANGELOG.md` (`scripts/changelog-excerpt.js`)
-- Еженедельный cron в `validate.yml` — staleness-гейт и полный CI срабатывают раз
-  в неделю, даже если репозиторий тих (иначе протухание evals видно только при push)
-- Issue/PR-шаблоны: `.github/ISSUE_TEMPLATE/{bug_report,feature_request}.md`,
-  `.github/pull_request_template.md`
+### Added — Инкрементальная поставка (ранее 1.4.10)
+
+- `policies/behavior/incremental-delivery.md` — большие задачи поставляются машильстоунами (план до кода, каждый срез — рабочее состояние, пауза на фидбек, риск первым), анкер в CONTRACT шаг 4 (Define).
+- `EVAL-21-incremental-delivery.md` — эталонный сценарий миграции на сервисный слой (6/6); покрытие каталога evals — 21.
+- GitHub Release automation: workflow на push тега `v*` создаёт GitHub Release с телом из `CHANGELOG.md` (`scripts/changelog-excerpt.js`).
+- Еженедельный cron в `validate.yml` — staleness-гейт и полный CI срабатывают раз в неделю, даже если репозиторий тих.
+- Issue/PR-шаблоны: `.github/ISSUE_TEMPLATE/{bug_report,feature_request}.md`, `.github/pull_request_template.md`.
+
 ## 1.4.9 (2026-09-08)
 
 ### Added
@@ -28,7 +30,6 @@
 - `triggers/behavior.yaml`: ключевые слова возобновления (`continue`, `resume`, `where were we`, `checkpoint`, `продолжай`) — при возобновлении задачи behavior-слой с политикой `task-checkpoint` теперь загружается триггером.
 - `skills/CONTRACT.md` шаг 8: uncertainty labeling — утверждения отчёта помечаются `confirmed` / `inferred` / `assumed`.
 
-# Changelog
 
 ## 1.4.8 (2026-09-08)
 
@@ -43,7 +44,6 @@
 
 - `policies/behavior/verification-before-completion.md`: правило 6 — перед «done» перечитать полный diff (debug-мусор, незапланированные файлы — убрать или объяснить).
 
-# Changelog
 
 ## 1.4.7 (2026-09-08)
 
@@ -56,7 +56,6 @@
 - Content-depth pass workflows: `review/accessibility-audit`, `review/security-audit`, `release/release-process` переведены на общий контракт (frontmatter, When to use, Category specifics со ссылками на скиллы, Done-when).
 - ROADMAP: строка v1.4 отмечена выполненной (install script был закрыт ранее `install-agent.js`).
 
-# Changelog
 
 ## 1.4.6 (2026-09-08)
 
@@ -91,7 +90,7 @@
   guessing) instead of guessing. Wired into `triggers/behavior.yaml` and
   anchored in `skills/CONTRACT.md` step 5 (Implement) so every skill inherits
   it; cross-referenced from the clarify layer (`/clarify-task`, clarify-policy,
-  clarify-task workflow) which covers only task *start*.
+  clarify-task workflow) which covers only task _start_.
 - **EVAL-10 «Остановка для уточняющих вопросов»** — new catalog eval (6/6) that
   verifies the agent stops and asks mid-task when info is under-specified.
 
@@ -235,7 +234,7 @@
 ### Changed
 
 - **`scss/css-refactor` skill** — comparison canon for specificity-reducing
-  refactors: verify per *subject + applied states*, not full selector strings
+  refactors: verify per _subject + applied states_, not full selector strings
   (flattening `.card .icon` → `.icon` changes the chain by design).
 
 ## 1.3.7 (2026-09-04)
@@ -732,3 +731,89 @@ complexity-minimalism, verification-before-completion, test-driven}.md`
 ## 1.0.0 (base)
 
 - Original framework distribution with v0.1–v0.9 releases (now unpacked in `releases/v0.1-foundation` … `v0.9-snippets`; archives and duplicate `Frontend-AI-Framework-v0.1/` removed).
+
+## v2.5 runtime platform layer
+
+- Added `scripts/adapter-runtime.js` for native FAIF bootstraps across Cline, Cursor,
+  Codex, Claude Code and Gemini CLI.
+- Installer now deploys the runtime execution subset alongside adapter layers.
+- Existing host instruction files are preserved unless `FAIF_RUNTIME_FORCE=1` is set.
+- Added the canonical v2.5 migration section to `docs/FAIF-V2-CHANGES.md`.
+
+## v2.6 Agent Execution Layer
+
+- Added stable `scripts/agent-executor.js` contract with `prepare`, `verify`, `judge`, `rework`, and `run` commands.
+- Added durable execution artifacts under `.faif/execution/`.
+- Added `docs/AGENT-EXECUTION-V2.md`.
+- Updated adapter bootstrap and installer to expose the execution contract.
+- Preserved the v1 knowledge catalog and all previous v2 runtime layers.
+
+## v2.8 Convention Miner + Dependency Intelligence
+
+- Added deterministic project convention mining.
+- Added dependency/version intelligence with conservative lockfile evidence.
+- Integrated both engines into Repository Intelligence, Context Engine and Runtime handoff.
+- Added v2.8 configuration, tests and migration documentation.
+- Preserved the v1 knowledge catalog and the v2.6 execution contract.
+
+## v2.9 Constraint Engine + Self-Review
+
+- Added deterministic `scripts/constraints.js` to turn high-confidence convention evidence, dependency compatibility, risk and impact into bounded implementation constraints.
+- Added deterministic `scripts/self-review.js` for post-implementation scope, protected-path, constraint, risk/impact and verification-evidence review.
+- Integrated constraints into runtime handoff and self-review into the runtime completion gate.
+- Extended the Verification Judge input with implementation constraints and self-review evidence.
+- Updated installer runtime payloads with v2.9 scripts and configs.
+- Preserved the v1 knowledge catalog and v2.6 execution contract.
+
+## v2.10 Decision + Regression Learning Loop
+
+- Added bounded learning candidates from Verification + Self-Review evidence.
+- Added explicit approval for decision/constraint promotion and project Memory capture.
+
+## v2.11 Regression Registry + Decision Reconciliation
+
+- Added recurring regression registry and targeted validation profiles.
+- Added decision/constraint conflict detection.
+- Added explicit reconciliation of active project decisions into indexed Accepted ADRs.
+- Added runtime/installer integration and deterministic validation tests.
+
+## v2.12 Adaptive Validation + Evidence Quality
+
+- Added adaptive validation history and bounded profile recommendations.
+- Added evidence-quality scoring for deterministic verification, self-review and optional judge evidence.
+- Integrated adaptive recommendations and evidence quality into runtime handoff/state.
+- Added installer support and validation tests.
+
+## v2.14 Validation Outcome Attribution + Test Effectiveness
+
+- Added explicit fingerprinted validation outcome attribution.
+- Added observed regression-test effectiveness reporting.
+
+## v2.15 Causal Evidence Graph + Validation Portfolio Optimization
+
+- Added bounded task-to-prevention evidence graph.
+- Added advisory validation portfolio optimization that preserves required gates.
+- Integrated both into runtime and installer payloads.
+
+## v2.16
+
+- Added evidence provenance records with explicit source and claim levels.
+- Added counterfactual validation experiment records with matched-variant comparison.
+- Integrated provenance summaries into runtime state/handoff.
+- Preserved deterministic verification and immutable required validation gates.
+- Added `provenance:*` and `counterfactual:*` CLI entrypoints.
+
+## v2.21 Replication Queue + Evidence Retention
+
+- Added a bounded advisory replication queue derived from lifecycle scheduling.
+- Added explicit evidence retention states and approval-gated archival recommendations.
+- Protected recent execution evidence from archival recommendations.
+- Integrated queue and retention summaries into runtime handoff/state and installer payloads.
+- Preserved host ownership of execution, deterministic validation, and the no-causality policy.
+
+## v2.23 Worker Result Reconciliation + Archive Integrity
+
+- Added host-owned worker-result reconciliation against issued replication contracts.
+- Required refreshed repository, environment, command and input fingerprints for replicated results.
+- Added read-only archive integrity checks for approvals, execution references and conflicting index entries.
+- Preserved the no-causality and host-execution ownership policies.

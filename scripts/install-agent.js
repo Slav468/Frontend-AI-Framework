@@ -30,11 +30,12 @@ const { spawnSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "..");
 const { AGENTS, resolveAgentHome, parseArgs } = require("./agent-paths");
+const { install: installRuntimeBootstrap } = require("./adapter-runtime");
 
 // Layers an agent consumes (docs/, templates/, examples/ and scripts/ stay out).
 const LAYERS = [
   "policies", "rules", "skills", "standards", "personas", "workflows",
-  "playbooks", "checklists", "commands", "triggers", "context",
+  "playbooks", "checklists", "commands", "triggers", "context", "runtime",
 ];
 
 // Adapter layer overrides: where to put each layer relative to adapter root.
@@ -145,6 +146,26 @@ function main() {
   }
 
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+
+  // Install the host-native bootstrap. It is created only when the host entrypoint
+  // does not already exist, so user-authored instructions are never overwritten.
+  const projectRoot = args.global ? process.cwd() : (args.cwd || targetArg || process.cwd());
+  const runtimeScripts = ["agent-executor.js", "runtime.js", "context-engine.js", "repo-intel.js", "route-task.js", "verification.js", "verification-judge.js", "rework-loop.js", "memory.js", "conventions.js", "dependency-intel.js", "constraints.js", "self-review.js", "learning-loop.js", "regression-registry.js", "adaptive-validation.js", "evidence-quality.js", "validation-policy-learning.js", "regression-test-synthesis.js", "validation-outcome-attribution.js", "test-effectiveness.js", "causal-evidence-graph.js", "validation-portfolio.js", "evidence-provenance.js", "counterfactual-validation.js", "experiment-design.js", "provenance-reconciliation.js", "experiment-execution.js", "statistical-outcome-analysis.js", "experiment-reproducibility.js", "evidence-quality-gates.js", "experiment-lifecycle.js", "replication-queue.js", "evidence-retention.js", "replication-worker.js", "evidence-archive-index.js", "worker-result-reconciliation.js", "archive-integrity.js"];
+  const runtimeScriptDest = path.join(destRoot, "runtime", "scripts");
+  fs.mkdirSync(runtimeScriptDest, { recursive: true });
+  for (const name of runtimeScripts) {
+    const src = path.join(ROOT, "scripts", name);
+    if (fs.existsSync(src)) fs.copyFileSync(src, path.join(runtimeScriptDest, name));
+  }
+  const runtimeConfigDest = path.join(destRoot, "runtime", "config");
+  fs.mkdirSync(runtimeConfigDest, { recursive: true });
+  for (const name of ["runtime-v2.json", "verification-v2.json", "routing-v2.json", "memory-v2.json", "impact-v2.json", "risk-v2.json", "conventions-v2.json", "dependencies-v2.json", "constraints-v2.json", "self-review-v2.json", "learning-v2.json", "regression-registry-v2.json", "adaptive-validation-v2.json", "evidence-quality-v2.json", "validation-policy-learning-v2.json", "regression-test-synthesis-v2.json", "validation-outcome-attribution-v2.json", "test-effectiveness-v2.json", "causal-evidence-v2.json", "validation-portfolio-v2.json", "evidence-provenance-v2.json", "counterfactual-validation-v2.json", "experiment-design-v2.json", "provenance-reconciliation-v2.json", "experiment-execution-v2.json", "statistical-outcome-v2.json", "reproducibility-v2.json", "evidence-quality-gates-v2.json", "experiment-lifecycle-v2.json", "replication-queue-v2.json", "evidence-retention-v2.json", "replication-worker-v2.json", "evidence-archive-index-v2.json", "worker-result-reconciliation-v2.json", "archive-integrity-v2.json"]) {
+    const src = path.join(ROOT, "config", name);
+    if (fs.existsSync(src)) fs.copyFileSync(src, path.join(runtimeConfigDest, name));
+  }
+  counts["runtime"] = countFiles(path.join(destRoot, "runtime"));
+  const bootstrap = installRuntimeBootstrap(adapter, path.resolve(projectRoot), { frameworkRoot: args.global ? "runtime" : undefined });
+
   const stamp = {
     framework: pkg.version,
     adapter,
@@ -152,6 +173,7 @@ function main() {
     gitSha: gitSha(),
     layers: counts,
     skillsInstalled: !skipLayers.includes("skills"),
+    runtimeBootstrap: true,
   };
   fs.writeFileSync(
     path.join(destRoot, "agent-version.json"),
@@ -166,6 +188,8 @@ function main() {
     `framework ${stamp.framework} @ ${stamp.gitSha.slice(0, 7)}; stamped agent-version.json`
   );
   console.log(`run "node scripts/doctor.js ${destRoot}" to verify the install.`);
+  console.log(`${bootstrap.created ? "created" : bootstrap.skipped ? "kept existing" : "updated"} runtime bootstrap: ${bootstrap.file}`);
+  if (bootstrap.skipped) console.log(`existing ${bootstrap.file} was not overwritten; merge the FAIF runtime instructions into the host entrypoint to enable automatic routing/verification.`);
 
   // For cline: always sync skills to ~/.cline/skills/ (both global and per-project).
   if (adapter === "cline") {

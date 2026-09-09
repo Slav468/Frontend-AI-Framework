@@ -1,0 +1,79 @@
+#!/usr/bin/env node
+// context-engine.js — deterministic context selector built on repo intelligence.
+// Usage:
+//   node scripts/context-engine.js "Fix the login form" --path src/features/login.tsx --json
+
+const fs = require('fs');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const ROOT = path.resolve(__dirname, '..');
+const args = process.argv.slice(2);
+const json = args.includes('--json');
+const taskParts = [];
+const filePaths = [];
+let projectRoot = process.cwd();
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--path' && args[i + 1]) { filePaths.push(args[++i]); continue; }
+  if (args[i] === '--project' && args[i + 1]) { projectRoot = path.resolve(args[++i]); continue; }
+  if (args[i].startsWith('--project=')) { projectRoot = path.resolve(args[i].slice(10)); continue; }
+  if (args[i] === '--json') continue;
+  if (!args[i].startsWith('--')) taskParts.push(args[i]);
+}
+const task = taskParts.join(' ').trim();
+if (!task) { console.error('Usage: node scripts/context-engine.js "task" [--project dir] [--path file] [--json]'); process.exit(1); }
+
+function runJson(script, scriptArgs) {
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', script), ...scriptArgs, '--json'], { cwd: process.cwd(), encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(r.stderr || `${script} failed`);
+  return JSON.parse(r.stdout);
+}
+const repo = runJson('repo-intel.js', [projectRoot]);
+const route = runJson('route-task.js', [task, ...filePaths.flatMap(p => ['--path', p])]);
+
+const include = new Set();
+const reasons = [];
+function add(ref, reason) { if (!include.has(ref)) { include.add(ref); reasons.push({ ref, reason }); } }
+
+// Always include facts that the router needs to stay grounded.
+add('repository-intelligence', 'verified project facts');
+if (repo.framework) add(`framework:${repo.framework.name}`, 'detected framework');
+if (repo.language.typescript) add('language:typescript', 'detected TypeScript usage');
+for (const item of repo.styling) add(`styling:${item}`, 'detected styling technology');
+for (const item of repo.state) add(`state:${item}`, 'detected state technology');
+for (const item of repo.testing) add(`testing:${item}`, 'detected test tooling');
+for (const item of repo.routing) add(`routing:${item}`, 'detected routing model');
+if (repo.architecture.style) add(`architecture:${repo.architecture.style}`, 'detected architecture signal');
+if (repo.conventions.dominantFileNaming) add(`convention:file-naming:${repo.conventions.dominantFileNaming}`, 'observed naming distribution');
+for (const c of (repo.conventionMiner?.conventions || [])) add(`convention:${c.kind}:${c.value}`, `mined convention (${c.confidence} confidence)`);
+for (const c of (repo.dependencyIntelligence?.compatibility || [])) add(`dependency:${c.rule}:${c.status}`, `dependency compatibility evidence`);
+for (const alias of repo.language.aliases.slice(0, 20)) add(`alias:${alias}`, 'tsconfig path alias');
+
+// Task-sensitive context: keep it small and explainable.
+const lower = task.toLowerCase();
+if (/auth|login|logout|session|token|permission|role/.test(lower)) add('domain:authentication', 'task signal');
+if (/form|input|validation|dropdown|modal|button|component|ui|ux/.test(lower)) add('domain:ui', 'task signal');
+if (/api|fetch|request|endpoint|query|mutation|server/.test(lower)) add('domain:api', 'task signal');
+if (/seo|metadata|sitemap|robots/.test(lower)) add('domain:seo', 'task signal');
+if (/accessib|a11y|keyboard|screen reader|aria/.test(lower)) add('domain:accessibility', 'task signal');
+if (/performance|slow|bundle|render|latency|optimi/.test(lower)) add('domain:performance', 'task signal');
+if (/test|spec|coverage|e2e/.test(lower)) add('domain:testing', 'task signal');
+
+const context = {
+  schemaVersion: 1,
+  task,
+  files: filePaths,
+  route: { taskType: route.taskType, primaryTrigger: route.primaryTrigger, personas: route.personas, memory: route.memory },
+  repository: repo,
+  selected: [...include],
+  reasons,
+  budget: { target: 18000, hard: 35000 }
+};
+if (json) console.log(JSON.stringify(context, null, 2));
+else {
+  console.log('FAIF Context Engine');
+  console.log(`Task: ${task}`);
+  console.log(`Type: ${route.taskType}`);
+  console.log(`Framework: ${repo.framework ? repo.framework.name : 'unknown'}`);
+  console.log(`Selected context: ${include.size}`);
+  for (const x of reasons) console.log(`  - ${x.ref}: ${x.reason}`);
+}

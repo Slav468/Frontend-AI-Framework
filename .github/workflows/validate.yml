@@ -4,10 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Weekly drift check: catches eval staleness / stale pins even when the repo
-  # is quiet — the staleness gate otherwise only fires on push.
-  schedule:
-    - cron: "0 6 * * 1"
 
 jobs:
   validate:

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "engine": "experiment-design-v2.17",
+  "root": ".faif/experiments",
+  "designFile": "designs.jsonl",
+  "maxDesigns": 200,
+  "maxProfiles": 8,
+  "designTypes": ["regression-validation", "portfolio-comparison"],
+  "randomizationPolicy": "host-assigned-only",
+  "controlPolicy": "matched-task-and-repository-state",
+  "causalClaimPolicy": "design-only-no-causal-claim"
+}

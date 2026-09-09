@@ -25,7 +25,6 @@ include:
     - behavior/verification-before-completion
     - behavior/test-driven
     - behavior/task-checkpoint
-    - behavior/incremental-delivery
     - context/lessons-loop
   commands:
     - clarify-task

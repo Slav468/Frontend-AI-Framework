@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "engine": "evidence-provenance-v2.16",
+  "root": ".faif/evidence-provenance",
+  "recordFile": "records.jsonl",
+  "maxRecords": 1000,
+  "maxFieldChars": 500,
+  "provenanceTypes": ["runtime-event", "verification", "self-review", "judge", "manual", "derived"],
+  "claimLevels": ["observed", "associated", "inferred", "unresolved"],
+  "requireSourceForDerived": true
+}

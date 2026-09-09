@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "root": "memory",
+  "scopes": ["global", "organization", "project", "feature", "task"],
+  "types": ["project", "architecture", "convention", "dependency", "constraint", "known-issue", "decision", "lesson", "history"],
+  "confidence": ["low", "medium", "high"],
+  "defaultLimit": 8,
+  "minimumScore": 4,
+  "autoCapture": ["convention", "dependency", "known-issue"],
+  "approvalRequired": ["decision", "constraint", "global-rule"],
+  "priorityOrder": ["critical", "high", "medium", "low"],
+  "precedence": ["user", "project-constraint", "accepted-adr", "high-confidence-project-memory", "project-convention", "framework-knowledge", "agent-preference"]
+}

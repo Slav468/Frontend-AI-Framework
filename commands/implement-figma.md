@@ -22,3 +22,9 @@ Implement a Figma design with responsive, accessibility and design-system checks
 ## Done-when
 
 - Design implemented, tokens/spacing respected, a11y + responsive, scoped diff.
+
+## Persona invocation
+
+`figma-implementation-specialist` is **not auto-triggered** by routing. The
+`/implement-figma` command is the explicit/manual invocation path and should
+select this persona when available.

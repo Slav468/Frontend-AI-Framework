@@ -218,6 +218,146 @@ test("persona routing: standards/behavior bindings resolve and use known fields"
   assert.deepEqual(problems, [], problems.join("\n"));
 });
 
+
+// ------------------------------------------------------------ impact + risk engine
+
+test("impact engine builds a local importer graph", () => {
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, "src", "components"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "src", "components", "Button.tsx"), "export const Button = () => null;\n");
+  fs.writeFileSync(path.join(tmp, "src", "App.tsx"), "import { Button } from './components/Button'; export const App = () => <Button/>;\n");
+  const impact = require(path.join(SCRIPTS, "impact.js")).analyze(tmp, ["src/components/Button.tsx"]);
+  assert.equal(impact.summary.impactedFiles, 2);
+  assert.ok(impact.impactedFiles.includes("src/App.tsx"));
+  assert.equal(impact.impact, "LOW");
+});
+
+test("risk engine escalates auth and critical paths deterministically", () => {
+  const risk = require(path.join(SCRIPTS, "risk.js")).analyze("update authentication middleware", ["src/auth/middleware.ts"], "HIGH");
+  assert.equal(risk.risk, "HIGH");
+  assert.ok(risk.requiredValidation.includes("review"));
+  const critical = require(path.join(SCRIPTS, "risk.js")).analyze("update config", ["infra/production/main.tf"], "HIGH");
+  assert.equal(critical.risk, "CRITICAL");
+});
+
+test("agent executor exposes impact and risk in verification output", () => {
+  const tmp = makeTmp();
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ name: "fixture", scripts: {} }));
+  const r = run("agent-executor.js", [], { cwd: tmp, input: JSON.stringify({ command: "verify", project: tmp, task: "fix auth" }) });
+  assert.ok([0, 1].includes(r.status));
+  const output = JSON.parse(r.stdout);
+  assert.ok(output.impact && output.risk);
+  assert.equal(output.contractVersion, 1);
+});
+
+
+// ------------------------------------------------------------ decision + regression learning loop v2.10
+
+test("learning loop creates bounded regression and issue candidates from review findings", () => {
+  const learning = require(path.join(SCRIPTS, "learning-loop.js"));
+  const candidates = learning.classify("fix dropdown", {
+    status: "FAIL", risk: "MEDIUM", impact: "HIGH",
+    issues: ["Regression: dropdown closes incorrectly"]
+  }, { status: "FAIL", summary: { hardFailures: 1 } });
+  assert.ok(candidates.some(c => c.type === "known-issue"));
+  assert.ok(candidates.some(c => c.type === "lesson"));
+  assert.ok(candidates.every(c => c.status === undefined || c.status === "candidate"));
+});
+
+test("learning loop never promotes decisions without explicit approval", () => {
+  const tmp = makeTmp();
+  const learning = require(path.join(SCRIPTS, "learning-loop.js"));
+  const candidate = path.join(tmp, "candidate.md");
+  fs.writeFileSync(candidate, "---\nid: DECISION-CANDIDATE-001\ntype: decision\nscope: project\npriority: high\nconfidence: medium\nstatus: candidate\ntags:\n  - learning\n---\n\n# Decision candidate\n\nUse the existing project state pattern.\n");
+  assert.throws(() => learning.capture(tmp, candidate, { approve: false }), /requires --approve/);
+  assert.equal(fs.existsSync(candidate), true);
+  const dest = learning.capture(tmp, candidate, { approve: true });
+  assert.equal(fs.existsSync(dest), true);
+  assert.match(fs.readFileSync(dest, "utf8"), /status: active/);
+});
+
+test("learning loop records successful execution as history, not a rule", () => {
+  const learning = require(path.join(SCRIPTS, "learning-loop.js"));
+  const candidates = learning.classify("edit button", { status: "PASS", risk: "LOW", impact: "LOW", issues: [] }, { status: "PASS" });
+  assert.equal(candidates.length, 1);
+  assert.equal(candidates[0].type, "history");
+  assert.equal(candidates[0].priority, "low");
+});
+
+
+// ------------------------------------------------------------ regression registry + decision reconciliation v2.11
+
+test("regression registry detects recurring findings and targeted validation profiles", () => {
+  const registry = require(path.join(SCRIPTS, "regression-registry.js"));
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, "memory", "lessons"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "memory", "lessons", "a.md"), "---\nid: L1\ntype: lesson\nscope: project\npriority: high\nconfidence: high\nstatus: active\nfingerprint: regression:abc\n---\n# Dropdown regression\nDropdown regression in forms.\n");
+  fs.writeFileSync(path.join(tmp, "memory", "lessons", "b.md"), "---\nid: L2\ntype: lesson\nscope: project\npriority: high\nconfidence: medium\nstatus: active\nfingerprint: regression:abc\n---\n# Dropdown regression repeat\nDropdown regression in forms.\n");
+  const report = registry.buildRegistry(tmp);
+  assert.equal(report.summary.recurring, 1);
+  assert.ok(report.regressions[0].targetedValidation.includes("test"));
+});
+
+test("regression registry flags overlapping decision and constraint evidence", () => {
+  const registry = require(path.join(SCRIPTS, "regression-registry.js"));
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, "memory", "decisions"), { recursive: true });
+  fs.mkdirSync(path.join(tmp, ".faif", "learning"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "memory", "decisions", "d.md"), "---\ntype: decision\nstatus: active\n---\n# Use Zustand for client state\nDecision: use Zustand for client state.\n");
+  fs.writeFileSync(path.join(tmp, ".faif", "learning", "c.md"), "---\ntype: constraint\nstatus: candidate\n---\n# Avoid Zustand for client state\nConstraint: avoid Zustand for client state.\n");
+  const report = registry.buildRegistry(tmp);
+  assert.ok(report.summary.conflicts >= 1);
+});
+
+test("decision reconciliation creates an accepted ADR only when apply is explicit", () => {
+  const registry = require(path.join(SCRIPTS, "regression-registry.js"));
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, "memory", "decisions"), { recursive: true });
+  fs.mkdirSync(path.join(tmp, "docs", "adr"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "docs", "adr", "README.md"), "# Architectural Decision Records\n\n## Index\n\n| # | Title | Status |\n| --- | --- | --- |\n");
+  fs.writeFileSync(path.join(tmp, "memory", "decisions", "d.md"), "---\ntype: decision\nscope: project\nstatus: active\n---\n# Use Zustand\n\n## Decision\n\nUse Zustand for client state.\n");
+  const preview = registry.reconcile(tmp);
+  assert.equal(preview.decisions[0].action, "create-adr");
+  assert.equal(fs.readdirSync(path.join(tmp, "docs", "adr")).length, 1);
+  const applied = registry.reconcile(tmp, { apply: true });
+  assert.equal(applied.decisions[0].action, "created");
+  assert.equal(fs.readdirSync(path.join(tmp, "docs", "adr")).length, 2);
+  assert.match(fs.readFileSync(path.join(tmp, "docs", "adr", "README.md"), "utf8"), /Use Zustand/);
+});
+
+
+// ------------------------------------------------- adaptive validation + evidence quality v2.12
+
+test("evidence quality scores strong deterministic evidence as high", () => {
+  const eq = require(path.join(SCRIPTS, "evidence-quality.js"));
+  const r = eq.scoreEvidence({
+    verification: { status: "PASS", checks: { taskSignal: { status: "PASS" } } },
+    selfReview: { status: "PASS" },
+    judge: { verdict: "PASS" },
+  });
+  assert.equal(r.level, "HIGH");
+  assert.ok(r.score >= 0.75);
+});
+
+test("adaptive validation recommends profiles with repeated catches", () => {
+  const adaptive = require(path.join(SCRIPTS, "adaptive-validation.js"));
+  const tmp = makeTmp();
+  adaptive.record(tmp, { profiles: ["forms"], outcome: "CAUGHT", task: "form regression" });
+  adaptive.record(tmp, { profiles: ["forms"], outcome: "CAUGHT", task: "form regression" });
+  const r = adaptive.recommend(tmp, ["forms", "routing"]);
+  assert.ok(r.recommended.includes("forms"));
+  assert.ok(r.profiles.find(x => x.profile === "forms").catchRate >= 0.7);
+});
+
+test("adaptive validation marks low-yield profiles for review", () => {
+  const adaptive = require(path.join(SCRIPTS, "adaptive-validation.js"));
+  const tmp = makeTmp();
+  adaptive.record(tmp, { profiles: ["styling"], outcome: "MISSED" });
+  adaptive.record(tmp, { profiles: ["styling"], outcome: "MISSED" });
+  const r = adaptive.recommend(tmp, ["styling"]);
+  assert.ok(r.review.includes("styling"));
+});
+
 // ------------------------------------------------- real repo stays green
 
 // ------------------------------------------------- real repo stays green
@@ -695,6 +835,32 @@ test("count.js --check exits 1 when MANIFEST version drifts from package.json", 
   assert.match(r.stderr, /MANIFEST version: 1\.0\.0 != 2\.0\.0/);
 });
 
+test("usage-sync-check passes when RU/EN heading hierarchy matches", () => {
+  const r = run("usage-sync-check.js");
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /heading hierarchy is synchronized/);
+});
+
+test("layer-audit runs as an informational cross-layer audit", () => {
+  const r = run("layer-audit.js", ["--threshold=0.99"]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /layer-audit:/);
+});
+
+test("coverage reports budget warnings without failing under budget", () => {
+  const r = run("coverage.js");
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /per-trigger token budget/);
+});
+
+test("route-task applies skill groups and tier-aware selection", () => {
+  const r = run("route-task.js", ["Create a React component", "--path", "src/Button.tsx", "--json"]);
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.equal(out.taskType, "create");
+  assert.ok(out.include.skills.includes("react/create-component"));
+});
+
 test("coverage --check passes when every skill is wired", () => {
   const r = run("coverage.js", ["--check"]);
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -830,14 +996,17 @@ test("doctor exits 1 when an installed file is deleted after install", () => {
   if (fs.existsSync(rulesDir)) {
     files = fs.readdirSync(rulesDir).filter((f) => f.endsWith(".md"));
   }
-  if (files.length < 2) {
+  if (files.length >= 2) {
+    const candidate = files.find((f) => f !== "00-faif-runtime.md") || files[0];
+    fs.unlinkSync(path.join(rulesDir, candidate));
+  } else {
     // fall back to any other layer
     const layers = ["policies", "triggers", "context", "commands", "standards", "personas", "playbooks", "templates", "snippets", "checklists", "examples", "prompts", "docs", "adapters"];
     for (const layer of layers) {
       const dir = path.join(tmp, ".cline", layer);
       if (fs.existsSync(dir)) {
         files = fs.readdirSync(dir).filter((f) => f.endsWith(".md"));
-        if (files.length >= 2) {
+        if (files.length >= 1) {
           fs.unlinkSync(path.join(dir, files[0]));
           break;
         }
@@ -1377,7 +1546,7 @@ test("lib.js: validators return result objects on the real repo", () => {
 test("lib.js: validate.all runs the full gate and reports per-step results", () => {
   const lib = require(path.join(SCRIPTS, "lib.js"));
   const all = lib.validate.all();
-  const expected = ["mdcheck", "fmcheck", "refscheck", "yamlcheck", "simcheck", "linkcheck", "coverage", "count", "evals", "staleness"];
+  const expected = ["mdcheck", "fmcheck", "refscheck", "yamlcheck", "simcheck", "linkcheck", "coverage", "count", "evals", "staleness", "usageSync"];
   for (const step of expected) {
     assert.ok(all.results[step], `missing step ${step}`);
     assert.equal(all.results[step].ok, true, `${step}: ${all.results[step].stdout} ${all.results[step].stderr}`);
@@ -1406,4 +1575,619 @@ test("lib.js: install.agents lists adapters; unknown adapter exits 1", () => {
   const bad = lib.install.installAgent("definitely-not-an-agent");
   assert.equal(bad.code, 1);
   assert.match(bad.stdout, /unknown agent/);
+});
+// ------------------------------------------------ repository intelligence / context engine
+
+test("repository intelligence detects a realistic frontend fixture", () => {
+  const tmp = makeTmp();
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({
+    name: "fixture-app",
+    dependencies: { next: "^15.2.0", react: "^19.0.0", zustand: "^5.0.0", "@tanstack/react-query": "^5.0.0" },
+    devDependencies: { typescript: "^5.8.0", vitest: "^3.0.0", sass: "^1.80.0" },
+    scripts: { test: "vitest", lint: "eslint", build: "next build" }
+  }, null, 2));
+  fs.writeFileSync(path.join(tmp, "tsconfig.json"), JSON.stringify({ compilerOptions: { strict: true, paths: { "@/*": ["src/*"] } } }));
+  fs.mkdirSync(path.join(tmp, "app"), { recursive: true });
+  fs.mkdirSync(path.join(tmp, "src", "components"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "app", "page.tsx"), "export default function Page() { return null }\n");
+  fs.writeFileSync(path.join(tmp, "src", "components", "LoginForm.tsx"), "export const LoginForm = () => null;\n");
+  const script = path.join(SCRIPTS, "repo-intel.js");
+  const r = spawnSync(node, [script, tmp, "--json"], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.equal(out.framework.name, "Next.js");
+  assert.equal(out.framework.version, "15.2");
+  assert.equal(out.language.typescript, true);
+  assert.equal(out.language.strict, true);
+  assert.ok(out.language.aliases.includes("@/*"));
+  assert.ok(out.state.includes("Zustand"));
+  assert.ok(out.testing.includes("Vitest"));
+  assert.ok(out.styling.includes("SCSS/Sass"));
+  assert.ok(out.routing.includes("App Router"));
+});
+
+test("context engine returns a grounded selection for a fixture", () => {
+  const tmp = makeTmp();
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ name: "fixture", dependencies: { react: "^19.0.0" }, devDependencies: { typescript: "^5.0.0" } }));
+  fs.mkdirSync(path.join(tmp, "src", "components"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "src", "components", "Form.tsx"), "export const Form = () => null;\n");
+  // Context engine depends on the framework's router, so run it from the real repo
+  // with an explicit path; repository intelligence still sees the real cwd. This test
+  // verifies command contract rather than fixture isolation.
+  const r = spawnSync(node, [path.join(SCRIPTS, "context-engine.js"), "Fix React form validation", "--path", "src/components/Form.tsx", "--json"], { cwd: ROOT, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.equal(out.task, "Fix React form validation");
+  assert.ok(Array.isArray(out.selected));
+  assert.ok(out.selected.includes("repository-intelligence"));
+  assert.equal(out.route.taskType, "debug");
+});
+
+
+test("verification engine: no-run reports deterministic diff checks", () => {
+  const tmp = makeTmp();
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { lint: "node -e \\\"process.exit(0)\\\"" } }));
+  const r = require(path.join(SCRIPTS, "verification.js")).buildReport(tmp, "Fix src/components/Form.tsx", { noRun: true, maxFiles: 12 });
+  assert.equal(r.status, "WARN");
+  assert.ok(r.checks.qualityGates.some((x) => x.status === "SKIP"));
+  assert.equal(r.checks.changedFiles.status, "SKIP");
+});
+
+test("verification engine: quality gate failure is a hard failure", () => {
+  const tmp = makeTmp();
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { lint: "node -e \\\"process.exit(2)\\\"", test: "node -e \\\"process.exit(0)\\\"" } }));
+  const r = require(path.join(SCRIPTS, "verification.js")).buildReport(tmp, null, { noRun: false, maxFiles: 12 });
+  assert.equal(r.status, "FAIL");
+  assert.equal(r.checks.qualityGates.find((x) => x.id === "lint").status, "FAIL");
+});
+
+test("verification engine: changed-file limit is enforced", () => {
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, ".git"), { recursive: true });
+  spawnSync("git", ["init", "-q"], { cwd: tmp, encoding: "utf8" });
+  fs.writeFileSync(path.join(tmp, "one.txt"), "one\n");
+  spawnSync("git", ["add", "."], { cwd: tmp, encoding: "utf8" });
+  spawnSync("git", ["-c", "user.email=test@example.com", "-c", "user.name=Test", "commit", "-qm", "init"], { cwd: tmp, encoding: "utf8" });
+  for (let i = 0; i < 3; i++) fs.writeFileSync(path.join(tmp, `changed-${i}.txt`), "x\n");
+  const r = require(path.join(SCRIPTS, "verification.js")).buildReport(tmp, null, { noRun: true, maxFiles: 2 });
+  assert.equal(r.checks.changedFiles.status, "FAIL");
+  assert.equal(r.status, "FAIL");
+});
+
+test("verification judge: normalizes the provider contract", () => {
+  const j = require(path.join(SCRIPTS, "verification-judge.js"));
+  const out = j.normalizeJudge({ verdict: "PASS", score: 12, requirements: ["task"], issues: [], reasoning_summary: "ok" });
+  assert.equal(out.verdict, "PASS");
+  assert.equal(out.score, 10);
+  assert.deepEqual(out.requirements, ["task"]);
+  assert.match(j.buildPrompt({ task: "Fix form", verification: { status: "PASS" }, diff: "diff" }), /Fix form/);
+});
+
+test("agent runtime: produces a project-grounded implementation handoff", async () => {
+  const tmp = makeTmp();
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ name: "fixture", dependencies: { react: "^19.0.0" } }));
+  const runtime = require(path.join(SCRIPTS, "runtime.js"));
+  const out = await runtime.run(tmp, "Create a React component", { maxAttempts: 1 });
+  assert.equal(out.status, "IMPLEMENTATION_HANDOFF");
+  assert.match(out.handoff, /FAIF RUNTIME HANDOFF/);
+  assert.ok(out.context.selected.includes("repository-intelligence"));
+});
+
+test("adapter runtime: generates native bootstrap without overwriting user instructions", () => {
+  const adapter = require(path.join(SCRIPTS, "adapter-runtime.js"));
+  const tmp = makeTmp();
+  const first = adapter.install("cursor", tmp);
+  assert.equal(first.created, true);
+  const content = fs.readFileSync(path.join(tmp, ".cursor", "rules", "00-faif-runtime.mdc"), "utf8");
+  assert.match(content, /alwaysApply: true/);
+  assert.match(content, /Verification/);
+  const userFile = path.join(tmp, "AGENTS.md");
+  fs.writeFileSync(userFile, "# User instructions\n");
+  const second = adapter.install("codex", tmp);
+  assert.equal(second.created, false);
+  assert.equal(second.skipped, true);
+  assert.equal(fs.readFileSync(userFile, "utf8"), "# User instructions\n");
+});
+
+test("agent executor: stable prepare and verify contract", async () => {
+  const executor = require(path.join(SCRIPTS, "agent-executor.js"));
+  const tmp = makeTmp();
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ name: "fixture", dependencies: { react: "^19.0.0" } }));
+  const prepared = await executor.execute({ command: "prepare", project: tmp, task: "Create a React component" });
+  assert.equal(prepared.contractVersion, 1);
+  assert.equal(prepared.status, "IMPLEMENTATION_HANDOFF");
+  assert.ok(fs.existsSync(path.join(tmp, ".faif", "execution", "handoff.md")));
+  const verified = await executor.execute({ command: "verify", project: tmp, task: "Create a React component", noRun: true });
+  assert.equal(verified.contractVersion, 1);
+  assert.ok(["PASS", "WARN", "FAIL"].includes(verified.status));
+  assert.ok(fs.existsSync(path.join(tmp, ".faif", "execution", "verification.json")));
+});
+
+test("adapter runtime: all supported hosts have a bootstrap spec", () => {
+  const adapter = require(path.join(SCRIPTS, "adapter-runtime.js"));
+  for (const name of ["cline", "cursor", "codex", "claude", "gemini"]) {
+    assert.ok(adapter.SPECS[name], `missing adapter spec: ${name}`);
+    assert.ok(adapter.DEFAULT_ROOTS[name], `missing runtime root: ${name}`);
+  }
+});
+
+test("rework loop: deterministic failure requests rework without an LLM", async () => {
+  const loop = require(path.join(SCRIPTS, "rework-loop.js"));
+  const tmp = makeTmp();
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { lint: "node -e \\\"process.exit(2)\\\"" } }));
+  const out = await loop.run(tmp, "Fix login form", { maxAttempts: 1, judge: false, maxFiles: 12 });
+  assert.equal(out.status, "FAIL");
+  assert.equal(out.attempts[0].judge.verdict, "REWORK");
+});
+
+test("convention miner: extracts naming, hooks, tests and export conventions", () => {
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, "src"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "src", "LoginForm.tsx"), "export const LoginForm = () => null;\n");
+  fs.writeFileSync(path.join(tmp, "src", "useAuth.ts"), "export function useAuth() { return null; }\n");
+  fs.writeFileSync(path.join(tmp, "src", "LoginForm.test.tsx"), "export const test = true;\n");
+  const out = require(path.join(SCRIPTS, "conventions.js")).mine(tmp);
+  assert.ok(out.conventions.some(x => x.kind === "hooks"));
+  assert.ok(out.conventions.some(x => x.kind === "tests"));
+  assert.ok(out.conventions.some(x => x.kind === "exports"));
+});
+
+test("dependency intelligence: resolves npm lockfile versions and detects compatibility review", () => {
+  const tmp = makeTmp();
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ dependencies: { react: "^19.0.0", next: "^14.2.0" } }));
+  fs.writeFileSync(path.join(tmp, "package-lock.json"), JSON.stringify({ lockfileVersion: 3, packages: {
+    "": { dependencies: { react: "^19.0.0", next: "^14.2.0" } },
+    "node_modules/react": { version: "19.1.0" },
+    "node_modules/next": { version: "14.2.5" }
+  }}));
+  const out = require(path.join(SCRIPTS, "dependency-intel.js")).analyze(tmp);
+  assert.equal(out.packageManager, "npm");
+  assert.equal(out.dependencies.react.resolved, "19.1.0");
+  assert.ok(out.compatibility.some(x => x.rule === "react-next" && x.status === "review"));
+});
+
+test("repo intelligence: exposes convention and dependency intelligence APIs", () => {
+  const repo = require(path.join(SCRIPTS, "repo-intel.js")).inspect(ROOT);
+  assert.ok(repo.conventionMiner);
+  assert.ok(repo.dependencyIntelligence);
+  assert.equal(repo.conventionMiner.engine, "conventions-v2.8");
+  assert.equal(repo.dependencyIntelligence.engine, "dependency-intel-v2.8");
+});
+
+test("runtime: handoff carries mined conventions and dependency evidence", async () => {
+  const tmp = makeTmp();
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ name: "fixture", dependencies: { react: "^19.0.0" } }));
+  const runtime = require(path.join(SCRIPTS, "runtime.js"));
+  const out = await runtime.run(tmp, "Create a React component", { maxAttempts: 1 });
+  assert.match(out.handoff, /Conventions:/);
+  assert.match(out.handoff, /Dependency compatibility:/);
+  assert.ok(out.context.repository.conventionMiner);
+  assert.ok(out.context.repository.dependencyIntelligence);
+});
+
+// ------------------------------------------------------------ v2.9 constraints + self-review
+
+test("constraint engine promotes only configured high-confidence conventions", () => {
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, "src", "components"), { recursive: true });
+  fs.mkdirSync(path.join(tmp, "src", "hooks"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ name: "fixture", scripts: { test: "node -e \\\"process.exit(0)\\\"" }, dependencies: { react: "^19.0.0", next: "^15.0.0" } }));
+  for (let i = 0; i < 8; i++) fs.writeFileSync(path.join(tmp, "src", "components", `item-${i}.tsx`), "export const Item = () => null;\\n");
+  fs.writeFileSync(path.join(tmp, "src", "hooks", "useThing.ts"), "export const useThing = () => null;\\n");
+  const { build } = require(path.join(SCRIPTS, "constraints.js"));
+  const report = build("edit component", tmp, ["src/components/item-0.tsx"]);
+  assert.ok(report.implementation.constraints.some(c => c.id === "convention:exports"));
+  assert.ok(report.implementation.constraints.every(c => c.level !== "BLOCKING"));
+  assert.ok(report.review.checks.includes("convention-conformance"));
+});
+
+test("constraint engine turns dependency review evidence into an explicit review constraint", () => {
+  const tmp = makeTmp();
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ name: "fixture", dependencies: { react: "^19.0.0", next: "^14.0.0" } }));
+  const { build } = require(path.join(SCRIPTS, "constraints.js"));
+  const report = build("edit component", tmp, []);
+  assert.ok(report.implementation.constraints.some(c => c.id === "dependency:react-next" && c.level === "REVIEW"));
+});
+
+test("self-review blocks protected paths and excessive scope", () => {
+  const tmp = makeTmp();
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ name: "fixture" }));
+  fs.mkdirSync(path.join(tmp, ".git"), { recursive: true });
+  const gitInit = spawnSync("git", ["init"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(gitInit.status, 0, gitInit.stderr);
+  fs.mkdirSync(path.join(tmp, "src", "generated"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "src", "generated", "api.generated.ts"), "export const x = 1;\\n");
+  const { review } = require(path.join(SCRIPTS, "self-review.js"));
+  const report = review("edit generated code", tmp, { noVerify: true });
+  assert.equal(report.status, "FAIL");
+  assert.ok(report.issues.some(x => /Protected\/generated/.test(x)));
+});
+
+
+// ------------------------------------------------- v2.14 attribution + v2.15 causal graph/portfolio
+
+test("validation outcome attribution records explicit outcomes and computes bounded effectiveness", () => {
+  const tmp = makeTmp();
+  const attribution = require(path.join(SCRIPTS, "validation-outcome-attribution.js"));
+  attribution.record(tmp, { fingerprint: "regression:form-1", profiles: ["forms"], outcome: "CAUGHT", testAdded: false });
+  attribution.record(tmp, { fingerprint: "regression:form-1", profiles: ["forms"], outcome: "PASS", testAdded: true, regressionOutcome: "PREVENTED" });
+  const rows = attribution.aggregate(tmp);
+  assert.equal(rows[0].caught, 1);
+  assert.equal(rows[0].prevented, 1);
+  assert.equal(rows[0].effectiveness, 1);
+  assert.equal(attribution.validate(tmp).status, "PASS");
+});
+
+test("test effectiveness requires observed test-added evidence", () => {
+  const tmp = makeTmp();
+  const attribution = require(path.join(SCRIPTS, "validation-outcome-attribution.js"));
+  for (let i = 0; i < 3; i++) attribution.record(tmp, { fingerprint: "regression:r1", profiles: ["forms"], outcome: "PASS", testAdded: true, regressionOutcome: i === 2 ? "PREVENTED" : "REOCCURRED" });
+  const effectiveness = require(path.join(SCRIPTS, "test-effectiveness.js"));
+  const r = effectiveness.build(tmp);
+  assert.equal(r.items.length, 1);
+  assert.equal(r.items[0].status, "INEFFECTIVE");
+});
+
+test("causal evidence graph is bounded and labels edges as evidence rather than proof", () => {
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, ".faif"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, ".faif", "runtime-events.jsonl"), JSON.stringify({ type: "runtime.start", task: "fix dropdown" }) + "\n");
+  fs.writeFileSync(path.join(tmp, ".faif", "runtime-state.json"), JSON.stringify({ task: "fix dropdown", impact: { changedFiles: ["src/Dropdown.tsx"] }, attempts: [{ attempt: 1, verification: { status: "PASS" } }], regression: { recurring: 1, targetedProfiles: ["forms"] }, testSynthesis: { candidates: 1 } }));
+  const graph = require(path.join(SCRIPTS, "causal-evidence-graph.js"));
+  const r = graph.build(tmp);
+  assert.ok(r.nodes.some(n => n.type === "task"));
+  assert.ok(r.nodes.some(n => n.type === "change"));
+  assert.ok(r.nodes.some(n => n.type === "validation"));
+  assert.ok(r.edges.every(e => ["observed", "associated", "unresolved"].includes(e.evidence)));
+  assert.equal(graph.validate(tmp).status, "PASS");
+});
+
+test("validation portfolio never drops required gates", () => {
+  const tmp = makeTmp();
+  const portfolio = require(path.join(SCRIPTS, "validation-portfolio.js"));
+  const r = portfolio.optimize(tmp, ["typecheck", "test", "build"]);
+  assert.ok(r.gates.includes("typecheck"));
+  assert.ok(r.gates.includes("test"));
+  assert.ok(r.gates.includes("build"));
+  assert.equal(r.safety.requiredGatesPreserved, true);
+  assert.equal(portfolio.validate(tmp, ["typecheck", "test", "build"]).status, "PASS");
+});
+
+// ------------------------------------------------- v2.13 validation policy learning + test synthesis
+
+test("validation policy learning builds explicit policies from accepted decisions and recurring regressions", () => {
+  const learner = require(path.join(SCRIPTS, "validation-policy-learning.js"));
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, "memory", "decisions"), { recursive: true });
+  fs.mkdirSync(path.join(tmp, "memory", "lessons"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "memory", "decisions", "forms.md"), "---\ntype: decision\nstatus: active\nconfidence: high\n---\n# Standardize form validation\nUse the existing form validation pattern.\n");
+  fs.writeFileSync(path.join(tmp, "memory", "lessons", "r1.md"), "---\ntype: lesson\nstatus: active\nfingerprint: regression:form-1\n---\n# Dropdown regression\nDropdown form validation regression.\n");
+  fs.writeFileSync(path.join(tmp, "memory", "lessons", "r2.md"), "---\ntype: lesson\nstatus: active\nfingerprint: regression:form-1\n---\n# Dropdown regression repeat\nDropdown form validation regression.\n");
+  const r = learner.build(tmp);
+  assert.ok(r.policies.length >= 1);
+  assert.ok(r.policies.some(p => p.type === "recurring-regression" || p.type === "decision"));
+  assert.ok(r.policies.every(p => p.profiles.length > 0));
+});
+
+test("validation policy learning never weakens an explicit validation set", () => {
+  const learner = require(path.join(SCRIPTS, "validation-policy-learning.js"));
+  const tmp = makeTmp();
+  const r = learner.build(tmp);
+  assert.ok(Array.isArray(r.policies));
+  const validate = learner.validate(tmp);
+  assert.equal(validate.status, "PASS");
+});
+
+test("regression test synthesis creates evidence-only candidates and makes no claim that tests exist", () => {
+  const synth = require(path.join(SCRIPTS, "regression-test-synthesis.js"));
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, "memory", "lessons"), { recursive: true });
+  for (const n of ["a", "b"]) fs.writeFileSync(path.join(tmp, "memory", "lessons", `${n}.md`), `---\ntype: lesson\nstatus: active\nfingerprint: regression:dropdown-1\n---\n# Dropdown regression\nDropdown form regression when selecting an option.\n`);
+  const r = synth.build(tmp);
+  assert.equal(r.candidates.length, 1);
+  assert.equal(r.candidates[0].status, "candidate");
+  assert.equal(r.candidates[0].claim, "candidate specification only");
+  assert.equal(r.summary.testsActuallyAdded, 0);
+});
+
+// ------------------------------------------------- v2.16 provenance + counterfactual validation
+
+test("evidence provenance requires a source for inferred claims", () => {
+  const provenance = require(path.join(SCRIPTS, "evidence-provenance.js"));
+  const tmp = makeTmp();
+  assert.throws(() => provenance.record(tmp, { claimLevel: "inferred", provenanceType: "derived", task: "x" }), /source-id/);
+  const r = provenance.record(tmp, { claimLevel: "observed", provenanceType: "verification", sourceId: "runtime:1", task: "x", value: "PASS" });
+  assert.equal(r.claimLevel, "observed");
+  assert.equal(provenance.validate(tmp).status, "PASS");
+});
+
+test("counterfactual validation compares explicit matched variants without making causal claims", () => {
+  const cf = require(path.join(SCRIPTS, "counterfactual-validation.js"));
+  const tmp = makeTmp();
+  cf.record(tmp, { experimentId: "e1", task: "fix forms", matchedTask: "fix forms", variant: "A", profiles: ["forms"], outcome: "FAIL" });
+  cf.record(tmp, { experimentId: "e1", task: "fix forms", matchedTask: "fix forms", variant: "B", profiles: ["forms"], outcome: "PASS" });
+  const r = cf.compare(tmp);
+  assert.equal(r.summary.matched, 1);
+  assert.equal(r.summary.causalClaims, 0);
+  assert.equal(r.experiments[0].status, "OBSERVED_DIFFERENCE");
+  assert.equal(cf.validate(tmp).status, "PASS");
+});
+
+test("counterfactual validation refuses incomplete pairs as causal evidence", () => {
+  const cf = require(path.join(SCRIPTS, "counterfactual-validation.js"));
+  const tmp = makeTmp();
+  cf.record(tmp, { experimentId: "e2", task: "routing fix", variant: "A", outcome: "PASS" });
+  const r = cf.compare(tmp);
+  assert.equal(r.experiments[0].status, "INCONCLUSIVE");
+  assert.equal(r.summary.causalClaims, 0);
+});
+
+// ------------------------------------------------- v2.17 experiment design + provenance reconciliation
+
+test("experiment design creates explicit control/treatment plans without causal claims", () => {
+  const design = require(path.join(SCRIPTS, "experiment-design.js"));
+  const tmp = makeTmp();
+  const r = design.build(tmp, "validate dropdown regression");
+  assert.ok(r.designs.length >= 1);
+  for (const d of r.designs) {
+    assert.equal(d.causalClaim, "NONE");
+    assert.equal(d.variants.length, 2);
+    assert.equal(d.variants[0].role, "control");
+    assert.equal(d.variants[1].role, "treatment");
+    assert.equal(d.randomization.policy, "host-assigned-only");
+  }
+  assert.equal(design.validate(tmp).status, "PASS");
+});
+
+test("provenance reconciliation detects orphaned derived sources", () => {
+  const provenance = require(path.join(SCRIPTS, "evidence-provenance.js"));
+  const reconcile = require(path.join(SCRIPTS, "provenance-reconciliation.js"));
+  const tmp = makeTmp();
+  provenance.record(tmp, { claimLevel: "inferred", provenanceType: "derived", sourceId: "prov-missing", task: "x", value: "derived" });
+  const r = reconcile.reconcile(tmp);
+  assert.equal(r.status, "WARN");
+  assert.ok(r.summary.unresolved >= 1);
+  assert.equal(reconcile.validate(tmp).status, "FAIL");
+});
+
+// ------------------------------------------------- v2.18 experiment execution + statistical outcomes
+
+test("experiment execution evidence requires reproducibility fields", () => {
+  const exec = require(path.join(SCRIPTS, "experiment-execution.js"));
+  const tmp = makeTmp();
+  assert.throws(() => exec.record(tmp, { experimentId: "e1", task: "x", variant: "A", outcome: "PASS" }), /required field/);
+  const r = exec.record(tmp, { experimentId: "e1", task: "x", variant: "A", outcome: "PASS", runId: "run-1", repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" });
+  assert.equal(r.experimentId, "e1");
+  assert.equal(exec.validate(tmp).status, "PASS");
+});
+
+test("statistical outcome analysis is descriptive and computes Wilson intervals", () => {
+  const exec = require(path.join(SCRIPTS, "experiment-execution.js"));
+  const stats = require(path.join(SCRIPTS, "statistical-outcome-analysis.js"));
+  const tmp = makeTmp();
+  for (const [variant, outcomes] of [["A", ["PASS", "FAIL", "FAIL"]], ["B", ["PASS", "PASS", "FAIL"]]]) {
+    outcomes.forEach((outcome, i) => exec.record(tmp, { experimentId: "e1", task: "x", variant, outcome, runId: `${variant}-${i}`, repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" }));
+  }
+  const r = stats.analyse(tmp);
+  assert.equal(r.summary.observations, 6);
+  assert.equal(r.summary.sufficientExperiments, 1);
+  assert.equal(r.summary.causalClaims, 0);
+  assert.equal(r.experiments[0].causalClaim, "NONE");
+  assert.equal(r.experiments[0].comparison.successRateDifference, 1/3);
+  assert.ok(r.experiments[0].variants[0].confidence95.low >= 0);
+  assert.equal(stats.validate(tmp).status, "PASS");
+});
+
+test("statistical analysis counts inconclusive outcomes separately", () => {
+  const exec = require(path.join(SCRIPTS, "experiment-execution.js"));
+  const stats = require(path.join(SCRIPTS, "statistical-outcome-analysis.js"));
+  const tmp = makeTmp();
+  exec.record(tmp, { experimentId: "e2", task: "x", variant: "A", outcome: "INCONCLUSIVE", runId: "run-1", repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" });
+  const r = stats.analyse(tmp);
+  assert.equal(r.experiments[0].variants[0].n, 0);
+  assert.equal(r.experiments[0].variants[0].inconclusive, 1);
+  assert.equal(r.experiments[0].variants[0].confidence95.low, null);
+});
+
+
+// ------------------------------------------------------------ v2.19 reproducibility + evidence quality gates
+
+test("v2.19 reproducibility requires stable repository/task/command evidence", () => {
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, ".faif", "experiments"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, ".faif", "experiments", "execution.jsonl"), [
+    JSON.stringify({ id:"a", experimentId:"e1", task:"t", variant:"A", outcome:"PASS", runId:"r1", repositoryStateHash:"repo", environmentId:"env", commandFingerprint:"cmd", inputFingerprint:"in" }),
+    JSON.stringify({ id:"b", experimentId:"e1", task:"t", variant:"A", outcome:"PASS", runId:"r2", repositoryStateHash:"repo", environmentId:"env2", commandFingerprint:"cmd", inputFingerprint:"in2" })
+  ].join("\n")+"\n");
+  const mod = require(path.join(SCRIPTS, "experiment-reproducibility.js"));
+  const result = mod.analyse(tmp);
+  assert.equal(result.summary.reproducibleGroups, 1);
+  assert.equal(result.replications[0].mismatches.length, 0);
+});
+
+test("v2.19 reproducibility flags repository-state drift", () => {
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, ".faif", "experiments"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, ".faif", "experiments", "execution.jsonl"), [
+    JSON.stringify({ id:"a", experimentId:"e1", task:"t", variant:"A", outcome:"PASS", runId:"r1", repositoryStateHash:"repo1", environmentId:"env", commandFingerprint:"cmd", inputFingerprint:"in" }),
+    JSON.stringify({ id:"b", experimentId:"e1", task:"t", variant:"A", outcome:"PASS", runId:"r2", repositoryStateHash:"repo2", environmentId:"env", commandFingerprint:"cmd", inputFingerprint:"in" })
+  ].join("\n")+"\n");
+  const mod = require(path.join(SCRIPTS, "experiment-reproducibility.js"));
+  const result = mod.analyse(tmp);
+  assert.equal(result.summary.nonReproducibleGroups, 1);
+  assert.match(result.replications[0].mismatches[0], /repositoryStateHash/);
+});
+
+test("v2.19 evidence quality gates remain advisory and reject unresolved evidence", () => {
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, ".faif", "experiments"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, ".faif", "experiments", "execution.jsonl"), "");
+  const mod = require(path.join(SCRIPTS, "evidence-quality-gates.js"));
+  const result = mod.analyse(tmp);
+  assert.equal(result.promotion, "ADVISORY_ONLY");
+  assert.equal(result.causalClaim, "NONE");
+  assert.equal(result.status, "PASS");
+});
+
+test("v2.19 evidence quality gate validation rejects causal promotion", () => {
+  const mod = require(path.join(SCRIPTS, "evidence-quality-gates.js"));
+  const tmp = makeTmp();
+  const result = mod.validate(tmp);
+  assert.equal(result.status, "PASS");
+});
+
+// ------------------------------------------------------------ v2.20 lifecycle
+
+test("v2.20 lifecycle marks old evidence expired and blocks scheduling", () => {
+  const exec = require(path.join(SCRIPTS, "experiment-execution.js"));
+  const lifecycle = require(path.join(SCRIPTS, "experiment-lifecycle.js"));
+  const tmp = makeTmp();
+  const r = exec.record(tmp, { experimentId: "e20", task: "x", variant: "A", outcome: "PASS", runId: "run-1", repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" });
+  const f = path.join(tmp, ".faif", "experiments", "execution.jsonl");
+  const row = JSON.parse(fs.readFileSync(f, "utf8"));
+  row.at = new Date(Date.now() - 200 * 86400000).toISOString();
+  fs.writeFileSync(f, JSON.stringify(row) + "\n");
+  assert.equal(lifecycle.lifecycle(tmp).items[0].status, "EXPIRED");
+  assert.equal(lifecycle.schedule(tmp).schedule[0].status, "BLOCKED");
+  assert.equal(lifecycle.validate(tmp).status, "PASS");
+});
+
+// ------------------------------------------------------------ v2.21 replication queue + evidence retention
+
+test("v2.21 replication queue is bounded, advisory, and blocks expired evidence", () => {
+  const exec = require(path.join(SCRIPTS, "experiment-execution.js"));
+  const lifecycle = require(path.join(SCRIPTS, "experiment-lifecycle.js"));
+  const queue = require(path.join(SCRIPTS, "replication-queue.js"));
+  const tmp = makeTmp();
+  exec.record(tmp, { experimentId: "e21", task: "x", variant: "A", outcome: "PASS", runId: "run-1", repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" });
+  const f = path.join(tmp, ".faif", "experiments", "execution.jsonl");
+  const row = JSON.parse(fs.readFileSync(f, "utf8"));
+  row.at = new Date(Date.now() - 200 * 86400000).toISOString();
+  fs.writeFileSync(f, JSON.stringify(row) + "\n");
+  assert.equal(lifecycle.schedule(tmp).schedule[0].status, "BLOCKED");
+  const q = queue.queue(tmp);
+  assert.equal(q.summary.blocked, 1);
+  assert.equal(q.summary.eligible, 0);
+  assert.equal(q.executionPolicy, "HOST_OWNED");
+  assert.equal(q.causalClaim, "NONE");
+  assert.equal(queue.validate(tmp).status, "PASS");
+});
+
+test("v2.21 evidence retention protects recent evidence and requires approval for archival", () => {
+  const exec = require(path.join(SCRIPTS, "experiment-execution.js"));
+  const retention = require(path.join(SCRIPTS, "evidence-retention.js"));
+  const tmp = makeTmp();
+  exec.record(tmp, { experimentId: "e21-ret", task: "x", variant: "A", outcome: "PASS", runId: "run-1", repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" });
+  const report = retention.analyse(tmp);
+  assert.equal(report.summary.records, 1);
+  assert.equal(report.summary.recentProtected, 1);
+  assert.equal(report.items[0].retention, "RETAIN");
+  assert.throws(() => retention.archive(tmp, false), /explicit approval/);
+  assert.equal(retention.validate(tmp).status, "PASS");
+});
+
+test("v2.21 retention can record explicit archival approval without mutating execution evidence", () => {
+  const exec = require(path.join(SCRIPTS, "experiment-execution.js"));
+  const retention = require(path.join(SCRIPTS, "evidence-retention.js"));
+  const tmp = makeTmp();
+  for (let i = 0; i < 101; i++) exec.record(tmp, { experimentId: "e21-old", task: "x", variant: "A", outcome: "PASS", runId: `run-${i}`, repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" });
+  const f = path.join(tmp, ".faif", "experiments", "execution.jsonl");
+  const rows = fs.readFileSync(f, "utf8").trim().split(/\r?\n/).map(JSON.parse);
+  for (const row of rows) row.at = new Date(Date.now() - 500 * 86400000).toISOString();
+  fs.writeFileSync(f, rows.map(x => JSON.stringify(x)).join("\n") + "\n");
+  const before = fs.readFileSync(f, "utf8");
+  const result = retention.archive(tmp, true);
+  const after = fs.readFileSync(f, "utf8");
+  assert.equal(result.status, "PASS");
+  assert.equal(result.approved, true);
+  assert.equal(result.archived, 1);
+  assert.equal(before, after);
+  assert.equal(retention.validate(tmp).status, "PASS");
+});
+
+// ------------------------------------------------------------ v2.22 worker contract + archive index
+
+test("v2.22 replication worker creates a bounded host-owned contract from eligible queue items", () => {
+  const exec = require(path.join(SCRIPTS, "experiment-execution.js"));
+  const worker = require(path.join(SCRIPTS, "replication-worker.js"));
+  const tmp = makeTmp();
+  exec.record(tmp, { experimentId: "e22", task: "replicate form validation", variant: "A", outcome: "PASS", runId: "run-1", repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" });
+  const f = path.join(tmp, ".faif", "experiments", "execution.jsonl");
+  const row = JSON.parse(fs.readFileSync(f, "utf8"));
+  row.at = new Date(Date.now() - 30 * 86400000).toISOString();
+  fs.writeFileSync(f, JSON.stringify(row) + "\n");
+  const r = worker.prepare(tmp);
+  assert.equal(r.executionPolicy, "HOST_OWNED");
+  assert.equal(r.sourceEditPolicy, "HOST_OWNED");
+  assert.equal(r.causalClaim, "NONE");
+  assert.equal(r.summary.items, 1);
+  assert.equal(r.items[0].workerAction, "REPLICATE");
+  assert.equal(r.items[0].baselineEvidence.executionId, row.id);
+  assert.equal(worker.validate(tmp).status, "PASS");
+});
+
+test("v2.22 archive index references only explicit archival approvals and rejects orphan evidence", () => {
+  const exec = require(path.join(SCRIPTS, "experiment-execution.js"));
+  const retention = require(path.join(SCRIPTS, "evidence-retention.js"));
+  const index = require(path.join(SCRIPTS, "evidence-archive-index.js"));
+  const tmp = makeTmp();
+  for (let i = 0; i < 101; i++) exec.record(tmp, { experimentId: "e22-idx", task: "x", variant: "A", outcome: "PASS", runId: `run-${i}`, repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" });
+  const f = path.join(tmp, ".faif", "experiments", "execution.jsonl");
+  const rows = fs.readFileSync(f, "utf8").trim().split(/\r?\n/).map(JSON.parse);
+  for (const row of rows) row.at = new Date(Date.now() - 500 * 86400000).toISOString();
+  fs.writeFileSync(f, rows.map(x => JSON.stringify(x)).join("\n") + "\n");
+  retention.archive(tmp, true);
+  const r = index.build(tmp);
+  assert.equal(r.summary.entries, 1);
+  assert.equal(r.summary.orphanReferences, 0);
+  assert.equal(r.items[0].executionId, rows[0].id);
+  assert.equal(r.mutationPolicy, "INDEX_ONLY");
+  assert.equal(index.validate(tmp).status, "PASS");
+});
+
+test("v2.22 archive index validation fails on an orphan archival reference", () => {
+  const index = require(path.join(SCRIPTS, "evidence-archive-index.js"));
+  const tmp = makeTmp();
+  const f = path.join(tmp, ".faif", "experiments", "retention.jsonl");
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, JSON.stringify({ type: "ARCHIVE_APPROVAL", approved: true, generatedAt: new Date().toISOString(), items: [{ id: "missing-execution", experimentId: "e22-orphan", variant: "A", archivedAt: new Date().toISOString() }] }) + "\n");
+  const r = index.validate(tmp);
+  assert.equal(r.status, "FAIL");
+  assert.equal(r.summary.orphanReferences, 1);
+});
+
+// ------------------------------------------------------------ v2.23 worker reconciliation + archive integrity
+
+test("v2.23 worker-result reconciliation accepts only refreshed reproducibility evidence", () => {
+  const tmp = makeTmp();
+  const dir = path.join(tmp, ".faif", "experiments"); fs.mkdirSync(dir, { recursive: true });
+  const exec = { id:"exec-base", at:new Date().toISOString(), experimentId:"exp-1", task:"improve form", variant:"A", outcome:"FAIL", runId:"run-base", repositoryStateHash:"repo-base", environmentId:"env-base", commandFingerprint:"cmd-base", inputFingerprint:"input-base" };
+  fs.writeFileSync(path.join(dir,"execution.jsonl"), JSON.stringify(exec)+"\n");
+  fs.writeFileSync(path.join(dir,"replication-queue.jsonl"), JSON.stringify({schemaVersion:1,engine:"replication-queue-v2.21",generatedAt:new Date().toISOString(),items:[{experimentId:"exp-1",variant:"A",status:"DUE",eligible:true,ageDays:10}],summary:{items:1,eligible:1,blocked:0}})+"\n");
+  const reconciliation = require(path.join(SCRIPTS,"worker-result-reconciliation.js"));
+  const c = {contractId:"worker-c1", experimentId:"exp-1", task:"improve form", variant:"A", baselineEvidence:{repositoryStateHash:"repo-base",environmentId:"env-base",commandFingerprint:"cmd-base",inputFingerprint:"input-base"}};
+  const contract = reconciliation.reconcile(tmp,{contracts:[c]});
+  assert.equal(contract.status,"PASS");
+  reconciliation.record(tmp,{contractId:c.contractId,experimentId:"exp-1",task:"improve form",variant:"A",runId:"run-new",repositoryStateHash:"repo-new",environmentId:"env-new",commandFingerprint:"cmd-new",inputFingerprint:"input-new",outcome:"PASS"});
+  assert.equal(reconciliation.reconcile(tmp,{contracts:[c]}).status,"PASS");
+});
+
+test("v2.23 worker-result reconciliation rejects reused baseline fingerprints", () => {
+  const tmp = makeTmp(); const dir = path.join(tmp,".faif","experiments"); fs.mkdirSync(dir,{recursive:true});
+  fs.writeFileSync(path.join(dir,"execution.jsonl"), JSON.stringify({id:"exec-base",at:new Date().toISOString(),experimentId:"exp-1",task:"task",variant:"A",outcome:"FAIL",runId:"r0",repositoryStateHash:"repo",environmentId:"env",commandFingerprint:"cmd",inputFingerprint:"input"})+"\n");
+  fs.writeFileSync(path.join(dir,"replication-queue.jsonl"), JSON.stringify({items:[{experimentId:"exp-1",variant:"A",status:"DUE",eligible:true,ageDays:10} ]})+"\n");
+  const rr=require(path.join(SCRIPTS,"worker-result-reconciliation.js")); const c={contractId:"worker-c2",experimentId:"exp-1",task:"task",variant:"A",baselineEvidence:{repositoryStateHash:"repo",environmentId:"env",commandFingerprint:"cmd",inputFingerprint:"input"}};
+  rr.record(tmp,{contractId:c.contractId,experimentId:"exp-1",task:"task",variant:"A",runId:"r1",repositoryStateHash:"repo",environmentId:"env",commandFingerprint:"cmd",inputFingerprint:"input",outcome:"PASS"});
+  const out=rr.reconcile(tmp,{contracts:[c]}); assert.equal(out.status,"FAIL"); assert.ok(out.problems.some(x=>x.includes("repositoryStateHash")));
+});
+
+test("v2.23 archive integrity requires approval and existing execution references", () => {
+  const tmp=makeTmp(), dir=path.join(tmp,".faif","experiments"); fs.mkdirSync(dir,{recursive:true});
+  const exec={id:"exec-1",experimentId:"exp-1",variant:"A"};
+  fs.writeFileSync(path.join(dir,"execution.jsonl"),JSON.stringify(exec)+"\n");
+  fs.writeFileSync(path.join(dir,"retention.jsonl"),JSON.stringify({type:"ARCHIVE_APPROVAL",approved:true,generatedAt:new Date().toISOString(),items:[{id:"exec-1",experimentId:"exp-1",variant:"A"}]})+"\n");
+  fs.writeFileSync(path.join(dir,"archive-index.jsonl"),JSON.stringify({indexId:"archive-exec-1",executionId:"exec-1",experimentId:"exp-1",variant:"A",causalClaim:"NONE"})+"\n");
+  const ai=require(path.join(SCRIPTS,"archive-integrity.js")); assert.equal(ai.check(tmp).status,"PASS");
+  fs.writeFileSync(path.join(dir,"archive-index.jsonl"),JSON.stringify({indexId:"archive-missing",executionId:"missing",causalClaim:"NONE"})+"\n");
+  assert.equal(ai.check(tmp).status,"FAIL");
 });

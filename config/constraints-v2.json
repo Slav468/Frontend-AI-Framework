@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "engine": "constraints-v2.9",
+  "conventions": {
+    "enforceConfidence": ["high"],
+    "advisoryConfidence": ["medium"],
+    "enforceKinds": ["file-naming", "hooks", "tests", "exports", "styles"],
+    "maxConstraints": 12
+  },
+  "dependencies": {
+    "blockingStatuses": ["incompatible", "unsupported"],
+    "reviewStatuses": ["review"],
+    "maxConstraints": 8
+  },
+  "risk": {
+    "minimumReviewRisk": "HIGH",
+    "requiredInspection": {
+      "LOW": ["targeted-validation"],
+      "MEDIUM": ["inspection", "relevant-tests"],
+      "HIGH": ["inspection", "impact-analysis", "relevant-tests", "review"],
+      "CRITICAL": ["inspection", "impact-analysis", "typecheck", "lint", "tests", "build", "review"]
+    }
+  },
+  "protectedPaths": ["node_modules/", ".next/", "dist/", "build/", "coverage/", ".faif/"],
+  "generatedPathPatterns": ["**/generated/**", "**/*.generated.*", "**/*.gen.*"],
+  "scope": {
+    "maxChangedFiles": 20,
+    "maxConstraintChars": 12000
+  }
+}

@@ -32,6 +32,7 @@ const path = require("path");
 const root = path.resolve(__dirname, "..");
 const SKILLS_META = new Set(["README.md", "CONTRACT.md"]);
 const DEFAULT_BUDGET_TOKENS = 35000; // ~140 KB of include text per trigger
+const BUDGET_WARNING_RATIO = 0.80;
 
 // skill (relative, no ext) -> why it may stay unreachable by triggers
 const ORPHAN_ALLOWLIST = new Map([
@@ -285,12 +286,17 @@ if (unreferencedTemplates.length) {
 
 console.log("\nper-trigger token budget:");
 const over = [];
+const warnings = [];
 for (const r of rows) {
-  const flag = r.tokens > r.budget ? "  OVER" : "";
-  if (flag) over.push(r);
+  const ratio = r.tokens / r.budget;
+  const flag = r.tokens > r.budget ? "  OVER" : ratio >= BUDGET_WARNING_RATIO ? "  WARN" : "";
+  if (r.tokens > r.budget) over.push(r);
+  else if (ratio >= BUDGET_WARNING_RATIO) warnings.push(r);
   const parts = Object.entries(r.counts).map(([k, v]) => `${k}:${v}`);
   console.log(`  ${r.name.padEnd(16)} ${String(r.tokens).padStart(6)}/${r.budget}${flag}  [${parts.join(" ")}]`);
 }
+if (warnings.length) console.log(`\nBUDGET WARNINGS (${warnings.length}) — triggers at or above ${Math.round(BUDGET_WARNING_RATIO * 100)}% of budget:`);
+for (const r of warnings) console.log(`  - ${r.name}: ${r.tokens}/${r.budget} (${Math.round((r.tokens / r.budget) * 100)}%)`);
 if (over.length) console.log(`\nOVER-BUDGET TRIGGERS (${over.length}) — raise the default or add '# budget:' to the yaml.`);
 
 // ---------------------------------------------------------------- gate

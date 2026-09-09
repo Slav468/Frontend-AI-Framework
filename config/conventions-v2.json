@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "maxScannedFiles": 5000,
+  "maxSamplesPerConvention": 40,
+  "confidenceThreshold": 0.6,
+  "ignoredDirectories": [".git", "node_modules", "dist", "build", ".next", ".nuxt", "coverage", ".turbo", ".cache", "out", ".vercel", ".faif"],
+  "sourceExtensions": [".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".vue", ".svelte", ".scss", ".sass", ".css"],
+  "patterns": {
+    "componentNames": "^[A-Z][A-Za-z0-9]*$",
+    "hookNames": "^use[A-Z][A-Za-z0-9]*$",
+    "testSuffixes": [".test", ".spec"],
+    "styleSuffixes": [".module", ".styles"]
+  }
+}

@@ -31,9 +31,7 @@ and apply the skill's deltas at each step.
 4. **Define** — the smallest maintainable change that satisfies the requirement;
    state boundaries (in/out) and edge cases up front. For a task spanning more
    than one reply, start a checkpoint at `context/task-state.md`
-   (`policies/behavior/task-checkpoint.md`); for a large task, agree a
-   milestone plan and deliver it in shippable increments
-   (`policies/behavior/incremental-delivery.md`).
+   (`policies/behavior/task-checkpoint.md`).
 5. **Implement** — write only the required change. Handle loading/empty/error/
    success states and security/accessibility constraints. If a blocking unknown
    arises mid-task (answer changes outcome, destructive action, data you must

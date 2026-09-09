@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "engine": "worker-result-reconciliation-v2.23",
+  "root": ".faif/experiments",
+  "resultFile": "replication-results.jsonl",
+  "maxRecords": 1000,
+  "allowedOutcomes": ["PASS", "FAIL", "INCONCLUSIVE"],
+  "requiredFields": ["contractId", "experimentId", "task", "variant", "runId", "repositoryStateHash", "environmentId", "commandFingerprint", "inputFingerprint", "outcome"],
+  "causalClaimPolicy": "reconciliation-never-infers-causality"
+}

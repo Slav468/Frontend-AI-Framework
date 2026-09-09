@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "engine": "counterfactual-validation-v2.16",
+  "root": ".faif/experiments",
+  "experimentFile": "counterfactual.jsonl",
+  "maxExperiments": 500,
+  "maxProfiles": 8,
+  "allowedOutcomes": ["PASS", "FAIL", "INCONCLUSIVE"],
+  "minimumPairs": 1,
+  "requireMatchedTask": true,
+  "causalClaimPolicy": "never-assert-from-observational-pairs"
+}

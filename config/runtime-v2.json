@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "name": "FAIF Agent Runtime v2",
+  "preferredBudgetTokens": 18000,
+  "hardBudgetTokens": 35000,
+  "maxReworkAttempts": 3,
+  "requireVerificationBeforeDone": true,
+  "requireJudgeForHighRisk": true,
+  "highRiskKeywords": ["security", "auth", "authentication", "payment", "migration", "production", "database", "delete", "permission"],
+  "stateFile": ".faif/runtime-state.json",
+  "eventsFile": ".faif/runtime-events.jsonl"
+}

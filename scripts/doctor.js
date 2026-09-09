@@ -43,7 +43,7 @@ function countFiles(dir) {
   let n = 0;
   (function walk(d) {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
-      if (e.name === "agent-version.json") continue;
+      if (e.name === "agent-version.json" || e.name === "00-faif-runtime.md") continue;
       if (e.isDirectory()) walk(path.join(d, e.name));
       else n++;
     }
@@ -85,6 +85,13 @@ function main() {
     if (actual !== expected) {
       problems.push(`${rel}/: ${actual} files on disk, ${expected} stamped`);
     }
+  }
+
+  // Cline's native bootstrap lives inside rules/ but is intentionally excluded from
+  // layer counts because it is a host integration file rather than canonical content.
+  if (stamp.adapter === "cline" && stamp.runtimeBootstrap === true) {
+    const bootstrap = path.join(stampDir, "rules", "00-faif-runtime.md");
+    if (!fs.existsSync(bootstrap)) problems.push("rules/00-faif-runtime.md: runtime bootstrap missing");
   }
 
   // refscheck: only when skills are installed locally in the checked directory.

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "engine": "learning-loop-v2.10",
+  "enabled": true,
+  "candidateRoot": ".faif/learning",
+  "memoryRoot": "memory",
+  "autoCaptureTypes": ["history", "known-issue", "lesson"],
+  "approvalRequiredTypes": ["decision", "constraint", "global-rule"],
+  "minimumRecurringOccurrences": 2,
+  "minimumConfidenceForPromotion": "high",
+  "maxCandidateFiles": 20,
+  "maxEvidenceChars": 12000,
+  "promotion": {
+    "decision": "approved-only",
+    "constraint": "approved-only",
+    "lesson": "high-confidence-or-approved",
+    "regression": "recurring-or-approved"
+  }
+}
