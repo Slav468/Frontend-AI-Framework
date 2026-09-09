@@ -2,6 +2,21 @@
 
 # Changelog
 
+## 1.4.10 (2026-09-09)
+
+### Added
+
+- `policies/behavior/incremental-delivery.md` — большие задачи поставляются машильстоунами
+  (план до кода, каждый срез — рабочее состояние, пауза на фидбек, риск первым),
+  анкер в CONTRACT шаг 4 (Define)
+- `EVAL-16-incremental-delivery.md` — эталонный сценарий миграции на сервисный слой
+  (6/6); покрытие каталога evals — 16
+- GitHub Release automation: workflow на push тега `v*` создаёт GitHub Release
+  с телом из `CHANGELOG.md` (`scripts/changelog-excerpt.js`)
+- Еженедельный cron в `validate.yml` — staleness-гейт и полный CI срабатывают раз
+  в неделю, даже если репозиторий тих (иначе протухание evals видно только при push)
+- Issue/PR-шаблоны: `.github/ISSUE_TEMPLATE/{bug_report,feature_request}.md`,
+  `.github/pull_request_template.md`
 ## 1.4.9 (2026-09-08)
 
 ### Added
