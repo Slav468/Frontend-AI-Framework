@@ -984,6 +984,28 @@ test("global cline install copies only Cline-native layers (rules, workflows)", 
       `${absent}/ should not be installed globally`
     );
   }
+  // regression: global bootstrap must land in <home>/rules/, not in the cwd
+  const bootstrapFile = path.join(tmp, "rules", "00-faif-runtime.md");
+  assert.ok(fs.existsSync(bootstrapFile), "global runtime bootstrap missing from rules/");
+  assert.match(
+    fs.readFileSync(bootstrapFile, "utf8"),
+    /runtime\/scripts\/context-engine\.js/,
+    "global bootstrap must reference the copied runtime/"
+  );
+  const doctor = run("doctor.js", [tmp]);
+  assert.equal(doctor.status, 0, doctor.stdout + doctor.stderr);
+  assert.match(doctor.stdout, /OK: install matches/);
+  // regression: reinstall over an existing home must not drift — a bootstrap
+  // already present at copy time used to inflate the stamped rules count
+  const r2 = spawnSync(
+    node,
+    [path.join(SCRIPTS, "install-agent.js"), "cline", "--global"],
+    { cwd: ROOT, encoding: "utf8", env: { ...process.env, CLINE_HOME: tmp } }
+  );
+  assert.equal(r2.status, 0, r2.stdout + r2.stderr);
+  const doctor2 = run("doctor.js", [tmp]);
+  assert.equal(doctor2.status, 0, doctor2.stdout + doctor2.stderr);
+  assert.match(doctor2.stdout, /OK: install matches/);
 });
 
 test("doctor exits 1 when an installed file is deleted after install", () => {
@@ -1709,6 +1731,19 @@ test("adapter runtime: all supported hosts have a bootstrap spec", () => {
     assert.ok(adapter.SPECS[name], `missing adapter spec: ${name}`);
     assert.ok(adapter.DEFAULT_ROOTS[name], `missing runtime root: ${name}`);
   }
+});
+
+test("adapter runtime: dirOverride redirects the bootstrap (global-home installs)", () => {
+  const adapter = require(path.join(SCRIPTS, "adapter-runtime.js"));
+  const tmp = makeTmp();
+  const r = adapter.install("cline", tmp, { frameworkRoot: "runtime", dirOverride: "rules" });
+  assert.ok(fs.existsSync(r.file), "bootstrap not written to the overridden dir");
+  assert.equal(path.join(tmp, "rules", "00-faif-runtime.md"), r.file);
+  assert.match(fs.readFileSync(r.file, "utf8"), /node runtime\/scripts\/context-engine\.js/);
+  // default spec.dir must remain untouched
+  const def = adapter.install("cline", makeTmp());
+  assert.ok(fs.existsSync(path.join(def.file)), "default cline bootstrap path changed");
+  assert.ok(def.file.includes(path.join(".cline", "rules")), "default dir must stay .cline/rules");
 });
 
 test("rework loop: deterministic failure requests rework without an LLM", async () => {

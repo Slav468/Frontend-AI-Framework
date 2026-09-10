@@ -61,6 +61,8 @@ function countFiles(dir) {
   let n = 0;
   (function walk(d) {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      // mirror doctor.js: framework-managed files are excluded from drift math
+      if (e.name === "agent-version.json" || e.name === "00-faif-runtime.md") continue;
       if (e.isDirectory()) walk(path.join(d, e.name));
       else n++;
     }
@@ -136,13 +138,15 @@ function main() {
   const skipLayers = SKIP_LAYERS_PER_PROJECT[adapter] || [];
   const layers =
     adapter === "cline" && args.global ? CLINE_GLOBAL_LAYERS : LAYERS;
+  const installedLayerDests = {};
   for (const layer of layers) {
     if (skipLayers.includes(layer)) continue;
     const src = path.join(ROOT, layer);
     if (!fs.existsSync(src)) continue;
     const dest = path.join(destRoot, overrides[layer] || layer);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
-    counts[overrides[layer] || layer] = copyLayer(src, dest);
+    copyLayer(src, dest);
+    installedLayerDests[overrides[layer] || layer] = dest;
   }
 
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
@@ -164,7 +168,23 @@ function main() {
     if (fs.existsSync(src)) fs.copyFileSync(src, path.join(runtimeConfigDest, name));
   }
   counts["runtime"] = countFiles(path.join(destRoot, "runtime"));
-  const bootstrap = installRuntimeBootstrap(adapter, path.resolve(projectRoot), { frameworkRoot: args.global ? "runtime" : undefined });
+  // Bootstrap target: per-project installs write <project>/.cline/rules/...;
+  // global cline installs must land in the agent home itself (~/.cline/rules/),
+  // not in the cwd — otherwise doctor reports "runtime bootstrap missing".
+  const isGlobalCline = adapter === "cline" && args.global;
+  const bootstrapTarget = isGlobalCline ? destRoot : path.resolve(projectRoot);
+  const bootstrap = installRuntimeBootstrap(adapter, bootstrapTarget, {
+    frameworkRoot: args.global ? "runtime" : undefined,
+    dirOverride: isGlobalCline ? "rules" : undefined,
+  });
+
+  // Stamp counts are computed AFTER the bootstrap lands (with doctor's
+  // exclusions applied in countFiles), so reinstalls over an existing install
+  // count identically to fresh installs — a pre-existing bootstrap no longer
+  // inflates the stamped counts and doctor stays green.
+  for (const [layerKey, destPath] of Object.entries(installedLayerDests)) {
+    counts[layerKey] = countFiles(destPath);
+  }
 
   const stamp = {
     framework: pkg.version,

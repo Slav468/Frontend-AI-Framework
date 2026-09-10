@@ -58,7 +58,7 @@ function install(agent, projectRoot, opts = {}) {
   if (!spec) throw new Error(`unknown adapter: ${agent}`);
   const frameworkRoot = opts.frameworkRoot || DEFAULT_ROOTS[agent];
   const content = (agent === 'cursor' ? '---\ndescription: FAIF mandatory runtime and verification gate\nalwaysApply: true\n---\n\n' : '') + common(agent, frameworkRoot);
-  const dir = path.join(projectRoot, spec.dir); fs.mkdirSync(dir, { recursive: true });
+  const dir = path.join(projectRoot, opts.dirOverride || spec.dir); fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, spec.file); const existed = fs.existsSync(file);
   if (!existed || process.env.FAIF_RUNTIME_FORCE === '1') fs.writeFileSync(file, content);
   return { agent, file, created: !existed, updated: existed && process.env.FAIF_RUNTIME_FORCE === '1', skipped: existed && process.env.FAIF_RUNTIME_FORCE !== '1' };
