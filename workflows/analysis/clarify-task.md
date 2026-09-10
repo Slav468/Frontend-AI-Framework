@@ -1,3 +1,9 @@
+---
+name: Clarify Task
+type: workflow
+category: analysis
+---
+
 # Clarify Task (before work)
 
 ## Purpose

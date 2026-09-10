@@ -1,3 +1,10 @@
+---
+name: Workflow Contract
+description: The canonical shared 7-step process every workflows/* file is built on. Workflow files are deltas (when to use, category specifics, done-when) that reference this contract instead of repeating it.
+tags:
+  - meta
+---
+
 # Workflow Contract
 
 The canonical process every `workflows/*` file is built on. Workflow files are
@@ -13,7 +20,9 @@ Every workflow (unless a delta overrides it) runs this loop:
 2. **Inspect** — read the relevant existing implementation and project
    patterns, not a spec, so every later decision is grounded.
 3. **Plan** — identify affected areas, dependencies and risks; load the
-   matching trigger's rules/skills/standards/personas.
+   matching trigger's rules/skills/standards/personas. A task large enough to
+   span several sittings gets a milestone plan here, ordered by risk, not a
+   single end-state description (`policies/behavior/incremental-delivery.md`).
 4. **Execute** — apply the smallest maintainable change; reuse conventions;
    design the failure states; keep the scope tight.
 5. **Validate** — run the project's real checks (build/lint/typecheck/test)

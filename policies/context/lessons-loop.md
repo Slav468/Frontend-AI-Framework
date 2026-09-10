@@ -1,3 +1,12 @@
+---
+name: Lessons Loop Policy
+description: Record lessons learned while working — a stated preference, a gotcha the tests revealed, a tool the repo actually requires — into context/lessons.md so they are not lost between sessions.
+tier: extended
+tags:
+  - context
+  - learning
+---
+
 # Lessons Loop Policy
 
 Project facts live in `context/*.md` (synced from code). But the lessons

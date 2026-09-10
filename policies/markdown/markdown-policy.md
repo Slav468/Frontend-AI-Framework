@@ -1,3 +1,12 @@
+---
+name: Markdown Policy
+description: Non-negotiable structural rules for writing and editing any Markdown file in the repo (docs, rules, skills, ADRs, changelogs, READMEs).
+tier: extended
+tags:
+  - markdown
+  - style
+---
+
 # Markdown Policy
 
 Non-negotiable rules for writing and editing Markdown. Applies to every `.md`

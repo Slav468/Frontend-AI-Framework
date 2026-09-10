@@ -16,6 +16,9 @@ match:
     - 'where were we'
     - 'checkpoint'
     - 'продолжай'
+    - 'milestone'
+    - 'break this down'
+    - 'large feature'
 include:
   policies:
     - behavior/anti-sycophancy
@@ -25,6 +28,7 @@ include:
     - behavior/verification-before-completion
     - behavior/test-driven
     - behavior/task-checkpoint
+    - behavior/incremental-delivery
     - context/lessons-loop
   commands:
     - clarify-task

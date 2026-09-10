@@ -1,5 +1,44 @@
 # Changelog
 
+## 1.5.1 (unreleased)
+
+### Fixed — cross-layer consistency audit
+
+- `docs/adr/001-canonical-frontend-stack.md` was stale: it claimed Next.js 15
+  - Tailwind CSS 4 + Radix UI + TypeScript 5.x, none of which exist in
+    `examples/package.json` (no `next`, no `tailwindcss`, TypeScript is 7.x).
+    Decision table, Context, Consequences and Alternatives corrected to match
+    the actual React 19 + TanStack Query + Zod + Vitest, framework-agnostic
+    stack; an `## Amendments` section records the correction instead of
+    silently rewriting history. `examples/authentication/README.md`'s matching
+    "Next.js 15 cookies" claim corrected in the same pass — the service layer
+    is plain `fetch`, not Next.js-coupled.
+- `policies/behavior/incremental-delivery.md` documented itself (and was
+  documented in the 1.5.0 CHANGELOG entry) as "anchored at CONTRACT step 4
+  (Define)" and reachable like its sibling behavior policies, but was wired
+  into neither `triggers/behavior.yaml` nor `skills/CONTRACT.md`/
+  `workflows/CONTRACT.md` — an agent could only apply it by reading the
+  policy file directly. Added to `triggers/behavior.yaml` (plus `milestone` /
+  `break this down` / `large feature` keywords) and referenced from both
+  CONTRACT files' planning step. Router policies load from `triggers/*.yaml`
+  `include.policies` plus `alwaysOn` in `config/routing-v2.json`; an
+  extended, keyword-triggered policy belongs in the trigger file, not in
+  `alwaysOn`.
+- Frontmatter (`name`/`description`/`tier`/`tags`) was present on only 2 of 9
+  `policies/behavior/*` files and 0 of 14 files in other `policies/*`
+  subdirectories, even though `scripts/fmcheck.js` only ever validated
+  `skills/`. Added consistent frontmatter to all 21 remaining policy files.
+  Similarly, 5 of 49 `workflows/*` files (`project-init`, `sync-context`,
+  `init-context`, `clarify-task`, `write-docs`) and `workflows/CONTRACT.md`
+  lacked the `name`/`type`/`category` frontmatter used by their 43 peers;
+  added.
+- `docs/foundation/docs/writing-skills.md` and `writing-rules.md` described a
+  generic name/description/trigger/prerequisites/workflow/constraints/
+  validation shape that predates the CONTRACT-delta format every skill file
+  actually uses (`skills/CONTRACT.md`, introduced in a later refactor).
+  Rewrote both (and `writing-workflows.md`) to document the real frontmatter
+  and section shape, with a worked example pointer.
+
 ## 1.5.0 (2026-09-09)
 
 ### Added — Agent Runtime v2
@@ -30,7 +69,6 @@
 - `triggers/behavior.yaml`: ключевые слова возобновления (`continue`, `resume`, `where were we`, `checkpoint`, `продолжай`) — при возобновлении задачи behavior-слой с политикой `task-checkpoint` теперь загружается триггером.
 - `skills/CONTRACT.md` шаг 8: uncertainty labeling — утверждения отчёта помечаются `confirmed` / `inferred` / `assumed`.
 
-
 ## 1.4.8 (2026-09-08)
 
 ### Added
@@ -44,7 +82,6 @@
 
 - `policies/behavior/verification-before-completion.md`: правило 6 — перед «done» перечитать полный diff (debug-мусор, незапланированные файлы — убрать или объяснить).
 
-
 ## 1.4.7 (2026-09-08)
 
 ### Added
@@ -55,7 +92,6 @@
 
 - Content-depth pass workflows: `review/accessibility-audit`, `review/security-audit`, `release/release-process` переведены на общий контракт (frontmatter, When to use, Category specifics со ссылками на скиллы, Done-when).
 - ROADMAP: строка v1.4 отмечена выполненной (install script был закрыт ранее `install-agent.js`).
-
 
 ## 1.4.6 (2026-09-08)
 

@@ -6,19 +6,21 @@ authentication to be built end to end — **cookie sessions, single-flight
 refresh, 401≠403, and a designed state machine** — not bearer tokens in
 `localStorage`.
 
-Stack assumed: React 19 + TypeScript + TanStack Query + zod + Next.js 15
-cookies. Adapt to the project's actual stack from `context/stack.md`.
+Stack assumed: React 19 + TypeScript + TanStack Query + zod, with httpOnly
+session cookies set by whatever backend/BFF the project uses (the service
+layer only calls `fetch` — it is not coupled to Next.js or any other
+meta-framework). Adapt to the project's actual stack from `context/stack.md`.
 
 ## Files (read in order)
 
-| File | Layer | What it demonstrates |
-|---|---|---|
-| [`schema.ts`](./schema.ts) | contract | zod as single source of types + the auth error taxonomy |
-| [`api/auth-service.ts`](./api/auth-service.ts) | service | cookie sessions, `single-flight refresh` gate, `401 ≠ 403`, cancellation pass-through |
-| [`hooks/use-auth.ts`](./hooks/use-auth.ts) | data | session query, login/logout mutations, query invalidation graph |
-| [`components/login-form.tsx`](./components/login-form.tsx) | UI | form lifecycle: native → schema → mutation, in-flight (not disabled) submit |
-| [`components/session-guard.tsx`](./components/session-guard.tsx) | UI | route guard branching on the auth state machine |
-| [`tests/auth.test.tsx`](./tests/auth.test.tsx) | tests | behavior tests over success/validation/redirect states |
+| File                                                             | Layer    | What it demonstrates                                                                  |
+| ---------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------- |
+| [`schema.ts`](./schema.ts)                                       | contract | zod as single source of types + the auth error taxonomy                               |
+| [`api/auth-service.ts`](./api/auth-service.ts)                   | service  | cookie sessions, `single-flight refresh` gate, `401 ≠ 403`, cancellation pass-through |
+| [`hooks/use-auth.ts`](./hooks/use-auth.ts)                       | data     | session query, login/logout mutations, query invalidation graph                       |
+| [`components/login-form.tsx`](./components/login-form.tsx)       | UI       | form lifecycle: native → schema → mutation, in-flight (not disabled) submit           |
+| [`components/session-guard.tsx`](./components/session-guard.tsx) | UI       | route guard branching on the auth state machine                                       |
+| [`tests/auth.test.tsx`](./tests/auth.test.tsx)                   | tests    | behavior tests over success/validation/redirect states                                |
 
 ## The problems this example solves (trace them)
 
@@ -29,7 +31,7 @@ cookies. Adapt to the project's actual stack from `context/stack.md`.
 - **401 vs 403**: unauthorized → redirect to login; forbidden → "you can't
   access this", not another login screen.
 - **State machine, not flags**: components branch on `session / null /
-  loading / error`, never on `isAuthenticated && !isRefreshing`.
+loading / error`, never on `isAuthenticated && !isRefreshing`.
 - **Cookies ride with fetch automatically** — no manual header/auth wiring
   needed for the session probe.
 

@@ -1,3 +1,9 @@
+---
+name: Sync Project Context
+type: workflow
+category: analysis
+---
+
 # Sync Project Context (existing project)
 
 ## Purpose

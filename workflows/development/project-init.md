@@ -1,3 +1,9 @@
+---
+name: Project Init
+type: workflow
+category: development
+---
+
 # Workflow: Project Init
 
 Run when starting a brand-new project from scratch. **Goal: lock the stack,

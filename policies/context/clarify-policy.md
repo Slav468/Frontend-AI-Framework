@@ -1,3 +1,12 @@
+---
+name: Clarify Policy
+description: Discipline for asking clarifying questions before starting a task: enough certainty to proceed, without analysis-paralysis or needless interrogation.
+tier: extended
+tags:
+  - context
+  - clarify
+---
+
 # Clarify Policy
 
 Discipline for asking clarifying questions: enough certainty to proceed, without

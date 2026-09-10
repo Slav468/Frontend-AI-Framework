@@ -1,3 +1,12 @@
+---
+name: Dependency Policy
+description: Before adding a dependency: check platform capabilities and existing deps, weigh bundle/security/maintenance/licensing impact, and add it only when the benefit is clear.
+tier: core
+tags:
+  - dependencies
+  - behavior
+---
+
 # Dependency Policy
 
 Before adding a dependency:

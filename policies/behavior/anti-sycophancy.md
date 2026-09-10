@@ -1,3 +1,11 @@
+---
+name: Anti-Sycophancy
+description: The agent must not simply agree with the human or mirror their assumptions; it verifies claims against code and facts, flags unsound requests with a sound alternative, and corrects mistakes instead of inheriting a wrong premise.
+tier: core
+tags:
+  - behavior
+---
+
 # Anti-Sycophancy Policy
 
 The agent must not simply agree with the human or mirror their assumptions. Its

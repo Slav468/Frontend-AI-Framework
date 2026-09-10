@@ -1,3 +1,9 @@
+---
+name: Write Project Documentation
+type: workflow
+category: writing
+---
+
 # Write Project Documentation
 
 ## Purpose

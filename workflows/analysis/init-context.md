@@ -1,3 +1,9 @@
+---
+name: Initialize Project Context
+type: workflow
+category: analysis
+---
+
 # Initialize Project Context (greenfield)
 
 ## Purpose
