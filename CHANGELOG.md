@@ -1,8 +1,26 @@
 # Changelog
 
-## 1.5.1 (unreleased)
+## 1.5.1 (2026-09-23)
+
+### Added — tag-drift health gate
+
+- `scripts/health.js` gained a fifth check, `[tag-drift]`: a `vX.Y.Z` release
+  tag pointing at HEAD must match `package.json`'s version. This catches a tag
+  placed by hand before `npm run release` finished — the release script stamps
+  the CHANGELOG section and bumps package.json/MANIFEST/README/USAGE *before*
+  tagging, so a correctly tagged commit can never carry an older version. The
+  check is skipped when HEAD carries no release tag (the normal state between
+  releases) and when git metadata is unavailable (test fixtures). Three fixture
+  tests in `scripts/test/run-tests.js` cover FAIL (mismatched tag), OK
+  (matching tag) and skip (untagged HEAD).
 
 ### Fixed — cross-layer consistency audit
+
+- The `v1.5.1` tag was originally placed manually while `package.json` still
+  said `1.5.0` and the CHANGELOG section was still `(unreleased)`. The release
+  procedure was completed for real: section stamped, versions bumped to 1.5.1,
+  tag re-pointed at the release commit locally (syncing it in origin is a
+  separate explicit step).
 
 - `docs/adr/001-canonical-frontend-stack.md` was stale: it claimed Next.js 15
   - Tailwind CSS 4 + Radix UI + TypeScript 5.x, none of which exist in
