@@ -1,8 +1,89 @@
 # Contributing
 
+This repository is the framework itself: agent-agnostic knowledge layers plus a
+zero-dependency validation toolchain. The rules below keep the content
+consistent and every gate green.
+
+## Ground rules
+
 1. Keep reusable knowledge agent-agnostic.
 2. Put agent-specific behavior in `adapters/`.
-3. Avoid duplication.
+3. Avoid duplication — extend or reference existing content instead of copying.
 4. Use lowercase kebab-case filenames.
 5. Keep each document focused on one responsibility.
-6. Update the changelog for meaningful changes.
+6. Update the changelog for meaningful changes (see "Versioning & releases").
+
+## Where a change belongs
+
+| Path                                                              | Contents                                                                                 | Notable gates                                   |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `rules/`, `standards/`                                            | always-on guidance and verifiable quality bars                                           | mdcheck + simcheck                              |
+| `skills/`                                                         | capability deltas over `skills/CONTRACT.md`                                              | simcheck + coverage (orphans, token budget)     |
+| `workflows/`, `playbooks/`                                        | canonical processes and end-to-end scenarios                                             | mdcheck + simcheck                              |
+| `personas/`, `commands/`                                          | reviewer lenses and `/`-style entry points                                               | refscheck + routing tests                       |
+| `triggers/`                                                       | routing: `match` → token-budgeted `include` set                                          | yamlcheck + refscheck                           |
+| `policies/`, `context/`                                           | non-negotiable constraints; project facts                                                | mdcheck + simcheck                              |
+| `templates/`, `snippets/`, `checklists/`, `examples/`, `prompts/` | scaffolding and support layers                                                           | count + simcheck                                |
+| `adapters/`                                                       | platform bridges (cline, claude, cursor, codex, gemini)                                  | contract tests (`npm test`)                     |
+| `docs/`                                                           | authoring guides, ADRs, foundation docs, evals                                           | mdcheck + linkcheck                             |
+| root files                                                        | `README.md`, `USAGE.md` / `USAGE.en.md`, `CHANGELOG.md`, `MANIFEST.json`, `package.json` | `npm run health` (version drift, manifest sync) |
+| `scripts/`                                                        | zero-dependency validators and generators                                                | stylecheck + `npm test`                         |
+
+Layer counts in README's "Layer inventory" are generated — never edit them by
+hand, run `npm run manifest` (`scripts/count.js`).
+
+## Before you commit
+
+Run the gates yourself; CI re-runs all of them on every push and PR:
+
+```bash
+npm run manifest   # resync MANIFEST.json + README layer-inventory counts
+npm run validate   # full validator chain, incl. the script style gate
+npm test           # validator test suite (fixtures + real-repo invariants)
+npm run health     # npm-script refs, version drift, manifest sync, tag drift
+```
+
+When you touched anything under `scripts/`, run `node scripts/stylecheck.js
+--fix` first — it normalizes trailing whitespace, line endings, the final
+newline and BOM in place (tabs and mixed require quotes stay report-only).
+
+The same guard ships as a git hook. Activate it once per clone:
+
+```bash
+git config core.hooksPath .husky
+chmod +x .husky/pre-commit   # macOS/Linux only
+```
+
+Then every commit runs `manifest → validate → test`.
+
+Beyond the local gates, CI additionally enforces `evals-staleness --strict`
+(every eval result must carry usable provenance — agent + commit),
+`npm run health`, the `examples/` type-check and tests on Node 22 and 24, and
+a MANIFEST-freshness diff.
+
+Content-authoring recipes: [docs/AUTHORING.md](docs/AUTHORING.md). Test
+pyramid: [docs/testing-strategy.md](docs/testing-strategy.md). Markdown
+conventions: [docs/markdown-style.md](docs/markdown-style.md).
+
+## Versioning & releases
+
+`package.json` is the single source of truth for the framework version;
+`MANIFEST.json`, the top `CHANGELOG.md` heading and the `vX.Y.Z` mentions in
+README/USAGE are mirrors — `npm run health` fails on any drift.
+
+1. Land work under an unreleased section of `CHANGELOG.md` — `## X.Y.Z
+   (unreleased)`, newest first, strictly descending, no duplicates.
+   `npm run release -- --changelog Added` (also `Changed` | `Fixed` |
+   `Removed` | `Breaking`) folds conventional commits since the last tag into
+   that section.
+2. `npm run release` stamps the date, bumps `package.json` to the section's
+   version, syncs MANIFEST/README/USAGE, commits and tags `vX.Y.Z`.
+3. The tag triggers `.github/workflows/release.yml`, which publishes the
+   GitHub Release with the newest changelog section as its body.
+
+Tag policy: never tag by hand. A `vX.Y.Z` tag placed on HEAD must equal the
+`package.json` version — `npm run health` enforces this as `[tag-drift]`.
+Published tags are never moved. If a tag was placed before the release
+finished, complete the release properly, re-point the tag locally, sync it to
+the remote explicitly, and document the correction in the changelog (see the
+`v1.5.1` entry).

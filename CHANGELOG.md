@@ -2,6 +2,21 @@
 
 ## 1.5.2 (unreleased)
 
+### Changed — contributor guide (C2)
+
+- `CONTRIBUTING.md` grew from a six-line list into the contributor contract:
+  a layer map ("where a change belongs" — each path with the gate that owns
+  it), the mandatory pre-commit commands (`manifest → validate → test`, plus
+  `health` and `stylecheck --fix`), the CI-only gates, and the versioning/tag
+  policy (`package.json` is the single source of truth, only `npm run release`
+  places a `vX.Y.Z` tag, `[tag-drift]` enforces the pairing, published tags
+  are never moved).
+- The `.husky/pre-commit` guard was inactive in a fresh clone (git never
+  reads `.husky/` without `core.hooksPath`, and the file had lost its
+  executable bit despite the `.gitattributes` comment requiring it): the bit
+  is restored (100644 → 100755) and CONTRIBUTING documents the one-time
+  per-clone activation. CI already enforced the same gates regardless.
+
 ### Added — zero-dependency script style gate (B1)
 
 - `scripts/stylecheck.js` freezes the style of every `scripts/**/*.js` file
