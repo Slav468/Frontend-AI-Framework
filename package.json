@@ -92,15 +92,7 @@
     "portfolio:validate": "node scripts/validation-portfolio.js --validate",
     "experiment": "node scripts/experiment.js",
     "evidence": "node scripts/evidence.js",
-    "replication:queue": "node scripts/replication-queue.js",
-    "replication:queue:save": "node scripts/replication-queue.js --save",
-    "replication:queue:validate": "node scripts/replication-queue.js --validate",
-    "replication:worker": "node scripts/replication-worker.js",
-    "replication:worker:validate": "node scripts/replication-worker.js --validate",
-    "replication:result": "node scripts/worker-result-reconciliation.js",
-    "replication:result:record": "node scripts/worker-result-reconciliation.js record",
-    "replication:result:reconcile": "node scripts/worker-result-reconciliation.js reconcile",
-    "replication:result:validate": "node scripts/worker-result-reconciliation.js --validate"
+    "replication": "node scripts/replication.js"
   },
   "engines": {
     "node": ">=22.13.0"

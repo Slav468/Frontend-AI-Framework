@@ -2244,7 +2244,7 @@ test("v2.20 lifecycle marks old evidence expired and blocks scheduling", () => {
 test("v2.21 replication queue is bounded, advisory, and blocks expired evidence", () => {
   const exec = require(path.join(SCRIPTS, "experiment.js")).execution;
   const lifecycle = require(path.join(SCRIPTS, "experiment.js")).lifecycle;
-  const queue = require(path.join(SCRIPTS, "replication-queue.js"));
+  const queue = require(path.join(SCRIPTS, "replication.js")).replicationQueue;
   const tmp = makeTmp();
   exec.record(tmp, { experimentId: "e21", task: "x", variant: "A", outcome: "PASS", runId: "run-1", repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" });
   const f = path.join(tmp, ".faif", "experiments", "execution.jsonl");
@@ -2296,7 +2296,7 @@ test("v2.21 retention can record explicit archival approval without mutating exe
 
 test("v2.22 replication worker creates a bounded host-owned contract from eligible queue items", () => {
   const exec = require(path.join(SCRIPTS, "experiment.js")).execution;
-  const worker = require(path.join(SCRIPTS, "replication-worker.js"));
+  const worker = require(path.join(SCRIPTS, "replication.js")).replicationWorker;
   const tmp = makeTmp();
   exec.record(tmp, { experimentId: "e22", task: "replicate form validation", variant: "A", outcome: "PASS", runId: "run-1", repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" });
   const f = path.join(tmp, ".faif", "experiments", "execution.jsonl");
@@ -2351,7 +2351,7 @@ test("v2.23 worker-result reconciliation accepts only refreshed reproducibility 
   const exec = { id:"exec-base", at:new Date().toISOString(), experimentId:"exp-1", task:"improve form", variant:"A", outcome:"FAIL", runId:"run-base", repositoryStateHash:"repo-base", environmentId:"env-base", commandFingerprint:"cmd-base", inputFingerprint:"input-base" };
   fs.writeFileSync(path.join(dir,"execution.jsonl"), JSON.stringify(exec)+"\n");
   fs.writeFileSync(path.join(dir,"replication-queue.jsonl"), JSON.stringify({schemaVersion:1,engine:"replication-queue-v2.21",generatedAt:new Date().toISOString(),items:[{experimentId:"exp-1",variant:"A",status:"DUE",eligible:true,ageDays:10}],summary:{items:1,eligible:1,blocked:0}})+"\n");
-  const reconciliation = require(path.join(SCRIPTS,"worker-result-reconciliation.js"));
+  const reconciliation = require(path.join(SCRIPTS, "replication.js")).workerResultReconciliation;
   const c = {contractId:"worker-c1", experimentId:"exp-1", task:"improve form", variant:"A", baselineEvidence:{repositoryStateHash:"repo-base",environmentId:"env-base",commandFingerprint:"cmd-base",inputFingerprint:"input-base"}};
   const contract = reconciliation.reconcile(tmp,{contracts:[c]});
   assert.equal(contract.status,"PASS");
@@ -2363,7 +2363,7 @@ test("v2.23 worker-result reconciliation rejects reused baseline fingerprints", 
   const tmp = makeTmp(); const dir = path.join(tmp,".faif","experiments"); fs.mkdirSync(dir,{recursive:true});
   fs.writeFileSync(path.join(dir,"execution.jsonl"), JSON.stringify({id:"exec-base",at:new Date().toISOString(),experimentId:"exp-1",task:"task",variant:"A",outcome:"FAIL",runId:"r0",repositoryStateHash:"repo",environmentId:"env",commandFingerprint:"cmd",inputFingerprint:"input"})+"\n");
   fs.writeFileSync(path.join(dir,"replication-queue.jsonl"), JSON.stringify({items:[{experimentId:"exp-1",variant:"A",status:"DUE",eligible:true,ageDays:10} ]})+"\n");
-  const rr=require(path.join(SCRIPTS,"worker-result-reconciliation.js")); const c={contractId:"worker-c2",experimentId:"exp-1",task:"task",variant:"A",baselineEvidence:{repositoryStateHash:"repo",environmentId:"env",commandFingerprint:"cmd",inputFingerprint:"input"}};
+  const rr=require(path.join(SCRIPTS, "replication.js")).workerResultReconciliation; const c={contractId:"worker-c2",experimentId:"exp-1",task:"task",variant:"A",baselineEvidence:{repositoryStateHash:"repo",environmentId:"env",commandFingerprint:"cmd",inputFingerprint:"input"}};
   rr.record(tmp,{contractId:c.contractId,experimentId:"exp-1",task:"task",variant:"A",runId:"r1",repositoryStateHash:"repo",environmentId:"env",commandFingerprint:"cmd",inputFingerprint:"input",outcome:"PASS"});
   const out=rr.reconcile(tmp,{contracts:[c]}); assert.equal(out.status,"FAIL"); assert.ok(out.problems.some(x=>x.includes("repositoryStateHash")));
 });

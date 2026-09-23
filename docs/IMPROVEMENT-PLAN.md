@@ -42,7 +42,8 @@
   с подкомандами, 71 → 5 npm-записей (−66 при цели −40). Консолидация — шаг 2,
   по группам с полным гейтом на каждую. Прогресс: группа 1/5 (experiment) — ✅
   14→1 npm-запись, 5 файлов → `scripts/experiment.js`; группа 2/5 (evidence) — ✅
-  21→1 npm-запись, 8 файлов → `scripts/evidence.js`.
+  21→1 npm-запись, 8 файлов → `scripts/evidence.js`; группа 3/5 (replication) — ✅
+  9→1 npm-запись, 3 файла → `scripts/replication.js`.
 - [x] **C2** — `CONTRIBUTING.md` расширен в контракт контрибьютора: карта
   слоёв (путь → гейт), обязательные команды перед коммитом (manifest →
   validate → test + health, `stylecheck --fix`), CI-only гейты и политика

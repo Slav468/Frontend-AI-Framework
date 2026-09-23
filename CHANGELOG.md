@@ -37,6 +37,19 @@
   suite (14 requires), `install-agent.js` and the USAGE command blocks are
   rewired to the dispatcher.
 
+### Changed — replication advisory scripts consolidated into `scripts/replication.js` (C1, group 3/5)
+
+- Three v2.21–v2.23 modules (`replication-queue`, `replication-worker`,
+  `worker-result-reconciliation`) merged into one dispatcher under the same
+  verbatim-move contract as groups 1–2 — behavior, output and exit codes
+  unchanged.
+- npm surface: 9 entries (`replication:*`) collapse into
+  `npm run replication -- <subcommand>` (queue | queue:save | queue:validate |
+  worker | worker:validate | result | result:record | result:reconcile |
+  result:validate). `runtime.js`, the test suite (4 requires),
+  `install-agent.js` and the USAGE command blocks are rewired to the
+  dispatcher.
+
 ### Changed — contributor guide (C2)
 
 - `CONTRIBUTING.md` grew from a six-line list into the contributor contract:

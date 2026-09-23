@@ -28,11 +28,11 @@ const counterfactualValidation = require('./evidence').counterfactualValidation;
 const { design: experimentDesign, execution: experimentExecution, stats: statisticalOutcome, reproducibility: experimentReproducibility } = require('./experiment');
 const provenanceReconciliation = require('./evidence').provenanceReconciliation;
 const evidenceQualityGates = require('./evidence').evidenceQualityGates;
-const replicationQueue = require('./replication-queue');
+const replicationQueue = require('./replication').replicationQueue;
 const evidenceRetention = require('./evidence').evidenceRetention;
-const replicationWorker = require('./replication-worker');
+const replicationWorker = require('./replication').replicationWorker;
 const evidenceArchiveIndex = require('./evidence').evidenceArchiveIndex;
-const workerResultReconciliation = require('./worker-result-reconciliation');
+const workerResultReconciliation = require('./replication').workerResultReconciliation;
 const archiveIntegrity = require('./evidence').archiveIntegrity;
 
 const ROOT = path.resolve(__dirname, '..');

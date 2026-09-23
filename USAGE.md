@@ -733,9 +733,9 @@ See `docs/REPLICATION-SCHEDULING-EVIDENCE-LIFECYCLE-V2-20.md`.
 FAIF v2.21 converts the v2.20 advisory schedule into a bounded replication queue and adds an explicit retention/archival policy. Queue execution remains host-owned. Recent evidence is protected, and archival requires explicit approval; FAIF never deletes execution evidence automatically.
 
 ```bash
-npm run replication:queue -- --project=/path/to/project
-npm run replication:queue:save -- --project=/path/to/project
-npm run replication:queue:validate -- --project=/path/to/project
+npm run replication -- queue -- --project=/path/to/project
+npm run replication -- queue:save -- --project=/path/to/project
+npm run replication -- queue:validate -- --project=/path/to/project
 npm run evidence -- retention -- --project=/path/to/project
 npm run evidence -- retention:validate -- --project=/path/to/project
 npm run evidence -- retention:archive:approve -- --project=/path/to/project
@@ -748,8 +748,8 @@ See `docs/REPLICATION-QUEUE-EVIDENCE-RETENTION-V2-21.md`.
 FAIF v2.22 converts eligible replication-queue entries into a bounded host-owned worker contract and provides a read-only index of explicitly approved archived execution evidence. The worker contract requires fresh reproducibility evidence for the new run; the archive index never mutates execution records.
 
 ```bash
-npm run replication:worker -- --project=/path/to/project
-npm run replication:worker:validate -- --project=/path/to/project
+npm run replication -- worker -- --project=/path/to/project
+npm run replication -- worker:validate -- --project=/path/to/project
 npm run evidence -- archive:index -- --project=/path/to/project
 npm run evidence -- archive:index:save -- --project=/path/to/project
 npm run evidence -- archive:index:validate -- --project=/path/to/project
@@ -762,9 +762,9 @@ See `docs/REPLICATION-WORKER-ARCHIVE-INDEX-V2-22.md`.
 Use worker-result reconciliation after a host agent executes a replication contract. The result must match the issued experiment/task/variant identity and provide fresh reproducibility evidence. Reusing the baseline repository, environment, command or input fingerprint is invalid.
 
 ```bash
-npm run replication:result:record -- --contract-id=worker-... --experiment-id=... --task="..." --variant=A --run-id=... --repo-state=... --environment-id=... --command-fingerprint=... --input-fingerprint=... --outcome=PASS
-npm run replication:result:reconcile
-npm run replication:result:validate
+npm run replication -- result:record -- --contract-id=worker-... --experiment-id=... --task="..." --variant=A --run-id=... --repo-state=... --environment-id=... --command-fingerprint=... --input-fingerprint=... --outcome=PASS
+npm run replication -- result:reconcile
+npm run replication -- result:validate
 ```
 
 Archive integrity is read-only. It checks that archive-index entries point to existing execution evidence and have matching explicit archival approval.
