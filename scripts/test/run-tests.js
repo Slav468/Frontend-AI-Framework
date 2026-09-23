@@ -2112,7 +2112,7 @@ test("counterfactual validation refuses incomplete pairs as causal evidence", ()
 // ------------------------------------------------- v2.17 experiment design + provenance reconciliation
 
 test("experiment design creates explicit control/treatment plans without causal claims", () => {
-  const design = require(path.join(SCRIPTS, "experiment-design.js"));
+  const design = require(path.join(SCRIPTS, "experiment.js")).design;
   const tmp = makeTmp();
   const r = design.build(tmp, "validate dropdown regression");
   assert.ok(r.designs.length >= 1);
@@ -2140,7 +2140,7 @@ test("provenance reconciliation detects orphaned derived sources", () => {
 // ------------------------------------------------- v2.18 experiment execution + statistical outcomes
 
 test("experiment execution evidence requires reproducibility fields", () => {
-  const exec = require(path.join(SCRIPTS, "experiment-execution.js"));
+  const exec = require(path.join(SCRIPTS, "experiment.js")).execution;
   const tmp = makeTmp();
   assert.throws(() => exec.record(tmp, { experimentId: "e1", task: "x", variant: "A", outcome: "PASS" }), /required field/);
   const r = exec.record(tmp, { experimentId: "e1", task: "x", variant: "A", outcome: "PASS", runId: "run-1", repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" });
@@ -2149,8 +2149,8 @@ test("experiment execution evidence requires reproducibility fields", () => {
 });
 
 test("statistical outcome analysis is descriptive and computes Wilson intervals", () => {
-  const exec = require(path.join(SCRIPTS, "experiment-execution.js"));
-  const stats = require(path.join(SCRIPTS, "statistical-outcome-analysis.js"));
+  const exec = require(path.join(SCRIPTS, "experiment.js")).execution;
+  const stats = require(path.join(SCRIPTS, "experiment.js")).stats;
   const tmp = makeTmp();
   for (const [variant, outcomes] of [["A", ["PASS", "FAIL", "FAIL"]], ["B", ["PASS", "PASS", "FAIL"]]]) {
     outcomes.forEach((outcome, i) => exec.record(tmp, { experimentId: "e1", task: "x", variant, outcome, runId: `${variant}-${i}`, repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" }));
@@ -2166,8 +2166,8 @@ test("statistical outcome analysis is descriptive and computes Wilson intervals"
 });
 
 test("statistical analysis counts inconclusive outcomes separately", () => {
-  const exec = require(path.join(SCRIPTS, "experiment-execution.js"));
-  const stats = require(path.join(SCRIPTS, "statistical-outcome-analysis.js"));
+  const exec = require(path.join(SCRIPTS, "experiment.js")).execution;
+  const stats = require(path.join(SCRIPTS, "experiment.js")).stats;
   const tmp = makeTmp();
   exec.record(tmp, { experimentId: "e2", task: "x", variant: "A", outcome: "INCONCLUSIVE", runId: "run-1", repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" });
   const r = stats.analyse(tmp);
@@ -2186,7 +2186,7 @@ test("v2.19 reproducibility requires stable repository/task/command evidence", (
     JSON.stringify({ id:"a", experimentId:"e1", task:"t", variant:"A", outcome:"PASS", runId:"r1", repositoryStateHash:"repo", environmentId:"env", commandFingerprint:"cmd", inputFingerprint:"in" }),
     JSON.stringify({ id:"b", experimentId:"e1", task:"t", variant:"A", outcome:"PASS", runId:"r2", repositoryStateHash:"repo", environmentId:"env2", commandFingerprint:"cmd", inputFingerprint:"in2" })
   ].join("\n")+"\n");
-  const mod = require(path.join(SCRIPTS, "experiment-reproducibility.js"));
+  const mod = require(path.join(SCRIPTS, "experiment.js")).reproducibility;
   const result = mod.analyse(tmp);
   assert.equal(result.summary.reproducibleGroups, 1);
   assert.equal(result.replications[0].mismatches.length, 0);
@@ -2199,7 +2199,7 @@ test("v2.19 reproducibility flags repository-state drift", () => {
     JSON.stringify({ id:"a", experimentId:"e1", task:"t", variant:"A", outcome:"PASS", runId:"r1", repositoryStateHash:"repo1", environmentId:"env", commandFingerprint:"cmd", inputFingerprint:"in" }),
     JSON.stringify({ id:"b", experimentId:"e1", task:"t", variant:"A", outcome:"PASS", runId:"r2", repositoryStateHash:"repo2", environmentId:"env", commandFingerprint:"cmd", inputFingerprint:"in" })
   ].join("\n")+"\n");
-  const mod = require(path.join(SCRIPTS, "experiment-reproducibility.js"));
+  const mod = require(path.join(SCRIPTS, "experiment.js")).reproducibility;
   const result = mod.analyse(tmp);
   assert.equal(result.summary.nonReproducibleGroups, 1);
   assert.match(result.replications[0].mismatches[0], /repositoryStateHash/);
@@ -2226,8 +2226,8 @@ test("v2.19 evidence quality gate validation rejects causal promotion", () => {
 // ------------------------------------------------------------ v2.20 lifecycle
 
 test("v2.20 lifecycle marks old evidence expired and blocks scheduling", () => {
-  const exec = require(path.join(SCRIPTS, "experiment-execution.js"));
-  const lifecycle = require(path.join(SCRIPTS, "experiment-lifecycle.js"));
+  const exec = require(path.join(SCRIPTS, "experiment.js")).execution;
+  const lifecycle = require(path.join(SCRIPTS, "experiment.js")).lifecycle;
   const tmp = makeTmp();
   const r = exec.record(tmp, { experimentId: "e20", task: "x", variant: "A", outcome: "PASS", runId: "run-1", repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" });
   const f = path.join(tmp, ".faif", "experiments", "execution.jsonl");
@@ -2242,8 +2242,8 @@ test("v2.20 lifecycle marks old evidence expired and blocks scheduling", () => {
 // ------------------------------------------------------------ v2.21 replication queue + evidence retention
 
 test("v2.21 replication queue is bounded, advisory, and blocks expired evidence", () => {
-  const exec = require(path.join(SCRIPTS, "experiment-execution.js"));
-  const lifecycle = require(path.join(SCRIPTS, "experiment-lifecycle.js"));
+  const exec = require(path.join(SCRIPTS, "experiment.js")).execution;
+  const lifecycle = require(path.join(SCRIPTS, "experiment.js")).lifecycle;
   const queue = require(path.join(SCRIPTS, "replication-queue.js"));
   const tmp = makeTmp();
   exec.record(tmp, { experimentId: "e21", task: "x", variant: "A", outcome: "PASS", runId: "run-1", repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" });
@@ -2261,7 +2261,7 @@ test("v2.21 replication queue is bounded, advisory, and blocks expired evidence"
 });
 
 test("v2.21 evidence retention protects recent evidence and requires approval for archival", () => {
-  const exec = require(path.join(SCRIPTS, "experiment-execution.js"));
+  const exec = require(path.join(SCRIPTS, "experiment.js")).execution;
   const retention = require(path.join(SCRIPTS, "evidence-retention.js"));
   const tmp = makeTmp();
   exec.record(tmp, { experimentId: "e21-ret", task: "x", variant: "A", outcome: "PASS", runId: "run-1", repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" });
@@ -2274,7 +2274,7 @@ test("v2.21 evidence retention protects recent evidence and requires approval fo
 });
 
 test("v2.21 retention can record explicit archival approval without mutating execution evidence", () => {
-  const exec = require(path.join(SCRIPTS, "experiment-execution.js"));
+  const exec = require(path.join(SCRIPTS, "experiment.js")).execution;
   const retention = require(path.join(SCRIPTS, "evidence-retention.js"));
   const tmp = makeTmp();
   for (let i = 0; i < 101; i++) exec.record(tmp, { experimentId: "e21-old", task: "x", variant: "A", outcome: "PASS", runId: `run-${i}`, repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" });
@@ -2295,7 +2295,7 @@ test("v2.21 retention can record explicit archival approval without mutating exe
 // ------------------------------------------------------------ v2.22 worker contract + archive index
 
 test("v2.22 replication worker creates a bounded host-owned contract from eligible queue items", () => {
-  const exec = require(path.join(SCRIPTS, "experiment-execution.js"));
+  const exec = require(path.join(SCRIPTS, "experiment.js")).execution;
   const worker = require(path.join(SCRIPTS, "replication-worker.js"));
   const tmp = makeTmp();
   exec.record(tmp, { experimentId: "e22", task: "replicate form validation", variant: "A", outcome: "PASS", runId: "run-1", repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" });
@@ -2314,7 +2314,7 @@ test("v2.22 replication worker creates a bounded host-owned contract from eligib
 });
 
 test("v2.22 archive index references only explicit archival approvals and rejects orphan evidence", () => {
-  const exec = require(path.join(SCRIPTS, "experiment-execution.js"));
+  const exec = require(path.join(SCRIPTS, "experiment.js")).execution;
   const retention = require(path.join(SCRIPTS, "evidence-retention.js"));
   const index = require(path.join(SCRIPTS, "evidence-archive-index.js"));
   const tmp = makeTmp();

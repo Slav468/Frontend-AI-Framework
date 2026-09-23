@@ -2,6 +2,23 @@
 
 ## 1.5.2 (unreleased)
 
+### Changed — experiment advisory scripts consolidated into `scripts/experiment.js` (C1, group 1/5)
+
+- Five v2.17–v2.20 modules (`experiment-design`, `experiment-execution`,
+  `statistical-outcome-analysis`, `experiment-reproducibility`,
+  `experiment-lifecycle`) merged into one dispatcher. Their bodies move
+  verbatim (four mechanical edits per module: shebang dropped, fs/path/crypto
+  come from the dispatcher scope, inter-module requires bind to the sibling
+  namespaces, `main(argv)` takes an explicit array), so behavior, output and
+  exit codes are unchanged — the suite stays at 158 passing tests.
+- npm surface: 14 entries (`experiment:*`, `stats:outcomes*`) collapse into
+  `npm run experiment -- <subcommand>` (design | design:save |
+  design:validate | execute | execution:validate | execution:summary | stats |
+  stats:validate | reproducibility | reproducibility:validate | lifecycle |
+  lifecycle:save | lifecycle:validate | schedule). `runtime.js`, the test
+  suite and `install-agent.js` are rewired to the dispatcher; USAGE.md /
+  USAGE.en.md command blocks carry the new syntax.
+
 ### Changed — contributor guide (C2)
 
 - `CONTRIBUTING.md` grew from a six-line list into the contributor contract:

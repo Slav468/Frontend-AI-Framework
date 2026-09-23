@@ -3,7 +3,7 @@
 // Reconciles host-owned worker results against issued contracts without accepting causality or policy changes.
 const fs=require('fs'); const path=require('path'); const crypto=require('crypto');
 const CONFIG=JSON.parse(fs.readFileSync(path.join(__dirname,'..','config','worker-result-reconciliation-v2.json'),'utf8'));
-const worker=require('./replication-worker'); const execution=require('./experiment-execution');
+const worker=require('./replication-worker'); const execution=require('./experiment').execution;
 function projectOf(a){return path.resolve((a.find(x=>x.startsWith('--project='))||'').slice(10)||process.cwd());}
 function file(p){return path.join(p,CONFIG.root,CONFIG.resultFile)}
 function read(p){const f=file(p);if(!fs.existsSync(f))return[];return fs.readFileSync(f,'utf8').split(/\r?\n/).filter(Boolean).slice(-CONFIG.maxRecords).flatMap(x=>{try{return[JSON.parse(x)]}catch{return[]}})}

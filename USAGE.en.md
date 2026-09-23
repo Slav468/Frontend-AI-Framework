@@ -681,9 +681,9 @@ See `docs/CAUSAL-EVIDENCE-GRAPH-VALIDATION-PORTFOLIO-V2-15.md`.
 FAIF can generate explicit control/treatment experiment designs from recurring regressions and the validation portfolio, while execution remains with the host agent. It can also reconcile evidence source references and flag orphaned derived evidence without inventing missing provenance.
 
 ```bash
-npm run experiment:design -- --project=/path/to/project --task="Validate dropdown regression"
-npm run experiment:save -- --project=/path/to/project --task="Validate dropdown regression"
-npm run experiment:validate -- --project=/path/to/project
+npm run experiment -- design -- --project=/path/to/project --task="Validate dropdown regression"
+npm run experiment -- design:save -- --project=/path/to/project --task="Validate dropdown regression"
+npm run experiment -- design:validate -- --project=/path/to/project
 npm run provenance:reconcile -- --project=/path/to/project
 npm run provenance:reconcile:validate -- --project=/path/to/project
 ```
@@ -693,11 +693,11 @@ npm run provenance:reconcile:validate -- --project=/path/to/project
 FAIF v2.18 records host-executed experiment observations with reproducibility evidence and computes bounded descriptive PASS/FAIL statistics. Differences are never treated as causal effects.
 
 ```bash
-npm run experiment:execute -- --project=/path/to/project --experiment-id=e1 --task="Validate dropdown" --variant=A --outcome=PASS --run-id=run-1 --repo-state=abc123
-npm run experiment:execution:summary -- --project=/path/to/project
-npm run experiment:execution:validate -- --project=/path/to/project
-npm run stats:outcomes -- --project=/path/to/project
-npm run stats:outcomes:validate -- --project=/path/to/project
+npm run experiment -- execute -- --project=/path/to/project --experiment-id=e1 --task="Validate dropdown" --variant=A --outcome=PASS --run-id=run-1 --repo-state=abc123
+npm run experiment -- execution:summary -- --project=/path/to/project
+npm run experiment -- execution:validate -- --project=/path/to/project
+npm run experiment -- stats -- --project=/path/to/project
+npm run experiment -- stats:validate -- --project=/path/to/project
 ```
 
 See `docs/EXPERIMENT-EXECUTION-STATISTICAL-OUTCOMES-V2-18.md`.
@@ -707,8 +707,8 @@ See `docs/EXPERIMENT-EXECUTION-STATISTICAL-OUTCOMES-V2-18.md`.
 FAIF v2.19 checks whether repeated experiment observations preserve the task, repository-state and command identity required by the replication contract. It also combines provenance, reproducibility and sample sufficiency into an advisory evidence-quality status. No causal effect or policy promotion is inferred.
 
 ```bash
-npm run experiment:reproducibility -- --project=/path/to/project
-npm run experiment:reproducibility:validate -- --project=/path/to/project
+npm run experiment -- reproducibility -- --project=/path/to/project
+npm run experiment -- reproducibility:validate -- --project=/path/to/project
 npm run evidence:gates -- --project=/path/to/project
 npm run evidence:gates:validate -- --project=/path/to/project
 ```
@@ -720,9 +720,9 @@ See `docs/EXPERIMENT-REPRODUCIBILITY-EVIDENCE-QUALITY-GATES-V2-19.md`.
 FAIF tracks experiment evidence freshness and produces an advisory replication schedule. Lifecycle status is FRESH, STALE, EXPIRED, or ARCHIVED. Expired evidence requires human review and FAIF never executes replications automatically.
 
 ```bash
-npm run experiment:lifecycle -- --project=/path/to/project
-npm run experiment:lifecycle:save -- --project=/path/to/project
-npm run experiment:lifecycle:validate -- --project=/path/to/project
+npm run experiment -- lifecycle -- --project=/path/to/project
+npm run experiment -- lifecycle:save -- --project=/path/to/project
+npm run experiment -- lifecycle:validate -- --project=/path/to/project
 ```
 
 ## v2.21 replication queue and evidence retention

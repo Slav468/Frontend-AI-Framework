@@ -3,7 +3,7 @@
 // Produces a bounded advisory queue from v2.20 scheduling evidence. It never executes work.
 const fs=require('fs'); const path=require('path');
 const CONFIG=JSON.parse(fs.readFileSync(path.join(__dirname,'..','config','replication-queue-v2.json'),'utf8'));
-const lifecycle=require('./experiment-lifecycle');
+const lifecycle=require('./experiment').lifecycle;
 function projectOf(a){return path.resolve((a.find(x=>x.startsWith('--project='))||'').slice(10)||process.cwd());}
 function queue(p,now=Date.now()){const s=lifecycle.schedule(p,now).schedule||[];const items=s.filter(x=>CONFIG.priorityOrder.includes(x.status)).sort((a,b)=>CONFIG.priorityOrder.indexOf(a.status)-CONFIG.priorityOrder.indexOf(b.status)||b.ageDays-a.ageDays).slice(0,CONFIG.maxQueueItems).map((x,i)=>({...x,queueId:`rep-${x.experimentId}-${i+1}`,eligible:CONFIG.eligibleStatuses.includes(x.status),execution:CONFIG.executionPolicy,causalClaim:'NONE'}));return{schemaVersion:1,engine:CONFIG.engine,generatedAt:new Date(now).toISOString(),items,summary:{items:items.length,eligible:items.filter(x=>x.eligible).length,blocked:items.filter(x=>CONFIG.blockedStatuses.includes(x.status)).length},executionPolicy:CONFIG.executionPolicy,causalClaim:'NONE'};}
 function save(p,r){const f=path.join(p,CONFIG.root,CONFIG.queueFile);fs.mkdirSync(path.dirname(f),{recursive:true});fs.appendFileSync(f,JSON.stringify(r)+'\n');return r;}

@@ -3,7 +3,7 @@
 // Computes retention recommendations. Archival mutation requires explicit approval.
 const fs=require('fs'); const path=require('path');
 const CONFIG=JSON.parse(fs.readFileSync(path.join(__dirname,'..','config','evidence-retention-v2.json'),'utf8'));
-const execution=require('./experiment-execution');
+const execution=require('./experiment').execution;
 function projectOf(a){return path.resolve((a.find(x=>x.startsWith('--project='))||'').slice(10)||process.cwd());}
 function ageDays(at,now=Date.now()){const t=Date.parse(at);return Number.isFinite(t)?Math.max(0,(now-t)/86400000):Infinity;}
 function classify(row,now=Date.now()){const age=ageDays(row.at,now);if(!Number.isFinite(age))return'RETAINED';if(age>=CONFIG.archiveAfterDays)return'ARCHIVED';if(row.outcome==='INCONCLUSIVE')return'RETAINED';if(age>=180)return'EXPIRED';if(age>=60)return'STALE';return'ACTIVE';}
