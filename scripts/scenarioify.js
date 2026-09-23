@@ -5,9 +5,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const d1 = require("./scenarioify-data.js").SCENARIOS;
-const d2 = require("./scenarioify-data2.js").SCENARIOS;
-const SCENARIOS = Object.assign({}, d1, d2);
+const { SCENARIOS } = require("./scenarioify-data.js");
 
 const root = path.resolve(__dirname, "..");
 const playbooksDir = path.join(root, "playbooks");
