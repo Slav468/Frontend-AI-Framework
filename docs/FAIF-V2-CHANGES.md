@@ -291,19 +291,19 @@ Self-review
 
 ### P1
 
-6. Convention Miner.
-7. Risk Engine.
-8. Change Impact Analysis.
-9. Self-Review pass.
-10. Dependency Intelligence.
+1. Convention Miner.
+2. Risk Engine.
+3. Change Impact Analysis.
+4. Self-Review pass.
+5. Dependency Intelligence.
 
 ### P2
 
-11. Project Memory expansion.
-12. ADR management.
-13. Regression memory.
-14. Learning loop.
-15. Evidence-based quality scoring.
+1. Project Memory expansion.
+2. ADR management.
+3. Regression memory.
+4. Learning loop.
+5. Evidence-based quality scoring.
 
 ## Core v2 principle
 
@@ -533,7 +533,6 @@ v2.6 must pass the existing framework validation suite plus explicit executor co
 
 The next layer can add richer host callbacks and streaming event protocols without changing the core FAIF knowledge catalog or the v2.6 execution contract.
 
-
 ## 14. v2.7 — Impact + Risk Engine
 
 ### Added
@@ -638,7 +637,6 @@ The convention miner cannot infer undocumented intent and may produce medium/low
 ### Next migration boundary
 
 v2.9 should connect convention/dependency evidence to implementation constraints and review decisions without turning statistical observations into unconditional rules.
-
 
 ## v2.9 Constraint Engine + Self-Review
 
@@ -747,33 +745,32 @@ npm run learning:validate -- --project=/path/to/project
 
 v2.10 records and classifies evidence but does not yet reconcile accepted decisions with the ADR index or automatically select regression validation profiles. v2.11 should add a formal regression registry and decision reconciliation layer.
 
-
-## v2.11 Regression Registry + Decision Reconciliation
+## v2.14 Regression Dispatcher (registries + test synthesis)
 
 ### Added
 
 ```text
 config/regression-registry-v2.json
-scripts/regression-registry.js
+config/regression-test-synthesis-v2.json
+scripts/regression.js
 docs/REGRESSION-REGISTRY-DECISION-RECONCILIATION-V2-11.md
+docs/VALIDATION-POLICY-LEARNING-V2-13.md
 ```
 
 ### Changed
 
-- Recurring lesson/known-issue evidence is grouped into a bounded Regression Registry.
-- Recurring findings select targeted validation profiles mapped to existing verification gates.
-- Decision/constraint candidates are compared with active project decisions and conflicting evidence is surfaced.
-- Accepted project decisions can be explicitly reconciled into `docs/adr/` and the ADR index with `--apply`.
-- ADR reconciliation is blocked when unresolved decision/constraint conflicts exist.
-- Learning capture now preserves candidate fingerprints and stores approved constraints/known issues in their corresponding Memory directories.
-- Runtime handoff/state now carries recurring regression profiles and decision conflict counts.
-- Installer runtime bundle now includes the v2.11 registry script and configuration.
+- `scripts/regression-registry.js` and `scripts/regression-test-synthesis.js` are absorbed into a single dispatcher `scripts/regression.js` behind 8 preserved subcommands.
+- `regression:build`, `regression:save`, `regression:validate`, `decision:reconcile`, `decision:reconcile:apply` continue to map onto the regression-registry module.
+- `test-synthesis:build`, `test-synthesis:save`, `test-synthesis:validate` continue to map onto the test-synthesis module via the same dispatcher.
+- `package.json` regression surface collapses from 8 npm entries to one `"regression": "node scripts/regression.js"`.
+- `scripts/install-agent.js` no longer installs `regression-test-synthesis-v2.json` into runtime bundles; config installs preserve both regression-registry and test-synthesis configs via the dispatcher modules.
+- Runtime, experiment, validation-intel and the test suite now require `./regression` and use exported `regressionRegistry` / `regressionTestSynthesis` bindings.
+- Internal test-synthesis IIFE now captures the dispatcher's regression-registry namespace by closure instead of requiring the removed `./regression-registry` file.
 
-### Preserved from v1/v2
+### Preserved from v1
 
-- The complete v1 knowledge catalog remains intact.
-- Existing routing, memory, repository intelligence, context, constraints, impact/risk, verification, judge/rework, self-review, execution and learning layers remain additive.
-- `package.json` version remains `1.4.9` for compatibility.
+- Full v1 catalog and agent-agnostic content remain preserved.
+- Existing verification, routing, memory, constraints, ADR, risk and impact contracts remain authoritative.
 
 ### Compatibility / behavioral caveats
 
@@ -782,29 +779,35 @@ docs/REGRESSION-REGISTRY-DECISION-RECONCILIATION-V2-11.md
 - ADR creation remains explicit and is never performed merely because a decision candidate exists.
 - Conflicting decision/constraint evidence blocks reconciliation until reviewed.
 - Generated ADRs retain a `source_decision` pointer so reconciliation is auditable and idempotent.
+- Test-synthesis output is candidate specification only; it never creates or modifies source tests and reports `testsActuallyAdded: 0`.
 
 ### Validation
 
-- Added deterministic tests for recurrence/profile selection, conflict detection, and approval-gated ADR reconciliation.
+- Added deterministic dispatcher routing tests for all 8 regression/test-synthesis subcommands.
+- Existing regression-registry and test-synthesis regression tests are preserved and rewired to the dispatcher exports.
 - Full test, structural validation, coverage, usage sync and eval suites must pass before archiving.
 
 ### Runtime commands / entrypoints
 
 ```bash
-npm run regression:build -- --project=/path/to/project
-npm run regression:save -- --project=/path/to/project
-npm run regression:validate -- --project=/path/to/project
-npm run decision:reconcile -- --project=/path/to/project
-npm run decision:reconcile:apply -- --project=/path/to/project
+npm run regression -- build -- --project=/path/to/project
+npm run regression -- save -- --project=/path/to/project
+npm run regression -- validate -- --project=/path/to/project
+npm run regression -- decision:reconcile -- --project=/path/to/project
+npm run regression -- decision:reconcile:apply -- --project=/path/to/project
+npm run regression -- test-synthesis:build -- --project=/path/to/project
+npm run regression -- test-synthesis:save -- --project=/path/to/project
+npm run regression -- test-synthesis:validate -- --project=/path/to/project
 ```
 
 ### Limitations + next migration boundary
 
-v2.11 introduces a controlled registry and ADR reconciliation boundary, but targeted validation is still mapped to existing gate categories and evidence quality is heuristic. The next boundary is **adaptive validation + evidence quality scoring**, where successful/failed targeted profiles are measured and approved decisions influence routing/constraints through an explicit, auditable policy.
+v2.14 consolidates two advisory modules behind one dispatcher without changing their semantics. The next boundary is continued consolidation of remaining advisory scripts into grouped dispatchers, gated individually per group.
 
 ## v2.12 — Adaptive Validation + Evidence Quality
 
 ### Added
+
 - `config/adaptive-validation-v2.json`
 - `config/evidence-quality-v2.json`
 - `scripts/adaptive-validation.js`
@@ -812,55 +815,65 @@ v2.11 introduces a controlled registry and ADR reconciliation boundary, but targ
 - `docs/ADAPTIVE-VALIDATION-EVIDENCE-QUALITY-V2-12.md`
 
 ### Changed
+
 - Runtime records bounded adaptive validation observations after verification attempts.
 - Runtime handoff/state now exposes adaptive recommendations and evidence quality.
 - Agent installer copies v2.12 runtime scripts/configuration.
 - Package commands expose adaptive validation and evidence quality tooling.
 
 ### Preserved from v1
+
 - Full v1 layer catalog and semantics remain preserved.
 - Existing verification, routing, memory, constraints, ADR, risk and impact contracts remain authoritative.
 
 ### Compatibility / behavioral caveats
+
 - Adaptive recommendations are advisory and never bypass required deterministic validation.
 - Evidence quality is a bounded signal, not a completion gate by itself.
 - Runtime observation outcomes are intentionally conservative and do not establish causal test coverage.
 
 ### Validation
+
 - 119/119 tests expected after v2.12 test additions.
 - Full structural, reference, coverage, usage-sync, eval, and registry validation remain required before release.
 
 ### Runtime commands / entrypoints
+
 - `npm run adaptive:validate`
 - `npm run adaptive:record`
 - `npm run adaptive:validate:check`
 - `npm run evidence:quality`
 
 ### Limitations + next migration boundary
+
 - The current system does not yet synthesize regression tests or learn a complete validation policy from false-positive/false-negative outcomes.
 - Next boundary: Validation Policy Learning + Regression Test Synthesis Evidence.
 
 ## v2.13 — Validation Policy Learning + Regression Test Synthesis Evidence
 
 ### Added
+
 - `config/validation-policy-learning-v2.json`.
 - `config/regression-test-synthesis-v2.json`.
 - `scripts/validation-policy-learning.js`.
-- `scripts/regression-test-synthesis.js`.
+- `scripts/regression.js` exposes `regressionTestSynthesis` for the test-synthesis subcommands.
 - Explicit validation policy candidates from accepted high-confidence project decisions.
 - Recurring-regression-driven validation policy candidates.
 - Evidence-only `Given → When → Then` regression test specifications.
 - Package commands for building, saving, and validating both outputs.
 
 ### Changed
+
 - v2.13 extends v2.12 adaptive validation without changing deterministic verification authority.
 - Runtime/host integrations may consume learned policies as advisory targeted profiles.
 
 ### Preserved from v1
+
 - Full v1 catalog and agent-agnostic content remain preserved.
 - Existing routing, memory, verification, judge/rework, risk, constraints, ADR, learning, and adaptive validation behavior remains available.
 
 ### Compatibility / behavioral caveats
+
 - Only active high-confidence decisions contribute to decision-derived policies.
 - Recurring regression evidence is required before regression-derived policies are produced.
 - Learned policies cannot weaken mandatory risk/constraint validation.
@@ -868,18 +881,21 @@ v2.11 introduces a controlled registry and ADR reconciliation boundary, but targ
 - PASS/CAUGHT/MISSED remain observational; causal false-positive/false-negative attribution is deferred.
 
 ### Validation
+
 - v2.13 adds focused unit tests for policy generation and synthesis evidence.
 - Existing repository validators remain authoritative.
 
 ### Runtime commands / entrypoints
+
 - `npm run validation-policy:build`
 - `npm run validation-policy:save`
 - `npm run validation-policy:validate`
-- `npm run test-synthesis:build`
-- `npm run test-synthesis:save`
-- `npm run test-synthesis:validate`
+- `npm run regression -- test-synthesis:build -- --project=/path/to/project`
+- `npm run regression -- test-synthesis:save -- --project=/path/to/project`
+- `npm run regression -- test-synthesis:validate -- --project=/path/to/project`
 
 ### Limitations + next migration boundary
+
 - No automatic source-test generation.
 - No causal attribution of false positives/false negatives yet.
 - No automatic promotion of learned policies into global rules.
@@ -888,6 +904,7 @@ v2.11 introduces a controlled registry and ADR reconciliation boundary, but targ
 ## v2.14 — Validation Outcome Attribution + Test Effectiveness
 
 ### Added
+
 - `config/validation-outcome-attribution-v2.json`.
 - `config/test-effectiveness-v2.json`.
 - `scripts/validation-outcome-attribution.js`.
@@ -896,21 +913,26 @@ v2.11 introduces a controlled registry and ADR reconciliation boundary, but targ
 - Bounded test effectiveness reporting.
 
 ### Changed
+
 - Runtime records attribution after verification and exposes observed test-effectiveness evidence.
 
 ### Preserved from v1/v2
+
 - Full v1 catalog and all prior routing, verification, risk, constraint, learning and adaptive-validation contracts remain intact.
 - Deterministic validation remains authoritative.
 
 ### Compatibility / behavioral caveats
+
 - `CAUGHT/MISSED/PASS` are observations, not causal proof.
 - `PREVENTED/REOCCURRED` require explicit evidence; effectiveness is `INSUFFICIENT_EVIDENCE` below the configured observation threshold.
 - Source tests are never created automatically by this layer.
 
 ### Validation
+
 - Added deterministic attribution/effectiveness tests; full repository validation remains mandatory.
 
 ### Runtime commands / entrypoints
+
 - `npm run attribution:build`
 - `npm run attribution:record`
 - `npm run attribution:validate`
@@ -918,11 +940,13 @@ v2.11 introduces a controlled registry and ADR reconciliation boundary, but targ
 - `npm run test-effectiveness:validate`
 
 ### Limitations + next migration boundary
+
 v2.14 measures observed outcomes but does not build a graph across the full task-to-prevention chain or optimize validation portfolios. Next boundary: **Causal Evidence Graph + Validation Portfolio Optimization**.
 
 ## v2.15 — Causal Evidence Graph + Validation Portfolio Optimization
 
 ### Added
+
 - `config/causal-evidence-v2.json`.
 - `config/validation-portfolio-v2.json`.
 - `scripts/causal-evidence-graph.js`.
@@ -931,23 +955,28 @@ v2.14 measures observed outcomes but does not build a graph across the full task
 - Advisory validation portfolio optimizer with immutable required gates.
 
 ### Changed
+
 - Runtime handoff/state now exposes portfolio selection, test-effectiveness summary and causal graph summary.
 - Installer runtime bundle includes v2.14/v2.15 evidence and portfolio components.
 
 ### Preserved from v1/v2
+
 - Full v1 knowledge catalog and all previous v2 layers remain additive and agent-agnostic.
 - Required deterministic verification and risk/constraint gates remain authoritative.
 
 ### Compatibility / behavioral caveats
+
 - Graph edges are evidence labels (`observed`, `associated`, `unresolved`), not causal claims.
 - Portfolio optimization is bounded and advisory; it cannot remove required validation gates.
 - Statistical effectiveness and adaptive recommendations require sufficient observations and do not override hard failures.
 
 ### Validation
+
 - Added deterministic tests for graph integrity and required-gate preservation.
 - Full test, structural, coverage, usage-sync, eval and registry validation remain required.
 
 ### Runtime commands / entrypoints
+
 - `npm run causal:build`
 - `npm run causal:save`
 - `npm run causal:validate`
@@ -955,12 +984,13 @@ v2.14 measures observed outcomes but does not build a graph across the full task
 - `npm run portfolio:validate`
 
 ### Limitations + next migration boundary
-v2.15 does not infer causal effects from observational evidence and does not auto-edit validation configuration. The next boundary is **v2.16: Evidence Provenance + Counterfactual Validation Experiments**, with explicit experiment records rather than inferred causality.
 
+v2.15 does not infer causal effects from observational evidence and does not auto-edit validation configuration. The next boundary is **v2.16: Evidence Provenance + Counterfactual Validation Experiments**, with explicit experiment records rather than inferred causality.
 
 ## v2.16 — Evidence Provenance + Counterfactual Validation Experiments
 
 ### Added
+
 - `config/evidence-provenance-v2.json`.
 - `config/counterfactual-validation-v2.json`.
 - `scripts/evidence-provenance.js`.
@@ -969,24 +999,29 @@ v2.15 does not infer causal effects from observational evidence and does not aut
 - Explicit matched-variant validation experiment records with `PASS/FAIL/INCONCLUSIVE` outcomes.
 
 ### Changed
+
 - Runtime records verification provenance and exposes provenance/experiment summaries.
 - Installer runtime bundle includes v2.16 provenance and counterfactual components.
 
 ### Preserved from v1/v2
+
 - Full v1 catalog and all prior routing, memory, verification, learning, regression, adaptive-validation, attribution, graph and portfolio layers remain additive.
 - Deterministic verification, risk constraints and required validation gates remain authoritative.
 
 ### Compatibility / behavioral caveats
+
 - Provenance records identify source and claim level; they do not make an observational claim causal.
 - `inferred` evidence requires an explicit source record.
 - Counterfactual experiments require explicit variants and matched task identity; observational pairs are reported as `OBSERVED_DIFFERENCE`, never as causal proof.
 - Experiments never mutate source code or validation configuration automatically.
 
 ### Validation
+
 - Added deterministic tests for provenance source requirements, experiment matching and non-causal labeling.
 - Full test, structural, coverage, usage-sync, eval and registry validation remain required.
 
 ### Runtime commands / entrypoints
+
 - `npm run provenance:record`
 - `npm run provenance:validate`
 - `npm run provenance:summary`
@@ -995,11 +1030,13 @@ v2.15 does not infer causal effects from observational evidence and does not aut
 - `npm run counterfactual:validate`
 
 ### Limitations + next migration boundary
+
 v2.16 records provenance and supports controlled comparison records, but does not claim experimental causal identification, automatically randomize variants, or promote findings into policy. Next boundary: **v2.17 — Experiment Design + Evidence Provenance Reconciliation**.
 
 ## v2.17 — Experiment Design + Evidence Provenance Reconciliation
 
 ### Added
+
 - `config/experiment-design-v2.json`.
 - `config/provenance-reconciliation-v2.json`.
 - `scripts/experiment-design.js`.
@@ -1009,24 +1046,29 @@ v2.16 records provenance and supports controlled comparison records, but does no
 - Provenance reconciliation across evidence records, runtime sources and experiment sources.
 
 ### Changed
+
 - Runtime now exposes experiment-design and provenance-reconciliation summaries in state and handoff.
 - Installer runtime bundle includes the v2.17 scripts and configs.
 
 ### Preserved from v1/v2
+
 - Full v1 catalog and all prior routing, memory, verification, learning, regression, adaptive-validation, attribution, graph, portfolio, provenance and counterfactual layers remain additive.
 - Deterministic verification, risk constraints and required validation gates remain authoritative.
 
 ### Compatibility / behavioral caveats
+
 - Experiment design is planning-only; FAIF does not execute, randomize or mutate source code.
 - A control/treatment difference remains an observed difference; no causal effect is inferred.
 - Provenance reconciliation treats missing sources as unresolved evidence and never repairs them by inference.
 - Derived evidence must retain an explicit source and matching task identity where configured.
 
 ### Validation
+
 - Added deterministic tests for experiment design contracts and orphaned provenance detection.
 - Full test, structural, coverage, usage-sync, eval and registry validation remain required.
 
 ### Runtime commands / entrypoints
+
 - `npm run experiment:design`
 - `npm run experiment:save`
 - `npm run experiment:validate`
@@ -1034,11 +1076,13 @@ v2.16 records provenance and supports controlled comparison records, but does no
 - `npm run provenance:reconcile:validate`
 
 ### Limitations + next migration boundary
+
 v2.17 designs experiments and reconciles evidence provenance, but does not execute randomized experiments, estimate treatment effects, or promote experimental findings into project policy. Next boundary: **v2.18 — Experiment Execution Evidence + Statistical Outcome Analysis**.
 
 ## v2.18 — Experiment Execution Evidence + Statistical Outcome Analysis
 
 ### Added
+
 - `config/experiment-execution-v2.json`.
 - `config/statistical-outcome-v2.json`.
 - `scripts/experiment-execution.js`.
@@ -1047,24 +1091,29 @@ v2.17 designs experiments and reconciles evidence provenance, but does not execu
 - Descriptive binary outcome rates and Wilson 95% confidence intervals with a minimum-observation sufficiency flag.
 
 ### Changed
+
 - Runtime state and handoff now expose experiment execution and statistical outcome summaries.
 - Installer runtime bundle includes the v2.18 execution/statistics scripts and configs.
 
 ### Preserved from v1/v2
+
 - Full v1 catalog and all prior routing, memory, verification, learning, regression, adaptive-validation, attribution, graph, portfolio, provenance, counterfactual, experiment-design and reconciliation layers remain additive.
 - Deterministic verification, risk constraints and required validation gates remain authoritative.
 
 ### Compatibility / behavioral caveats
+
 - FAIF records execution evidence but does not execute experiments or randomize variants.
 - Statistics are descriptive only; a difference in PASS rates is never labeled a causal effect.
 - `INCONCLUSIVE` outcomes remain visible but are excluded from the binary success-rate denominator.
 - Small samples are explicitly marked insufficient.
 
 ### Validation
+
 - Added deterministic tests for required execution evidence, Wilson interval analysis, sufficiency and inconclusive outcomes.
 - Full test, structural, coverage, usage-sync, eval and registry validation remain required.
 
 ### Runtime commands / entrypoints
+
 - `npm run experiment:execute`
 - `npm run experiment:execution:summary`
 - `npm run experiment:execution:validate`
@@ -1072,11 +1121,13 @@ v2.17 designs experiments and reconciles evidence provenance, but does not execu
 - `npm run stats:outcomes:validate`
 
 ### Limitations + next migration boundary
+
 v2.18 provides reproducible execution records and bounded descriptive statistics, but does not perform causal identification, automated randomized execution, or policy promotion. Next boundary: **v2.19 — Experiment Reproducibility + Evidence Quality Gates**.
 
 ## v2.19 — Experiment Reproducibility + Evidence Quality Gates
 
 ### Added
+
 - `config/reproducibility-v2.json`.
 - `config/evidence-quality-gates-v2.json`.
 - `scripts/experiment-reproducibility.js`.
@@ -1085,35 +1136,42 @@ v2.18 provides reproducible execution records and bounded descriptive statistics
 - Advisory evidence-quality gates combining provenance, reproducibility, unresolved evidence and sample sufficiency.
 
 ### Changed
+
 - Runtime state and handoff now expose experiment reproducibility and evidence-quality gate summaries.
 - Installer runtime bundle includes the v2.19 reproducibility and quality-gate components.
 
 ### Preserved from v1/v2
+
 - Full v1 catalog and all prior routing, memory, verification, learning, regression, adaptive-validation, attribution, graph, portfolio, provenance, counterfactual, experiment-design, reconciliation, execution and statistical layers remain additive.
 - Deterministic verification, risk constraints and required validation gates remain authoritative.
 
 ### Compatibility / behavioral caveats
+
 - Reproducibility mismatches are reported explicitly; evidence is never silently normalized.
 - Environment identity, matching repository state and command fingerprints establish reproducibility evidence only, not causal effects.
 - Evidence-quality gates are advisory and cannot remove mandatory validation or promote project policy.
 - Small samples and inconclusive outcomes remain explicitly qualified.
 
 ### Validation
+
 - Added deterministic tests for replication identity, repository-state drift and advisory evidence-quality gates.
 - Full test, structural, coverage, usage-sync, eval and registry validation remain required.
 
 ### Runtime commands / entrypoints
+
 - `npm run experiment:reproducibility`
 - `npm run experiment:reproducibility:validate`
 - `npm run evidence:gates`
 - `npm run evidence:gates:validate`
 
 ### Limitations + next migration boundary
+
 v2.19 checks reproducibility evidence and applies bounded quality gates, but does not automatically schedule or execute replications, infer causal effects, or promote experimental findings into policy. Next boundary: **v2.20 — Replication Scheduling + Evidence Lifecycle Management**.
 
 ## v2.20 — Replication Scheduling + Evidence Lifecycle Management
 
 ### Added
+
 - `config/experiment-lifecycle-v2.json`.
 - `scripts/experiment-lifecycle.js`.
 - Evidence lifecycle states `FRESH`, `STALE`, `EXPIRED`, `ARCHIVED`, `UNKNOWN`.
@@ -1121,36 +1179,43 @@ v2.19 checks reproducibility evidence and applies bounded quality gates, but doe
 - Bounded freshness, staleness and expiration thresholds.
 
 ### Changed
+
 - Experiment execution evidence now requires environment, command and input fingerprints so v2.19 reproducibility checks have explicit source fields.
 - Installer runtime bundle includes lifecycle script and configuration.
 - Usage documentation exposes lifecycle and scheduling commands.
 
 ### Preserved from v1/v2
+
 - All prior routing, memory, verification, learning, regression, evidence, experiment, provenance, reproducibility and statistical layers remain additive.
 - Required deterministic validation remains authoritative.
 - Host agents retain ownership of source edits and experiment execution.
 
 ### Compatibility / behavioral caveats
+
 - Scheduling is advisory only; FAIF does not execute replications.
 - Expired evidence is blocked from automatic scheduling and requires human review.
 - Lifecycle age is not a causal signal.
 - ARCHIVED is a reserved explicit state; v2.20 does not silently archive evidence.
 
 ### Validation
+
 - Added deterministic lifecycle status and schedule validation.
 - Revalidated experiment execution schema compatibility and v2.19 reproducibility requirements.
 
 ### Runtime commands / entrypoints
+
 - `npm run experiment:lifecycle`
 - `npm run experiment:lifecycle:save`
 - `npm run experiment:lifecycle:validate`
 
 ### Limitations + next migration boundary
+
 v2.20 tracks evidence freshness and produces an advisory replication schedule, but does not execute replications, randomize experiments, archive evidence automatically, or promote findings into policy. Next boundary: **v2.21 — Replication Queue + Evidence Retention/Archival Policy**.
 
 ## v2.21 — Replication Queue + Evidence Retention/Archival Policy
 
 ### Added
+
 - `config/replication-queue-v2.json`.
 - `config/evidence-retention-v2.json`.
 - `scripts/replication-queue.js`.
@@ -1159,16 +1224,19 @@ v2.20 tracks evidence freshness and produces an advisory replication schedule, b
 - Evidence-retention classification with recent-record protection and approval-gated archival recommendations.
 
 ### Changed
+
 - Runtime state and handoff now expose replication queue eligibility/blocked counts and retention archive recommendations.
 - Installer runtime bundle includes the v2.21 queue/retention scripts and configurations.
 - Retention archival records an explicit approval event and never deletes or rewrites execution evidence.
 
 ### Preserved from v1/v2
+
 - Full v1 catalog and all prior routing, memory, verification, learning, regression, evidence, experiment, provenance, reproducibility, lifecycle and statistical layers remain additive.
 - Deterministic verification, risk constraints and required validation gates remain authoritative.
 - Host agents retain ownership of source edits and experiment execution.
 
 ### Compatibility / behavioral caveats
+
 - Queue generation is advisory and never executes replication work.
 - `BLOCKED` evidence requires human review and is not eligible for automatic host execution.
 - Recent evidence is protected from archival recommendations according to configured retention bounds.
@@ -1176,10 +1244,12 @@ v2.20 tracks evidence freshness and produces an advisory replication schedule, b
 - Retention state and queue priority are operational metadata, not causal evidence.
 
 ### Validation
+
 - Added deterministic tests for queue bounds/eligibility, recent-evidence protection, approval-gated archival and immutable execution evidence.
 - Full test, structural, coverage, usage-sync, eval and registry validation remain required.
 
 ### Runtime commands / entrypoints
+
 - `npm run replication:queue`
 - `npm run replication:queue:save`
 - `npm run replication:queue:validate`
@@ -1190,11 +1260,13 @@ v2.20 tracks evidence freshness and produces an advisory replication schedule, b
 - `npm run evidence:retention:archive:approve`
 
 ### Limitations + next migration boundary
+
 v2.21 creates an operational queue and explicit retention policy, but does not execute queued replications, delete evidence automatically, infer causal effects, or promote experimental findings into project policy. Next boundary: **v2.22 — Replication Worker Contract + Evidence Archive Index**.
 
 ## v2.22 — Replication Worker Contract + Evidence Archive Index
 
 ### Added
+
 - `config/replication-worker-v2.json`.
 - `config/evidence-archive-index-v2.json`.
 - `scripts/replication-worker.js`.
@@ -1203,16 +1275,19 @@ v2.21 creates an operational queue and explicit retention policy, but does not e
 - A read-only archive index derived only from explicit v2.21 `ARCHIVE_APPROVAL` events.
 
 ### Changed
+
 - Runtime state and handoff now expose the worker contract and archive-index summary.
 - Installer runtime bundle includes the v2.22 worker/index scripts and configurations.
 - Package scripts expose worker validation and archive-index build/save/validation commands.
 
 ### Preserved from v1/v2
+
 - Full v1 catalog and all prior routing, memory, verification, learning, regression, evidence, experiment, provenance, reproducibility, lifecycle, queue, retention and statistical layers remain additive.
 - Deterministic verification and required validation gates remain authoritative.
 - Host agents retain ownership of source edits and experiment execution.
 
 ### Compatibility / behavioral caveats
+
 - The worker contract is a handoff protocol, not an autonomous worker or process executor.
 - New replication observations must supply fresh reproducibility evidence; baseline fingerprints are references only.
 - Archive index mutation is `INDEX_ONLY`; it never deletes or rewrites execution evidence.
@@ -1220,11 +1295,13 @@ v2.21 creates an operational queue and explicit retention policy, but does not e
 - Contract, archive state and queue metadata are operational evidence, not causal proof.
 
 ### Validation
+
 - Added worker-contract bounds/policy/reproducibility-requirement tests.
 - Added archive-index approval/reference/orphan tests.
 - Full test, structural, coverage, usage-sync, eval and registry validation remain required.
 
 ### Runtime commands / entrypoints
+
 - `npm run replication:worker`
 - `npm run replication:worker:validate`
 - `npm run evidence:archive:index`
@@ -1232,11 +1309,13 @@ v2.21 creates an operational queue and explicit retention policy, but does not e
 - `npm run evidence:archive:index:validate`
 
 ### Limitations + next migration boundary
+
 v2.22 defines the host-facing replication handoff and a stable archive index, but does not execute workers, schedule external infrastructure, delete evidence, infer causality, or promote findings into policy. Next boundary: **v2.23 — Worker Result Reconciliation + Archive Integrity Checks**.
 
 ## v2.23 — Worker Result Reconciliation + Archive Integrity Checks
 
 ### Added
+
 - `config/worker-result-reconciliation-v2.json`.
 - `config/archive-integrity-v2.json`.
 - `scripts/worker-result-reconciliation.js`.
@@ -1245,26 +1324,31 @@ v2.22 defines the host-facing replication handoff and a stable archive index, bu
 - Archive integrity checks for execution references, explicit archival approvals, duplicate/conflicting index entries and causal-claim policy.
 
 ### Changed
+
 - Runtime state and handoff now expose worker-result reconciliation and archive-integrity summaries.
 - Installer runtime bundle includes the v2.23 reconciliation/integrity scripts and configurations.
 - Package scripts expose record/reconcile/validate and archive-integrity validation commands.
 
 ### Preserved from v1/v2
+
 - Full v1 catalog and all prior routing, memory, verification, learning, regression, evidence, experiment, provenance, reproducibility, lifecycle, queue, retention, worker and archive-index layers remain additive.
 - Deterministic verification and required validation gates remain authoritative.
 - Host agents retain ownership of source edits and experiment execution.
 
 ### Compatibility / behavioral caveats
+
 - Worker-result reconciliation verifies consistency and fresh fingerprints; it does not accept causal conclusions or promote results into policy.
 - Reusing baseline repository/environment/command/input fingerprints is treated as invalid replication evidence.
 - Archive integrity is read-only and fails on orphan or unapproved references; it never repairs or deletes evidence.
 - A reconciled result is evidence of a matched worker contract, not proof that the treatment caused an outcome.
 
 ### Validation
+
 - Added deterministic tests for fresh worker evidence, baseline-fingerprint reuse rejection and archive approval/reference integrity.
 - Full test, structural, coverage, usage-sync, eval and registry validation remain required.
 
 ### Runtime commands / entrypoints
+
 - `npm run replication:result`
 - `npm run replication:result:record`
 - `npm run replication:result:reconcile`
@@ -1273,4 +1357,5 @@ v2.22 defines the host-facing replication handoff and a stable archive index, bu
 - `npm run evidence:archive:integrity:validate`
 
 ### Limitations + next migration boundary
+
 v2.23 reconciles host-worker results and verifies archive-index integrity, but does not execute workers, alter source code, delete evidence, infer causality or promote findings into policy. Next boundary: **v2.24 — Replication Outcome Promotion Gates + Evidence Lineage Closure**.

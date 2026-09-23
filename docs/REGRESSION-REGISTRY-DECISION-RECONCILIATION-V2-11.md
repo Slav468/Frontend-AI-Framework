@@ -28,8 +28,7 @@ Decision Reconciliation
 ## Regression registry
 
 `config/regression-registry-v2.json` defines bounded registry limits and validation profiles.
-`scripts/regression-registry.js build` groups lesson/known-issue evidence by fingerprint and
-marks findings recurring when they meet the configured recurrence threshold.
+`scripts/regression.js` provides the regression-registry and test-synthesis subcommands; the former `scripts/regression-registry.js` module is now exposed as `./regression.regressionRegistry`.
 
 Recurring findings receive targeted validation profiles such as `forms`, `routing`,
 `authentication`, `state`, `api`, `ui`, or `styling`. Profiles map to existing deterministic

@@ -635,9 +635,9 @@ See `docs/REGRESSION-REGISTRY-DECISION-RECONCILIATION-V2-11.md`.
 FAIF now tracks whether targeted regression profiles correlate with caught failures and scores the quality of verification evidence. Adaptive recommendations are advisory and never bypass required deterministic validation.
 
 ```bash
-npm run adaptive:record -- --project=/path/to/project --profiles=forms --outcome=CAUGHT
-npm run adaptive:validate -- --project=/path/to/project --profiles=forms,routing
-npm run adaptive:validate:check -- --project=/path/to/project
+npm run validation-intel -- adaptive:record -- --project=/path/to/project --profiles=forms --outcome=CAUGHT
+npm run validation-intel -- adaptive:validate -- --project=/path/to/project --profiles=forms,routing
+npm run validation-intel -- adaptive:validate:check -- --project=/path/to/project
 npm run evidence -- quality
 ```
 
@@ -645,20 +645,20 @@ See `docs/ADAPTIVE-VALIDATION-EVIDENCE-QUALITY-V2-12.md`.
 
 ### v2.13 Validation Policy Learning
 
-Use `npm run validation-policy:build -- --project=/path/to/project` to inspect explicit validation
-policies derived from accepted decisions and recurring regressions. Use `npm run test-synthesis:build`
+Use `npm run validation-intel -- validation-policy:build -- --project=/path/to/project` to inspect explicit validation
+policies derived from accepted decisions and recurring regressions. Use `npm run regression -- test-synthesis:build -- --project=/path/to/project`
 to inspect evidence-only regression test candidates. Neither command changes source code.
 
-## v2.14 validation outcome attribution and test effectiveness
+## v2.14 Regression Dispatcher and validation outcome attribution
 
 FAIF now records explicit validation outcomes against fingerprints and measures regression-test effectiveness only when test-added evidence and subsequent outcomes are observed. No test is claimed to exist without explicit evidence.
 
 ```bash
-npm run attribution:build -- --project=/path/to/project
-npm run attribution:record -- --project=/path/to/project --fingerprint=regression:form-1 --profiles=forms --outcome=CAUGHT
-npm run attribution:validate -- --project=/path/to/project
-npm run test-effectiveness -- --project=/path/to/project
-npm run test-effectiveness:validate -- --project=/path/to/project
+npm run validation-intel -- attribution:build -- --project=/path/to/project
+npm run validation-intel -- attribution:record -- --project=/path/to/project --fingerprint=regression:form-1 --profiles=forms --outcome=CAUGHT
+npm run validation-intel -- attribution:validate -- --project=/path/to/project
+npm run validation-intel -- test-effectiveness -- --project=/path/to/project
+npm run validation-intel -- test-effectiveness:validate -- --project=/path/to/project
 ```
 
 See `docs/VALIDATION-OUTCOME-ATTRIBUTION-TEST-EFFECTIVENESS-V2-14.md`.
@@ -668,10 +668,10 @@ See `docs/VALIDATION-OUTCOME-ATTRIBUTION-TEST-EFFECTIVENESS-V2-14.md`.
 The Causal Evidence Graph connects task, change, validation, regression, test and prevention evidence. Labels describe observed or associated evidence and never prove causality. The Validation Portfolio selects a bounded advisory set while preserving every required validation gate.
 
 ```bash
-npm run causal:save -- --project=/path/to/project
-npm run causal:validate -- --project=/path/to/project
-npm run portfolio:build -- --project=/path/to/project --required=typecheck,test,build
-npm run portfolio:validate -- --project=/path/to/project --required=typecheck,test,build
+npm run validation-intel -- causal:save -- --project=/path/to/project
+npm run validation-intel -- causal:validate -- --project=/path/to/project
+npm run validation-intel -- portfolio:build -- --project=/path/to/project --required=typecheck,test,build
+npm run validation-intel -- portfolio:validate -- --project=/path/to/project --required=typecheck,test,build
 ```
 
 See `docs/CAUSAL-EVIDENCE-GRAPH-VALIDATION-PORTFOLIO-V2-15.md`.

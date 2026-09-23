@@ -69,7 +69,7 @@ function main(a) {
   else console.log(JSON.stringify(scoreEvidence({ verification: { status: 'PASS' }, selfReview: { status: 'PASS' } }), null, 2));
 }
 
-return { scoreEvidence, level };})();
+return {main, scoreEvidence, level };})();
 
 // (was scripts/evidence-provenance.js)
 const evidenceProvenance = (() => {
@@ -90,7 +90,7 @@ function record(project, input={}){
 function summarize(project){const rows=read(project); return {schemaVersion:1,engine:CONFIG.engine,records:rows.length,byProvenance:Object.fromEntries(CONFIG.provenanceTypes.map(x=>[x,rows.filter(r=>r.provenanceType===x).length])),byClaim:Object.fromEntries(CONFIG.claimLevels.map(x=>[x,rows.filter(r=>r.claimLevel===x).length])),derivedWithoutSource:rows.filter(r=>r.claimLevel==='inferred'&&!r.sourceId).length};}
 function validate(project){const rows=read(project), problems=[]; for(const r of rows){if(!r.id||!r.at) problems.push('record missing id/at'); if(!CONFIG.provenanceTypes.includes(r.provenanceType)) problems.push(`unknown provenance type: ${r.provenanceType}`); if(!CONFIG.claimLevels.includes(r.claimLevel)) problems.push(`unknown claim level: ${r.claimLevel}`); if(CONFIG.requireSourceForDerived&&r.claimLevel==='inferred'&&!r.sourceId) problems.push(`${r.id}: inferred claim has no source`);} return {status:problems.length?'FAIL':'PASS',records:rows.length,problems};}
 function main(a){const p=projectOf(a); if(a.includes('record')){const get=k=>a.find(x=>x.startsWith(`--${k}=`))?.slice(k.length+3); const r=record(p,{provenanceType:get('provenance')||'manual',claimLevel:get('claim')||'observed',sourceId:get('source-id'),task:get('task'),eventType:get('event'),subject:get('subject'),value:get('value')}); console.log(JSON.stringify(r,null,2));return;} if(a.includes('validate')) console.log(JSON.stringify(validate(p),null,2)); else console.log(JSON.stringify(summarize(p),null,2));}
- return {read,record,summarize,validate};})();
+return {main,read,record,summarize,validate};})();
 
 // (was scripts/counterfactual-validation.js)
 const counterfactualValidation = (() => {
@@ -105,7 +105,7 @@ function record(p,x){if(!x.task)throw new Error('task is required');if(!CONFIG.a
 function compare(p){const rows=read(p), groups=new Map();for(const r of rows){if(!groups.has(r.experimentId))groups.set(r.experimentId,[]);groups.get(r.experimentId).push(r)}const experiments=[];for(const [id,rs] of groups){const variants=[...new Set(rs.map(r=>r.variant))];if(variants.length<2){experiments.push({experimentId:id,status:'INCONCLUSIVE',reason:'requires at least two explicit variants'});continue;}const a=rs.find(r=>r.variant===variants[0]),b=rs.find(r=>r.variant===variants[1]);const matched=!!a&&!!b&&(!CONFIG.requireMatchedTask||a.matchedTask===b.matchedTask);experiments.push({experimentId:id,status:matched?'OBSERVED_DIFFERENCE':'INCONCLUSIVE',matchedTask:matched,difference:matched&&a.outcome!==b.outcome?{from:a.outcome,to:b.outcome}:null,causalClaim:'NONE'});}return{schemaVersion:1,engine:CONFIG.engine,experiments,summary:{total:experiments.length,matched:experiments.filter(x=>x.status==='OBSERVED_DIFFERENCE').length,causalClaims:0}};}
 function validate(p){const rows=read(p),problems=[];for(const r of rows){if(!r.experimentId||!r.task)problems.push('experiment record missing experimentId/task');if(!CONFIG.allowedOutcomes.includes(r.outcome))problems.push(`${r.id}: invalid outcome`);if(r.profiles.length>CONFIG.maxProfiles)problems.push(`${r.id}: too many profiles`);}return{status:problems.length?'FAIL':'PASS',records:rows.length,problems};}
 function main(a){const p=projectOf(a);if(a.includes('record')){const get=k=>a.find(x=>x.startsWith(`--${k}=`))?.slice(k.length+3);console.log(JSON.stringify(record(p,{experimentId:get('experiment-id'),task:get('task'),profiles:(get('profiles')||'').split(',').filter(Boolean),variant:get('variant'),outcome:get('outcome'),sourceId:get('source-id'),matchedTask:get('matched-task'),notes:get('notes')}),null,2));return;}if(a.includes('validate'))console.log(JSON.stringify(validate(p),null,2));else console.log(JSON.stringify(compare(p),null,2));}
-return {read,record,compare,validate};})();
+return {main,read,record,compare,validate};})();
 
 // (was scripts/provenance-reconciliation.js)
 const provenanceReconciliation = (() => {
@@ -119,7 +119,7 @@ function events(p){const f=path.join(p,'.faif','runtime-events.jsonl');if(!fs.ex
 function reconcile(p){const rows=provenance.read(p), known=new Set(rows.map(r=>r.id));for(const e of events(p))known.add(`runtime:${e.at}`);const exps=counterfactual.read(p);for(const e of exps)known.add(e.id);const problems=[], unresolved=[];for(const r of rows){if(r.claimLevel==='inferred'&&r.sourceId&&!known.has(r.sourceId)){problems.push(`${r.id}: source ${r.sourceId} not found`);unresolved.push(r.id);}if(CONFIG.requireTaskMatchForDerived&&r.claimLevel==='inferred'&&r.sourceId){const src=rows.find(x=>x.id===r.sourceId);if(src&&src.task&&r.task&&src.task!==r.task)problems.push(`${r.id}: derived evidence task does not match source task`);}}for(const e of exps){if(e.sourceId&&!known.has(e.sourceId))problems.push(`${e.id}: source ${e.sourceId} not found`);}return{schemaVersion:1,engine:CONFIG.engine,generatedAt:new Date().toISOString(),status:problems.length?'WARN':'PASS',summary:{provenanceRecords:rows.length,experiments:exps.length,knownSources:known.size,unresolved:unresolved.length},problems,policy:{unresolved:CONFIG.unresolvedPolicy,causalClaims:'never inferred'}};}
 function validate(p){const r=reconcile(p);return{status:r.problems.length?'FAIL':'PASS',summary:r.summary,problems:r.problems};}
 function main(a){const p=projectOf(a),r=reconcile(p);console.log(JSON.stringify(r,null,2));if(a.includes('--validate')){const v=validate(p);console.log(JSON.stringify(v,null,2));if(v.status==='FAIL')process.exit(1);}}
-return {reconcile,validate};})();
+return {main,reconcile,validate};})();
 
 // (was scripts/evidence-quality-gates.js)
 const evidenceQualityGates = (() => {
@@ -133,7 +133,7 @@ function projectOf(a){return path.resolve((a.find(x=>x.startsWith('--project='))
 function analyse(p){const prov=provenance.reconcile(p), rep=reproducibility.analyse(p), stats=statistics.analyse(p);const gates=[];gates.push({name:'provenance',status:prov.status,blocking:prov.status==='FAIL'});gates.push({name:'reproducibility',status:rep.summary.nonReproducibleGroups?'WARN':'PASS',blocking:false});const sufficient=stats.experiments.every(e=>e.variants.every(v=>v.sufficient));gates.push({name:'sample-sufficiency',status:sufficient?'PASS':'WARN',blocking:false});const unresolved=prov.summary?.unresolved||0;gates.push({name:'unresolved-evidence',status:unresolved<=CONFIG.maxUnresolved?'PASS':'FAIL',blocking:unresolved>CONFIG.maxUnresolved});const status=gates.some(g=>g.status==='FAIL'&&g.blocking)?'FAIL':gates.some(g=>g.status==='WARN')?'WARN':'PASS';return{schemaVersion:1,engine:CONFIG.engine,status,gates,summary:{experiments:stats.experiments.length,observations:stats.summary.observations,sufficientExperiments:stats.summary.sufficientExperiments,reproducibleGroups:rep.summary.reproducibleGroups,unresolved},promotion:'ADVISORY_ONLY',causalClaim:'NONE'};}
 function validate(p){const r=analyse(p),problems=[];if(r.causalClaim!=='NONE')problems.push('causal claim is prohibited');if(r.promotion!=='ADVISORY_ONLY')problems.push('promotion must remain advisory');for(const g of r.gates)if(!['PASS','WARN','FAIL'].includes(g.status))problems.push(`${g.name}: invalid status`);return{status:problems.length?'FAIL':'PASS',gateStatus:r.status,problems};}
 function main(a){const p=projectOf(a),r=analyse(p);console.log(JSON.stringify(r,null,2));if(a.includes('--validate')){const v=validate(p);console.log(JSON.stringify(v,null,2));if(v.status==='FAIL')process.exit(1)}}
-return {analyse,validate};})();
+return {main,analyse,validate};})();
 
 // (was scripts/evidence-retention.js)
 const evidenceRetention = (() => {
@@ -149,7 +149,7 @@ function save(p,r){const f=path.join(p,CONFIG.root,CONFIG.retentionFile);fs.mkdi
 function archive(p,approved=false,now=Date.now()){if(!approved)throw new Error('archival mutation requires explicit approval');const report=analyse(p,now);const archived=report.items.filter(x=>x.state==='ARCHIVED'&&x.retention==='ARCHIVE_RECOMMENDED'&&!x.id.startsWith('archived:')).map(x=>({...x,state:'ARCHIVED',archivedAt:new Date(now).toISOString()}));if(archived.length)save(p,{schemaVersion:1,engine:CONFIG.engine,type:'ARCHIVE_APPROVAL',approved:true,items:archived,causalClaim:'NONE'});return{status:'PASS',approved:true,archived:archived.length,causalClaim:'NONE'};}
 function validate(p){const r=analyse(p),problems=[];if(r.mutationPolicy!=='EXPLICIT_APPROVAL_ONLY')problems.push('mutation policy must require explicit approval');if(r.causalClaim!=='NONE')problems.push('causal claim is prohibited');for(const x of r.items)if(x.approvalRequired&&x.retention!=='ARCHIVE_RECOMMENDED')problems.push(`${x.id}: archive recommendation mismatch`);return{status:problems.length?'FAIL':'PASS',summary:r.summary,problems};}
 function main(a){const p=projectOf(a);if(a.includes('archive')){const r=archive(p,a.includes('--approve'));console.log(JSON.stringify(r,null,2));return}if(a.includes('--validate')){const v=validate(p);console.log(JSON.stringify(v,null,2));if(v.status==='FAIL')process.exit(1);return}const r=analyse(p);if(a.includes('--save'))save(p,r);console.log(JSON.stringify(r,null,2));}
-return {ageDays,classify,analyse,save,archive,validate};})();
+return {main,ageDays,classify,analyse,save,archive,validate};})();
 
 // (was scripts/evidence-archive-index.js)
 const evidenceArchiveIndex = (() => {
@@ -163,7 +163,7 @@ function build(p){const exec=new Map(execution.read(p).map(x=>[x.id,x]));const e
 function save(p,r){const f=path.join(p,CONFIG.root,CONFIG.indexFile);fs.mkdirSync(path.dirname(f),{recursive:true});fs.appendFileSync(f,JSON.stringify(r)+'\n');return r;}
 function validate(p){const r=build(p),problems=[];if(r.causalClaim!=='NONE')problems.push('causal claim is prohibited');if(r.mutationPolicy!=='INDEX_ONLY')problems.push('index mutation policy mismatch');for(const x of r.items){if(!x.executionId)problems.push('missing execution reference');if(!x.executionExists)problems.push(`${x.indexId}: orphan execution reference`);}return{status:problems.length?'FAIL':'PASS',summary:r.summary,problems};}
 function main(a){const p=projectOf(a),r=build(p);if(a.includes('--validate')){const v=validate(p);console.log(JSON.stringify(v,null,2));if(v.status==='FAIL')process.exit(1);return}if(a.includes('--save'))save(p,r);console.log(JSON.stringify(r,null,2));}
-return {retentionRows,build,save,validate};})();
+return {main,retentionRows,build,save,validate};})();
 
 // (was scripts/archive-integrity.js)
 const archiveIntegrity = (() => {
@@ -174,7 +174,7 @@ function projectOf(a){return path.resolve((a.find(x=>x.startsWith('--project='))
 function readJsonl(p,name){const f=path.join(p,CONFIG.root,name);if(!fs.existsSync(f))return[];return fs.readFileSync(f,'utf8').split(/\r?\n/).filter(Boolean).slice(-CONFIG.maxRecords).flatMap(x=>{try{return[JSON.parse(x)]}catch{return[]}})}
 function check(p){const exec=readJsonl(p,CONFIG.executionFile),idx=readJsonl(p,CONFIG.indexFile),ret=readJsonl(p,CONFIG.retentionFile);const execIds=new Set(exec.map(x=>x.id));const approved=new Set();for(const e of ret.filter(x=>x.type==='ARCHIVE_APPROVAL'&&x.approved===true))for(const x of e.items||[])approved.add(x.id);const seen=new Map(),problems=[];for(const x of idx){if(!x.executionId)problems.push('index entry missing executionId');if(CONFIG.requireExecutionReference&&!execIds.has(x.executionId))problems.push(`${x.indexId||x.executionId}: missing execution reference`);if(!approved.has(x.executionId))problems.push(`${x.indexId||x.executionId}: no matching ARCHIVE_APPROVAL`);const prior=seen.get(x.executionId);if(prior&&JSON.stringify({...prior,indexId:undefined})!==JSON.stringify({...x,indexId:undefined}))problems.push(`${x.executionId}: conflicting duplicate index entries`);seen.set(x.executionId,x);if(x.causalClaim!=='NONE')problems.push(`${x.indexId||x.executionId}: causal claim is prohibited`);}return{schemaVersion:1,engine:CONFIG.engine,generatedAt:new Date().toISOString(),status:problems.length?'FAIL':'PASS',summary:{executionRecords:exec.length,indexEntries:idx.length,approvedReferences:approved.size,checkedEntries:idx.length},problems,causalClaim:'NONE'};}
 function main(a){const p=projectOf(a),r=check(p);console.log(JSON.stringify(r,null,2));if(a.includes('--validate')&&r.status==='FAIL')process.exit(1)}
-return {readJsonl,check};})();
+return {main,readJsonl,check};})();
 
 // ---------------------------------------------------------------- CLI router
 const ROUTES = {

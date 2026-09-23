@@ -291,7 +291,8 @@ test("learning loop records successful execution as history, not a rule", () => 
 // ------------------------------------------------------------ regression registry + decision reconciliation v2.11
 
 test("regression registry detects recurring findings and targeted validation profiles", () => {
-  const registry = require(path.join(SCRIPTS, "regression-registry.js"));
+  const regression = require(path.join(SCRIPTS, "regression.js"));
+  const registry = regression.regressionRegistry;
   const tmp = makeTmp();
   fs.mkdirSync(path.join(tmp, "memory", "lessons"), { recursive: true });
   fs.writeFileSync(path.join(tmp, "memory", "lessons", "a.md"), "---\nid: L1\ntype: lesson\nscope: project\npriority: high\nconfidence: high\nstatus: active\nfingerprint: regression:abc\n---\n# Dropdown regression\nDropdown regression in forms.\n");
@@ -302,7 +303,8 @@ test("regression registry detects recurring findings and targeted validation pro
 });
 
 test("regression registry flags overlapping decision and constraint evidence", () => {
-  const registry = require(path.join(SCRIPTS, "regression-registry.js"));
+  const regression = require(path.join(SCRIPTS, "regression.js"));
+  const registry = regression.regressionRegistry;
   const tmp = makeTmp();
   fs.mkdirSync(path.join(tmp, "memory", "decisions"), { recursive: true });
   fs.mkdirSync(path.join(tmp, ".faif", "learning"), { recursive: true });
@@ -313,7 +315,8 @@ test("regression registry flags overlapping decision and constraint evidence", (
 });
 
 test("decision reconciliation creates an accepted ADR only when apply is explicit", () => {
-  const registry = require(path.join(SCRIPTS, "regression-registry.js"));
+  const regression = require(path.join(SCRIPTS, "regression.js"));
+  const registry = regression.regressionRegistry;
   const tmp = makeTmp();
   fs.mkdirSync(path.join(tmp, "memory", "decisions"), { recursive: true });
   fs.mkdirSync(path.join(tmp, "docs", "adr"), { recursive: true });
@@ -343,7 +346,7 @@ test("evidence quality scores strong deterministic evidence as high", () => {
 });
 
 test("adaptive validation recommends profiles with repeated catches", () => {
-  const adaptive = require(path.join(SCRIPTS, "adaptive-validation.js"));
+  const adaptive = require(path.join(SCRIPTS, "validation-intel.js")).adaptiveValidation;
   const tmp = makeTmp();
   adaptive.record(tmp, { profiles: ["forms"], outcome: "CAUGHT", task: "form regression" });
   adaptive.record(tmp, { profiles: ["forms"], outcome: "CAUGHT", task: "form regression" });
@@ -353,7 +356,7 @@ test("adaptive validation recommends profiles with repeated catches", () => {
 });
 
 test("adaptive validation marks low-yield profiles for review", () => {
-  const adaptive = require(path.join(SCRIPTS, "adaptive-validation.js"));
+  const adaptive = require(path.join(SCRIPTS, "validation-intel.js")).adaptiveValidation;
   const tmp = makeTmp();
   adaptive.record(tmp, { profiles: ["styling"], outcome: "MISSED" });
   adaptive.record(tmp, { profiles: ["styling"], outcome: "MISSED" });
@@ -1995,7 +1998,7 @@ test("self-review blocks protected paths and excessive scope", () => {
 
 test("validation outcome attribution records explicit outcomes and computes bounded effectiveness", () => {
   const tmp = makeTmp();
-  const attribution = require(path.join(SCRIPTS, "validation-outcome-attribution.js"));
+  const attribution = require(path.join(SCRIPTS, "validation-intel.js")).validationOutcomeAttribution;
   attribution.record(tmp, { fingerprint: "regression:form-1", profiles: ["forms"], outcome: "CAUGHT", testAdded: false });
   attribution.record(tmp, { fingerprint: "regression:form-1", profiles: ["forms"], outcome: "PASS", testAdded: true, regressionOutcome: "PREVENTED" });
   const rows = attribution.aggregate(tmp);
@@ -2007,9 +2010,9 @@ test("validation outcome attribution records explicit outcomes and computes boun
 
 test("test effectiveness requires observed test-added evidence", () => {
   const tmp = makeTmp();
-  const attribution = require(path.join(SCRIPTS, "validation-outcome-attribution.js"));
+  const attribution = require(path.join(SCRIPTS, "validation-intel.js")).validationOutcomeAttribution;
   for (let i = 0; i < 3; i++) attribution.record(tmp, { fingerprint: "regression:r1", profiles: ["forms"], outcome: "PASS", testAdded: true, regressionOutcome: i === 2 ? "PREVENTED" : "REOCCURRED" });
-  const effectiveness = require(path.join(SCRIPTS, "test-effectiveness.js"));
+  const effectiveness = require(path.join(SCRIPTS, "validation-intel.js")).testEffectiveness;
   const r = effectiveness.build(tmp);
   assert.equal(r.items.length, 1);
   assert.equal(r.items[0].status, "INEFFECTIVE");
@@ -2020,7 +2023,7 @@ test("causal evidence graph is bounded and labels edges as evidence rather than 
   fs.mkdirSync(path.join(tmp, ".faif"), { recursive: true });
   fs.writeFileSync(path.join(tmp, ".faif", "runtime-events.jsonl"), JSON.stringify({ type: "runtime.start", task: "fix dropdown" }) + "\n");
   fs.writeFileSync(path.join(tmp, ".faif", "runtime-state.json"), JSON.stringify({ task: "fix dropdown", impact: { changedFiles: ["src/Dropdown.tsx"] }, attempts: [{ attempt: 1, verification: { status: "PASS" } }], regression: { recurring: 1, targetedProfiles: ["forms"] }, testSynthesis: { candidates: 1 } }));
-  const graph = require(path.join(SCRIPTS, "causal-evidence-graph.js"));
+  const graph = require(path.join(SCRIPTS, "validation-intel.js")).causalEvidenceGraph;
   const r = graph.build(tmp);
   assert.ok(r.nodes.some(n => n.type === "task"));
   assert.ok(r.nodes.some(n => n.type === "change"));
@@ -2031,7 +2034,7 @@ test("causal evidence graph is bounded and labels edges as evidence rather than 
 
 test("validation portfolio never drops required gates", () => {
   const tmp = makeTmp();
-  const portfolio = require(path.join(SCRIPTS, "validation-portfolio.js"));
+  const portfolio = require(path.join(SCRIPTS, "validation-intel.js")).validationPortfolio;
   const r = portfolio.optimize(tmp, ["typecheck", "test", "build"]);
   assert.ok(r.gates.includes("typecheck"));
   assert.ok(r.gates.includes("test"));
@@ -2043,7 +2046,7 @@ test("validation portfolio never drops required gates", () => {
 // ------------------------------------------------- v2.13 validation policy learning + test synthesis
 
 test("validation policy learning builds explicit policies from accepted decisions and recurring regressions", () => {
-  const learner = require(path.join(SCRIPTS, "validation-policy-learning.js"));
+  const learner = require(path.join(SCRIPTS, "validation-intel.js")).validationPolicyLearning;
   const tmp = makeTmp();
   fs.mkdirSync(path.join(tmp, "memory", "decisions"), { recursive: true });
   fs.mkdirSync(path.join(tmp, "memory", "lessons"), { recursive: true });
@@ -2057,7 +2060,7 @@ test("validation policy learning builds explicit policies from accepted decision
 });
 
 test("validation policy learning never weakens an explicit validation set", () => {
-  const learner = require(path.join(SCRIPTS, "validation-policy-learning.js"));
+  const learner = require(path.join(SCRIPTS, "validation-intel.js")).validationPolicyLearning;
   const tmp = makeTmp();
   const r = learner.build(tmp);
   assert.ok(Array.isArray(r.policies));
@@ -2066,7 +2069,7 @@ test("validation policy learning never weakens an explicit validation set", () =
 });
 
 test("regression test synthesis creates evidence-only candidates and makes no claim that tests exist", () => {
-  const synth = require(path.join(SCRIPTS, "regression-test-synthesis.js"));
+  const synth = require(path.join(SCRIPTS, "regression.js")).regressionTestSynthesis;
   const tmp = makeTmp();
   fs.mkdirSync(path.join(tmp, "memory", "lessons"), { recursive: true });
   for (const n of ["a", "b"]) fs.writeFileSync(path.join(tmp, "memory", "lessons", `${n}.md`), `---\ntype: lesson\nstatus: active\nfingerprint: regression:dropdown-1\n---\n# Dropdown regression\nDropdown form regression when selecting an option.\n`);
@@ -2377,4 +2380,17 @@ test("v2.23 archive integrity requires approval and existing execution reference
   const ai=require(path.join(SCRIPTS, "evidence.js")).archiveIntegrity; assert.equal(ai.check(tmp).status,"PASS");
   fs.writeFileSync(path.join(dir,"archive-index.jsonl"),JSON.stringify({indexId:"archive-missing",executionId:"missing",causalClaim:"NONE"})+"\n");
   assert.equal(ai.check(tmp).status,"FAIL");
+});
+test("C1 dispatchers expose main for every routes-table entry (regresses TypeError on npm run <disp> -- <cmd>)", () => {
+  const d = ["experiment.js", "evidence.js", "replication.js", "validation-intel.js"];
+  for (const f of d) {
+    const src = fs.readFileSync(path.join(SCRIPTS, f), "utf8");
+    const mod = require(path.join(SCRIPTS, f));
+    const ns = [...src.matchAll(/\(r\) => (\w+)\.main\(/g)].map((m) => m[1]);
+    assert.ok(ns.length > 0, f + ": no (.main) route calls parsed");
+    for (const s of new Set(ns)) {
+      const m = mod[s];
+      assert.ok(m && typeof m.main === "function", f + ": " + s + ".main is not exported");
+    }
+  }
 });

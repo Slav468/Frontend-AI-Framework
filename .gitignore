@@ -18,3 +18,11 @@ docs/coverage-report.html
 # FAIF Agent Runtime operational state
 .faif/runtime-state.json
 .faif/runtime-events.jsonl
+# Temporary build / smoke scripts (not shipped)
+# - .tmp-cli-smoke.js — regression group 5 dispatcher smoke (committed with group 5)
+# - .tmp-fix-main.js — dispatcher main() repair helper (committed with group 5)
+# - .tmp-merge-validation-intel.js — merge helper for validation-intel consolidation (committed with group 4)
+# - .tmp-pkg-validation-intel.js — package.json surgery marker (committed with group 4)
+# - .tmp-rewire-validation-intel.js — require rewire marker (committed with group 4)
+# - .tmp-usage-validation-intel.js — usage doc rewrite marker (committed with group 4)
+.tmp-*

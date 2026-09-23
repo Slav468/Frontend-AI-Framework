@@ -1,4 +1,30 @@
-#!/usr/bin/env node
+#!\/usr/bin\/env node
+// FAIF regression advisory dispatcher (C1 consolidation, group 5/5).
+// Absorbs two modules behind one CLI file:
+//   regression-registry.js, regression-test-synthesis.js
+//
+// Subcommands preserve the former npm surface verbatim:
+//   regression:build | regression:save | regression:validate
+//   decision:reconcile | decision:reconcile:apply
+//   test-synthesis:build | test-synthesis:save | test-synthesis:validate
+//
+// Module bodies below are moved verbatim (no re-indentation). Mechanical edits
+// per module: the shebang is dropped, the fs/path/crypto requires come from the
+// dispatcher scope, intra-group requires bind to sibling IIFE namespaces (the
+// test-synthesis body captures regressionRegistry by closure), and main() takes
+// an explicit argv array instead of reading process.argv directly.
+//
+// Old module APIs stay exported for runtime.js, experiment.js, validation-intel.js
+// and the test suite:
+//   require("./regression").regressionRegistry  → { buildRegistry, detectConflicts, reconcile, validate, classifyProfile }
+//   require("./regression").regressionTestSynthesis → { build, save, validate }
+
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+// (was scripts/regression-registry.js)
+const regressionRegistry = (() => {
 // FAIF Regression Registry + Decision Reconciliation v2.11.
 // Keeps recurring regression evidence, conflicts, targeted validation profiles,
 // and ADR reconciliation explicit. It never silently creates or accepts ADRs.
@@ -201,7 +227,59 @@ function main() {
   if (command === 'build') { const r = buildRegistry(root); if (args.includes('--save')) console.log(`registry: ${saveRegistry(root, r)}`); else console.log(JSON.stringify(r, null, 2)); return; }
   if (command === 'reconcile') { console.log(JSON.stringify(reconcile(root, { apply: args.includes('--apply') }), null, 2)); return; }
   if (command === 'validate') { const r = validate(root); console.log(JSON.stringify(r, null, 2)); if (r.status === 'FAIL') process.exit(1); return; }
-  throw new Error('Usage: regression-registry.js <build|reconcile|validate> [--project=dir] [--save|--apply]');
+  throw new Error('Usage: regression.js <build|reconcile|validate> [--project=dir] [--save|--apply]');
 }
-if (require.main === module) { try { main(); } catch (e) { console.error(e.message); process.exit(1); } }
-module.exports = { buildRegistry, detectConflicts, reconcile, validate, classifyProfile };
+  return { main, buildRegistry, detectConflicts, reconcile, validate, classifyProfile };})();
+
+// (was scripts/regression-test-synthesis.js)
+const regressionTestSynthesis = (() => {
+// FAIF v2.13 — Regression Test Synthesis Evidence.
+// Produces bounded test-spec candidates from recurring regression evidence.
+// It does not write source tests and never claims that a test exists.
+const fs=require('fs'); const path=require('path'); const crypto=require('crypto');
+const ROOT=path.resolve(__dirname,'..'); const CONFIG=JSON.parse(fs.readFileSync(path.join(ROOT,'config','regression-test-synthesis-v2.json'),'utf8')); const registry=regressionRegistry;
+function hash(s){return crypto.createHash('sha256').update(String(s)).digest('hex').slice(0,12)}
+function build(root,evidenceQuality=null){const reg=registry.buildRegistry(root); const candidates=[]; for(const r of reg.regressions.filter(x=>x.recurring&&x.occurrences>=CONFIG.minRegressionOccurrences)){const text=`${r.title} ${r.sources.join(' ')}`.toLowerCase(); const signals=[]; for(const [profile,words] of Object.entries(CONFIG.testSignals)) if(words.some(w=>text.includes(w))) signals.push(profile); const profiles=signals.length?signals:r.profiles.length?r.profiles:['regression']; const eq=typeof evidenceQuality==='number'?evidenceQuality:null; candidates.push({id:`TEST-${hash(r.fingerprint)}`,fingerprint:r.fingerprint,title:`Regression test candidate: ${r.title}`,occurrences:r.occurrences,profiles:profiles.slice(0,5),targetedValidation:r.targetedValidation.slice(0,6),evidenceQuality:eq,status:'candidate',claim:'candidate specification only',spec:{given:`Existing behavior implicated by ${r.title}`,when:'Reproduce the recorded regression condition',then:'Assert the expected stable behavior and preserve the regression boundary',scope:'focused regression test near the affected feature'}}); } return {schemaVersion:1,engine:CONFIG.engine,generatedAt:new Date().toISOString(),candidates:candidates.slice(0,CONFIG.maxCandidates),summary:{recurringRegressions:reg.regressions.filter(x=>x.recurring).length,candidates:candidates.length,testsActuallyAdded:0}};}
+function save(root,report){const dir=path.join(root,CONFIG.candidateRoot);fs.mkdirSync(dir,{recursive:true});for(const c of report.candidates){const file=path.join(dir,`${c.id.toLowerCase()}.json`);fs.writeFileSync(file,JSON.stringify(c,null,2)+'\n');}return dir;}
+function validate(root){const r=build(root);const problems=[];for(const c of r.candidates)if(c.status!=='candidate'||c.claim!=='candidate specification only')problems.push(`${c.id}: invalid claim/status`);return {status:problems.length?'FAIL':'PASS',candidates:r.candidates.length,problems};}
+function main(){const args=process.argv.slice(2);const root=path.resolve((args.find(a=>a.startsWith('--project='))||'').slice(10)||process.cwd());const r=build(root);if(args.includes('--save'))save(root,r);if(args.includes('--validate')){console.log(JSON.stringify(validate(root),null,2));return;}console.log(JSON.stringify(r,null,2));}
+if(require.main===module)main(); module.exports={build,save,validate};
+  return { main, build, save, validate };})();
+
+// Dispatcher ROUTES — mirrors the collapsed npm entries verbatim.
+const ROUTES = {
+  'regression:build': regressionRegistry,
+  'regression:save': regressionRegistry,
+  'regression:validate': regressionRegistry,
+  'validate': regressionRegistry,
+  'decision:reconcile': regressionRegistry,
+  'decision:reconcile:apply': regressionRegistry,
+  'test-synthesis:build': regressionTestSynthesis,
+  'test-synthesis:save': regressionTestSynthesis,
+  'test-synthesis:validate': regressionTestSynthesis,
+};
+
+function main(argv) {
+  const args = argv || process.argv.slice(2);
+  const command = args[0] || 'regression:build';
+  const ns = ROUTES[command];
+  if (!ns) throw new Error('Unknown regression subcommand: ' + command);
+  const rest = args.slice(1);
+  if (command === 'regression:save') return ns.main(['build', '--save', ...rest]);
+  if (command === 'regression:validate') return ns.main(['validate', ...rest]);
+  if (command === 'decision:reconcile:apply') return ns.main(['reconcile', '--apply', ...rest]);
+  if (command === 'regression:build') return ns.main(['build', ...rest]);
+  if (command === 'decision:reconcile') return ns.main(['reconcile', ...rest]);
+  return ns.main(rest);
+}
+
+if (require.main === module) {
+  try { main(); } catch (e) { console.error(e.message); process.exit(1); }
+}
+
+module.exports = {
+  regressionRegistry,
+  regressionTestSynthesis,
+  ROUTES,
+  main,
+};

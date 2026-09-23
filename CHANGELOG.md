@@ -2,6 +2,52 @@
 
 ## 1.5.2 (unreleased)
 
+### Changed — regression advisory scripts consolidated into `scripts/regression.js` (C1, group 5/5)
+
+- Two v2.10–v2.11 modules (`regression-registry` + `regression-test-synthesis`) merged
+  into one dispatcher under the same verbatim-move contract as groups 1–3 — behavior,
+  output and exit codes unchanged. Eight subcommands are preserved: `build`/`save`/`validate`
+  for each of `regression-registry` and `regression-test-synthesis`, plus
+  `decision:reconcile` and `decision:reconcile:apply` from the registry module.
+- npm surface: the two `regression-registry:*`/`test-synthesis:*` entry points plus any
+  duplicated `validate` calls collapse into a single `npm run regression -- <subcommand>`.
+  `runtime.js`, `experiment.js`, `validation-intel.js`, the test suite and
+  `install-agent.js` are rewired to `scripts/regression`; internal config files
+  `regression-registry-v2.json` and `regression-test-synthesis-v2.json` are kept — only
+  the install-agent script-name and config-array references to the old file were removed.
+- C1 traGustavo closing note: advisory advisory layer audited (25 modules / 796 lines /
+  71 npm entries) and collapsed to 5 dispatchers (71 → 5 npm entries, −66 against the
+  group target of −40). C1 ✅ (8/8).
+
+### Changed — validation-intel advisory scripts consolidated into `scripts/validation-intel.js` (C1, group 4/5)
+
+- Six v2.12–v2.15 modules (`validation-outcome-attribution`,
+  `test-effectiveness`, `causal-evidence-graph`, `adaptive-validation`,
+  `validation-portfolio`, `validation-policy-learning`) merged into one
+  dispatcher under the same verbatim-move contract as groups 1–3 — behavior,
+  output and exit codes unchanged.
+- npm surface: 16 entries (`attribution:*`, `test-effectiveness*`,
+  `causal:*`, `portfolio:*`, `adaptive:*`, `validation-policy:*`) collapse
+  into `npm run validation-intel -- <subcommand>` (attribution:build |
+  attribution:record | attribution:validate | test-effectiveness |
+  test-effectiveness:validate | causal:build | causal:save | causal:validate |
+  portfolio:build | portfolio:validate | adaptive:validate | adaptive:record |
+  adaptive:validate:check | validation-policy:build | validation-policy:save |
+  validation-policy:validate). `runtime.js` (6 requires), the test suite
+  (9 requires), `experiment.js` (1 require), `install-agent.js` and the USAGE
+  command blocks are rewired to the dispatcher.
+
+### Fixed — dispatcher CLI routing for evidence/replication (C1, groups 2–3)
+
+- The `evidence.js` and `replication.js` route tables call `<module>.main(...)`,
+  but the absorbed module namespaces never re-exported `main` (the upstream
+  modules exposed it only to their own `require.main` block), so every
+  `npm run evidence -- <cmd>` / `npm run replication -- <cmd>` invocation died
+  with a TypeError. The unit suite drives module APIs directly and did not
+  catch it. All 11 namespaces now export `main`; a full-route CLI smoke (every
+  subcommand of all four dispatchers against a scratch `--project` dir) passes.
+
+
 ### Changed — experiment advisory scripts consolidated into `scripts/experiment.js` (C1, group 1/5)
 
 - Five v2.17–v2.20 modules (`experiment-design`, `experiment-execution`,

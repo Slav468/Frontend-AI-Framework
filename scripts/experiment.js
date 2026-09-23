@@ -30,7 +30,7 @@ const design = (() => {
 // FAIF v2.17 — Experiment Design.
 // Produces explicit experiment plans; it never runs experiments or claims causality.
 const CONFIG = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config', 'experiment-design-v2.json'), 'utf8'));
-const registry = require('./regression-registry'); const portfolio = require('./validation-portfolio');
+const registry = require('./regression').regressionRegistry; const portfolio = require('./validation-intel').validationPortfolio;
 function projectOf(a){return path.resolve((a.find(x=>x.startsWith('--project='))||'').slice(10)||process.cwd());}
 function hash(s){return crypto.createHash('sha256').update(String(s)).digest('hex').slice(0,12)}
 function read(p){const f=path.join(p,CONFIG.root,CONFIG.designFile);if(!fs.existsSync(f))return[];return fs.readFileSync(f,'utf8').split(/\r?\n/).filter(Boolean).slice(-CONFIG.maxDesigns).flatMap(x=>{try{return[JSON.parse(x)]}catch{return[]}})}
