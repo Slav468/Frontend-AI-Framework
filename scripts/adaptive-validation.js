@@ -34,7 +34,7 @@ function recommend(project, profiles = []) {
   const rows = profiles.map(p => stats.find(x => x.profile === p) || { profile: p, observations: 0, caught: 0, missed: 0, passes: 0, catchRate: 0, confidence: 'insufficient' });
   const recommended = rows.filter(r => r.observations >= CONFIG.minObservations && r.catchRate >= CONFIG.successThreshold).sort((a,b) => b.catchRate - a.catchRate).slice(0, CONFIG.maxRecommendedProfiles).map(r => r.profile);
   const review = rows.filter(r => r.observations >= CONFIG.minObservations && r.catchRate < CONFIG.failureThreshold).map(r => r.profile);
-  return { schemaVersion: 1, engine: CONFIG.engine, profiles: rows, recommended, review }; 
+  return { schemaVersion: 1, engine: CONFIG.engine, profiles: rows, recommended, review };
 }
 function build(project, profiles = []) { return recommend(project, profiles); }
 function validate(project) {

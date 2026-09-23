@@ -4,7 +4,7 @@
   "private": true,
   "description": "Canonical frontend engineering rules, standards, skills and workflows for AI coding agents (agent-agnostic).",
   "scripts": {
-    "validate": "node scripts/mdcheck.js && node scripts/fmcheck.js && node scripts/refscheck.js . root && node scripts/yamlcheck.js && node scripts/simcheck.js && node scripts/linkcheck.js && node scripts/coverage.js --check && node scripts/count.js --check && node scripts/usage-sync-check.js && node scripts/evals-check.js && node scripts/evals-staleness.js && node scripts/regression-registry.js validate",
+    "validate": "node scripts/mdcheck.js && node scripts/fmcheck.js && node scripts/refscheck.js . root && node scripts/yamlcheck.js && node scripts/simcheck.js && node scripts/linkcheck.js && node scripts/stylecheck.js && node scripts/coverage.js --check && node scripts/count.js --check && node scripts/usage-sync-check.js && node scripts/evals-check.js && node scripts/evals-staleness.js && node scripts/regression-registry.js validate",
     "validate:fast": "node scripts/validate-parallel.js --check",
     "validate:cline": "node scripts/refscheck.js . cline",
     "install:cline": "node scripts/install-agent.js cline",
@@ -17,6 +17,7 @@
     "report-gap": "node scripts/report-gap.js",
     "onboard": "node scripts/onboard.js",
     "health": "node scripts/health.js",
+    "stylecheck": "node scripts/stylecheck.js",
     "evals:check": "node scripts/evals-check.js",
     "evals:staleness": "node scripts/evals-staleness.js",
     "evals:run": "node scripts/run-evals.js && node scripts/prune-evals-results.js",

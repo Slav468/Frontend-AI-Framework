@@ -92,7 +92,7 @@ function renderHandoff(runtime) {
     `Replication queue: ${runtime.replicationQueue?.summary?.eligible ?? 0} eligible / ${runtime.replicationQueue?.summary?.blocked ?? 0} blocked`,
     `Evidence retention: ${runtime.evidenceRetention?.summary?.archiveRecommended ?? 0} archive recommendations`,
     `Worker results: ${runtime.workerResultReconciliation?.matched?.length ?? 0} reconciled`,
-    `Archive integrity: ${runtime.archiveIntegrity?.status || 'UNKNOWN'} (${runtime.archiveIntegrity?.summary?.checkedEntries ?? 0} checked)`, 
+    `Archive integrity: ${runtime.archiveIntegrity?.status || 'UNKNOWN'} (${runtime.archiveIntegrity?.summary?.checkedEntries ?? 0} checked)`,
     `Conventions: ${(runtime.context?.repository?.conventionMiner?.conventions || []).map(c => `${c.kind}=${c.value}`).join('; ') || 'none'}`,
     `Dependency compatibility: ${(runtime.context?.repository?.dependencyIntelligence?.compatibility || []).map(c => `${c.rule}:${c.status}`).join('; ') || 'none'}`,
     `Review checks: ${(runtime.constraints?.review?.checks || []).join(', ') || 'standard'}`,

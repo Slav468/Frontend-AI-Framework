@@ -2,6 +2,28 @@
 
 ## 1.5.2 (unreleased)
 
+### Added — zero-dependency script style gate (B1)
+
+- `scripts/stylecheck.js` freezes the style of every `scripts/**/*.js` file
+  (77 files, the test suite included) with six rules: spaces-only
+  indentation, no trailing whitespace, LF-only line endings
+  (`.gitattributes` pins `eol=lf`), exactly one final newline, no BOM, and no
+  mixed `'…'`/`"…"` quotes among `require()`/`import` specifiers inside one
+  file. Both legacy file-wide quote styles are allowed on purpose — the rule
+  catches an editor rewriting only SOME specifiers, the churn class this
+  suite has already seen once.
+- The quote rule runs on a lexical scan (strings, comments, template and
+  regex literals are skipped), so fixture code embedded in
+  `scripts/test/run-tests.js` cannot trip it — and no ESLint/Prettier
+  dependency enters the zero-dependency root.
+- `--fix` repairs the mechanical classes (trailing whitespace, CRLF, the
+  final newline, BOM); tabs and mixed quotes stay report-only. The baseline
+  was normalized: 14 files touched, exactly one line each (12 missing final
+  newlines, 2 trailing-space lines) — nothing else changed.
+- Wired as `npm run stylecheck` and into `npm run validate` (hence CI).
+  Five new tests cover the OK/FAIL paths, `--fix`, mask safety and the real
+  repo staying clean.
+
 ### Added — eval result provenance gate (A3)
 
 - `scripts/run-evals.js` emits a provenance frontmatter block (`eval`,

@@ -9,6 +9,9 @@
 //      trigger fields, unresolved includes, unknown layout and README/MANIFEST drift.
 //   4. new scripts: validate-parallel, detect-context, examples/run-ci all parse.
 //   5. detect-context detects stack from a package.json fixture.
+//   6. stylecheck (B1) freezes scripts/ style: the real repo stays clean, and
+//      fixtures fail on tabs / trailing spaces / CRLF / torn final newline /
+//      BOM / mixed require quotes while --fix repairs the mechanical classes.
 //
 // Run: npm test
 
@@ -1342,6 +1345,72 @@ test("health.js skips the tag check when HEAD carries no release tag", () => {
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /skipped — HEAD carries no vX\.Y\.Z release tag/);
   assert.doesNotMatch(r.stdout, /\[tag-drift\]/);
+});
+
+// --- stylecheck (B1): the zero-dep style gate over scripts/**/*.js ---------
+
+test("stylecheck.js is green on the real repo", () => {
+  const r = run("stylecheck.js", [], { cwd: ROOT, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /stylecheck: OK/);
+});
+
+test("stylecheck.js flags tabs, trailing whitespace, a torn final newline and mixed quotes", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "stylecheck.js");
+  fs.writeFileSync(
+    path.join(tmp, "scripts", "bad.js"),
+    "const a = require(\"fs\");\n\tconst b = require('./b');   \nconst c = 1;"
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "stylecheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /\[no-tabs-in-indent\]/);
+  assert.match(r.stdout, /\[no-trailing-whitespace\]/);
+  assert.match(r.stdout, /\[final-newline\]/);
+  assert.match(r.stdout, /\[require-quote-consistency\]/);
+});
+
+test("stylecheck.js --fix repairs mechanical classes and leaves tabs manual", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "stylecheck.js");
+  fs.writeFileSync(path.join(tmp, "scripts", "mech.js"), "const x = 1;   \n\n");
+  let r = spawnSync(node, [path.join(tmp, "scripts", "stylecheck.js"), "--fix"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(fs.readFileSync(path.join(tmp, "scripts", "mech.js"), "utf8"), "const x = 1;\n");
+  fs.writeFileSync(path.join(tmp, "scripts", "bad.js"), "const a = 1;\n\tconst b = 2;\n");
+  r = spawnSync(node, [path.join(tmp, "scripts", "stylecheck.js"), "--fix"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /\[no-tabs-in-indent\]/);
+  assert.doesNotMatch(r.stdout, /\[no-trailing-whitespace\]/);
+});
+
+test("stylecheck.js ignores quote samples inside strings, templates and regexes", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "stylecheck.js");
+  const lines = [
+    "const fs = require(\"fs\");",
+    "const sample = \"require('x') from './y'\";",
+    "const tpl = `a ${1 + 1} import('z') b`;",
+    "const parts = \"a/b\".split(/'/);",
+    "console.log(fs, sample, tpl, parts);",
+  ];
+  fs.writeFileSync(path.join(tmp, "scripts", "sample.js"), lines.join("\n") + "\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "stylecheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test("stylecheck.js flags BOM and CRLF, --fix normalizes both", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "stylecheck.js");
+  const f = path.join(tmp, "scripts", "crlf.js");
+  fs.writeFileSync(f, "\uFEFFconst a = 1;\r\n");
+  let r = spawnSync(node, [path.join(tmp, "scripts", "stylecheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /\[no-bom\]/);
+  assert.match(r.stdout, /\[lf-only\]/);
+  r = spawnSync(node, [path.join(tmp, "scripts", "stylecheck.js"), "--fix"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(fs.readFileSync(f, "utf8"), "const a = 1;\n");
 });
 
 test("release.js bumps version mentions in README/USAGE docs", () => {
