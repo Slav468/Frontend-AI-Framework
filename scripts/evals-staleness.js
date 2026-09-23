@@ -13,7 +13,15 @@
 // the newest `## X.Y.Z (YYYY-MM-DD)` heading of CHANGELOG.md. Missing results
 // count as infinitely stale.
 //
-// Exit 0 on success, 1 on stale/missing under --strict.
+// Provenance rule (A3): the newest result file must verify its frontmatter
+// (--- block with eval/date/commit/agent/model/validated_by): commit is a
+// real SHA and agent/model/validated_by are filled in (the `<заполнить>`
+// template placeholder counts as unfilled). An unverified newest result is
+// reported as unverified and fails under --strict; pre-gate results were
+// backfilled (commit = the commit that introduced the file, unknowable
+// fields = the explicit `unknown-pre-a3` marker — never invented).
+//
+// Exit 0 on success, 1 on stale/missing/unverified under --strict.
 
 const fs = require("fs");
 const path = require("path");
@@ -66,7 +74,33 @@ function listEvals(evalsDir) {
     .sort();
 }
 
-/** Results per eval id: [{ date, score }] from docs/evals/results/. */
+// Provenance gate (A3): same rule as scripts/run-evals.js — frontmatter must
+// carry a real commit SHA and filled-in human fields to count as verified.
+function parseProvenance(text) {
+  const t = text.replace(/\r\n/g, "\n");
+  const fm = t.match(/^---\n([\s\S]*?)\n---/);
+  if (!fm) return { valid: false, reason: "no provenance frontmatter" };
+  const get = (k) => {
+    const m = fm[1].match(new RegExp("^" + k + ":\\s*(.+)$", "m"));
+    if (!m) return null;
+    return m[1]
+      .trim()
+      .replace(/^"([\s\S]*)"$/, (_, inner) => inner.replace(/\\"/g, '"'));
+  };
+  const commit = get("commit");
+  if (commit == null) return { valid: false, reason: "missing commit" };
+  if (!/^[0-9a-f]{7,40}$/i.test(commit))
+    return { valid: false, reason: `commit is not a sha: ${commit}` };
+  for (const k of ["agent", "model", "validated_by"]) {
+    const v = get(k);
+    if (v == null || v === "") return { valid: false, reason: `missing ${k}` };
+    if (v === "<заполнить>")
+      return { valid: false, reason: `${k} not filled in` };
+  }
+  return { valid: true };
+}
+
+/** Results per eval id: [{ file, date, score, valid, invalidReason }]. */
 function listResults(resultsDir) {
   const byId = new Map();
   if (!fs.existsSync(resultsDir)) return byId;
@@ -76,7 +110,9 @@ function listResults(resultsDir) {
     if (!id) continue;
     let date = (f.match(/(\d{4}-\d{2}-\d{2})\.md$/) || [])[1] || null;
     let score = null;
-    const text = fs.readFileSync(path.join(resultsDir, f), "utf8");
+    const text = fs
+      .readFileSync(path.join(resultsDir, f), "utf8")
+      .replace(/\r\n/g, "\n");
     if (!date) {
       const hm = text.match(/^# Результат (EVAL-\d+) — (\d{4}-\d{2}-\d{2})/m);
       if (hm) date = hm[2];
@@ -84,8 +120,11 @@ function listResults(resultsDir) {
     const sm = text.match(/^- \*\*Счёт\*\*: (\d+\/\d+)\s*$/m);
     if (sm) score = sm[1];
     if (!date) date = "unknown";
+    const prov = parseProvenance(text);
     if (!byId.has(id)) byId.set(id, []);
-    byId.get(id).push({ file: f, date, score });
+    byId
+      .get(id)
+      .push({ file: f, date, score, valid: prov.valid, invalidReason: prov.reason });
   }
   return byId;
 }
@@ -103,9 +142,16 @@ function analyze(root) {
   const rows = listEvals(evalsDir).map((id) => {
     const rs = (results.get(id) || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1));
     const newest = rs[0] || null;
-    const missing = !newest || newest.date === "unknown" || !releaseDate;
+    let missing = !newest || newest.date === "unknown" || !releaseDate;
+    let reason = !newest || newest.date === "unknown" ? "no results" : "";
+    if (!missing && !newest.valid) {
+      // Provenance gate (A3): an unverified NEWEST result does not count —
+      // a run recorded without agent/commit binding must fail --strict.
+      missing = true;
+      reason = `newest result unverified (${newest.invalidReason})`;
+    }
     const ageDays = missing ? Infinity : daysBetween(newest.date, releaseDate);
-    return { id, results: rs, newest, ageDays, missing };
+    return { id, results: rs, newest, ageDays, missing, reason };
   });
   return { releaseDate, rows };
 }
@@ -146,7 +192,7 @@ function main() {
 
   console.log(`evals-staleness: latest release ${analysis.releaseDate}, max age ${args.maxAgeDays}d`);
   for (const r of analysis.rows) {
-    const age = r.missing ? "no results" : `${r.ageDays}d old`;
+    const age = r.missing ? r.reason || "no results" : `${r.ageDays}d old`;
     const mark = r.missing || r.ageDays > args.maxAgeDays ? "STALE" : "ok";
     const score = r.newest && r.newest.score ? `, score ${r.newest.score}` : "";
     console.log(`  [${mark}] ${r.id}: ${age}${score}`);

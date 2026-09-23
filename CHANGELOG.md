@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.5.2 (unreleased)
+
+### Added — eval result provenance gate (A3)
+
+- `scripts/run-evals.js` emits a provenance frontmatter block (`eval`,
+  `date`, `commit`, `agent`, `model`, `validated_by`) into every new result
+  file: `commit` auto-fills from `git rev-parse HEAD`, human fields start as
+  the `<заполнить>` placeholder; `--score` marks unfilled results
+  `[unverified]`.
+- `scripts/evals-staleness.js` treats the NEWEST result of an eval as
+  missing when its provenance does not verify (no frontmatter, non-SHA
+  commit, or an unfilled placeholder). Under `--strict` (CI) this fails the
+  gate — a run cannot be recorded without an agent/commit binding.
+- The 30 pre-gate results were backfilled honestly: `commit` = the commit
+  that introduced the file, `agent` = the existing «Агент / модель» value,
+  unknowable fields carry the explicit `unknown-pre-a3` marker (nothing
+  invented).
+
 ## 1.5.1 (2026-09-23)
 
 ### Added — tag-drift health gate

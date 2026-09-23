@@ -9,15 +9,19 @@
 //   node scripts/run-evals.js EVAL-01 --score     # latest scores for that eval
 //   node scripts/run-evals.js --score             # latest score per eval
 //
-// The result file (docs/evals/results/EVAL-XX-<date>.md) contains the task's
-// checkboxes (checked = pass). Fill it after a real agent run and commit it;
-// `--score` then shows the trend. A result file with all boxes checked and a
-// score is the unit of "eval passed".
+// The result file (docs/evals/results/EVAL-XX-<date>.md) starts with a
+// provenance frontmatter block (eval, date, commit, agent, model,
+// validated_by) and contains the task's checkboxes (checked = pass). Fill the
+// <заполнить> placeholders after a real agent run and commit it; `--score`
+// then shows the trend and marks results with unfilled provenance as
+// [unverified]. A result file with all boxes checked, a score and a filled
+// provenance block is the unit of "eval passed".
 //
 // Exit 0 always (listing/scores are informational); missing eval id -> 1.
 
 const fs = require("fs");
 const path = require("path");
+const { spawnSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "..");
 const EVALS = path.join(ROOT, "docs", "evals");
@@ -105,6 +109,44 @@ function scoreFromFile(f) {
   return m ? { have: +m[1], total: +m[2] } : null;
 }
 
+// Provenance gate (A3): a result verifies only when its frontmatter block
+// carries a real commit SHA and every human field is filled in — the
+// `<заполнить>` template placeholder counts as unfilled. Same rule as
+// scripts/evals-staleness.js (--strict).
+function parseProvenance(text) {
+  const t = text.replace(/\r\n/g, "\n");
+  const fm = t.match(/^---\n([\s\S]*?)\n---/);
+  if (!fm) return { valid: false, reason: "no provenance frontmatter" };
+  const get = (k) => {
+    const m = fm[1].match(new RegExp("^" + k + ":\\s*(.+)$", "m"));
+    if (!m) return null;
+    return m[1]
+      .trim()
+      .replace(/^"([\s\S]*)"$/, (_, inner) => inner.replace(/\\"/g, '"'));
+  };
+  const commit = get("commit");
+  if (commit == null) return { valid: false, reason: "missing commit" };
+  if (!/^[0-9a-f]{7,40}$/i.test(commit))
+    return { valid: false, reason: `commit is not a sha: ${commit}` };
+  for (const k of ["agent", "model", "validated_by"]) {
+    const v = get(k);
+    if (v == null || v === "") return { valid: false, reason: `missing ${k}` };
+    if (v === "<заполнить>")
+      return { valid: false, reason: `${k} not filled in` };
+  }
+  return { valid: true };
+}
+
+// HEAD of the repo the harness runs in — the commit the run is recorded
+// against. `unknown` outside a git work tree => the result stays unverified.
+function gitHead() {
+  const r = spawnSync("git", ["rev-parse", "HEAD"], {
+    cwd: ROOT,
+    encoding: "utf8",
+  });
+  return r.status === 0 ? r.stdout.trim() : "unknown";
+}
+
 function emitResult(ev) {
   fs.mkdirSync(RESULTS, { recursive: true });
   const runDate = today();
@@ -114,6 +156,15 @@ function emitResult(ev) {
     ? ev.skills.map((s) => `  - \`${s}\``).join("\n")
     : "  - _не указаны_";
   const content = [
+    "---",
+    `eval: ${ev.id}`,
+    `date: ${runDate}`,
+    `commit: ${gitHead()}`,
+    `agent: "<заполнить>"`,
+    `model: "<заполнить>"`,
+    `validated_by: "<заполнить>"`,
+    "---",
+    "",
     `# Результат ${ev.id} — ${runDate}`,
     "",
     `- **Eval**: ${ev.title}`,
@@ -152,8 +203,12 @@ function printScores() {
     if (!scores.length) continue;
     any = true;
     const last = scores[0];
+    const prov = parseProvenance(
+      fs.readFileSync(path.join(RESULTS, last.file), "utf8")
+    );
+    const mark = prov.valid ? "" : " [unverified]";
     console.log(
-      `${ev.id}  ${last.have}/${last.total}  (${last.file})  ${ev.complexity}`
+      `${ev.id}  ${last.have}/${last.total}${mark}  (${last.file})  ${ev.complexity}`
     );
   }
   if (!any) console.log("no results recorded yet — run `node scripts/run-evals.js EVAL-XX` first.");

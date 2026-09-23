@@ -1471,13 +1471,17 @@ test("run-evals.js lists evals and emits a result file with the checklist", () =
   const files = fs.readdirSync(resultsDir).filter((f) => f.startsWith("EVAL-01-"));
   assert.equal(files.length, 1, files.join(", "));
   const text = fs.readFileSync(path.join(resultsDir, files[0]), "utf8");
+  assert.match(text, /^---\neval: EVAL-01\n/);
+  assert.match(text, /^date: \d{4}-\d{2}-\d{2}$/m);
+  assert.match(text, /^commit: \S+$/m);
+  assert.match(text, /^agent: "<заполнить>"$/m);
   assert.match(text, /- \[ \] First/);
   assert.match(text, /- \[ \] Second/);
   assert.match(text, /\*\*Счёт\*\*: 0\/2/);
-  // score mode shows the latest result
+  // score mode shows the latest result, flagged until provenance is filled in
   r = spawnSync(node, [path.join(tmp, "scripts", "run-evals.js"), "--score"], { cwd: tmp, encoding: "utf8" });
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /EVAL-01\s+0\/2/);
+  assert.match(r.stdout, /EVAL-01\s+0\/2 \[unverified\]/);
 });
 
 test("prune-evals-results.js keeps only the last N results per eval (by mtime)", () => {
@@ -1541,7 +1545,7 @@ test("evals-staleness.js: all fresh evals pass under --strict", () => {
   fs.writeFileSync(path.join(evalsDir, "EVAL-01-demo.md"), "# EVAL-01 demo\n");
   fs.writeFileSync(
     path.join(resultsDir, "EVAL-01-2026-09-08.md"),
-    "# Результат EVAL-01 — 2026-09-08\n\n- **Счёт**: 6/6\n"
+    "---\neval: EVAL-01\ndate: 2026-09-08\ncommit: deadbeefdeadbeefdeadbeefdeadbeefdeadbeef\nagent: \"Cline\"\nmodel: \"sonnet\"\nvalidated_by: \"tester\"\n---\n\n# Результат EVAL-01 — 2026-09-08\n\n- **Счёт**: 6/6\n"
   );
   const r = spawnSync(node, [path.join(tmp, "scripts", "evals-staleness.js"), "--strict"], { cwd: tmp, encoding: "utf8" });
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -1561,7 +1565,7 @@ test("evals-staleness.js: stale result fails under --strict", () => {
   fs.writeFileSync(path.join(evalsDir, "EVAL-01-demo.md"), "# EVAL-01 demo\n");
   fs.writeFileSync(
     path.join(resultsDir, "EVAL-01-2026-01-01.md"),
-    "# Результат EVAL-01 — 2026-01-01\n\n- **Счёт**: 6/6\n"
+    "---\neval: EVAL-01\ndate: 2026-01-01\ncommit: deadbeefdeadbeefdeadbeefdeadbeefdeadbeef\nagent: \"Cline\"\nmodel: \"sonnet\"\nvalidated_by: \"tester\"\n---\n\n# Результат EVAL-01 — 2026-01-01\n\n- **Счёт**: 6/6\n"
   );
   // default mode: warning only, exit 0
   const w = spawnSync(node, [path.join(tmp, "scripts", "evals-staleness.js")], { cwd: tmp, encoding: "utf8" });
@@ -1587,7 +1591,7 @@ test("evals-staleness.js: missing results and --trend rendering", () => {
   fs.mkdirSync(path.join(evalsDir, "results"), { recursive: true });
   fs.writeFileSync(
     path.join(evalsDir, "results", "EVAL-01-2026-09-08.md"),
-    "# Результат EVAL-01 — 2026-09-08\n\n- **Счёт**: 6/6\n"
+    "---\neval: EVAL-01\ndate: 2026-09-08\ncommit: deadbeefdeadbeefdeadbeefdeadbeefdeadbeef\nagent: \"Cline\"\nmodel: \"sonnet\"\nvalidated_by: \"tester\"\n---\n\n# Результат EVAL-01 — 2026-09-08\n\n- **Счёт**: 6/6\n"
   );
   const r = spawnSync(
     node,
@@ -1600,6 +1604,35 @@ test("evals-staleness.js: missing results and --trend rendering", () => {
   assert.match(trend, /# Evals trend/);
   assert.match(trend, /\| EVAL-01 \| 1 \|/);
   assert.match(trend, /\| EVAL-02 \| 0 \| — \| — \| ∞ \|/);
+});
+
+test("evals-staleness.js: newest result without provenance fails under --strict", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "evals-staleness.js");
+  const evalsDir = path.join(tmp, "docs", "evals");
+  const resultsDir = path.join(evalsDir, "results");
+  fs.mkdirSync(resultsDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "CHANGELOG.md"),
+    "# Changelog\n\n## 1.0.0 (2026-09-08)\n\n- x\n"
+  );
+  fs.writeFileSync(path.join(evalsDir, "EVAL-01-no-fm.md"), "# EVAL-01 nofm\n");
+  fs.writeFileSync(path.join(evalsDir, "EVAL-02-placeholder.md"), "# EVAL-02 ph\n");
+  // fresh by date, but no frontmatter at all => unverified
+  fs.writeFileSync(
+    path.join(resultsDir, "EVAL-01-2026-09-08.md"),
+    "# Результат EVAL-01 — 2026-09-08\n\n- **Счёт**: 6/6\n"
+  );
+  // fresh, frontmatter present, but agent still the template placeholder
+  fs.writeFileSync(
+    path.join(resultsDir, "EVAL-02-2026-09-08.md"),
+    "---\neval: EVAL-02\ndate: 2026-09-08\ncommit: deadbeefdeadbeefdeadbeefdeadbeefdeadbeef\nagent: \"<заполнить>\"\nmodel: \"m\"\nvalidated_by: \"v\"\n---\n\n# Результат EVAL-02 — 2026-09-08\n\n- **Счёт**: 3/3\n"
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "evals-staleness.js"), "--strict"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /newest result unverified \(no provenance frontmatter\)/);
+  assert.match(r.stdout, /newest result unverified \(agent not filled in\)/);
+  assert.match(r.stderr, /EVAL-01, EVAL-02/);
 });
 
 // --- lib.js: programmatic API (roadmap v1.4) --------------------------------
