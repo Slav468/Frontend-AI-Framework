@@ -1294,6 +1294,56 @@ test("health.js detects version drift in a fixture", () => {
   assert.match(r.stdout, /9\.9\.9/);
 });
 
+// --- tag-drift gate: a vX.Y.Z tag at HEAD must match package.json ---------
+function tagDriftFixture(tag) {
+  const tmp = makeTmp();
+  fs.writeFileSync(
+    path.join(tmp, "package.json"),
+    JSON.stringify({ name: "fixture", version: "1.0.0", scripts: {} })
+  );
+  git(["init", "-q"], { cwd: tmp });
+  git(
+    ["-c", "user.email=fixture@test", "-c", "user.name=fixture",
+     "commit", "--allow-empty", "-q", "-m", "init"],
+    { cwd: tmp }
+  );
+  git(["tag", tag], { cwd: tmp });
+  return tmp;
+}
+
+test("health.js fails when a release tag at HEAD disagrees with package.json", () => {
+  const tmp = tagDriftFixture("v9.9.9");
+  const r = run("health.js", ["--quick"], { cwd: ROOT, env: { ...process.env, FAIF_ROOT: tmp }, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /FAIL \[tag-drift\]/);
+  assert.match(r.stdout, /v9\.9\.9 at HEAD != package\.json \(v1\.0\.0\)/);
+});
+
+test("health.js passes the tag check when the release tag matches package.json", () => {
+  const tmp = tagDriftFixture("v1.0.0");
+  const r = run("health.js", ["--quick"], { cwd: ROOT, env: { ...process.env, FAIF_ROOT: tmp }, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /health: OK\s+\[tag-drift\]/);
+});
+
+test("health.js skips the tag check when HEAD carries no release tag", () => {
+  const tmp = makeTmp();
+  fs.writeFileSync(
+    path.join(tmp, "package.json"),
+    JSON.stringify({ name: "fixture", version: "1.0.0", scripts: {} })
+  );
+  git(["init", "-q"], { cwd: tmp });
+  git(
+    ["-c", "user.email=fixture@test", "-c", "user.name=fixture",
+     "commit", "--allow-empty", "-q", "-m", "init"],
+    { cwd: tmp }
+  );
+  const r = run("health.js", ["--quick"], { cwd: ROOT, env: { ...process.env, FAIF_ROOT: tmp }, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /skipped — HEAD carries no vX\.Y\.Z release tag/);
+  assert.doesNotMatch(r.stdout, /\[tag-drift\]/);
+});
+
 test("release.js bumps version mentions in README/USAGE docs", () => {
   const tmp = releaseFixture(["## 1.4.0 (unreleased) — new stuff"]);
   fs.writeFileSync(path.join(tmp, "USAGE.md"), "Usage v1.2.0.\n");

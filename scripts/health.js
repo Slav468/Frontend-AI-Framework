@@ -8,9 +8,12 @@
 //      package.json exists on disk;
 //   2. version drift — package.json vs MANIFEST.json vs CHANGELOG topmost
 //      heading vs "vX.Y.Z" mentions in README.md / USAGE.md / USAGE.en.md;
-//   3. manifest/readme sync — runs count.js --check (skipped with --quick
+//   3. tag drift — a "vX.Y.Z" release tag pointing at HEAD must match
+//      package.json (catches a manual tag that skipped release.js; skipped
+//      when HEAD carries no release tag or the root is not a git repo);
+//   4. manifest/readme sync — runs count.js --check (skipped with --quick
 //      or when count.js is absent, e.g. in test fixtures);
-//   4. tracked artifacts — no gitignore'd build artifacts (e.g.
+//   5. tracked artifacts — no gitignore'd build artifacts (e.g.
 //      docs/coverage-report.html) are tracked by git.
 //
 // Exit 0 when healthy (skipped checks don't fail), 1 otherwise.
@@ -92,7 +95,39 @@ function checkVersions() {
   report("version-drift", problems.length === 0, problems.join("; ") || "all version sources in sync");
 }
 
-// --- 3. manifest/readme sync (delegates to count.js --check) --------------
+// --- 3. tag drift -----------------------------------------------------------
+// A "vX.Y.Z" release tag pointing exactly at HEAD must match package.json's
+// version. Catches a manual `git tag vX.Y.Z` that skipped release.js (files
+// still carry the old version — exactly the v1.5.1-on-1.5.0 drift this check
+// was born from). Skipped when HEAD carries no release tag (the normal state
+// between releases) or when git metadata is unavailable (test fixtures).
+function checkTagDrift() {
+  const pkgPath = path.join(root, "package.json");
+  if (!fs.existsSync(pkgPath)) return notes.push("no package.json — tag check skipped");
+  const pkgVersion = JSON.parse(fs.readFileSync(pkgPath, "utf8")).version;
+  const r = spawnSync("git", ["tag", "--points-at", "HEAD"], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  if (r.status !== 0)
+    return notes.push("no git metadata at HEAD — tag check skipped");
+  const releaseTags = r.stdout
+    .split(/\r?\n/)
+    .map((t) => t.trim())
+    .filter((t) => /^v\d+\.\d+\.\d+$/.test(t));
+  if (!releaseTags.length)
+    return notes.push("HEAD carries no vX.Y.Z release tag — tag check skipped");
+  const problems = releaseTags
+    .filter((t) => t.slice(1) !== pkgVersion)
+    .map((t) => `${t} at HEAD != package.json (v${pkgVersion})`);
+  report(
+    "tag-drift",
+    problems.length === 0,
+    problems.join("; ") || `release tag v${pkgVersion} matches package.json`
+  );
+}
+
+// --- 4. manifest/readme sync (delegates to count.js --check) --------------
 function checkCounts() {
   const counter = path.join(root, "scripts", "count.js");
   if (!fs.existsSync(counter))
@@ -108,7 +143,7 @@ function checkCounts() {
   );
 }
 
-// --- 4. tracked build artifacts -------------------------------------------
+// --- 5. tracked build artifacts -------------------------------------------
 function checkArtifacts() {
   const gitRoot = spawnSync("git", ["rev-parse", "--git-dir"], { cwd: root, encoding: "utf8" });
   if (gitRoot.status !== 0)
@@ -127,6 +162,7 @@ function checkArtifacts() {
 
 checkScripts();
 checkVersions();
+checkTagDrift();
 if (!quick) checkCounts();
 checkArtifacts();
 
