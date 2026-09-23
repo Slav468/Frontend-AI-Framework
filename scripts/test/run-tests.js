@@ -332,7 +332,7 @@ test("decision reconciliation creates an accepted ADR only when apply is explici
 // ------------------------------------------------- adaptive validation + evidence quality v2.12
 
 test("evidence quality scores strong deterministic evidence as high", () => {
-  const eq = require(path.join(SCRIPTS, "evidence-quality.js"));
+  const eq = require(path.join(SCRIPTS, "evidence.js")).evidenceQuality;
   const r = eq.scoreEvidence({
     verification: { status: "PASS", checks: { taskSignal: { status: "PASS" } } },
     selfReview: { status: "PASS" },
@@ -2080,7 +2080,7 @@ test("regression test synthesis creates evidence-only candidates and makes no cl
 // ------------------------------------------------- v2.16 provenance + counterfactual validation
 
 test("evidence provenance requires a source for inferred claims", () => {
-  const provenance = require(path.join(SCRIPTS, "evidence-provenance.js"));
+  const provenance = require(path.join(SCRIPTS, "evidence.js")).evidenceProvenance;
   const tmp = makeTmp();
   assert.throws(() => provenance.record(tmp, { claimLevel: "inferred", provenanceType: "derived", task: "x" }), /source-id/);
   const r = provenance.record(tmp, { claimLevel: "observed", provenanceType: "verification", sourceId: "runtime:1", task: "x", value: "PASS" });
@@ -2089,7 +2089,7 @@ test("evidence provenance requires a source for inferred claims", () => {
 });
 
 test("counterfactual validation compares explicit matched variants without making causal claims", () => {
-  const cf = require(path.join(SCRIPTS, "counterfactual-validation.js"));
+  const cf = require(path.join(SCRIPTS, "evidence.js")).counterfactualValidation;
   const tmp = makeTmp();
   cf.record(tmp, { experimentId: "e1", task: "fix forms", matchedTask: "fix forms", variant: "A", profiles: ["forms"], outcome: "FAIL" });
   cf.record(tmp, { experimentId: "e1", task: "fix forms", matchedTask: "fix forms", variant: "B", profiles: ["forms"], outcome: "PASS" });
@@ -2101,7 +2101,7 @@ test("counterfactual validation compares explicit matched variants without makin
 });
 
 test("counterfactual validation refuses incomplete pairs as causal evidence", () => {
-  const cf = require(path.join(SCRIPTS, "counterfactual-validation.js"));
+  const cf = require(path.join(SCRIPTS, "evidence.js")).counterfactualValidation;
   const tmp = makeTmp();
   cf.record(tmp, { experimentId: "e2", task: "routing fix", variant: "A", outcome: "PASS" });
   const r = cf.compare(tmp);
@@ -2127,8 +2127,8 @@ test("experiment design creates explicit control/treatment plans without causal 
 });
 
 test("provenance reconciliation detects orphaned derived sources", () => {
-  const provenance = require(path.join(SCRIPTS, "evidence-provenance.js"));
-  const reconcile = require(path.join(SCRIPTS, "provenance-reconciliation.js"));
+  const provenance = require(path.join(SCRIPTS, "evidence.js")).evidenceProvenance;
+  const reconcile = require(path.join(SCRIPTS, "evidence.js")).provenanceReconciliation;
   const tmp = makeTmp();
   provenance.record(tmp, { claimLevel: "inferred", provenanceType: "derived", sourceId: "prov-missing", task: "x", value: "derived" });
   const r = reconcile.reconcile(tmp);
@@ -2209,7 +2209,7 @@ test("v2.19 evidence quality gates remain advisory and reject unresolved evidenc
   const tmp = makeTmp();
   fs.mkdirSync(path.join(tmp, ".faif", "experiments"), { recursive: true });
   fs.writeFileSync(path.join(tmp, ".faif", "experiments", "execution.jsonl"), "");
-  const mod = require(path.join(SCRIPTS, "evidence-quality-gates.js"));
+  const mod = require(path.join(SCRIPTS, "evidence.js")).evidenceQualityGates;
   const result = mod.analyse(tmp);
   assert.equal(result.promotion, "ADVISORY_ONLY");
   assert.equal(result.causalClaim, "NONE");
@@ -2217,7 +2217,7 @@ test("v2.19 evidence quality gates remain advisory and reject unresolved evidenc
 });
 
 test("v2.19 evidence quality gate validation rejects causal promotion", () => {
-  const mod = require(path.join(SCRIPTS, "evidence-quality-gates.js"));
+  const mod = require(path.join(SCRIPTS, "evidence.js")).evidenceQualityGates;
   const tmp = makeTmp();
   const result = mod.validate(tmp);
   assert.equal(result.status, "PASS");
@@ -2262,7 +2262,7 @@ test("v2.21 replication queue is bounded, advisory, and blocks expired evidence"
 
 test("v2.21 evidence retention protects recent evidence and requires approval for archival", () => {
   const exec = require(path.join(SCRIPTS, "experiment.js")).execution;
-  const retention = require(path.join(SCRIPTS, "evidence-retention.js"));
+  const retention = require(path.join(SCRIPTS, "evidence.js")).evidenceRetention;
   const tmp = makeTmp();
   exec.record(tmp, { experimentId: "e21-ret", task: "x", variant: "A", outcome: "PASS", runId: "run-1", repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" });
   const report = retention.analyse(tmp);
@@ -2275,7 +2275,7 @@ test("v2.21 evidence retention protects recent evidence and requires approval fo
 
 test("v2.21 retention can record explicit archival approval without mutating execution evidence", () => {
   const exec = require(path.join(SCRIPTS, "experiment.js")).execution;
-  const retention = require(path.join(SCRIPTS, "evidence-retention.js"));
+  const retention = require(path.join(SCRIPTS, "evidence.js")).evidenceRetention;
   const tmp = makeTmp();
   for (let i = 0; i < 101; i++) exec.record(tmp, { experimentId: "e21-old", task: "x", variant: "A", outcome: "PASS", runId: `run-${i}`, repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" });
   const f = path.join(tmp, ".faif", "experiments", "execution.jsonl");
@@ -2315,8 +2315,8 @@ test("v2.22 replication worker creates a bounded host-owned contract from eligib
 
 test("v2.22 archive index references only explicit archival approvals and rejects orphan evidence", () => {
   const exec = require(path.join(SCRIPTS, "experiment.js")).execution;
-  const retention = require(path.join(SCRIPTS, "evidence-retention.js"));
-  const index = require(path.join(SCRIPTS, "evidence-archive-index.js"));
+  const retention = require(path.join(SCRIPTS, "evidence.js")).evidenceRetention;
+  const index = require(path.join(SCRIPTS, "evidence.js")).evidenceArchiveIndex;
   const tmp = makeTmp();
   for (let i = 0; i < 101; i++) exec.record(tmp, { experimentId: "e22-idx", task: "x", variant: "A", outcome: "PASS", runId: `run-${i}`, repositoryStateHash: "repo-1", environmentId: "env-1", commandFingerprint: "cmd-1", inputFingerprint: "in-1" });
   const f = path.join(tmp, ".faif", "experiments", "execution.jsonl");
@@ -2333,7 +2333,7 @@ test("v2.22 archive index references only explicit archival approvals and reject
 });
 
 test("v2.22 archive index validation fails on an orphan archival reference", () => {
-  const index = require(path.join(SCRIPTS, "evidence-archive-index.js"));
+  const index = require(path.join(SCRIPTS, "evidence.js")).evidenceArchiveIndex;
   const tmp = makeTmp();
   const f = path.join(tmp, ".faif", "experiments", "retention.jsonl");
   fs.mkdirSync(path.dirname(f), { recursive: true });
@@ -2374,7 +2374,7 @@ test("v2.23 archive integrity requires approval and existing execution reference
   fs.writeFileSync(path.join(dir,"execution.jsonl"),JSON.stringify(exec)+"\n");
   fs.writeFileSync(path.join(dir,"retention.jsonl"),JSON.stringify({type:"ARCHIVE_APPROVAL",approved:true,generatedAt:new Date().toISOString(),items:[{id:"exec-1",experimentId:"exp-1",variant:"A"}]})+"\n");
   fs.writeFileSync(path.join(dir,"archive-index.jsonl"),JSON.stringify({indexId:"archive-exec-1",executionId:"exec-1",experimentId:"exp-1",variant:"A",causalClaim:"NONE"})+"\n");
-  const ai=require(path.join(SCRIPTS,"archive-integrity.js")); assert.equal(ai.check(tmp).status,"PASS");
+  const ai=require(path.join(SCRIPTS, "evidence.js")).archiveIntegrity; assert.equal(ai.check(tmp).status,"PASS");
   fs.writeFileSync(path.join(dir,"archive-index.jsonl"),JSON.stringify({indexId:"archive-missing",executionId:"missing",causalClaim:"NONE"})+"\n");
   assert.equal(ai.check(tmp).status,"FAIL");
 });

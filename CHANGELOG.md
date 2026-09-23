@@ -19,6 +19,24 @@
   suite and `install-agent.js` are rewired to the dispatcher; USAGE.md /
   USAGE.en.md command blocks carry the new syntax.
 
+### Changed — evidence advisory scripts consolidated into `scripts/evidence.js` (C1, group 2/5)
+
+- Eight v2.12–v2.23 modules (`evidence-quality`, `evidence-provenance`,
+  `counterfactual-validation`, `provenance-reconciliation`,
+  `evidence-quality-gates`, `evidence-retention`, `evidence-archive-index`,
+  `archive-integrity`) merged into one dispatcher under the same verbatim-move
+  contract as group 1 — behavior, output and exit codes unchanged.
+- npm surface: 21 entries (`evidence:*`, `provenance:*`, `counterfactual:*`)
+  collapse into `npm run evidence -- <subcommand>` (quality | provenance:record
+  | provenance:validate | provenance:summary | counterfactual:record |
+  counterfactual:compare | counterfactual:validate | reconcile |
+  reconcile:validate | gates | gates:validate | retention | retention:save |
+  retention:validate | retention:archive | retention:archive:approve |
+  archive:index | archive:index:save | archive:index:validate |
+  archive:integrity | archive:integrity:validate). `runtime.js`, the test
+  suite (14 requires), `install-agent.js` and the USAGE command blocks are
+  rewired to the dispatcher.
+
 ### Changed — contributor guide (C2)
 
 - `CONTRIBUTING.md` grew from a six-line list into the contributor contract:

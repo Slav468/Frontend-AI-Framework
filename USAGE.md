@@ -637,7 +637,7 @@ FAIF now tracks whether targeted regression profiles correlate with caught failu
 npm run adaptive:record -- --project=/path/to/project --profiles=forms --outcome=CAUGHT
 npm run adaptive:validate -- --project=/path/to/project --profiles=forms,routing
 npm run adaptive:validate:check -- --project=/path/to/project
-npm run evidence:quality
+npm run evidence -- quality
 ```
 
 See `docs/ADAPTIVE-VALIDATION-EVIDENCE-QUALITY-V2-12.md`.
@@ -683,8 +683,8 @@ FAIF can generate explicit control/treatment experiment designs from recurring r
 npm run experiment -- design -- --project=/path/to/project --task="Validate dropdown regression"
 npm run experiment -- design:save -- --project=/path/to/project --task="Validate dropdown regression"
 npm run experiment -- design:validate -- --project=/path/to/project
-npm run provenance:reconcile -- --project=/path/to/project
-npm run provenance:reconcile:validate -- --project=/path/to/project
+npm run evidence -- reconcile -- --project=/path/to/project
+npm run evidence -- reconcile:validate -- --project=/path/to/project
 ```
 
 See `docs/FAIF-V2-CHANGES.md` for the migration contract.
@@ -710,8 +710,8 @@ FAIF v2.19 checks whether repeated experiment observations preserve the task, re
 ```bash
 npm run experiment -- reproducibility -- --project=/path/to/project
 npm run experiment -- reproducibility:validate -- --project=/path/to/project
-npm run evidence:gates -- --project=/path/to/project
-npm run evidence:gates:validate -- --project=/path/to/project
+npm run evidence -- gates -- --project=/path/to/project
+npm run evidence -- gates:validate -- --project=/path/to/project
 ```
 
 See `docs/EXPERIMENT-REPRODUCIBILITY-EVIDENCE-QUALITY-GATES-V2-19.md`.
@@ -736,9 +736,9 @@ FAIF v2.21 converts the v2.20 advisory schedule into a bounded replication queue
 npm run replication:queue -- --project=/path/to/project
 npm run replication:queue:save -- --project=/path/to/project
 npm run replication:queue:validate -- --project=/path/to/project
-npm run evidence:retention -- --project=/path/to/project
-npm run evidence:retention:validate -- --project=/path/to/project
-npm run evidence:retention:archive:approve -- --project=/path/to/project
+npm run evidence -- retention -- --project=/path/to/project
+npm run evidence -- retention:validate -- --project=/path/to/project
+npm run evidence -- retention:archive:approve -- --project=/path/to/project
 ```
 
 See `docs/REPLICATION-QUEUE-EVIDENCE-RETENTION-V2-21.md`.
@@ -750,9 +750,9 @@ FAIF v2.22 converts eligible replication-queue entries into a bounded host-owned
 ```bash
 npm run replication:worker -- --project=/path/to/project
 npm run replication:worker:validate -- --project=/path/to/project
-npm run evidence:archive:index -- --project=/path/to/project
-npm run evidence:archive:index:save -- --project=/path/to/project
-npm run evidence:archive:index:validate -- --project=/path/to/project
+npm run evidence -- archive:index -- --project=/path/to/project
+npm run evidence -- archive:index:save -- --project=/path/to/project
+npm run evidence -- archive:index:validate -- --project=/path/to/project
 ```
 
 See `docs/REPLICATION-WORKER-ARCHIVE-INDEX-V2-22.md`.
@@ -770,8 +770,8 @@ npm run replication:result:validate
 Archive integrity is read-only. It checks that archive-index entries point to existing execution evidence and have matching explicit archival approval.
 
 ```bash
-npm run evidence:archive:integrity
-npm run evidence:archive:integrity:validate
+npm run evidence -- archive:integrity
+npm run evidence -- archive:integrity:validate
 ```
 
 Reconciliation and integrity checks do not infer causality, modify source code, delete evidence or promote results into project policy.
