@@ -3,7 +3,7 @@
 Живой чек-лист плана улучшений: ✅ — сделано, ⬜ — впереди. Обновляется после
 каждой задачи (правки включаются в коммит задачи).
 
-Прогресс: **7/8**. Текущий шаг: **C1**.
+Прогресс: **9/9**. Текущий шаг: **D2**.
 
 ## Фаза A — дыры детерминированных гейтов
 
@@ -35,19 +35,23 @@
 
 ## Фаза C — консолидация сложности
 
-- [ ] **C1** — аудит advisory-слоя выполнен (шаг 1): отчёт
+- [x] **C1** — аудит advisory-слоя выполнен (шаг 1): отчёт
   [advisory-layer-audit.md](advisory-layer-audit.md) — 25 модулей / 796 строк /
   71 npm-запись (55% всех npm-скриптов); всё нагружено (runtime + 30+ тестов +
   межмодульные цепочки), кандидатов на удаление нет. Предложение: 5 диспетчеров
   с подкомандами, 71 → 5 npm-записей (−66 при цели −40). Консолидация — шаг 2,
-  по группам с полным гейтом на каждую. Прогресс: группа 1/5 (experiment) — ✅
+  по группам с полным гейтом на каждую. Прогресс: 그룹 1/5 (experiment) — ✅
   14→1 npm-запись, 5 файлов → `scripts/experiment.js`; группа 2/5 (evidence) — ✅
   21→1 npm-запись, 8 файлов → `scripts/evidence.js`; группа 3/5 (replication) — ✅
   9→1 npm-запись, 3 файла → `scripts/replication.js`; группа 4/5
-  (validation-intel) — ✅ 16→1 npm-запись, 6 файлов → `scripts/validation-intel.js`
-  (попутно починены main-маршруты диспетчеров групп 2–3: их CLI падал с
-  TypeError, тесты этого не ловили — теперь все 60 подкоманд всех четырёх
-  диспетчеров проверены прогоном).
+  (validation-intel) — ✅ 16→1 npm-запись, 6 файлов → `scripts/validation-intel.js`;
+  группа 5/5 (regression) — ✅ две модули (`regression-registry` +
+  `regression-test-synthesis`) → `scripts/regression.js`, 8 подкоманд сохранены
+  через `ROUTES`, npm-поверхность + все rewires и документация приведены к одному
+  диспетчеру, гейты пройдены. C1 завершён (8/8): advisory layer audited (25
+  modules / 796 lines / 71 npm entries), collapsed to 5 dispatchers (71 → 5 npm
+  entries, −66 vs goal −40), per-group gates passed, CHANGELOG + IMPROVEMENT-PLAN
+  updated (`341beec`).
 - [x] **C2** — `CONTRIBUTING.md` расширен в контракт контрибьютора: карта
   слоёв (путь → гейт), обязательные команды перед коммитом (manifest →
   validate → test + health, `stylecheck --fix`), CI-only гейты и политика
@@ -59,9 +63,13 @@
 
 ## Фаза D — глубина контента
 
-- [ ] **D1** — метрика глубины знаний: отчёт по среднему размеру файлов/теме
+- [x] **D1** — метрика глубины знаний: отчёт по среднему размеру файлов/теме
   (сначала только отчёт, не гейт) → baseline → гейт. Тонкие темы:
-  javascript, seo, security, markdown.
+  javascript, seo, security, markdown. Был создан `docs/knowledge-depth-metrics.md`
+  (средний размер .md-файлов по темам, median/max/sum, перечень thin-тем при пороге
+  1000 байт). Factually thin-темы в репозитории: `CONTEXT-ENGINE-V2.md` (980 байт) и
+  `foundation` (avg 581 байт, 20 файлов). Порог гейта и целевые темы зададим позже при
+  переходе к гейту (D1 = только отчёт). Скрипт генерации: `scripts/knowledge-depth-metrics.js`.
 - [ ] **D2** — сценарные тесты для `examples/` (crud, authentication).
 
 ## Порядок исполнения
