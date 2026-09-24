@@ -31,7 +31,7 @@
   exit detection) instead of a fixed 800ms sleep — a single wait was flaky under
   Windows spawn latency — and refuses to pass when a leftover process owns :3000.
 
-### Added — benchmark harness and matrix (P1.1 / P1.2a)
+### Added — benchmark harness and matrix (P1.1, P1.2a)
 
 - `scripts/benchmark.js`, `benchmarks/tasks.json` and `docs/BENCHMARKING.md`:
   isolated baseline-vs-FAIF runs that keep the raw report and measure
@@ -58,11 +58,6 @@
   `Response('', { status: 204 })` throws); the CRUD form renders the required
   `authorId` field the schema demands.
 
-### Changed — repository hygiene
-
-- `.gitignore`: transient runtime state (`.faif/`), host-specific benchmark agent
-  profiles (`benchmarks/agents.json`) and hand-captured gate logs stay out of git.
-
 ### P9 — Documentation / Architecture Reference
 
 - Added the canonical architecture reference for the Task → Context → Router → Agent → Verification → Rework pipeline and ownership boundaries.
@@ -80,7 +75,7 @@
   the minimal runtime path — including the documented Node drift
   (`package.json` requires `>=22.13.0` while older context still says Node 18).
 
-### DX / Reproducibility / Evidence
+### DX — Reproducibility / Evidence
 
 - Added reproducibility manifests capturing runtime configuration, environment, agent registry, routed context, source state, and a deterministic snapshot hash.
 - Added machine-readable evidence bundles combining runtime trace, integrity status, and reproducibility evidence.
@@ -226,6 +221,11 @@
 - Added conservative offline security audit tooling with explicit human-review boundaries.
 - Added canonical integration and hardening audit commands.
 - Added P10 release-hardening documentation and preserved the real-agent boundary without fabricating external execution.
+
+### Changed — repository hygiene
+
+- `.gitignore`: transient runtime state (`.faif/`), host-specific benchmark agent
+  profiles (`benchmarks/agents.json`) and hand-captured gate logs stay out of git.
 
 ### Added — knowledge-depth metrics baseline (D1)
 
@@ -468,7 +468,7 @@
 - Экспериментальный контур (causal evidence graph, replication queue/worker, counterfactual validation, evidence retention) — опциональный, в обязательный гейт не входит.
 - +63 теста (148 всего).
 
-### Added — Инкрементальная поставка (ранее 1.4.10)
+### Added — incremental delivery (previously 1.4.10)
 
 - `policies/behavior/incremental-delivery.md` — большие задачи поставляются машильстоунами (план до кода, каждый срез — рабочее состояние, пауза на фидбек, риск первым), анкер в CONTRACT шаг 4 (Define).
 - `EVAL-21-incremental-delivery.md` — эталонный сценарий миграции на сервисный слой (6/6); покрытие каталога evals — 21.
@@ -652,8 +652,6 @@
   reports persona reachability and primary-ownership and gates unreachable
   personas.
 
-### Changed
-
 - **Persona set rationalized 20 → 18** — `tech-lead` merged into
   `frontend-architect` (4/5 primary skills were identical; architect now owns
   planning/scope/risk lens + `testing/test-strategy` adjacent +
@@ -669,14 +667,6 @@
 
 ## 1.3.8 (2026-09-04)
 
-### Fixed
-
-- **CI hang (examples gate)** — vitest workers (jsdom + `node:worker_threads`)
-  never signalled exit on CI runners, leaving the workflow running forever
-  after tests passed. Fixed with `pool: 'forks'` + `teardownTimeout` in
-  `examples/vitest.config.ts`; the examples gate is split into separate steps
-  with `timeout-minutes` so any future stall fails visibly instead of hanging.
-
 ### Added
 
 - **Eval catalog fully executed — 9/9 evals, 54/54 checklist items** (self-run,
@@ -690,6 +680,14 @@
 - **`scss/css-refactor` skill** — comparison canon for specificity-reducing
   refactors: verify per _subject + applied states_, not full selector strings
   (flattening `.card .icon` → `.icon` changes the chain by design).
+
+### Fixed
+
+- **CI hang (examples gate)** — vitest workers (jsdom + `node:worker_threads`)
+  never signalled exit on CI runners, leaving the workflow running forever
+  after tests passed. Fixed with `pool: 'forks'` + `teardownTimeout` in
+  `examples/vitest.config.ts`; the examples gate is split into separate steps
+  with `timeout-minutes` so any future stall fails visibly instead of hanging.
 
 ## 1.3.7 (2026-09-04)
 
@@ -739,6 +737,11 @@
 
 ## 1.3.5 (2026-09-02)
 
+### Added
+
+- Первый результат прогона evals: `docs/evals/results/EVAL-01-2026-09-02.md`
+  (7/7, self-judged; E:\PROJECTS\test, typecheck зелёный).
+
 ### Fixed
 
 - **`detect-context.js` молча не работал**: регэкспы ожидали метки таблицы
@@ -766,12 +769,7 @@
 - USAGE ru/en: счётчики 65/162 → 64/161, описание per-project установки
   приведено к реальному поведению (экспорт всегда глобальный).
 
-### Added
-
-- Первый результат прогона evals: `docs/evals/results/EVAL-01-2026-09-02.md`
-  (7/7, self-judged; E:\PROJECTS\test, typecheck зелёный).
-
-## 1.3.4 (2026-09-02) — DX pass (docs, diagram, supply chain)
+## 1.3.4 (2026-09-02)
 
 ### Added
 
@@ -870,7 +868,7 @@
   security rules call out; dependabot keeps the pins updated.
 - README title reflects the released version (v1.3.3).
 
-## 1.3.3 (2026-08-29) — reachability & content-honesty gate
+## 1.3.3 (2026-08-29)
 
 ### Added
 
@@ -953,16 +951,7 @@
   workflows/ (broken links + stale inline paths).
 - `existsSync` deprecation warning in the coverage token-size guard.
 
-## 1.3.2 (2026-08-29) — quality pass (validators, tests, rule depth)
-
-### Fixed
-
-- **Validators now fail on problems.** `mdcheck.js`, `fmcheck.js`,
-  `yamlcheck.js` and `refscheck.js` printed problems to stdout but always
-  exited 0 — structural breakage could pass CI silently. All four now exit 1
-  when problems are found (`simcheck`/`count --check` already did).
-- `package.json` formatting normalized (scripts block indentation was broken).
-- `CHANGELOG.md`: two duplicate `1.3.1 (unreleased)` sections merged into one.
+## 1.3.2 (2026-08-29)
 
 ### Added
 
@@ -1004,7 +993,16 @@
   - testing (`e2e-playwright`): agent-driven browser verification loop
     (reconnaissance-then-action, networkidle, console-error capture).
 
-## 1.3.1 (2026-08-29) — stack depth pass (HTML/CSS/JS + SCSS/React/Next)
+### Fixed
+
+- **Validators now fail on problems.** `mdcheck.js`, `fmcheck.js`,
+  `yamlcheck.js` and `refscheck.js` printed problems to stdout but always
+  exited 0 — structural breakage could pass CI silently. All four now exit 1
+  when problems are found (`simcheck`/`count --check` already did).
+- `package.json` formatting normalized (scripts block indentation was broken).
+- `CHANGELOG.md`: two duplicate `1.3.1 (unreleased)` sections merged into one.
+
+## 1.3.1 (2026-08-29)
 
 ### Added
 
@@ -1089,7 +1087,7 @@
   `templates/README.md`, `snippets/README.md`, `docs/foundation/ROADMAP.md` (now
   shows v1.0–v1.3 as done); dead table-check code removed from `mdcheck.js`.
 
-## 1.3.0
+## 1.3.0 (2026-08-27)
 
 ### Added
 
@@ -1121,7 +1119,7 @@
   Working Mode contract (plan → code → verify → review).
 - Adapters re-branded to v1.3; MANIFEST counts updated.
 
-## 1.2.0
+## 1.2.0 (2026-08-27)
 
 ### Changed
 
@@ -1146,7 +1144,7 @@
 - `CHANGELOG.md` counts for v1.1.0 corrected to actual sizes (17 policies /
   17 triggers / 18 commands).
 
-## 1.1.0
+## 1.1.0 (2026-08-27)
 
 ### Added
 
@@ -1182,11 +1180,11 @@ complexity-minimalism, verification-before-completion, test-driven}.md`
 - Expanded all `commands/` from one-liners to Behavior / Resources / Done-when.
 - Gave `context/` files a concrete fill-in structure.
 
-## 1.0.0 (base)
+## 1.0.0 (2026-08-27, base)
 
 - Original framework distribution with v0.1–v0.9 releases (now unpacked in `releases/v0.1-foundation` … `v0.9-snippets`; archives and duplicate `Frontend-AI-Framework-v0.1/` removed).
 
-## v2.5 runtime platform layer
+## v2.5 — Runtime Platform Layer
 
 - Added `scripts/adapter-runtime.js` for native FAIF bootstraps across Cline, Cursor,
   Codex, Claude Code and Gemini CLI.
@@ -1194,7 +1192,7 @@ complexity-minimalism, verification-before-completion, test-driven}.md`
 - Existing host instruction files are preserved unless `FAIF_RUNTIME_FORCE=1` is set.
 - Added the canonical v2.5 migration section to `docs/FAIF-V2-CHANGES.md`.
 
-## v2.6 Agent Execution Layer
+## v2.6 — Agent Execution Layer
 
 - Added stable `scripts/agent-executor.js` contract with `prepare`, `verify`, `judge`, `rework`, and `run` commands.
 - Added durable execution artifacts under `.faif/execution/`.
@@ -1202,7 +1200,7 @@ complexity-minimalism, verification-before-completion, test-driven}.md`
 - Updated adapter bootstrap and installer to expose the execution contract.
 - Preserved the v1 knowledge catalog and all previous v2 runtime layers.
 
-## v2.8 Convention Miner + Dependency Intelligence
+## v2.8 — Convention Miner + Dependency Intelligence
 
 - Added deterministic project convention mining.
 - Added dependency/version intelligence with conservative lockfile evidence.
@@ -1210,7 +1208,7 @@ complexity-minimalism, verification-before-completion, test-driven}.md`
 - Added v2.8 configuration, tests and migration documentation.
 - Preserved the v1 knowledge catalog and the v2.6 execution contract.
 
-## v2.9 Constraint Engine + Self-Review
+## v2.9 — Constraint Engine + Self-Review
 
 - Added deterministic `scripts/constraints.js` to turn high-confidence convention evidence, dependency compatibility, risk and impact into bounded implementation constraints.
 - Added deterministic `scripts/self-review.js` for post-implementation scope, protected-path, constraint, risk/impact and verification-evidence review.
@@ -1219,37 +1217,37 @@ complexity-minimalism, verification-before-completion, test-driven}.md`
 - Updated installer runtime payloads with v2.9 scripts and configs.
 - Preserved the v1 knowledge catalog and v2.6 execution contract.
 
-## v2.10 Decision + Regression Learning Loop
+## v2.10 — Decision + Regression Learning Loop
 
 - Added bounded learning candidates from Verification + Self-Review evidence.
 - Added explicit approval for decision/constraint promotion and project Memory capture.
 
-## v2.11 Regression Registry + Decision Reconciliation
+## v2.11 — Regression Registry + Decision Reconciliation
 
 - Added recurring regression registry and targeted validation profiles.
 - Added decision/constraint conflict detection.
 - Added explicit reconciliation of active project decisions into indexed Accepted ADRs.
 - Added runtime/installer integration and deterministic validation tests.
 
-## v2.12 Adaptive Validation + Evidence Quality
+## v2.12 — Adaptive Validation + Evidence Quality
 
 - Added adaptive validation history and bounded profile recommendations.
 - Added evidence-quality scoring for deterministic verification, self-review and optional judge evidence.
 - Integrated adaptive recommendations and evidence quality into runtime handoff/state.
 - Added installer support and validation tests.
 
-## v2.14 Validation Outcome Attribution + Test Effectiveness
+## v2.14 — Validation Outcome Attribution + Test Effectiveness
 
 - Added explicit fingerprinted validation outcome attribution.
 - Added observed regression-test effectiveness reporting.
 
-## v2.15 Causal Evidence Graph + Validation Portfolio Optimization
+## v2.15 — Causal Evidence Graph + Validation Portfolio Optimization
 
 - Added bounded task-to-prevention evidence graph.
 - Added advisory validation portfolio optimization that preserves required gates.
 - Integrated both into runtime and installer payloads.
 
-## v2.16
+## v2.16 — Evidence Provenance + Counterfactual Validation Experiments
 
 - Added evidence provenance records with explicit source and claim levels.
 - Added counterfactual validation experiment records with matched-variant comparison.
@@ -1257,7 +1255,7 @@ complexity-minimalism, verification-before-completion, test-driven}.md`
 - Preserved deterministic verification and immutable required validation gates.
 - Added `provenance:*` and `counterfactual:*` CLI entrypoints.
 
-## v2.21 Replication Queue + Evidence Retention
+## v2.21 — Replication Queue + Evidence Retention
 
 - Added a bounded advisory replication queue derived from lifecycle scheduling.
 - Added explicit evidence retention states and approval-gated archival recommendations.
@@ -1265,7 +1263,7 @@ complexity-minimalism, verification-before-completion, test-driven}.md`
 - Integrated queue and retention summaries into runtime handoff/state and installer payloads.
 - Preserved host ownership of execution, deterministic validation, and the no-causality policy.
 
-## v2.23 Worker Result Reconciliation + Archive Integrity
+## v2.23 — Worker Result Reconciliation + Archive Integrity
 
 - Added host-owned worker-result reconciliation against issued replication contracts.
 - Required refreshed repository, environment, command and input fingerprints for replicated results.
