@@ -67,6 +67,17 @@ export function PostForm({ onCreated }: { onCreated: () => void }) {
       <label htmlFor="body">Текст</label>
       <textarea id="body" name="body" required aria-invalid={Boolean(errors?.body)} />
 
+      <label htmlFor="authorId">Автор</label>
+      <input
+        id="authorId"
+        name="authorId"
+        required
+        autoComplete="off"
+        aria-invalid={Boolean(errors?.authorId)}
+        aria-describedby={errors?.authorId ? 'authorId-error' : undefined}
+      />
+      {errors?.authorId && <p id="authorId-error">{errors.authorId[0]}</p>}
+
       <label htmlFor="status">Статус</label>
       <select id="status" name="status" defaultValue="draft">
         {(['draft', 'published'] as PostStatus[]).map((s) => (

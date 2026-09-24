@@ -42,6 +42,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       // 5xx are transport errors the caller may retry.
       throw new AuthServiceError({ kind: 'transport', retryable: response.status >= 500 });
     }
+    if (response.status === 204) {
+      // 204 No Content (e.g. POST /refresh) carries no body: parsing it as JSON
+      // raised a bogus transport error and broke the single-flight refresh.
+      return undefined as T;
+    }
     return (await response.json()) as Promise<T>;
   } catch (e) {
     if (e instanceof AuthServiceError) throw e;
