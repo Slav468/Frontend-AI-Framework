@@ -222,6 +222,53 @@ test("persona routing: standards/behavior bindings resolve and use known fields"
 });
 
 
+// ------------------------------------------------------------ D6 context quality metrics
+
+test("context quality metrics are deterministic and expose size/coverage/relevance/redundancy", () => {
+  const metrics = require(path.join(SCRIPTS, "context-metrics.js"));
+  const include = {
+    rules: ["frontend/react", "ui/forms"],
+    skills: ["testing/component-testing"],
+    policies: ["context/context-truthfulness"],
+    persona: ["react-engineer"],
+  };
+  const input = { task: "fix React form validation", include, reasons: [{ ref: "domain:ui", reason: "task signal" }], budget: { target: 18000, hard: 35000 } };
+  const a = metrics.calculateMetrics(input);
+  const b = metrics.calculateMetrics(input);
+  assert.deepEqual(a, b);
+  assert.ok(a.size.selectedItems >= 3);
+  assert.ok(a.size.estimatedTokens > 0);
+  assert.ok(a.coverage.taskTermCoverage >= 0.5);
+  assert.equal(a.coverage.signalCoverage, 1);
+  assert.ok(a.relevance.score > 0);
+  assert.ok(a.redundancy.score >= 0 && a.redundancy.score <= 1);
+});
+
+test("context engine exposes D6 metrics without changing the routing contract", () => {
+  const r = run("context-engine.js", ["fix the login form validation", "--path", "src/features/login.tsx", "--json"]);
+  assert.equal(r.status, 0, r.stderr);
+  const output = JSON.parse(r.stdout);
+  assert.ok(output.metrics);
+  assert.ok(output.metrics.size);
+  assert.ok(output.metrics.coverage);
+  assert.ok(output.metrics.relevance);
+  assert.ok(output.metrics.redundancy);
+  assert.ok(output.route && output.route.taskType);
+  assert.ok(output.include && typeof output.include === "object");
+});
+
+test("runtime preserves D5 decision trace and D6 context metrics", () => {
+  const r = run("runtime.js", ["fix the login form validation", "--json"]);
+  assert.equal(r.status, 0, r.stderr);
+  const output = JSON.parse(r.stdout);
+  assert.ok(output.route?.decisionTrace, "runtime must preserve router decision trace");
+  assert.ok(output.context?.metrics?.size, "runtime must preserve D6 size metrics");
+  assert.ok(output.context?.metrics?.coverage, "runtime must preserve D6 coverage metrics");
+  assert.ok(output.context?.metrics?.relevance, "runtime must preserve D6 relevance metrics");
+  assert.ok(output.context?.metrics?.redundancy, "runtime must preserve D6 redundancy metrics");
+  assert.deepEqual(output.route.decisionTrace, output.route.decisionTrace);
+});
+
 // ------------------------------------------------------------ impact + risk engine
 
 test("impact engine builds a local importer graph", () => {
@@ -277,6 +324,39 @@ test("learning loop never promotes decisions without explicit approval", () => {
   const dest = learning.capture(tmp, candidate, { approve: true });
   assert.equal(fs.existsSync(dest), true);
   assert.match(fs.readFileSync(dest, "utf8"), /status: active/);
+});
+
+test("memory quality measures usefulness from explicit usage evidence", () => {
+  const mq = require(path.join(SCRIPTS, "memory-quality.js"));
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, "memory", "lessons"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "memory", "lessons", "l.md"), "---\nid: L1\ntype: lesson\nscope: project\npriority: high\nconfidence: high\nstatus: active\nfingerprint: regression:x\n---\n# Useful lesson\nUse the project pattern.\n");
+  mq.use(tmp, ["L1"], "PASS", "fix form");
+  mq.use(tmp, ["L1"], "PASS", "fix form again");
+  const report = mq.quality(tmp);
+  assert.equal(report.summary.records, 1);
+  assert.ok(report.items[0].usefulness > 0);
+  assert.equal(report.items[0].uses, 2);
+});
+
+test("memory quality decay is deterministic and only marks stale low-use records", () => {
+  const mq = require(path.join(SCRIPTS, "memory-quality.js"));
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, "memory", "lessons"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "memory", "lessons", "old.md"), "---\nid: OLD\ntype: lesson\nscope: project\npriority: low\nconfidence: low\nstatus: active\nupdatedAt: 2020-01-01T00:00:00.000Z\n---\n# Old lesson\n");
+  const result = mq.decay(tmp, Date.parse("2026-09-24T00:00:00.000Z"));
+  assert.deepEqual(result.changed, ["OLD"]);
+  assert.match(fs.readFileSync(path.join(tmp, "memory", "lessons", "old.md"), "utf8"), /status: stale/);
+});
+
+test("memory invalidation preserves an audit trail", () => {
+  const mq = require(path.join(SCRIPTS, "memory-quality.js"));
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, "memory", "lessons"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "memory", "lessons", "l.md"), "---\nid: L2\ntype: lesson\nscope: project\npriority: medium\nconfidence: medium\nstatus: active\n---\n# Invalid lesson\n");
+  const result = mq.invalidate(tmp, "L2", "superseded by project decision");
+  assert.equal(result.status, "invalid");
+  assert.match(fs.readFileSync(path.join(tmp, "memory", "lessons", "l.md"), "utf8"), /invalidatedReason: superseded by project decision/);
 });
 
 test("learning loop records successful execution as history, not a rule", () => {
@@ -1803,7 +1883,7 @@ test("context engine returns a grounded selection for a fixture", () => {
 
 test("verification engine: no-run reports deterministic diff checks", () => {
   const tmp = makeTmp();
-  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { lint: "node -e \\\"process.exit(0)\\\"" } }));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { lint: "node -e \"process.exit(0)\"" } }));
   const r = require(path.join(SCRIPTS, "verification.js")).buildReport(tmp, "Fix src/components/Form.tsx", { noRun: true, maxFiles: 12 });
   assert.equal(r.status, "WARN");
   assert.ok(r.checks.qualityGates.some((x) => x.status === "SKIP"));
@@ -1812,7 +1892,7 @@ test("verification engine: no-run reports deterministic diff checks", () => {
 
 test("verification engine: quality gate failure is a hard failure", () => {
   const tmp = makeTmp();
-  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { lint: "node -e \\\"process.exit(2)\\\"", test: "node -e \\\"process.exit(0)\\\"" } }));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { lint: "node -e \"process.exit(2)\"", test: "node -e \"process.exit(0)\"" } }));
   const r = require(path.join(SCRIPTS, "verification.js")).buildReport(tmp, null, { noRun: false, maxFiles: 12 });
   assert.equal(r.status, "FAIL");
   assert.equal(r.checks.qualityGates.find((x) => x.id === "lint").status, "FAIL");
@@ -1866,6 +1946,22 @@ test("adapter runtime: generates native bootstrap without overwriting user instr
   assert.equal(fs.readFileSync(userFile, "utf8"), "# User instructions\n");
 });
 
+test("agent adapter smoke: host implementation reaches final runtime evidence", async () => {
+  const tmp = makeTmp();
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ name: "fixture", scripts: { test: "node -e \"process.exit(0)\"" } }));
+  const executor = require(path.join(SCRIPTS, "agent-executor.js"));
+  const implementCommand = `"${process.execPath}" -e "require('fs').writeFileSync('adapter-result.txt','done\\n')"`;
+  const out = await executor.execute({ command: "run", project: tmp, task: "Create the adapter result file", implementCommand, maxAttempts: 1, judge: false });
+  assert.equal(out.contractVersion, 1);
+  assert.equal(out.status, "PASS");
+  assert.ok(out.route?.decisionTrace);
+  assert.ok(out.context?.metrics?.coverage);
+  assert.ok(fs.existsSync(path.join(tmp, "adapter-result.txt")));
+  assert.ok(fs.existsSync(path.join(tmp, ".faif", "execution", "run.json")));
+  const events = fs.readFileSync(path.join(tmp, ".faif", "runtime-events.jsonl"), "utf8").split("\n").filter(Boolean).map(JSON.parse);
+  assert.ok(events.some(e => e.type === "runtime.complete"));
+});
+
 test("agent executor: stable prepare and verify contract", async () => {
   const executor = require(path.join(SCRIPTS, "agent-executor.js"));
   const tmp = makeTmp();
@@ -1904,7 +2000,7 @@ test("adapter runtime: dirOverride redirects the bootstrap (global-home installs
 test("rework loop: deterministic failure requests rework without an LLM", async () => {
   const loop = require(path.join(SCRIPTS, "rework-loop.js"));
   const tmp = makeTmp();
-  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { lint: "node -e \\\"process.exit(2)\\\"" } }));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { lint: "node -e \"process.exit(2)\"" } }));
   const out = await loop.run(tmp, "Fix login form", { maxAttempts: 1, judge: false, maxFiles: 12 });
   assert.equal(out.status, "FAIL");
   assert.equal(out.attempts[0].judge.verdict, "REWORK");
@@ -1961,7 +2057,7 @@ test("constraint engine promotes only configured high-confidence conventions", (
   const tmp = makeTmp();
   fs.mkdirSync(path.join(tmp, "src", "components"), { recursive: true });
   fs.mkdirSync(path.join(tmp, "src", "hooks"), { recursive: true });
-  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ name: "fixture", scripts: { test: "node -e \\\"process.exit(0)\\\"" }, dependencies: { react: "^19.0.0", next: "^15.0.0" } }));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ name: "fixture", scripts: { test: "node -e \"process.exit(0)\"" }, dependencies: { react: "^19.0.0", next: "^15.0.0" } }));
   for (let i = 0; i < 8; i++) fs.writeFileSync(path.join(tmp, "src", "components", `item-${i}.tsx`), "export const Item = () => null;\\n");
   fs.writeFileSync(path.join(tmp, "src", "hooks", "useThing.ts"), "export const useThing = () => null;\\n");
   const { build } = require(path.join(SCRIPTS, "constraints.js"));
@@ -2393,4 +2489,910 @@ test("C1 dispatchers expose main for every routes-table entry (regresses TypeErr
       assert.ok(m && typeof m.main === "function", f + ": " + s + ".main is not exported");
     }
   }
+});
+
+// ------------------------------------------------------------ D5 router observability
+
+test("D5 router observability emits a deterministic decision trace", () => {
+  const router = require(path.join(SCRIPTS, "route-task.js"));
+  const triggers = fs.readdirSync(path.join(ROOT, "triggers")).filter((f) => f.endsWith(".yaml")).map(router.parseTrigger);
+  const task = "Fix the React form validation";
+  const filePaths = ["src/features/form.tsx"];
+  const scored = triggers.map((t) => router.scoreTrigger(t, task, filePaths)).filter((x) => x.score > 0).sort((a, b) => b.score - a.score);
+  const selected = scored.slice(0, 3);
+  const taskType = router.classifyTask(task);
+  const complexity = router.complexityForTask(task);
+  assert.equal(taskType, "debug");
+  assert.ok(selected.length > 0, "expected at least one routing candidate");
+
+  const trace = router.buildDecisionTrace({
+    task,
+    paths: filePaths,
+    taskType,
+    complexity,
+    scored,
+    selected,
+    selectedForLoad: selected,
+    primary: selected[0].trigger.name,
+    personas: new Set(["senior-frontend-engineer"]),
+    include: { skills: ["react/styling"], rules: ["frontend/react-19"], policies: ["policies/behavior/verification-before-completion"] },
+    memory: [],
+    tokens: 1234,
+    budget: { preferred: 18000, hard: 35000, status: "within-preferred" },
+  });
+
+  assert.equal(trace.schemaVersion, 1);
+  assert.equal(trace.routerVersion, 2);
+  assert.equal(trace.deterministic, true);
+  assert.deepEqual(trace.input, { task, paths: filePaths });
+  assert.ok(Array.isArray(trace.signals.candidateTriggers));
+  assert.ok(trace.decisions.primaryTrigger);
+  assert.deepEqual(trace.decisions.skills, ["react/styling"]);
+  assert.ok(trace.rationale.some((x) => x.stage === "trigger-selection"));
+  assert.ok(trace.rationale.some((x) => x.stage === "context-selection"));
+
+  const again = router.buildDecisionTrace({
+    task,
+    paths: filePaths,
+    taskType,
+    complexity,
+    scored,
+    selected,
+    selectedForLoad: selected,
+    primary: selected[0].trigger.name,
+    personas: new Set(["senior-frontend-engineer"]),
+    include: { skills: ["react/styling"], rules: ["frontend/react-19"], policies: ["policies/behavior/verification-before-completion"] },
+    memory: [],
+    tokens: 1234,
+    budget: { preferred: 18000, hard: 35000, status: "within-preferred" },
+  });
+  assert.deepEqual(trace, again);
+});
+
+test("P1 benchmark matrix isolates projects and uses configured runtime state", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-bench-matrix-"));
+  const agents = path.join(tmp, "agents.json");
+  const output = path.join(tmp, "out");
+  const project = path.join(tmp, "project");
+  fs.mkdirSync(project, { recursive: true });
+  fs.writeFileSync(path.join(project, "fixture.txt"), "original\n");
+  const manifest = path.join(tmp, "tasks.json");
+  fs.writeFileSync(manifest, JSON.stringify({ schemaVersion: 1, tasks: [{ id: "T1", project, task: "fixture task" }] }));
+  const stateScript = path.join(tmp, "write-state.js");
+  fs.writeFileSync(stateScript, [
+    "const fs=require('fs');",
+    "const path=require('path');",
+    "const result=process.argv[2];",
+    "const project=process.argv[3];",
+    "fs.mkdirSync(path.dirname(result),{recursive:true});",
+    "fs.writeFileSync(path.join(project,'fixture.txt'),'changed\\n');",
+    "fs.writeFileSync(result,JSON.stringify({status:'PASS',attempts:[{verification:{status:'PASS'},selfReview:{status:'PASS'}}],route:{budget:{estimatedTokens:1234},decisionTrace:{schemaVersion:1}},impact:{changedFiles:['fixture.txt']},context:{metrics:{quality:{contextEfficiency:.8},coverage:{signalCoverage:.9}}}}));",
+  ].join("\n"));
+  const profile = { schemaVersion: 1, repetitions: 1, agents: {
+    baseline: { command: `"${process.execPath}" ${stateScript} {result} {project}` },
+    faif: { command: `"${process.execPath}" ${stateScript} {result} {project}` },
+  }};
+  fs.writeFileSync(agents, JSON.stringify(profile));
+  const r = spawnSync(process.execPath, [path.join(SCRIPTS, "benchmark-matrix.js"), `--manifest=${manifest}`, `--agents=${agents}`, "--execute", "--repetitions=1", `--output=${output}`], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr || r.stdout);
+  const report = JSON.parse(fs.readFileSync(path.join(output, "matrix-report.json"), "utf8"));
+  assert.equal(report.schemaVersion, 2);
+  assert.equal(report.runs.length, 2);
+  assert.equal(report.summary.comparablePairs, 1);
+  for (const row of report.runs) {
+    assert.ok(fs.existsSync(path.join(row.project, "fixture.txt")));
+    assert.equal(fs.readFileSync(path.join(row.project, "fixture.txt"), "utf8"), "changed\n");
+    assert.equal(row.metrics.decisionTraceSchema, 1);
+    assert.equal(row.metrics.contextEfficiency, 0.8);
+  }
+});
+
+test("Runtime assigns one runId and correlates durable events", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-runtime-runid-"));
+  const fixture = path.join(tmp, "fixture.txt"); fs.writeFileSync(fixture, "original\n");
+  const task = "Fix the fixture task";
+  const output = require(path.join(SCRIPTS, "runtime")).run(tmp, task, { implementCommand: `"${process.execPath}" -e "require('fs').writeFileSync('fixture.txt','changed\\n')"`, maxAttempts: 1 });
+  return Promise.resolve(output).then(state => {
+    assert.match(state.runId, /^[0-9a-f-]{36}$/i);
+    const events = fs.readFileSync(path.join(tmp, ".faif", "runtime-events.jsonl"), "utf8").trim().split("\n").map(JSON.parse);
+    assert.ok(events.length >= 2);
+    assert.ok(events.every(event => event.runId === state.runId));
+    assert.ok(events.some(event => event.type === "runtime.start"));
+    assert.ok(events.some(event => event.type === "runtime.complete"));
+    const persisted = JSON.parse(fs.readFileSync(path.join(tmp, ".faif", "runtime-state.json"), "utf8"));
+    assert.equal(persisted.runId, state.runId);
+  });
+});
+
+test("D5 route-task --json includes decisionTrace", () => {
+  const r = run("route-task.js", ["Fix the React form validation", "--path", "src/features/form.tsx", "--json"]);
+  assert.equal(r.status, 0, r.stderr);
+  const output = JSON.parse(r.stdout);
+  assert.ok(output.decisionTrace, "decisionTrace missing from JSON route output");
+  assert.equal(output.decisionTrace.schemaVersion, 1);
+  assert.equal(output.decisionTrace.deterministic, true);
+  assert.equal(output.decisionTrace.input.task, "Fix the React form validation");
+});
+
+test("Verification quality metrics summarize deterministic gates and acceptance evidence", () => {
+  const metrics = require(path.join(SCRIPTS, "verification-metrics.js"));
+  const result = metrics.calculate({
+    status: "PASS",
+    summary: { hardFailures: 0, warnings: 1, changedFiles: 2 },
+    checks: {
+      qualityGates: [{ status: "PASS" }, { status: "PASS" }, { status: "SKIP" }],
+      changedFiles: { maxFiles: 12 },
+      taskSignal: { status: "PASS" },
+    },
+  }, { status: "PASS" }, { verdict: "PASS" }, null);
+  assert.equal(metrics.schemaVersion, undefined);
+  assert.equal(result.schemaVersion, 1);
+  assert.equal(result.deterministicPass, true);
+  assert.equal(result.gatePassRate, 1);
+  assert.equal(result.gateSkipRate, 0.333);
+  assert.equal(result.reworkExecuted, false);
+  assert.equal(result.acceptanceGate, true);
+  assert.equal(result.evidenceCompleteness, 1);
+});
+
+test("Runtime persists verification quality metrics in state and events", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-verification-metrics-"));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }));
+  const runtime = require(path.join(SCRIPTS, "runtime.js"));
+  return Promise.resolve(runtime.run(tmp, "Fix fixture task", {
+    implementCommand: `"${process.execPath}" -e "require('fs').writeFileSync('fixture.txt','changed\\n')"`,
+    maxAttempts: 1,
+  })).then(state => {
+    assert.ok(state.verificationMetrics);
+    assert.equal(state.verificationMetrics.schemaVersion, 1);
+    assert.equal(typeof state.verificationMetrics.deterministicPass, "boolean");
+    const events = fs.readFileSync(path.join(tmp, ".faif", "runtime-events.jsonl"), "utf8").trim().split("\n").map(JSON.parse);
+    const metricEvent = events.find(e => e.type === "runtime.verification-metrics");
+    assert.ok(metricEvent);
+    assert.equal(metricEvent.runId, state.runId);
+    assert.equal(metricEvent.metrics.schemaVersion, 1);
+  });
+});
+
+test("P1.2 failure taxonomy classifies only observable benchmark outcomes", () => {
+  const taxonomy = require(path.join(SCRIPTS, "failure-taxonomy.js"));
+  assert.equal(taxonomy.classify({ status: "COMMAND_FAIL" }), "AGENT_COMMAND_FAILURE");
+  assert.equal(taxonomy.classify({ status: "COMMAND_PASS", runtimeEvidence: { runId: "r", hasStart: false } }), "MISSING_RUNTIME_EVIDENCE");
+  assert.equal(taxonomy.classify({ status: "COMMAND_PASS", runtimeEvidence: { runId: "r", hasStart: true, hasRouted: true }, metrics: { decisionTraceSchema: 1, verification: "FAIL" } }), "VERIFICATION_FAILURE");
+  assert.equal(taxonomy.classify({ status: "COMMAND_PASS", runtimeEvidence: { runId: "r", hasStart: true, hasRouted: true, hasComplete: true }, metrics: { decisionTraceSchema: 1, verification: "PASS", verificationMetrics: { acceptanceGate: true, evidenceCompleteness: 1 } } }), "PASS");
+  assert.deepEqual(taxonomy.summarize([{ failureClass: "PASS" }, { failureClass: "PASS" }, { failureClass: "VERIFICATION_FAILURE" }]), { PASS: 2, VERIFICATION_FAILURE: 1 });
+});
+
+test("Unified execution trace and evidence replay are deterministic", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-replay-"));
+  fs.writeFileSync(path.join(tmp, "fixture.txt"), "original\n");
+  const runtime = require(path.join(SCRIPTS, "runtime.js"));
+  const trace = require(path.join(SCRIPTS, "unified-trace.js"));
+  const replay = require(path.join(SCRIPTS, "replay.js"));
+  const command = `"${process.execPath}" -e "require('fs').writeFileSync('fixture.txt','changed\\n')"`;
+  return Promise.resolve(runtime.run(tmp, "Fix fixture task", { implementCommand: command, maxAttempts: 1 })).then(state => {
+    const t = trace.build(tmp, state.runId);
+    assert.equal(t.schemaVersion, 1); assert.equal(t.runId, state.runId);
+    assert.ok(t.sequence.includes("runtime.start")); assert.ok(t.sequence.some(x => x === "runtime.complete" || x === "runtime.failed"));
+    assert.ok(t.events.some(e => e.type === "runtime.routed" && e.decisionTrace));
+    const r = replay.replay(tmp, state.runId);
+    assert.equal(r.status, "REPLAYABLE"); assert.equal(r.checks.runIdConsistent, true); assert.equal(r.checks.routerTrace, true);
+  });
+});
+
+test("Agent fallback retries only with an explicitly configured host command", () => {
+  const fallback = require(path.join(SCRIPTS, "agent-fallback.js"));
+  assert.equal(fallback.select([{ id: "primary", command: "same" }, { id: "secondary", command: "next" }], "same").id, "secondary");
+  assert.equal(fallback.select([{ id: "primary", command: "same" }], "same"), null);
+});
+
+test("Runtime uses explicit agent fallback and records the fallback event", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-agent-fallback-"));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }));
+  const runtime = require(path.join(SCRIPTS, "runtime.js"));
+  const primary = `"${process.execPath}" -e "process.exit(3)"`;
+  const fallback = `"${process.execPath}" -e "require('fs').writeFileSync('fallback.txt','used\\n')"`;
+  const state = await runtime.run(tmp, "Fix fixture task", { implementCommand: primary, fallbackCommands: [{ id: "secondary-agent", command: fallback }], maxAttempts: 1 });
+  assert.equal(state.status, "PASS");
+  assert.equal(state.fallback.status, "PASS");
+  assert.equal(state.fallback.selected, "secondary-agent");
+  const events = fs.readFileSync(path.join(tmp, ".faif", "runtime-events.jsonl"), "utf8").trim().split("\n").map(JSON.parse);
+  const event = events.find(e => e.type === "runtime.agent-fallback");
+  assert.ok(event); assert.equal(event.selected, "secondary-agent");
+});
+
+test("P2 context quality thresholds are deterministic", () => {
+  const quality = require(path.join(SCRIPTS, "context-quality.js"));
+  const config = quality.loadConfig(ROOT);
+  const healthy = quality.evaluate({
+    size: { utilization: 0.4 },
+    coverage: { taskTermCoverage: 0.8, signalCoverage: 1 },
+    relevance: { score: 0.3 },
+    redundancy: { score: 0.2 },
+  }, config);
+  assert.equal(healthy.status, "HEALTHY");
+  const degraded = quality.evaluate({
+    size: { utilization: 1.2 },
+    coverage: { taskTermCoverage: 0.2, signalCoverage: 0.4 },
+    relevance: { score: 0.05 },
+    redundancy: { score: 0.7 },
+  }, config);
+  assert.equal(degraded.status, "DEGRADED");
+  assert.ok(degraded.failed.length >= 4);
+});
+
+test("P2 context degradation detection flags deterministic metric regression", () => {
+  const quality = require(path.join(SCRIPTS, "context-quality.js"));
+  const config = quality.loadConfig(ROOT);
+  const previous = { coverage: { taskTermCoverage: 0.9, signalCoverage: 1 }, relevance: { score: 0.8 }, redundancy: { score: 0.1 }, size: { utilization: 0.2 } };
+  const current = { coverage: { taskTermCoverage: 0.7, signalCoverage: 0.7 }, relevance: { score: 0.5 }, redundancy: { score: 0.4 }, size: { utilization: 0.4 } };
+  const result = quality.compare(current, previous, config);
+  assert.equal(result.comparable, true);
+  assert.equal(result.degraded, true);
+});
+
+test("P2 context optimization is bounded and deterministic", () => {
+  const quality = require(path.join(SCRIPTS, "context-quality.js"));
+  const config = quality.loadConfig(ROOT);
+  const include = { skills: ["a", "b", "c", "d", "e", "f"] };
+  const result = quality.optimize(include, { size: { utilization: 1.2 }, coverage: { signalCoverage: 0.5 }, relevance: { score: 0.1 }, redundancy: { score: 0.6 } }, config);
+  assert.equal(result.changed, true);
+  assert.equal(result.include.skills.length, 4);
+  assert.equal(result.include.skills[0], "a");
+  assert.ok(result.actions.some(x => x.id === "trim-skills-over-hard-budget"));
+});
+
+test("Context engine exposes P2 quality and optimization evidence", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-context-quality-"));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ name: "quality-fixture", version: "1.0.0" }));
+  const out = JSON.parse(run("context-engine.js", ["Fix login form", "--project", tmp, "--json"]).stdout);
+  assert.ok(out.quality); assert.ok(["HEALTHY", "DEGRADED"].includes(out.quality.status));
+  assert.ok(out.optimization); assert.ok(out.degradation);
+});
+
+test("Context feedback is bounded, deterministic, and fed into the next context selection", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-context-feedback-"));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }));
+  fs.writeFileSync(path.join(tmp, "fixture.ts"), "export const value = 1;\n");
+  const feedback = require(path.join(SCRIPTS, "context-feedback.js"));
+  feedback.record(tmp, { runId: "r1", task: "Fix fixture task", outcome: "REWORK_REQUIRED", selected: ["domain:ui"], metrics: { coverage: 0.2, relevance: 0.3, redundancy: 0.7 } });
+  feedback.record(tmp, { runId: "r2", task: "Fix fixture task", outcome: "IMPLEMENTATION_FAILURE", selected: ["domain:ui"], metrics: { coverage: 0.2, relevance: 0.3, redundancy: 0.7 } });
+  const context = JSON.parse(run("context-engine.js", ["Fix fixture task", "--project", tmp, "--json"]).stdout);
+  assert.ok(context.feedback); assert.equal(context.feedback.observations, 2);
+  assert.ok(context.feedback.hints.includes("feedback:prior-failures-present"));
+  assert.ok(context.selected.includes("feedback:increase-task-signal-coverage"));
+  assert.ok(context.selected.includes("feedback:reduce-redundant-context"));
+});
+
+test("agent registry exposes capabilities and deterministic health policy", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-agent-registry-"));
+  fs.mkdirSync(path.join(tmp, "config"));
+  fs.writeFileSync(path.join(tmp, "config", "agent-registry-v1.json"), JSON.stringify({ version: 1, agents: [
+    { id: "primary", role: "primary", enabled: true, capabilities: ["implement"], health: { status: "healthy" } },
+    { id: "fallback", role: "secondary", enabled: true, capabilities: ["implement"], health: { status: "degraded" } }
+  ], fallbackPolicy: { enabled: true, requireExplicitCommand: true, statusesAllowed: ["healthy"] } }));
+  const registry = require(path.join(SCRIPTS, "agent-registry.js")).build(tmp, []);
+  assert.equal(registry.schemaVersion, 1);
+  assert.ok(registry.agents.find(a => a.id === "primary").capabilities.includes("implement"));
+  const selected = require(path.join(SCRIPTS, "agent-registry.js")).selectFallback(registry, ["fallback", "primary"], "primary");
+  assert.equal(selected, null);
+});
+
+test("runtime persists agent registry and records fallback policy evidence", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-agent-registry-runtime-"));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }));
+  fs.mkdirSync(path.join(tmp, "config"));
+  fs.writeFileSync(path.join(tmp, "config", "agent-registry-v1.json"), JSON.stringify({ version: 1, agents: [
+    { id: "fallback-agent", role: "secondary", enabled: true, capabilities: ["implement"], health: { status: "healthy" } }
+  ], fallbackPolicy: { enabled: true, requireExplicitCommand: true, statusesAllowed: ["healthy", "unknown"] } }));
+  const runtime = require(path.join(SCRIPTS, "runtime.js"));
+  const primary = `"${process.execPath}" -e "process.exit(3)"`;
+  const fallback = `"${process.execPath}" -e "require('fs').writeFileSync('fixture.txt','fallback')"`;
+  const state = await runtime.run(tmp, "Fix registry fixture", { implementCommand: primary, fallbackCommands: [{ id: "fallback-agent", command: fallback }], maxAttempts: 1 });
+  assert.equal(state.status, "PASS");
+  assert.equal(state.agentRegistry.version, 1);
+  const events = fs.readFileSync(path.join(tmp, ".faif", "runtime-events.jsonl"), "utf8").trim().split("\n").map(JSON.parse);
+  const event = events.find(e => e.type === "runtime.agent-fallback");
+  assert.ok(event); assert.equal(event.selected, "fallback-agent"); assert.equal(event.policyEnabled, true);
+});
+
+test("Generic host agent adapter preserves command, task, project, and exit evidence", () => {
+  const adapter = require(path.join(SCRIPTS, "host-agent-adapter.js"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-host-adapter-"));
+  const command = `"${process.execPath}" -e "if (process.argv[1] !== 'Fix task') process.exit(4); require('fs').writeFileSync('adapter.txt', process.argv[2])" "{task}" "{project}"`;
+  const result = adapter.runHostAgent({ command, task: "Fix task", project: tmp, timeoutMs: 5000 });
+  assert.equal(result.status, "PASS");
+  assert.equal(result.exitCode, 0);
+  assert.ok(result.durationMs >= 0);
+  assert.match(result.command, /Fix task/);
+  assert.equal(fs.readFileSync(path.join(tmp, "adapter.txt"), "utf8"), tmp);
+});
+
+test("Runtime idempotency returns the persisted terminal result without executing the agent again", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-runtime-idempotency-"));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }));
+  const runtime = require(path.join(SCRIPTS, "runtime.js"));
+  const command = `"${process.execPath}" -e "require('fs').appendFileSync('runs.log','run\\n')"`;
+  const first = await runtime.run(tmp, "Idempotency fixture", { implementCommand: command, maxAttempts: 1 });
+  const second = await runtime.run(tmp, "Idempotency fixture", { implementCommand: command, maxAttempts: 1 });
+  assert.equal(first.status, "PASS");
+  assert.equal(second.idempotent, true);
+  assert.equal(second.runId, first.runId);
+  assert.equal(fs.readFileSync(path.join(tmp, "runs.log"), "utf8").split("\n").filter(Boolean).length, 1);
+});
+
+test("Runtime resume reuses the same runId and continues a recoverable VERIFYING state", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-runtime-resume-"));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }));
+  const runtime = require(path.join(SCRIPTS, "runtime.js"));
+  const first = await runtime.run(tmp, "Resume fixture", { implementCommand: `"${process.execPath}" -e "require('fs').writeFileSync('fixture.txt','changed')"`, maxAttempts: 1 });
+  const stateFile = path.join(tmp, ".faif", "runtime-state.json");
+  const interrupted = JSON.parse(fs.readFileSync(stateFile, "utf8"));
+  interrupted.status = "VERIFYING";
+  fs.writeFileSync(stateFile, JSON.stringify(interrupted, null, 2));
+  const resumed = await runtime.run(tmp, "Resume fixture", { resume: true, maxAttempts: 1 });
+  assert.equal(resumed.runId, first.runId);
+  assert.equal(resumed.resumedAt !== undefined, true);
+  const events = fs.readFileSync(path.join(tmp, ".faif", "runtime-events.jsonl"), "utf8").trim().split("\n").map(JSON.parse);
+  assert.ok(events.some(e => e.type === "runtime.resume" && e.runId === first.runId));
+});
+
+
+test("Runtime failure injection persists deterministic failure evidence and releases the lock", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-runtime-failure-injection-"));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }));
+  const runtime = require(path.join(SCRIPTS, "runtime.js"));
+  await assert.rejects(() => runtime.run(tmp, "Injected failure fixture", { implementCommand: `"${process.execPath}" -e "process.exit(0)"`, injectFailure: "verification" }), /Injected runtime failure at verification/);
+  const state = JSON.parse(fs.readFileSync(path.join(tmp, ".faif", "runtime-state.json"), "utf8"));
+  assert.equal(state.status, "FAIL");
+  assert.equal(state.failure.code, "RUNTIME_EXCEPTION");
+  assert.equal(fs.existsSync(path.join(tmp, ".faif", "runtime.lock")), false);
+  const events = fs.readFileSync(path.join(tmp, ".faif", "runtime-events.jsonl"), "utf8").trim().split("\n").map(JSON.parse);
+  assert.ok(events.some(e => e.type === "runtime.exception"));
+  assert.ok(events.some(e => e.type === "runtime.failed" && e.reason === "RUNTIME_EXCEPTION"));
+});
+
+test("Runtime failure injection matrix covers every pipeline checkpoint and leaves no lock behind", async () => {
+  const runtime = require(path.join(SCRIPTS, "runtime.js"));
+  const stages = ["routing", "context", "implementation", "impact-risk", "verification", "verifying"];
+  for (const stage of stages) {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `faif-runtime-injection-${stage.replace(/[^a-z0-9]+/gi, "-")}-`));
+    fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }));
+    await assert.rejects(
+      () => runtime.run(tmp, `Injected ${stage} fixture`, {
+        implementCommand: `"${process.execPath}" -e "process.exit(0)"`,
+        injectFailure: stage,
+        maxAttempts: 1,
+      }),
+      new RegExp(`Injected runtime failure at ${stage.replace(/[.*+?^${}()|[\\]\\]/g, "\\\\$&")}`),
+    );
+    const state = JSON.parse(fs.readFileSync(path.join(tmp, ".faif", "runtime-state.json"), "utf8"));
+    assert.equal(state.status, "FAIL", stage);
+    assert.equal(fs.existsSync(path.join(tmp, ".faif", "runtime.lock")), false, stage);
+    const events = fs.readFileSync(path.join(tmp, ".faif", "runtime-events.jsonl"), "utf8").trim().split(/\r?\n/).map(JSON.parse);
+    assert.ok(events.some((event) => event.type === "runtime.exception" && event.message.includes(`Injected runtime failure at ${stage}`)), stage);
+  }
+
+  const reworkTmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-runtime-injection-reworking-"));
+  fs.writeFileSync(path.join(reworkTmp, "package.json"), JSON.stringify({ scripts: { test: "node -e \"process.exit(1)\"" } }));
+  await assert.rejects(
+    () => runtime.run(reworkTmp, "Injected reworking fixture", {
+      implementCommand: `"${process.execPath}" -e "process.exit(0)"`,
+      reworkCommand: `"${process.execPath}" -e "process.exit(0)"`,
+      injectFailure: "reworking",
+      maxAttempts: 2,
+    }),
+    /Injected runtime failure at reworking/,
+  );
+  const reworkState = JSON.parse(fs.readFileSync(path.join(reworkTmp, ".faif", "runtime-state.json"), "utf8"));
+  assert.equal(reworkState.status, "FAIL");
+  assert.equal(reworkState.attempts?.[0]?.verification?.status, "FAIL");
+  assert.equal(fs.existsSync(path.join(reworkTmp, ".faif", "runtime.lock")), false);
+});
+
+test("Runtime rejects concurrent execution with a deterministic RUNTIME_BUSY error", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-runtime-concurrency-"));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }));
+  fs.mkdirSync(path.join(tmp, ".faif"));
+  fs.writeFileSync(path.join(tmp, ".faif", "runtime.lock"), JSON.stringify({ runId: "busy-run", pid: process.pid, acquiredAt: new Date().toISOString() }));
+  const runtime = require(path.join(SCRIPTS, "runtime.js"));
+  await assert.rejects(() => runtime.run(tmp, "Concurrent fixture", { lockStaleMs: 60_000 }), /RUNTIME_BUSY/);
+  assert.equal(fs.existsSync(path.join(tmp, ".faif", "runtime.lock")), true);
+  fs.unlinkSync(path.join(tmp, ".faif", "runtime.lock"));
+});
+
+test("Runtime does not steal a live lock merely because it exceeds the stale threshold", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-runtime-live-lock-age-"));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }));
+  fs.mkdirSync(path.join(tmp, ".faif"));
+  fs.writeFileSync(path.join(tmp, ".faif", "runtime.lock"), JSON.stringify({
+    runId: "live-owner", pid: process.pid, acquiredAt: new Date(Date.now() - 60_000).toISOString()
+  }));
+  const runtime = require(path.join(SCRIPTS, "runtime.js"));
+  await assert.rejects(() => runtime.run(tmp, "Live lock fixture", { lockStaleMs: 1 }), /RUNTIME_BUSY/);
+  const lock = JSON.parse(fs.readFileSync(path.join(tmp, ".faif", "runtime.lock"), "utf8"));
+  assert.equal(lock.runId, "live-owner");
+  fs.unlinkSync(path.join(tmp, ".faif", "runtime.lock"));
+});
+
+test("Runtime long-running harness proves live ownership beyond stale threshold without a real agent", () => {
+  const r = run("runtime-long-run.js", ["--duration-ms=350", "--stale-ms=50"]);
+  assert.equal(r.status, 0, r.stderr || r.stdout);
+  const report = JSON.parse(r.stdout);
+  assert.equal(report.status, "PASS");
+  assert.equal(report.invokesRealAgent, false);
+  assert.match(report.assertions.join("\n"), /RUNTIME_BUSY/);
+  assert.ok(report.elapsedMs >= 350);
+});
+
+test("Security review preflight is explicitly non-human and never claims sign-off", () => {
+  const source = fs.readFileSync(path.join(SCRIPTS, "security-review-preflight.js"), "utf8");
+  assert.match(source, /humanReviewCompleted: false/);
+  assert.match(source, /READY_FOR_HUMAN_REVIEW/);
+  assert.match(source, /not a human security sign-off/);
+});
+
+test("Runtime enforces an agent timeout and records TIMEOUT evidence", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-runtime-timeout-"));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }));
+  const runtime = require(path.join(SCRIPTS, "runtime.js"));
+  const command = `"${process.execPath}" -e "setTimeout(() => {}, 5000)"`;
+  const state = await runtime.run(tmp, "Timeout fixture", { implementCommand: command, agentTimeoutMs: 50, maxAttempts: 1 });
+  assert.equal(state.status, "FAIL");
+  assert.equal(state.implementation.status, "TIMEOUT");
+  assert.equal(state.implementation.timedOut, true);
+  assert.equal(fs.existsSync(path.join(tmp, ".faif", "runtime.lock")), false);
+});
+
+
+test("Runtime evidence integrity passes for a terminal run and detects tampering", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-runtime-integrity-"));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }));
+  const runtime = require(path.join(SCRIPTS, "runtime.js"));
+  const integrity = require(path.join(SCRIPTS, "runtime-integrity.js"));
+  const state = await runtime.run(tmp, "Integrity fixture", { implementCommand: `"${process.execPath}" -e "process.exit(0)"`, maxAttempts: 1 });
+  assert.equal(state.status, "PASS");
+  assert.equal(integrity.check(tmp).status, "PASS");
+  const stateFile = path.join(tmp, ".faif", "runtime-state.json");
+  const tampered = JSON.parse(fs.readFileSync(stateFile, "utf8"));
+  tampered.task = "tampered";
+  fs.writeFileSync(stateFile, JSON.stringify(tampered, null, 2));
+  assert.equal(integrity.check(tmp).status, "FAIL");
+});
+
+test("Concurrent runs on different projects remain isolated", async () => {
+  const a = fs.mkdtempSync(path.join(os.tmpdir(), "faif-runtime-project-a-"));
+  const b = fs.mkdtempSync(path.join(os.tmpdir(), "faif-runtime-project-b-"));
+  for (const tmp of [a, b]) fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }));
+  const runtime = require(path.join(SCRIPTS, "runtime.js"));
+  const command = `"${process.execPath}" -e "setTimeout(() => {}, 100)"`;
+  const [left, right] = await Promise.all([
+    runtime.run(a, "Parallel A", { implementCommand: command, maxAttempts: 1 }),
+    runtime.run(b, "Parallel B", { implementCommand: command, maxAttempts: 1 }),
+  ]);
+  assert.equal(left.status, "PASS");
+  assert.equal(right.status, "PASS");
+  assert.notEqual(left.runId, right.runId);
+  assert.equal(require(path.join(SCRIPTS, "runtime-integrity.js")).check(a).status, "PASS");
+  assert.equal(require(path.join(SCRIPTS, "runtime-integrity.js")).check(b).status, "PASS");
+});
+
+test("Runtime recovers after a real process interruption during implementation", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-runtime-crash-recovery-"));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }));
+  const command = `"${process.execPath}" -e "const fs=require('fs'); if(!fs.existsSync('crash-once')){fs.writeFileSync('crash-once','1'); process.kill(Number(process.env.FAIF_RUNTIME_PID),'SIGKILL')} else {fs.writeFileSync('recovered','1')}"`;
+  const runtimeCli = path.join(SCRIPTS, "runtime.js");
+  const child = spawnSync(process.execPath, [runtimeCli, `--project=${tmp}`, `--task=Crash recovery fixture`, `--implement-command=${command}`, "--max-attempts=1", "--json"], { cwd: tmp, encoding: "utf8", timeout: 10000 });
+  assert.notEqual(child.status, 0);
+  const interrupted = JSON.parse(fs.readFileSync(path.join(tmp, ".faif", "runtime-state.json"), "utf8"));
+  assert.equal(interrupted.status, "IMPLEMENTING");
+  assert.equal(fs.existsSync(path.join(tmp, ".faif", "runtime.lock")), true);
+  const runtime = require(runtimeCli);
+  const resumed = await runtime.run(tmp, "Crash recovery fixture", { resume: true, implementCommand: command, maxAttempts: 1 });
+  assert.equal(resumed.status, "PASS");
+  assert.equal(fs.existsSync(path.join(tmp, "recovered")), true);
+  assert.equal(fs.existsSync(path.join(tmp, ".faif", "runtime.lock")), false);
+  assert.equal(require(path.join(SCRIPTS, "runtime-integrity.js")).check(tmp).status, "PASS");
+});
+
+test("Real-agent readiness is a side-effect-free dry-run and blocks without a host command", () => {
+  const readiness = require(path.join(SCRIPTS, "agent-readiness.js"));
+  const result = readiness.build(ROOT, { project: ROOT, command: "" });
+  assert.equal(result.schemaVersion, 1);
+  assert.equal(result.mode, "DRY_RUN");
+  assert.equal(result.invokesAgent, false);
+  assert.equal(result.status, "BLOCKED");
+  assert.ok(result.blockingChecks.includes("host-command"));
+});
+
+test("Real-agent readiness validates shell-free command placeholders without execution", () => {
+  const readiness = require(path.join(SCRIPTS, "agent-readiness.js"));
+  const result = readiness.build(ROOT, { project: ROOT, command: "node agent.js --task \"{task}\" --project \"{project}\" --handoff \"{handoff}\"" });
+  assert.equal(result.mode, "DRY_RUN");
+  assert.equal(result.invokesAgent, false);
+  assert.equal(result.checks.find(x => x.id === "safe-command-syntax").status, "PASS");
+  assert.equal(result.checks.find(x => x.id === "task-placeholder").status, "PASS");
+  assert.equal(result.checks.find(x => x.id === "project-placeholder").status, "PASS");
+  assert.equal(result.checks.find(x => x.id === "handoff-placeholder").status, "PASS");
+});
+
+test("Agent preflight reports no fabricated provider when no host command is installed", () => {
+  const r = run("agent-preflight.js", []);
+  assert.equal(r.status, 2);
+  const output = JSON.parse(r.stdout);
+  assert.equal(output.schemaVersion, 1);
+  assert.equal(output.configuredHostCommand, false);
+});
+
+test("Reproducibility manifest captures runtime, agent, config and context snapshots", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-repro-") );
+  fs.mkdirSync(path.join(tmp, ".faif"), { recursive: true });
+  const state = { schemaVersion: 4, runId: "repro-1", task: "Snapshot fixture", status: "PASS", route: { taskType: "ui" }, context: { selected: ["rules/example"] } };
+  fs.writeFileSync(path.join(tmp, ".faif", "runtime-state.json"), JSON.stringify(state));
+  const repro = require(path.join(SCRIPTS, "reproducibility.js"));
+  const m = repro.build(tmp, "repro-1");
+  assert.equal(m.schemaVersion, 1); assert.equal(m.runId, "repro-1"); assert.equal(m.runtime.config.preferredBudgetTokens, 18000);
+  assert.equal(m.environment.node, process.version); assert.equal(m.contextSnapshot.context.selected.length, 1); assert.ok(m.snapshotHash);
+});
+
+test("Evidence bundle and human-readable report are read-only projections", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-evidence-bundle-"));
+  fs.mkdirSync(path.join(tmp, ".faif"), { recursive: true });
+  const runId = "bundle-1";
+  const state = { schemaVersion: 4, runId, task: "Evidence bundle fixture", status: "PASS", startedAt: new Date(0).toISOString(), finishedAt: new Date(1).toISOString(), route: { taskType: "edit", primaryTrigger: "default" }, context: { selected: [] }, attempts: [], verificationMetrics: { acceptanceGate: "PASS", judgeVerdict: "PASS", evidenceCompleteness: 1, reworkExecuted: false } };
+  fs.writeFileSync(path.join(tmp, ".faif", "runtime-state.json"), JSON.stringify(state, null, 2) + "\n");
+  fs.writeFileSync(path.join(tmp, ".faif", "runtime-events.jsonl"), JSON.stringify({ type: "runtime.complete", runId, status: "PASS" }) + "\n");
+  require(path.join(SCRIPTS, "runtime-integrity.js")).finalize(tmp, runId);
+  const bundle = require(path.join(SCRIPTS, "evidence-bundle.js")).build(tmp, runId);
+  const report = require(path.join(SCRIPTS, "execution-report.js")).build(tmp, runId);
+  assert.equal(bundle.runId, runId); assert.equal(bundle.integrity.status, "PASS"); assert.match(report, /# FAIF Execution Report/); assert.match(report, /Evidence integrity/);
+});
+
+test("Unified FAIF CLI exposes core read-only and runtime commands", () => {
+  const cli = run("faif-cli.js", []); assert.equal(cli.status, 1); assert.match(cli.stderr, /Usage: faif/);
+  const trace = run("faif-cli.js", ["doctor"]); assert.equal(trace.status, 1); assert.match(trace.stderr + trace.stdout, /agent-version|install first/i);
+});
+
+test("Unified FAIF CLI exposes real-agent readiness", () => {
+  const r = run("faif-cli.js", ["agent-readiness", `--project=${ROOT}`]);
+  assert.equal(r.status, 2);
+  const output = JSON.parse(r.stdout);
+  assert.equal(output.mode, "DRY_RUN");
+  assert.equal(output.invokesAgent, false);
+});
+
+test("Verification confidence rejects deterministic failures and judge rework", () => {
+  const confidence = require(path.join(SCRIPTS, "verification-confidence.js"));
+  const failed = confidence.calculate({ status: "FAIL" }, { status: "PASS" }, { verdict: "PASS" }, 1);
+  assert.equal(failed.accepted, false);
+  assert.ok(failed.reasons.some(x => /deterministic/i.test(x)));
+  const rework = confidence.calculate({ status: "PASS" }, { status: "PASS" }, { verdict: "REWORK" }, 1);
+  assert.equal(rework.accepted, false);
+  assert.ok(rework.reasons.some(x => /REWORK/i.test(x)));
+});
+
+test("Verification confidence accepts complete deterministic evidence without an LLM judge", () => {
+  const confidence = require(path.join(SCRIPTS, "verification-confidence.js"));
+  const result = confidence.calculate({ status: "PASS" }, { status: "PASS" }, null, 1);
+  assert.equal(result.accepted, true);
+  assert.ok(result.score >= 0.8);
+});
+
+test("Remediation planner produces bounded deterministic actions", () => {
+  const planner = require(path.join(SCRIPTS, "remediation-plan.js"));
+  const result = planner.build({ status: "FAIL", checks: { qualityGates: [{ id: "test", status: "FAIL" }], changedFiles: { status: "PASS" }, taskSignal: { status: "WARN" } } }, { status: "FAIL" }, { verdict: "REWORK" });
+  assert.equal(result.deterministic, true);
+  assert.ok(result.actions.some(x => x.type === "QUALITY_GATE_FAILURE"));
+  assert.ok(result.actions.some(x => x.type === "SELF_REVIEW"));
+  assert.ok(result.actions.some(x => x.type === "JUDGE_REWORK"));
+});
+
+test("Verification metrics include confidence and remediation evidence", () => {
+  const metrics = require(path.join(SCRIPTS, "verification-metrics.js"));
+  const result = metrics.calculate({ status: "PASS", checks: { qualityGates: [], changedFiles: {}, taskSignal: { status: "PASS" } }, summary: {} }, { status: "PASS" }, { verdict: "PASS" }, null);
+  assert.equal(result.confidence.accepted, true);
+  assert.equal(result.remediation.schemaVersion, 1);
+});
+
+test("agent selection deterministically scores capability, health, role, and command configuration", () => {
+  const selection = require(path.join(SCRIPTS, "agent-selection.js"));
+  const registry = {
+    fallbackPolicy: { enabled: true, statusesAllowed: ["healthy", "unknown"] },
+    agents: [
+      { id: "slow-healthy", role: "secondary", enabled: true, commandConfigured: true, capabilities: ["implement"], health: { status: "healthy" } },
+      { id: "primary-unknown", role: "primary", enabled: true, commandConfigured: true, capabilities: ["implement"], health: { status: "unknown" } },
+      { id: "wrong-capability", role: "primary", enabled: true, commandConfigured: true, capabilities: ["verify"], health: { status: "healthy" } },
+    ],
+  };
+  const result = selection.select(registry, "implement", null, selection.DEFAULT_POLICY);
+  assert.equal(result.selected.id, "slow-healthy");
+  assert.equal(result.reason, "HIGHEST_DETERMINISTIC_SCORE");
+  assert.equal(result.ranked[0].agent.id, "slow-healthy");
+});
+
+test("agent selection excludes unhealthy agents and respects explicit candidate scope", () => {
+  const selection = require(path.join(SCRIPTS, "agent-selection.js"));
+  const registry = {
+    fallbackPolicy: { enabled: true, statusesAllowed: ["healthy", "unknown"] },
+    agents: [
+      { id: "unhealthy", role: "primary", enabled: true, commandConfigured: true, capabilities: ["implement"], health: { status: "unhealthy" } },
+      { id: "secondary", role: "secondary", enabled: true, commandConfigured: true, capabilities: ["implement"], health: { status: "healthy" } },
+    ],
+  };
+  const result = selection.select(registry, "implement", ["unhealthy", "secondary"], selection.DEFAULT_POLICY);
+  assert.equal(result.selected.id, "secondary");
+  assert.deepEqual(result.ranked.map(x => x.agent.id), ["secondary", "unhealthy"]);
+});
+
+test("agent selection returns explicit no-eligible evidence when capability is unavailable", () => {
+  const selection = require(path.join(SCRIPTS, "agent-selection.js"));
+  const registry = { fallbackPolicy: { enabled: true }, agents: [{ id: "verify-only", role: "primary", enabled: true, commandConfigured: true, capabilities: ["verify"], health: { status: "healthy" } }] };
+  const result = selection.select(registry, "implement", null, selection.DEFAULT_POLICY);
+  assert.equal(result.selected, null);
+  assert.equal(result.reason, "NO_ELIGIBLE_AGENT");
+});
+
+test("runtime persists deterministic agent selection evidence without requiring a real external agent", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-agent-selection-runtime-"));
+  fs.mkdirSync(path.join(tmp, "config"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "config", "agent-registry-v1.json"), JSON.stringify({
+    version: 1,
+    agents: [
+      { id: "primary", role: "primary", enabled: true, command: "", capabilities: ["implement"], health: { status: "unknown" } },
+      { id: "healthy-secondary", role: "secondary", enabled: true, command: "", capabilities: ["implement"], health: { status: "healthy" } }
+    ],
+    fallbackPolicy: { enabled: true, statusesAllowed: ["healthy", "unknown"] }
+  }));
+  fs.copyFileSync(path.join(ROOT, "config", "agent-selection-v1.json"), path.join(tmp, "config", "agent-selection-v1.json"));
+  const runtime = require(path.join(SCRIPTS, "runtime.js"));
+  const state = await runtime.run(tmp, "Inspect agent selection", {
+    implementCommand: `"${process.execPath}" -e "require('fs').writeFileSync('selection.txt','ok')"`,
+    agentCapability: "implement",
+    maxAttempts: 1,
+  });
+  assert.ok(state.agentSelection);
+  assert.equal(state.agentSelection.schemaVersion, 1);
+  assert.equal(state.agentSelection.selected.id, "healthy-secondary");
+  const events = fs.readFileSync(path.join(tmp, ".faif", "runtime-events.jsonl"), "utf8").trim().split(/\n/).map(JSON.parse);
+  assert.ok(events.some(e => e.type === "runtime.agent-selection" && e.selection.selected.id === "healthy-secondary"));
+});
+
+test("event schema validates required runtime event contracts", () => {
+  const schema = require(path.join(SCRIPTS, "event-schema.js"));
+  const ok = schema.validateEvent({ schemaVersion: 1, eventId: "e1", at: new Date().toISOString(), type: "runtime.complete", runId: "r1", status: "PASS", attempt: 1 });
+  assert.equal(ok.status, "PASS");
+  const bad = schema.validateEvent({ schemaVersion: 1, eventId: "e2", at: new Date().toISOString(), type: "runtime.complete", runId: "r1" });
+  assert.equal(bad.status, "FAIL");
+  assert.ok(bad.problems.some(x => x.includes("attempt")));
+});
+
+test("event schema rejects unknown event types and mixed run ids", () => {
+  const schema = require(path.join(SCRIPTS, "event-schema.js"));
+  const result = schema.validateEvents([
+    { schemaVersion: 1, eventId: "e1", at: new Date().toISOString(), type: "runtime.start", runId: "r1", task: "x" },
+    { schemaVersion: 1, eventId: "e2", at: new Date().toISOString(), type: "runtime.unknown", runId: "r2" }
+  ]);
+  assert.equal(result.status, "FAIL");
+  assert.ok(result.problems.some(x => x.includes("unknown event type")));
+  assert.ok(result.problems.some(x => x.includes("multiple runIds")));
+});
+
+test("runtime persists versioned event schema evidence", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-event-schema-runtime-"));
+  fs.mkdirSync(path.join(tmp, "config"), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, "config", "agent-registry-v1.json"), path.join(tmp, "config", "agent-registry-v1.json"));
+  fs.copyFileSync(path.join(ROOT, "config", "agent-selection-v1.json"), path.join(tmp, "config", "agent-selection-v1.json"));
+  const runtime = require(path.join(SCRIPTS, "runtime.js"));
+  const state = await runtime.run(tmp, "Validate event schema", {
+    implementCommand: `"${process.execPath}" -e "require('fs').writeFileSync('event-schema.txt','ok')"`,
+    maxAttempts: 1,
+  });
+  assert.ok(state.runId);
+  const schema = require(path.join(SCRIPTS, "event-schema.js"));
+  const result = schema.validateEvents(schema.read(tmp));
+  assert.equal(result.status, "PASS");
+  assert.ok(result.events >= 5);
+});
+
+test("evidence export is read-only and fails closed on invalid event evidence", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-evidence-export-"));
+  fs.mkdirSync(path.join(tmp, "config"), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, "config", "agent-registry-v1.json"), path.join(tmp, "config", "agent-registry-v1.json"));
+  fs.copyFileSync(path.join(ROOT, "config", "agent-selection-v1.json"), path.join(tmp, "config", "agent-selection-v1.json"));
+  const runtime = require(path.join(SCRIPTS, "runtime.js"));
+  const state = await runtime.run(tmp, "Export evidence", { implementCommand: `"${process.execPath}" -e "require('fs').writeFileSync('export.txt','ok')"`, maxAttempts: 1 });
+  const exporter = require(path.join(SCRIPTS, "evidence-export.js"));
+  const out = exporter.build(tmp, state.runId);
+  assert.equal(out.eventSchema.status, "PASS");
+  assert.equal(out.integrity.status, "PASS");
+  assert.equal(out.exportPolicy.readOnly, true);
+  fs.appendFileSync(path.join(tmp, ".faif", "runtime-events.jsonl"), JSON.stringify({ schemaVersion: 1, eventId: "bad", at: new Date().toISOString(), type: "runtime.unknown", runId: state.runId }) + "\n");
+  assert.throws(() => exporter.build(tmp, state.runId));
+});
+
+test("P7 reproducibility comparison detects source, environment and context drift without execution", () => {
+  const compare = require(path.join(SCRIPTS, "reproducibility-compare.js"));
+  const base = { schemaVersion: 1, deterministic: true, runId: "a", source: { gitHead: "abc", project: "/p" }, environment: { node: "v22", platform: "linux", arch: "x64" }, runtime: { configSha256: "r1" }, agent: { hostCommandConfigured: false }, configFiles: [{ path: "package.json", sha256: "p1", bytes: 1 }], contextSnapshot: { route: { taskType: "ui" }, context: { selected: ["a"] } }, task: "T", state: { schemaVersion: 4, status: "PASS" } };
+  const left = fs.mkdtempSync(path.join(os.tmpdir(), "faif-p7-left-")); const right = fs.mkdtempSync(path.join(os.tmpdir(), "faif-p7-right-"));
+  fs.writeFileSync(path.join(left, "repro.json"), JSON.stringify(base));
+  fs.writeFileSync(path.join(right, "repro.json"), JSON.stringify({ ...base, runId: "b", source: { ...base.source, gitHead: "def" }, environment: { ...base.environment, node: "v23" }, contextSnapshot: { ...base.contextSnapshot, context: { selected: ["b"] } } }));
+  const result = compare.compare(path.join(left, "repro.json"), path.join(right, "repro.json"));
+  assert.equal(result.comparable, false); assert.equal(result.driftGroups.source, 1); assert.equal(result.driftGroups.environment, 1); assert.equal(result.driftGroups.contextSnapshot, 1);
+});
+
+test("P7 reproducibility audit validates the deterministic snapshot hash", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-p7-audit-")); fs.mkdirSync(path.join(tmp, ".faif"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, ".faif", "runtime-state.json"), JSON.stringify({ schemaVersion: 4, runId: "audit-1", task: "Audit fixture", status: "PASS", route: {}, context: {} }));
+  const repro = require(path.join(SCRIPTS, "reproducibility.js")); const manifest = repro.build(tmp, "audit-1");
+  const audit = require(path.join(SCRIPTS, "reproducibility-audit.js")); const result = audit.audit(manifest);
+  assert.equal(result.status, "PASS"); assert.equal(result.checks.snapshotHash, true);
+  const broken = { ...manifest, snapshotHash: "broken" }; const failed = audit.audit(broken); assert.equal(failed.status, "FAIL");
+});
+
+// ---------------------------------------------------------------- P8 unified diagnostics
+
+test("P8 unified diagnostics emits a versioned schema with actionable remediation", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-p8-diag-"));
+  fs.mkdirSync(path.join(tmp, ".faif"), {recursive:true});
+  fs.writeFileSync(path.join(tmp, ".faif", "runtime-state.json"), JSON.stringify({schemaVersion:1,runId:"diag-run",status:"COMPLETED",task:"diag"}));
+  fs.writeFileSync(path.join(tmp, ".faif", "runtime-events.jsonl"), JSON.stringify({schemaVersion:1,eventType:"runtime.started",runId:"diag-run",timestamp:"2026-01-01T00:00:00.000Z",payload:{}})+"\n");
+  const {diagnose}=require("../diagnostics"); const r=diagnose(tmp);
+  assert.equal(r.schemaVersion,1); assert.equal(r.diagnosticSchemaVersion,1); assert.equal(r.runId,"diag-run");
+  assert.ok(r.diagnostics.some(d=>d.code==="REPRODUCIBILITY_MISSING" && d.severity==="WARN"));
+  assert.ok(r.diagnostics.every(d=>Array.isArray(d.remediation)));
+});
+
+test("P8 diagnostics fail closed on broken evidence integrity", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-p8-integrity-"));
+  fs.mkdirSync(path.join(tmp, ".faif"), {recursive:true});
+  fs.writeFileSync(path.join(tmp, ".faif", "runtime-state.json"), JSON.stringify({schemaVersion:1,runId:"diag-integrity",status:"COMPLETED",task:"diag"}));
+  fs.writeFileSync(path.join(tmp, ".faif", "runtime-events.jsonl"), "");
+  fs.writeFileSync(path.join(tmp, ".faif", "runtime-integrity.json"), JSON.stringify({schemaVersion:1,runId:"diag-integrity",files:{state:{name:"runtime-state.json",sha256:"bad"},events:{name:"runtime-events.jsonl",sha256:"bad"}}}));
+  const {diagnose}=require("../diagnostics"); const r=diagnose(tmp);
+  assert.equal(r.status,"BLOCKED"); assert.ok(r.diagnostics.some(d=>d.code==="EVIDENCE_INTEGRITY_FAIL" && d.severity==="BLOCKED"));
+});
+
+// ------------------------------------------------------------ P10 hardening
+const resourceLimits = require(path.join(SCRIPTS, 'resource-limits'));
+const securityAudit = require(path.join(SCRIPTS, 'security-audit'));
+
+test('P10 resource limits reject oversized task input deterministically', () => {
+  const r = resourceLimits.validate({ task: 'x'.repeat(resourceLimits.CONFIG.maxTaskChars + 1) });
+  assert.equal(r.status, 'FAIL');
+  assert.match(r.problems[0], /^TASK_TOO_LARGE:/);
+});
+
+test('P10 resource limits accept a bounded runtime request', () => {
+  const r = resourceLimits.validate({ task: 'add a button', paths: ['src/app'], maxAttempts: 2, maxFiles: 20, agentTimeoutMs: 60000 });
+  assert.equal(r.status, 'PASS');
+});
+
+test('P10 security audit is offline and exposes only static findings', () => {
+  const r = securityAudit.audit(ROOT);
+  assert.ok(['PASS', 'WARN'].includes(r.status));
+  assert.ok(Array.isArray(r.findings));
+  assert.equal(r.findings.some(x => x.severity === 'ERROR'), false);
+});
+
+test('P10 hardening commands are wired in package scripts', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  for (const name of ['resources:check', 'security:audit', 'integration', 'hardening:audit']) {
+    assert.ok(pkg.scripts[name], `missing package script: ${name}`);
+  }
+});
+
+test('P10.1 release readiness never fabricates external-agent gates', () => {
+  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'release-gates-v1.json'), 'utf8'));
+  const external = cfg.gates.filter(g => g.requiresExternalAgent);
+  assert.ok(external.length >= 3);
+  assert.ok(external.every(g => g.blocking === true));
+});
+
+test('P10.1 release readiness command is wired', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  assert.equal(pkg.scripts['release:readiness'], 'node scripts/release-readiness.js');
+});
+
+test('P10.6 release gates bind each local gate to its own audit command', () => {
+  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'release-gates-v1.json'), 'utf8'));
+  const hardening = cfg.gates.find(g => g.id === 'hardening');
+  assert.ok(hardening, 'hardening gate is missing');
+  // Regression: the hardening gate used to point at `npm run validate:fast`,
+  // which silently downgraded the release gate to a validator-only check.
+  assert.equal(hardening.command, 'npm run hardening:audit');
+  assert.equal(hardening.blocking, true);
+  const security = cfg.gates.find(g => g.id === 'security');
+  assert.equal(security.command, 'npm run security:audit');
+  const regression = cfg.gates.find(g => g.id === 'regression');
+  assert.equal(regression.command, 'npm test');
+  const validation = cfg.gates.find(g => g.id === 'validation');
+  assert.equal(validation.command, 'npm run validate:fast');
+});
+
+test('P10.6 package manager resolution stays shell-free on this platform', () => {
+  const pm = require(path.join(SCRIPTS, 'package-manager'));
+  const resolved = pm.resolve('npm', ['run', 'test']);
+  assert.ok(Array.isArray(resolved) && resolved.length >= 3);
+  assert.deepEqual(resolved.slice(-2), ['run', 'test']);
+  if (process.platform === 'win32') {
+    // Windows cannot spawn `npm` (ENOENT) or `npm.cmd` (EINVAL without a shell),
+    // so gates must run npm's JS entry through the current Node binary.
+    assert.equal(resolved[0], process.execPath);
+    assert.match(resolved[1], /npm-cli\.js$/);
+  }
+});
+
+test('P10.6 verification runs package script gates shell-free on this platform', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faif-verify-npm-'));
+  fs.writeFileSync(path.join(tmp, 'package.json'), JSON.stringify({ name: 'fixture', scripts: { test: 'node -e "process.exit(0)"' } }));
+  const verification = require(path.join(SCRIPTS, 'verification.js'));
+  const report = verification.buildReport(tmp, 'fixture npm gate task', { noRun: false, maxFiles: 12 });
+  const gate = report.checks.qualityGates.find(g => g.id === 'test');
+  assert.ok(gate, 'no test quality gate was executed');
+  assert.equal(gate.status, 'PASS', JSON.stringify(gate));
+  assert.ok(gate.command.includes('run test'), `unexpected gate command: ${gate.command}`);
+});
+
+test('P10.6 final runtime audit accepts a DRY_RUN readiness report in any valid state', () => {
+  const source = fs.readFileSync(path.join(SCRIPTS, 'runtime-final-audit.js'), 'utf8');
+  // A configured host command must not turn the local aggregate gate red:
+  // readiness may legitimately be READY/WARN/BLOCKED, but it must stay agent-free.
+  assert.ok(source.includes("mode === 'DRY_RUN'"));
+  assert.ok(source.includes("'READY', 'WARN', 'BLOCKED'"));
+  assert.ok(source.includes('invokesAgent === false'));
+});
+
+test("P10.3 final runtime audit is wired and explicitly excludes external release gates", () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+  assert.equal(pkg.scripts["runtime:final-audit"], "node scripts/runtime-final-audit.js");
+  const source = fs.readFileSync(path.join(ROOT, "scripts", "runtime-final-audit.js"), "utf8");
+  assert.ok(source.includes("real-agent"));
+  assert.ok(source.includes("human-security-review"));
+  assert.ok(source.includes("invokesRealAgent: false"));
+});
+
+test("P10.5 non-agent release gates are wired", () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+  assert.equal(pkg.scripts["runtime:long-run"], "node scripts/runtime-long-run.js");
+  assert.equal(pkg.scripts["security:review-preflight"], "node scripts/security-review-preflight.js");
+  assert.ok(fs.existsSync(path.join(SCRIPTS, "runtime-long-run.js")));
+  assert.ok(fs.existsSync(path.join(SCRIPTS, "security-review-preflight.js")));
+});
+
+test('P10.2 secure command execution rejects unquoted shell operators', () => {
+  const secure = require(path.join(SCRIPTS, 'secure-command'));
+  assert.throws(() => secure.tokenize('node test.js && echo unsafe'), /UNSAFE_COMMAND_SYNTAX/);
+  assert.throws(() => secure.tokenize('node test.js | cat'), /UNSAFE_COMMAND_SYNTAX/);
+});
+
+test('P10.2 secure command execution preserves shell-like characters inside quoted arguments', () => {
+  const secure = require(path.join(SCRIPTS, 'secure-command'));
+  assert.deepEqual(secure.tokenize('node -e "if (a && b) process.exit(0)"'), ['node', '-e', 'if (a && b) process.exit(0)']);
+});
+
+test('P10.2 secure command execution preserves Windows paths and quoted escapes', () => {
+  const secure = require(path.join(SCRIPTS, 'secure-command'));
+  // Regression: backslash used to be an unconditional escape, so a Windows
+  // executable path lost every separator and the spawn failed with ENOENT.
+  // Arguments containing spaces must be quoted — that is part of the contract.
+  assert.deepEqual(
+    secure.tokenize('"C:\\Program Files\\nodejs\\node.exe" -e "x"'),
+    ['C:\\Program Files\\nodejs\\node.exe', '-e', 'x'],
+  );
+  // Unquoted paths with spaces stay ambiguous by design (documented contract).
+  assert.deepEqual(
+    secure.tokenize('C:\\Program Files\\nodejs\\node.exe -e x'),
+    ['C:\\Program', 'Files\\nodejs\\node.exe', '-e', 'x'],
+  );
+  // Quoted JS snippets keep their backslash escapes intact.
+  assert.deepEqual(
+    secure.tokenize(`node -e "require('fs').writeFileSync('a.txt','x\\n')"`),
+    ['node', '-e', `require('fs').writeFileSync('a.txt','x\\n')`],
+  );
+  // Escaped quotes stay supported inside double quotes.
+  assert.deepEqual(secure.tokenize('node -e "say \\"hi\\""'), ['node', '-e', 'say "hi"']);
+  // An escaped whitespace outside quotes still joins tokens.
+  assert.deepEqual(secure.tokenize('escaped\\ space'), ['escaped space']);
+  // Unterminated quotes are still rejected.
+  assert.throws(() => secure.tokenize('node -e "unterminated'), /UNSAFE_COMMAND_SYNTAX/);
 });

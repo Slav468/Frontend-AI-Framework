@@ -102,6 +102,16 @@ function main() {
     if (r.status !== 0) problems.push(...r.stdout.split("\n").filter((l) => l.startsWith(" - ")).map((l) => `unresolved ref ${l.trim()}`));
   }
 
+  // Unified FAIF runtime diagnostics are read-only and only run when a runtime evidence store exists.
+  const projectRoot = path.resolve(__dirname, "..");
+  const runtimeState = path.join(projectRoot, ".faif", "runtime-state.json");
+  if (fs.existsSync(runtimeState)) {
+    const diagnostics = require("./diagnostics");
+    const diag = diagnostics.diagnose(projectRoot);
+    console.log(`diagnostics: ${diag.status} (${diag.summary.total} findings; ${diag.summary.blocked} blocked, ${diag.summary.error} errors, ${diag.summary.warn} warnings)`);
+    if (diag.status === "BLOCKED" || diag.status === "ERROR") problems.push(`unified diagnostics: ${diag.status}`);
+  }
+
   if (problems.length === 0) {
     console.log("OK: install matches its stamp, all trigger includes resolve.");
     if (staleNote) console.log(`NOTE: ${staleNote}`);

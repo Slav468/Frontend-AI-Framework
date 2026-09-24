@@ -6,6 +6,9 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { calculateMetrics } = require('./context-metrics');
+const contextFeedback = require('./context-feedback');
+const contextQuality = require('./context-quality');
 const ROOT = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
 const json = args.includes('--json');
@@ -58,16 +61,31 @@ if (/accessib|a11y|keyboard|screen reader|aria/.test(lower)) add('domain:accessi
 if (/performance|slow|bundle|render|latency|optimi/.test(lower)) add('domain:performance', 'task signal');
 if (/test|spec|coverage|e2e/.test(lower)) add('domain:testing', 'task signal');
 
+const feedback = contextFeedback.recommend(projectRoot, task);
+for (const hint of feedback.hints) add(hint, 'deterministic feedback from prior runtime outcomes');
+
 const context = {
   schemaVersion: 1,
   task,
   files: filePaths,
-  route: { taskType: route.taskType, primaryTrigger: route.primaryTrigger, personas: route.personas, memory: route.memory },
+  route: { taskType: route.taskType, primaryTrigger: route.primaryTrigger, personas: route.personas, memory: route.memory, decisionTrace: route.decisionTrace },
   repository: repo,
   selected: [...include],
+  include: route.include,
   reasons,
-  budget: { target: 18000, hard: 35000 }
+  budget: { target: 18000, hard: 35000 },
+  feedback
 };
+context.metrics = calculateMetrics(context);
+const qualityConfig = contextQuality.loadConfig(projectRoot);
+context.quality = contextQuality.evaluate(context.metrics, qualityConfig);
+context.optimization = contextQuality.optimize(context.include, context.metrics, qualityConfig);
+if (context.optimization.changed) {
+  context.include = context.optimization.include;
+  context.metrics = calculateMetrics(context);
+  context.quality = contextQuality.evaluate(context.metrics, qualityConfig);
+}
+context.degradation = contextQuality.compare(context.metrics, null, qualityConfig);
 if (json) console.log(JSON.stringify(context, null, 2));
 else {
   console.log('FAIF Context Engine');

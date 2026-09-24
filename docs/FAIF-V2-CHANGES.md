@@ -1359,3 +1359,50 @@ v2.22 defines the host-facing replication handoff and a stable archive index, bu
 ### Limitations + next migration boundary
 
 v2.23 reconciles host-worker results and verifies archive-index integrity, but does not execute workers, alter source code, delete evidence, infer causality or promote findings into policy. Next boundary: **v2.24 — Replication Outcome Promotion Gates + Evidence Lineage Closure**.
+
+## 9. Architecture & Runtime Audit v3
+
+Added:
+
+```text
+docs/ARCHITECTURE-AUDIT-V3.md
+```
+
+The audit classifies the framework into core runtime, advisory/project-intelligence,
+and evaluation/research planes. It confirms that the current automated safety net is
+healthy (`159/159` tests, validation and coverage gates passing) and does not justify
+a mass rewrite or deletion of the advisory modules.
+
+The main architectural recommendation is to shift the next phase from capability
+expansion to empirical validation: finish executable examples, add repeatable
+end-to-end scenarios, compare baseline-agent and FAIF-assisted outcomes, and then
+introduce explicit `minimal` / `standard` / `research` runtime modes if measurements
+show that the extended advisory/evaluation chain is unnecessary for ordinary tasks.
+
+The audit also records a documentation drift issue: `package.json` declares Node
+`>=22.13.0`, while older context documentation still references Node 18.
+`package.json` remains the authoritative runtime requirement.
+
+## D2 — executable example scenarios
+
+Added an executable scenario layer for the coded examples. `examples/scenarios/README.md` documents five fixed flows: CRUD list/create and invalid submission, plus authentication login, concurrent-401 single-flight refresh, and forbidden-state handling. Scenario tests live next to the example tests so they run under the existing example CI gate. This changes the evidence model from isolated component assertions toward user-flow verification without adding a new runtime subsystem. During scenario implementation, CRUD-01 exposed a real contract/UI drift: `createPostInput` requires `authorId` while `PostForm` omitted the field; the example now renders the required author field.
+
+## D3 — Runtime benchmark harness
+
+- Added `scripts/benchmark.js` for isolated baseline-vs-FAIF measurements.
+- Added `benchmarks/tasks.json` with five reproducible CRUD/authentication tasks.
+- Added `docs/BENCHMARKING.md` describing the measurement contract and raw metrics.
+- Added `npm run benchmark` for benchmark planning.
+- Benchmark execution requires explicit baseline/FAIF agent commands; the framework does not fabricate agent results.
+
+### P1 benchmark status
+
+The benchmark infrastructure is complete, but measured baseline-vs-FAIF results are intentionally not included: an external coding-agent command must execute each task in both isolated variants. This keeps the evidence layer honest and reproducible.
+
+## P1.2 — repeated benchmark matrix
+
+Added `scripts/benchmark-matrix.js` and `benchmarks/agents.example.json` to make
+real baseline-vs-FAIF execution reproducible across multiple repetitions. The
+matrix isolates every task/variant/repetition, retains raw command output and
+summarizes independently observable metrics. It does not declare a winner or
+invent measurements. Actual execution remains an external coding-agent step.

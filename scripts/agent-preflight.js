@@ -1,0 +1,20 @@
+#!/usr/bin/env node
+// Detect whether the current host has a usable coding-agent executable configured.
+const { spawnSync } = require('child_process');
+const names = ['codex', 'claude', 'cline', 'cursor-agent', 'gemini'];
+function executable(name) {
+  const finder = process.platform === 'win32' ? 'where' : 'command -v';
+  const r = spawnSync(finder, [name], { shell: process.platform !== 'win32', encoding: 'utf8' });
+  return r.status === 0 && Boolean((r.stdout || '').trim());
+}
+function build() {
+  const configured = process.env.FAIF_HOST_AGENT_COMMAND || null;
+  const candidates = names.map(id => ({ id, available: executable(id), command: process.env[`FAIF_${id.toUpperCase().replaceAll('-', '_')}_COMMAND`] || null }));
+  return { schemaVersion: 1, configuredHostCommand: Boolean(configured), hostCommand: configured, candidates };
+}
+if (require.main === module) {
+  const out = build();
+  console.log(JSON.stringify(out, null, 2));
+  process.exitCode = out.configuredHostCommand || out.candidates.some(x => x.available) ? 0 : 2;
+}
+module.exports = { executable, names, build };

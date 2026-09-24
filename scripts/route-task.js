@@ -279,6 +279,91 @@ function selectPersonaSkills(persona, task, taskType, complexity) {
   return [...core, ...extended].map(x => x.ref);
 }
 
+function buildDecisionTrace({ task, paths, taskType, complexity, scored, selected, selectedForLoad, primary, personas, include, memory, tokens, budget }) {
+  const candidateTriggers = scored.slice(0, 8).map(x => ({
+    name: x.trigger.name,
+    score: x.score,
+    reasons: [...x.reasons],
+  }));
+  const selectedTriggers = selected.map(x => ({
+    name: x.trigger.name,
+    score: x.score,
+    reasons: [...x.reasons],
+  }));
+  const loadedTriggers = selectedForLoad.map(x => ({
+    name: x.trigger.name,
+    score: x.score,
+    reasons: [...x.reasons],
+  }));
+  const rationale = [
+    {
+      stage: "classification",
+      decision: taskType,
+      evidence: [`task-type-score:${taskType}`],
+      rule: "highest positive task-type score; fallback=edit",
+    },
+    {
+      stage: "trigger-selection",
+      decision: primary,
+      evidence: selected.length ? selected[0].reasons : [],
+      rule: `top ${CONFIG.maxTriggers} scored triggers; zero-evidence triggers are excluded`,
+    },
+    {
+      stage: "secondary-triggers",
+      decision: loadedTriggers.map(x => x.name),
+      evidence: loadedTriggers.flatMap(x => x.reasons),
+      rule: `score >= primary*${CONFIG.secondaryTriggerRatio} plus keyword or strong-path evidence`,
+    },
+    {
+      stage: "persona-selection",
+      decision: [...personas],
+      evidence: selectedForLoad
+        .filter(x => (x.trigger.include.persona || x.trigger.include.personas || []).length)
+        .flatMap(x => (x.trigger.include.persona || x.trigger.include.personas).map(r => `trigger:${x.trigger.name}->${r.replace(/\.md$/, "")}`)),
+      rule: "primary trigger persona plus qualifying secondary personas; fallback=defaultPersona",
+    },
+    {
+      stage: "skill-selection",
+      decision: include.skills || [],
+      evidence: (include.skills || []).map(skill => `selected:${skill}`),
+      rule: "persona kit + trigger candidates scored by task/group/tags/tier",
+    },
+    {
+      stage: "context-selection",
+      decision: Object.fromEntries(Object.entries(include).map(([k, v]) => [k, v.length])),
+      evidence: [`estimatedTokens:${tokens}`, `budgetStatus:${budget.status}`],
+      rule: "relevant includes + always-on policies + resolved version rules + bounded memory",
+    },
+  ];
+
+  return {
+    schemaVersion: 1,
+    routerVersion: CONFIG.version,
+    deterministic: true,
+    input: { task, paths: [...paths] },
+    classification: { taskType, complexity },
+    signals: {
+      candidateTriggers,
+      taskPaths: [...paths],
+      memoryMatches: memory.map(x => ({ ref: x.ref, score: x.score })),
+    },
+    decisions: {
+      primaryTrigger: primary,
+      selectedTriggers,
+      loadedTriggers,
+      personas: [...personas],
+      skills: [...(include.skills || [])],
+      context: Object.fromEntries(Object.entries(include).map(([k, v]) => [k, [...v]])),
+    },
+    context: {
+      estimatedTokens: tokens,
+      budget: { ...budget },
+      memory: memory.map(x => ({ ref: x.ref, score: x.score })),
+    },
+    rationale,
+  };
+}
+
 function main() {
   const args = process.argv.slice(2);
   let task = "";
@@ -379,6 +464,10 @@ function main() {
     budget: { preferred: CONFIG.softBudgetTokens, hard: CONFIG.hardBudgetTokens, status: tokens <= CONFIG.softBudgetTokens ? "within-preferred" : tokens <= CONFIG.hardBudgetTokens ? "within-hard" : "over-hard" },
     include
   };
+  result.decisionTrace = buildDecisionTrace({
+    task, paths, taskType, complexity, scored, selected, selectedForLoad,
+    primary, personas, include, memory, tokens, budget: result.budget,
+  });
   if (json) console.log(JSON.stringify(result, null, 2));
   else {
     console.log(`FAIF v2 route`);
@@ -395,4 +484,12 @@ function main() {
   }
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = {
+  buildDecisionTrace,
+  classifyTask,
+  complexityForTask,
+  scoreTrigger,
+  parseTrigger,
+};

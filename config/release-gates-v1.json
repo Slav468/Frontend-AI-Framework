@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "name": "FAIF Release Gates",
+  "version": 1,
+  "gates": [
+    {
+      "id": "regression",
+      "command": "npm test",
+      "blocking": true
+    },
+    {
+      "id": "validation",
+      "command": "npm run validate:fast",
+      "blocking": true
+    },
+    {
+      "id": "hardening",
+      "command": "npm run hardening:audit",
+      "blocking": true
+    },
+    {
+      "id": "security",
+      "command": "npm run security:audit",
+      "blocking": true
+    },
+    {
+      "id": "real-agent",
+      "command": "npm run agent:preflight",
+      "blocking": true,
+      "requiresExternalAgent": true
+    },
+    {
+      "id": "long-running",
+      "description": "Long-running runtime integration with a real host agent",
+      "blocking": true,
+      "requiresExternalAgent": true
+    },
+    {
+      "id": "benchmark",
+      "description": "30 real baseline/FAIF benchmark runs",
+      "blocking": true,
+      "requiresExternalAgent": true
+    },
+    {
+      "id": "security-review",
+      "description": "Human review of host-owned command execution and deployment environment",
+      "blocking": true,
+      "requiresHumanReview": true
+    }
+  ]
+}

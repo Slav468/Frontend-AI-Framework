@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "thresholds": {
+    "minTaskTermCoverage": 0.5,
+    "minSignalCoverage": 0.8,
+    "minRelevance": 0.15,
+    "maxRedundancy": 0.45,
+    "maxPreferredUtilization": 1,
+    "maxHardUtilization": 1,
+    "degradationDelta": 0.15
+  },
+  "optimization": {
+    "maxFeedbackHints": 4,
+    "preserveCore": true,
+    "maxExtendedSkills": 4
+  }
+}

@@ -15,6 +15,7 @@
 const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
+const packageManager = require("./package-manager");
 
 const FAIF_ROOT = path.resolve(__dirname, "..");
 const CONFIG_PATH = path.join(FAIF_ROOT, "config", "verification-v2.json");
@@ -42,10 +43,10 @@ function detectPackageManager(root) {
 }
 
 function scriptCommand(pm, script) {
-  if (pm === "yarn") return ["yarn", script];
-  if (pm === "pnpm") return ["pnpm", script];
-  if (pm === "bun") return ["bun", "run", script];
-  return ["npm", "run", script];
+  if (pm === "yarn") return packageManager.resolve("yarn", [script]);
+  if (pm === "pnpm") return packageManager.resolve("pnpm", [script]);
+  if (pm === "bun") return packageManager.resolve("bun", ["run", script]);
+  return packageManager.resolve("npm", ["run", script]);
 }
 
 function runCommand(cmd, cwd, timeoutMs) {

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "minimumAcceptanceConfidence": 0.8,
+  "minimumEvidenceCompleteness": 0.8,
+  "minimumDeterministicPass": true,
+  "requireSelfReviewPass": true,
+  "judge": {
+    "pass": 1,
+    "rework": 0.25,
+    "insufficient": 0.4,
+    "notRun": 0.7
+  },
+  "weights": {
+    "deterministic": 0.45,
+    "selfReview": 0.2,
+    "judge": 0.15,
+    "evidenceCompleteness": 0.2
+  }
+}

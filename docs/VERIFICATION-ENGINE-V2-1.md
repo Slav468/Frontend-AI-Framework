@@ -57,3 +57,11 @@ The loop stops on deterministic verification failure until the supplied rework c
 4. The loop is bounded; no unbounded self-repair.
 5. Provider credentials never enter FAIF memory.
 6. FAIF core remains provider-agnostic.
+
+## Verification quality metrics
+
+The runtime now emits deterministic verification-quality metrics per attempt. They summarize gate pass/failure/skip rates, warnings and hard failures, changed-file budget utilization, task-signal status, self-review/judge state, rework execution, evidence completeness, and the final acceptance gate.
+
+Metrics are advisory evidence. They do not override deterministic verification failures.
+
+The same metrics are persisted in runtime state and emitted with `runtime.verification-metrics` so benchmark runs can compare verification quality without parsing human-readable output.

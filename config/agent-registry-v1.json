@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "agents": [
+    {
+      "id": "primary",
+      "role": "primary",
+      "command": "",
+      "enabled": true,
+      "capabilities": ["implement", "verify", "rework"],
+      "health": {"status": "unknown", "maxConsecutiveFailures": 2}
+    }
+  ],
+  "fallbackPolicy": {
+    "enabled": true,
+    "requireExplicitCommand": true,
+    "maxAttempts": 1,
+    "statusesAllowed": ["healthy", "unknown"]
+  }
+}

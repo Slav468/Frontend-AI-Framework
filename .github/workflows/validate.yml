@@ -9,7 +9,9 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     # Fails the run instead of hanging forever if a step stalls (e.g. npm ci).
-    timeout-minutes: 15
+    # 30 minutes covers the P10/P11 local aggregate gate (runtime:final-audit),
+    # which re-runs the regression suite, static audits and resource checks.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -45,6 +47,23 @@ jobs:
       # tracked build artifacts on every PR — not just locally (npm run health).
       - name: Project health gate
         run: npm run health
+
+      # P10/P11 hardening gates: static security scan and architecture boundary.
+      # Kept as separate visible steps — a failure points at one owner directly.
+      - name: Security audit
+        timeout-minutes: 5
+        run: npm run security:audit
+
+      - name: Architecture audit
+        timeout-minutes: 5
+        run: npm run architecture:audit
+
+      # Local aggregate gate: regression suite, security, architecture, fast
+      # validation, resource limits, agent-readiness DRY_RUN, live-lock safety
+      # invariant. It never claims real-agent, benchmark or human-review evidence.
+      - name: Final runtime audit (local aggregate)
+        timeout-minutes: 20
+        run: npm run runtime:final-audit
 
       - name: Cache examples/node_modules
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3

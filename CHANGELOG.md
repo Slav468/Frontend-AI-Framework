@@ -1,6 +1,73 @@
 # Changelog
 
+## Unreleased
+
+### P11 — Real-agent readiness: cross-platform execution fixes
+
+- Fixed `scripts/secure-command.js`: a backslash is now a literal character unless
+  it escapes a quote, whitespace or another backslash. The previous unconditional
+  escape rewrote Windows executable paths (`C:\Program Files\...` →
+  `C:Program Files...`), so every tokenized spawn failed with ENOENT while Linux CI
+  stayed green; it also stripped `\n` inside quoted JS snippets. Arguments that
+  contain spaces must be quoted — that part of the contract is now explicit.
+- Added `scripts/package-manager.js`: package-manager commands resolve shell-free
+  (`node <npm-cli.js> …`). Windows cannot spawn `npm` (ENOENT) or `npm.cmd`
+  (EINVAL without a shell), which turned every npm quality gate in
+  `verification.js` into a spurious FAIL; `integration-suite.js` depended on
+  `npm.cmd` too and is now platform-neutral.
+- Runtime implementation/rework evidence records `spawnError` (`code`, `message`),
+  so a failed spawn is diagnosable instead of an opaque `FAIL` with empty output.
+- Fixed `config/release-gates-v1.json`: the `hardening` gate ran
+  `npm run validate:fast` instead of `npm run hardening:audit`.
+- `scripts/runtime-final-audit.js` accepts a DRY_RUN agent-readiness report in any
+  valid state (READY/WARN/BLOCKED), so a configured host command cannot turn the
+  local aggregate gate red; the check still asserts it never invokes the agent.
+- CI (`validate.yml`) now runs `security:audit`, `architecture:audit` and the local
+  aggregate `runtime:final-audit`.
+- Test fixtures: npm-script fixtures use plain quotes (POSIX-only `\"` escaping was
+  a no-op on Windows) and `process.execPath` is quoted when embedded into commands
+  that are tokenized.
+- Examples: `authService.request` handles `204 No Content` (parsing an empty body
+  raised a bogus transport error that broke the single-flight refresh);
+  `SessionGuard` redirects only for a known empty session and renders a distinct
+  forbidden state (403 ≠ 401) as `schema.ts` documents; the AUTH-02 fixture no
+  longer constructs the invalid `Response('', { status: 204 })`.
+- `.gitignore`: transient runtime state (`.faif/`), host-specific benchmark agent
+  profiles (`benchmarks/agents.json`) and hand-captured gate logs stay out of git.
+
+### P9 — Documentation / Architecture Reference
+
+- Added the canonical architecture reference for the Task → Context → Router → Agent → Verification → Rework pipeline and ownership boundaries.
+- Added the extension API reference for runtime, agent selection, verification, evidence, reproducibility and diagnostics modules.
+- Added a complete E2E example covering preflight, host-agent execution, verification, evidence export, diagnostics and cross-run comparison without fabricating an external agent.
+- Added troubleshooting guidance for routing, runtime locks, event schema, integrity, reproducibility and verification failures.
+- Added a release guide covering verification, reproducibility, real-agent validation, security review and release-candidate packaging.
+
+### DX / Reproducibility / Evidence
+
+- Added reproducibility manifests capturing runtime configuration, environment, agent registry, routed context, source state, and a deterministic snapshot hash.
+- Added machine-readable evidence bundles combining runtime trace, integrity status, and reproducibility evidence.
+- Added human-readable execution reports for completed runtime runs.
+- Added a thin unified `faif` CLI dispatcher for doctor, trace, replay, benchmark, report, bundle, reproducibility, integrity, and runtime commands.
+- Added regression coverage for reproducibility, evidence projection, and unified CLI behavior.
+
+- Added runtime hardening for concurrent execution and long-running host agents: project-scoped runtime locks, stale-lock recovery, deterministic `RUNTIME_BUSY` evidence, configurable implementation/rework timeouts, and deterministic failure injection for routing/verification checkpoints.
+
+- Added atomic runtime state writes, terminal-run idempotency, and resumable verification for interrupted runs; recovery keeps the original `runId` and does not re-run implementation evidence.
+
+- Added a provider-neutral host coding-agent adapter and executable preflight; real provider commands remain host-owned and no unavailable CLI is treated as installed.
+
+# Changelog
+
+- Added unified per-run execution traces and read-only replay validation keyed by the existing runtime `runId`.
+
 ## 1.5.2 (unreleased)
+
+### Added — real agent adapter / E2E runtime smoke
+
+- Added `scripts/agent-adapter-smoke.js` and `npm run agent:smoke` to exercise the host-agent implementation bridge through the real FAIF `agent-executor` and Runtime path.
+- Added a regression test covering host implementation → Router decision trace → D6 context metrics → verification → durable runtime completion evidence.
+- The smoke harness requires an explicit implementation command and never fabricates an external coding-agent result.
 
 ### Changed — regression advisory scripts consolidated into `scripts/regression.js` (C1, group 5/5)
 
@@ -46,7 +113,6 @@
   with a TypeError. The unit suite drives module APIs directly and did not
   catch it. All 11 namespaces now export `main`; a full-route CLI smoke (every
   subcommand of all four dispatchers against a scratch `--project` dir) passes.
-
 
 ### Changed — experiment advisory scripts consolidated into `scripts/experiment.js` (C1, group 1/5)
 
@@ -156,7 +222,7 @@
 - `scripts/health.js` gained a fifth check, `[tag-drift]`: a `vX.Y.Z` release
   tag pointing at HEAD must match `package.json`'s version. This catches a tag
   placed by hand before `npm run release` finished — the release script stamps
-  the CHANGELOG section and bumps package.json/MANIFEST/README/USAGE *before*
+  the CHANGELOG section and bumps package.json/MANIFEST/README/USAGE _before_
   tagging, so a correctly tagged commit can never carry an older version. The
   check is skipped when HEAD carries no release tag (the normal state between
   releases) and when git metadata is unavailable (test fixtures). Three fixture
@@ -1020,3 +1086,128 @@ complexity-minimalism, verification-before-completion, test-driven}.md`
 - Required refreshed repository, environment, command and input fingerprints for replicated results.
 - Added read-only archive integrity checks for approvals, execution references and conflicting index entries.
 - Preserved the no-causality and host-execution ownership policies.
+
+## D5 — Router Observability
+
+- Added a deterministic `decisionTrace` to `scripts/route-task.js` JSON output.
+- Trace records routing signals, candidate/loaded triggers, persona, skills, context, budget, memory matches, and stage-level rationale.
+- Added D5 regression tests covering trace schema, determinism, and CLI JSON output.
+
+## D6 — Context Quality Metrics
+
+- Added `scripts/context-metrics.js` with deterministic size, coverage, relevance, and redundancy metrics.
+- `context-engine.js --json` now exposes the resolved `include` map and D6 metrics.
+- Added regression coverage for deterministic D6 metrics and context-engine integration.
+- Added `npm run context:metrics`.
+
+## D6 Runtime Integration
+
+- Preserved D5 `decisionTrace` through Context Engine and Runtime state.
+- Preserved D6 context metrics, resolved include map and selection reasons in Runtime state.
+- Added context-quality metrics and router-trace fields to the runtime handoff.
+- Extended `runtime.routed` evidence with the D5 decision trace and D6 context metrics.
+- Added regression coverage for the D5 → D6 Runtime observability contract.
+- Added runtime-wide `runId` correlation across durable state and execution events, plus benchmark source fingerprints and correlated evidence checks for reproducible runs.
+- Added deterministic verification/rework quality metrics and persisted them in runtime state/events for benchmark comparison.
+- Added deterministic P1.2 failure taxonomy for benchmark runs, preserving runId correlation and refusing to infer missing evidence.
+
+- Added explicit host-owned agent fallback execution with durable `runtime.agent-fallback` evidence and deterministic context feedback hints derived from prior runtime outcomes.
+- Added deterministic Agent Capability Registry and health-gated fallback policy; fallback remains host-owned and explicit.
+
+- Hardened runtime crash recovery with persisted `IMPLEMENTING` state, process-interruption resume coverage, concurrent-project isolation tests, and terminal runtime evidence integrity manifests.
+
+## P2 Context Intelligence
+
+- Added deterministic context-quality thresholds and health evaluation.
+- Added degradation comparison primitives for context metrics.
+- Added bounded context optimization recommendations and hard-budget skill trimming.
+- Added `config/context-quality-v1.json` and `context:quality` tooling.
+
+## P3 Verification Hardening
+
+- Added bounded verification confidence and explicit acceptance gate.
+- Added deterministic remediation planner; it proposes fixes but never mutates source.
+- Runtime acceptance now requires the hardened confidence gate.
+- Added regression coverage and P3 documentation.
+
+## P4 Memory & Learning Quality
+
+- Added deterministic memory usefulness tracking from explicit usage evidence.
+- Added bounded memory decay and auditable invalidation.
+- Added memory quality CLI commands and regression coverage.
+- Added P4 memory/learning documentation.
+
+## P5 Agent Routing
+
+- Added deterministic agent capability/health/role scoring with stable tie-breaking.
+- Added `config/agent-selection-v1.json` policy.
+- Runtime now persists `runtime.agent-selection` evidence and selected-agent metadata.
+- Added `npm run agent:select` read-only diagnostics.
+- Added P5 regression coverage for ranking, eligibility, unavailable capabilities, and runtime evidence.
+- Added P5 agent routing documentation.
+
+## P6 Evidence Hardening
+
+- Added versioned runtime event schema with required fields and event-type contracts.
+- Runtime now validates events before persistence.
+- Added read-only evidence export with schema, integrity, reproducibility, trace, and artifact hashes.
+- Added `evidence:events` and `evidence:export` commands plus regression coverage.
+- Added P6 evidence schema/export documentation.
+
+## P7 Reproducibility Hardening
+
+- Added read-only cross-run reproducibility comparison with grouped source, environment, runtime, agent, config, context, task and state drift.
+- Added deterministic reproducibility audit with snapshot-hash validation and evidence completeness checks.
+- Added `repro:compare` and `repro:audit` CLI commands plus regression coverage.
+- Preserved the distinction between evidence drift and causal claims; comparison never ranks runs or infers causality.
+
+## P8 — Unified Diagnostics
+
+- Added deterministic `FAIF_UNIFIED_DIAGNOSTICS` schema v1.
+- Added severity levels `INFO`, `WARN`, `ERROR`, and `BLOCKED`.
+- Added actionable, read-only remediation hints.
+- Unified event-schema, evidence-integrity, reproducibility, acceptance-gate, and agent-selection diagnostics.
+- Added `faif diagnostics` / `npm run diagnostics`.
+- Integrated unified runtime diagnostics into `faif doctor` when runtime evidence exists.
+- Added P8 regression coverage and documentation.
+
+## P10 — Final Hardening & Release
+
+- Added bounded runtime resource limits with fail-closed task, path, command, timeout, rework and durable evidence checks.
+- Added conservative offline security audit tooling with explicit human-review boundaries.
+- Added canonical integration and hardening audit commands.
+- Added P10 release-hardening documentation and preserved the real-agent boundary without fabricating external execution.
+
+## P10.1 — Release Readiness Gate
+
+- Added `config/release-gates-v1.json`.
+- Added deterministic `scripts/release-readiness.js`.
+- Added `npm run release:readiness`.
+- External-agent and human-review prerequisites are explicitly `BLOCKED`, never fabricated as PASS.
+
+## P10.2 — Security Hardening
+
+- Added shell-free command tokenizer and fail-closed `UNSAFE_COMMAND_SYNTAX` handling.
+- Hardened host-agent, runtime, rework, benchmark, and benchmark-matrix command execution to use argument-based spawning.
+- Added security regression coverage for shell operator rejection and quoted arguments.
+- Security audit now reports no shell-execution review findings in the hardened paths.
+
+## P10.4 — Final Runtime Audit & Long-Run Lock Safety
+
+- Added `runtime:final-audit` as a local-only final runtime gate.
+- Added explicit live-owner lock semantics so an active process cannot lose its runtime lock solely because elapsed time exceeds the stale threshold.
+- Added regression coverage for long-running lock ownership and audit wiring.
+
+## P10.3 — Real-Agent Readiness Boundary
+
+- added side-effect-free `agent-readiness` dry-run diagnostics;
+- validates host project, host command presence, shell-free command syntax, placeholders, provider availability, and deterministic agent selection;
+- added `faif agent-readiness` / `npm run agent:readiness`;
+- added real-agent readiness documentation and regression coverage;
+- readiness never invokes or fabricates a coding agent.
+
+## P10.5 — Non-Agent Release Gates
+
+- Added deterministic long-running runtime harness for live-lock ownership, contention, completion and integrity semantics without invoking a real coding agent.
+- Added security-review preflight that verifies automated prerequisites while preserving explicit human sign-off as an external gate.
+- Added CLI commands `runtime:long-run` and `security:review-preflight`.
