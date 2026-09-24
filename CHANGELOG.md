@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.5.2 (unreleased)
 
-### P11 — Real-agent readiness: cross-platform execution fixes
+### Fixed — cross-platform execution for real-agent readiness
 
 - Fixed `scripts/secure-command.js`: a backslash is now a literal character unless
   it escapes a quote, whitespace or another backslash. The previous unconditional
@@ -27,14 +27,39 @@
 - Test fixtures: npm-script fixtures use plain quotes (POSIX-only `\"` escaping was
   a no-op on Windows) and `process.execPath` is quoted when embedded into commands
   that are tokenized.
-- Examples: `authService.request` handles `204 No Content` (parsing an empty body
-  raised a bogus transport error that broke the single-flight refresh);
-  `SessionGuard` redirects only for a known empty session and renders a distinct
-  forbidden state (403 ≠ 401) as `schema.ts` documents; the AUTH-02 fixture no
-  longer constructs the invalid `Response('', { status: 204 })`.
 - Test suite: the `dev.js` dashboard test polls for readiness (deadline + early
   exit detection) instead of a fixed 800ms sleep — a single wait was flaky under
   Windows spawn latency — and refuses to pass when a leftover process owns :3000.
+
+### Added — benchmark harness and matrix (P1.1 / P1.2a)
+
+- `scripts/benchmark.js`, `benchmarks/tasks.json` and `docs/BENCHMARKING.md`:
+  isolated baseline-vs-FAIF runs that keep the raw report and measure
+  verification, self-review, attempts, changed files, risk/impact, context
+  metrics and runtime duration.
+- `scripts/benchmark-matrix.js` and `benchmarks/agents.example.json`: repeated
+  isolated matrix runs preserving raw outputs and reporting independent metrics
+  (verification pass rate, attempts, changed files, context tokens) without a
+  subjective quality score; a preflight gate requires a configured host-agent
+  command, and no superiority claim is made until real runs exist.
+
+### Added — executable example scenarios (D2)
+
+- An executable scenario layer for `examples/crud` and `examples/authentication`
+  (CRUD-01/02, AUTH-01/02/03) covering the user flow, mutation boundary, query
+  invalidation, auth session, single-flight refresh and the `401 ≠ 403`
+  distinction, documented in `examples/scenarios/README.md`.
+- The scenarios exposed and fixed real defects: `authService.request` handles
+  `204 No Content` (parsing an empty body raised a bogus transport error that
+  broke the single-flight refresh); `SessionGuard` redirects only for a known
+  empty session and renders a distinct forbidden state (403 ≠ 401) as
+  `schema.ts` documents; the AUTH-02 scenario uses the valid
+  `Response(null, { status: 204 })` (204 is a null-body status —
+  `Response('', { status: 204 })` throws); the CRUD form renders the required
+  `authorId` field the schema demands.
+
+### Changed — repository hygiene
+
 - `.gitignore`: transient runtime state (`.faif/`), host-specific benchmark agent
   profiles (`benchmarks/agents.json`) and hand-captured gate logs stay out of git.
 
@@ -45,6 +70,15 @@
 - Added a complete E2E example covering preflight, host-agent execution, verification, evidence export, diagnostics and cross-run comparison without fabricating an external agent.
 - Added troubleshooting guidance for routing, runtime locks, event schema, integrity, reproducibility and verification failures.
 - Added a release guide covering verification, reproducibility, real-agent validation, security review and release-candidate packaging.
+
+### Added — Architecture & Runtime Audit v3
+
+- Added the diagnostic audit report `docs/ARCHITECTURE-AUDIT-V3.md` covering the
+  core, runtime, advisory/research layers, coverage, examples and complexity:
+  no mass refactor needed; the next priorities are executable examples, a
+  benchmark baseline vs FAIF and separating the research/evaluation plane from
+  the minimal runtime path — including the documented Node drift
+  (`package.json` requires `>=22.13.0` while older context still says Node 18).
 
 ### DX / Reproducibility / Evidence
 
@@ -60,17 +94,155 @@
 
 - Added a provider-neutral host coding-agent adapter and executable preflight; real provider commands remain host-owned and no unavailable CLI is treated as installed.
 
-# Changelog
-
 - Added unified per-run execution traces and read-only replay validation keyed by the existing runtime `runId`.
-
-## 1.5.2 (unreleased)
 
 ### Added — real agent adapter / E2E runtime smoke
 
 - Added `scripts/agent-adapter-smoke.js` and `npm run agent:smoke` to exercise the host-agent implementation bridge through the real FAIF `agent-executor` and Runtime path.
 - Added a regression test covering host implementation → Router decision trace → D6 context metrics → verification → durable runtime completion evidence.
 - The smoke harness requires an explicit implementation command and never fabricates an external coding-agent result.
+
+### D6 — Runtime Integration
+
+- Preserved D5 `decisionTrace` through Context Engine and Runtime state.
+- Preserved D6 context metrics, resolved include map and selection reasons in Runtime state.
+- Added context-quality metrics and router-trace fields to the runtime handoff.
+- Extended `runtime.routed` evidence with the D5 decision trace and D6 context metrics.
+- Added regression coverage for the D5 → D6 Runtime observability contract.
+- Added runtime-wide `runId` correlation across durable state and execution events, plus benchmark source fingerprints and correlated evidence checks for reproducible runs.
+- Added deterministic verification/rework quality metrics and persisted them in runtime state/events for benchmark comparison.
+- Added deterministic P1.2 failure taxonomy for benchmark runs, preserving runId correlation and refusing to infer missing evidence.
+
+- Added explicit host-owned agent fallback execution with durable `runtime.agent-fallback` evidence and deterministic context feedback hints derived from prior runtime outcomes.
+- Added deterministic Agent Capability Registry and health-gated fallback policy; fallback remains host-owned and explicit.
+
+- Hardened runtime crash recovery with persisted `IMPLEMENTING` state, process-interruption resume coverage, concurrent-project isolation tests, and terminal runtime evidence integrity manifests.
+
+### D6 — Context Quality Metrics
+
+- Added `scripts/context-metrics.js` with deterministic size, coverage, relevance, and redundancy metrics.
+- `context-engine.js --json` now exposes the resolved `include` map and D6 metrics.
+- Added regression coverage for deterministic D6 metrics and context-engine integration.
+- Added `npm run context:metrics`.
+
+### D5 — Router Observability
+
+- Added a deterministic `decisionTrace` to `scripts/route-task.js` JSON output.
+- Trace records routing signals, candidate/loaded triggers, persona, skills, context, budget, memory matches, and stage-level rationale.
+- Added D5 regression tests covering trace schema, determinism, and CLI JSON output.
+
+### P8 — Unified Diagnostics
+
+- Added deterministic `FAIF_UNIFIED_DIAGNOSTICS` schema v1.
+- Added severity levels `INFO`, `WARN`, `ERROR`, and `BLOCKED`.
+- Added actionable, read-only remediation hints.
+- Unified event-schema, evidence-integrity, reproducibility, acceptance-gate, and agent-selection diagnostics.
+- Added `faif diagnostics` / `npm run diagnostics`.
+- Integrated unified runtime diagnostics into `faif doctor` when runtime evidence exists.
+- Added P8 regression coverage and documentation.
+
+### P7 — Reproducibility Hardening
+
+- Added read-only cross-run reproducibility comparison with grouped source, environment, runtime, agent, config, context, task and state drift.
+- Added deterministic reproducibility audit with snapshot-hash validation and evidence completeness checks.
+- Added `repro:compare` and `repro:audit` CLI commands plus regression coverage.
+- Preserved the distinction between evidence drift and causal claims; comparison never ranks runs or infers causality.
+
+### P6 — Evidence Hardening
+
+- Added versioned runtime event schema with required fields and event-type contracts.
+- Runtime now validates events before persistence.
+- Added read-only evidence export with schema, integrity, reproducibility, trace, and artifact hashes.
+- Added `evidence:events` and `evidence:export` commands plus regression coverage.
+- Added P6 evidence schema/export documentation.
+
+### P5 — Agent Routing
+
+- Added deterministic agent capability/health/role scoring with stable tie-breaking.
+- Added `config/agent-selection-v1.json` policy.
+- Runtime now persists `runtime.agent-selection` evidence and selected-agent metadata.
+- Added `npm run agent:select` read-only diagnostics.
+- Added P5 regression coverage for ranking, eligibility, unavailable capabilities, and runtime evidence.
+- Added P5 agent routing documentation.
+
+### P4 — Memory & Learning Quality
+
+- Added deterministic memory usefulness tracking from explicit usage evidence.
+- Added bounded memory decay and auditable invalidation.
+- Added memory quality CLI commands and regression coverage.
+- Added P4 memory/learning documentation.
+
+### P3 — Verification Hardening
+
+- Added bounded verification confidence and explicit acceptance gate.
+- Added deterministic remediation planner; it proposes fixes but never mutates source.
+- Runtime acceptance now requires the hardened confidence gate.
+- Added regression coverage and P3 documentation.
+
+### P2 — Context Intelligence
+
+- Added deterministic context-quality thresholds and health evaluation.
+- Added degradation comparison primitives for context metrics.
+- Added bounded context optimization recommendations and hard-budget skill trimming.
+- Added `config/context-quality-v1.json` and `context:quality` tooling.
+
+### P10.5 — Non-Agent Release Gates
+
+- Added deterministic long-running runtime harness for live-lock ownership, contention, completion and integrity semantics without invoking a real coding agent.
+- Added security-review preflight that verifies automated prerequisites while preserving explicit human sign-off as an external gate.
+- Added CLI commands `runtime:long-run` and `security:review-preflight`.
+
+### P10.4 — Final Runtime Audit & Long-Run Lock Safety
+
+- Added `runtime:final-audit` as a local-only final runtime gate.
+- Added explicit live-owner lock semantics so an active process cannot lose its runtime lock solely because elapsed time exceeds the stale threshold.
+- Added regression coverage for long-running lock ownership and audit wiring.
+
+### P10.3 — Real-Agent Readiness Boundary
+
+- Added side-effect-free `agent-readiness` dry-run diagnostics.
+- Validates host project, host command presence, shell-free command syntax, placeholders, provider availability, and deterministic agent selection.
+- Added `faif agent-readiness` / `npm run agent:readiness`.
+- Added real-agent readiness documentation and regression coverage.
+- Readiness never invokes or fabricates a coding agent.
+
+### P10.2 — Security Hardening
+
+- Added shell-free command tokenizer and fail-closed `UNSAFE_COMMAND_SYNTAX` handling.
+- Hardened host-agent, runtime, rework, benchmark, and benchmark-matrix command execution to use argument-based spawning.
+- Added security regression coverage for shell operator rejection and quoted arguments.
+- Security audit now reports no shell-execution review findings in the hardened paths.
+
+### P10.1 — Release Readiness Gate
+
+- Added `config/release-gates-v1.json`.
+- Added deterministic `scripts/release-readiness.js`.
+- Added `npm run release:readiness`.
+- External-agent and human-review prerequisites are explicitly `BLOCKED`, never fabricated as PASS.
+
+### P10 — Final Hardening & Release
+
+- Added bounded runtime resource limits with fail-closed task, path, command, timeout, rework and durable evidence checks.
+- Added conservative offline security audit tooling with explicit human-review boundaries.
+- Added canonical integration and hardening audit commands.
+- Added P10 release-hardening documentation and preserved the real-agent boundary without fabricating external execution.
+
+### Added — knowledge-depth metrics baseline (D1)
+
+- Added `scripts/knowledge-depth-metrics.js` and the generated baseline report
+  `docs/knowledge-depth-metrics.md`: average `.md` size per docs topic with
+  median/max/sum and the thin-topic list (threshold 1000 bytes) — report-only
+  for now; the gate threshold and target topics come with the future gate step.
+
+### Fixed — dispatcher CLI routing for evidence/replication (C1, groups 2–3)
+
+- The `evidence.js` and `replication.js` route tables call `<module>.main(...)`,
+  but the absorbed module namespaces never re-exported `main` (the upstream
+  modules exposed it only to their own `require.main` block), so every
+  `npm run evidence -- <cmd>` / `npm run replication -- <cmd>` invocation died
+  with a TypeError. The unit suite drives module APIs directly and did not
+  catch it. All 11 namespaces now export `main`; a full-route CLI smoke (every
+  subcommand of all four dispatchers against a scratch `--project` dir) passes.
 
 ### Changed — regression advisory scripts consolidated into `scripts/regression.js` (C1, group 5/5)
 
@@ -85,7 +257,7 @@
   `install-agent.js` are rewired to `scripts/regression`; internal config files
   `regression-registry-v2.json` and `regression-test-synthesis-v2.json` are kept — only
   the install-agent script-name and config-array references to the old file were removed.
-- C1 traGustavo closing note: advisory advisory layer audited (25 modules / 796 lines /
+- C1 closing note: advisory layer audited (25 modules / 796 lines /
   71 npm entries) and collapsed to 5 dispatchers (71 → 5 npm entries, −66 against the
   group target of −40). C1 ✅ (8/8).
 
@@ -107,32 +279,18 @@
   (9 requires), `experiment.js` (1 require), `install-agent.js` and the USAGE
   command blocks are rewired to the dispatcher.
 
-### Fixed — dispatcher CLI routing for evidence/replication (C1, groups 2–3)
+### Changed — replication advisory scripts consolidated into `scripts/replication.js` (C1, group 3/5)
 
-- The `evidence.js` and `replication.js` route tables call `<module>.main(...)`,
-  but the absorbed module namespaces never re-exported `main` (the upstream
-  modules exposed it only to their own `require.main` block), so every
-  `npm run evidence -- <cmd>` / `npm run replication -- <cmd>` invocation died
-  with a TypeError. The unit suite drives module APIs directly and did not
-  catch it. All 11 namespaces now export `main`; a full-route CLI smoke (every
-  subcommand of all four dispatchers against a scratch `--project` dir) passes.
-
-### Changed — experiment advisory scripts consolidated into `scripts/experiment.js` (C1, group 1/5)
-
-- Five v2.17–v2.20 modules (`experiment-design`, `experiment-execution`,
-  `statistical-outcome-analysis`, `experiment-reproducibility`,
-  `experiment-lifecycle`) merged into one dispatcher. Their bodies move
-  verbatim (four mechanical edits per module: shebang dropped, fs/path/crypto
-  come from the dispatcher scope, inter-module requires bind to the sibling
-  namespaces, `main(argv)` takes an explicit array), so behavior, output and
-  exit codes are unchanged — the suite stays at 158 passing tests.
-- npm surface: 14 entries (`experiment:*`, `stats:outcomes*`) collapse into
-  `npm run experiment -- <subcommand>` (design | design:save |
-  design:validate | execute | execution:validate | execution:summary | stats |
-  stats:validate | reproducibility | reproducibility:validate | lifecycle |
-  lifecycle:save | lifecycle:validate | schedule). `runtime.js`, the test
-  suite and `install-agent.js` are rewired to the dispatcher; USAGE.md /
-  USAGE.en.md command blocks carry the new syntax.
+- Three v2.21–v2.23 modules (`replication-queue`, `replication-worker`,
+  `worker-result-reconciliation`) merged into one dispatcher under the same
+  verbatim-move contract as groups 1–2 — behavior, output and exit codes
+  unchanged.
+- npm surface: 9 entries (`replication:*`) collapse into
+  `npm run replication -- <subcommand>` (queue | queue:save | queue:validate |
+  worker | worker:validate | result | result:record | result:reconcile |
+  result:validate). `runtime.js`, the test suite (4 requires),
+  `install-agent.js` and the USAGE command blocks are rewired to the
+  dispatcher.
 
 ### Changed — evidence advisory scripts consolidated into `scripts/evidence.js` (C1, group 2/5)
 
@@ -152,18 +310,22 @@
   suite (14 requires), `install-agent.js` and the USAGE command blocks are
   rewired to the dispatcher.
 
-### Changed — replication advisory scripts consolidated into `scripts/replication.js` (C1, group 3/5)
+### Changed — experiment advisory scripts consolidated into `scripts/experiment.js` (C1, group 1/5)
 
-- Three v2.21–v2.23 modules (`replication-queue`, `replication-worker`,
-  `worker-result-reconciliation`) merged into one dispatcher under the same
-  verbatim-move contract as groups 1–2 — behavior, output and exit codes
-  unchanged.
-- npm surface: 9 entries (`replication:*`) collapse into
-  `npm run replication -- <subcommand>` (queue | queue:save | queue:validate |
-  worker | worker:validate | result | result:record | result:reconcile |
-  result:validate). `runtime.js`, the test suite (4 requires),
-  `install-agent.js` and the USAGE command blocks are rewired to the
-  dispatcher.
+- Five v2.17–v2.20 modules (`experiment-design`, `experiment-execution`,
+  `statistical-outcome-analysis`, `experiment-reproducibility`,
+  `experiment-lifecycle`) merged into one dispatcher. Their bodies move
+  verbatim (four mechanical edits per module: shebang dropped, fs/path/crypto
+  come from the dispatcher scope, inter-module requires bind to the sibling
+  namespaces, `main(argv)` takes an explicit array), so behavior, output and
+  exit codes are unchanged — the suite stays at 158 passing tests.
+- npm surface: 14 entries (`experiment:*`, `stats:outcomes*`) collapse into
+  `npm run experiment -- <subcommand>` (design | design:save |
+  design:validate | execute | execution:validate | execution:summary | stats |
+  stats:validate | reproducibility | reproducibility:validate | lifecycle |
+  lifecycle:save | lifecycle:validate | schedule). `runtime.js`, the test
+  suite and `install-agent.js` are rewired to the dispatcher; USAGE.md /
+  USAGE.en.md command blocks carry the new syntax.
 
 ### Changed — contributor guide (C2)
 
@@ -202,6 +364,19 @@
   Five new tests cover the OK/FAIL paths, `--fix`, mask safety and the real
   repo staying clean.
 
+### Changed — scenarioify-data consolidation (B2)
+
+- `scripts/scenarioify-data2.js` merged into the single
+  `scripts/scenarioify-data.js` (30 scenarios, one require in
+  `scenarioify.js`); the equivalence of the old `Object.assign(d1, d2)`
+  composition is proven by a reference snapshot.
+
+### Added — live improvement-plan checklist
+
+- `docs/IMPROVEMENT-PLAN.md` — the living checklist of the improvement plan
+  (phases and per-task status with their commits), updated in the same commit
+  as each task.
+
 ### Added — eval result provenance gate (A3)
 
 - `scripts/run-evals.js` emits a provenance frontmatter block (`eval`,
@@ -217,6 +392,13 @@
   that introduced the file, `agent` = the existing «Агент / модель» value,
   unknowable fields carry the explicit `unknown-pre-a3` marker (nothing
   invented).
+
+### Changed — release workflow actions pinned to verified SHAs (A2)
+
+- `.github/workflows/release.yml` pins `actions/checkout` v4.4.0,
+  `actions/setup-node` v4.4.0 and `softprops/action-gh-release` v2.6.2 to
+  commit SHAs verified via `git ls-remote`, removing the mutable-tag
+  supply-chain vector from the tag-triggered release pipeline.
 
 ## 1.5.1 (2026-09-23)
 
@@ -1089,128 +1271,3 @@ complexity-minimalism, verification-before-completion, test-driven}.md`
 - Required refreshed repository, environment, command and input fingerprints for replicated results.
 - Added read-only archive integrity checks for approvals, execution references and conflicting index entries.
 - Preserved the no-causality and host-execution ownership policies.
-
-## D5 — Router Observability
-
-- Added a deterministic `decisionTrace` to `scripts/route-task.js` JSON output.
-- Trace records routing signals, candidate/loaded triggers, persona, skills, context, budget, memory matches, and stage-level rationale.
-- Added D5 regression tests covering trace schema, determinism, and CLI JSON output.
-
-## D6 — Context Quality Metrics
-
-- Added `scripts/context-metrics.js` with deterministic size, coverage, relevance, and redundancy metrics.
-- `context-engine.js --json` now exposes the resolved `include` map and D6 metrics.
-- Added regression coverage for deterministic D6 metrics and context-engine integration.
-- Added `npm run context:metrics`.
-
-## D6 Runtime Integration
-
-- Preserved D5 `decisionTrace` through Context Engine and Runtime state.
-- Preserved D6 context metrics, resolved include map and selection reasons in Runtime state.
-- Added context-quality metrics and router-trace fields to the runtime handoff.
-- Extended `runtime.routed` evidence with the D5 decision trace and D6 context metrics.
-- Added regression coverage for the D5 → D6 Runtime observability contract.
-- Added runtime-wide `runId` correlation across durable state and execution events, plus benchmark source fingerprints and correlated evidence checks for reproducible runs.
-- Added deterministic verification/rework quality metrics and persisted them in runtime state/events for benchmark comparison.
-- Added deterministic P1.2 failure taxonomy for benchmark runs, preserving runId correlation and refusing to infer missing evidence.
-
-- Added explicit host-owned agent fallback execution with durable `runtime.agent-fallback` evidence and deterministic context feedback hints derived from prior runtime outcomes.
-- Added deterministic Agent Capability Registry and health-gated fallback policy; fallback remains host-owned and explicit.
-
-- Hardened runtime crash recovery with persisted `IMPLEMENTING` state, process-interruption resume coverage, concurrent-project isolation tests, and terminal runtime evidence integrity manifests.
-
-## P2 Context Intelligence
-
-- Added deterministic context-quality thresholds and health evaluation.
-- Added degradation comparison primitives for context metrics.
-- Added bounded context optimization recommendations and hard-budget skill trimming.
-- Added `config/context-quality-v1.json` and `context:quality` tooling.
-
-## P3 Verification Hardening
-
-- Added bounded verification confidence and explicit acceptance gate.
-- Added deterministic remediation planner; it proposes fixes but never mutates source.
-- Runtime acceptance now requires the hardened confidence gate.
-- Added regression coverage and P3 documentation.
-
-## P4 Memory & Learning Quality
-
-- Added deterministic memory usefulness tracking from explicit usage evidence.
-- Added bounded memory decay and auditable invalidation.
-- Added memory quality CLI commands and regression coverage.
-- Added P4 memory/learning documentation.
-
-## P5 Agent Routing
-
-- Added deterministic agent capability/health/role scoring with stable tie-breaking.
-- Added `config/agent-selection-v1.json` policy.
-- Runtime now persists `runtime.agent-selection` evidence and selected-agent metadata.
-- Added `npm run agent:select` read-only diagnostics.
-- Added P5 regression coverage for ranking, eligibility, unavailable capabilities, and runtime evidence.
-- Added P5 agent routing documentation.
-
-## P6 Evidence Hardening
-
-- Added versioned runtime event schema with required fields and event-type contracts.
-- Runtime now validates events before persistence.
-- Added read-only evidence export with schema, integrity, reproducibility, trace, and artifact hashes.
-- Added `evidence:events` and `evidence:export` commands plus regression coverage.
-- Added P6 evidence schema/export documentation.
-
-## P7 Reproducibility Hardening
-
-- Added read-only cross-run reproducibility comparison with grouped source, environment, runtime, agent, config, context, task and state drift.
-- Added deterministic reproducibility audit with snapshot-hash validation and evidence completeness checks.
-- Added `repro:compare` and `repro:audit` CLI commands plus regression coverage.
-- Preserved the distinction between evidence drift and causal claims; comparison never ranks runs or infers causality.
-
-## P8 — Unified Diagnostics
-
-- Added deterministic `FAIF_UNIFIED_DIAGNOSTICS` schema v1.
-- Added severity levels `INFO`, `WARN`, `ERROR`, and `BLOCKED`.
-- Added actionable, read-only remediation hints.
-- Unified event-schema, evidence-integrity, reproducibility, acceptance-gate, and agent-selection diagnostics.
-- Added `faif diagnostics` / `npm run diagnostics`.
-- Integrated unified runtime diagnostics into `faif doctor` when runtime evidence exists.
-- Added P8 regression coverage and documentation.
-
-## P10 — Final Hardening & Release
-
-- Added bounded runtime resource limits with fail-closed task, path, command, timeout, rework and durable evidence checks.
-- Added conservative offline security audit tooling with explicit human-review boundaries.
-- Added canonical integration and hardening audit commands.
-- Added P10 release-hardening documentation and preserved the real-agent boundary without fabricating external execution.
-
-## P10.1 — Release Readiness Gate
-
-- Added `config/release-gates-v1.json`.
-- Added deterministic `scripts/release-readiness.js`.
-- Added `npm run release:readiness`.
-- External-agent and human-review prerequisites are explicitly `BLOCKED`, never fabricated as PASS.
-
-## P10.2 — Security Hardening
-
-- Added shell-free command tokenizer and fail-closed `UNSAFE_COMMAND_SYNTAX` handling.
-- Hardened host-agent, runtime, rework, benchmark, and benchmark-matrix command execution to use argument-based spawning.
-- Added security regression coverage for shell operator rejection and quoted arguments.
-- Security audit now reports no shell-execution review findings in the hardened paths.
-
-## P10.4 — Final Runtime Audit & Long-Run Lock Safety
-
-- Added `runtime:final-audit` as a local-only final runtime gate.
-- Added explicit live-owner lock semantics so an active process cannot lose its runtime lock solely because elapsed time exceeds the stale threshold.
-- Added regression coverage for long-running lock ownership and audit wiring.
-
-## P10.3 — Real-Agent Readiness Boundary
-
-- added side-effect-free `agent-readiness` dry-run diagnostics;
-- validates host project, host command presence, shell-free command syntax, placeholders, provider availability, and deterministic agent selection;
-- added `faif agent-readiness` / `npm run agent:readiness`;
-- added real-agent readiness documentation and regression coverage;
-- readiness never invokes or fabricates a coding agent.
-
-## P10.5 — Non-Agent Release Gates
-
-- Added deterministic long-running runtime harness for live-lock ownership, contention, completion and integrity semantics without invoking a real coding agent.
-- Added security-review preflight that verifies automated prerequisites while preserving explicit human sign-off as an external gate.
-- Added CLI commands `runtime:long-run` and `security:review-preflight`.
