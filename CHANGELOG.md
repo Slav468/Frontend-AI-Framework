@@ -32,6 +32,9 @@
   `SessionGuard` redirects only for a known empty session and renders a distinct
   forbidden state (403 ≠ 401) as `schema.ts` documents; the AUTH-02 fixture no
   longer constructs the invalid `Response('', { status: 204 })`.
+- Test suite: the `dev.js` dashboard test polls for readiness (deadline + early
+  exit detection) instead of a fixed 800ms sleep — a single wait was flaky under
+  Windows spawn latency — and refuses to pass when a leftover process owns :3000.
 - `.gitignore`: transient runtime state (`.faif/`), host-specific benchmark agent
   profiles (`benchmarks/agents.json`) and hand-captured gate logs stay out of git.
 

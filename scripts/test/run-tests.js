@@ -534,10 +534,29 @@ test("build-coverage.js generates an HTML dashboard", () => {
 
 test("dev.js starts an HTTP server and serves the coverage dashboard", async () => {
   const server = runServer("dev.js");
-  // Wait for server to start
-  await new Promise((r) => setTimeout(r, 800));
+  // Poll instead of a fixed sleep: a single 800ms wait is flaky when the machine
+  // is loaded (spawn latency on Windows), while the server itself listens as soon
+  // as it boots. The first successful connection is the readiness signal.
+  const deadline = Date.now() + 15000;
+  let res = null;
+  let lastError = null;
   try {
-    const res = await httpGet("http://localhost:3000/");
+    while (Date.now() < deadline) {
+      if (server.exitCode !== null) {
+        assert.fail(`dev.js exited before listening (exit code ${server.exitCode})`);
+      }
+      try {
+        res = await httpGet("http://localhost:3000/");
+        break;
+      } catch (err) {
+        lastError = err;
+        await new Promise((r) => setTimeout(r, 150));
+      }
+    }
+    assert.ok(res, `dev.js did not start listening within 15000ms: ${lastError && lastError.code}`);
+    // A leftover dev.js from a previous run could answer on :3000 while our own
+    // child already died (EADDRINUSE) — that must not count as a pass.
+    assert.equal(server.exitCode, null, `dev.js is not the process serving :3000 (exit code ${server.exitCode})`);
     assert.equal(res.status, 200);
     assert.match(res.body, /Coverage Dashboard/);
     assert.match(res.body, /skills/);
