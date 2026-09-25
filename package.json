@@ -32,6 +32,7 @@
     "scenarioify": "node scripts/scenarioify.js",
     "adr": "node scripts/adr.js",
     "test": "node scripts/test/run-tests.js",
+    "test:e2e:real-agent": "node scripts/test/e2e-real-agent.js",
     "route-task": "node scripts/route-task.js",
     "memory:init": "node scripts/memory.js init",
     "memory:validate": "node scripts/memory.js validate",
