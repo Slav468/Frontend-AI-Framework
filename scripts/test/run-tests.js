@@ -1052,9 +1052,18 @@ test("linkcheck resolves heading slugs and explicit <a id> anchors", () => {
 
 // ---------------------------------------------------------------- install/doctor
 
+// A per-project install still exports skills to the agent home (~/.cline) and
+// prunes stale skill dirs there; point HOME/USERPROFILE at a throwaway dir so
+// tests never read or mutate the developer's real agent home. CLINE_HOME is
+// not usable here: resolveAgentHome() prefers it over the per-project target.
+function isolatedHomeEnv(tmp) {
+  const home = path.join(tmp, "home");
+  return { ...process.env, HOME: home, USERPROFILE: home };
+}
+
 test("install-agent installs a cline copy with a stamp, doctor passes on it", () => {
   const tmp = makeTmp();
-  const r = run("install-agent.js", ["cline", tmp]);
+  const r = run("install-agent.js", ["cline", tmp], { env: isolatedHomeEnv(tmp) });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /installed \d+ files/);
   const stamp = path.join(tmp, ".cline", "agent-version.json");
@@ -1115,7 +1124,7 @@ test("global cline install copies only Cline-native layers (rules, workflows)", 
 
 test("doctor exits 1 when an installed file is deleted after install", () => {
   const tmp = makeTmp();
-  const r = run("install-agent.js", ["cline", tmp]);
+  const r = run("install-agent.js", ["cline", tmp], { env: isolatedHomeEnv(tmp) });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   // remove a file from a scanned directory to cause drift
   const rulesDir = path.join(tmp, ".cline", "rules");
@@ -2979,6 +2988,54 @@ test("Runtime evidence integrity passes for a terminal run and detects tampering
   assert.equal(integrity.check(tmp).status, "FAIL");
 });
 
+test("Runtime finalizes integrity evidence when rework agent execution fails", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-runtime-rework-failure-integrity-"));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ private: true, scripts: { test: "node verify-fixture.js" } }));
+  fs.writeFileSync(path.join(tmp, "verify-fixture.js"), "process.exit(1);\n");
+  const runtime = require(path.join(SCRIPTS, "runtime.js"));
+  const eventSchema = require(path.join(SCRIPTS, "event-schema.js"));
+  const integrity = require(path.join(SCRIPTS, "runtime-integrity.js"));
+  const initialAgent = `"${process.execPath}" -e "require('fs').writeFileSync('initial-agent.txt','ran')"`;
+  const failingReworkAgent = `"${process.execPath}" -e "process.exit(7)"`;
+
+  const result = await runtime.run(tmp, "Initial verification and failing rework agent fixture", {
+    implementCommand: initialAgent,
+    reworkCommand: failingReworkAgent,
+    maxAttempts: 2,
+  });
+
+  assert.equal(result.status, "FAIL");
+  assert.equal(result.attempts[0].verification.status, "FAIL");
+  assert.equal(result.attempts[0].rework.status, "FAIL");
+  assert.equal(result.attempts[0].rework.spawnError, null);
+
+  const stateFile = path.join(tmp, ".faif", "runtime-state.json");
+  const eventsFile = path.join(tmp, ".faif", "runtime-events.jsonl");
+  const manifestFile = path.join(tmp, ".faif", "runtime-integrity.json");
+  const persisted = JSON.parse(fs.readFileSync(stateFile, "utf8"));
+  const rows = fs.readFileSync(eventsFile, "utf8").trim().split(/\r?\n/).map(JSON.parse);
+  const eventResult = eventSchema.validateEvents(rows);
+  const integrityResult = integrity.check(tmp);
+  const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
+
+  assert.equal(persisted.status, "FAIL");
+  assert.equal(eventResult.status, "PASS");
+  assert.equal(integrityResult.status, "PASS");
+  assert.equal(fs.existsSync(manifestFile), true);
+  assert.equal(manifest.status, "FAIL");
+  assert.equal(manifest.runId, persisted.runId);
+  assert.equal(manifest.files.state.sha256, integrity.hashFile(tmp, "runtime-state.json"));
+  assert.equal(manifest.files.events.sha256, integrity.hashFile(tmp, "runtime-events.jsonl"));
+  assert.deepEqual(rows.map((row) => row.type).filter((type) => type === "runtime.verification" || type === "runtime.rework" || type === "runtime.complete" || type === "runtime.failed"), [
+    "runtime.verification",
+    "runtime.rework",
+    "runtime.failed",
+  ]);
+  assert.equal(rows.at(-1).type, "runtime.failed");
+  assert.equal(rows.filter((row) => ["runtime.complete", "runtime.failed"].includes(row.type)).length, 1);
+  assert.equal(fs.existsSync(path.join(tmp, ".faif", "runtime.lock")), false);
+});
+
 test("Concurrent runs on different projects remain isolated", async () => {
   const a = fs.mkdtempSync(path.join(os.tmpdir(), "faif-runtime-project-a-"));
   const b = fs.mkdtempSync(path.join(os.tmpdir(), "faif-runtime-project-b-"));
@@ -3012,6 +3069,24 @@ test("Runtime recovers after a real process interruption during implementation",
   assert.equal(fs.existsSync(path.join(tmp, "recovered")), true);
   assert.equal(fs.existsSync(path.join(tmp, ".faif", "runtime.lock")), false);
   assert.equal(require(path.join(SCRIPTS, "runtime-integrity.js")).check(tmp).status, "PASS");
+});
+
+// The versioned agent contract suites live as standalone node:test files.
+// Running them here keeps `npm test` (and CI) covering them, mirroring the
+// documented `node --test scripts/test/<suite>` invocation.
+test("Agent contract test suites pass under node --test", () => {
+  const suites = [
+    "agent-contract.test.js",
+    "agent-adapter-contract.test.js",
+    "agent-detection-readiness.test.js",
+  ];
+  for (const suite of suites) {
+    const file = path.join(SCRIPTS, "test", suite);
+    assert.equal(fs.existsSync(file), true, `missing suite: ${suite}`);
+    const r = spawnSync(node, ["--test", file], { cwd: ROOT, encoding: "utf8" });
+    assert.equal(r.status, 0, `${suite} failed:\n${r.stdout}\n${r.stderr}`);
+    assert.match(r.stdout, /ℹ fail 0/);
+  }
 });
 
 test("Real-agent readiness is a side-effect-free dry-run and blocks without a host command", () => {
@@ -3069,7 +3144,10 @@ test("Evidence bundle and human-readable report are read-only projections", () =
 
 test("Unified FAIF CLI exposes core read-only and runtime commands", () => {
   const cli = run("faif-cli.js", []); assert.equal(cli.status, 1); assert.match(cli.stderr, /Usage: faif/);
-  const trace = run("faif-cli.js", ["doctor"]); assert.equal(trace.status, 1); assert.match(trace.stderr + trace.stdout, /agent-version|install first/i);
+  const emptyProject = makeTmp();
+  const trace = run("faif-cli.js", ["doctor"], { cwd: emptyProject });
+  assert.equal(trace.status, 1);
+  assert.match(trace.stderr + trace.stdout, /agent-version|install first/i);
 });
 
 test("Unified FAIF CLI exposes real-agent readiness", () => {
