@@ -61,7 +61,7 @@ function build(root, options = {}) {
     { id: 'task-placeholder', status: commandCheck.placeholders['{task}'] ? 'PASS' : 'WARN', detail: { present: commandCheck.placeholders['{task}'] } },
     { id: 'project-placeholder', status: commandCheck.placeholders['{project}'] ? 'PASS' : 'WARN', detail: { present: commandCheck.placeholders['{project}'] } },
     { id: 'handoff-placeholder', status: commandCheck.placeholders['{handoff}'] ? 'PASS' : 'WARN', detail: { present: commandCheck.placeholders['{handoff}'] } },
-    { id: 'agent-selection', status: selected.selected ? 'PASS' : 'BLOCKED', detail: selection.explain(selected) },
+    { id: 'agent-selection', status: selected.selected ? (selected.available === false ? 'BLOCKED' : 'PASS') : 'BLOCKED', detail: selection.explain(selected) },
   ];
   const blocking = checks.filter(x => x.status === 'BLOCKED').map(x => x.id);
   const status = blocking.length ? 'BLOCKED' : checks.some(x => x.status === 'WARN') ? 'WARN' : 'READY';

@@ -391,9 +391,9 @@ async function run(root, task, opts = {}) {
     row.verificationMetrics = verificationMetrics.calculate(verification, row.selfReview, row.judge, row.rework);
     state.verificationMetrics = row.verificationMetrics;
     writeEvent(root, { type: 'runtime.rework', runId, attempt, status: row.rework.status, metrics: row.verificationMetrics });
-    if (r.status !== 0) { state.status = 'FAIL'; writeEvent(root, { type: 'runtime.failed', runId, status: state.status }); saveState(root, state); release(); return state; }
+    if (r.status !== 0) { state.status = 'FAIL'; writeEvent(root, { type: 'runtime.failed', runId, status: state.status }); saveState(root, state); state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId); release(); return state; }
   }
-  state.status = 'FAIL'; writeEvent(root, { type: 'runtime.failed', runId, status: state.status }); saveState(root, state); release(); return state;
+  state.status = 'FAIL'; writeEvent(root, { type: 'runtime.failed', runId, status: state.status }); saveState(root, state); state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId); release(); return state;
   } catch (e) {
     const current = loadState(root);
     const failed = { ...(current || { schemaVersion: 4, runId: provisionalRunId, task, root }), status: 'FAIL', failure: { code: e.code === 'RUNTIME_BUSY' ? 'RUNTIME_BUSY' : 'RUNTIME_EXCEPTION', message: e.message }, finishedAt: new Date().toISOString() };
@@ -417,7 +417,7 @@ if (require.main === module) main().catch(e => {
   const previous = loadState(root);
   if (previous?.runId) {
     const failed = { ...previous, status: 'FAIL', failure: { code: 'RUNTIME_EXCEPTION', message: e.message }, finishedAt: new Date().toISOString() };
-    try { writeEvent(root, { type: 'runtime.exception', runId: previous.runId, status: 'FAIL', message: e.message }); writeEvent(root, { type: 'runtime.failed', runId: previous.runId, status: 'FAIL', reason: 'RUNTIME_EXCEPTION' }); saveState(root, failed); } catch {}
+    try { writeEvent(root, { type: 'runtime.exception', runId: previous.runId, status: 'FAIL', message: e.message }); writeEvent(root, { type: 'runtime.failed', runId: previous.runId, status: 'FAIL', reason: 'RUNTIME_EXCEPTION' }); saveState(root, failed); runtimeIntegrity.finalize(root, previous.runId); } catch {}
   }
   console.error(e.message); process.exit(1);
 });

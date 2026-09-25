@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const registryModule = require('./agent-registry');
+const activeAgent = require('./active-agent');
 
 const schemaVersion = 1;
 const DEFAULT_POLICY = {
@@ -40,6 +41,33 @@ function scoreAgent(agent, capability, policy) {
   return { total, capabilityScore, healthScore, roleScore, configuredScore };
 }
 
+function selectionError(code, message) {
+  const error = new Error(`${code}: ${message}`);
+  error.code = code;
+  return error;
+}
+
+function getActiveAgent(project = process.cwd()) {
+  return activeAgent.readActiveAgent(project);
+}
+
+function setActiveAgent(agentId, options = {}) {
+  if (typeof agentId !== 'string' || !agentId.trim()) {
+    throw selectionError('AGENT_ID_INVALID', 'agent id is required');
+  }
+  const project = options.project || process.cwd();
+  const registry = options.registry || registryModule.build(project, []);
+  const agent = (registry.agents || []).find(entry => entry.id === agentId);
+  if (!agent) throw selectionError('AGENT_UNKNOWN', `unknown agent: ${agentId}`);
+  if (agent.enabled === false) throw selectionError('AGENT_DISABLED', `agent is disabled: ${agentId}`);
+  activeAgent.writeActiveAgent(project, agentId);
+  return agentId;
+}
+
+function clearActiveAgent(project = process.cwd()) {
+  return activeAgent.clearActiveAgentState(project);
+}
+
 function rank(registry, capability, candidates = null, policy = {}) {
   const merged = { ...DEFAULT_POLICY, ...policy, healthScores: { ...DEFAULT_POLICY.healthScores, ...(policy.healthScores || {}) }, roleScores: { ...DEFAULT_POLICY.roleScores, ...(policy.roleScores || {}) } };
   const ids = candidates ? new Set(candidates.map(x => typeof x === 'string' ? x : x.id)) : null;
@@ -53,6 +81,20 @@ function rank(registry, capability, candidates = null, policy = {}) {
 function select(registry, capability = 'implement', candidates = null, policy = {}) {
   const merged = { ...DEFAULT_POLICY, ...policy };
   const ranked = rank(registry, capability, candidates, merged);
+  if (registry.activeAgent) {
+    const selected = (registry.agents || []).find(agent => agent.id === registry.activeAgent) || null;
+    if (!selected) return { selected: null, ranked, reason: 'EXPLICIT_AGENT_UNKNOWN', explicitAgent: registry.activeAgent, source: 'explicit-project-selection' };
+    const selectedRank = ranked.find(entry => entry.agent.id === selected.id);
+    return {
+      selected,
+      selectedScore: selectedRank?.score || null,
+      ranked,
+      reason: 'EXPLICIT_PROJECT_SELECTION',
+      explicitAgent: selected.id,
+      source: 'explicit-project-selection',
+      available: selected.enabled !== false && registryModule.canUse(selected, registry.fallbackPolicy || {}, selected.health || { status: 'unknown' }),
+    };
+  }
   const eligible = ranked.filter(({ agent }) =>
     (agent.capabilities || []).includes(capability) &&
     (!merged.requireCommand || agent.commandConfigured) &&
@@ -66,12 +108,15 @@ function explain(result) {
   return {
     schemaVersion,
     reason: result.reason,
+    source: result.source || 'legacy-policy',
+    explicitAgent: result.explicitAgent || null,
+    available: result.available ?? null,
     selected: result.selected ? { id: result.selected.id, role: result.selected.role, capabilities: result.selected.capabilities, health: result.selected.health, commandConfigured: result.selected.commandConfigured, score: result.selectedScore } : null,
     ranked: result.ranked.map(x => ({ id: x.agent.id, score: x.score, health: x.agent.health?.status, capabilities: x.agent.capabilities || [] })),
   };
 }
 
-module.exports = { schemaVersion, DEFAULT_POLICY, loadPolicy, scoreCapability, scoreAgent, rank, select, explain };
+module.exports = { schemaVersion, DEFAULT_POLICY, loadPolicy, scoreCapability, scoreAgent, rank, select, explain, selectionError, getActiveAgent, setActiveAgent, clearActiveAgent };
 
 if (require.main === module) {
   const root = path.resolve(process.argv.find(a => a.startsWith('--project='))?.split('=')[1] || process.cwd());

@@ -102,10 +102,16 @@ function main() {
     if (r.status !== 0) problems.push(...r.stdout.split("\n").filter((l) => l.startsWith(" - ")).map((l) => `unresolved ref ${l.trim()}`));
   }
 
-  // Unified FAIF runtime diagnostics are read-only and only run when a runtime evidence store exists.
-  const projectRoot = path.resolve(__dirname, "..");
-  const runtimeState = path.join(projectRoot, ".faif", "runtime-state.json");
-  if (fs.existsSync(runtimeState)) {
+  // Unified FAIF runtime diagnostics are project-scoped: only inspect runtime
+  // evidence owned by the project containing this installation (the checked
+  // directory or its parent, e.g. <project>/.cline). A temporary or external
+  // installation must never be coupled to the source checkout's local .faif
+  // state — that coupling made doctor non-hermetic for outside installs.
+  const candidateProjectRoots = [path.resolve(base), path.resolve(path.dirname(stampDir))];
+  const projectRoot = candidateProjectRoots.find(candidate =>
+    fs.existsSync(path.join(candidate, ".faif", "runtime-state.json")),
+  );
+  if (projectRoot) {
     const diagnostics = require("./diagnostics");
     const diag = diagnostics.diagnose(projectRoot);
     console.log(`diagnostics: ${diag.status} (${diag.summary.total} findings; ${diag.summary.blocked} blocked, ${diag.summary.error} errors, ${diag.summary.warn} warnings)`);

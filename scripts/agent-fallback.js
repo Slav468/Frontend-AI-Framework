@@ -2,6 +2,7 @@
 // Deterministic host-agent fallback selector. FAIF never owns or invents agent commands.
 const fs = require('fs');
 const path = require('path');
+const activeAgent = require('./active-agent');
 
 const schemaVersion = 1;
 
@@ -17,6 +18,8 @@ function select(commands, failedCommand) {
 }
 
 function execute(root, task, failedCommand, commands, handoff, spawn) {
+  const selectedAgentId = activeAgent.readActiveAgent(root);
+  if (selectedAgentId) return { schemaVersion, status: 'NO_FALLBACK', attempted: false, reason: 'EXPLICIT_AGENT_SELECTION', selected: selectedAgentId, candidates: [] };
   const selected = select(commands, failedCommand);
   if (!selected) return { schemaVersion, status: 'NO_FALLBACK', attempted: false, candidates: normalize(commands).map(x => x.id) };
   const command = selected.command.replaceAll('{task}', task).replaceAll('{handoff}', handoff || '');
