@@ -14,8 +14,14 @@ function runGit(root, args) {
   return r.status === 0 ? r.stdout.trim() : '';
 }
 function changedFiles(root) {
-  const out = runGit(root, ['status', '--porcelain=v1', '--untracked-files=all']);
-  return out.split(/\r?\n/).filter(Boolean).map(line => line.slice(3).trim().replace(/^"|"$/g, '')).filter(Boolean);
+  // Porcelain v1 is positional: two status columns, one space, then the path.
+  // Reading it through runGit() would trim the whole output, and a first-line
+  // " M path" entry would lose its leading space — slice(3) would then cut one
+  // character off the real path (observed as "onfig/…" for a modified
+  // config/agent-registry-v1.json). Leading whitespace is therefore preserved.
+  const r = spawnSync('git', ['status', '--porcelain=v1', '--untracked-files=all'], { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
+  if (r.status !== 0) return [];
+  return r.stdout.split(/\r?\n/).filter(Boolean).map(line => line.slice(3).trim().replace(/^"|"$/g, '')).filter(Boolean);
 }
 function listFiles(root, dir = '.', depth = 6, out = []) {
   if (depth < 0 || out.length >= CONFIG.maxScannedFiles) return out;

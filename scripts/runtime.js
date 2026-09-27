@@ -431,7 +431,7 @@ async function run(root, task, opts = {}) {
     row.verificationMetrics = verificationMetrics.calculate(verification, row.selfReview, row.judge, row.rework);
     state.verificationMetrics = row.verificationMetrics;
     writeEvent(root, { type: 'runtime.rework', runId, attempt, status: row.rework.status, metrics: row.verificationMetrics });
-    if (r.status !== 0) { state.status = 'FAIL'; writeEvent(root, { type: 'runtime.failed', runId, status: state.status }); saveState(root, state); state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId); release(); return state; }
+    if (r.status !== 0) { state.status = 'FAIL'; state.finishedAt = new Date().toISOString(); writeEvent(root, { type: 'runtime.failed', runId, status: state.status }); saveState(root, state); state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId); release(); return state; }
   }
   state.status = 'FAIL'; writeEvent(root, { type: 'runtime.failed', runId, status: state.status }); saveState(root, state); state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId); release(); return state;
   } catch (e) {

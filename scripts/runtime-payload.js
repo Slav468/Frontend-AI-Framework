@@ -25,22 +25,28 @@ const ROOT = path.resolve(__dirname, "..");
 
 // The runtime entrypoints a host is expected to execute. This list is the
 // capability contract, not the payload: the payload is derived from it.
+//
+// `host-agent-adapter.js` belongs here: it is the documented host-command bridge
+// (docs/AGENT-ADAPTER-CONTRACT.md) that a host executes to reach its own coding
+// agent. Without it in the closure an installed host cannot run the agent stage
+// at all — proven by the installed-host E2E.
 const ENTRYPOINTS = [
   "agent-executor.js", "runtime.js", "context-engine.js", "repo-intel.js", "route-task.js",
   "verification.js", "verification-judge.js", "rework-loop.js", "memory.js", "conventions.js",
   "dependency-intel.js", "constraints.js", "self-review.js", "learning-loop.js", "regression.js",
   "experiment.js", "evidence.js", "replication.js", "validation-intel.js", "report-gap.js",
   "feedback-store.js", "feedback-command.js", "agent-paths.js", "version-resolver.js",
-  "dependency-guardrail.js",
+  "dependency-guardrail.js", "host-agent-adapter.js",
 ];
 
 const REQUIRE_LOCAL = /require\(['"]\.\/([^'"]+)['"]\)/g;
-// Any string literal ending in .json is treated as a potential config reference
-// and kept only when that file actually exists under config/. A static scan
-// cannot follow aliased variables (`path.join(ROOT, "config", name)`), so this
-// over-approximation is deliberate: shipping one extra config file is harmless,
-// missing one breaks the host at runtime.
-const JSON_LITERAL = /['"]([\w.-]+\.json)['"]/g;
+// Config is read two ways: `fs.readFileSync(path.join(ROOT, 'config', 'x.json'))`
+// and `require('../config/x.json')`. The first hides the file name behind
+// variables, the second embeds it in a path, so both are matched and the
+// existence check under config/ is the only filter — over-approximating costs
+// one extra file, missing one breaks the installed host at runtime.
+const JSON_LITERAL = /['"]([^'"]+\.json)['"]/g;
+const REQUIRE_CONFIG_PATH = /require\(['"][^'"]*config\/([^'"]+\.json)['"]\)/g;
 
 function readSource(file) {
   try {
@@ -80,8 +86,10 @@ function configClosure(root, scripts) {
     const source = readSource(path.join(root, "scripts", name));
     if (source === null) continue;
     let matched = 0;
-    for (const match of source.matchAll(JSON_LITERAL)) {
-      const file = match[1];
+    const seen = new Set();
+    for (const match of source.matchAll(JSON_LITERAL)) seen.add(path.posix.basename(match[1]));
+    for (const match of source.matchAll(REQUIRE_CONFIG_PATH)) seen.add(match[1]);
+    for (const file of seen) {
       if (fs.existsSync(path.join(root, "config", file))) {
         configs.add(file);
         matched += 1;

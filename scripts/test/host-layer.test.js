@@ -154,6 +154,14 @@ test("HL T8: the runtime payload is closed over relative requires", () => {
       const dep = match[1].endsWith(".js") ? match[1] : `${match[1]}.js`;
       assert.ok(present.has(dep), `${name} requires ${dep}, which the installed payload does not contain`);
     }
+    // config is required directly in some modules (e.g. validation-intel.js);
+    // a missing one breaks the host at require time, not at read time.
+    for (const match of source.matchAll(/require\(['"][^'"]*config\/([^'"]+\.json)['"]\)/g)) {
+      assert.ok(
+        fs.existsSync(path.join(host, ".cline", "runtime", "config", match[1])),
+        `${name} requires config/${match[1]}, which the installed payload does not contain`,
+      );
+    }
   }
   // entrypoints are actually present in the host
   for (const entry of plan.entrypoints) {

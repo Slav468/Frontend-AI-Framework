@@ -2,6 +2,66 @@
 
 ## 1.5.2 (unreleased)
 
+### Added — Deterministic end-to-end runtime flow on an installed host
+
+The full lifecycle is now proven on the **installed** FAIF copy, not just on the
+framework checkout: `scripts/test/e2e-runtime-flow.test.js` installs FAIF into a
+fresh temporary project (like a real user), then drives the installed runtime
+through `Task → Context → Router → Agent → Verification → Rework → Agent →
+Verification → DONE`. Five scenarios, no framework internals stubbed:
+
+- **A — success:** the installed runtime, context engine, router and personas are
+  used; the agent stage runs the installed `host-agent-adapter.js` with a
+  deterministic `FAIF_HOST_AGENT_COMMAND`; verification is a genuine `PASS`
+  (all four quality gates green, task-signal matched, self-review clean), the
+  event stream validates against the runtime's own event schema, and the
+  evidence manifest verifies.
+- **B — verification FAIL → rework → PASS:** two attempts, one `runtime.rework`
+  event, the host agent invoked twice, one `runtime.complete`.
+- **C — rework that cannot be applied → terminal failure:** one rework attempt,
+  `runtime.failed` as the single terminal event, no completion event, integrity
+  still valid and the lock released.
+- **D — injected runtime exception:** no hang, `RUNTIME_EXCEPTION` recorded,
+  `runtime.exception` + `runtime.failed` written, and the evidence written before
+  the throw still verifies against its own manifest.
+- **E — changed-file accounting** (see the impact fix below).
+
+Provenance is asserted, not assumed: the test requires the runtime by its
+installed path and fails if any module of the framework checkout is loaded while
+driving the host, and it checks that context/routing came from the host's own
+layers, that the handoff embeds no machine-specific framework path, and that
+every accounted changed-file path exists in the host.
+
+Two real defects were found by running it on an installed host and are fixed
+here (both minimal, both with regression coverage):
+
+- `scripts/impact.js` — `changedFiles()` read `git status --porcelain=v1` through
+  a helper that trimmed the whole output. A first-line `" M path"` entry lost its
+  leading space, so the positional `slice(3)` cut one character off the real
+  path (`config/agent-registry-v1.json` → `onfig/agent-registry-v1.json`).
+  Leading whitespace is now preserved; scenario E locks staged, unstaged and
+  untracked paths exactly.
+- `scripts/runtime-payload.js` — config discovery missed
+  `require('../config/x.json')` (path-prefixed) and matched only bare `*.json`
+  literals, so `config/test-effectiveness-v2.json` was never installed and the
+  host runtime crashed at require time. Both access shapes are matched now, and
+  `host-layer.test.js` T8 asserts the closure covers config requires as well as
+  relative requires.
+
+Two supporting changes, both required by the E2E:
+
+- `host-agent-adapter.js` is now a runtime payload entrypoint. It is the
+  documented host-command bridge (`docs/AGENT-ADAPTER-CONTRACT.md`), and without
+  it an installed host could not execute the agent stage at all.
+- `scripts/runtime.js` — the rework-command failure path set a terminal `FAIL`
+  without `finishedAt`, unlike every other terminal path, so a failed run looked
+  unfinished in persisted state. Ordering (`saveState` → `finalize` → release)
+  is unchanged; no verification, integrity or rework semantics were touched.
+
+Real-agent note: `npm run test:e2e:real-agent` is unchanged and still reports
+`REAL_AGENT_UNAVAILABLE` when no host command is configured — an external
+condition, deliberately not a framework failure.
+
 ### Fixed — Host layer resolution and runtime payload closure
 
 Installed hosts failed with `ENOENT …/<adapter>/runtime/triggers`, and the
