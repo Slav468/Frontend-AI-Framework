@@ -2,6 +2,78 @@
 
 ## 1.5.2 (unreleased)
 
+### Added — Configuration Layer (agent configuration composition)
+
+- Added a five-layer Configuration Layer: Framework Global (`config/agents/global.config.json`) < Agent Defaults (`config/agents/<agentId>.config.json`) < Project (`.faif/config/project.config.json`) < Project+Agent (`.faif/config/agents/<agentId>.config.json`) < Task/runtime overrides. See `docs/CONFIGURATION-LAYER.md`.
+- `scripts/config-resolver.js`: deterministic merge (array concat+dedupe-by-id, object deep-merge, scalar override), independent of filesystem traversal order; a missing layer is empty, a malformed layer is reported and excluded, never guessed at.
+- `scripts/agent-config-probe.js` is now the default `configurationProbe` for the `configuration` readiness check in `scripts/agent-readiness-contract.js` (only used when a caller doesn't inject its own probe), so `configured`/`not-configured` reflects real project files instead of always `unknown`.
+- `scripts/config-adapter-contract.js` + `scripts/config-adapter-registry.js`: pure canonical-config-to-native-format translation (`.cline`, `.github`, `.agents/framework`, `.cursor`, `.gemini/framework`, `.claude`), no filesystem writes inside an adapter.
+- `scripts/sync-agent-config.js`: DRY_RUN (default)/REAL_RUN (`--write`) CLI applying a Config Adapter to a real project.
+- Added execution adapters, executable detectors and readiness providers for `codex`, `claude`, `gemini` and `cursor` (`scripts/agent-adapter-*.js`, `scripts/agent-detector-*.js`, `scripts/agent-readiness-provider-*.js`), registered in the existing `agent-adapter-registry.js` / `agent-detector-registry.js` / `agent-readiness-registry.js` — process-mode, host-owned command, same pattern as the existing Cline/Copilot adapters. Cursor's detector correctly targets the `cursor-agent` executable.
+- `scripts/runtime.js` resolves the selected agent's Effective Configuration into `state.configuration` and a new `runtime.configuration-resolved` event (`config/evidence-event-schema-v1.json`) right after agent selection; a malformed configuration layer is reported but never fails the run.
+- `scripts/context-engine.js` accepts an optional `--agent <id>` (passed by `runtime.js`) and merges the resolved agent's `rules`/`skills`/`workflows`/`policies`/`commands` into the router's own `include` lists — additive only: a trigger-matched entry from `route-task.js` is never reordered or removed, a Configuration Layer id already present is not duplicated. The Configuration Layer is now a real input to what context gets selected for a task, not only observability evidence.
+- Tests: `scripts/test/config-resolver.test.js`, `scripts/test/agent-adapters-extended.test.js`.
+
+### Changed — Real Agent / Cline CLI integration
+
+- Documented the Windows Cline CLI host-command boundary: `cline.cmd --yolo --json -c "{project}" "{task}"`.
+- Kept provider flags host-owned; FAIF continues to execute the configured command shell-free.
+- Added explicit readiness/E2E guidance for Cline free-model quota exhaustion.
+
+### Added — installable `faif` CLI and project agent provisioning
+
+- `package.json` declares `"bin": { "faif": "./scripts/faif-cli.js" }`, so `npm link`
+  (or a global install) puts the same dispatcher on PATH for every project instead
+  of requiring the framework checkout.
+- `scripts/faif-cli.js` gained the `install` route: `faif install cline --cwd=<project>`
+  delegates to `scripts/install-agent.js` unchanged, with the same `--global`,
+  `--cwd=` and `--both` flags.
+- `scripts/agent-installation.js` provisions `<project>/config/agent-registry-v1.json`
+  on a project install: the entry is derived from the Agent Adapter Contract and the
+  Agent Readiness Contract registries (adapter id, detector id, readiness id) and is
+  validated against the Agent Contract before it is written. Provisioning is
+  additive-only — a missing registry file is created, a missing agent is appended,
+  an already registered agent and every user-authored field are preserved, and a file
+  that is not a registry is reported on stdout and left untouched. Global installs
+  write no project state.
+- `scripts/agent-readiness.js` accepts `--agent <id>` (and `--agent=<id>`) plus
+  `--execution-mode=<handoff|process>`: the report is scoped to that registered agent,
+  embeds the Agent Readiness Contract verdict, reads the registry, selection policy
+  and active selection from the assessed project (not from the FAIF checkout) and
+  treats a host-owned command as optional in `handoff` mode, so Cline is `READY`
+  without one. Behaviour without `--agent` is unchanged, and an unknown explicit agent
+  id is a deterministic `AGENT_UNKNOWN` result instead of a silent substitution.
+- `scripts/agent-readiness-contract.js` CLI: an unknown `--agent=<id>` now exits 2 with
+  a `status: "ERROR"` / `AGENT_UNKNOWN` report instead of assessing the first
+  descriptor — an explicit agent is never replaced by another agent (safety rule 3 of
+  the installation contract).
+- Tests: `scripts/test/agent-installation.test.js` (registry provisioning, additive
+  merge, untouched non-registry file, no global writes, `faif install` → `faif agent
+use` → `faif agent-readiness` flow) and `scripts/test/agent-detection-readiness.test.js`
+  (agent-scoped handoff readiness, unknown-agent determinism in both readiness CLIs).
+
+### Fixed — gate hygiene found while verifying the agent quick start
+
+- `scripts/export-to-cline.js`: the skill export target was resolved with
+  `{ global: flags.global }`, so a bare `node scripts/export-to-cline.js` wrote to
+  `<cwd>/.cline/skills` — a directory Cline never reads — while the installer and
+  `docs/foundation/INSTALLATION.md` promise the Cline home. The target is now
+  always the Cline home; `--global` keeps controlling the default tier.
+- `scripts/test/run-tests.js`: the contract-suite gate matched `/# fail 0/` while
+  Node prints `ℹ fail 0`, so the gate could not pass; it now accepts both markers,
+  spawns the child suites with the parent's test-runner context stripped
+  (`NODE_TEST_CONTEXT` / `NODE_TEST_WORKER_ID`), and the agent-preflight test runs
+  with an isolated `PATH`/`PATHEXT` so an agent CLI installed on the developer's
+  machine cannot turn a deterministic assertion green.
+
+### Fixed — provider-neutral real-agent E2E
+
+- Updated `scripts/test/e2e-real-agent.js` so the canonical real-agent lifecycle is no longer hardcoded to GitHub Copilot.
+- The isolated fixture now takes its selected agent id from `FAIF_REAL_AGENT_ID` and the display label from `FAIF_REAL_AGENT_LABEL`; the actual host-owned command remains `FAIF_HOST_AGENT_COMMAND`.
+- Removed provider-specific Copilot loader discovery from the lifecycle harness. Any configured shell-free host CLI can exercise the same Task → Context → Router → Agent → Verification → Rework → Verification → Complete assertions.
+- Added provider access/free-usage refusal diagnostics without treating them as lifecycle success.
+- Updated `docs/REAL-AGENT-READINESS.md` with the provider-neutral configuration contract.
+
 ### Fixed — cross-platform execution for real-agent readiness
 
 - Fixed `scripts/secure-command.js`: a backslash is now a literal character unless
