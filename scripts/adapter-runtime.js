@@ -15,7 +15,7 @@ const SPECS = {
   cline: { file: '00-faif-runtime.md', dir: '.cline/rules' },
 };
 
-function common(agent, frameworkRoot, info) {
+function common(agent, frameworkRoot, info, lite = false) {
   const src = info || {};
   const identity = [src.packageName || pkg.name, src.version || pkg.version, src.gitSha ? ' @ ' + String(src.gitSha).slice(0, 7) : ''].filter(Boolean).join(' ');
   return [
@@ -45,14 +45,18 @@ function common(agent, frameworkRoot, info) {
     '```','',
     '## Agent execution contract','',
     'Use the FAIF execution adapter as the stable machine-readable bridge. The host agent owns source-code edits; FAIF owns routing, impact/risk evidence, verification, judge evidence and state.','',
-    'Prepare: `node runtime/scripts/agent-executor.js --input=task.json`','',
-    'Run: `node runtime/scripts/agent-executor.js --input=execution.json`','',
-    'The executor returns contractVersion, status, route/context evidence and writes durable artifacts under `.faif/execution/`.','',
+    lite
+      ? 'This is a lite host: the optional execution bridge is not installed. The host agent performs source-code edits directly and the FAIF lifecycle is available through the runtime entrypoint.'
+      : 'Prepare: `node runtime/scripts/agent-executor.js --input=task.json`','',
+    lite ? '' : 'Run: `node runtime/scripts/agent-executor.js --input=execution.json`','',
+    lite ? '' : 'The executor returns contractVersion, status, route/context evidence and writes durable artifacts under `.faif/execution/`.','',
     'If verification or judge requests rework, fix the evidence-backed issue and verify again. Maximum automatic rework attempts: 3.','',
     '## Framework location','',
     `Canonical package: ${identity}`,
     `Host runtime (authoritative for task execution): ${frameworkRoot}`,
-    `Framework-level operations: node ${frameworkRoot}/feedback-command.js export — the script resolves the framework itself, no path needed here`,
+    lite
+      ? 'Framework-level operations: not installed in a lite host — the FAIF source locator below still describes where the framework lives, and runtime-level commands remain available.'
+      : `Framework-level operations: node ${frameworkRoot}/feedback-command.js export — the script resolves the framework itself, no path needed here`,
     'Locate the FAIF source: FAIF_ROOT env → FAIF_HOME env → .faif/config/framework-location.json (relative locator + package identity) → a FAIF checkout next to the project.',
     src.locator ? `Recorded locator: ${src.locator} (relative; verified at install time)` : 'Recorded locator: none (cross-volume install) — rely on env or discovery',
     'Never hardcode an absolute framework path: hosts stay portable. Without a resolvable source the framework-level commands report NOT CONFIGURED / DEFERRED and keep data local.','',
@@ -66,7 +70,7 @@ function install(agent, projectRoot, opts = {}) {
   const spec = SPECS[agent];
   if (!spec) throw new Error(`unknown adapter: ${agent}`);
   const frameworkRoot = opts.frameworkRoot || DEFAULT_ROOTS[agent];
-  const content = (agent === 'cursor' ? '---\ndescription: FAIF mandatory runtime and verification gate\nalwaysApply: true\n---\n\n' : '') + common(agent, frameworkRoot, opts.frameworkInfo);
+  const content = (agent === 'cursor' ? '---\ndescription: FAIF mandatory runtime and verification gate\nalwaysApply: true\n---\n\n' : '') + common(agent, frameworkRoot, opts.frameworkInfo, opts.mode === 'lite');
   const dir = path.join(projectRoot, opts.dirOverride || spec.dir); fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, spec.file); const existed = fs.existsSync(file);
   if (!existed || process.env.FAIF_RUNTIME_FORCE === '1') fs.writeFileSync(file, content);

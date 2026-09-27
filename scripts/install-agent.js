@@ -154,6 +154,14 @@ function main() {
     process.exit(1);
   }
   if (scopeArg === '--scope=global') args.global = true;
+  // Install profile is explicit: never inferred from the host, so a mistake is a
+  // loud error rather than a silently different installation.
+  const INSTALL_MODES = ['full', 'lite'];
+  const mode = args.mode || 'full';
+  if (!INSTALL_MODES.includes(mode)) {
+    console.error(`invalid --mode: ${mode}; use ${INSTALL_MODES.join(' or ')}`);
+    process.exit(1);
+  }
   const [adapter, targetArg] = args.positional;
 
   const conf = AGENTS[adapter];
@@ -215,7 +223,18 @@ function main() {
   // (scripts/runtime-payload.js), not a hand-maintained file list: a host must
   // be able to run what it depends on. Missing modules are reported instead of
   // silently producing a half-working install.
-  const payload = runtimePayload.plan(ROOT);
+  //
+  // `full` installs everything a host may run (core + optional capabilities).
+  // `lite` installs the mandatory core closure and nothing else. Both come from
+  // this one planner — there is no second file list anywhere.
+  const plan = runtimePayload.plan(ROOT);
+  const payload = mode === 'lite'
+    ? { scripts: plan.core.scripts, configs: plan.core.configs, agentConfigs: plan.core.agentConfigs, missingScripts: plan.core.missingScripts, unknownConfigReads: plan.core.unknownConfigReads }
+    : plan;
+  if (mode === 'lite' && plan.optional.scripts.some((name) => plan.core.scripts.includes(name))) {
+    console.error('lite install would include an optional module: this is a payload bug');
+    process.exit(1);
+  }
   const runtimeScriptDest = path.join(destRoot, "runtime", "scripts");
   fs.mkdirSync(runtimeScriptDest, { recursive: true });
   for (const name of payload.scripts) {
@@ -371,6 +390,7 @@ function main() {
   const bootstrap = installRuntimeBootstrap(adapter, bootstrapTarget, {
     frameworkRoot: args.global ? "runtime" : undefined,
     dirOverride: isGlobalCline ? "rules" : undefined,
+    mode,
     frameworkInfo: { packageName: pkg.name, version: pkg.version, gitSha: sourceSha, locator: locator },
   });
 

@@ -280,6 +280,10 @@ function plan(root = ROOT, entrypoints = ENTRYPOINTS) {
   const configs = configClosure(root, closure.scripts);
   const core = scriptClosure(root, CORE_ENTRYPOINTS);
   const coreSet = new Set(core.scripts);
+  // A lite host installs this closure, so its config closure must be derived from
+  // it — not inherited from the full payload, which would quietly ship configs the
+  // lite host has no code for.
+  const coreConfigs = configClosure(root, core.scripts);
   return {
     entrypoints: [...entrypoints].sort(),
     scripts: closure.scripts,
@@ -293,6 +297,10 @@ function plan(root = ROOT, entrypoints = ENTRYPOINTS) {
       entrypoints: [...CORE_ENTRYPOINTS].sort(),
       scripts: core.scripts,
       missingScripts: core.missing,
+      // what a lite host must also receive, derived from the same closure
+      configs: coreConfigs.configs,
+      agentConfigs: coreConfigs.agentConfigs,
+      unknownConfigReads: coreConfigs.unknownConfigReads,
     },
     // Host capabilities that ship with the runtime but are not part of the
     // lifecycle. Reported so a host (or the future lite-host install) can tell
