@@ -9,21 +9,25 @@ const { spawnSync } = require('child_process');
 const { calculateMetrics } = require('./context-metrics');
 const contextFeedback = require('./context-feedback');
 const contextQuality = require('./context-quality');
+const configResolver = require('./config-resolver');
 const ROOT = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
 const json = args.includes('--json');
 const taskParts = [];
 const filePaths = [];
 let projectRoot = process.cwd();
+let agentId = null;
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--path' && args[i + 1]) { filePaths.push(args[++i]); continue; }
   if (args[i] === '--project' && args[i + 1]) { projectRoot = path.resolve(args[++i]); continue; }
   if (args[i].startsWith('--project=')) { projectRoot = path.resolve(args[i].slice(10)); continue; }
+  if (args[i] === '--agent' && args[i + 1]) { agentId = args[++i]; continue; }
+  if (args[i].startsWith('--agent=')) { agentId = args[i].slice(8); continue; }
   if (args[i] === '--json') continue;
   if (!args[i].startsWith('--')) taskParts.push(args[i]);
 }
 const task = taskParts.join(' ').trim();
-if (!task) { console.error('Usage: node scripts/context-engine.js "task" [--project dir] [--path file] [--json]'); process.exit(1); }
+if (!task) { console.error('Usage: node scripts/context-engine.js "task" [--project dir] [--agent id] [--path file] [--json]'); process.exit(1); }
 
 function runJson(script, scriptArgs) {
   const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', script), ...scriptArgs, '--json'], { cwd: process.cwd(), encoding: 'utf8' });
@@ -64,6 +68,36 @@ if (/test|spec|coverage|e2e/.test(lower)) add('domain:testing', 'task signal');
 const feedback = contextFeedback.recommend(projectRoot, task);
 for (const hint of feedback.hints) add(hint, 'deterministic feedback from prior runtime outcomes');
 
+// Configuration Layer: merge the resolved agent's rules/skills/workflows/
+// policies/commands into the router's own include lists. This is additive —
+// route.include (trigger-matched) always wins the position; a Configuration
+// Layer id that isn't already present is appended, never used to remove or
+// reorder what the router already selected. A missing/unresolvable agentId
+// still resolves the framework+project layers (agentId: null), so even an
+// agent-less invocation benefits from project-wide configuration.
+const configuration = configResolver.resolve({ project: projectRoot, agentId, task: null });
+const configInclude = { ...route.include };
+const configIdsByField = {
+  rules: (configuration.effective.rules || []).map(entry => (typeof entry === 'string' ? entry : entry.id)).filter(Boolean),
+  skills: (configuration.effective.skills || []).map(entry => (typeof entry === 'string' ? entry : entry.id)).filter(Boolean),
+  workflows: (configuration.effective.workflows || []).map(entry => (typeof entry === 'string' ? entry : entry.id)).filter(Boolean),
+  policies: (configuration.effective.policies || []).map(entry => (typeof entry === 'string' ? entry : entry.id)).filter(Boolean),
+  commands: (configuration.effective.commands || []).map(entry => (typeof entry === 'string' ? entry : entry.id)).filter(Boolean),
+};
+const configurationAdded = {};
+if (configuration.status === 'OK') {
+  for (const [field, ids] of Object.entries(configIdsByField)) {
+    if (!ids.length) continue;
+    const existing = new Set(configInclude[field] || []);
+    const added = ids.filter(id => !existing.has(id));
+    if (added.length) {
+      configInclude[field] = [...(configInclude[field] || []), ...added];
+      configurationAdded[field] = added;
+      for (const id of added) add(`${field}:${id}`, 'Configuration Layer (project/agent config)');
+    }
+  }
+}
+
 const context = {
   schemaVersion: 1,
   task,
@@ -71,10 +105,11 @@ const context = {
   route: { taskType: route.taskType, primaryTrigger: route.primaryTrigger, personas: route.personas, memory: route.memory, decisionTrace: route.decisionTrace },
   repository: repo,
   selected: [...include],
-  include: route.include,
+  include: configInclude,
   reasons,
   budget: { target: 18000, hard: 35000 },
-  feedback
+  feedback,
+  configuration: { agentId, status: configuration.status, errors: configuration.errors, added: configurationAdded },
 };
 context.metrics = calculateMetrics(context);
 const qualityConfig = contextQuality.loadConfig(projectRoot);

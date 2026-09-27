@@ -216,14 +216,28 @@ async function run(root, task, opts = {}) {
   state.agentSelection = agentSelection.explain(selection);
   writeEvent(root, { type: 'runtime.agent-selection', runId, capability: opts.agentCapability || 'implement', selection: state.agentSelection });
   if (!opts.implementCommand && selection.selected?.commandConfigured) opts.implementCommand = registry.agents.find(a => a.id === selection.selected.id)?.command || '';
+  // Configuration Layer: resolve the selected agent's effective configuration
+  // (framework < agent-defaults < project < project-agent < task) so a host
+  // consuming the handoff/state can see which rules/skills/workflows/policies
+  // and settings actually apply, without the runtime having to know any
+  // agent's native format. Purely additive: nothing above or below this line
+  // reads `state.configuration` today, so it changes no existing behavior.
+  if (selection.selected?.id) {
+    try {
+      state.configuration = require('./config-resolver').resolve({ project: root, agentId: selection.selected.id, task: { config: opts.taskConfig || null } });
+    } catch (error) {
+      state.configuration = { status: 'ERROR', error: { code: error.code || 'CONFIG_RESOLVE_FAILED', message: error.message } };
+    }
+    writeEvent(root, { type: 'runtime.configuration-resolved', runId, agentId: selection.selected.id, status: state.configuration.status });
+  }
   saveState(root, state);
   maybeInjectFailure(opts, 'routing');
-  let context = resume ? { selected: state.context?.selected || [], include: state.context?.include || {}, reasons: state.context?.reasons || [], budget: state.context?.budget || {}, metrics: state.context?.metrics || null, repository: state.context?.repository || {}, feedback: state.context?.feedback || null, route: state.route } : runJson('context-engine.js', [task, '--project', root, ...paths.flatMap(p => ['--path', p])], root);
+  let context = resume ? { selected: state.context?.selected || [], include: state.context?.include || {}, reasons: state.context?.reasons || [], budget: state.context?.budget || {}, metrics: state.context?.metrics || null, repository: state.context?.repository || {}, feedback: state.context?.feedback || null, configuration: state.context?.configuration || null, route: state.route } : runJson('context-engine.js', [task, '--project', root, ...(selection.selected?.id ? ['--agent', selection.selected.id] : []), ...paths.flatMap(p => ['--path', p])], root);
   maybeInjectFailure(opts, 'context');
   const route = context.route;
   state.route = route;
   state.risk = analyzeRisk(task, paths, 'LOW');
-  state.context = { selected: context.selected, include: context.include, reasons: context.reasons, budget: context.budget, metrics: context.metrics, quality: context.quality || null, optimization: context.optimization || null, degradation: context.degradation || null, repository: context.repository, feedback: context.feedback || null };
+  state.context = { selected: context.selected, include: context.include, reasons: context.reasons, budget: context.budget, metrics: context.metrics, quality: context.quality || null, optimization: context.optimization || null, degradation: context.degradation || null, repository: context.repository, feedback: context.feedback || null, configuration: context.configuration || null };
   const initialRegistry = regressionRegistry.buildRegistry(root);
   state.regression = { targetedProfiles: initialRegistry.summary.targetedProfiles || [], recurring: initialRegistry.summary.recurring || 0, conflicts: initialRegistry.summary.conflicts || 0 };
   state.regression.adaptiveRecommended = adaptiveValidation.recommend(root, state.regression.targetedProfiles).recommended;
