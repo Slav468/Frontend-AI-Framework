@@ -161,9 +161,25 @@ function resolveVersionRules(projectDir, includes) {
 // unknown version keeps only the generic family — a major is never inferred.
 // Hosts without an installed baseline keep the previous declared-based behaviour
 // above, so older installations route exactly as before.
-function resolveVersionRulesFromBaseline(projectDir, includes) {
+// Version-aware rule routing. `config/technology-baseline.json` is canonical:
+// the project's *resolved* major (lockfile) wins over the declared range, and an
+// unknown version keeps only the generic family — a major is never inferred.
+// Hosts without an installed baseline keep the previous declared-based behaviour
+// above, so older installations route exactly as before.
+//
+// The resolver already produces the per-technology decision (rule family, major,
+// major source, status, reason) as part of this very call. Returning it — instead
+// of only the include list — is what lets the decision trace explain a
+// version-aware choice without recomputing anything: the trace reports the
+// resolver's actual result, never a second opinion.
+function resolveVersionRouting(projectDir, includes) {
   const routed = versionResolver.routeIncludes(projectDir, includes);
-  return routed ? routed.includes : resolveVersionRules(projectDir, includes);
+  if (routed) return { includes: routed.includes, decisions: routed.decisions || {} };
+  return { includes: resolveVersionRules(projectDir, includes), decisions: {} };
+}
+
+function resolveVersionRulesFromBaseline(projectDir, includes) {
+  return resolveVersionRouting(projectDir, includes).includes;
 }
 
 function refPath(ref, type) {
@@ -295,7 +311,7 @@ function selectPersonaSkills(persona, task, taskType, complexity) {
   return [...core, ...extended].map(x => x.ref);
 }
 
-function buildDecisionTrace({ task, paths, taskType, complexity, scored, selected, selectedForLoad, primary, personas, include, memory, tokens, budget }) {
+function buildDecisionTrace({ task, paths, taskType, complexity, scored, selected, selectedForLoad, primary, personas, include, memory, tokens, budget, versionDecisions }) {
   const candidateTriggers = scored.slice(0, 8).map(x => ({
     name: x.trigger.name,
     score: x.score,
@@ -311,7 +327,21 @@ function buildDecisionTrace({ task, paths, taskType, complexity, scored, selecte
     score: x.score,
     reasons: [...x.reasons],
   }));
+  // Version decisions are the resolver's own output, passed through unchanged, so
+  // the trace shows what actually drove rule selection — declared vs resolved
+  // major, where the major came from, and the resulting rule family. Keys are
+  // sorted so two runs over the same baseline produce byte-identical traces.
+  const versionEntries = Object.entries(versionDecisions || {})
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([technology, d]) => ({ technology, ...d }));
+
   const rationale = [
+    {
+      stage: "version-routing",
+      decision: versionEntries.map(x => `${x.technology}->${x.ruleFamily || "none"}`),
+      evidence: versionEntries.map(x => `${x.technology}: major=${x.major ?? "unknown"} source=${x.majorSource ?? "unknown"} status=${x.status ?? "unknown"}`),
+      rule: "resolved major (lockfile) wins over the declared range; an unknown major keeps the generic family and never guesses",
+    },
     {
       stage: "classification",
       decision: taskType,
@@ -358,6 +388,10 @@ function buildDecisionTrace({ task, paths, taskType, complexity, scored, selecte
     deterministic: true,
     input: { task, paths: [...paths] },
     classification: { taskType, complexity },
+    versions: {
+      decisions: versionEntries,
+      appliedRules: [...(include.rules || [])],
+    },
     signals: {
       candidateTriggers,
       taskPaths: [...paths],
@@ -458,7 +492,10 @@ function main() {
   include.policies ||= [];
   include.policies.push(...CONFIG.alwaysOn);
   for (const key of Object.keys(include)) include[key] = [...new Set(include[key])];
-  include.rules = resolveVersionRulesFromBaseline(process.cwd(), include.rules || []);
+  // The resolver's decision travels with the include list, so the trace can
+  // explain the version-aware rule choice instead of only showing its result.
+  const versionRouting = resolveVersionRouting(process.cwd(), include.rules || []);
+  include.rules = versionRouting.includes;
   include.persona = [...personas];
   const memory = retrieveMemory(task);
   const memoryChars = memory.reduce((n, item) => {
@@ -483,6 +520,7 @@ function main() {
   result.decisionTrace = buildDecisionTrace({
     task, paths, taskType, complexity, scored, selected, selectedForLoad,
     primary, personas, include, memory, tokens, budget: result.budget,
+    versionDecisions: versionRouting.decisions,
   });
   if (json) console.log(JSON.stringify(result, null, 2));
   else {
@@ -510,4 +548,5 @@ module.exports = {
   parseTrigger,
   resolveVersionRules,
   resolveVersionRulesFromBaseline,
+  resolveVersionRouting,
 };

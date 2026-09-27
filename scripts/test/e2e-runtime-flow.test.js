@@ -267,6 +267,17 @@ function assertInstalledCopyIsUsed(host, state) {
   // 4. no machine-specific framework path leaked into the handoff
   assert.ok(!state.handoff.includes(FRAMEWORK_ROOT), "handoff must not embed the framework checkout path");
   assert.match(state.framework?.package || "frontend-ai-framework", /frontend-ai-framework/);
+  // 5. the router decision is observable from the installed copy, including the
+  //    version-aware part — proven here on the host, not in the checkout
+  const trace = state.route?.decisionTrace;
+  assert.ok(trace, "the installed runtime must persist the router decision trace");
+  assert.equal(trace.deterministic, true, "the trace must be deterministic");
+  assert.ok(trace.signals?.candidateTriggers?.length > 0, "the trace must report the candidate routes");
+  assert.ok(trace.decisions?.personas?.length > 0, "the trace must report the selected persona");
+  assert.ok(Array.isArray(trace.decisions?.skills), "the trace must report the selected skills");
+  assert.ok(Array.isArray(trace.versions?.decisions), "the trace must report the version decisions");
+  assert.ok(trace.rationale.some((r) => r.stage === "version-routing"), "the trace must explain version routing");
+  assert.equal(JSON.stringify(trace).includes(FRAMEWORK_ROOT), false, "the trace must not embed the framework checkout path");
 }
 
 function assertWorkspaceEvidence(host, state, { expectArtifact, bookkeepingBudget = 6 }) {

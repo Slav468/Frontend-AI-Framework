@@ -249,6 +249,73 @@ test("HL T8b: child-process dependencies are discovered, not hand-listed", () =>
   assert.deepEqual(payload.childProcessScripts(unsafe), [], "only bare sibling script names are valid edges");
 });
 
+// ── T8c: the Core does not depend on FAIF's own measurement tooling ────────
+//
+// The architecture is directed: Core (runtime, context, router, verification,
+// rework, integrity, agent abstraction) may not depend on supporting tooling
+// (tests, benchmarks, evals, audits, scenario/replay harnesses). Tooling may
+// depend on Core — benchmark.js requiring runtime.js is correct, the reverse is
+// not.
+//
+// Measurement tooling is listed explicitly rather than matched by a keyword
+// regex, because a regex cannot tell production `verification-metrics.js` from
+// `coverage.js` — both "measure" something, only the first belongs to a run.
+const MEASUREMENT_TOOLING = [
+  "benchmark.js", "benchmark-matrix.js",
+  "run-evals.js", "evals-check.js", "evals-staleness.js", "prune-evals-results.js",
+  "scenarioify.js", "scenarioify-data.js", "replay.js",
+  "reproducibility.js", "reproducibility-compare.js",
+  "architecture-audit.js", "security-audit.js", "hardening-audit.js", "layer-audit.js",
+  "runtime-final-audit.js", "security-review-preflight.js",
+  "coverage.js", "build-coverage.js", "knowledge-depth-metrics.js",
+  "agent-adapter-smoke.js", "large-repo-smoke.js", "integration-suite.js",
+  "runtime-long-run.js", "runtime-long-run-fixture.js",
+  "stylecheck.js", "validate-parallel.js",
+  "mdcheck.js", "yamlcheck.js", "linkcheck.js", "refscheck.js", "simcheck.js",
+  "fmcheck.js", "usage-sync-check.js", "dev.js", "count.js",
+];
+
+test("HL T8c: the runtime core does not depend on measurement tooling", () => {
+  const plan = payload.plan(ROOT);
+  const core = new Set(plan.core.scripts);
+  const shipped = new Set(plan.scripts);
+
+  // the list must describe this repository, otherwise the check below is theatre
+  const stale = MEASUREMENT_TOOLING.filter((n) => !fs.existsSync(path.join(SCRIPTS, n)));
+  assert.deepEqual(stale, [], "MEASUREMENT_TOOLING lists files that no longer exist; update the list");
+
+  // 1. the directed invariant: no measurement tool inside the Core closure
+  const inCore = MEASUREMENT_TOOLING.filter((n) => core.has(n));
+  assert.deepEqual(inCore, [], `the runtime core must not depend on measurement tooling: ${inCore.join(", ")}`);
+
+  // 2. a host never receives benchmarking/eval/audit tooling at all
+  const inPayload = MEASUREMENT_TOOLING.filter((n) => shipped.has(n));
+  assert.deepEqual(inPayload, [], `measurement tooling must not be shipped to hosts: ${inPayload.join(", ")}`);
+
+  // 3. test infrastructure is not production runtime
+  const testInfra = plan.scripts.filter((n) => n.startsWith("test/") || n.includes("test.js"));
+  assert.deepEqual(testInfra, [], "scripts/test/* is not production runtime and must stay out of the payload");
+
+  // 4. the Core closure is self-closed: every direct require of every Core module
+  //    is itself Core. This is what makes the boundary real — it cannot be propped
+  //    up by the entrypoint list, because the entrypoints are the starting point.
+  for (const name of core) {
+    const source = fs.readFileSync(path.join(SCRIPTS, name), "utf8");
+    for (const match of source.matchAll(/require\(['"]\.\/([^'"]+)['"]\)/g)) {
+      const dep = match[1].endsWith(".js") ? match[1] : `${match[1]}.js`;
+      assert.ok(core.has(dep), `${name} requires ${dep}, which is outside the runtime core`);
+    }
+  }
+
+  // 5. the Core needs no dynamic module resolution, so its dependency set is
+  //    knowable at build time — the property the payload closure relies on
+  for (const name of core) {
+    const source = fs.readFileSync(path.join(SCRIPTS, name), "utf8");
+    const dynamic = [...source.matchAll(/require\(\s*([^'")][^)]{0,40})\)/g)];
+    assert.deepEqual(dynamic.map(String), [], `${name} resolves a module dynamically; the core closure cannot be proven`);
+  }
+});
+
 // ── T5–T7, T9: the installed host, end to end ─────────────────────────────
 
 test("HL T9/T5/T6/T7: clean host runs context, routing and version resolution", () => {
