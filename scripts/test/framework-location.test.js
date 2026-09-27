@@ -80,7 +80,16 @@ test("location file stores a relative locator and never an absolute path", () =>
   assert.equal(text.includes(tmp), false, "no machine-specific temp path may be persisted");
 });
 
-test("cross-volume installs record no locator instead of an absolute one", () => {
+// "Different volumes" is a Windows filesystem concept: only a Windows target can
+// be absolute yet impossible to relativize, because `path.relative` returns the
+// target unchanged across drive letters. On POSIX a rooted path always has a
+// relative form, so this scenario cannot be constructed — and the test's premise
+// ("no relative locator is possible") would never hold. The platform-independent
+// half of the same invariant is asserted by the next test, so Linux CI still
+// checks that no locator is recorded when none can be produced.
+test("cross-volume installs record no locator instead of an absolute one", {
+  skip: process.platform !== "win32" && "cross-volume paths exist only on Windows; POSIX has a single root, so this case is not constructible here",
+}, () => {
   const tmp = tmpDir("faif-loc-");
   const project = path.join(tmp, "p");
   const locator = paths.relativeFrameworkLocator(project, "Z:\\definitely-not-here");
@@ -88,6 +97,28 @@ test("cross-volume installs record no locator instead of an absolute one", () =>
   assert.equal(locator === null || !path.isAbsolute(path.resolve(project, locator)), true);
   const file = paths.writeFrameworkLocation(project, { schemaVersion: 1, root: locator, resolution: locator ? "relative" : "discovery-or-env" });
   assert.equal(WINDOWS_ABSOLUTE.test(fs.readFileSync(file, "utf8")), false);
+});
+
+test("no locator is recorded when no relative locator can be produced", () => {
+  // Platform-independent form of the invariant above, and the branch POSIX can
+  // actually reach: an empty relative path (framework and project are the same
+  // directory) must yield "no locator" rather than an absolute or empty-string
+  // one. A host must never persist a locator it cannot honour.
+  const tmp = tmpDir("faif-loc-same-");
+  const shared = fakeFramework(path.join(tmp, "shared"));
+  assert.equal(paths.relativeFrameworkLocator(shared, shared), null, "an empty relative path must not become a locator");
+  assert.equal(paths.relativeFrameworkLocator(shared, shared + path.sep), null, "a self-referential path must not become a locator");
+
+  const file = paths.writeFrameworkLocation(shared, {
+    schemaVersion: 1,
+    root: null,
+    resolution: "discovery-or-env",
+    packageName: "frontend-ai-framework",
+  });
+  const text = fs.readFileSync(file, "utf8");
+  assert.equal(paths.readFrameworkLocation(shared).root, null, "the file must resolve to no locator");
+  assert.equal(WINDOWS_ABSOLUTE.test(text), false, "no absolute path may be persisted in place of a locator");
+  assert.equal(text.includes(tmp), false, "no machine-specific path may be persisted in place of a locator");
 });
 
 test("resolveFrameworkRoot: FAIF_ROOT wins over the locator file", () => {
