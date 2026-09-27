@@ -11,7 +11,8 @@
 //      exporting only core skills; pass --tier all to override.
 //
 // Usage: node scripts/export-to-cline.js [flags]
-//   --global, -g    use agent home (~/.cline), not per-project (tier: core)
+//   --global, -g    default to the core tier (the target is always the Cline
+//                   home: Cline reads skills only from ~/.cline/skills/)
 //   --tier <t>      core | extended | all (default: core for --global, else all)
 //   --dry-run, -n  show what would be done, don't write files
 //   --stats, -s    show category breakdown
@@ -63,10 +64,10 @@ if (flags.help) {
   console.log(`export-to-cline.js — export FAIF skills as Cline UI Skills
 
 Usage:
-  node ${script}                # per-project: ./cline/skills/
-  node ${script} --global       # global: ~/.cline/skills/ (core tier only)
-  node ${script} --global --tier all   # global: all skills
-  node ${script} --tier core     # per-project, only core skills
+  node ${script}                # ~/.cline/skills/ (all skills)
+  node ${script} --global       # ~/.cline/skills/ (core tier only)
+  node ${script} --global --tier all   # ~/.cline/skills/ (all skills)
+  node ${script} --tier core     # only core skills
   node ${script} --dry-run       # preview without writing
   node ${script} --stats        # show category breakdown
 
@@ -79,7 +80,9 @@ Supported agents: ${Object.keys(AGENTS).join(", ")}
   process.exit(0);
 }
 
-const SKILLS_OUT = resolveSkillsDir("cline", { global: flags.global });
+// Cline reads skills only from its own home, never per-project, so the export
+// target is always that home; `--global` only switches the default tier.
+const SKILLS_OUT = resolveSkillsDir("cline", { global: true });
 console.log(`target: ${SKILLS_OUT} (tier: ${flags.tier})`);
 
 // ─── helpers ─────────────────────────────────────────────────────────────────

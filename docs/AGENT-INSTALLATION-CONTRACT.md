@@ -1,0 +1,146 @@
+# Agent Installation Contract v1
+
+FAIF has two installation scopes and they serve different purposes.
+
+```text
+Global agent home
+  └─ mandatory daily-use FAIF Core
+
+Project
+  └─ project-specific FAIF configuration + native project integration
+```
+
+The installation contract is declared in `config/agent-installation-v1.json`.
+The implementation is `scripts/install-agent.js` and the validation module is
+`scripts/agent-installation.js`.
+
+## Global scope
+
+Global installation is the baseline that should be available whenever the
+agent is used. It contains only the framework-owned layers required for daily
+operation and the **core** skill tier.
+
+The global skill tier is intentionally fixed to `core`. Extended skills are
+not installed globally by default because they are task-specific and would
+unnecessarily enlarge the agent's everyday catalog.
+
+## Project scope
+
+Project installation adds the project's FAIF integration and local
+configuration. The canonical configuration lives under:
+
+```text
+<project>/.faif/config/project.config.json
+<project>/.faif/config/agents/<agent>.config.json
+```
+
+Project configuration extends global configuration. It does not require a
+copy of the global core skill set.
+
+For agents that support project-local native skills, the project skill tier is
+`all`. Cline is different: its native Skills directory is global-only, so a
+Cline project install never mutates `~/.cline/skills`. Project-specific Cline
+skills remain canonical FAIF context and are selected by the runtime/config
+adapter instead.
+
+## Project agent registry
+
+A project install also provisions `<project>/config/agent-registry-v1.json`,
+because both selection and readiness read agents from the project:
+
+```text
+faif agent list / faif agent use <agent>   -> <project>/config/agent-registry-v1.json
+readiness `agent-registered` check         -> the same registry
+```
+
+The entry is derived from the Agent Adapter Contract and the Agent Readiness
+Contract registries (adapter id, detector id, readiness id) and is validated
+against the Agent Contract before it is written, so a project never receives an
+entry FAIF's own contracts would reject. Provisioning is additive:
+
+| Registry state | Installer behaviour |
+| -------------- | ------------------- |
+| missing | created with the installed agent as `primary` and `fallbackPolicy.enabled: false` |
+| present, agent missing | the agent entry is appended; every existing field and entry is preserved |
+| present, agent registered | left unchanged (a reinstall rewrites nothing) |
+| present, not a registry | reported on stdout and left untouched — nothing is guessed at |
+
+Global installs never write project state.
+
+## Precedence
+
+The effective configuration is composed deterministically as:
+
+```text
+framework < agent-defaults < project < project-agent < task
+```
+
+Installation scope is separate from configuration precedence. Installation
+puts the required material where an agent can consume it; ConfigResolver
+controls which configuration values are effective for a particular project
+and task.
+
+## Commands
+
+From the FAIF repository:
+
+```bash
+# Global baseline only — core skills.
+npm run install:global -- cline --global
+
+# Project integration only.
+npm run install:project -- cline --cwd="C:/work/my-project"
+
+# Both in one operation.
+npm run install:both -- cline --cwd="C:/work/my-project" --both
+```
+
+Equivalent direct command:
+
+```bash
+node scripts/install-agent.js cline --cwd="C:/work/my-project" --both
+```
+
+The same scopes are available through the linked `faif` CLI, which accepts the
+identical flags and works from any directory (`npm link` in the FAIF repository
+exposes the `faif` executable declared by `bin` in `package.json`):
+
+```bash
+faif install cline --global
+faif install cline --cwd="C:/work/my-project"
+faif install cline --cwd="C:/work/my-project" --both
+faif agent use cline --project="C:/work/my-project"
+```
+
+The installer is idempotent and preserves user-authored native files outside
+FAIF-owned paths.
+
+## Verification
+
+Validate the installation contract without touching an agent home:
+
+```bash
+node scripts/agent-installation.js
+```
+
+Inspect effective project configuration:
+
+```bash
+node scripts/config-resolver.js --project="C:/work/my-project" --agent=cline
+```
+
+Preview native configuration without writing:
+
+```bash
+node scripts/sync-agent-config.js --project="C:/work/my-project" --agent=cline
+```
+
+## Safety rules
+
+1. Global installation defaults to `core` skills.
+2. Project installation never silently changes global Cline skills.
+3. An explicit agent selection is never replaced by another agent as a
+   fallback.
+4. Native agent layout is adapter-owned; runtime code consumes the canonical
+   FAIF configuration contract.
+5. Global and project installs are independently repeatable and verifiable.

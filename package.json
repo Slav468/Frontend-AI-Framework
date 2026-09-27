@@ -2,6 +2,9 @@
   "name": "frontend-ai-framework",
   "version": "1.5.1",
   "private": true,
+  "bin": {
+    "faif": "./scripts/faif-cli.js"
+  },
   "description": "Canonical frontend engineering rules, standards, skills and workflows for AI coding agents (agent-agnostic).",
   "scripts": {
     "validate": "node scripts/mdcheck.js && node scripts/fmcheck.js && node scripts/refscheck.js . root && node scripts/yamlcheck.js && node scripts/simcheck.js && node scripts/linkcheck.js && node scripts/stylecheck.js && node scripts/coverage.js --check && node scripts/count.js --check && node scripts/usage-sync-check.js && node scripts/evals-check.js && node scripts/evals-staleness.js && node scripts/regression.js validate",
@@ -112,7 +115,10 @@
     "runtime:final-audit": "node scripts/runtime-final-audit.js",
     "agent:readiness": "node scripts/agent-readiness.js",
     "runtime:long-run": "node scripts/runtime-long-run.js",
-    "security:review-preflight": "node scripts/security-review-preflight.js"
+    "security:review-preflight": "node scripts/security-review-preflight.js",
+    "install:global": "node scripts/install-agent.js",
+    "install:project": "node scripts/install-agent.js",
+    "install:both": "node scripts/install-agent.js"
   },
   "engines": {
     "node": ">=22.13.0"

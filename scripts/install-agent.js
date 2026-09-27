@@ -31,6 +31,7 @@ const { spawnSync } = require("child_process");
 const ROOT = path.resolve(__dirname, "..");
 const { AGENTS, resolveAgentHome, parseArgs } = require("./agent-paths");
 const { install: installRuntimeBootstrap } = require("./adapter-runtime");
+const { getAgentPlan, provisionProjectAgent } = require("./agent-installation");
 
 // Layers an agent consumes (docs/, templates/, examples/ and scripts/ stay out).
 const LAYERS = [
@@ -55,7 +56,6 @@ const SKIP_LAYERS_PER_PROJECT = { cline: ["skills"] };
 // workflows/ and skills/ (in its own UI format) there. Other layers are not
 // recognized by Cline — keep global installs to what it actually reads;
 // the full layer set is available per-project or from the repo.
-const CLINE_GLOBAL_LAYERS = ["policies", "rules", "workflows"];
 
 function countFiles(dir) {
   let n = 0;
@@ -73,6 +73,28 @@ function countFiles(dir) {
 function copyLayer(src, dest) {
   fs.cpSync(src, dest, { recursive: true, force: true });
   return countFiles(dest);
+}
+
+function copySkillsTier(src, dest, tier) {
+  fs.mkdirSync(dest, { recursive: true });
+  let copied = 0;
+  for (const category of fs.readdirSync(src, { withFileTypes: true })) {
+    if (!category.isDirectory()) continue;
+    const srcDir = path.join(src, category.name);
+    const destDir = path.join(dest, category.name);
+    for (const file of fs.readdirSync(srcDir, { withFileTypes: true })) {
+      if (!file.isFile() || !file.name.endsWith('.md') || file.name === 'README.md') continue;
+      const sourceFile = path.join(srcDir, file.name);
+      const content = fs.readFileSync(sourceFile, 'utf8').replace(/\r\n/g, '\n');
+      const match = content.match(/^tier:\s*(core|extended)\s*$/m);
+      const fileTier = match ? match[1] : 'extended';
+      if (tier !== 'all' && fileTier !== tier) continue;
+      fs.mkdirSync(destDir, { recursive: true });
+      fs.copyFileSync(sourceFile, path.join(destDir, file.name));
+      copied++;
+    }
+  }
+  return copied;
 }
 
 function gitSha() {
@@ -108,6 +130,22 @@ function runExportSkills(args) {
 
 function main() {
   const args = parseArgs(process.argv);
+  const wantsBoth = process.argv.includes('--both') || process.argv.includes('--scope=both');
+  const scopeArg = process.argv.find(arg => arg.startsWith('--scope='));
+  if (wantsBoth) {
+    const projectArgs = process.argv.slice(2).filter(arg => !['--both', '--scope=both'].includes(arg) && arg !== '--global' && !arg.startsWith('--scope='));
+    const globalArgs = [...projectArgs, '--global'];
+    const run = argv => spawnSync(process.execPath, [__filename, ...argv], { cwd: process.cwd(), env: process.env, stdio: 'inherit' });
+    const globalRun = run(globalArgs);
+    if (globalRun.status !== 0) process.exit(globalRun.status || 1);
+    const projectRun = run(projectArgs);
+    process.exit(projectRun.status || 0);
+  }
+  if (scopeArg && !['--scope=global', '--scope=project'].includes(scopeArg)) {
+    console.error(`invalid --scope: ${scopeArg.split('=')[1]}; use global, project or both`);
+    process.exit(1);
+  }
+  if (scopeArg === '--scope=global') args.global = true;
   const [adapter, targetArg] = args.positional;
 
   const conf = AGENTS[adapter];
@@ -134,10 +172,9 @@ function main() {
 
   const overrides = ADAPTER_OVERRIDES[adapter] || {};
   const counts = {};
-
+  const installationPlan = getAgentPlan(adapter, ROOT);
   const skipLayers = SKIP_LAYERS_PER_PROJECT[adapter] || [];
-  const layers =
-    adapter === "cline" && args.global ? CLINE_GLOBAL_LAYERS : LAYERS;
+  const layers = args.global ? installationPlan.globalLayers : installationPlan.projectLayers;
   const installedLayerDests = {};
   for (const layer of layers) {
     if (skipLayers.includes(layer)) continue;
@@ -147,6 +184,15 @@ function main() {
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     copyLayer(src, dest);
     installedLayerDests[overrides[layer] || layer] = dest;
+  }
+  // Global installs deliberately receive only the mandatory core skills.
+  // Project installs can receive the complete catalog where the native agent
+  // supports project-local skills; Cline remains global-native-only.
+  if (args.global && !skipLayers.includes('skills')) {
+    const src = path.join(ROOT, 'skills');
+    const dest = path.join(destRoot, overrides.skills || 'skills');
+    counts.skills = copySkillsTier(src, dest, installationPlan.globalSkills);
+    installedLayerDests[overrides.skills || 'skills'] = dest;
   }
 
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
@@ -192,6 +238,9 @@ function main() {
     installedAt: new Date().toISOString(),
     gitSha: gitSha(),
     layers: counts,
+    installationScope: args.global ? "global" : "project",
+    globalSkillTier: args.global ? installationPlan.globalSkills : null,
+    projectSkillTier: args.global ? null : installationPlan.projectSkills,
     skillsInstalled: !skipLayers.includes("skills"),
     runtimeBootstrap: true,
   };
@@ -211,9 +260,25 @@ function main() {
   console.log(`${bootstrap.created ? "created" : bootstrap.skipped ? "kept existing" : "updated"} runtime bootstrap: ${bootstrap.file}`);
   if (bootstrap.skipped) console.log(`existing ${bootstrap.file} was not overwritten; merge the FAIF runtime instructions into the host entrypoint to enable automatic routing/verification.`);
 
-  // For cline: always sync skills to ~/.cline/skills/ (both global and per-project).
-  if (adapter === "cline") {
+  // A project install also provisions the project agent registry, so the agent
+  // it just installed is known to the project (`faif agent use <agent>`,
+  // selection and readiness all resolve through that registry). A global
+  // install never writes project state.
+  if (!args.global) {
+    const provisioning = provisionProjectAgent(projectRoot, adapter);
+    console.log(provisioning.message);
+    if (provisioning.status === "CREATED" || provisioning.status === "APPENDED") {
+      console.log(`  select it with: node scripts/faif-cli.js agent use ${adapter} --project=${projectRoot}`);
+    }
+  }
+
+  // Cline's native Skills directory is global-only. A project install must
+  // never mutate the user's global skill catalog; project-specific skills stay
+  // in the canonical .faif configuration/context and are selected by runtime.
+  if (adapter === "cline" && args.global) {
     runExportSkills(args);
+  } else if (adapter === "cline") {
+    console.log("Cline project install: native global skills unchanged; project-specific skills remain in .faif and runtime context.");
   }
 }
 

@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "description": "FAIF installation contract: keep the mandatory daily-use core globally available and keep project-specific configuration local to the project.",
+  "skillTiers": {
+    "global": "core",
+    "project": "all"
+  },
+  "scopePrecedence": ["global", "project", "project-agent", "task"],
+  "principles": [
+    "Global installation contains only framework-owned baseline capabilities required for daily work.",
+    "Project installation adds project-specific configuration and agent-native integration without copying global-only state unnecessarily.",
+    "Project configuration must extend global configuration; it must not require copying the global core skill set.",
+    "An agent adapter owns native layout details; the runtime consumes only the canonical FAIF configuration contract."
+  ],
+  "agents": {
+    "cline": {
+      "globalLayers": ["policies", "rules", "workflows"],
+      "projectLayers": ["policies", "rules", "standards", "personas", "workflows", "playbooks", "checklists", "commands", "triggers", "context", "runtime"],
+      "globalSkills": "core",
+      "projectSkills": "global-native-only"
+    },
+    "copilot": {
+      "globalLayers": ["policies", "rules", "workflows"],
+      "projectLayers": ["policies", "rules", "standards", "personas", "workflows", "playbooks", "checklists", "commands", "triggers", "context", "runtime"],
+      "globalSkills": "core",
+      "projectSkills": "all"
+    },
+    "codex": {
+      "globalLayers": ["policies", "rules", "workflows"],
+      "projectLayers": ["policies", "rules", "standards", "personas", "workflows", "playbooks", "checklists", "commands", "triggers", "context", "runtime"],
+      "globalSkills": "core",
+      "projectSkills": "all"
+    },
+    "claude": {
+      "globalLayers": ["policies", "rules", "workflows"],
+      "projectLayers": ["policies", "rules", "standards", "personas", "workflows", "playbooks", "checklists", "commands", "triggers", "context", "runtime"],
+      "globalSkills": "core",
+      "projectSkills": "all"
+    },
+    "cursor": {
+      "globalLayers": ["policies", "rules", "workflows"],
+      "projectLayers": ["policies", "rules", "standards", "personas", "workflows", "playbooks", "checklists", "commands", "triggers", "context", "runtime"],
+      "globalSkills": "core",
+      "projectSkills": "all"
+    },
+    "gemini": {
+      "globalLayers": ["policies", "rules", "workflows"],
+      "projectLayers": ["policies", "rules", "standards", "personas", "workflows", "playbooks", "checklists", "commands", "triggers", "context", "runtime"],
+      "globalSkills": "core",
+      "projectSkills": "all"
+    }
+  }
+}

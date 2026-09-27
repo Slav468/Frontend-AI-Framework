@@ -131,15 +131,17 @@ function resolveAgentHome(agent, opts = {}) {
 
   const { global = false, cwd = process.cwd() } = opts;
 
-  // 1. ENV variable
-  const envPath = process.env[cfg.env];
-  if (envPath) return path.resolve(envPath);
+  // Global scope may be redirected with the agent HOME environment variable.
+  // Project scope must remain anchored to the requested project: otherwise a
+  // process-level CLINE_HOME would accidentally turn a project install into a
+  // global install. This distinction is essential for reproducible multi-project
+  // setup and for `--both`.
+  if (global) {
+    const envPath = process.env[cfg.env];
+    return envPath ? path.resolve(envPath) : cfg.default();
+  }
 
-  // 2. Global flag → use agent home
-  if (global) return cfg.default();
-
-  // 3. Per-project → cwd / agent-root
-  //    For "cline" this means <cwd>/.cline/ — where the agent reads from
+  // Per-project → cwd / agent-root. The project path is authoritative.
   return path.resolve(cwd, cfg.adapterRoot);
 }
 
