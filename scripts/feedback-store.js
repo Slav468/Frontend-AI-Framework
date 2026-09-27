@@ -19,14 +19,15 @@
 //   2. nearest .faif/ walking up from cwd — installed host mode
 //   3. null — no store here (the framework repo itself logs docs/gaps.md)
 //
-// Framework target resolution (resolveFrameworkTarget), highest priority first:
-//   1. FAIF_HOME — framework checkout root (env)
-//   2. <project>/.faif/config/feedback.json → frameworkRoot, written by
-//      install-agent.js so a fresh install knows where it came from
-//   3. null → export reports DEFERRED and keeps records local (never fails)
+// Framework target resolution is delegated to agent-paths.resolveFrameworkRoot
+// (the single source of truth for "where is the canonical FAIF"):
+//   FAIF_ROOT → FAIF_HOME → .faif/config/framework-location.json (relative
+//   locator) → legacy .faif/config/feedback.json → discovery next to the
+//   project → null. Null means DEFERRED, never data loss.
 
 const fs = require("fs");
 const path = require("path");
+const paths = require("./agent-paths");
 
 const SCHEMA_VERSION = 1;
 const TYPES = ["gap", "lesson", "incident"];
@@ -112,13 +113,21 @@ function ensureStore(storeRoot) {
 function nextId(storeRoot, type, date) {
   const prefix = TYPE_PREFIX[type] + "-" + date + "-";
   let max = 0;
-  const dir = typeDir(storeRoot, type);
-  if (fs.existsSync(dir)) {
+  const scan = function (dir) {
+    if (!fs.existsSync(dir)) return;
     for (const name of fs.readdirSync(dir)) {
       const m = name.match(new RegExp("^" + prefix + "(\\d{3})\\.json$"));
       if (m) max = Math.max(max, Number(m[1]));
     }
-  }
+  };
+  scan(typeDir(storeRoot, type));
+  // Several hosts export into one framework inbox. An id already carried by the
+  // inbox is never reissued locally — otherwise a fresh host would mint
+  // GAP-<today>-001 and every export would land as a CONFLICT. When the
+  // framework is not resolvable we simply cannot see the inbox; export then
+  // reports the conflict and the record stays local for human resolution.
+  const target = resolveFrameworkTarget(process.cwd());
+  if (target) scan(target.inboxDir);
   return prefix + pad(max + 1, 3);
 }
 
@@ -211,28 +220,10 @@ function inboxOf(frameworkRoot) {
   return path.join(frameworkRoot, "docs", "feedback", "inbox");
 }
 
-function resolveFrameworkTarget(cwd, storeRoot) {
-  if (process.env.FAIF_HOME) {
-    const root = path.resolve(process.env.FAIF_HOME);
-    if (fs.existsSync(root) && fs.statSync(root).isDirectory()) {
-      return { frameworkRoot: root, inboxDir: inboxOf(root) };
-    }
-    return null;
-  }
-  if (storeRoot) {
-    const configPath = path.join(projectRootOf(storeRoot), ".faif", "config", "feedback.json");
-    if (fs.existsSync(configPath)) {
-      try {
-        const cfg = JSON.parse(fs.readFileSync(configPath, "utf8"));
-        if (cfg.frameworkRoot && fs.existsSync(cfg.frameworkRoot)) {
-          return { frameworkRoot: cfg.frameworkRoot, inboxDir: inboxOf(cfg.frameworkRoot) };
-        }
-      } catch (err) {
-        // unreadable config → treat as not configured, never crash
-      }
-    }
-  }
-  return null;
+function resolveFrameworkTarget(cwd) {
+  const resolved = paths.resolveFrameworkRoot(cwd || process.cwd());
+  if (!resolved) return null;
+  return { frameworkRoot: resolved.root, inboxDir: inboxOf(resolved.root), via: resolved.via };
 }
 
 // Copies records into the inbox, idempotently by id. An inbox file with the

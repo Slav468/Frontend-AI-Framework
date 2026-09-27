@@ -13,6 +13,7 @@
 //   const home = resolveAgentHome("cline", { global: true });  // force global
 //   const home = resolveAgentHome("cline", { cwd: "/my/project" });  // per-project
 
+const fs = require("fs");
 const os = require("os");
 const path = require("path");
 
@@ -178,10 +179,132 @@ function listAgents() {
   }));
 }
 
+// ─── Framework location (canonical FAIF checkout) ─────────────────────────────
+// A host must never hardcode an absolute framework path. install-agent records
+// a *relative* locator plus package identity in
+// <project>/.faif/config/framework-location.json; the canonical checkout is
+// resolved at runtime in this order:
+//   1. FAIF_ROOT env   — explicit override (developer / CI)
+//   2. FAIF_HOME env   — legacy alias used by the feedback flow
+//   3. .faif/config/framework-location.json — relative locator, verified
+//   4. .faif/config/feedback.json          — legacy locator (pre-location hosts)
+//   5. discovery: a sibling of the project whose package.json is FAIF
+//   6. null → NOT CONFIGURED (callers degrade; feedback export keeps data)
+// Env overrides only require the directory to exist (a host may point at a
+// checkout fixture); file locators and discovery are verified by package name.
+
+const FRAMEWORK_PACKAGE = "frontend-ai-framework";
+
+function frameworkLocationPath(projectRoot) {
+  return path.join(path.resolve(projectRoot), ".faif", "config", "framework-location.json");
+}
+
+function readJsonSafe(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (err) {
+    return null;
+  }
+}
+
+function frameworkIdentity(dir) {
+  const pkg = readJsonSafe(path.join(dir, "package.json"));
+  if (!pkg || pkg.name !== FRAMEWORK_PACKAGE) return null;
+  return { name: pkg.name, version: pkg.version || null };
+}
+
+function isFrameworkRoot(dir) {
+  return !!dir && fs.existsSync(dir) && frameworkIdentity(dir) !== null;
+}
+
+// Relative locator from the host to the framework checkout. Never returns an
+// absolute path: hosts stay portable, and relocation is handled by the
+// resolver chain instead of a stale hardcoded value.
+function relativeFrameworkLocator(projectRoot, frameworkRoot) {
+  const rel = path.relative(path.resolve(projectRoot), path.resolve(frameworkRoot));
+  if (!rel || path.isAbsolute(rel)) return null;
+  return rel.split(path.sep).join("/");
+}
+
+function discoverFrameworkNear(projectRoot) {
+  const parent = path.dirname(path.resolve(projectRoot));
+  // Never "discover" the running checkout itself: a host project is never the
+  // framework, and the framework repo must resolve to null (or env/file) —
+  // otherwise the repo would silently treat itself as its own neighbour.
+  const self = path.resolve(__dirname, "..");
+  let entries = [];
+  try {
+    entries = fs.readdirSync(parent, { withFileTypes: true });
+  } catch (err) {
+    return null;
+  }
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    const candidate = path.join(parent, entry.name);
+    if (path.resolve(candidate) === self) continue;
+    if (isFrameworkRoot(candidate)) return candidate;
+  }
+  return null;
+}
+
+function readFrameworkLocation(projectRoot) {
+  return readJsonSafe(frameworkLocationPath(projectRoot));
+}
+
+function writeFrameworkLocation(projectRoot, data) {
+  const file = frameworkLocationPath(projectRoot);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n", "utf8");
+  return file;
+}
+
+function resolveFrameworkRoot(cwd) {
+  const project = path.resolve(cwd || process.cwd());
+  for (const name of ["FAIF_ROOT", "FAIF_HOME"]) {
+    const envPath = process.env[name];
+    if (envPath) {
+      const resolved = path.resolve(envPath);
+      if (fs.existsSync(resolved)) return { root: resolved, via: "env:" + name, verified: isFrameworkRoot(resolved) };
+    }
+  }
+  const location = readFrameworkLocation(project);
+  const candidates = [];
+  if (location && typeof location.root === "string" && location.root) {
+    candidates.push(path.isAbsolute(location.root) ? location.root : path.resolve(project, location.root));
+  }
+  const legacy = readJsonSafe(path.join(project, ".faif", "config", "feedback.json"));
+  if (legacy && typeof legacy.frameworkRoot === "string" && legacy.frameworkRoot) {
+    candidates.push(legacy.frameworkRoot);
+  }
+  for (const candidate of candidates) {
+    if (isFrameworkRoot(candidate)) {
+      return {
+        root: candidate,
+        via: location && location.root ? "file:framework-location.json" : "file:feedback.json(legacy)",
+        packageName: (location && location.packageName) || FRAMEWORK_PACKAGE,
+        version: (location && location.version) || null,
+        gitSha: (location && location.gitSha) || null,
+      };
+    }
+  }
+  const discovered = discoverFrameworkNear(project);
+  if (discovered) return { root: discovered, via: "discovery:sibling" };
+  return null;
+}
+
 module.exports = {
   AGENTS,
   resolveAgentHome,
   resolveSkillsDir,
   listAgents,
   parseArgs,
+  FRAMEWORK_PACKAGE,
+  frameworkLocationPath,
+  frameworkIdentity,
+  isFrameworkRoot,
+  relativeFrameworkLocator,
+  discoverFrameworkNear,
+  readFrameworkLocation,
+  writeFrameworkLocation,
+  resolveFrameworkRoot,
 };

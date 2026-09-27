@@ -13,6 +13,7 @@ const { analyze: analyzeRisk } = require('./risk');
 const { review: selfReview } = require('./self-review');
 
 const ROOT = path.resolve(__dirname, '..');
+const agentPaths = require('./agent-paths');
 const CONTRACT_VERSION = 1;
 
 function arg(name, fallback = null) {
@@ -43,7 +44,23 @@ function writeArtifact(root, name, value) {
   return file;
 }
 function baseResult(command, root, task) {
-  return { contractVersion: CONTRACT_VERSION, command, root, task, at: new Date().toISOString() };
+  // Framework descriptor travels with the contract: identity + resolution
+  // source, never an absolute path (a secondary agent resolves it itself).
+  const framework = agentPaths.resolveFrameworkRoot(root);
+  const location = agentPaths.readFrameworkLocation(root) || {};
+  return {
+    contractVersion: CONTRACT_VERSION,
+    command,
+    root,
+    task,
+    at: new Date().toISOString(),
+    framework: {
+      package: location.packageName || agentPaths.FRAMEWORK_PACKAGE,
+      version: location.version || null,
+      resolvedVia: framework ? framework.via : 'not-configured',
+      locator: location.root || null,
+    },
+  };
 }
 
 async function execute(input) {

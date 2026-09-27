@@ -198,6 +198,31 @@ test("feedback: missing store directory is handled without crashing", () => {
   assert.equal(fs.existsSync(missing), false, "no store may be created by a read-only command");
 });
 
+test("feedback: ids never collide with records already in the framework inbox", () => {
+  const storeRoot = freshStore();
+  const fw = tmpDir("faif-fb-fw-");
+  const inbox = path.join(fw, "docs", "feedback", "inbox");
+  fs.mkdirSync(inbox, { recursive: true });
+  // Another host already reported GAP-<today>-001 into the shared inbox.
+  fs.writeFileSync(
+    path.join(inbox, `GAP-${today()}-001.json`),
+    JSON.stringify({ id: `GAP-${today()}-001`, type: "gap" }, null, 2) + "\n",
+    "utf8",
+  );
+  // The host resolves the framework from cwd (framework-location.json in a real
+  // host; the FAIF_HOME fixture here), so numbering sees the shared inbox.
+  const r = run(REPORT, ["--add", "second host report", "missing piece", "some context", "expected fix"], {
+    env: { FAIF_FEEDBACK_DIR: storeRoot, FAIF_HOME: fw },
+  });
+  assert.equal(r.status, 0, r.stderr);
+  // The local store must continue numbering instead of reissuing the id.
+  assert.match(r.stdout, new RegExp(`Recorded GAP-${today()}-002`));
+  const exported = run(COMMAND, ["export"], { env: { FAIF_FEEDBACK_DIR: storeRoot, FAIF_HOME: fw } });
+  assert.equal(exported.status, 0, exported.stderr);
+  assert.match(exported.stdout, /exported 1/);
+  assert.match(exported.stdout, /conflicts 0/);
+});
+
 test("feedback E2E: install → report-gap → store → export → framework inbox", () => {
   const tmp = tmpDir("faif-fb-e2e-");
   const host = path.join(tmp, "host");
@@ -226,14 +251,24 @@ test("feedback E2E: install → report-gap → store → export → framework in
   const pkg = JSON.parse(fs.readFileSync(path.join(host, "package.json"), "utf8"));
   assert.ok(pkg.scripts && pkg.scripts["report-gap"], "report-gap npm script must be added by the installer");
   assert.match(pkg.scripts["report-gap"], /^node\s+\S*runtime\/scripts\/report-gap\.js$/);
-  for (const name of ["report-gap.js", "feedback-store.js", "feedback-command.js"]) {
+  for (const name of ["report-gap.js", "feedback-store.js", "feedback-command.js", "agent-paths.js"]) {
     assert.equal(fs.existsSync(path.join(host, ".cline", "runtime", "scripts", name)), true, name + " must be shipped");
   }
   for (const dir of ["gaps", "lessons", "incidents"]) {
     assert.equal(fs.existsSync(path.join(host, ".faif", "feedback", dir)), true, dir + " store must be provisioned");
   }
+  // The framework target lives only in framework-location.json (one fact, one
+  // place) and never as an absolute path — hosts stay portable.
   const fbConfig = JSON.parse(fs.readFileSync(path.join(host, ".faif", "config", "feedback.json"), "utf8"));
-  assert.equal(fbConfig.frameworkRoot, ROOT);
+  assert.equal(fbConfig.frameworkRoot, undefined, "feedback.json must not carry the framework target");
+  const location = JSON.parse(fs.readFileSync(path.join(host, ".faif", "config", "framework-location.json"), "utf8"));
+  assert.equal(location.packageName, "frontend-ai-framework");
+  assert.equal(location.version, JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version);
+  assert.equal(
+    location.root === null || !/[A-Za-z]:[\\/]/.test(location.root),
+    true,
+    "framework-location.json must not persist an absolute path",
+  );
 
   // 3. create a GAP through the wired npm script command line
   const scriptPath = pkg.scripts["report-gap"].replace(/^node\s+/, "");
@@ -271,5 +306,6 @@ test("feedback E2E: install → report-gap → store → export → framework in
   assert.match(doctor.stdout, /feedback storage: OK/);
   assert.match(doctor.stdout, /report-gap: OK/);
   assert.match(doctor.stdout, /export capability: OK/);
-  assert.match(doctor.stdout, /framework feedback target: OK/);
+  assert.match(doctor.stdout, /framework source: OK/);
+  assert.match(doctor.stdout, /runtime bootstrap: \d+\.\d+\.\d+/);
 });

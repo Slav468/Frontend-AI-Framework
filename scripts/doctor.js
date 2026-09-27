@@ -90,11 +90,25 @@ function main() {
     }
   }
 
-  // Cline's native bootstrap lives inside rules/ but is intentionally excluded from
-  // layer counts because it is a host integration file rather than canonical content.
-  if (stamp.adapter === "cline" && stamp.runtimeBootstrap === true) {
-    const bootstrap = path.join(stampDir, "rules", "00-faif-runtime.md");
-    if (!fs.existsSync(bootstrap)) problems.push("rules/00-faif-runtime.md: runtime bootstrap missing");
+  // The host-native bootstrap lives inside the adapter layout but is excluded
+  // from layer counts (host integration file, not canonical content). It is
+  // generated once and never overwritten, so a host installed with an older
+  // framework keeps an older version stamp — report that drift explicitly.
+  const spec = require("./adapter-runtime").SPECS[stamp.adapter];
+  const bootstrapFile = spec
+    ? path.join(stampDir, stamp.adapter === "cline" ? "rules" : (spec.dir || ""), spec.file)
+    : null;
+  if (bootstrapFile && fs.existsSync(bootstrapFile)) {
+    const m = fs.readFileSync(bootstrapFile, "utf8").match(/FAIF framework version:\s*([^\s]+)/);
+    const bootstrapVersion = m ? m[1] : "unknown";
+    console.log(
+      "runtime bootstrap: " + bootstrapVersion +
+        (bootstrapVersion === stamp.framework
+          ? ""
+          : ` — STALE (installed framework ${stamp.framework}; regenerate: FAIF_RUNTIME_FORCE=1 npm run install:agent -- ${stamp.adapter})`)
+    );
+  } else if (stamp.adapter === "cline" && stamp.runtimeBootstrap === true) {
+    problems.push("rules/00-faif-runtime.md: runtime bootstrap missing");
   }
 
   // refscheck: only when skills are installed locally in the checked directory.
@@ -154,24 +168,21 @@ function main() {
     "export capability: " +
       (fs.existsSync(exportScript) ? "OK (runtime/scripts/feedback-command.js)" : "WARN unavailable (reinstall)")
   );
-  const fbConfigPath = candidateProjectRoots
-    .map((c) => path.join(c, ".faif", "config", "feedback.json"))
-    .find((p) => fs.existsSync(p));
-  if (!fbConfigPath) {
-    console.log("framework feedback target: NOT CONFIGURED (valid; set FAIF_HOME or reinstall)");
-  } else {
-    try {
-      const fbConfig = JSON.parse(fs.readFileSync(fbConfigPath, "utf8"));
-      console.log(
-        "framework feedback target: " +
-          (fbConfig.frameworkRoot && fs.existsSync(fbConfig.frameworkRoot)
-            ? "OK (" + fbConfig.frameworkRoot + ")"
-            : "NOT CONFIGURED (feedback.json points at a missing frameworkRoot)")
-      );
-    } catch (err) {
-      console.log("framework feedback target: NOT CONFIGURED (unreadable feedback.json)");
-    }
-  }
+  // Canonical FAIF source: one resolver, one answer — env overrides, then the
+  // relative locator file, then legacy feedback.json, then discovery. The
+  // locator lives at the project root, which may be the adapter dir's parent
+  // (doctor is often pointed straight at <project>/.cline). Nothing resolvable
+  // is a valid state (framework-level commands stay DEFERRED).
+  const framework =
+    candidateProjectRoots
+      .map((c) => require("./agent-paths").resolveFrameworkRoot(c))
+      .find(Boolean) || null;
+  console.log(
+    "framework source: " +
+      (framework
+        ? "OK (" + framework.root + ") via " + framework.via
+        : "NOT CONFIGURED (valid; set FAIF_ROOT or reinstall)")
+  );
 
   if (problems.length === 0) {
     console.log("OK: install matches its stamp, all trigger includes resolve.");

@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { tokenize } = require('./secure-command');
+const agentPaths = require('./agent-paths');
 
 const CONTRACT_VERSION = 1;
 function arg(name, fallback = null) { const hit = process.argv.find(a => a.startsWith(`${name}=`)); return hit ? hit.slice(name.length + 1) : fallback; }
@@ -15,7 +16,12 @@ function runHostAgent({ command, task, project, handoff = '', timeoutMs = 30 * 6
   const rendered = render(command, { task, project, handoff });
   const started = Date.now();
   const [file, ...args] = tokenize(rendered);
-  const result = spawnSync(file, args, { cwd: project, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024 });
+  // The host-command agent is a secondary agent: hand it the canonical FAIF
+  // location through env when resolvable. Unresolved → nothing is injected and
+  // framework-level commands report NOT CONFIGURED / DEFERRED.
+  const framework = agentPaths.resolveFrameworkRoot(project);
+  const childEnv = { ...process.env, ...(framework ? { FAIF_ROOT: framework.root } : {}) };
+  const result = spawnSync(file, args, { cwd: project, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024, env: childEnv });
   const timedOut = result.error && result.error.code === 'ETIMEDOUT';
   return {
     contractVersion: CONTRACT_VERSION,
@@ -24,6 +30,7 @@ function runHostAgent({ command, task, project, handoff = '', timeoutMs = 30 * 6
     timedOut,
     durationMs: Date.now() - started,
     command: rendered,
+    framework: { resolvedVia: framework ? framework.via : 'not-configured' },
     stdout: (result.stdout || '').slice(-12000),
     stderr: (result.stderr || '').slice(-12000),
   };

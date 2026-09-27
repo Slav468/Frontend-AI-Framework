@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "INC-20260927-002",
+  "createdAt": "2026-09-27T11:01:41.902Z",
+  "source": "architecture-audit",
+  "project": "Frontend-AI-Framework",
+  "type": "incident",
+  "severity": "medium",
+  "component": "feedback/id",
+  "problem": "Feedback ids collided across hosts sharing one framework inbox",
+  "evidence": "nextId scanned only the local store, so every fresh host minted GAP-<today>-001 on the same day; a regression test reproduced the resulting CONFLICT against an existing inbox record",
+  "impact": "cross-host reports would arrive as conflicts and require manual triage instead of flowing into the inbox",
+  "proposedResolution": "nextId also scans the resolved framework inbox and continues the numbering from there; unresolved frameworks keep the record local and report the conflict (implemented in this change set)",
+  "status": "open"
+}

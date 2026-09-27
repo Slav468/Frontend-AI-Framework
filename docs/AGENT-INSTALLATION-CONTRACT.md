@@ -144,3 +144,47 @@ node scripts/sync-agent-config.js --project="C:/work/my-project" --agent=cline
 4. Native agent layout is adapter-owned; runtime code consumes the canonical
    FAIF configuration contract.
 5. Global and project installs are independently repeatable and verifiable.
+6. A project install never persists an absolute framework path. It records a
+   relative locator plus package identity in
+   `<project>/.faif/config/framework-location.json`; hosts stay portable and a
+   relocated project is handled by the resolver chain, not by a stale value.
+
+## Framework location & path resolution
+
+A host has three distinct paths, and they are not interchangeable:
+
+| Path            | Meaning                                        | Resolution |
+| --------------- | ---------------------------------------------- | ---------- |
+| agent home      | where the agent adapter is installed          | `agent-paths.resolveAgentHome` — env `<AGENT>_HOME` → platform default → `<project>/<adapterRoot>` |
+| host runtime    | the installed FAIF copy the agent executes from | `<project>/<adapterRoot>/runtime` (relative, self-locating) |
+| project root    | where `.faif/` state lives                     | `--project` / `process.cwd()` |
+
+The **canonical FAIF source** (the framework checkout) is a fourth, optional
+path — needed only for framework-level operations (feedback export, doctor on
+the source, updates). It is resolved by exactly one function,
+`agent-paths.resolveFrameworkRoot(project)`, in this order:
+
+1. `FAIF_ROOT` env — explicit override (developer / CI);
+2. `FAIF_HOME` env — legacy alias;
+3. `<project>/.faif/config/framework-location.json` — relative locator, verified
+   by `package.json.name === "frontend-ai-framework"`;
+4. `<project>/.faif/config/feedback.json` — legacy locator (pre-location hosts);
+5. discovery — a sibling of the project whose `package.json` is FAIF;
+6. `null` → `NOT CONFIGURED`; framework-level commands report `DEFERRED` and
+   keep data local.
+
+What each consumer gets:
+
+- **agent instructions** (`00-faif-runtime.md` and adapter twins) — package
+  identity, the host runtime path and the resolution rules; never a machine path;
+- **handoff / execution contract** — a `framework` descriptor
+  (`package`, `version`, `resolvedVia`, `locator`), no absolute path;
+- **secondary agents** (implementation, rework, host-command) — `FAIF_ROOT` in
+  the spawned env when resolvable, nothing injected when not;
+- **`doctor.js`** — `framework source: OK (...) via <chain>` plus a
+  `runtime bootstrap: <version> — STALE` hint when the generated host bootstrap
+  predates the installed framework (regenerate with
+  `FAIF_RUNTIME_FORCE=1 npm run install:agent -- <agent>`).
+
+See also `docs/feedback/inbox/` (host feedback routed into human review) and
+`commands/report-gap.md`.

@@ -29,7 +29,7 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "..");
-const { AGENTS, resolveAgentHome, parseArgs } = require("./agent-paths");
+const { AGENTS, resolveAgentHome, parseArgs, writeFrameworkLocation, relativeFrameworkLocator } = require("./agent-paths");
 const { install: installRuntimeBootstrap } = require("./adapter-runtime");
 const { getAgentPlan, provisionProjectAgent } = require("./agent-installation");
 
@@ -200,7 +200,7 @@ function main() {
   // Install the host-native bootstrap. It is created only when the host entrypoint
   // does not already exist, so user-authored instructions are never overwritten.
   const projectRoot = args.global ? process.cwd() : (args.cwd || targetArg || process.cwd());
-  const runtimeScripts = ["agent-executor.js", "runtime.js", "context-engine.js", "repo-intel.js", "route-task.js", "verification.js", "verification-judge.js", "rework-loop.js", "memory.js", "conventions.js", "dependency-intel.js", "constraints.js", "self-review.js", "learning-loop.js", "regression.js", "experiment.js", "evidence.js", "replication.js", "validation-intel.js", "report-gap.js", "feedback-store.js", "feedback-command.js"];
+  const runtimeScripts = ["agent-executor.js", "runtime.js", "context-engine.js", "repo-intel.js", "route-task.js", "verification.js", "verification-judge.js", "rework-loop.js", "memory.js", "conventions.js", "dependency-intel.js", "constraints.js", "self-review.js", "learning-loop.js", "regression.js", "experiment.js", "evidence.js", "replication.js", "validation-intel.js", "report-gap.js", "feedback-store.js", "feedback-command.js", "agent-paths.js"];
   const runtimeScriptDest = path.join(destRoot, "runtime", "scripts");
   fs.mkdirSync(runtimeScriptDest, { recursive: true });
   for (const name of runtimeScripts) {
@@ -214,6 +214,29 @@ function main() {
     if (fs.existsSync(src)) fs.copyFileSync(src, path.join(runtimeConfigDest, name));
   }
   counts["runtime"] = countFiles(path.join(destRoot, "runtime"));
+
+  // Canonical framework location: a RELATIVE locator plus package identity —
+  // never an absolute path, so hosts stay portable. Runtime resolves it at
+  // runtime (FAIF_ROOT → FAIF_HOME → this file → legacy feedback.json →
+  // discovery next to the project), and framework-level commands degrade to
+  // NOT CONFIGURED / DEFERRED when nothing resolves. Written for both scopes:
+  // a global install has no project, so it records it under the agent home.
+  const sourceSha = gitSha();
+  const locationHostRoot = args.global ? destRoot : projectRoot;
+  const locator = relativeFrameworkLocator(locationHostRoot, ROOT);
+  const locationFile = writeFrameworkLocation(locationHostRoot, {
+    schemaVersion: 1,
+    root: locator,
+    resolution: locator ? "relative" : "discovery-or-env",
+    packageName: pkg.name,
+    version: pkg.version,
+    gitSha: sourceSha,
+    hostRuntimeDir: relativeFrameworkLocator(locationHostRoot, path.join(destRoot, "runtime")),
+    adapter: adapter,
+    installationScope: args.global ? "global" : "project",
+    installedAt: new Date().toISOString(),
+  });
+  console.log(`framework source: ${locator || "(discovery/env)"} · ${pkg.name}@${pkg.version} -> ${path.relative(locationHostRoot, locationFile) || locationFile}`);
 
   // A9: host feedback store. A project install provisions the local,
   // agent-agnostic feedback store (.faif/feedback/{gaps,lessons,incidents}),
@@ -236,11 +259,13 @@ function main() {
         fbConfig = {};
       }
     }
+    // The framework target itself lives in framework-location.json (one fact,
+    // one place); this file only carries the feedback schema stamp.
     fbConfig.schemaVersion = 1;
-    fbConfig.frameworkRoot = ROOT;
+    delete fbConfig.frameworkRoot;
     fbConfig.updatedAt = new Date().toISOString();
     fs.writeFileSync(fbConfigPath, JSON.stringify(fbConfig, null, 2) + "\n", "utf8");
-    console.log(`feedback store: ${path.relative(projectRoot, feedbackRoot) || feedbackRoot} (export target: ${ROOT})`);
+    console.log(`feedback store: ${path.relative(projectRoot, feedbackRoot) || feedbackRoot} (export target resolved at runtime)`);
 
     const hostPkgPath = path.join(projectRoot, "package.json");
     const hostReportGap = path.join(destRoot, "runtime", "scripts", "report-gap.js");
@@ -269,6 +294,7 @@ function main() {
   const bootstrap = installRuntimeBootstrap(adapter, bootstrapTarget, {
     frameworkRoot: args.global ? "runtime" : undefined,
     dirOverride: isGlobalCline ? "rules" : undefined,
+    frameworkInfo: { packageName: pkg.name, version: pkg.version, gitSha: sourceSha, locator: locator },
   });
 
   // Stamp counts are computed AFTER the bootstrap lands (with doctor's

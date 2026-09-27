@@ -2,6 +2,20 @@
 
 ## 1.5.2 (unreleased)
 
+### Added — Canonical framework location without hardcoded paths
+
+- `scripts/agent-paths.js`: single resolver `resolveFrameworkRoot(project)` — `FAIF_ROOT` → `FAIF_HOME` → `.faif/config/framework-location.json` (relative locator, verified by `package.json.name`) → legacy `.faif/config/feedback.json` → discovery of a sibling FAIF checkout → `null`. Plus `relativeFrameworkLocator`, `writeFrameworkLocation`, `readFrameworkLocation`, `isFrameworkRoot`. Discovery never returns the running checkout itself.
+- `scripts/install-agent.js`: a project (and global) install records `<host>/.faif/config/framework-location.json` with a **relative** locator plus package identity (`packageName`, `version`, `gitSha`, `hostRuntimeDir`, `adapter`, `installationScope`). No absolute framework path is ever persisted; cross-volume installs record `root: null, resolution: "discovery-or-env"`. `feedback.json` no longer duplicates the target (one fact — one place), and `agent-paths.js` joins the shipped runtime scripts.
+- `scripts/adapter-runtime.js`: generated bootstraps (`00-faif-runtime.md` and adapter twins) carry a `## Framework location` block — package identity, host runtime, framework-level commands, the resolution chain, and "never hardcode an absolute framework path". Contains no machine path.
+- `scripts/runtime.js`: the handoff contract gains a `## Framework` descriptor (package, version, `resolvedVia`, `locator`); implementation and rework agents receive `FAIF_ROOT` in their env when resolvable (nothing injected otherwise).
+- `scripts/host-agent-adapter.js`: secondary/host-command agents get the same `FAIF_ROOT` injection plus a `framework.resolvedVia` evidence field.
+- `scripts/agent-executor.js`: every contract result carries the framework descriptor.
+- `scripts/feedback-store.js`: target resolution delegates to the shared resolver; `nextId` also scans the resolved framework inbox, so ids minted by different hosts no longer collide on the shared inbox.
+- `scripts/doctor.js`: `framework source: OK (...) via <chain> | NOT CONFIGURED`, and `runtime bootstrap: <version> — STALE` when the generated bootstrap predates the installed framework (hint: `FAIF_RUNTIME_FORCE=1 npm run install:agent -- <agent>`).
+- `docs/AGENT-INSTALLATION-CONTRACT.md`: documents the four path concepts, the resolution chain and what each consumer receives.
+- Tests: `scripts/test/framework-location.test.js` (11 tests: relative locator, cross-volume, env priority, file locator, legacy fallback, discovery, null, bootstrap/handoff without absolute paths, secondary-agent env both ways) and a new inbox-collision regression in `scripts/test/feedback.test.js`.
+- The A2–A6 audit findings were recorded through the mechanism itself: `docs/feedback/inbox/` now carries `GAP-20260927-002..007` and `INC-20260927-001..002` (context isolation, docs routing, template lessons, dependency version discipline, var() fallback compliance + Sass gotcha, bootstrap drift, framework-path resolver, inbox id collision).
+
 ### Added — Host → Framework feedback loop (A9)
 
 - `scripts/feedback-store.js`: canonical, agent-agnostic feedback store — host records live at `.faif/feedback/{gaps,lessons,incidents}/GAP|LES|INC-YYYYMMDD-NNN.json` with the fixed field set (id, createdAt, source, project, type, severity, component, problem, evidence, impact, proposedResolution, status); resolution order `FAIF_FEEDBACK_DIR` → nearest `.faif/` → none.

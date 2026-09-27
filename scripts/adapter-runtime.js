@@ -15,7 +15,9 @@ const SPECS = {
   cline: { file: '00-faif-runtime.md', dir: '.cline/rules' },
 };
 
-function common(agent, frameworkRoot) {
+function common(agent, frameworkRoot, info) {
+  const src = info || {};
+  const identity = [src.packageName || pkg.name, src.version || pkg.version, src.gitSha ? ' @ ' + String(src.gitSha).slice(0, 7) : ''].filter(Boolean).join(' ');
   return [
     `# FAIF Runtime — ${LABELS[agent]}`,'',
     'FAIF is the execution and quality-control layer for this project. Do not load the whole framework.','',
@@ -47,6 +49,13 @@ function common(agent, frameworkRoot) {
     'Run: `node runtime/scripts/agent-executor.js --input=execution.json`','',
     'The executor returns contractVersion, status, route/context evidence and writes durable artifacts under `.faif/execution/`.','',
     'If verification or judge requests rework, fix the evidence-backed issue and verify again. Maximum automatic rework attempts: 3.','',
+    '## Framework location','',
+    `Canonical package: ${identity}`,
+    `Host runtime (authoritative for task execution): ${frameworkRoot}`,
+    `Framework-level operations: node ${frameworkRoot}/feedback-command.js export — the script resolves the framework itself, no path needed here`,
+    'Locate the FAIF source: FAIF_ROOT env → FAIF_HOME env → .faif/config/framework-location.json (relative locator + package identity) → a FAIF checkout next to the project.',
+    src.locator ? `Recorded locator: ${src.locator} (relative; verified at install time)` : 'Recorded locator: none (cross-volume install) — rely on env or discovery',
+    'Never hardcode an absolute framework path: hosts stay portable. Without a resolvable source the framework-level commands report NOT CONFIGURED / DEFERRED and keep data local.','',
     '## Memory','',
     'Read relevant project memory before implementation and record durable project decisions/lessons only when justified. Never promote project-specific facts to global knowledge without explicit scope.','',
     `FAIF framework version: ${pkg.version}`,'',
@@ -57,11 +66,11 @@ function install(agent, projectRoot, opts = {}) {
   const spec = SPECS[agent];
   if (!spec) throw new Error(`unknown adapter: ${agent}`);
   const frameworkRoot = opts.frameworkRoot || DEFAULT_ROOTS[agent];
-  const content = (agent === 'cursor' ? '---\ndescription: FAIF mandatory runtime and verification gate\nalwaysApply: true\n---\n\n' : '') + common(agent, frameworkRoot);
+  const content = (agent === 'cursor' ? '---\ndescription: FAIF mandatory runtime and verification gate\nalwaysApply: true\n---\n\n' : '') + common(agent, frameworkRoot, opts.frameworkInfo);
   const dir = path.join(projectRoot, opts.dirOverride || spec.dir); fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, spec.file); const existed = fs.existsSync(file);
   if (!existed || process.env.FAIF_RUNTIME_FORCE === '1') fs.writeFileSync(file, content);
-  return { agent, file, created: !existed, updated: existed && process.env.FAIF_RUNTIME_FORCE === '1', skipped: existed && process.env.FAIF_RUNTIME_FORCE !== '1' };
+  return { agent, file, created: !existed, updated: existed && process.env.FAIF_RUNTIME_FORCE === '1', skipped: existed && process.env.FAIF_RUNTIME_FORCE !== '1', framework: opts.frameworkInfo || null };
 }
 
 if (require.main === module) {

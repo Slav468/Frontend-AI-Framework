@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { tokenize } = require('./secure-command');
+const agentPaths = require('./agent-paths');
 const crypto = require('crypto');
 const { buildReport } = require('./verification');
 const verificationMetrics = require('./verification-metrics');
@@ -132,6 +133,20 @@ function loadState(root) {
 function terminalStatus(status) { return ['PASS', 'FAIL', 'REWORK_REQUIRED', 'IMPLEMENTATION_HANDOFF'].includes(status); }
 function recoverableStatus(status) { return ['ROUTING', 'IMPLEMENTING', 'VERIFYING', 'REWORKING'].includes(status); }
 function isHighRisk(task) { return CONFIG.highRiskKeywords.some(k => task.toLowerCase().includes(k)); }
+// Framework descriptor for the handoff contract: identity + how the canonical
+// source is resolved — never an absolute path. Hosts stay portable; a
+// secondary/host-command agent resolves through the very same chain.
+function describeFramework(root) {
+  const resolved = agentPaths.resolveFrameworkRoot(root);
+  const location = agentPaths.readFrameworkLocation(root) || {};
+  return {
+    package: location.packageName || agentPaths.FRAMEWORK_PACKAGE,
+    version: location.version || null,
+    resolvedVia: resolved ? resolved.via : 'not-configured',
+    locator: location.root || null,
+  };
+}
+
 function renderHandoff(runtime) {
   return [
     'FAIF RUNTIME HANDOFF',
@@ -145,6 +160,10 @@ function renderHandoff(runtime) {
     `Context relevance: ${runtime.context?.metrics?.relevance?.score ?? 'n/a'}`,
     `Context redundancy: ${runtime.context?.metrics?.redundancy?.score ?? 'n/a'}`,
     `Router decision trace: ${runtime.route?.decisionTrace ? 'present' : 'missing'}`,
+    '','','## Framework','',
+    `Canonical package: ${runtime.framework?.package || agentPaths.FRAMEWORK_PACKAGE}${runtime.framework?.version ? ' ' + runtime.framework.version : ''}`,
+    `Framework source: ${runtime.framework?.resolvedVia || 'not-configured'}${runtime.framework?.locator ? ' · locator ' + runtime.framework.locator : ''}`,
+    'The host runtime copy is authoritative for task execution. Framework-level commands resolve the source themselves (FAIF_ROOT → FAIF_HOME → .faif/config/framework-location.json → discovery next to the project). No absolute framework path is passed in this handoff.','',
     `Risk: ${runtime.risk?.risk || 'UNKNOWN'}`,
     `Impact: ${runtime.impact?.impact || 'UNKNOWN'}`,
     `Required validation: ${(runtime.risk?.requiredValidation || []).join(', ') || 'standard'}`,
@@ -263,8 +282,15 @@ async function run(root, task, opts = {}) {
   if (!resume) writeEvent(root, { type: 'runtime.routed', runId, route, decisionTrace: route.decisionTrace || null, selected: context.selected, contextMetrics: context.metrics || null });
 
   const constraints = buildConstraints(task, root, paths);
+  const framework = describeFramework(root);
+  // Secondary agents (implementation / rework / host-command) receive the
+  // canonical FAIF location via env when resolvable, so framework-level
+  // commands work for them too. Nothing is injected when unresolved — an
+  // honest NOT CONFIGURED beats a wrong path.
+  const childFramework = agentPaths.resolveFrameworkRoot(root);
+  const childEnv = { ...process.env, FAIF_RUNTIME_PID: String(process.pid), FAIF_RUN_ID: runId, ...(childFramework ? { FAIF_ROOT: childFramework.root } : {}) };
   state.constraints = constraints;
-  const handoff = renderHandoff({ task, route, context, risk: state.risk, impact: { impact: 'PENDING' }, constraints, regression: state.regression, validationPolicy: state.validationPolicy, testSynthesis: state.testSynthesis, portfolio: state.portfolio, testEffectiveness: state.testEffectiveness, causal: state.causal, experimentDesign: state.experimentDesign, provenanceReconciliation: state.provenanceReconciliation, experimentExecution: state.experimentExecution, statisticalOutcome: state.statisticalOutcome, experimentReproducibility: state.experimentReproducibility, evidenceQualityGates: state.evidenceQualityGates, replicationQueue: state.replicationQueue, evidenceRetention: state.evidenceRetention, replicationWorker: state.replicationWorker, evidenceArchiveIndex: state.evidenceArchiveIndex, workerResultReconciliation: state.workerResultReconciliation, archiveIntegrity: state.archiveIntegrity });
+  const handoff = renderHandoff({ task, route, context, framework, risk: state.risk, impact: { impact: 'PENDING' }, constraints, regression: state.regression, validationPolicy: state.validationPolicy, testSynthesis: state.testSynthesis, portfolio: state.portfolio, testEffectiveness: state.testEffectiveness, causal: state.causal, experimentDesign: state.experimentDesign, provenanceReconciliation: state.provenanceReconciliation, experimentExecution: state.experimentExecution, statisticalOutcome: state.statisticalOutcome, experimentReproducibility: state.experimentReproducibility, evidenceQualityGates: state.evidenceQualityGates, replicationQueue: state.replicationQueue, evidenceRetention: state.evidenceRetention, replicationWorker: state.replicationWorker, evidenceArchiveIndex: state.evidenceArchiveIndex, workerResultReconciliation: state.workerResultReconciliation, archiveIntegrity: state.archiveIntegrity });
   state.handoff = handoff;
   saveState(root, state);
 
@@ -277,7 +303,7 @@ async function run(root, task, opts = {}) {
     maybeInjectFailure(opts, 'implementation');
     const command = opts.implementCommand.replaceAll('{task}', task).replaceAll('{handoff}', handoff);
     const [file, ...args] = tokenize(command);
-    const r = spawnSync(file, args, { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout: Number(opts.agentTimeoutMs || 10 * 60 * 1000), env: { ...process.env, FAIF_RUNTIME_PID: String(process.pid), FAIF_RUN_ID: runId } });
+    const r = spawnSync(file, args, { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout: Number(opts.agentTimeoutMs || 10 * 60 * 1000), env: childEnv });
     state.implementation = { status: r.error?.code === 'ETIMEDOUT' ? 'TIMEOUT' : (r.status === 0 ? 'PASS' : 'FAIL'), timedOut: r.error?.code === 'ETIMEDOUT', command, spawnError: r.error ? { code: r.error.code || null, message: r.error.message } : null, stdout: (r.stdout || '').slice(-6000), stderr: (r.stderr || '').slice(-6000) };
     writeEvent(root, { type: 'runtime.implementation', runId, status: state.implementation.status });
     if (r.status !== 0 && Array.isArray(opts.fallbackCommands) && opts.fallbackCommands.length) {
@@ -287,7 +313,7 @@ async function run(root, task, opts = {}) {
       const fallbackPolicy = registry.fallbackPolicy || {};
       const eligible = fallbackPolicy.enabled === false ? [] : registryCandidates.filter(a => agentRegistry.canUse(a, fallbackPolicy, a.health));
       const candidates = eligible.length ? configuredCandidates.filter(x => eligible.some(a => a.id === x.id)) : (registry.agents.length ? [] : configuredCandidates);
-      const fallback = agentFallback.execute(root, task, command, candidates, handoff, spawnSync);
+      const fallback = agentFallback.execute(root, task, command, candidates, handoff, (cmd, options) => spawnSync(cmd, { ...options, env: childEnv }));
       state.fallback = fallback;
       writeEvent(root, { type: 'runtime.agent-fallback', runId, status: fallback.status, selected: fallback.selected || null, registryVersion: registry.version, policyEnabled: fallbackPolicy.enabled !== false });
       if (fallback.status === 'PASS') state.implementation = { ...state.implementation, status: 'PASS', fallback: true, fallbackId: fallback.selected, fallbackCommand: fallback.command };
@@ -310,7 +336,7 @@ async function run(root, task, opts = {}) {
   const registryAfterChange = regressionRegistry.buildRegistry(root);
   state.regression = { targetedProfiles: registryAfterChange.summary.targetedProfiles || [], recurring: registryAfterChange.summary.recurring || 0, conflicts: registryAfterChange.summary.conflicts || 0 };
   state.regression.adaptiveRecommended = adaptiveValidation.recommend(root, state.regression.targetedProfiles).recommended;
-  state.handoff = renderHandoff({ task, route, context, risk: state.risk, impact, constraints: state.constraints, regression: state.regression, validationPolicy: state.validationPolicy, testSynthesis: state.testSynthesis, portfolio: state.portfolio, testEffectiveness: state.testEffectiveness, causal: state.causal, experimentDesign: state.experimentDesign, provenanceReconciliation: state.provenanceReconciliation, experimentExecution: state.experimentExecution, statisticalOutcome: state.statisticalOutcome, experimentReproducibility: state.experimentReproducibility, evidenceQualityGates: state.evidenceQualityGates, replicationQueue: state.replicationQueue, evidenceRetention: state.evidenceRetention, replicationWorker: state.replicationWorker, evidenceArchiveIndex: state.evidenceArchiveIndex, workerResultReconciliation: state.workerResultReconciliation, archiveIntegrity: state.archiveIntegrity });
+  state.handoff = renderHandoff({ task, route, context, framework, risk: state.risk, impact, constraints: state.constraints, regression: state.regression, validationPolicy: state.validationPolicy, testSynthesis: state.testSynthesis, portfolio: state.portfolio, testEffectiveness: state.testEffectiveness, causal: state.causal, experimentDesign: state.experimentDesign, provenanceReconciliation: state.provenanceReconciliation, experimentExecution: state.experimentExecution, statisticalOutcome: state.statisticalOutcome, experimentReproducibility: state.experimentReproducibility, evidenceQualityGates: state.evidenceQualityGates, replicationQueue: state.replicationQueue, evidenceRetention: state.evidenceRetention, replicationWorker: state.replicationWorker, evidenceArchiveIndex: state.evidenceArchiveIndex, workerResultReconciliation: state.workerResultReconciliation, archiveIntegrity: state.archiveIntegrity });
   saveState(root, state);
   writeEvent(root, { type: 'runtime.impact-risk', runId, impact: impact.impact, risk: state.risk.risk });
 
@@ -400,7 +426,7 @@ async function run(root, task, opts = {}) {
     const evidence = JSON.stringify({ task, verification, judge: row.judge });
     const command = opts.reworkCommand.replaceAll('{task}', task).replaceAll('{evidence}', evidence);
     const [file, ...args] = tokenize(command);
-    const r = spawnSync(file, args, { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout: Number(opts.agentTimeoutMs || 10 * 60 * 1000), env: { ...process.env, FAIF_RUNTIME_PID: String(process.pid), FAIF_RUN_ID: runId } });
+    const r = spawnSync(file, args, { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout: Number(opts.agentTimeoutMs || 10 * 60 * 1000), env: childEnv });
     row.rework = { status: r.error?.code === 'ETIMEDOUT' ? 'TIMEOUT' : (r.status === 0 ? 'PASS' : 'FAIL'), timedOut: r.error?.code === 'ETIMEDOUT', spawnError: r.error ? { code: r.error.code || null, message: r.error.message } : null, stdout: (r.stdout || '').slice(-6000), stderr: (r.stderr || '').slice(-6000) };
     row.verificationMetrics = verificationMetrics.calculate(verification, row.selfReview, row.judge, row.rework);
     state.verificationMetrics = row.verificationMetrics;
