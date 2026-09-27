@@ -66,3 +66,50 @@ numbers from memory. The process is:
 This policy governs agent behaviour. It does not implement version resolution:
 picking a compatible version set automatically, detecting upgrades, or gating a
 manifest diff is a separate capability and is not assumed here.
+
+## Mechanical enforcement
+
+`scripts/dependency-guardrail.js` enforces the "existing project" rule above
+mechanically. It is **validation tooling, not runtime**.
+
+**Where it runs** — as the final step of the canonical validation command, so one
+path serves both callers:
+
+```text
+developer  →  npm run validate  →  … → dependency-guardrail.js  →  exit 0 / 1
+CI         →  npm run validate  →  … → dependency-guardrail.js  →  exit 0 / 1
+direct     →  npm run verify:dependencies
+```
+
+**What it checks** — the versions declared in `package.json`
+(`dependencies` + `devDependencies` + `peerDependencies`) against a baseline:
+`.faif/dependency-baseline.json`, or `git:HEAD:package.json` when no snapshot was
+recorded. It reads only the manifest, never installs or repairs anything, and
+ordinary source-code changes are invisible to it.
+
+**What PASS means**
+
+| status                        | exit | meaning                                                                                 |
+| ----------------------------- | :--: | --------------------------------------------------------------------------------------- |
+| `CLEAN`                       |  0   | no declared version changed                                                             |
+| `ALLOWED`                     |  0   | changed **with** explicit authorisation (`--allow` or `FAIF_ALLOW_DEPENDENCY_CHANGE=1`) |
+| `UNAUTHORIZED`                |  1   | changed **without** authorisation — a violation                                         |
+| `NO-BASELINE` / `NO-MANIFEST` |  0   | nothing to compare; the gate does not block                                             |
+| usage error                   |  2   | bad invocation                                                                          |
+
+**What FAIL means** — `exit 1` with `UNAUTHORIZED`, and each offending change is
+reported as `package: from -> to [kind, major]`. Either fix the intent (revert the
+version) or authorise it explicitly.
+
+**Why it is not in the runtime payload** — a host project owns its own manifest and
+its own dependency policy. The guardrail is operator tooling for the framework
+repository, so it ships to no host profile: it is absent from the core closure, the
+full payload and the lite payload (`scripts/dependency-guardrail.test.js`, DG6).
+`runtime.js` never invokes it.
+
+**Known finding (not a blocker)** — `classify()` compares the current and requested
+major with `!==`, and the `--classify` CLI passes a string current version against a
+`Number()` requested version, so it always reports `explicit-upgrade-required`. The
+direction is conservative: that status demands _more_ (`compatibility-check`,
+`re-detect-and-route`), never less, so it cannot authorise anything the policy
+forbids. Left unchanged deliberately; pinned in DG8.

@@ -149,5 +149,8 @@ installed-host E2E (A–E), Router Observability (RO 1–5) and Evidence Cohort 
   directly (the bootstrap names `impact.js`, `risk.js`, `verification.js`,
   `verification-judge.js`). They are core _and_ host-facing, so they belong to no
   optional list — stated here rather than forced into a third tier.
-- `dependency-guardrail.js` remains in the repository and still runs via
-  `npm run verify:dependencies`; it is simply no longer shipped to hosts.
+- `dependency-guardrail.js` remains in the repository and runs as the last step of
+  `npm run validate` (so both a developer and the CI `validate` job execute it);
+  `npm run verify:dependencies` remains the direct command. It is simply no longer
+  shipped to hosts. Its execution path and what PASS/FAIL mean are documented in
+  `policies/dependencies/version-policy.md`.

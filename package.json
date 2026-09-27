@@ -7,7 +7,7 @@
   },
   "description": "Canonical frontend engineering rules, standards, skills and workflows for AI coding agents (agent-agnostic).",
   "scripts": {
-    "validate": "node scripts/mdcheck.js && node scripts/fmcheck.js && node scripts/refscheck.js . root && node scripts/yamlcheck.js && node scripts/simcheck.js && node scripts/linkcheck.js && node scripts/stylecheck.js && node scripts/coverage.js --check && node scripts/count.js --check && node scripts/usage-sync-check.js && node scripts/evals-check.js && node scripts/evals-staleness.js && node scripts/regression.js validate",
+    "validate": "node scripts/mdcheck.js && node scripts/fmcheck.js && node scripts/refscheck.js . root && node scripts/yamlcheck.js && node scripts/simcheck.js && node scripts/linkcheck.js && node scripts/stylecheck.js && node scripts/coverage.js --check && node scripts/count.js --check && node scripts/usage-sync-check.js && node scripts/evals-check.js && node scripts/evals-staleness.js && node scripts/regression.js validate && node scripts/dependency-guardrail.js",
     "validate:fast": "node scripts/validate-parallel.js --check",
     "validate:cline": "node scripts/refscheck.js . cline",
     "install:cline": "node scripts/install-agent.js cline",
