@@ -9,12 +9,19 @@
 // the resolution belongs to the spawn layer, not to the registry.
 //
 // What is locked:
-//   W1  a bare Windows command resolves to a real executable and spawns
-//   W2  a name that already carries an extension is never doubled
-//   W3  POSIX resolution is untouched — no Windows extensions leak in
-//   W4  an unresolvable command keeps the existing error contract (no false success)
-//   W5  resolution does not weaken the metacharacter rules
-//   W6  existing real-agent configuration keeps working
+//   W1        a bare Windows command resolves to the real executable (any host)
+//   W1-spawn  that resolved shim actually runs (Windows only — needs cmd.exe)
+//   W1b       a real .exe on PATH wins the bare name and needs no ComSpec hop
+//   W2        a name that already carries an extension is never doubled
+//   W3        POSIX resolution is untouched — no Windows extensions leak in
+//   W4        an unresolvable command keeps the error contract (no false success)
+//   W5        resolution does not weaken the metacharacter rules
+//   W6        the installed real agent CLI starts (Windows only, skipped elsewhere)
+//
+// The resolution contract and the process launch are deliberately separate tests.
+// Resolution is platform-injected and runs everywhere, so CI on Linux still proves
+// the Windows mapping; only the launch needs a real `cmd.exe` and is skipped
+// honestly where there is none.
 //
 // Run: node --test scripts/test/windows-bare-command.test.js
 
@@ -31,22 +38,38 @@ const { resolveSpawn, tokenize } = require(path.join(ROOT, "scripts", "secure-co
 const WINDOWS = { platform: "win32", comspec: "C:\\Windows\\system32\\cmd.exe" };
 const winEnv = (dir) => ({ pathValue: dir, env: { PATH: dir, PATHEXT: ".COM;.EXE;.BAT;.CMD" } });
 
-// A PATH directory that looks like an npm global dir: a real `.cmd` shim plus the
-// extensionless POSIX shim npm installs beside it.
+// A PATH directory shaped like an npm global dir: the extensionless POSIX shim,
+// the real `.cmd` next to it, and a `.ps1` that PATHEXT does not consult.
 function npmLikeDir() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "faif-winpath-"));
-  fs.writeFileSync(path.join(dir, "agent.cmd"), "@echo off\r\necho AGENT=%~1\r\nexit /b 5\r\n", "utf8");
   fs.writeFileSync(path.join(dir, "agent"), "#!/bin/sh\nexit 0\n", "utf8");
+  fs.writeFileSync(path.join(dir, "agent.cmd"), "@echo off\r\necho AGENT=%~1\r\nexit /b 5\r\n", "utf8");
+  fs.writeFileSync(path.join(dir, "agent.ps1"), "# powershell shim\n", "utf8");
   return dir;
 }
 
-test("W1: a bare Windows command resolves to the real executable and spawns", () => {
+test("W1: a bare Windows command resolves to the real executable", () => {
+  // The resolution contract, exercised on any host: the platform is injected, so
+  // this asserts the Windows semantics without needing a Windows machine. A `.cmd`
+  // outranks the extensionless shim, and the program plus its arguments stay
+  // separate argv entries — no command string is built.
   const dir = npmLikeDir();
   const plan = resolveSpawn("agent", ["hello world"], { ...WINDOWS, ...winEnv(dir) });
-  assert.equal(path.basename(plan.args[2]).toLowerCase(), "agent.cmd", `resolved to ${JSON.stringify(plan)}`);
-  assert.equal(plan.file, WINDOWS.comspec);
+  assert.equal(plan.file, WINDOWS.comspec, "a .cmd is routed through ComSpec");
+  assert.deepEqual(plan.args, ["/d", "/c", path.join(dir, "agent.cmd"), "hello world"]);
+  assert.ok(!plan.args.some((a) => typeof a !== "string"), "arguments must stay discrete");
+  // the extensionless shim and the .ps1 are not executable answers on Windows
+  assert.ok(!plan.args[2].endsWith(".ps1"), "PATHEXT does not include .ps1");
+  assert.ok(path.basename(plan.args[2]) !== "agent", "the extensionless shim must not win");
+});
+
+test("W1-spawn: the resolved shim actually runs on Windows", { skip: process.platform !== "win32" }, () => {
+  // Requires a real `cmd.exe`; on other platforms the resolution above is the
+  // contract that can be checked, and this part is honestly skipped.
+  const dir = npmLikeDir();
+  const plan = resolveSpawn("agent", ["hello world"], { ...WINDOWS, ...winEnv(dir) });
   const r = spawnSync(plan.file, plan.args, { encoding: "utf8", timeout: 30000 });
-  assert.equal(r.status, 5, `the resolved shim must actually run, stderr: ${r.stderr}`);
+  assert.equal(r.status, 5, `the resolved shim must run and report its exit code, stderr: ${r.stderr}`);
   assert.match(r.stdout, /AGENT=hello world/);
 });
 
