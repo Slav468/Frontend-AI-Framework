@@ -102,6 +102,22 @@ const REQUIRE_LOCAL = /require\(['"]\.\/([^'"]+)['"]\)/g;
 // one extra file, missing one breaks the installed host at runtime.
 const JSON_LITERAL = /['"]([^'"]+\.json)['"]/g;
 const REQUIRE_CONFIG_PATH = /require\(['"][^'"]*config\/([^'"]+\.json)['"]\)/g;
+// Not every `config` is a framework config the runtime must ship. A read belongs
+// to one of three shapes, and only the first two are install payload:
+//   <framework>/config/*.json         → payload.configs
+//   <framework>/config/agents/*.json  → payload.agentConfigs (the whole fixed set)
+//   <project>/.faif/config/*.json     → host-owned, created in the consumer project
+// A host-owned read is not a missing dependency — the file is never shipped and
+// must not be, or a host would receive someone else's project config. These two
+// patterns name those shapes so the scan can classify a read instead of guessing,
+// and so a host-only read can never widen a lite payload.
+const HOST_CONFIG_JOIN = /\.faif['"]\s*,\s*['"]config['"]/g;
+const AGENT_CONFIG_JOIN = /['"]config['"]\s*,\s*['"]agents['"]/g;
+// `<project>/.faif/config/agents/<id>.config.json` matches both shapes above. It is
+// host-owned (the consumer project's copy, never shipped), so it is counted once,
+// as a host read, and discounted from the agent count instead of being counted
+// twice — otherwise a host read would be credited as a shipped agent config.
+const HOST_AGENT_JOIN = /\.faif['"]\s*,\s*['"]config['"]\s*,\s*['"]agents['"]/g;
 
 // ---------------------------------------------- child-process (script) edges
 //
@@ -249,6 +265,14 @@ function coreScripts(root = ROOT, entrypoints = CORE_ENTRYPOINTS) {
 function configClosure(root, scripts) {
   const configs = new Set();
   const unknownConfigReads = [];
+  const classes = { framework: 0, agent: 0, host: 0 };
+  // Resolved before the scan so an agent-config read is credited only when the
+  // agent-config closure actually exists. Crediting it blindly would hide a repo
+  // that lost config/agents/ — the exact failure this scan exists to catch.
+  const agentsDir = path.join(root, "config", "agents");
+  const agentConfigs = fs.existsSync(agentsDir)
+    ? fs.readdirSync(agentsDir).filter((f) => f.endsWith(".json")).map((f) => path.join("agents", f))
+    : [];
   for (const name of scripts) {
     const source = readSource(path.join(root, "scripts", name));
     if (source === null) continue;
@@ -262,17 +286,24 @@ function configClosure(root, scripts) {
         matched += 1;
       }
     }
-    // a `config` read that yielded no config file is a gap a test can surface
+    // Classify every `config` reference by the shape it resolves to. Only a
+    // framework-shaped reference is a dependency this install must satisfy; a
+    // `config` count left over here is a real gap, not a known shape.
     const configReads = (source.match(/['"]config['"]/g) || []).length;
-    if (configReads > 0 && matched === 0) {
-      unknownConfigReads.push({ script: name, configReferences: configReads });
+    const hostReads = (source.match(HOST_CONFIG_JOIN) || []).length;
+    const hostAgentReads = (source.match(HOST_AGENT_JOIN) || []).length;
+    const agentReads = agentConfigs.length > 0
+      ? Math.max(0, (source.match(AGENT_CONFIG_JOIN) || []).length - hostAgentReads)
+      : 0;
+    const frameworkReads = Math.max(0, configReads - hostReads - agentReads);
+    classes.framework += frameworkReads;
+    classes.agent += agentReads;
+    classes.host += hostReads;
+    if (frameworkReads > 0 && matched === 0) {
+      unknownConfigReads.push({ script: name, configReferences: configReads, frameworkReferences: frameworkReads });
     }
   }
-  const agentsDir = path.join(root, "config", "agents");
-  const agentConfigs = fs.existsSync(agentsDir)
-    ? fs.readdirSync(agentsDir).filter((f) => f.endsWith(".json")).map((f) => path.join("agents", f))
-    : [];
-  return { configs: [...configs].sort(), agentConfigs: agentConfigs.sort(), unknownConfigReads: unknownConfigReads };
+  return { configs: [...configs].sort(), agentConfigs: agentConfigs.sort(), unknownConfigReads: unknownConfigReads, configReads: classes };
 }
 
 function plan(root = ROOT, entrypoints = ENTRYPOINTS) {
@@ -291,6 +322,11 @@ function plan(root = ROOT, entrypoints = ENTRYPOINTS) {
     configs: configs.configs,
     agentConfigs: configs.agentConfigs,
     unknownConfigReads: configs.unknownConfigReads,
+    // how the payload's `config` references resolved: framework (shipped above),
+    // agent (shipped via agentConfigs), host (owned by the consumer project and
+    // deliberately never shipped). Reported so a host-only read stays visible
+    // instead of being quietly absorbed.
+    configReads: configs.configReads,
     // The Runtime Core, reported alongside the payload. It is a subset by
     // construction and a diagnostic by intent: it never filters the payload.
     core: {
@@ -301,6 +337,7 @@ function plan(root = ROOT, entrypoints = ENTRYPOINTS) {
       configs: coreConfigs.configs,
       agentConfigs: coreConfigs.agentConfigs,
       unknownConfigReads: coreConfigs.unknownConfigReads,
+      configReads: coreConfigs.configReads,
     },
     // Host capabilities that ship with the runtime but are not part of the
     // lifecycle. Reported so a host (or the future lite-host install) can tell

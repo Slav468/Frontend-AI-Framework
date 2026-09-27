@@ -80,13 +80,34 @@ directory":
 
 ```text
 full configs 42   lite configs 42   (identical today)
-unknownConfigReads: agent-paths.js (2), config-resolver.js (4) — unchanged by mode
+unknownConfigReads: 0   (full and lite)
+classified reads:   framework 45/43 · agent 2/2 · host 4/4   (full/lite)
 ```
 
-The two unknown reads are the known `unknownConfigReads` gap; they affect both
-profiles equally and are not widened here. A lite host is verified against
+Every `config` reference in the payload is classified into exactly one of three
+shapes, and only the first two are install payload:
+
+| Shape                              | Example                                | Shipped?                               |
+| ---------------------------------- | -------------------------------------- | -------------------------------------- |
+| `<framework>/config/*.json`        | `config/risk-model.json`               | yes — `plan.configs`                   |
+| `<framework>/config/agents/*.json` | `config/agents/cline.config.json`      | yes — `plan.agentConfigs`              |
+| `<project>/.faif/config/*.json`    | `.faif/config/framework-location.json` | **no** — owned by the consumer project |
+
+A host-owned read is not a missing dependency, so the scan classifies it instead of
+reporting it as unknown — and because it is classified, it can never widen a lite
+payload with someone else's project config. A framework-shaped read that resolves to
+no file is still reported, so the safety net is unchanged.
+
+`plan()` also returns `configReads` (the per-class counts) so a host-only read stays
+visible instead of being quietly absorbed. A lite host is verified against
 `plan.core.configs` **and** against every `require('../config/*.json')` inside the
 scripts it actually ships.
+
+Note: 3 of the 45 framework config files (`agent-installation-v1.json`,
+`memory-quality-v1.json`, `release-gates-v1.json`) are read only by repository
+tooling — `doctor.js`, `agent-preflight.js`, release gates — which is itself the
+proof that the payload is a computed closure and not a directory copy. They are
+absent from both profiles.
 
 ## 8. Agent config closure
 
