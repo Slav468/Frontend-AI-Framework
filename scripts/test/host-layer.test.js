@@ -169,6 +169,86 @@ test("HL T8: the runtime payload is closed over relative requires", () => {
   }
 });
 
+// ── T8a: the Runtime Core boundary ─────────────────────────────────────────
+//
+// The core is a contract, not a size target: it answers "what does the mandatory
+// lifecycle actually need?" so the boundary is observable instead of implied.
+// Nothing is excluded from the payload here — the core must stay a subset of it.
+
+test("HL T8a: the runtime core is declared, derived and complete", () => {
+  const plan = payload.plan(ROOT);
+
+  // A — an explicit, readable definition exists and states the real entrypoints
+  assert.ok(Array.isArray(payload.CORE_ENTRYPOINTS), "CORE_ENTRYPOINTS must be declared");
+  assert.deepEqual(
+    [...payload.CORE_ENTRYPOINTS].sort(),
+    ["context-engine.js", "host-agent-adapter.js", "runtime.js"],
+    "the core entrypoints are the orchestrator, the host-agent bridge and the child-process context entry",
+  );
+  assert.ok(payload.CORE_ENTRYPOINTS.length < payload.ENTRYPOINTS.length, "the core must be narrower than the full payload entrypoint contract");
+  assert.ok(typeof payload.coreScripts === "function", "coreScripts() must expose the derived core closure");
+
+  // derived, not hand-written, and complete in the repository
+  assert.deepEqual(plan.core.missingScripts, [], "every core script must exist");
+  assert.deepEqual(plan.core.scripts, payload.coreScripts(ROOT).scripts, "plan().core must be coreScripts()");
+  assert.ok(plan.core.scripts.length > payload.CORE_ENTRYPOINTS.length, "the core must be a closure, not just the entrypoint list");
+
+  // B — every declared core entrypoint is in the generated payload
+  const host = installHost({ react: "^18.3.1" }, { react: "18.3.1" });
+  const present = new Set(fs.readdirSync(path.join(host, ".cline", "runtime", "scripts")));
+  for (const entry of payload.CORE_ENTRYPOINTS) {
+    assert.ok(plan.scripts.includes(entry), `core entrypoint ${entry} missing from the payload`);
+    assert.ok(present.has(entry), `core entrypoint ${entry} missing from the installed payload`);
+  }
+  // the core narrows the payload but never filters it: nothing was dropped
+  for (const name of plan.scripts) {
+    assert.ok(present.has(name), `payload script ${name} must still be installed`);
+  }
+});
+
+test("HL T8b: child-process dependencies are discovered, not hand-listed", () => {
+  // C — the proof is discovery, so the declared list is deliberately incomplete:
+  // declaring ONLY the orchestrator must still pull in the whole chain, because
+  // runtime.js reaches context-engine.js through `runJson`, not through require.
+  const discovered = payload.scriptClosure(ROOT, ["runtime.js"]);
+  assert.deepEqual(discovered.missing, [], "discovered child-process scripts must exist");
+
+  assert.ok(
+    discovered.scripts.includes("context-engine.js"),
+    "context-engine.js must be discovered through runtime.js's child-process dependency, not through a declared entrypoint",
+  );
+  // second level: context-engine.js spawns these two, and neither is required by
+  // any core module — they can only arrive through the child-process edge
+  for (const spawned of ["repo-intel.js", "route-task.js"]) {
+    assert.ok(discovered.scripts.includes(spawned), `${spawned} must be discovered through the child-process chain`);
+  }
+
+  // …and nothing discovers route-task.js by `require`, which is what makes the
+  // assertion above meaningful rather than incidental
+  const requireRouteTask = discovered.scripts.filter((name) =>
+    /require\(['"]\.\/route-task/.test(fs.readFileSync(path.join(ROOT, "scripts", name), "utf8")),
+  );
+  assert.deepEqual(requireRouteTask, [], "route-task.js must not be require-discoverable");
+
+  // the edge is recognised from the helper's shape, so both resolution styles in
+  // the codebase are covered without naming either file
+  const runtimeSource = fs.readFileSync(path.join(ROOT, "scripts", "runtime.js"), "utf8");
+  assert.deepEqual(payload.childProcessScripts(runtimeSource), ["context-engine.js"]);
+
+  // …and the discovery generalises: an unknown helper of the same shape is found
+  const synthetic = [
+    "function runStage(stageName) {",
+    "  return spawnSync(process.execPath, [resolveRuntimeScript(stageName), '--json']);",
+    "}",
+    "const out = runStage('some-stage.js');",
+  ].join("\n");
+  assert.deepEqual(payload.childProcessScripts(synthetic), ["some-stage.js"], "the helper shape must be recognised generically");
+
+  // guards: no path traversal, no absolute or cwd-dependent names
+  const unsafe = "function runStage(stageName) { return spawnSync(process.execPath, [resolveRuntimeScript(stageName)]); }\nrunStage('../outside.js');\nrunStage('C:\\\\abs\\\\x.js');\nrunStage('./rel.js');";
+  assert.deepEqual(payload.childProcessScripts(unsafe), [], "only bare sibling script names are valid edges");
+});
+
 // ── T5–T7, T9: the installed host, end to end ─────────────────────────────
 
 test("HL T9/T5/T6/T7: clean host runs context, routing and version resolution", () => {

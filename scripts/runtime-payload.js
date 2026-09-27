@@ -9,7 +9,22 @@
 // Pipeline:
 //
 //   entrypoints → direct requires → transitive requires → payload
+//                + child-process script edges
 //                + config files referenced by the closure
+//
+// Two edge kinds, because FAIF reaches a sibling entrypoint in two ways:
+//
+//   require('./x')      — in-process, resolved by the module system
+//   runJson(…)          — out-of-process: a local helper spawns
+//                         `node <runtime-root>/scripts/<name>.js` and parses its JSON
+//
+// The second kind was invisible to the scanner, so `context-engine.js` was in the
+// payload only because a human listed it — and so were the two scripts *it* spawns
+// plus the three it requires. See `childProcessScripts`.
+//
+// Known limitation, shared with the `require` scan: this is a textual scan, so a
+// commented-out `require`/spawn of a sibling is followed like a live one. Comments
+// in this module therefore never spell a call with a literal `.js` argument.
 //
 // Documented exceptions (dynamic references that a static scan cannot follow):
 //   - `config/agents/*.config.json` — agent ids are resolved at runtime, so the
@@ -39,6 +54,37 @@ const ENTRYPOINTS = [
   "dependency-guardrail.js", "host-agent-adapter.js",
 ];
 
+// The Runtime Core: the programs a host must be able to execute to complete the
+// mandatory lifecycle
+//
+//   Task → Context → Router → Agent Adapter → Verification → Rework → Evidence
+//
+// This is an architectural contract, not a size target, and it is deliberately
+// narrower than ENTRYPOINTS. Determined from actual runtime usage:
+//
+//   runtime.js            the orchestrator; the command every adapter README
+//                         documents the host running
+//   host-agent-adapter.js the host-agent bridge (docs/AGENT-ADAPTER-CONTRACT.md);
+//                         the implement/rework commands are built around it
+//   context-engine.js     the Context stage, executed as a child process by
+//                         `runJson` rather than required — a dependency the
+//                         require-closure cannot see
+//
+// Deliberately NOT core, and still shipped:
+//   agent-executor.js        an alternative host entrypoint; it `require`s
+//                            runtime.js, so it rides in as a dependent, and the
+//                            lifecycle is provably complete without it
+//   rework-loop.js, memory.js, feedback-*.js, report-gap.js, …
+//                            standalone CLIs a host may invoke, never invoked by
+//                            the lifecycle itself
+//
+// The core is a superset check, not a filter: nothing is removed from the
+// payload. `coreScripts()` answers "what does the mandatory lifecycle actually
+// need?", which is what makes the boundary observable and testable.
+const CORE_ENTRYPOINTS = [
+  "runtime.js", "host-agent-adapter.js", "context-engine.js",
+];
+
 const REQUIRE_LOCAL = /require\(['"]\.\/([^'"]+)['"]\)/g;
 // Config is read two ways: `fs.readFileSync(path.join(ROOT, 'config', 'x.json'))`
 // and `require('../config/x.json')`. The first hides the file name behind
@@ -48,6 +94,105 @@ const REQUIRE_LOCAL = /require\(['"]\.\/([^'"]+)['"]\)/g;
 const JSON_LITERAL = /['"]([^'"]+\.json)['"]/g;
 const REQUIRE_CONFIG_PATH = /require\(['"][^'"]*config\/([^'"]+\.json)['"]\)/g;
 
+// ---------------------------------------------- child-process (script) edges
+//
+// FAIF runs a sibling entrypoint out-of-process: a small local helper builds
+// `node <runtime-root>/scripts/<name>.js …` and parses its JSON. Two resolution
+// shapes are in use today and both are covered without naming either file or
+// agent:
+//
+//   runtime.js        spawnSync(process.execPath, [path.join(ROOT,'scripts',script), …])
+//   context-engine.js spawnSync(process.execPath, [agentPaths.resolveRuntimeScript(script), …])
+//
+// A helper is recognised structurally: a declared function whose parameters are
+// referenced inside the argument list of a spawn call. That keeps the rule
+// general — a future `runStage(…)` is discovered with no code change — and
+// agent-agnostic: nothing here branches on an agent id.
+const FUNCTION_DECL = /function\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)\s*\{/g;
+const SPAWN_CALL = /\b(?:spawnSync|spawn|execFileSync|execFile|execSync|fork)\s*\(/g;
+// Direct shape, no helper: spawnSync(process.execPath, [ … ]) where the first argv
+// element is a script literal. Kept narrow — a flag or `-e` snippet is not a script.
+const EXEC_PATH_SCRIPT = /\b(?:spawnSync|spawn|execFileSync|execFile)\s*\(\s*process\.execPath\s*,\s*\[\s*['"]([^'"]+\.js)['"]/g;
+
+// Text of a balanced `( … )` group whose opening paren is at or after `from`,
+// or null when unbalanced. Locating the delimiter instead of assuming its exact
+// offset keeps these helpers independent of the caller's match arithmetic.
+function balancedGroup(source, from, open = "(", close = ")") {
+  const start = source.indexOf(open, from);
+  if (start < 0) return null;
+  let depth = 0;
+  for (let i = start; i < source.length; i += 1) {
+    const ch = source[i];
+    if (ch === open) depth += 1;
+    else if (ch === close) {
+      depth -= 1;
+      if (depth === 0) return source.slice(start + 1, i);
+    }
+  }
+  return null;
+}
+
+// Body of a `{ … }` block whose opening brace is at or after `from`.
+function blockBody(source, from) {
+  const start = source.indexOf("{", from);
+  if (start < 0) return null;
+  let depth = 0;
+  for (let i = start; i < source.length; i += 1) {
+    const ch = source[i];
+    if (ch === "{") depth += 1;
+    else if (ch === "}") {
+      depth -= 1;
+      if (depth === 0) return source.slice(start + 1, i);
+    }
+  }
+  return null;
+}
+
+// Only a bare sibling file name is a legal edge: no path separators, no traversal,
+// so nothing here can introduce a cwd-dependent or absolute machine path.
+function siblingScriptName(value) {
+  if (typeof value !== "string") return null;
+  if (!value.endsWith(".js") || /[\\/]/.test(value) || value.includes("..")) return null;
+  return value;
+}
+
+// Helpers that spawn one of their own parameters, i.e. script executors.
+function scriptExecutors(source) {
+  const found = [];
+  for (const match of source.matchAll(FUNCTION_DECL)) {
+    // FUNCTION_DECL and SPAWN_CALL both end with their delimiter, so the
+    // delimiter sits at the last offset of the match.
+    const body = blockBody(source, match.index + match[0].length - 1);
+    if (body === null) continue;
+    const params = match[2].split(",").map((p) => p.trim()).filter((p) => /^[A-Za-z_$][\w$]*$/.test(p));
+    if (!params.length) continue;
+    for (const spawn of body.matchAll(SPAWN_CALL)) {
+      const args = balancedGroup(body, spawn.index + spawn[0].length - 1);
+      if (args === null) continue;
+      const used = params.filter((p) => new RegExp(`\\b${p}\\b`).test(args));
+      if (used.length && !found.some((f) => f.name === match[1])) found.push({ name: match[1] });
+    }
+  }
+  return found;
+}
+
+// Sibling scripts this module executes as child processes.
+function childProcessScripts(source) {
+  const edges = new Set();
+  for (const helper of scriptExecutors(source)) {
+    const call = new RegExp(`\\b${helper.name}\\(\\s*['"]([^'"]+)['"]`, "g");
+    for (const match of source.matchAll(call)) {
+      const name = siblingScriptName(match[1]);
+      if (name) edges.add(name);
+    }
+  }
+  for (const match of source.matchAll(EXEC_PATH_SCRIPT)) {
+    const name = siblingScriptName(match[1]);
+    if (name) edges.add(name);
+  }
+  return [...edges].sort();
+}
+
 function readSource(file) {
   try {
     return fs.readFileSync(file, "utf8");
@@ -56,7 +201,9 @@ function readSource(file) {
   }
 }
 
-// Transitive closure over relative requires, starting from the entrypoints.
+// Transitive closure over relative requires AND child-process script edges,
+// starting from the entrypoints. Both edge kinds resolve to a bare file name
+// under `<root>/scripts`, so one queue serves them.
 function scriptClosure(root, entrypoints = ENTRYPOINTS) {
   const included = new Set();
   const missing = new Set();
@@ -74,8 +221,19 @@ function scriptClosure(root, entrypoints = ENTRYPOINTS) {
       const dep = match[1].endsWith(".js") ? match[1] : `${match[1]}.js`;
       if (!included.has(dep)) queue.push(dep);
     }
+    // out-of-process siblings: a runJson-style helper call, and the direct
+    // execPath + argv-literal shape
+    for (const dep of childProcessScripts(source)) {
+      if (!included.has(dep)) queue.push(dep);
+    }
   }
   return { scripts: [...included].sort(), missing: [...missing].sort() };
+}
+
+// The Runtime Core closure: what the mandatory lifecycle needs, derived — not a
+// hand-written list. `coreMissing` is what a test asserts stays empty.
+function coreScripts(root = ROOT, entrypoints = CORE_ENTRYPOINTS) {
+  return scriptClosure(root, entrypoints);
 }
 
 // Config files referenced by the closure, plus the agent-config directory.
@@ -111,6 +269,7 @@ function configClosure(root, scripts) {
 function plan(root = ROOT, entrypoints = ENTRYPOINTS) {
   const closure = scriptClosure(root, entrypoints);
   const configs = configClosure(root, closure.scripts);
+  const core = scriptClosure(root, CORE_ENTRYPOINTS);
   return {
     entrypoints: [...entrypoints].sort(),
     scripts: closure.scripts,
@@ -118,6 +277,13 @@ function plan(root = ROOT, entrypoints = ENTRYPOINTS) {
     configs: configs.configs,
     agentConfigs: configs.agentConfigs,
     unknownConfigReads: configs.unknownConfigReads,
+    // The Runtime Core, reported alongside the payload. It is a subset by
+    // construction and a diagnostic by intent: it never filters the payload.
+    core: {
+      entrypoints: [...CORE_ENTRYPOINTS].sort(),
+      scripts: core.scripts,
+      missingScripts: core.missing,
+    },
   };
 }
 
@@ -128,8 +294,15 @@ function main() {
     console.error("missing scripts: " + result.missingScripts.join(", "));
     process.exit(1);
   }
+  if (result.core.missingScripts.length > 0) {
+    console.error("missing runtime core scripts: " + result.core.missingScripts.join(", "));
+    process.exit(1);
+  }
 }
 
 if (require.main === module) main();
 
-module.exports = { ENTRYPOINTS, plan, scriptClosure, configClosure, ROOT };
+module.exports = {
+  ENTRYPOINTS, CORE_ENTRYPOINTS, plan, scriptClosure, coreScripts, configClosure,
+  childProcessScripts, ROOT,
+};
