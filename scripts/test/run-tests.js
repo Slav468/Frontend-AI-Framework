@@ -3079,13 +3079,22 @@ test("Agent contract test suites pass under node --test", () => {
     "agent-contract.test.js",
     "agent-adapter-contract.test.js",
     "agent-detection-readiness.test.js",
+    "config-resolver.test.js",
+    "agent-adapters-extended.test.js",
+    "agent-installation.test.js",
   ];
   for (const suite of suites) {
     const file = path.join(SCRIPTS, "test", suite);
     assert.equal(fs.existsSync(file), true, `missing suite: ${suite}`);
-    const r = spawnSync(node, ["--test", file], { cwd: ROOT, encoding: "utf8" });
+    // Strip the parent's test-runner context: when this file is itself launched
+    // via `node --test [--test-name-pattern=…]`, the leaked NODE_TEST_CONTEXT
+    // makes the child addon print no report at all.
+    const suiteEnv = { ...process.env };
+    delete suiteEnv.NODE_TEST_CONTEXT;
+    delete suiteEnv.NODE_TEST_WORKER_ID;
+    const r = spawnSync(node, ["--test", file], { cwd: ROOT, encoding: "utf8", env: suiteEnv });
     assert.equal(r.status, 0, `${suite} failed:\n${r.stdout}\n${r.stderr}`);
-    assert.match(r.stdout, /ℹ fail 0/);
+    assert.match(`${r.stdout}${r.stderr}`, /(ℹ|#) fail 0/);
   }
 });
 
@@ -3111,7 +3120,11 @@ test("Real-agent readiness validates shell-free command placeholders without exe
 });
 
 test("Agent preflight reports no fabricated provider when no host command is installed", () => {
-  const r = run("agent-preflight.js", []);
+  // Isolated PATH/PATHEXT + no host command: an agent CLI installed on the
+  // developer's machine must not turn this deterministic assertion green.
+  const r = run("agent-preflight.js", [], {
+    env: { ...process.env, PATH: "", Path: "", PATHEXT: ".COM;.EXE;.BAT;.CMD", FAIF_HOST_AGENT_COMMAND: "" },
+  });
   assert.equal(r.status, 2);
   const output = JSON.parse(r.stdout);
   assert.equal(output.schemaVersion, 1);
