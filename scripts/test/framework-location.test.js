@@ -215,6 +215,32 @@ test("handoff contract names the framework without absolute paths", () => {
   assert.equal(WINDOWS_ABSOLUTE.test(text), false, "handoff must not carry an absolute framework path");
 });
 
+test("handoff names the recorded locator without embedding the framework path", () => {
+  // The locator recorded by an install points at the framework SOURCE checkout.
+  // A handoff is a portable artifact handed to the agent, so it may say that a
+  // relative locator exists and where to read it, but never carry its value: on a
+  // single-root filesystem (Linux CI) the relative form still spells out the
+  // absolute checkout path. This is what made the installed-host E2E fail there
+  // while passing on Windows, where different drives make the locator null.
+  const checkout = path.join("/home/runner/work", "Framework", "Framework");
+  const locator = path.relative(path.join(path.sep + "tmp", "host"), checkout).split(path.sep).join("/");
+  assert.ok(locator.includes(checkout.split(path.sep).slice(1).join("/")), "the locator must be able to spell the checkout path");
+
+  const text = runtime.renderHandoff({
+    task: "do something",
+    route: {},
+    context: {},
+    framework: { package: "frontend-ai-framework", version: "1.5.2", resolvedVia: "file:framework-location.json", locator },
+    risk: {},
+    impact: {},
+    constraints: {},
+  });
+  assert.equal(text.includes(checkout), false, "handoff must not embed the framework checkout path");
+  assert.equal(text.includes(locator), false, "handoff must not embed the locator value itself");
+  assert.match(text, /file:framework-location\.json/, "the resolution mechanism stays visible");
+  assert.match(text, /framework-location\.json/, "the agent is told where to read the locator");
+});
+
 test("a secondary host-command agent receives FAIF_ROOT when resolvable", () => {
   const tmp = tmpDir("faif-loc-");
   const project = path.join(tmp, "proj");

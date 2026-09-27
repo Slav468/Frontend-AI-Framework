@@ -162,7 +162,7 @@ function renderHandoff(runtime) {
     `Router decision trace: ${runtime.route?.decisionTrace ? 'present' : 'missing'}`,
     '','','## Framework','',
     `Canonical package: ${runtime.framework?.package || agentPaths.FRAMEWORK_PACKAGE}${runtime.framework?.version ? ' ' + runtime.framework.version : ''}`,
-    `Framework source: ${runtime.framework?.resolvedVia || 'not-configured'}${runtime.framework?.locator ? ' · locator ' + runtime.framework.locator : ''}`,
+    `Framework source: ${runtime.framework?.resolvedVia || 'not-configured'}${runtime.framework?.locator ? ' · relative locator recorded in .faif/config/framework-location.json (not embedded: hosts stay portable)' : ''}`,
     'The host runtime copy is authoritative for task execution. Framework-level commands resolve the source themselves (FAIF_ROOT → FAIF_HOME → .faif/config/framework-location.json → discovery next to the project). No absolute framework path is passed in this handoff.','',
     `Risk: ${runtime.risk?.risk || 'UNKNOWN'}`,
     `Impact: ${runtime.impact?.impact || 'UNKNOWN'}`,
