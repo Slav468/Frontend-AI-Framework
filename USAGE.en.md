@@ -46,7 +46,7 @@
   - [v2.11 regression registry and decision reconciliation](#v211-regression-registry-and-decision-reconciliation)
   - [v2.12 adaptive validation and evidence quality](#v212-adaptive-validation-and-evidence-quality)
     - [v2.13 Validation Policy Learning](#v213-validation-policy-learning)
-  - [v2.14 validation outcome attribution and test effectiveness](#v214-validation-outcome-attribution-and-test-effectiveness)
+  - [v2.14 Regression Dispatcher and validation outcome attribution](#v214-regression-dispatcher-and-validation-outcome-attribution)
   - [v2.15 causal evidence graph and validation portfolio](#v215-causal-evidence-graph-and-validation-portfolio)
   - [v2.17 experiment design and provenance reconciliation](#v217-experiment-design-and-provenance-reconciliation)
   - [v2.18 experiment execution evidence and statistical outcomes](#v218-experiment-execution-evidence-and-statistical-outcomes)
@@ -320,13 +320,31 @@ what matters).
 
 ### Technology versions
 
-`rules/general/tech-versions.md` defines the version source-of-truth hierarchy:
-(1) an explicit user instruction in the task → (2) the installed versions from
-`package.json` → (3) decisions locked in `context/stack.md` → (4) latest
-stable — greenfield only. The agent must verify the installed version before
-using that version's APIs and must not mix majors (React 18/19 deltas live in
-separate rule files). The resolved policy is recorded in the `Versions policy`
-row of `context/stack.md` — question #7 in `/onboard`.
+The binding, always-loaded policy is `policies/dependencies/version-policy.md`
+(wired through `alwaysOn` in `config/routing-v2.json`, so it applies to every task
+context). Its rule: **existing dependency versions are preserved** — the agent does
+not upgrade or downgrade React/Next.js/TypeScript/Vitest/ESLint/Sass on its own,
+does not change a major "to be modern", and does not swap a package for an
+alternative the task did not ask for. A version change is legitimate only when the
+task requires it, the user explicitly approved it, or it fixes a specific
+compatibility/build failure and that is written down. For a new project versions are
+not picked from memory: official scaffold/package manager → compatible set →
+re-read the versions that actually landed.
+
+The expanded hierarchy lives in `rules/general/tech-versions.md`: (1) an explicit
+user instruction → (2) the installed versions from `package.json` and the lockfile
+→ (3) decisions locked in `context/stack.md` → (4) latest stable, greenfield only.
+The agent must verify the installed version before using that version's APIs and
+must not mix majors (React 18/19 deltas live in separate rule files). The resolved
+policy is recorded in the `Versions policy` row of `context/stack.md` — question #7
+in `/onboard`.
+
+SCSS variables are split unambiguously in `rules/styling/scss.md`: runtime/design
+tokens are CSS custom properties (`var(--color-primary)`); Sass variables are
+compile-time only (media queries, grid maths, mixin defaults); breakpoints stay Sass
+variables because custom properties are invalid in media-query conditions;
+component-local constants remain allowed. Duplicating an existing token's value in a
+component is forbidden.
 
 ## Skills, standards, workflows, playbooks
 

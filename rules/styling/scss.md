@@ -5,7 +5,9 @@ Conventions for projects using SCSS/Sass.
 ## Organization
 
 - One partial per component/section; import through a single entry point (`main.scss`).
-- Use variables for colors, spacing, and typography instead of repeating raw values.
+- Consume the project's token layer instead of repeating raw values: runtime/design
+  tokens as CSS custom properties (`var(--color-…)`), compile-time values as Sass
+  variables. Never introduce a token the token layer does not own.
 
 ## Variables
 
@@ -13,6 +15,54 @@ Conventions for projects using SCSS/Sass.
 - **SCSS variables carry a sensible fallback value** — the `!default` value is the safe default when no override is provided.
 - **Prefer CSS custom properties for runtime theming** (see `rules/styling/css.md` Variables section); SCSS variables are build-time only. Use SCSS variables for math, breakpoints, and values that don't change per theme.
 - **When a SCSS variable feeds into a `var()` call, the custom property gets the fallback**: `color: var(--color-text, $color-text)` — the SCSS value becomes the CSS fallback, bridging build-time and runtime.
+
+### Which variable for which concern
+
+This split is canonical; the styling rules that appear to say otherwise are wrong.
+
+| Concern | Use | Why |
+| --- | --- | --- |
+| Runtime / design-system tokens: colors, spacing, typography, radii, z-index that must react to cascade, theme or runtime state | **CSS custom property** — `var(--color-primary)`, `var(--spacing-md)`, `var(--font-size-body)` | resolvable at runtime, themeable without a rebuild |
+| Media-query breakpoints | **Sass variable** — `$breakpoint-md: 768px;` | custom properties are not allowed in media-query conditions |
+| Grid maths, mixin defaults, maps, build-time computations | **Sass variable** — `$grid-columns: 12;` | compile-time concern, never read by the browser |
+| A value that is genuinely one component's own build-time constant | **Sass variable, component-local** — `$avatar-size: 36px;` | scoped to that component, named for it, declared next to its use |
+
+A Sass variable is **not** a substitute for a runtime custom property: if the
+value must be switchable by theme or runtime state, it belongs in the token layer
+as a custom property.
+
+### Token ownership
+
+- **Do not create a local `$color-*`, `$spacing-*`, `$font-*` (or a raw hex/px
+  value) when the project already provides that token** — reuse it, even if the
+  local name reads nicer.
+- **Do not duplicate a token's value** in a component: two sources of truth
+  drift, and the fallback chain stops matching the runtime value.
+- A value the project does not tokenize yet becomes a token first (add to the
+  token layer), then is consumed — the same rule as "new visual values get added
+  as a token first" in `rules/styling/design-tokens.md`.
+- Component-local Sass variables are **not** forbidden: use them when the value is
+  truly local and compile-time, and give them a component-scoped name.
+
+### Sass gotcha: custom-property values need interpolation
+
+Inside a custom-property declaration a bare variable is emitted **literally**:
+
+```scss
+// BROKEN — compiles to `--color-bg-base: $value;`
+@each $name, $value in $dark {
+  --color-#{$name}: $value;
+}
+
+// CORRECT
+@each $name, $value in $dark {
+  --color-#{$name}: #{$value};
+}
+```
+
+The failure is silent: the stylesheet loads, the token resolves to nothing, and
+the page falls back to unstyled colours. Interpolate the value as well as the
+name. (The same applies to any custom property fed from a variable or function.)
 
 ## Nesting
 

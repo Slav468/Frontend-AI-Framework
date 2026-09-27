@@ -19,18 +19,16 @@ File/folder organization for larger SCSS codebases.
 
 ## Variables with Fallbacks
 
-- **SCSS variables use `!default`** so theme configs can override them:
-  `$color-primary: #0066dd !default;`. The `!default` value is the safe baseline.
-- **Every `var()` consumed in component styles must include a fallback**:
-  `var(--color-text, #1a1a1a)`, `var(--space-md, 1rem)`. The fallback is the
-  safe default when the theme scope is missing or the custom property is
-  undefined.
-- **Bridge SCSS → CSS with fallbacks**: when a SCSS variable feeds a custom
-  property, the SCSS value becomes the CSS fallback:
-  `color: var(--color-text, $color-text)`.
-- **Fallbacks match the value type**: a spacing fallback is a valid spacing
-  value, a color fallback is a valid color — not `none` or `initial` unless
-  that is genuinely the desired default.
+Canonical rule lives in `rules/styling/scss.md` — do not restate it here, so the
+two files cannot drift apart. For 7-1 specifically:
+
+- `abstracts/` owns every token; component partials consume it and never declare
+  their own `$color-*` / `$spacing-*` / `$font-*` when a token already exists.
+- Component styles consume custom properties with a fallback
+  (`var(--color-text, #1a1a1a)`); the fallback mirrors the token value so the
+  page stays readable when the theme layer is missing.
+- Build-time values (breakpoints, grid maths) remain Sass variables and live in
+  `abstracts/` too — media queries cannot read custom properties.
 
 ## Modern Sass modules (mandatory for new code)
 

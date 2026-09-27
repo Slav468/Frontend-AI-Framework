@@ -11,7 +11,7 @@ Baseline CSS conventions, framework-independent.
 
 ## Variables (Custom Properties)
 
-- **Prefer CSS custom properties (`--var`) for all themeable and reusable values** — colors, spacing, typography, radii, shadows, breakpoints, z-index. Raw values in component styles are the exception, not the rule.
+- **Prefer CSS custom properties (`--var`) for all themeable and reusable values** — colors, spacing, typography, radii, shadows, z-index. Raw values in component styles are the exception, not the rule. Media-query breakpoints are the documented exception: they stay Sass variables, because custom properties are not allowed in media-query conditions (see `rules/styling/scss.md`, "Which variable for which concern").
 - **Every `var()` must include a fallback** when the property has no defined initial value or when the custom property may be undefined: `var(--color-text, #333)`, `var(--space-md, 1rem)`. The fallback is the safe default that keeps the layout readable if the theme layer is missing.
 - **Fallbacks match the value type and intent**: a spacing fallback is a valid spacing value, a color fallback is a valid color — not `none` or `initial` unless that is genuinely the desired default.
 - **Group custom properties on `:root` / theme scopes** — never redefine per component unless the value is truly component-local. Component-local custom properties still get fallbacks when consumed in calculations.
