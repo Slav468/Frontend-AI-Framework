@@ -316,6 +316,53 @@ test("HL T8c: the runtime core does not depend on measurement tooling", () => {
   }
 });
 
+// ── T8d: mandatory runtime vs optional host capability ─────────────────────
+//
+// The payload is the closure of every entrypoint a host may run. That single list
+// conflated two different things: what the lifecycle *must* have, and what a host
+// *may* invoke. CORE_ENTRYPOINTS is the former, OPTIONAL_ENTRYPOINTS the latter, and
+// the split is a dependency fact rather than a label: an optional module is one the
+// core closure never reaches.
+
+test("HL T8d: the mandatory runtime and the optional host capabilities are separate", () => {
+  const plan = payload.plan(ROOT);
+  const core = new Set(plan.core.scripts);
+
+  // the declared tiers are real and non-overlapping
+  assert.ok(Array.isArray(payload.OPTIONAL_ENTRYPOINTS), "OPTIONAL_ENTRYPOINTS must be declared");
+  const overlap = payload.OPTIONAL_ENTRYPOINTS.filter((e) => payload.CORE_ENTRYPOINTS.includes(e));
+  assert.deepEqual(overlap, [], "a script cannot be both mandatory and optional");
+  for (const entry of [...payload.CORE_ENTRYPOINTS, ...payload.OPTIONAL_ENTRYPOINTS]) {
+    assert.ok(payload.ENTRYPOINTS.includes(entry), `${entry} must still be a declared entrypoint`);
+    assert.ok(plan.scripts.includes(entry), `${entry} must be shipped`);
+  }
+
+  // an optional capability is never a dependency of the lifecycle: if one were,
+  // it would be core, and calling it "optional" would be a lie
+  assert.deepEqual(plan.optional.scripts, [...plan.optional.scripts].filter((n) => !core.has(n)));
+  assert.deepEqual(plan.optional.scripts, plan.optional.entrypoints, "an optional entrypoint must add only itself");
+  for (const entry of payload.OPTIONAL_ENTRYPOINTS) {
+    assert.equal(core.has(entry), false, `${entry} is declared optional, so the core must not depend on it`);
+  }
+
+  // the reported split adds up: mandatory + optional == payload
+  assert.deepEqual([...plan.core.scripts, ...plan.optional.scripts].sort(), [...plan.scripts].sort());
+  assert.deepEqual(plan.core.missingScripts, [], "the mandatory closure stays complete");
+  assert.deepEqual(plan.missingScripts, [], "the shipped payload stays complete");
+
+  // operator tooling is not handed to hosts: the dependency guardrail belongs to
+  // the framework repository's npm scripts, not to a host runtime
+  assert.equal(plan.scripts.includes("dependency-guardrail.js"), false,
+    "dependency-guardrail backs `npm run verify:dependencies` and must not ship to a host");
+
+  // …and a fresh install really reflects the split
+  const host = installHost({ react: "^18.3.1" }, { react: "18.3.1" });
+  const present = new Set(fs.readdirSync(path.join(host, ".cline", "runtime", "scripts")));
+  for (const name of plan.core.scripts) assert.ok(present.has(name), `mandatory ${name} must be installed`);
+  for (const name of plan.optional.scripts) assert.ok(present.has(name), `optional ${name} must be installed`);
+  assert.equal(present.has("dependency-guardrail.js"), false, "operator tooling must not be installed");
+});
+
 // ── T5–T7, T9: the installed host, end to end ─────────────────────────────
 
 test("HL T9/T5/T6/T7: clean host runs context, routing and version resolution", () => {

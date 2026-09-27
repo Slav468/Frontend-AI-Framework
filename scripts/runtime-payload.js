@@ -38,22 +38,6 @@ const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
 
-// The runtime entrypoints a host is expected to execute. This list is the
-// capability contract, not the payload: the payload is derived from it.
-//
-// `host-agent-adapter.js` belongs here: it is the documented host-command bridge
-// (docs/AGENT-ADAPTER-CONTRACT.md) that a host executes to reach its own coding
-// agent. Without it in the closure an installed host cannot run the agent stage
-// at all — proven by the installed-host E2E.
-const ENTRYPOINTS = [
-  "agent-executor.js", "runtime.js", "context-engine.js", "repo-intel.js", "route-task.js",
-  "verification.js", "verification-judge.js", "rework-loop.js", "memory.js", "conventions.js",
-  "dependency-intel.js", "constraints.js", "self-review.js", "learning-loop.js", "regression.js",
-  "experiment.js", "evidence.js", "replication.js", "validation-intel.js", "report-gap.js",
-  "feedback-store.js", "feedback-command.js", "agent-paths.js", "version-resolver.js",
-  "dependency-guardrail.js", "host-agent-adapter.js",
-];
-
 // The Runtime Core: the programs a host must be able to execute to complete the
 // mandatory lifecycle
 //
@@ -70,19 +54,44 @@ const ENTRYPOINTS = [
 //                         `runJson` rather than required — a dependency the
 //                         require-closure cannot see
 //
-// Deliberately NOT core, and still shipped:
-//   agent-executor.js        an alternative host entrypoint; it `require`s
-//                            runtime.js, so it rides in as a dependent, and the
-//                            lifecycle is provably complete without it
-//   rework-loop.js, memory.js, feedback-*.js, report-gap.js, …
-//                            standalone CLIs a host may invoke, never invoked by
-//                            the lifecycle itself
-//
 // The core is a superset check, not a filter: nothing is removed from the
 // payload. `coreScripts()` answers "what does the mandatory lifecycle actually
 // need?", which is what makes the boundary observable and testable.
 const CORE_ENTRYPOINTS = [
   "runtime.js", "host-agent-adapter.js", "context-engine.js",
+];
+
+// The three tiers of a shipped script, in dependency order:
+//
+//   CORE_ENTRYPOINTS     mandatory: everything the lifecycle above needs
+//   OPTIONAL_ENTRYPOINTS host capabilities the bootstrap or a host command may
+//                        invoke, but that the lifecycle itself never touches
+//   not listed here      framework-repo / operator tooling (npm scripts, CI gates)
+//
+// Optional modules are shipped so no host loses a documented capability; what this
+// split buys is that "mandatory" is a provable set instead of an assumption. A
+// host that wants only the mandatory closure can read it from `plan().core` —
+// installing exactly that is the separate lite-host task.
+const OPTIONAL_ENTRYPOINTS = [
+  "agent-executor.js",      // named by the host bootstrap: the execution bridge
+  "feedback-command.js",    // named by the bootstrap: framework-level operations
+  "feedback-store.js",      // store behind feedback-command
+  "memory.js",              // knowledge store read by regression/learning
+  "rework-loop.js",         // standalone rework CLI (the runtime reworks inline)
+  "report-gap.js",          // the /report-gap host command
+];
+
+// `dependency-guardrail.js` is deliberately absent from both lists: it backs
+// `npm run verify:dependencies` in the framework repository and is referenced by
+// no bootstrap instruction, host command or runtime module. Shipping it to every
+// host handed the host a policy gate it never invokes.
+const ENTRYPOINTS = [
+  ...CORE_ENTRYPOINTS,
+  ...OPTIONAL_ENTRYPOINTS,
+  "repo-intel.js", "conventions.js", "dependency-intel.js", "constraints.js",
+  "self-review.js", "learning-loop.js", "regression.js", "experiment.js", "evidence.js",
+  "replication.js", "validation-intel.js", "verification.js", "verification-judge.js",
+  "impact.js", "risk.js", "version-resolver.js", "agent-paths.js",
 ];
 
 const REQUIRE_LOCAL = /require\(['"]\.\/([^'"]+)['"]\)/g;
@@ -270,6 +279,7 @@ function plan(root = ROOT, entrypoints = ENTRYPOINTS) {
   const closure = scriptClosure(root, entrypoints);
   const configs = configClosure(root, closure.scripts);
   const core = scriptClosure(root, CORE_ENTRYPOINTS);
+  const coreSet = new Set(core.scripts);
   return {
     entrypoints: [...entrypoints].sort(),
     scripts: closure.scripts,
@@ -283,6 +293,13 @@ function plan(root = ROOT, entrypoints = ENTRYPOINTS) {
       entrypoints: [...CORE_ENTRYPOINTS].sort(),
       scripts: core.scripts,
       missingScripts: core.missing,
+    },
+    // Host capabilities that ship with the runtime but are not part of the
+    // lifecycle. Reported so a host (or the future lite-host install) can tell
+    // "what I must have" from "what I may use".
+    optional: {
+      entrypoints: [...OPTIONAL_ENTRYPOINTS].sort(),
+      scripts: closure.scripts.filter((name) => !coreSet.has(name)).sort(),
     },
   };
 }
@@ -303,6 +320,6 @@ function main() {
 if (require.main === module) main();
 
 module.exports = {
-  ENTRYPOINTS, CORE_ENTRYPOINTS, plan, scriptClosure, coreScripts, configClosure,
-  childProcessScripts, ROOT,
+  ENTRYPOINTS, CORE_ENTRYPOINTS, OPTIONAL_ENTRYPOINTS, plan, scriptClosure, coreScripts,
+  configClosure, childProcessScripts, ROOT,
 };
