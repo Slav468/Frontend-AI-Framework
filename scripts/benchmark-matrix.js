@@ -91,32 +91,13 @@ function render(cmd, task, project, result, taskId) {
     .replaceAll('{result}', result).replaceAll('{root}', posix(ROOT))
     .replaceAll('{taskId}', taskId || '');
 }
-// Resolve a bare program name to the file that will actually be executed.
-// Without this, a Windows npm shim (`cline` → `cline.cmd`) is passed to spawn as a
-// bare name, never gains an extension, and fails to start — a harness failure that
-// would be silently recorded as "the agent did nothing". The lookup is by PATH and
-// the repo's own PATHEXT, and it never consults a shell, so quoting is unaffected.
-function resolveProgram(file, env = process.env) {
-  if (file.includes('/') || file.includes('\\') || path.extname(file)) return file;
-  const dirs = (env.PATH || env.Path || '').split(path.delimiter).filter(Boolean);
-  const exts = (env.PATHEXT || '.COM;.EXE;.BAT;.CMD').split(';').filter(Boolean);
-  // On Windows the PATHEXT candidates come first and the bare name comes last: an
-  // npm global dir holds both a POSIX shell shim (extensionless) and `cline.cmd`,
-  // and picking the shim yields a file CreateProcess cannot execute at all.
-  const candidates = process.platform === 'win32'
-    ? [...exts.map((e) => file + e.toLowerCase()), file]
-    : [file];
-  for (const dir of dirs) {
-    for (const candidate of candidates) {
-      const full = path.join(dir, candidate);
-      try { if (fs.statSync(full).isFile()) return full; } catch {}
-    }
-  }
-  return file;
-}
 function run(cmd, cwd) {
   const s=Date.now(); const [file,...args]=tokenize(cmd);
-  const target=resolveSpawn(resolveProgram(file), args);
+  // resolveSpawn owns executable resolution: on Windows it turns a bare program
+  // name into the shim the OS can actually start. The harness used to carry its own
+  // PATH lookup for this, which is exactly the duplication that let the runtime and
+  // the benchmark disagree about the same command.
+  const target=resolveSpawn(file, args);
   const r=spawnSync(target.file,target.args,{cwd,encoding:'utf8',timeout:30*60*1000,maxBuffer:16*1024*1024});
   return {exitCode:r.status,durationMs:Date.now()-s,stdout:(r.stdout||'').slice(-6000),stderr:(r.stderr||'').slice(-6000)};
 }

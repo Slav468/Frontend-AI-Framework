@@ -72,6 +72,28 @@ Optional fields:
 - `cancellation` — `{ requested: boolean, reason?: string }`; a request that is already set is honored before any process starts.
 - `executionMode` — `auto` | `process` | `handoff` (defaults to the adapter's declared mode).
 
+### Command resolution
+
+A `command` template holds a **logical, agent-agnostic command** — `cline`,
+`copilot` — never an OS-specific path. Resolution to an executable happens in the
+spawn layer (`secure-command.js` → `resolveSpawn`), and the two are separate
+concerns: detection answers *whether* an executable exists, execution decides *how*
+to start it.
+
+- **POSIX** — the command is used as given. No extension is appended.
+- **Windows** — a bare command name is resolved through `PATH`/`PATHEXT` using the
+  detection contract's own lookup (`agent-detection.js` → `findExecutable`), which
+  consults real executable extensions before the extensionless sibling; a resolved
+  `.cmd`/`.bat` is then started through `ComSpec` with the program and arguments kept
+  as separate argv entries. A name that already carries a path or an extension is
+  used exactly as given, and is never doubled.
+- A command that resolves to nothing is handed to the OS unchanged, so a missing
+  executable still fails with the platform's own error rather than a false success.
+
+This matters because an npm global directory on Windows holds `cline` — a POSIX
+`sh` shim that `CreateProcess` cannot execute — next to `cline.cmd`; spawning the
+bare name alone failed with `ENOENT` even though the CLI was installed and working.
+
 ```json
 {
   "agentId": "copilot",
