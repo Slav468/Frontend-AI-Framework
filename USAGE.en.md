@@ -346,6 +346,27 @@ variables because custom properties are invalid in media-query conditions;
 component-local constants remain allowed. Duplicating an existing token's value in a
 component is forbidden.
 
+### Version resolution
+
+The canonical registry of supported technologies is
+`config/technology-baseline.json` (majors, detection source, rule families,
+compatibility groups, known conflicts). It pins **no** versions: the project
+dictates its own.
+
+```bash
+npm run resolve:versions      # declared/resolved/major/source + selected rule family
+faif versions --json          # the same through the CLI
+npm run verify:dependencies   # gate: did dependencies change, and was it allowed
+```
+
+Priority: **resolved** (lockfile) → **declared** (manifest) → **unknown**. An
+unknown version stays unknown and gets generic guidance — a major is never
+inferred. Version-gated rule families are selected by the resolved major, not by
+which major happens to be newer. The dependency gate compares the manifest with
+`.faif/dependency-baseline.json` (or the committed manifest) and fails on an
+unauthorised change; `--allow` or `FAIF_ALLOW_DEPENDENCY_CHANGE=1` authorises.
+Nothing is installed or upgraded: the resolver observes and classifies only.
+
 ## Skills, standards, workflows, playbooks
 
 All of these are **deltas** over contracts, not self-contained tutorials:

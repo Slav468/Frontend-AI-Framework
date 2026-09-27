@@ -2,6 +2,17 @@
 
 ## 1.5.2 (unreleased)
 
+### Added — Dependency version resolver (baseline → detection → routing → gate)
+
+- `config/technology-baseline.json` — canonical, version-pinning-free registry: supported majors, detection sources, rule families, compatibility groups, known conflicts (including the TypeScript major blocked by a peer range, with evidence) and the explicit role of `examples/package.json` as a **fixture**, not a baseline.
+- `scripts/version-resolver.js` — framework-level, agent-agnostic resolution with a layered responsibility split (detection → resolution → compatibility → routing family). Detection reuses `dependency-intel`'s lockfile reader instead of adding a second version reader. Output per technology: `declared`, `resolved`, `major`, `majorSource`, `source`, `status`, `confidence`, `supportedMajor`, `ruleFamily`. Unknown stays unknown.
+- `scripts/route-task.js`: `resolveVersionRulesFromBaseline()` — routing now follows **resolved major → declared major → unknown**. Version-gated siblings are pruned so a task context never carries two incompatible families, and an unknown version keeps the generic family only. `resolveVersionRules()` is retained unchanged for hosts without a baseline.
+- `scripts/dependency-guardrail.js` — read-only gate: `classify()` turns a requested change into `preserve` / `explicit-upgrade-required` / `minor-within-major` / `unknown-current`; `audit()` diffs the manifest against `.faif/dependency-baseline.json` (or the committed manifest) and exits 1 on an unauthorised change. Source-code changes are invisible to it; nothing is ever installed or upgraded. Exposed as `npm run verify:dependencies` and `faif dependencies`.
+- `scripts/dependency-intel.js` tracks the baseline's technologies when a baseline is present and falls back to `config/dependencies-v2.json` (kept, not deleted).
+- `scripts/context-engine.js` exposes a bounded `versions` block for the agent/context layer; `install-agent.js` ships the resolver, the baseline and the four context modules an installed context engine actually requires; `faif versions` / `faif dependencies` CLI routes.
+- Tests: `scripts/test/version-resolver.test.js` (12 tests: the ten required scenarios plus examples/baseline consistency and the no-baseline backward-compatibility path), registered in the `npm test` suite list.
+- Docs: `docs/VERSION-RESOLUTION-AUDIT.md` gained an Implementation Status table; `USAGE.md` / `USAGE.en.md` document the resolver workflow and commands.
+
 ### Added — Dependency policy and Sass variable rules (A5)
 
 - `policies/dependencies/version-policy.md` rewritten from a 5-bullet stub into the binding, always-loaded policy: **existing dependency versions are preserved**; the agent does not upgrade/downgrade React, Next.js, TypeScript, Vitest, ESLint, Sass or any other dependency on its own, does not change a version "to be modern", does not add a new major over an existing one, does not swap a package for an alternative the task did not ask for, and does not regenerate the lockfile beyond the task. A version change is legitimate only when (1) the task requires it, (2) the user explicitly approved it, or (3) it fixes a specific compatibility/build failure and that is written down.

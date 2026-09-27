@@ -17,6 +17,8 @@
     "release": "node scripts/release.js",
     "manifest": "node scripts/count.js",
     "context:detect": "node scripts/detect-context.js",
+    "resolve:versions": "node scripts/version-resolver.js",
+    "verify:dependencies": "node scripts/dependency-guardrail.js",
     "report-gap": "node scripts/report-gap.js",
     "onboard": "node scripts/onboard.js",
     "health": "node scripts/health.js",

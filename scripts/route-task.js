@@ -7,6 +7,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const versionResolver = require("./version-resolver");
 
 const ROOT = path.resolve(__dirname, "..");
 const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, "config", "routing-v2.json"), "utf8"));
@@ -148,6 +149,16 @@ function resolveVersionRules(projectDir, includes) {
     }
   }
   return out;
+}
+
+// Version-aware rule routing. `config/technology-baseline.json` is canonical:
+// the project's *resolved* major (lockfile) wins over the declared range, and an
+// unknown version keeps only the generic family — a major is never inferred.
+// Hosts without an installed baseline keep the previous declared-based behaviour
+// above, so older installations route exactly as before.
+function resolveVersionRulesFromBaseline(projectDir, includes) {
+  const routed = versionResolver.routeIncludes(projectDir, includes);
+  return routed ? routed.includes : resolveVersionRules(projectDir, includes);
 }
 
 function refPath(ref, type) {
@@ -442,7 +453,7 @@ function main() {
   include.policies ||= [];
   include.policies.push(...CONFIG.alwaysOn);
   for (const key of Object.keys(include)) include[key] = [...new Set(include[key])];
-  include.rules = resolveVersionRules(process.cwd(), include.rules || []);
+  include.rules = resolveVersionRulesFromBaseline(process.cwd(), include.rules || []);
   include.persona = [...personas];
   const memory = retrieveMemory(task);
   const memoryChars = memory.reduce((n, item) => {
@@ -492,4 +503,6 @@ module.exports = {
   complexityForTask,
   scoreTrigger,
   parseTrigger,
+  resolveVersionRules,
+  resolveVersionRulesFromBaseline,
 };

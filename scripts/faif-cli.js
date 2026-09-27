@@ -27,6 +27,8 @@ const routes = {
   install: 'install-agent.js',
   agent: 'agent-command.js',
   feedback: 'feedback-command.js',
+  versions: 'version-resolver.js',
+  dependencies: 'dependency-guardrail.js',
 };
 
 const [command, ...args] = process.argv.slice(2);

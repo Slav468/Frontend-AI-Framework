@@ -16,6 +16,23 @@ building against stale versions.
   version_ = a version of a library/runtime/toolchain FAIF recommends,
   installs, routes rules by, or pins in CI/examples. See §8.
 
+## 0. Implementation Status (2026-09-27)
+
+| Audit phase | Status | Where |
+| --- | --- | --- |
+| 1. Technology baseline registry | **implemented** | `config/technology-baseline.json` (technologies, rule families, compat groups, known conflicts, example-fixture role) |
+| 2. Declared vs resolved detection | **implemented** | `scripts/version-resolver.js` — `declared`, `resolved`, `major`, `majorSource`, `source`, `status`, `confidence`; detection reuses `dependency-intel` instead of introducing a second version reader |
+| 3. Resolved version drives routing | **implemented** | `route-task.js` → `resolveVersionRulesFromBaseline()`: resolved major → declared major → unknown (never a guess). Hosts without a baseline keep the previous declared-based path |
+| 4. Version-gated rule loading | **implemented** | version-gated siblings are pruned and only the resolved family is added; an unknown version keeps the generic family only. `triggers/react.yaml` still lists both families deliberately — pruning happens in the resolver |
+| 5. Examples consistency | **implemented** | `scripts/test/version-resolver.test.js` fails when `examples/package.json` pins a version outside the baseline's supported majors unless it is declared in `knownConflicts`; the baseline marks examples as `fixture-only` |
+| 6. Upgrade guardrail (classification) | **implemented** | `scripts/dependency-guardrail.js` — `classify()` returns `preserve` / `explicit-upgrade-required` / `minor-within-major` / `unknown-current`; it never installs or upgrades |
+| 7. Unauthorized-change gate | **implemented** | `audit()` compares the manifest against `.faif/dependency-baseline.json` (or the committed manifest) and exits 1 on an unauthorised change; `--allow` / `FAIF_ALLOW_DEPENDENCY_CHANGE=1` authorise. Source-code changes are invisible to it |
+| Baseline-aware dependency intelligence | **implemented** | `dependency-intel.js` tracks the baseline's technologies when a baseline exists and falls back to `dependencies-v2.json` |
+| Agent-context delivery | **implemented** | `context-engine.js` exposes a bounded `versions` block (technology, declared, resolved, major, source, status, rule family) |
+| Example versions as a universal baseline | **deliberately not implemented** | examples stay fixtures; nothing promotes them to framework-wide versions |
+| Automatic compatible-set resolution for greenfield | **out of scope** | a new project resolves through its own scaffold/package manager; FAIF observes and verifies, it does not choose |
+| Host runtime layer layout | **open finding** | runtime scripts resolve `triggers/`, `rules/`, `personas/` under `runtime/`, while an installed host keeps them one level up — pre-existing, blocks full host context/routing |
+
 ---
 
 ## 1. Executive Summary

@@ -5,6 +5,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const versionResolver = require('./version-resolver');
 const { spawnSync } = require('child_process');
 const { calculateMetrics } = require('./context-metrics');
 const contextFeedback = require('./context-feedback');
@@ -109,6 +110,9 @@ const context = {
   reasons,
   budget: { target: 18000, hard: 35000 },
   feedback,
+  // Resolved dependency versions for this project: declared/resolved/major/source
+  // plus the rule family each technology routes to. Unknown stays unknown.
+  versions: versionResolver.contextBlock(versionResolver.resolve(projectRoot)),
   configuration: { agentId, status: configuration.status, errors: configuration.errors, added: configurationAdded },
 };
 context.metrics = calculateMetrics(context);
