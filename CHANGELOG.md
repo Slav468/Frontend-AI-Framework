@@ -48,8 +48,7 @@
   descriptor — an explicit agent is never replaced by another agent (safety rule 3 of
   the installation contract).
 - Tests: `scripts/test/agent-installation.test.js` (registry provisioning, additive
-  merge, untouched non-registry file, no global writes, `faif install` → `faif agent
-use` → `faif agent-readiness` flow) and `scripts/test/agent-detection-readiness.test.js`
+  merge, untouched non-registry file, no global writes, `faif install` → `faif agent use` → `faif agent-readiness` flow) and `scripts/test/agent-detection-readiness.test.js`
   (agent-scoped handoff readiness, unknown-agent determinism in both readiness CLIs).
 
 ### Fixed — gate hygiene found while verifying the agent quick start
