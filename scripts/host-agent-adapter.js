@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { tokenize } = require('./secure-command');
+const { tokenize, resolveSpawn } = require('./secure-command');
 const agentPaths = require('./agent-paths');
 
 const CONTRACT_VERSION = 1;
@@ -15,7 +15,8 @@ function runHostAgent({ command, task, project, handoff = '', timeoutMs = 30 * 6
   if (!command) throw new Error('host agent command is required');
   const rendered = render(command, { task, project, handoff });
   const started = Date.now();
-  const [file, ...args] = tokenize(rendered);
+  const [program, ...rest] = tokenize(rendered);
+  const { file, args } = resolveSpawn(program, rest);
   // The host-command agent is a secondary agent: hand it the canonical FAIF
   // location through env when resolvable. Unresolved → nothing is injected and
   // framework-level commands report NOT CONFIGURED / DEFERRED.

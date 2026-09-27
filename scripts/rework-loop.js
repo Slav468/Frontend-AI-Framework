@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { tokenize } = require('./secure-command');
+const { tokenize, resolveSpawn } = require('./secure-command');
 const { buildReport } = require('./verification');
 const { judge } = require('./verification-judge');
 
@@ -13,7 +13,7 @@ const ROOT = path.resolve(__dirname, '..');
 const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'verification-v2.json'), 'utf8'));
 function arg(name, fallback=null){ const p=`${name}=`; const x=process.argv.find(a=>a.startsWith(p)); return x?x.slice(p.length):fallback; }
 function flag(name){ return process.argv.includes(name); }
-function runShell(command,cwd){ const [file,...args]=tokenize(command); return spawnSync(file,args,{cwd,encoding:'utf8',maxBuffer:4*1024*1024}); }
+function runShell(command,cwd){ const [program,...rest]=tokenize(command); const {file,args}=resolveSpawn(program,rest); return spawnSync(file,args,{cwd,encoding:'utf8',maxBuffer:4*1024*1024}); }
 function gitDiffText(root){ const r=spawnSync('git',['diff','HEAD','--'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024}); return r.status===0?r.stdout:''; }
 
 async function run(root, task, opts={}) {

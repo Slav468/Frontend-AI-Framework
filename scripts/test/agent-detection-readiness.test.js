@@ -134,8 +134,12 @@ test("detection resolves executables from PATH without a shell", () => {
     ["/opt/my dir", "/usr/bin"],
   );
   assert.deepEqual(detection.executableSuffixes({ platform: "linux", env: {} }), [""]);
-  assert.deepEqual(detection.executableSuffixes({ platform: "win32", env: { PATHEXT: ".COM;.EXE" } }), ["", ".com", ".exe"]);
-  assert.deepEqual(detection.executableSuffixes({ platform: "win32", env: {} }), ["", ".com", ".exe", ".bat", ".cmd"]);
+  // On Windows the real executable extensions come FIRST and the bare name last:
+  // an extensionless file is a POSIX `sh` script that CreateProcess cannot run, so
+  // resolving it made a working agent CLI fail with ENOENT. The bare name is still
+  // consulted, just not preferred.
+  assert.deepEqual(detection.executableSuffixes({ platform: "win32", env: { PATHEXT: ".COM;.EXE" } }), [".com", ".exe", ""]);
+  assert.deepEqual(detection.executableSuffixes({ platform: "win32", env: {} }), [".com", ".exe", ".bat", ".cmd", ""]);
 
   assert.equal(
     detection.findExecutable("fixture-agent", { executableProbe: (name) => `/host/bin/${name}` }),

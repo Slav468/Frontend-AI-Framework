@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { tokenize } = require('./secure-command');
+const { tokenize, resolveSpawn } = require('./secure-command');
 const { run: runtimeRun } = require('./runtime');
 const { analyze: analyzeImpact } = require('./impact');
 const { analyze: analyzeRisk } = require('./risk');
@@ -102,7 +102,8 @@ async function execute(input) {
     if (!input.reworkCommand) throw new Error('reworkCommand is required for command=rework');
     const evidence = typeof input.evidence === 'string' ? input.evidence : JSON.stringify(input.evidence || {}, null, 2);
     const commandLine = input.reworkCommand.replaceAll('{task}', task).replaceAll('{evidence}', evidence);
-    const [file, ...args] = tokenize(commandLine);
+    const [program, ...rest] = tokenize(commandLine);
+    const { file, args } = resolveSpawn(program, rest);
     const r = spawnSync(file, args, { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
     const status = r.status === 0 ? 'PASS' : 'FAIL';
     const result = { ...baseResult(command, root, task), status, command: commandLine, stdout: (r.stdout || '').slice(-6000), stderr: (r.stderr || '').slice(-6000) };

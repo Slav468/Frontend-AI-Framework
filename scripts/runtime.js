@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { tokenize } = require('./secure-command');
+const { tokenize, resolveSpawn } = require('./secure-command');
 const agentPaths = require('./agent-paths');
 const crypto = require('crypto');
 const { buildReport } = require('./verification');
@@ -302,7 +302,8 @@ async function run(root, task, opts = {}) {
     saveState(root, state);
     maybeInjectFailure(opts, 'implementation');
     const command = opts.implementCommand.replaceAll('{task}', task).replaceAll('{handoff}', handoff);
-    const [file, ...args] = tokenize(command);
+    const [program, ...rest] = tokenize(command);
+    const { file, args } = resolveSpawn(program, rest);
     const r = spawnSync(file, args, { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout: Number(opts.agentTimeoutMs || 10 * 60 * 1000), env: childEnv });
     state.implementation = { status: r.error?.code === 'ETIMEDOUT' ? 'TIMEOUT' : (r.status === 0 ? 'PASS' : 'FAIL'), timedOut: r.error?.code === 'ETIMEDOUT', command, spawnError: r.error ? { code: r.error.code || null, message: r.error.message } : null, stdout: (r.stdout || '').slice(-6000), stderr: (r.stderr || '').slice(-6000) };
     writeEvent(root, { type: 'runtime.implementation', runId, status: state.implementation.status });
@@ -425,7 +426,8 @@ async function run(root, task, opts = {}) {
     maybeInjectFailure(opts, 'reworking');
     const evidence = JSON.stringify({ task, verification, judge: row.judge });
     const command = opts.reworkCommand.replaceAll('{task}', task).replaceAll('{evidence}', evidence);
-    const [file, ...args] = tokenize(command);
+    const [program, ...rest] = tokenize(command);
+    const { file, args } = resolveSpawn(program, rest);
     const r = spawnSync(file, args, { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout: Number(opts.agentTimeoutMs || 10 * 60 * 1000), env: childEnv });
     row.rework = { status: r.error?.code === 'ETIMEDOUT' ? 'TIMEOUT' : (r.status === 0 ? 'PASS' : 'FAIL'), timedOut: r.error?.code === 'ETIMEDOUT', spawnError: r.error ? { code: r.error.code || null, message: r.error.message } : null, stdout: (r.stdout || '').slice(-6000), stderr: (r.stderr || '').slice(-6000) };
     row.verificationMetrics = verificationMetrics.calculate(verification, row.selfReview, row.judge, row.rework);

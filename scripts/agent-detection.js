@@ -76,7 +76,12 @@ function executableSuffixes(deps = {}) {
   const extensions = pathext
     ? String(pathext).split(';').map(entry => entry.trim().toLowerCase()).filter(Boolean)
     : [...WINDOWS_EXTENSIONS];
-  return ['', ...extensions];
+  // A real executable extension must win over the bare name on Windows: npm
+  // installs `<name>`, `<name>.cmd` and `<name>.ps1` side by side, and the
+  // extensionless sibling is a POSIX `sh` script that CreateProcess cannot
+  // execute. Resolving it produced a real agent CLI that then failed to spawn
+  // with ENOENT (Cline 3.0.65 and Copilot CLI were both installed and working).
+  return [...extensions, ''];
 }
 
 // Every filesystem location a candidate name can resolve to, in deterministic order.

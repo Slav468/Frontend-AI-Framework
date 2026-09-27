@@ -3089,6 +3089,7 @@ test("Agent contract test suites pass under node --test", () => {
     "version-resolver.test.js",
     "host-layer.test.js",
     "e2e-runtime-flow.test.js",
+    "real-agent-resolution.test.js",
   ];
   for (const suite of suites) {
     const file = path.join(SCRIPTS, "test", suite);

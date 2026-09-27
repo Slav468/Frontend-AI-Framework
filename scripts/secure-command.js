@@ -38,4 +38,26 @@ function spawnOptions(options = {}) {
   return { file, args, spawn: { cwd, encoding: 'utf8', timeout, maxBuffer, env } };
 }
 
-module.exports = { tokenize, spawnOptions };
+// Windows resolves no batch shim through CreateProcess: a `.cmd`/`.bat` program
+// (which is what npm installs for every JS CLI on Windows) is a script for
+// `cmd.exe`, and Node refuses to spawn one without a shell. Relying on
+// `shell: true` would escape arguments by concatenation and defeat this
+// module's metacharacter rules, so the hop through ComSpec is explicit and the
+// program/arguments stay separate argv entries — no command string is built.
+//
+// The decision is made from the resolved file extension, never from the agent
+// id, so every host agent benefits (Cline, Copilot, Codex, Claude, Gemini, any
+// custom CLI). Known limit: ComSpec's parser cannot carry a literal double
+// quote inside an argument; `tokenize` already rejects the metacharacters that
+// would make a command string unsafe.
+//
+// `deps` is injectable for tests: { platform, comspec }.
+function resolveSpawn(file, args = [], deps = {}) {
+  const platform = deps.platform || process.platform;
+  if (platform !== 'win32') return { file, args: [...args] };
+  if (!/\.(cmd|bat)$/i.test(file)) return { file, args: [...args] };
+  const comspec = deps.comspec || process.env.ComSpec || 'cmd.exe';
+  return { file: comspec, args: ['/d', '/c', file, ...args] };
+}
+
+module.exports = { tokenize, spawnOptions, resolveSpawn };

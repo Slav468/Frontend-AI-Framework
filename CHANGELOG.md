@@ -2,6 +2,61 @@
 
 ## 1.5.2 (unreleased)
 
+### Fixed — Real host agents could not be executed on Windows
+
+`npm run test:e2e:real-agent` reported `REAL_AGENT_UNAVAILABLE` on a host where
+Cline CLI 3.0.65 and GitHub Copilot CLI 1.0.43 were both installed and working.
+Two framework defects were found by driving the real CLI, not by reading code:
+
+- `scripts/agent-detection.js` — `executableSuffixes()` returned the bare name
+  **before** the Windows extensions, and npm installs `<name>`, `<name>.cmd` and
+  `<name>.ps1` side by side. The extensionless sibling is a POSIX `sh` script that
+  `CreateProcess` cannot execute, so detection resolved a real agent to a path
+  that failed with ENOENT. A real executable extension now wins on Windows; POSIX
+  resolution is unchanged.
+- `scripts/secure-command.js` — new `resolveSpawn(file, args)`: a `.cmd`/`.bat`
+  program is a batch script, and Node refuses to spawn one without a shell.
+  `shell: true` would concatenate (not escape) arguments and defeat the
+  metacharacter rules this module exists to enforce, so the hop through ComSpec
+  is explicit: `comspec /d /c <program> <args…>` with program and arguments kept
+  as separate argv entries, so no command string is ever re-parsed. The decision
+  is made from the resolved file extension — never from the agent id — so it
+  applies to every host agent. Applied at the four sites that execute a supplied
+  command: `host-agent-adapter.js`, `runtime.js` (implement + rework),
+  `rework-loop.js`, `agent-executor.js`.
+
+Both are covered by `scripts/test/real-agent-resolution.test.js` (6 tests),
+including an on-host proof that a `.cmd` shim runs, keeps its argument, and
+reports its exit code.
+
+### Changed — The real-agent E2E now runs from an installed host
+
+`scripts/test/e2e-real-agent.js` used to drive the runtime **from the framework
+checkout**. It now installs FAIF into a fresh temporary project — as a real user
+would — and requires `runtime.js`, `event-schema.js`, `runtime-integrity.js`,
+`host-agent-adapter.js` and `secure-command.js` from
+`<host>/.cline/runtime/scripts`. Provenance is asserted, not assumed: a checkout
+module loaded while the host runtime runs fails the run (`foreignModules`), and
+the harness itself no longer imports a single checkout module (the agent command
+is tokenized by the *installed* copy). The fixture also declares all four
+verification quality gates and ignores `.cline/`, so the accepted attempt is a
+strict `PASS` and changed-file accounting reflects the agent's work rather than
+the install. The result now reports the installed payload, the resolved runtime
+path, per-attempt verification statuses and the changed files.
+
+The agent command is still supplied by the host through the existing
+`FAIF_HOST_AGENT_COMMAND` contract — no agent is hardcoded and no machine-specific
+path is stored in the repository. A verified run:
+
+```text
+REAL_AGENT = PASS   (Cline CLI 3.0.65)
+runtime.start → agent-selection → configuration-resolved → routed
+→ implementation → impact-risk → self-review → verification(FAIL)
+→ evidence-quality → verification-metrics → rework → self-review
+→ verification(PASS) → evidence-quality → verification-metrics
+→ learning → complete
+```
+
 ### Added — Deterministic end-to-end runtime flow on an installed host
 
 The full lifecycle is now proven on the **installed** FAIF copy, not just on the
