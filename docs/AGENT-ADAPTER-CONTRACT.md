@@ -52,7 +52,6 @@ adapter implementation  (cline | copilot | codex | claude | gemini | cursor | pr
 - **Runtime** — owns the lifecycle (routing → context → implementation → verification → rework). Owner: `scripts/runtime.js`.
 - **Verification / Judge / Rework** — own quality decisions. Never owned by an adapter.
 
-
 ## Execution input
 
 Every execution goes through `executeAdapter(adapter, input, deps)`. The input is validated before any process starts; malformed input throws `ADAPTER_INPUT_INVALID` and never reaches the adapter.
