@@ -239,11 +239,16 @@ function resolveConfiguration({ descriptor, options, project }) {
   if (options.configuration && typeof options.configuration === 'object') return options.configuration;
   const projectConfigId = descriptor.configuration ? descriptor.configuration.projectConfigId : null;
   if (!isNonEmptyString(projectConfigId)) return null;
-  if (typeof options.configurationProbe === 'function') {
-    const probed = options.configurationProbe(projectConfigId, { descriptor, project });
-    return { projectConfigId, status: CONFIGURATION_STATUSES.includes(probed) ? probed : 'unknown', source: `configuration-probe:${projectConfigId}` };
-  }
-  return { projectConfigId, status: 'unknown', source: `configuration:${projectConfigId}` };
+  // options.configurationProbe stays the sanctioned override point (tests and
+  // hosts may still inject their own probe). When none is given, fall back to
+  // the Configuration Layer's own probe rather than reporting "unknown" forever
+  // — it is agent-agnostic and only ever reports what actually exists on disk.
+  const probe = typeof options.configurationProbe === 'function'
+    ? options.configurationProbe
+    : require('./agent-config-probe').defaultConfigurationProbe;
+  const source = typeof options.configurationProbe === 'function' ? 'configuration-probe' : 'config-resolver';
+  const probed = probe(projectConfigId, { descriptor, project });
+  return { projectConfigId, status: CONFIGURATION_STATUSES.includes(probed) ? probed : 'unknown', source: `${source}:${projectConfigId}` };
 }
 
 // Authentication is only ever a declared or host-reported status. Readiness never
@@ -415,11 +420,38 @@ if (require.main === module) {
   const registry = agentRegistry.build(project, []);
   const descriptors = agentContract.projectRegistry(registry).agents;
   const selectedAgent = require('./active-agent').readActiveAgent(project);
-  const descriptor = (requested ? descriptors.find(entry => entry.identity.id === requested) : null)
-    || descriptors.find(entry => entry.identity.id === selectedAgent)
-    || descriptors[0]
-    || null;
-  if (!descriptor) {
+  // An explicit agent id is never replaced by another agent: a requested agent
+  // that is not registered in this project is a deterministic AGENT_UNKNOWN
+  // error, not a silent fallback to the selected or first descriptor.
+  const explicit = requested ? descriptors.find(entry => entry.identity.id === requested) || null : null;
+  const descriptor = explicit
+    || (requested ? null : (descriptors.find(entry => entry.identity.id === selectedAgent) || descriptors[0] || null));
+  if (requested && !explicit) {
+    console.log(JSON.stringify({
+      contractVersion: READINESS_CONTRACT_VERSION,
+      mode: READINESS_MODES[0],
+      invokesAgent: false,
+      agentId: requested,
+      readinessId: null,
+      status: 'ERROR',
+      ready: false,
+      project,
+      error: { code: 'AGENT_UNKNOWN', message: `unknown agent: ${requested}` },
+      checks: [],
+      blockers: [{
+        checkId: 'agent-registered',
+        code: 'AGENT_UNKNOWN',
+        message: `agent ${requested} is not registered in the project agent registry`,
+        source: 'agent-registry',
+        severity: 'BLOCKER',
+      }],
+      warnings: [],
+      effects: { mutatesSelection: false, fallbackAttempted: false, installsAgent: false, writesConfiguration: false },
+      nextAction: `Register agent ${requested} in the project agent registry (config/agent-registry-v1.json) or pass a registered agent id.`,
+      durationMs: 0,
+    }, null, 2));
+    process.exitCode = 2;
+  } else if (!descriptor) {
     console.error('no agent descriptor available for this project');
     process.exitCode = 1;
   } else {

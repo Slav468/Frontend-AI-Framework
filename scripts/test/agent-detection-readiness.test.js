@@ -198,7 +198,7 @@ test("normalizeDetectionResult derives deterministic statuses and sources", () =
 test("detector registry resolves built-in and generic detectors deterministically", () => {
   const registry = detectorRegistry.createRegistry();
   assert.deepEqual(registry.ids(), [...detectorRegistry.BUILTIN_DETECTOR_IDS]);
-  assert.deepEqual(detectorRegistry.BUILTIN_DETECTOR_IDS, ["executable:cline", "copilot-cli"]);
+  assert.deepEqual(detectorRegistry.BUILTIN_DETECTOR_IDS, ["executable:cline", "copilot-cli", "executable:codex", "executable:claude", "executable:gemini", "executable:cursor"]);
 
   const generic = registry.resolve("executable:future-agent");
   assert.equal(generic.kind, "executable");
@@ -366,7 +366,7 @@ test("readiness check normalization and status precedence are deterministic", ()
 test("readiness registry resolves built-in providers through descriptor.health.readinessId", () => {
   const registry = readinessRegistry.createRegistry();
   assert.deepEqual(registry.ids(), [...readinessRegistry.BUILTIN_READINESS_IDS]);
-  assert.deepEqual(readinessRegistry.BUILTIN_READINESS_IDS, ["agent-readiness", "cline-readiness", "copilot-readiness"]);
+  assert.deepEqual(readinessRegistry.BUILTIN_READINESS_IDS, ["agent-readiness", "cline-readiness", "copilot-readiness", "codex-readiness", "claude-readiness", "gemini-readiness", "cursor-readiness"]);
   assert.equal(registry.resolve("agent-readiness").agentId, "*");
   assert.equal(registry.forDescriptor(descriptor()).readinessId, "agent-readiness");
   assert.equal(
@@ -776,4 +776,96 @@ test("legacy preflight delegates executable lookup to the Detection Contract", (
   assert.equal(preflight.executable("node"), true);
   assert.equal(preflight.executable("definitely-missing-preflight-agent"), false);
   assert.equal(preflight.names.length, 5);
+});
+
+test("real-agent readiness is scoped to an explicitly requested agent and honours handoff mode", () => {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), "faif-readiness-bin-"));
+  const executable = path.join(bin, "faif-fixture-agent");
+  fs.writeFileSync(executable, "#!/bin/sh\nexit 0\n");
+  if (process.platform !== "win32") fs.chmodSync(executable, 0o755);
+  const project = makeProject([
+    registryAgent("handoff-agent", {
+      overrides: {
+        execution: { adapterId: "cline" },
+        detection: { detectorId: "executable:faif-fixture-agent" },
+        readinessId: "cline-readiness",
+      },
+    }),
+  ]);
+  activeState.writeActiveAgent(project, "handoff-agent");
+  const r = spawnSync(node, [path.join(SCRIPTS, "agent-readiness.js"), `--project=${project}`, "--agent", "handoff-agent"], {
+    cwd: ROOT,
+    encoding: "utf8",
+    env: childEnv({ PATH: bin, Path: bin }),
+  });
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  const report = JSON.parse(r.stdout);
+  assert.equal(report.schemaVersion, 1);
+  assert.equal(report.mode, "DRY_RUN");
+  assert.equal(report.invokesAgent, false);
+  assert.equal(report.status, "READY");
+  assert.equal(report.requestedAgent, "handoff-agent");
+  assert.equal(report.hostCommandConfigured, false);
+  assert.equal(report.hostCommandRequired, false);
+  assert.equal(report.agent.executionMode, "handoff");
+  assert.equal(report.agent.commandRequired, false);
+  assert.deepEqual(report.agentReadiness, { readinessId: "cline-readiness", status: "READY", ready: true });
+  const hostCommand = report.checks.find((entry) => entry.id === "host-command");
+  assert.equal(hostCommand.status, "PASS");
+  assert.equal(hostCommand.detail.required, false);
+  assert.deepEqual(report.blockingChecks, []);
+  // Readiness never writes: the selection snapshot survives the run unchanged.
+  assert.equal(activeState.readActiveAgent(project), "handoff-agent");
+});
+
+test("real-agent readiness never substitutes another agent for an unknown requested agent", () => {
+  const project = makeProject([registryAgent("primary")]);
+  const r = spawnSync(node, [path.join(SCRIPTS, "agent-readiness.js"), `--project=${project}`, "--agent=ghost"], {
+    cwd: ROOT,
+    encoding: "utf8",
+    env: childEnv(),
+  });
+  assert.equal(r.status, 2, r.stderr + r.stdout);
+  const report = JSON.parse(r.stdout);
+  assert.equal(report.status, "BLOCKED");
+  assert.equal(report.requestedAgent, "ghost");
+  assert.equal(report.hostCommandRequired, true);
+  assert.equal(report.agentReadiness, null);
+  assert.equal(report.agent.registered, false);
+  assert.ok(report.blockingChecks.includes("agent-requested"));
+  const requested = report.checks.find((entry) => entry.id === "agent-requested");
+  assert.equal(requested.code, "AGENT_UNKNOWN");
+  assert.deepEqual(requested.detail, { requested: "ghost", registered: false, source: "config/agent-registry-v1.json" });
+});
+
+test("readiness contract CLI errors deterministically for an unknown explicit agent", () => {
+  const project = makeProject([registryAgent("primary"), registryAgent("secondary", { overrides: { readinessId: "agent-readiness" } })]);
+  const unknown = spawnSync(node, [path.join(SCRIPTS, "agent-readiness-contract.js"), `--project=${project}`, "--agent=ghost"], {
+    cwd: ROOT,
+    encoding: "utf8",
+    env: childEnv(),
+  });
+  assert.equal(unknown.status, 2, unknown.stderr + unknown.stdout);
+  const report = JSON.parse(unknown.stdout);
+  assert.equal(report.contractVersion, 1);
+  assert.equal(report.mode, "DRY_RUN");
+  assert.equal(report.invokesAgent, false);
+  assert.equal(report.status, "ERROR");
+  assert.equal(report.ready, false);
+  assert.equal(report.agentId, "ghost");
+  assert.equal(report.readinessId, null);
+  assert.equal(report.error.code, "AGENT_UNKNOWN");
+  assert.equal(report.blockers[0].code, "AGENT_UNKNOWN");
+  assert.deepEqual(report.effects, { mutatesSelection: false, fallbackAttempted: false, installsAgent: false, writesConfiguration: false });
+  assert.equal(fs.existsSync(path.join(project, ".faif")), false);
+
+  // A registered explicit agent is still assessed under its own id.
+  const known = spawnSync(node, [path.join(SCRIPTS, "agent-readiness-contract.js"), `--project=${project}`, "--agent=secondary"], {
+    cwd: ROOT,
+    encoding: "utf8",
+    env: childEnv(),
+  });
+  const knownReport = JSON.parse(known.stdout);
+  assert.equal(knownReport.agentId, "secondary");
+  assert.equal(knownReport.blockers.some((entry) => entry.code === "AGENT_NOT_REGISTERED"), false);
 });
