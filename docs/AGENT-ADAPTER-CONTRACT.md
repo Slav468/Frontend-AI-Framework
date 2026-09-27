@@ -2,7 +2,7 @@
 
 FAIF core never talks to a coding agent directly. It prepares routing, context, risk, constraints and verification evidence, then hands an execution request to a **provider adapter** that owns the provider-specific invocation. This document defines that boundary: **Agent Adapter Contract v1**.
 
-Implementation: `scripts/agent-adapter-contract.js` (contract), `scripts/agent-adapter-registry.js` (built-in catalog), `scripts/agent-adapter-cline.js`, `scripts/agent-adapter-copilot.js` and `scripts/agent-adapter-process-command.js` (adapters). Tests: `scripts/test/agent-adapter-contract.test.js`.
+Implementation: `scripts/agent-adapter-contract.js` (contract), `scripts/agent-adapter-registry.js` (built-in catalog), `scripts/agent-adapter-cline.js`, `scripts/agent-adapter-copilot.js`, `scripts/agent-adapter-codex.js`, `scripts/agent-adapter-claude.js`, `scripts/agent-adapter-gemini.js`, `scripts/agent-adapter-cursor.js` and `scripts/agent-adapter-process-command.js` (adapters). Tests: `scripts/test/agent-adapter-contract.test.js`, `scripts/test/agent-adapters-extended.test.js`.
 
 ## Why the adapter contract exists
 
@@ -37,7 +37,7 @@ descriptor.execution.adapterId
 agent-adapter-registry.js  (createRegistry / resolve / forDescriptor)
         |
         v
-adapter implementation  (cline | copilot | process-command | future cursor)
+adapter implementation  (cline | copilot | codex | claude | gemini | cursor | process-command)
 ```
 
 ## Responsibility split
@@ -151,7 +151,7 @@ const registry = require('./agent-adapter-registry').createRegistry();
 const adapter = registry.forDescriptor(descriptor); // descriptor.execution.adapterId → implementation
 ```
 
-Built-in ids: `process-command` (default; `agent-contract.js` falls back to it), `cline`, `copilot`. Resolution is deterministic:
+Built-in ids: `process-command` (default; `agent-contract.js` falls back to it), `cline`, `copilot`, `codex`, `claude`, `gemini`, `cursor`. Resolution is deterministic:
 
 - unknown id → `ADAPTER_UNKNOWN`;
 - missing/blank id → `ADAPTER_ID_MISSING`;

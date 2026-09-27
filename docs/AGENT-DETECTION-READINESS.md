@@ -2,7 +2,7 @@
 
 FAIF never guesses whether a coding agent can be used: **detection** answers one narrow question (does the agent technically exist on this host?) and **readiness** answers the only question a caller needs before execution (can the selected agent be used for this project right now?). This document defines both provider-neutral boundaries: **Agent Detection Contract v1** and **Agent Readiness Contract v1**.
 
-Implementation: `scripts/agent-detection.js` (detection contract), `scripts/agent-detector-registry.js` (built-in detector catalog), `scripts/agent-detector-cline.js` and `scripts/agent-detector-copilot.js` (provider detectors), `scripts/agent-readiness-contract.js` (readiness contract), `scripts/agent-readiness-registry.js` (built-in provider catalog) and `scripts/agent-readiness-provider-generic.js`, `scripts/agent-readiness-provider-cline.js`, `scripts/agent-readiness-provider-copilot.js` (readiness providers). Tests: `scripts/test/agent-detection-readiness.test.js`.
+Implementation: `scripts/agent-detection.js` (detection contract), `scripts/agent-detector-registry.js` (built-in detector catalog), `scripts/agent-detector-cline.js`, `scripts/agent-detector-copilot.js`, `scripts/agent-detector-codex.js`, `scripts/agent-detector-claude.js`, `scripts/agent-detector-gemini.js` and `scripts/agent-detector-cursor.js` (provider detectors), `scripts/agent-readiness-contract.js` (readiness contract), `scripts/agent-readiness-registry.js` (built-in provider catalog) and `scripts/agent-readiness-provider-generic.js`, `scripts/agent-readiness-provider-cline.js`, `scripts/agent-readiness-provider-copilot.js`, `scripts/agent-readiness-provider-codex.js`, `scripts/agent-readiness-provider-claude.js`, `scripts/agent-readiness-provider-gemini.js`, `scripts/agent-readiness-provider-cursor.js` (readiness providers). See also `docs/CONFIGURATION-LAYER.md` for how the `configuration` check gets its default answer. Tests: `scripts/test/agent-detection-readiness.test.js`, `scripts/test/agent-adapters-extended.test.js`.
 
 ## Four contracts, four namespaces
 
@@ -24,7 +24,7 @@ descriptor.detection.detectorId
 agent-detector-registry.js  (createRegistry / resolve / forDescriptor)
         |
         v
-detector implementation  (executable:<name> generic | cline | copilot-cli | future)
+detector implementation  (executable:<name> generic | cline | copilot-cli | codex | claude | gemini | cursor)
 
 descriptor.health.readinessId
         |
@@ -32,7 +32,7 @@ descriptor.health.readinessId
 agent-readiness-registry.js  (createRegistry / resolve / forDescriptor)
         |
         v
-readiness provider  (agent-readiness | cline-readiness | copilot-readiness | future)
+readiness provider  (agent-readiness | cline-readiness | copilot-readiness | codex-readiness | claude-readiness | gemini-readiness | cursor-readiness)
 ```
 
 ## Detection Contract
@@ -73,6 +73,10 @@ A configured loader path that no longer exists is a **partial installation** (`N
 | ----------- | ----- | ---------- | ------ |
 | `executable:cline` | `cline` | `cline` | — |
 | `copilot-cli` | `copilot` | `copilot`, `copilot.cmd`, `copilot.exe` | `FAIF_COPILOT_LOADER_PATH` |
+| `executable:codex` | `codex` | `codex` | — |
+| `executable:claude` | `claude` | `claude` | — |
+| `executable:gemini` | `gemini` | `gemini` | — |
+| `executable:cursor` | `cursor` | `cursor-agent` | — |
 
 Any unregistered `executable:<name>` id resolves to the generic shell-free executable detector, so a future agent needs only a descriptor; any other id fails deterministically with `DETECTOR_UNKNOWN`.
 
@@ -123,6 +127,10 @@ Key semantics:
 | `agent-readiness` | `*` (generic default) | provider-neutral base checks |
 | `cline-readiness` | `cline` | handoff-first: no command required for host-agent readiness |
 | `copilot-readiness` | `copilot` | process-mode: requires a host command; surfaces `copilot-loader` diagnostics from detection |
+| `codex-readiness` | `codex` | process-mode: requires a host command (`FAIF_CODEX_COMMAND` or `FAIF_HOST_AGENT_COMMAND`) |
+| `claude-readiness` | `claude` | process-mode: requires a host command (`FAIF_CLAUDE_COMMAND` or `FAIF_HOST_AGENT_COMMAND`) |
+| `gemini-readiness` | `gemini` | process-mode: requires a host command (`FAIF_GEMINI_COMMAND` or `FAIF_HOST_AGENT_COMMAND`) |
+| `cursor-readiness` | `cursor` | process-mode (`cursor-agent` CLI): requires a host command (`FAIF_CURSOR_AGENT_COMMAND` or `FAIF_HOST_AGENT_COMMAND`) |
 
 A descriptor without an explicit `health.readinessId` resolves to `agent-readiness`, so every agent has a deterministic provider without a provider-name branch in core.
 

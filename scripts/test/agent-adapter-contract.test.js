@@ -92,9 +92,13 @@ test("invalid adapters fail validation deterministically, including shell polici
 });
 test("adapter identity and the supported agent are exposed by the built-in registry", () => {
   const registry = adapterRegistry.createRegistry();
-  assert.deepEqual(registry.list().map(entry => entry.adapterId), ["process-command", "cline", "copilot"]);
+  assert.deepEqual(registry.list().map(entry => entry.adapterId), ["process-command", "cline", "copilot", "codex", "claude", "gemini", "cursor"]);
   assert.equal(registry.resolve("cline").agentId, "cline");
   assert.equal(registry.resolve("copilot").agentId, "copilot");
+  assert.equal(registry.resolve("codex").agentId, "codex");
+  assert.equal(registry.resolve("claude").agentId, "claude");
+  assert.equal(registry.resolve("gemini").agentId, "gemini");
+  assert.equal(registry.resolve("cursor").agentId, "cursor");
   assert.equal(registry.resolve("process-command").agentId, "*");
   assert.equal(registry.get("missing"), null);
   assert.equal(clineAdapter.executionMode, "handoff");
@@ -249,8 +253,8 @@ test("adapter resolution maps descriptor.execution.adapterId to an implementatio
 
 test("unknown adapters and unregistered ids fail deterministically", () => {
   const registry = adapterRegistry.createRegistry();
-  assert.equal(registry.get("cursor"), null);
-  assert.throws(() => registry.resolve("cursor"), throwsWithCode("ADAPTER_UNKNOWN"));
+  assert.equal(registry.get("not-a-real-agent"), null);
+  assert.throws(() => registry.resolve("not-a-real-agent"), throwsWithCode("ADAPTER_UNKNOWN"));
   assert.throws(() => registry.resolve(""), throwsWithCode("ADAPTER_ID_MISSING"));
   assert.throws(() => registry.forDescriptor({ execution: {} }), throwsWithCode("ADAPTER_ID_MISSING"));
   assert.throws(() => registry.register(processCommandAdapter), throwsWithCode("ADAPTER_DUPLICATE"));

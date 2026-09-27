@@ -16,11 +16,15 @@ const genericProvider = require('./agent-readiness-provider-generic').createGene
 
 const clineProvider = require('./agent-readiness-provider-cline');
 const copilotProvider = require('./agent-readiness-provider-copilot');
+const codexProvider = require('./agent-readiness-provider-codex');
+const claudeProvider = require('./agent-readiness-provider-claude');
+const geminiProvider = require('./agent-readiness-provider-gemini');
+const cursorProvider = require('./agent-readiness-provider-cursor');
 
-const BUILTIN_READINESS_IDS = Object.freeze(['agent-readiness', 'cline-readiness', 'copilot-readiness']);
+const BUILTIN_READINESS_IDS = Object.freeze(['agent-readiness', 'cline-readiness', 'copilot-readiness', 'codex-readiness', 'claude-readiness', 'gemini-readiness', 'cursor-readiness']);
 
 function builtinProviders() {
-  return [genericProvider, clineProvider, copilotProvider];
+  return [genericProvider, clineProvider, copilotProvider, codexProvider, claudeProvider, geminiProvider, cursorProvider];
 }
 
 function createRegistry(extraProviders = []) {

@@ -12,11 +12,15 @@
 const contract = require('./agent-detection');
 const clineDetector = require('./agent-detector-cline');
 const copilotDetector = require('./agent-detector-copilot');
+const codexDetector = require('./agent-detector-codex');
+const claudeDetector = require('./agent-detector-claude');
+const geminiDetector = require('./agent-detector-gemini');
+const cursorDetector = require('./agent-detector-cursor');
 
-const BUILTIN_DETECTOR_IDS = Object.freeze(['executable:cline', 'copilot-cli']);
+const BUILTIN_DETECTOR_IDS = Object.freeze(['executable:cline', 'copilot-cli', 'executable:codex', 'executable:claude', 'executable:gemini', 'executable:cursor']);
 
 function builtinDetectors() {
-  return [clineDetector, copilotDetector];
+  return [clineDetector, copilotDetector, codexDetector, claudeDetector, geminiDetector, cursorDetector];
 }
 
 // adapter.detection → detector hints (candidates, loader environment variable).
