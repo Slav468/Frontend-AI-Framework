@@ -89,16 +89,16 @@ From the FAIF repository:
 npm run install:global -- cline --global
 
 # Project integration only.
-npm run install:project -- cline --cwd="C:/work/my-project"
+npm run install:project -- cline --cwd="/path/to/project"
 
 # Both in one operation.
-npm run install:both -- cline --cwd="C:/work/my-project" --both
+npm run install:both -- cline --cwd="/path/to/project" --both
 ```
 
 Equivalent direct command:
 
 ```bash
-node scripts/install-agent.js cline --cwd="C:/work/my-project" --both
+node scripts/install-agent.js cline --cwd="/path/to/project" --both
 ```
 
 The same scopes are available through the linked `faif` CLI, which accepts the
@@ -107,9 +107,9 @@ exposes the `faif` executable declared by `bin` in `package.json`):
 
 ```bash
 faif install cline --global
-faif install cline --cwd="C:/work/my-project"
-faif install cline --cwd="C:/work/my-project" --both
-faif agent use cline --project="C:/work/my-project"
+faif install cline --cwd="/path/to/project"
+faif install cline --cwd="/path/to/project" --both
+faif agent use cline --project="/path/to/project"
 ```
 
 The installer is idempotent and preserves user-authored native files outside
@@ -126,13 +126,13 @@ node scripts/agent-installation.js
 Inspect effective project configuration:
 
 ```bash
-node scripts/config-resolver.js --project="C:/work/my-project" --agent=cline
+node scripts/config-resolver.js --project="/path/to/project" --agent=cline
 ```
 
 Preview native configuration without writing:
 
 ```bash
-node scripts/sync-agent-config.js --project="C:/work/my-project" --agent=cline
+node scripts/sync-agent-config.js --project="/path/to/project" --agent=cline
 ```
 
 ## Safety rules
@@ -148,6 +148,13 @@ node scripts/sync-agent-config.js --project="C:/work/my-project" --agent=cline
    relative locator plus package identity in
    `<project>/.faif/config/framework-location.json`; hosts stay portable and a
    relocated project is handled by the resolver chain, not by a stale value.
+7. The project `context/` is project-owned state. A fresh install seeds it from
+   `templates/context/`; framework context files that describe FAIF itself or
+   another project (`decisions.md`, `project-health.md`, `lessons.md`) are never
+   seeded, and an existing host context is never overwritten by a reinstall.
+8. Host documentation is a project-local entity. A project install creates a
+   minimal scaffold (`docs/adr/README.md`, `docs/gaps.md`) and never copies the
+   framework's `docs/`; existing files are preserved.
 
 ## Framework location & path resolution
 

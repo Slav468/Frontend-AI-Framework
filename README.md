@@ -196,7 +196,7 @@ Full command reference: [USAGE.md](USAGE.md) (RU) · [USAGE.en.md](USAGE.en.md) 
 | skills/     | focused capability guides (delta over CONTRACT)       | 163 files |
 | workflows/  | repeatable processes                                  | 50 files  |
 | playbooks/  | end-to-end scenario playbooks (scenario-specific)     | 31 files  |
-| templates/  | scaffolding templates                                 | 35 files |
+| templates/  | scaffolding templates                                 | 43 files |
 | snippets/   | drop-in code snippets                                 | 54 files  |
 | checklists/ | verification gates (coding / commit / PR / release)   | 11 files  |
 | examples/   | example topic skeletons (crud fully coded)            | 42 files  |

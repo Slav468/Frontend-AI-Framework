@@ -2,6 +2,14 @@
 
 ## 1.5.2 (unreleased)
 
+### Added — Host context isolation, docs scaffold and canonical context templates (A2+A3+A4)
+
+- `templates/context/` — six canonical, fact-free host context templates: `stack.md`, `architecture.md`, `decisions.md`, `project-health.md`, `lessons.md`, `task-state.md`. Each separates *Confirmed facts* from *Unknowns* (`needs human`), forbids inventing absent facts, carries the sourcing footer, and contains **no** technology version, absolute path or host-specific reference — versions must come from `package.json`, the lockfile or the runtime.
+- `scripts/install-agent.js` (A2): the project `context/` is project-owned state. A fresh install seeds it from `templates/context/` and never ships the framework's own fact files (`decisions.md`, `project-health.md`, `lessons.md` — an analyze-project report about FAIF, a foreign project's ADR log, illustrative lessons). An existing host context is left completely untouched on reinstall. Evidence: `docs/feedback/inbox/GAP-20260927-002` (context leak), `GAP-20260927-004` (illustrative lessons read as host facts).
+- `scripts/install-agent.js` (A3): a project install provisions a minimal, project-local documentation scaffold — `docs/adr/README.md` and `docs/gaps.md`, sourced from `templates/project/`. Additive and idempotent (existing files are never overwritten), no absolute paths, and the framework's own `docs/` is not copied into a host. Evidence: `docs/feedback/inbox/GAP-20260927-003` (routing table referenced docs that never reached the host).
+- Context levels are now explicit: framework context (describes FAIF), host project context (describes one project), task context (`task-state.md`, work in progress). Framework location remains resolvable by the host runtime without making framework documentation part of the host's project context.
+- Tests: `scripts/test/context-isolation.test.js` (12 tests: canonical seeding, framework-context separation, two sibling hosts staying isolated under `detect-context`, reinstall preserving context, fresh/reinstall/existing docs behaviour, single docs location, no absolute paths, template inventory/naming, no technology versions, confirmed-vs-unknown discipline, framework references resolving, installation payload), registered in the `npm test` suite list.
+
 ### Added — Canonical framework location without hardcoded paths
 
 - `scripts/agent-paths.js`: single resolver `resolveFrameworkRoot(project)` — `FAIF_ROOT` → `FAIF_HOME` → `.faif/config/framework-location.json` (relative locator, verified by `package.json.name`) → legacy `.faif/config/feedback.json` → discovery of a sibling FAIF checkout → `null`. Plus `relativeFrameworkLocator`, `writeFrameworkLocation`, `readFrameworkLocation`, `isFrameworkRoot`. Discovery never returns the running checkout itself.

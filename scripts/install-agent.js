@@ -52,6 +52,13 @@ const ADAPTER_OVERRIDES = {
 // Skills always go to global ~/.cline/skills/ via runExportSkills().
 const SKIP_LAYERS_PER_PROJECT = { cline: ["skills"] };
 
+// A2: context files owned by the framework's own repository. They describe
+// FAIF itself or another project (e.g. an analyze-project report, a foreign ADR
+// log, illustrative lessons) and must never be seeded into a host context as if
+// they were that project's memory. Each one has a canonical, fact-free
+// replacement in templates/context/.
+const FRAMEWORK_OWNED_CONTEXT = ["decisions.md", "project-health.md", "lessons.md"];
+
 // Global Cline install: Cline manages ~/.cline and only consumes rules/,
 // workflows/ and skills/ (in its own UI format) there. Other layers are not
 // recognized by Cline — keep global installs to what it actually reads;
@@ -178,6 +185,9 @@ function main() {
   const installedLayerDests = {};
   for (const layer of layers) {
     if (skipLayers.includes(layer)) continue;
+    // A2: the project context is project-owned state — seeded separately below
+    // from the canonical templates, never copied from the framework repository.
+    if (!args.global && layer === "context") continue;
     const src = path.join(ROOT, layer);
     if (!fs.existsSync(src)) continue;
     const dest = path.join(destRoot, overrides[layer] || layer);
@@ -237,6 +247,57 @@ function main() {
     installedAt: new Date().toISOString(),
   });
   console.log(`framework source: ${locator || "(discovery/env)"} · ${pkg.name}@${pkg.version} -> ${path.relative(locationHostRoot, locationFile) || locationFile}`);
+
+  // A2: the project context is project-owned state. A fresh install seeds it
+  // from the canonical templates in templates/context/ (neutral, no facts about
+  // FAIF or any other project); framework-owned context files are removed from
+  // the seed. An existing host context is left completely untouched — reinstall
+  // must never overwrite project facts. Project scope only: a global install has
+  // no project context (contract: Cline-native global layers only).
+  if (!args.global) {
+  const contextDest = path.join(destRoot, overrides.context || "context");
+  if (fs.existsSync(contextDest)) {
+    counts.context = countFiles(contextDest);
+    installedLayerDests.context = contextDest;
+    console.log("context: kept existing project context (project-owned)");
+  } else {
+    copyLayer(path.join(ROOT, "context"), contextDest);
+    for (const name of FRAMEWORK_OWNED_CONTEXT) {
+      const owned = path.join(contextDest, name);
+      if (fs.existsSync(owned)) fs.rmSync(owned);
+    }
+    const canonicalDir = path.join(ROOT, "templates", "context");
+    if (fs.existsSync(canonicalDir)) {
+      for (const entry of fs.readdirSync(canonicalDir).filter((f) => f.endsWith(".md")).sort()) {
+        fs.copyFileSync(path.join(canonicalDir, entry), path.join(contextDest, entry));
+      }
+    }
+    counts.context = countFiles(contextDest);
+    installedLayerDests.context = contextDest;
+    console.log(`context: seeded project context from canonical templates (${path.relative(projectRoot, contextDest) || contextDest})`);
+  }
+
+  // A3: project-local documentation scaffold. Minimal and additive: an existing
+  // file is never overwritten, a reinstall changes nothing, and the framework's
+  // own docs/ is not copied into a host — host documentation and framework
+  // documentation are different entities.
+  const DOCS_SCAFFOLD = [
+    { target: path.join("docs", "adr", "README.md"), source: path.join("templates", "project", "adr-readme.md") },
+    { target: path.join("docs", "gaps.md"), source: path.join("templates", "project", "gaps.md") },
+  ];
+  for (const item of DOCS_SCAFFOLD) {
+    const destFile = path.join(projectRoot, item.target);
+    if (fs.existsSync(destFile)) {
+      console.log(`docs: kept existing ${item.target}`);
+      continue;
+    }
+    const srcFile = path.join(ROOT, item.source);
+    if (!fs.existsSync(srcFile)) continue;
+    fs.mkdirSync(path.dirname(destFile), { recursive: true });
+    fs.copyFileSync(srcFile, destFile);
+    console.log(`docs: created ${item.target}`);
+  }
+  }
 
   // A9: host feedback store. A project install provisions the local,
   // agent-agnostic feedback store (.faif/feedback/{gaps,lessons,incidents}),
