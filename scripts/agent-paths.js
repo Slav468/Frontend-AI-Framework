@@ -292,12 +292,135 @@ function resolveFrameworkRoot(cwd) {
   return null;
 }
 
+// ─── Layout resolution (repository vs installed adapter) ───────────────────
+// Two supported layouts, and their roots are NOT the same directory:
+//
+//   repository:   <framework>/scripts/*.js
+//                 <framework>/{triggers,rules,personas,skills,…,config,memory}
+//   installed:    <adapter>/runtime/scripts/*.js   +  <adapter>/runtime/config
+//                 <adapter>/{triggers,rules,personas,skills,…}
+//
+// So `path.resolve(__dirname, "..")` means "framework root" in a checkout and
+// "runtime root" inside an installed host. Layer content and runtime content
+// therefore need two independent roots; guessing one from the other is what
+// broke installed hosts (ENOENT …/<adapter>/runtime/triggers).
+const LAYER_DIRS = [
+  "triggers", "rules", "policies", "skills", "standards", "personas",
+  "workflows", "playbooks", "checklists", "commands", "context", "memory",
+  "examples", "templates", "profiles", "prompts",
+];
+
+function countPresent(dir, names) {
+  if (!dir) return 0;
+  let found = 0;
+  for (const name of names) {
+    try {
+      if (fs.existsSync(path.join(dir, name))) found += 1;
+    } catch (err) {
+      // unreadable candidate simply does not contribute
+    }
+  }
+  return found;
+}
+
+const layoutCache = new Map();
+
+// Deterministic candidate order:
+//   1. explicit configuration (env FAIF_LAYER_ROOT or opts.layerRoot)
+//   2. installed adapter layer root (the parent of the runtime root)
+//   3. repository layer root (the runtime root itself, as in a checkout)
+//   4. legacy-compatible fallback (runtime root, flagged as fallback)
+//   5. NOT_FOUND — a diagnosable result, never a guess
+function resolveLayout(opts = {}) {
+  const scriptDir = opts.scriptDir || __dirname;
+  const cacheKey = `${scriptDir}|${opts.layerRoot || ""}|${process.env.FAIF_LAYER_ROOT || ""}`;
+  if (!opts.noCache && layoutCache.has(cacheKey)) return layoutCache.get(cacheKey);
+
+  const runtimeRoot = opts.runtimeRoot || path.resolve(scriptDir, "..");
+  const adapterRoot = path.dirname(runtimeRoot);
+  const explicit = opts.layerRoot || process.env.FAIF_LAYER_ROOT || null;
+
+  const candidates = [];
+  if (explicit) candidates.push({ via: explicit === process.env.FAIF_LAYER_ROOT ? "env:FAIF_LAYER_ROOT" : "explicit", layerRoot: path.resolve(explicit) });
+  candidates.push({ via: "adapter-parent-of-runtime", layerRoot: adapterRoot });
+  candidates.push({ via: "repository-root", layerRoot: runtimeRoot });
+
+  let picked = null;
+  for (const candidate of candidates) {
+    const score = countPresent(candidate.layerRoot, LAYER_DIRS);
+    if (score > 0) {
+      picked = { ...candidate, score: score, layers: LAYER_DIRS.filter((l) => fs.existsSync(path.join(candidate.layerRoot, l))) };
+      break;
+    }
+  }
+  if (!picked) {
+    const fallbackScore = countPresent(runtimeRoot, LAYER_DIRS);
+    const result = {
+      layout: fallbackScore > 0 ? "fallback" : "not-found",
+      layerRoot: fallbackScore > 0 ? runtimeRoot : null,
+      runtimeRoot: runtimeRoot,
+      layerScore: fallbackScore,
+      layers: fallbackScore > 0 ? LAYER_DIRS.filter((l) => fs.existsSync(path.join(runtimeRoot, l))) : [],
+      via: "legacy-fallback",
+      diagnostic: fallbackScore > 0
+        ? `no layer directory found; falling back to the runtime root (${runtimeRoot})`
+        : `no framework layer directory found near ${runtimeRoot} (checked ${adapterRoot}, ${runtimeRoot})`,
+    };
+    if (!opts.noCache) layoutCache.set(cacheKey, result);
+    return result;
+  }
+  const result = {
+    layout: picked.via === "adapter-parent-of-runtime" ? "adapter" : "repository",
+    layerRoot: picked.layerRoot,
+    runtimeRoot: runtimeRoot,
+    layerScore: picked.score,
+    layers: picked.layers,
+    via: picked.via,
+    diagnostic: null,
+  };
+  if (!opts.noCache) layoutCache.set(cacheKey, result);
+  return result;
+}
+
+function resolveLayerRoot(opts = {}) {
+  return resolveLayout(opts).layerRoot;
+}
+
+function resolveLayerPath(layer, opts = {}) {
+  const root = resolveLayerRoot(opts);
+  return root ? path.join(root, layer) : null;
+}
+
+function resolveRuntimeRoot(opts = {}) {
+  return resolveLayout(opts).runtimeRoot;
+}
+
+function resolveRuntimePath(relative, opts = {}) {
+  return path.join(resolveRuntimeRoot(opts), relative);
+}
+
+function resolveRuntimeScript(name, opts = {}) {
+  return path.join(resolveRuntimeRoot(opts), "scripts", name);
+}
+
+function clearLayoutCache() {
+  layoutCache.clear();
+}
+
 module.exports = {
   AGENTS,
   resolveAgentHome,
   resolveSkillsDir,
   listAgents,
   parseArgs,
+  LAYER_DIRS,
+  resolveLayout,
+  resolveLayerRoot,
+  resolveLayerPath,
+  resolveRuntimeRoot,
+  resolveRuntimePath,
+  resolveRuntimeScript,
+  clearLayoutCache,
   FRAMEWORK_PACKAGE,
   frameworkLocationPath,
   frameworkIdentity,

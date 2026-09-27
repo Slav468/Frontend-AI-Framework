@@ -135,6 +135,16 @@ function main() {
     if (diag.status === "BLOCKED" || diag.status === "ERROR") problems.push(`unified diagnostics: ${diag.status}`);
   }
 
+  // Layout diagnostics: a repository checkout and an installed host resolve the
+  // framework layers and the runtime content from different roots.
+  const layout = require("./agent-paths").resolveLayout();
+  console.log(
+    "layout: " + layout.layout +
+      " — layers " + (layout.layerRoot || "NOT FOUND") +
+      " | runtime " + layout.runtimeRoot +
+      (layout.diagnostic ? " (" + layout.diagnostic + ")" : ""),
+  );
+
   // A9: feedback capability — informational only. A missing store or an
   // unconfigured framework target never blocks an install: hosts keep records
   // locally until a target exists, and reinstall provisions the store.

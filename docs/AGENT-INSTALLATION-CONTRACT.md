@@ -58,12 +58,12 @@ Contract registries (adapter id, detector id, readiness id) and is validated
 against the Agent Contract before it is written, so a project never receives an
 entry FAIF's own contracts would reject. Provisioning is additive:
 
-| Registry state | Installer behaviour |
-| -------------- | ------------------- |
-| missing | created with the installed agent as `primary` and `fallbackPolicy.enabled: false` |
-| present, agent missing | the agent entry is appended; every existing field and entry is preserved |
-| present, agent registered | left unchanged (a reinstall rewrites nothing) |
-| present, not a registry | reported on stdout and left untouched — nothing is guessed at |
+| Registry state            | Installer behaviour                                                               |
+| ------------------------- | --------------------------------------------------------------------------------- |
+| missing                   | created with the installed agent as `primary` and `fallbackPolicy.enabled: false` |
+| present, agent missing    | the agent entry is appended; every existing field and entry is preserved          |
+| present, agent registered | left unchanged (a reinstall rewrites nothing)                                     |
+| present, not a registry   | reported on stdout and left untouched — nothing is guessed at                     |
 
 Global installs never write project state.
 
@@ -160,11 +160,11 @@ node scripts/sync-agent-config.js --project="/path/to/project" --agent=cline
 
 A host has three distinct paths, and they are not interchangeable:
 
-| Path            | Meaning                                        | Resolution |
-| --------------- | ---------------------------------------------- | ---------- |
-| agent home      | where the agent adapter is installed          | `agent-paths.resolveAgentHome` — env `<AGENT>_HOME` → platform default → `<project>/<adapterRoot>` |
-| host runtime    | the installed FAIF copy the agent executes from | `<project>/<adapterRoot>/runtime` (relative, self-locating) |
-| project root    | where `.faif/` state lives                     | `--project` / `process.cwd()` |
+| Path         | Meaning                                         | Resolution                                                                                         |
+| ------------ | ----------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| agent home   | where the agent adapter is installed            | `agent-paths.resolveAgentHome` — env `<AGENT>_HOME` → platform default → `<project>/<adapterRoot>` |
+| host runtime | the installed FAIF copy the agent executes from | `<project>/<adapterRoot>/runtime` (relative, self-locating)                                        |
+| project root | where `.faif/` state lives                      | `--project` / `process.cwd()`                                                                      |
 
 The **canonical FAIF source** (the framework checkout) is a fourth, optional
 path — needed only for framework-level operations (feedback export, doctor on
@@ -179,6 +179,38 @@ the source, updates). It is resolved by exactly one function,
 5. discovery — a sibling of the project whose `package.json` is FAIF;
 6. `null` → `NOT CONFIGURED`; framework-level commands report `DEFERRED` and
    keep data local.
+
+## Layer root & runtime root
+
+Runtime **content** and framework **layers** live in different directories once
+FAIF is installed, so they get two independent roots — resolved by one function
+(`agent-paths.resolveLayout`), never by `path.resolve(__dirname, "..")`:
+
+| Layout     | runtime root (`scripts/`, `config/`) | layer root (`triggers/`, `rules/`, `personas/`, `skills/`, `policies/`) |
+| ---------- | ------------------------------------ | ----------------------------------------------------------------------- |
+| repository | `<framework>`                        | `<framework>`                                                           |
+| installed  | `<adapter>/runtime`                  | `<adapter>`                                                             |
+
+The layer root is chosen by deterministic priority — explicit configuration
+(`FAIF_LAYER_ROOT` or `opts.layerRoot`) → the installed adapter root (parent of
+the runtime root) → the repository root → a legacy fallback → `NOT FOUND` with a
+diagnostic string. No `cwd` guessing, no absolute machine paths, no
+"similar-looking" directory search. APIs: `resolveLayerRoot`,
+`resolveLayerPath`, `resolveRuntimeRoot`, `resolveRuntimePath`,
+`resolveRuntimeScript`.
+
+This is why an installed host reads its layers from `<adapter>/triggers` and
+never from `<adapter>/runtime/triggers`; `doctor.js` prints the resolved layout.
+
+### Runtime payload
+
+An installed host ships the **transitive closure** of the runtime entrypoints
+(`scripts/runtime-payload.js`): entrypoints → direct `require('./x')` → their
+requires, plus every `config/*.json` the closure reads. Resolution is
+agent-agnostic; the entrypoint list is the capability contract, the payload is
+computed from it, and an incomplete closure is reported at install time instead
+of producing a half-working host. Documented exception: `config/agents/*.json`
+is copied whole, because agent ids are resolved at runtime.
 
 What each consumer gets:
 

@@ -2,6 +2,48 @@
 
 ## 1.5.2 (unreleased)
 
+### Fixed — Host layer resolution and runtime payload closure
+
+Installed hosts failed with `ENOENT …/<adapter>/runtime/triggers`, and the
+installer shipped a hand-maintained runtime file list that did not cover what
+the runtime actually requires. Both are now derived, not hardcoded.
+
+- `scripts/agent-paths.js` — one canonical layout resolver (`resolveLayout`,
+  `resolveLayerRoot`, `resolveLayerPath`, `resolveRuntimeRoot`,
+  `resolveRuntimePath`, `resolveRuntimeScript`). The root cause: a checkout keeps
+  `scripts/` beside the layers, an installed host keeps them in
+  `<adapter>/runtime/scripts/` beside `<adapter>/runtime/config/`, so
+  `path.resolve(__dirname, "..")` means "framework root" in one and "runtime
+  root" in the other — the layers were then looked up one level too deep.
+  Layer root and runtime root are now resolved independently, by deterministic
+  priority (explicit `FAIF_LAYER_ROOT`/`opts.layerRoot` → installed adapter
+  root → repository root → legacy fallback → diagnosable `NOT_FOUND`); no `cwd`
+  guessing, no machine-specific absolute paths, no agent-specific branching.
+- Layer reads now go through the resolver: `route-task.js` (triggers, memory,
+  personas, skills) and `memory.js`. Config reads deliberately keep the runtime
+  root, which is correct in both layouts. `context-engine.js` resolves its
+  sibling scripts via `resolveRuntimeScript`; `version-resolver.js` accepts the
+  baseline from either root. Routing, verification, integrity and feedback
+  semantics are unchanged, and the repository layout resolves to itself as
+  before.
+- `scripts/runtime-payload.js` (new) — reproducible payload closure:
+  entrypoints → direct `require('./x')` → transitive requires, plus every
+  `config/*.json` the closure reads. `install-agent.js` now copies that computed
+  closure (61 modules, 41 config files, 7 agent configs) instead of a
+  hand-listed 28 files / 34 configs, and warns when the closure is incomplete.
+  Documented exception: `config/agents/*.json` is copied whole, because agent
+  ids are only known at runtime.
+- `scripts/doctor.js` prints the resolved layout, so a host can be diagnosed
+  without guessing.
+- Tests: `scripts/test/host-layer.test.js` (9 tests) — repository layout,
+  installed adapter layout, independent layer/runtime resolution, diagnosable
+  missing layer, repository compatibility, payload closure completeness on the
+  **installed** copy, and a clean-host end-to-end run of the installed
+  context-engine, route-task and version-resolver for React 18, React 19 and a
+  host without react. Registered in the `npm test` suite list.
+- Docs: `docs/AGENT-INSTALLATION-CONTRACT.md` gained "Layer root & runtime
+  root" and "Runtime payload".
+
 ### Added — Dependency version resolver (baseline → detection → routing → gate)
 
 - `config/technology-baseline.json` — canonical, version-pinning-free registry: supported majors, detection sources, rule families, compatibility groups, known conflicts (including the TypeScript major blocked by a peer range, with evidence) and the explicit role of `examples/package.json` as a **fixture**, not a baseline.

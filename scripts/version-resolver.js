@@ -22,14 +22,22 @@
 const fs = require("fs");
 const path = require("path");
 const intel = require("./dependency-intel");
+const { resolveLayerRoot } = require("./agent-paths");
 
 const ROOT = path.resolve(__dirname, "..");
 const BASELINE_RELATIVE = "config/technology-baseline.json";
 
 function loadBaseline(opts = {}) {
+  // Config travels with the runtime root; the layer root is also accepted so a
+  // layout that keeps config beside the layers resolves too.
+  const layerRoot = resolveLayerRoot();
   const candidates = opts.path
     ? [path.resolve(opts.path)]
-    : [path.join(ROOT, BASELINE_RELATIVE), path.join(process.cwd(), BASELINE_RELATIVE)];
+    : [
+        path.join(ROOT, BASELINE_RELATIVE),
+        layerRoot ? path.join(layerRoot, BASELINE_RELATIVE) : null,
+        path.join(process.cwd(), BASELINE_RELATIVE),
+      ].filter(Boolean);
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {
       return { ...JSON.parse(fs.readFileSync(candidate, "utf8")), path: candidate };

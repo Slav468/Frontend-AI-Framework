@@ -8,9 +8,10 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { resolveLayerRoot } = require("./agent-paths");
 
 const ROOT = path.resolve(__dirname, "..");
-const MEMORY_ROOT = path.join(ROOT, "memory");
+const MEMORY_ROOT = path.join(resolveLayerRoot() || ROOT, "memory");
 const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, "config", "memory-v2.json"), "utf8"));
 
 function walk(dir) {

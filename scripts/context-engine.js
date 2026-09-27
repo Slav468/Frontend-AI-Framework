@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const versionResolver = require('./version-resolver');
+const agentPaths = require('./agent-paths');
 const { spawnSync } = require('child_process');
 const { calculateMetrics } = require('./context-metrics');
 const contextFeedback = require('./context-feedback');
@@ -31,7 +32,9 @@ const task = taskParts.join(' ').trim();
 if (!task) { console.error('Usage: node scripts/context-engine.js "task" [--project dir] [--agent id] [--path file] [--json]'); process.exit(1); }
 
 function runJson(script, scriptArgs) {
-  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', script), ...scriptArgs, '--json'], { cwd: process.cwd(), encoding: 'utf8' });
+  // Sibling runtime scripts are resolved from the runtime root (the directory
+  // that owns `scripts/`), which differs from the layer root in an installed host.
+  const r = spawnSync(process.execPath, [agentPaths.resolveRuntimeScript(script), ...scriptArgs, '--json'], { cwd: process.cwd(), encoding: 'utf8' });
   if (r.status !== 0) throw new Error(r.stderr || `${script} failed`);
   return JSON.parse(r.stdout);
 }

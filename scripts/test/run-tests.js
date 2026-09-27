@@ -3087,6 +3087,7 @@ test("Agent contract test suites pass under node --test", () => {
     "context-isolation.test.js",
     "dependency-sass-policy.test.js",
     "version-resolver.test.js",
+    "host-layer.test.js",
   ];
   for (const suite of suites) {
     const file = path.join(SCRIPTS, "test", suite);

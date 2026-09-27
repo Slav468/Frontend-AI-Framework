@@ -31,6 +31,7 @@ const { spawnSync } = require("child_process");
 const ROOT = path.resolve(__dirname, "..");
 const { AGENTS, resolveAgentHome, parseArgs, writeFrameworkLocation, relativeFrameworkLocator } = require("./agent-paths");
 const { install: installRuntimeBootstrap } = require("./adapter-runtime");
+const runtimePayload = require("./runtime-payload");
 const { getAgentPlan, provisionProjectAgent } = require("./agent-installation");
 
 // Layers an agent consumes (docs/, templates/, examples/ and scripts/ stay out).
@@ -210,18 +211,33 @@ function main() {
   // Install the host-native bootstrap. It is created only when the host entrypoint
   // does not already exist, so user-authored instructions are never overwritten.
   const projectRoot = args.global ? process.cwd() : (args.cwd || targetArg || process.cwd());
-  const runtimeScripts = ["agent-executor.js", "runtime.js", "context-engine.js", "repo-intel.js", "route-task.js", "verification.js", "verification-judge.js", "rework-loop.js", "memory.js", "conventions.js", "dependency-intel.js", "constraints.js", "self-review.js", "learning-loop.js", "regression.js", "experiment.js", "evidence.js", "replication.js", "validation-intel.js", "report-gap.js", "feedback-store.js", "feedback-command.js", "agent-paths.js", "version-resolver.js", "config-resolver.js", "context-feedback.js", "context-metrics.js", "context-quality.js"];
+  // Runtime payload = the transitive closure of the runtime entrypoints
+  // (scripts/runtime-payload.js), not a hand-maintained file list: a host must
+  // be able to run what it depends on. Missing modules are reported instead of
+  // silently producing a half-working install.
+  const payload = runtimePayload.plan(ROOT);
   const runtimeScriptDest = path.join(destRoot, "runtime", "scripts");
   fs.mkdirSync(runtimeScriptDest, { recursive: true });
-  for (const name of runtimeScripts) {
-    const src = path.join(ROOT, "scripts", name);
-    if (fs.existsSync(src)) fs.copyFileSync(src, path.join(runtimeScriptDest, name));
+  for (const name of payload.scripts) {
+    fs.copyFileSync(path.join(ROOT, "scripts", name), path.join(runtimeScriptDest, name));
+  }
+  if (payload.missingScripts.length > 0) {
+    console.log(`warning: runtime payload incomplete, missing scripts: ${payload.missingScripts.join(", ")}`);
   }
   const runtimeConfigDest = path.join(destRoot, "runtime", "config");
   fs.mkdirSync(runtimeConfigDest, { recursive: true });
-  for (const name of ["runtime-v2.json", "verification-v2.json", "routing-v2.json", "memory-v2.json", "impact-v2.json", "risk-v2.json", "conventions-v2.json", "dependencies-v2.json", "constraints-v2.json", "self-review-v2.json", "learning-v2.json", "regression-registry-v2.json", "adaptive-validation-v2.json", "evidence-quality-v2.json", "validation-policy-learning-v2.json", "validation-outcome-attribution-v2.json", "test-effectiveness-v2.json", "causal-evidence-v2.json", "validation-portfolio-v2.json", "evidence-provenance-v2.json", "counterfactual-validation-v2.json", "experiment-design-v2.json", "provenance-reconciliation-v2.json", "experiment-execution-v2.json", "statistical-outcome-v2.json", "reproducibility-v2.json", "evidence-quality-gates-v2.json", "experiment-lifecycle-v2.json", "replication-queue-v2.json", "evidence-retention-v2.json", "replication-worker-v2.json", "evidence-archive-index-v2.json", "worker-result-reconciliation-v2.json", "archive-integrity-v2.json", "technology-baseline.json"]) {
+  for (const name of payload.configs) {
     const src = path.join(ROOT, "config", name);
     if (fs.existsSync(src)) fs.copyFileSync(src, path.join(runtimeConfigDest, name));
+  }
+  // Agent configs are resolved by id at runtime, so the (small, fixed) set is
+  // shipped whole — a documented exception to the static scan.
+  for (const name of payload.agentConfigs) {
+    const src = path.join(ROOT, "config", name);
+    if (!fs.existsSync(src)) continue;
+    const dest = path.join(runtimeConfigDest, name);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.copyFileSync(src, dest);
   }
   counts["runtime"] = countFiles(path.join(destRoot, "runtime"));
 

@@ -8,11 +8,16 @@
 const fs = require("fs");
 const path = require("path");
 const versionResolver = require("./version-resolver");
+const { resolveLayerRoot } = require("./agent-paths");
 
 const ROOT = path.resolve(__dirname, "..");
+// Two independent roots: runtime content (scripts/, config/) and framework
+// layers (triggers/, rules/, personas/, skills/). They are the same directory
+// in a checkout and different directories in an installed host.
+const LAYER_ROOT = resolveLayerRoot() || ROOT;
 const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, "config", "routing-v2.json"), "utf8"));
-const TRIGGER_DIR = path.join(ROOT, "triggers");
-const MEMORY_ROOT = path.join(ROOT, "memory");
+const TRIGGER_DIR = path.join(LAYER_ROOT, "triggers");
+const MEMORY_ROOT = path.join(LAYER_ROOT, "memory");
 const MEMORY_CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, "config", "memory-v2.json"), "utf8"));
 
 function walkMemory(dir) {
@@ -39,7 +44,7 @@ function retrieveMemory(task) {
     if (hay.includes("confidence: high")) score += 2;
     if (hay.includes("priority: critical")) score += 3;
     else if (hay.includes("priority: high")) score += 2;
-    if (score >= MEMORY_CONFIG.minimumScore) records.push({ ref: path.relative(ROOT, file).replace(/\\/g, "/"), score, excerpt: body.replace(/\s+/g, " ").trim().slice(0, 180) });
+    if (score >= MEMORY_CONFIG.minimumScore) records.push({ ref: path.relative(LAYER_ROOT, file).replace(/\\/g, "/"), score, excerpt: body.replace(/\s+/g, " ").trim().slice(0, 180) });
   }
   return records.sort((a, b) => b.score - a.score || a.ref.localeCompare(b.ref)).slice(0, MEMORY_CONFIG.defaultLimit);
 }
@@ -166,7 +171,7 @@ function refPath(ref, type) {
   let p = ref;
   if (type === "persona" || type === "personas") p = p.replace(/\.md$/, "");
   else p = p.replace(/\.md$/, "");
-  return path.join(ROOT, roots[type === "persona" || type === "personas" ? "personas" : type], p + ".md");
+  return path.join(LAYER_ROOT, roots[type === "persona" || type === "personas" ? "personas" : type], p + ".md");
 }
 
 function tokensForRefs(refs) {
@@ -198,7 +203,7 @@ function parseFrontmatterFile(p) {
 }
 
 function skillTier(ref) {
-  const p = path.join(ROOT, "skills", ref + ".md");
+  const p = path.join(LAYER_ROOT, "skills", ref + ".md");
   if (!fs.existsSync(p)) return CONFIG.tiering?.defaultMissingTier || "extended";
   const fm = parseFrontmatterFile(p);
   return fm.tier || CONFIG.tiering?.defaultMissingTier || "extended";
@@ -238,7 +243,7 @@ function selectTaskSkills(trigger, task, alreadyLoaded, taskType) {
   const scored = candidates.map(ref => {
     const clean = ref.replace(/\.md$/, "");
     if (alreadyLoaded.has(clean)) return null;
-    const p = path.join(ROOT, "skills", clean + ".md");
+    const p = path.join(LAYER_ROOT, "skills", clean + ".md");
     const fm = parseFrontmatterFile(p);
     const hay = `${clean} ${fm.description || ""} ${(fm.tags || []).join(" ")}`.toLowerCase();
     const tier = skillTier(clean);
@@ -264,14 +269,14 @@ function selectTaskSkills(trigger, task, alreadyLoaded, taskType) {
 
 
 function selectPersonaSkills(persona, task, taskType, complexity) {
-  const p = path.join(ROOT, "personas", persona + ".md");
+  const p = path.join(LAYER_ROOT, "personas", persona + ".md");
   if (!fs.existsSync(p)) return [];
   const fm = parseFrontmatterFile(p);
   const candidates = (fm.skills || []).map(x => x.replace(/\.md$/, ""));
   const lower = task.toLowerCase();
   const scored = candidates.map(ref => {
     const tier = skillTier(ref);
-    const sfm = parseFrontmatterFile(path.join(ROOT, "skills", ref + ".md"));
+    const sfm = parseFrontmatterFile(path.join(LAYER_ROOT, "skills", ref + ".md"));
     const hay = `${ref} ${sfm.description || ""} ${(sfm.tags || []).join(" ")}`.toLowerCase();
     let score = tier === "core" ? 20 : 0;
     for (const word of lower.split(/[^a-zа-я0-9_-]+/i).filter(w => w.length >= 4)) if (hay.includes(word)) score += 5;
@@ -429,7 +434,7 @@ function main() {
   // Load persona rules/standards plus a tier-aware skill slice. Core skills are
   // eligible by default; extended skills enter for high-complexity tasks.
   for (const persona of personas) {
-    const p = path.join(ROOT, "personas", persona + ".md");
+    const p = path.join(LAYER_ROOT, "personas", persona + ".md");
     if (!fs.existsSync(p)) continue;
     const fm = parseFrontmatterFile(p);
     include.skills ||= [];
