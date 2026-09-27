@@ -5,7 +5,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { tokenize } = require('./secure-command');
+const { tokenize, resolveSpawn } = require('./secure-command');
 const ROOT = path.resolve(__dirname, '..');
 const RUNTIME_CONFIG = load(path.join(ROOT, 'config/runtime-v2.json'));
 function arg(name, fallback = null) { const p = `${name}=`; const hit = process.argv.find(a => a.startsWith(p)); return hit ? hit.slice(p.length) : fallback; }
@@ -35,8 +35,91 @@ function runtimeEvidence(project) {
 }
 function avg(xs) { const v = xs.filter(Number.isFinite); return v.length ? Number((v.reduce((a,b)=>a+b,0)/v.length).toFixed(2)) : null; }
 function median(xs) { const v = xs.filter(Number.isFinite).sort((a,b)=>a-b); if (!v.length) return null; const m=Math.floor(v.length/2); return v.length%2?v[m]:Number(((v[m-1]+v[m])/2).toFixed(2)); }
-function render(cmd, task, project, result) { return cmd.replaceAll('{task}', task).replaceAll('{project}', project).replaceAll('{result}', result); }
-function run(cmd, cwd) { const s=Date.now(); const [file,...args]=tokenize(cmd); const r=spawnSync(file,args,{cwd,encoding:'utf8',timeout:30*60*1000,maxBuffer:16*1024*1024}); return {exitCode:r.status,durationMs:Date.now()-s,stdout:(r.stdout||'').slice(-6000),stderr:(r.stderr||'').slice(-6000)}; }
+
+// ── Mode-neutral workspace metrics ────────────────────────────────────────
+// A baseline run produces no FAIF state, so comparing the two variants requires
+// measurements that come from the workspace itself rather than from the runtime.
+// These are identical for both variants and are therefore the fair comparison
+// surface; the FAIF-state metrics below stay as FAIF-only detail.
+function git(dir, args) { const r = spawnSync('git', args, { cwd: dir, encoding: 'utf8' }); return r.status === 0 ? (r.stdout || '') : ''; }
+function workspaceMetrics(dir) {
+  const changed = new Set(); let added = 0; let removed = 0;
+  const numstat = git(dir, ['diff', '--numstat', 'HEAD']);
+  for (const line of numstat.split('\n').filter(Boolean)) {
+    const [a, r, file] = line.split('\t');
+    if (!file) continue;
+    changed.add(file); added += Number(a) || 0; removed += Number(r) || 0;
+  }
+  // untracked files count as changed, with their whole content counted as added
+  for (const line of git(dir, ['ls-files', '--others', '--exclude-standard']).split('\n').filter(Boolean)) {
+    if (line.startsWith('.faif/') || line.startsWith('.cline/') || line.startsWith('node_modules/')) continue;
+    changed.add(line);
+    try { added += fs.readFileSync(path.join(dir, line), 'utf8').split('\n').length; } catch {}
+  }
+  return { changedFiles: changed.size, linesAdded: added, linesRemoved: removed, changedFileList: [...changed].sort() };
+}
+function ensureRepo(dir) {
+  if (fs.existsSync(path.join(dir, '.git'))) return;
+  const opts = ['-c','user.email=benchmark@faif.invalid','-c','user.name=FAIF Benchmark'];
+  spawnSync('git', ['init', '-q'], { cwd: dir, encoding: 'utf8' });
+  spawnSync('git', ['add', '-A'], { cwd: dir, encoding: 'utf8' });
+  spawnSync('git', [...opts, 'commit', '-qm', 'benchmark fixture: initial state'], { cwd: dir, encoding: 'utf8' });
+}
+// The gate is the fixture's own verification, run byte-identically for both
+// variants after the agent finishes. Its exit code is the completion signal.
+function runGate(dir, verifyCommand) {
+  if (!verifyCommand) return { status: 'NO_GATE', reason: 'task declares no verify command' };
+  const r = run(verifyCommand, dir);
+  return { command: verifyCommand, exitCode: r.exitCode, passed: r.exitCode === 0, stdoutTail: (r.stdout || '').trim().split('\n').slice(-6) };
+}
+// Placeholders available to an agent profile: the task text, the task id, the run
+// directory, the runtime state path, and {root} — this repository. A profile must
+// use {root} for any repo-relative script, because the command is executed with the
+// *run directory* as its working directory, so a bare relative path would not resolve.
+// {taskId} exists because the task text is natural language and deliberately carries
+// no id: a stub agent has no other way to know which task it was handed.
+//
+// {root} and {project} are emitted with forward slashes. On Windows an absolute
+// path contains backslashes, which are invalid escape characters inside a JSON
+// string — an agent profile that embeds either one in a JSON argv array would
+// fail to parse. Node and git both accept forward slashes, so the substitution
+// stays portable. The recorded run directory is untouched: only the rendered
+// command is normalised.
+function render(cmd, task, project, result, taskId) {
+  const posix = (p) => String(p).replace(/\\/g, '/');
+  return cmd.replaceAll('{task}', task).replaceAll('{project}', posix(project))
+    .replaceAll('{result}', result).replaceAll('{root}', posix(ROOT))
+    .replaceAll('{taskId}', taskId || '');
+}
+// Resolve a bare program name to the file that will actually be executed.
+// Without this, a Windows npm shim (`cline` → `cline.cmd`) is passed to spawn as a
+// bare name, never gains an extension, and fails to start — a harness failure that
+// would be silently recorded as "the agent did nothing". The lookup is by PATH and
+// the repo's own PATHEXT, and it never consults a shell, so quoting is unaffected.
+function resolveProgram(file, env = process.env) {
+  if (file.includes('/') || file.includes('\\') || path.extname(file)) return file;
+  const dirs = (env.PATH || env.Path || '').split(path.delimiter).filter(Boolean);
+  const exts = (env.PATHEXT || '.COM;.EXE;.BAT;.CMD').split(';').filter(Boolean);
+  // On Windows the PATHEXT candidates come first and the bare name comes last: an
+  // npm global dir holds both a POSIX shell shim (extensionless) and `cline.cmd`,
+  // and picking the shim yields a file CreateProcess cannot execute at all.
+  const candidates = process.platform === 'win32'
+    ? [...exts.map((e) => file + e.toLowerCase()), file]
+    : [file];
+  for (const dir of dirs) {
+    for (const candidate of candidates) {
+      const full = path.join(dir, candidate);
+      try { if (fs.statSync(full).isFile()) return full; } catch {}
+    }
+  }
+  return file;
+}
+function run(cmd, cwd) {
+  const s=Date.now(); const [file,...args]=tokenize(cmd);
+  const target=resolveSpawn(resolveProgram(file), args);
+  const r=spawnSync(target.file,target.args,{cwd,encoding:'utf8',timeout:30*60*1000,maxBuffer:16*1024*1024});
+  return {exitCode:r.status,durationMs:Date.now()-s,stdout:(r.stdout||'').slice(-6000),stderr:(r.stderr||'').slice(-6000)};
+}
 function metrics(resultPath) { if (!fs.existsSync(resultPath)) return null; try { const s=load(resultPath); const a=s.attempts?.at(-1)||{}; const contextMetrics=s.context?.metrics||s.contextMetrics||null; return {status:s.status||'UNKNOWN',verification:a.verification?.status||'UNKNOWN',selfReview:a.selfReview?.status||'UNKNOWN',attempts:s.attempts?.length||0,changedFiles:s.impact?.changedFiles?.length||0,contextTokens:s.route?.budget?.estimatedTokens??s.context?.budget?.estimatedTokens??null,contextEfficiency:contextMetrics?.quality?.contextEfficiency??null,contextCoverage:contextMetrics?.coverage?.signalCoverage??null,decisionTraceSchema:s.decisionTrace?.schemaVersion??s.route?.decisionTrace?.schemaVersion??null,verificationMetrics:s.verificationMetrics||a.verificationMetrics||null}; } catch { return null; } }
 function main(){
   const manifest=load(path.resolve(ROOT,arg('--manifest','benchmarks/tasks.json')));
@@ -67,13 +150,34 @@ function main(){
     const source=path.resolve(ROOT,task.project);
     if(!fs.existsSync(source)) throw new Error(`Benchmark project not found: ${task.project}`);
     fs.cpSync(source,dir,{recursive:true});
+    ensureRepo(dir);
     const result=path.join(dir,RUNTIME_CONFIG.stateFile);
     const row={taskId:task.id,variant,rep,project:dir,sourceProject:task.project,sourceFingerprint:fingerprint(source)};
     if(!execute||!command||command.startsWith('YOUR_')) { row.status='NOT_RUN'; row.reason=!execute?'plan-only':'agent-command-not-configured'; report.runs.push(row); continue; }
-    const r=run(render(command,task.task,dir,result),dir); row.status=r.exitCode===0?'COMMAND_PASS':'COMMAND_FAIL'; row.commandResult=r; row.metrics=metrics(result); row.runtimeEvidence=runtimeEvidence(dir); report.runs.push(row);
+    const r=run(render(command,task.task,dir,result,task.id),dir); row.status=r.exitCode===0?'COMMAND_PASS':'COMMAND_FAIL'; row.commandResult=r; row.metrics=metrics(result); row.runtimeEvidence=runtimeEvidence(dir);
+    // Mode-neutral measurements, taken after the agent finished and identical for both variants.
+    row.workspace=workspaceMetrics(dir); row.gate=runGate(dir,task.verify); row.agentDurationMs=r.durationMs;
+    report.runs.push(row);
   }
-  const comparable=[]; for(const task of manifest.tasks||[]) for(let rep=1;rep<=reps;rep++){const b=report.runs.find(x=>x.taskId===task.id&&x.rep===rep&&x.variant==='baseline');const f=report.runs.find(x=>x.taskId===task.id&&x.rep===rep&&x.variant==='faif');if(b?.metrics&&f?.metrics) comparable.push({taskId:task.id,rep,b,f});}
-  const summarize=v=>{const rows=comparable.map(x=>x[v].metrics);return {verificationPassRate:rows.length?Number((rows.filter(x=>x.verification==='PASS').length/rows.length).toFixed(3)):null,avgAttempts:avg(rows.map(x=>x.attempts)),medianAttempts:median(rows.map(x=>x.attempts)),avgChangedFiles:avg(rows.map(x=>x.changedFiles)),medianChangedFiles:median(rows.map(x=>x.changedFiles)),avgContextTokens:avg(rows.map(x=>x.contextTokens)),avgContextEfficiency:avg(rows.map(x=>x.contextEfficiency)),avgContextCoverage:avg(rows.map(x=>x.contextCoverage)),decisionTraceCoverage:rows.length?Number((rows.filter(x=>x.decisionTraceSchema===1).length/rows.length).toFixed(3)):null,verificationGatePassRate:avg(rows.map(x=>x.verificationMetrics?.gatePassRate)),reworkRate:rows.length?Number((rows.filter(x=>x.attempts>1||x.verificationMetrics?.reworkExecuted).length/rows.length).toFixed(3)):null,evidenceCompleteness:avg(rows.map(x=>x.verificationMetrics?.evidenceCompleteness)),acceptanceGateRate:rows.length?Number((rows.filter(x=>x.verificationMetrics?.acceptanceGate).length/rows.length).toFixed(3)):null};};
+  // Comparable = both variants produced an actual gate verdict. A baseline run has
+  // no FAIF state, so the gate and the workspace diff — not the runtime metrics —
+  // are the only surface on which the two workflows can honestly be compared.
+  // `passed !== undefined` is the test for a verdict that really ran: a task with no
+  // `verify` command yields a NO_GATE placeholder, and counting that as a comparison
+  // would report a pass rate for a task nobody measured.
+  const measured = (row) => row && row.gate && row.gate.passed !== undefined;
+  const comparable=[]; for(const task of manifest.tasks||[]) for(let rep=1;rep<=reps;rep++){const b=report.runs.find(x=>x.taskId===task.id&&x.rep===rep&&x.variant==='baseline');const f=report.runs.find(x=>x.taskId===task.id&&x.rep===rep&&x.variant==='faif');if(measured(b)&&measured(f)) comparable.push({taskId:task.id,rep,b,f});}
+  const summarize=v=>{const rows=comparable.map(x=>x[v]);const ws=rows.map(x=>x.workspace||{});const fm=rows.map(x=>x.metrics).filter(Boolean);return {
+    runs:rows.length,
+    gatePassRate:rows.length?Number((rows.filter(x=>x.gate.passed).length/rows.length).toFixed(3)):null,
+    agentExitPassRate:rows.length?Number((rows.filter(x=>x.status==='COMMAND_PASS').length/rows.length).toFixed(3)):null,
+    medianChangedFiles:median(ws.map(x=>x.changedFiles)),medianLinesAdded:median(ws.map(x=>x.linesAdded)),medianLinesRemoved:median(ws.map(x=>x.linesRemoved)),
+    medianAgentDurationMs:median(rows.map(x=>x.agentDurationMs)),
+    // FAIF-only detail: available for the FAIF variant, structurally absent for baseline.
+    faifVerificationPassRate:fm.length?Number((fm.filter(x=>x.verification==='PASS').length/fm.length).toFixed(3)):null,
+    faifReworkRate:fm.length?Number((fm.filter(x=>x.attempts>1).length/fm.length).toFixed(3)):null,
+    faifMedianAttempts:median(fm.map(x=>x.attempts)),
+  };};
   report.summary={totalRuns:report.runs.length,comparablePairs:comparable.length,baseline:summarize('b'),faif:summarize('f')};
   report.finishedAt=new Date().toISOString(); fs.writeFileSync(path.join(out,'matrix-report.json'),JSON.stringify(report,null,2)+'\n');
   console.log(`FAIF benchmark matrix ${report.mode}: ${report.runs.length} runs, ${comparable.length} comparable pairs`); console.log(`Report: ${path.relative(ROOT,path.join(out,'matrix-report.json'))}`);

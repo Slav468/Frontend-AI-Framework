@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "stub",
+  "description": "DRY-RUN plumbing check. A deterministic stub agent applies the reference solution, so the harness, the gate, the git metrics and the FAIF protocol are exercised without spending model calls. Never used for reported results.",
+  "repetitions": 1,
+  "agents": {
+    "baseline": {
+      "command": "node {root}/benchmarks/stub-agent.js \"{task}\" --project={project} --task-id={taskId}"
+    },
+    "faif": {
+      "command": "node {root}/benchmarks/faif-run.js \"{task}\" --project={project} --agent-command-argv='[\"node\",\"{root}/benchmarks/stub-agent.js\",\"__FAIF_TASK__\",\"--project={project}\",\"--task-id={taskId}\"]'"
+    }
+  }
+}

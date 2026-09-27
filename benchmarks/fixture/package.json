@@ -1,0 +1,20 @@
+{
+  "name": "faif-benchmark-fixture",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hermetic benchmark fixture. React 18 + TypeScript 5 per the FAIF Greenfield Guaranteed Set. The logic modules are plain CommonJS on purpose so the verification gate can exercise real behaviour with no installed dependencies.",
+  "scripts": {
+    "test": "node smoke.js",
+    "typecheck": "node gates.js typecheck",
+    "lint": "node gates.js lint",
+    "build": "node gates.js build",
+    "gate": "node gate.js"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "typescript": "5.7.2"
+  }
+}

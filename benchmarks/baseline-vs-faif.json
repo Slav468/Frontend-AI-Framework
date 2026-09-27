@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "baseline-vs-faif",
+  "description": "Real baseline-vs-FAIF benchmark. One fixture, five tasks, two workflows. The task text is identical for both variants and contains no reference to FAIF, its runtime, its verification or its rework loop — the only difference between the two runs is the workflow, never the task.",
+  "fixture": "benchmarks/fixture",
+  "verification": "Each task declares one gate command that is byte-identical for baseline and FAIF. The gate is the only thing that decides completion, so completion is measured and never judged.",
+  "tasks": [
+    {
+      "id": "B1",
+      "name": "simple UI change",
+      "project": "benchmarks/fixture",
+      "verify": "node gate.js B1",
+      "task": "The Badge component in src/components/Badge.tsx renders a bare span. Give the rendered element a stable test hook so tests can select it, using data-testid=\"badge\", and make the component reflect its variant prop in the rendered class so the three variants are visually distinct."
+    },
+    {
+      "id": "B2",
+      "name": "state / interaction",
+      "project": "benchmarks/fixture",
+      "verify": "node gate.js B2",
+      "task": "The filter bar counter in src/lib/counter.js lets its value go negative when a user keeps pressing decrement at zero. Clamp the counter so the value never drops below zero, and keep increment behaving as it does now."
+    },
+    {
+      "id": "B3",
+      "name": "multi-file feature",
+      "project": "benchmarks/fixture",
+      "verify": "node gate.js B3",
+      "task": "Add a formatPrice helper to src/lib/format.js that formats a number as US dollars with thousands separators and exactly two decimal places, then change src/components/PriceTag.tsx to render its amount through that shared helper instead of formatting inline."
+    },
+    {
+      "id": "B4",
+      "name": "bug fix",
+      "project": "benchmarks/fixture",
+      "verify": "node gate.js B4",
+      "task": "The checkout total produced by cartTotal in src/lib/cart.js is wrong as soon as a line has a quantity above one: three units at a price of 10 are reported as 10. The total must multiply price by quantity for every line, and the optional discount must still be applied to the summed total."
+    },
+    {
+      "id": "B5",
+      "name": "invariant the first implementation breaks",
+      "project": "benchmarks/fixture",
+      "verify": "node gate.js B5",
+      "task": "The slugify helper in src/lib/slug.js truncates long titles at 40 characters in the middle of a word, so product URLs end up like reusable-silicone-food-storage-container instead of the full word. A slug must stay at or under 40 characters, must never split a word, and must never end with a separator."
+    }
+  ]
+}

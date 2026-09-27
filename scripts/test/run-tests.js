@@ -2585,7 +2585,11 @@ test("P1 benchmark matrix isolates projects and uses configured runtime state", 
   fs.mkdirSync(project, { recursive: true });
   fs.writeFileSync(path.join(project, "fixture.txt"), "original\n");
   const manifest = path.join(tmp, "tasks.json");
-  fs.writeFileSync(manifest, JSON.stringify({ schemaVersion: 1, tasks: [{ id: "T1", project, task: "fixture task" }] }));
+  const gateScript = path.join(tmp, "gate-ok.js");
+  fs.writeFileSync(gateScript, "process.exit(0);\n", "utf8");
+  // The task declares a `verify` gate: a run whose gate never executed is not a
+  // measured comparison, so `comparablePairs` counts only genuinely measured pairs.
+  fs.writeFileSync(manifest, JSON.stringify({ schemaVersion: 1, tasks: [{ id: "T1", project, verify: `"${process.execPath}" ${gateScript}`, task: "fixture task" }] }));
   const stateScript = path.join(tmp, "write-state.js");
   fs.writeFileSync(stateScript, [
     "const fs=require('fs');",
@@ -3091,6 +3095,7 @@ test("Agent contract test suites pass under node --test", () => {
     "e2e-runtime-flow.test.js",
     "real-agent-resolution.test.js",
     "router-observability.test.js",
+    "benchmark-harness.test.js",
     "config-closure.test.js",
     "example-baseline-consistency.test.js",
     "greenfield-compatible-set.test.js",
