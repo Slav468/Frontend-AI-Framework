@@ -32,6 +32,21 @@ Preserved:
 
 The framework package version remains `1.4.9` for compatibility; v2 is implemented as an additive routing and memory layer rather than a destructive rewrite.
 
+## Real-agent provider-neutral E2E
+
+The canonical real-agent lifecycle harness is provider-neutral. `scripts/test/e2e-real-agent.js` no longer requires GitHub Copilot or discovers a provider-specific loader.
+
+Host integration uses:
+
+- `FAIF_HOST_AGENT_COMMAND` — host-owned shell-free command template containing `{task}`;
+- `FAIF_REAL_AGENT_ID` — isolated fixture agent id (defaults to `primary`);
+- Windows Cline CLI host-command example: `cline.cmd --yolo --json -c "{project}" "{task}"`; this remains host-owned and is not hardcoded into FAIF runtime configuration.
+- `FAIF_REAL_AGENT_LABEL` — human-readable label for reports.
+
+The same lifecycle assertions can therefore be exercised by Cline CLI, Copilot CLI, or another compatible host-owned coding-agent process. Provider-specific flags remain outside FAIF.
+
+The harness still requires the real process boundary and verifies initial verification failure, rework, final verification acceptance, event ordering, run-id correlation, event schema, lifecycle completion, and runtime integrity.
+
 ## 1. Deterministic task routing
 
 Added:
@@ -1406,3 +1421,25 @@ real baseline-vs-FAIF execution reproducible across multiple repetitions. The
 matrix isolates every task/variant/repetition, retains raw command output and
 summarizes independently observable metrics. It does not declare a winner or
 invent measurements. Actual execution remains an external coding-agent step.
+
+## Agent Global + Project Installation Contract
+
+Added `config/agent-installation-v1.json` and `scripts/agent-installation.js` to
+make installation scope explicit.
+
+The contract distinguishes:
+
+- **Global** — mandatory daily-use baseline, including only `core` skills.
+- **Project** — project-specific native integration and configuration; it does
+  not require copying the global core set.
+- **Project-agent** — agent-specific project overrides under `.faif/config/agents/`.
+- **Task** — in-memory runtime overrides.
+
+`scripts/install-agent.js` now supports `--scope=global|project|both` and
+`--both`. Global installs use the contract's core skill tier. A Cline project
+install no longer mutates the global `~/.cline/skills` directory; this avoids
+leaking project-specific skills between projects. Cline's native Skills remain
+global-only while project-specific selection remains in FAIF's canonical
+configuration/context layer.
+
+New regression coverage is in `scripts/test/agent-installation.test.js`.
