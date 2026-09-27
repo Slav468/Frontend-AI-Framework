@@ -2,6 +2,17 @@
 
 ## 1.5.2 (unreleased)
 
+### Added — Host → Framework feedback loop (A9)
+
+- `scripts/feedback-store.js`: canonical, agent-agnostic feedback store — host records live at `.faif/feedback/{gaps,lessons,incidents}/GAP|LES|INC-YYYYMMDD-NNN.json` with the fixed field set (id, createdAt, source, project, type, severity, component, problem, evidence, impact, proposedResolution, status); resolution order `FAIF_FEEDBACK_DIR` → nearest `.faif/` → none.
+- `scripts/report-gap.js` host mode: in an installed host, `--add/--list/--resolve` (and the interactive prompt) write structured records to the local store; the framework repo keeps its legacy `docs/gaps.md` behavior unchanged. New flags `--type=gap|lesson|incident`, `--component`, `--severity`, `--impact`, `--source`.
+- `scripts/feedback-command.js` + `faif feedback <list|export>` route: export copies records to the framework inbox `docs/feedback/inbox/` idempotently by id (same id + same content → skipped; different content → CONFLICT, never overwritten); no configured target → `DEFERRED` with records kept local, exit 0.
+- `scripts/install-agent.js` project installs now ship `report-gap.js`, `feedback-store.js`, `feedback-command.js` in `<adapter>/runtime/scripts/`, provision `.faif/feedback/{gaps,lessons,incidents}` plus `.faif/config/feedback.json` (`frameworkRoot` = install source), and add an additive `report-gap` npm script to the host `package.json` when missing.
+- `scripts/doctor.js` reports the feedback capability (`storage` / `report-gap` / `export capability` / `framework feedback target`) — informational only; `NOT CONFIGURED` is a valid state and never blocks.
+- `commands/report-gap.md` documents both modes honestly (host store + export; framework log), replacing instructions that referenced resources missing in installed hosts.
+- Pipeline stays human-in-the-loop: export only adds inbox files — rules, skills, personas, workflows, policies and runtime are never modified automatically.
+- Tests: `scripts/test/feedback.test.js` (11 tests: create/structure/id-uniqueness/rerun-no-duplicates/local storage/export/DEFERRED/idempotent re-export/corrupt records/missing store/install→report-gap→export→inbox E2E), registered in the `npm test` suite list.
+
 ### Added — Configuration Layer (agent configuration composition)
 
 - Added a five-layer Configuration Layer: Framework Global (`config/agents/global.config.json`) < Agent Defaults (`config/agents/<agentId>.config.json`) < Project (`.faif/config/project.config.json`) < Project+Agent (`.faif/config/agents/<agentId>.config.json`) < Task/runtime overrides. See `docs/CONFIGURATION-LAYER.md`.

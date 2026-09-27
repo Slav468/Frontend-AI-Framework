@@ -200,7 +200,7 @@ function main() {
   // Install the host-native bootstrap. It is created only when the host entrypoint
   // does not already exist, so user-authored instructions are never overwritten.
   const projectRoot = args.global ? process.cwd() : (args.cwd || targetArg || process.cwd());
-  const runtimeScripts = ["agent-executor.js", "runtime.js", "context-engine.js", "repo-intel.js", "route-task.js", "verification.js", "verification-judge.js", "rework-loop.js", "memory.js", "conventions.js", "dependency-intel.js", "constraints.js", "self-review.js", "learning-loop.js", "regression.js", "experiment.js", "evidence.js", "replication.js", "validation-intel.js"];
+  const runtimeScripts = ["agent-executor.js", "runtime.js", "context-engine.js", "repo-intel.js", "route-task.js", "verification.js", "verification-judge.js", "rework-loop.js", "memory.js", "conventions.js", "dependency-intel.js", "constraints.js", "self-review.js", "learning-loop.js", "regression.js", "experiment.js", "evidence.js", "replication.js", "validation-intel.js", "report-gap.js", "feedback-store.js", "feedback-command.js"];
   const runtimeScriptDest = path.join(destRoot, "runtime", "scripts");
   fs.mkdirSync(runtimeScriptDest, { recursive: true });
   for (const name of runtimeScripts) {
@@ -214,6 +214,53 @@ function main() {
     if (fs.existsSync(src)) fs.copyFileSync(src, path.join(runtimeConfigDest, name));
   }
   counts["runtime"] = countFiles(path.join(destRoot, "runtime"));
+
+  // A9: host feedback store. A project install provisions the local,
+  // agent-agnostic feedback store (.faif/feedback/{gaps,lessons,incidents}),
+  // records where this installation came from so `feedback-command.js export`
+  // can find the framework inbox, and wires `npm run report-gap` when the
+  // host has a package.json (additive: an existing script is never touched).
+  // Global installs skip this — they have no project to report from.
+  if (!args.global) {
+    const feedbackRoot = path.join(projectRoot, ".faif", "feedback");
+    for (const typeDir of ["gaps", "lessons", "incidents"]) {
+      fs.mkdirSync(path.join(feedbackRoot, typeDir), { recursive: true });
+    }
+    const fbConfigPath = path.join(projectRoot, ".faif", "config", "feedback.json");
+    fs.mkdirSync(path.dirname(fbConfigPath), { recursive: true });
+    let fbConfig = {};
+    if (fs.existsSync(fbConfigPath)) {
+      try {
+        fbConfig = JSON.parse(fs.readFileSync(fbConfigPath, "utf8"));
+      } catch (err) {
+        fbConfig = {};
+      }
+    }
+    fbConfig.schemaVersion = 1;
+    fbConfig.frameworkRoot = ROOT;
+    fbConfig.updatedAt = new Date().toISOString();
+    fs.writeFileSync(fbConfigPath, JSON.stringify(fbConfig, null, 2) + "\n", "utf8");
+    console.log(`feedback store: ${path.relative(projectRoot, feedbackRoot) || feedbackRoot} (export target: ${ROOT})`);
+
+    const hostPkgPath = path.join(projectRoot, "package.json");
+    const hostReportGap = path.join(destRoot, "runtime", "scripts", "report-gap.js");
+    const hostReportGapRel = path.relative(projectRoot, hostReportGap).split(path.sep).join("/");
+    if (fs.existsSync(hostPkgPath)) {
+      try {
+        const hostPkg = JSON.parse(fs.readFileSync(hostPkgPath, "utf8"));
+        hostPkg.scripts = hostPkg.scripts || {};
+        if (!hostPkg.scripts["report-gap"]) {
+          hostPkg.scripts["report-gap"] = "node " + hostReportGapRel;
+          fs.writeFileSync(hostPkgPath, JSON.stringify(hostPkg, null, 2) + "\n", "utf8");
+          console.log(`npm script added: report-gap -> node ${hostReportGapRel}`);
+        }
+      } catch (err) {
+        console.log(`warning: could not add report-gap npm script (${err.message}); run: node ${hostReportGapRel} --add ...`);
+      }
+    } else {
+      console.log(`note: no package.json at ${projectRoot}; run feedback with: node ${hostReportGapRel} --add ...`);
+    }
+  }
   // Bootstrap target: per-project installs write <project>/.cline/rules/...;
   // global cline installs must land in the agent home itself (~/.cline/rules/),
   // not in the cwd — otherwise doctor reports "runtime bootstrap missing".

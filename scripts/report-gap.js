@@ -18,11 +18,29 @@
 const fs = require("fs");
 const path = require("path");
 const readline = require("readline/promises");
+const feedback = require("./feedback-store");
 
 const ROOT = path.resolve(__dirname, "..");
 const GAPS_FILE = process.env.FAIF_GAPS_FILE
   ? path.resolve(process.env.FAIF_GAPS_FILE)
   : path.join(ROOT, "docs", "gaps.md");
+
+// Mode detection: this script exists in two installations.
+//   - framework repo  → ROOT/package.json is frontend-ai-framework and the
+//     canonical log docs/gaps.md is the target (legacy behavior, unchanged).
+//   - installed host  → the copy under <adapter>/runtime/scripts/ has no
+//     framework package.json next to it; records go to the local, structured
+//     feedback store (.faif/feedback/<type>/) for later export to FAIF.
+function hostMode() {
+  if (process.env.FAIF_FEEDBACK_DIR) return true;
+  if (process.env.FAIF_GAPS_FILE) return false;
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+    return pkg.name !== "frontend-ai-framework";
+  } catch (err) {
+    return true;
+  }
+}
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 
@@ -161,10 +179,135 @@ function addNonInteractive(args) {
   return 0;
 }
 
+// ── Host mode (installed projects) ────────────────────────────────────────
+// Records land in <project>/.faif/feedback/<type>/ as structured JSON with
+// the full feedback schema; `feedback-command.js export` ships them to the
+// framework inbox later. Same flags as the framework log for muscle memory:
+//   --add "<task>" "<missing>" ["<context>"] ["<expected>"]
+//     [--type=gap|lesson|incident] [--component=..] [--severity=..]
+//     [--impact=..] [--source=..]
+
+function hostStore() {
+  return feedback.resolveStoreRoot(process.cwd());
+}
+
+function hostParseArgs(args) {
+  const flags = {};
+  const positional = [];
+  for (const arg of args) {
+    const m = arg.match(/^--(type|component|severity|impact|source)=(.*)$/);
+    if (m) flags[m[1]] = m[2];
+    else positional.push(arg);
+  }
+  return { flags: flags, positional: positional };
+}
+
+function hostAdd(args) {
+  const parsed = hostParseArgs(args);
+  const task = parsed.positional[0];
+  const missing = parsed.positional[1];
+  const context = parsed.positional[2] || "";
+  const expected = parsed.positional[3] || "";
+  if (!task || !missing) {
+    console.error(
+      'Usage: report-gap --add "<task>" "<missing>" ["<context>"] ["<expected>"] [--type=gap|lesson|incident] [--component=..] [--severity=..]'
+    );
+    return 1;
+  }
+  const storeRoot = hostStore();
+  if (!storeRoot) {
+    console.error("No .faif store found — install FAIF into this project first (npm run install:agent).");
+    return 1;
+  }
+  const type = parsed.flags.type && feedback.TYPES.includes(parsed.flags.type) ? parsed.flags.type : "gap";
+  let created;
+  try {
+    created = feedback.createEntry(storeRoot, type, {
+      source: parsed.flags.source || "report-gap",
+      component: parsed.flags.component || "general",
+      severity: parsed.flags.severity || "medium",
+      problem: task,
+      evidence: missing + (context ? " — " + context : ""),
+      impact: parsed.flags.impact || "_not provided_",
+      proposedResolution: expected || "_not provided_",
+    });
+  } catch (err) {
+    console.error(err.message);
+    return 1;
+  }
+  console.log(
+    "Recorded " + created.entry.id + " -> " + path.relative(process.cwd(), created.file).split(path.sep).join("/")
+  );
+  console.log("Export to the framework when ready: node " + relativeScript("feedback-command.js") + " export");
+  return 0;
+}
+
+function relativeScript(name) {
+  const rel = path.relative(process.cwd(), path.join(__dirname, name));
+  return (rel || name).split(path.sep).join("/");
+}
+
+function hostList() {
+  const storeRoot = hostStore();
+  if (!storeRoot || !fs.existsSync(storeRoot)) {
+    console.log("No feedback records yet.");
+    return 0;
+  }
+  const listed = feedback.listEntries(storeRoot);
+  if (listed.entries.length === 0) console.log("No feedback records yet.");
+  for (const e of listed.entries) {
+    console.log("[" + e.status + "] " + e.id + " (" + e.type + ") " + e.problem);
+  }
+  for (const c of listed.corrupt) {
+    console.log("WARNING: corrupt record skipped: " + c.file + " (" + c.error + ")");
+  }
+  return 0;
+}
+
+function hostResolve(id) {
+  const storeRoot = hostStore();
+  if (!storeRoot || !feedback.resolveEntry(storeRoot, id)) {
+    console.error("No open record found with id " + id + ".");
+    return 1;
+  }
+  console.log("Marked " + id + " resolved.");
+  return 0;
+}
+
+async function hostInteractive() {
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    const task = (await rl.question("Task that exposed the gap (one line): ")).trim();
+    if (!task) {
+      console.error("No task given — nothing recorded.");
+      return 1;
+    }
+    const missing = (await rl.question("Skill/rule that was missing or insufficient: ")).trim();
+    const context = (await rl.question("Project context (optional): ")).trim();
+    const expected = (await rl.question("What you expected the framework to do (optional): ")).trim();
+    return hostAdd([task, missing || "_not provided_", context, expected]);
+  } finally {
+    rl.close();
+  }
+}
+
 // ── Entry point ─────────────────────────────────────────────────────────────
 
 async function main() {
   const args = process.argv.slice(2);
+  if (hostMode()) {
+    if (args[0] === "--add") return hostAdd(args.slice(1));
+    if (args[0] === "--list") return hostList();
+    if (args[0] === "--resolve") {
+      const id = args[1];
+      if (!id) {
+        console.error("Usage: report-gap --resolve <id>");
+        return 1;
+      }
+      return hostResolve(id);
+    }
+    return hostInteractive();
+  }
   if (args[0] === "--add") return addNonInteractive(args.slice(1));
   if (args[0] === "--list") {
     const entries = listGaps();

@@ -3082,6 +3082,7 @@ test("Agent contract test suites pass under node --test", () => {
     "config-resolver.test.js",
     "agent-adapters-extended.test.js",
     "agent-installation.test.js",
+    "feedback.test.js",
   ];
   for (const suite of suites) {
     const file = path.join(SCRIPTS, "test", suite);

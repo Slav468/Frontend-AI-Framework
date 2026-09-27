@@ -13,6 +13,9 @@
 //     include still resolves (same check `npm run validate:cline` runs on the
 //     repo side). For Cline per-project installs skills live in ~/.cline/skills/
 //     and refscheck runs there instead.
+//   4. feedback capability (A9): local store present, report-gap script
+//     shipped, export capability shipped, framework feedback target —
+//     informational only, NEVER a blocker; "NOT CONFIGURED" is valid.
 //
 // Exit 0 = healthy, exit 1 = stale/broken (reinstall: npm run install:agent).
 
@@ -116,6 +119,58 @@ function main() {
     const diag = diagnostics.diagnose(projectRoot);
     console.log(`diagnostics: ${diag.status} (${diag.summary.total} findings; ${diag.summary.blocked} blocked, ${diag.summary.error} errors, ${diag.summary.warn} warnings)`);
     if (diag.status === "BLOCKED" || diag.status === "ERROR") problems.push(`unified diagnostics: ${diag.status}`);
+  }
+
+  // A9: feedback capability — informational only. A missing store or an
+  // unconfigured framework target never blocks an install: hosts keep records
+  // locally until a target exists, and reinstall provisions the store.
+  const feedbackRoot = candidateProjectRoots
+    .map((c) => path.join(c, ".faif", "feedback"))
+    .find((r) => fs.existsSync(r));
+  const feedbackScriptsDir = path.join(stampDir, "runtime", "scripts");
+  console.log(
+    "feedback storage: " +
+      (feedbackRoot ? "OK (" + feedbackRoot + ")" : "MISSING (reinstall to provision .faif/feedback)")
+  );
+  const reportGapScript = path.join(feedbackScriptsDir, "report-gap.js");
+  const hostPkg = candidateProjectRoots.map((c) => path.join(c, "package.json")).find((p) => fs.existsSync(p));
+  let npmNote = "npm script absent";
+  if (hostPkg) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(hostPkg, "utf8"));
+      npmNote = parsed.scripts && parsed.scripts["report-gap"] ? "npm script OK" : "npm script absent";
+    } catch (err) {
+      npmNote = "npm script unreadable";
+    }
+  }
+  console.log(
+    "report-gap: " +
+      (fs.existsSync(reportGapScript)
+        ? "OK (runtime/scripts/report-gap.js, " + npmNote + ")"
+        : "MISSING (runtime scripts predate feedback loop; reinstall)")
+  );
+  const exportScript = path.join(feedbackScriptsDir, "feedback-command.js");
+  console.log(
+    "export capability: " +
+      (fs.existsSync(exportScript) ? "OK (runtime/scripts/feedback-command.js)" : "WARN unavailable (reinstall)")
+  );
+  const fbConfigPath = candidateProjectRoots
+    .map((c) => path.join(c, ".faif", "config", "feedback.json"))
+    .find((p) => fs.existsSync(p));
+  if (!fbConfigPath) {
+    console.log("framework feedback target: NOT CONFIGURED (valid; set FAIF_HOME or reinstall)");
+  } else {
+    try {
+      const fbConfig = JSON.parse(fs.readFileSync(fbConfigPath, "utf8"));
+      console.log(
+        "framework feedback target: " +
+          (fbConfig.frameworkRoot && fs.existsSync(fbConfig.frameworkRoot)
+            ? "OK (" + fbConfig.frameworkRoot + ")"
+            : "NOT CONFIGURED (feedback.json points at a missing frameworkRoot)")
+      );
+    } catch (err) {
+      console.log("framework feedback target: NOT CONFIGURED (unreadable feedback.json)");
+    }
   }
 
   if (problems.length === 0) {

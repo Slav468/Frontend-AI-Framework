@@ -26,6 +26,7 @@ const routes = {
   'agent-readiness': 'agent-readiness.js',
   install: 'install-agent.js',
   agent: 'agent-command.js',
+  feedback: 'feedback-command.js',
 };
 
 const [command, ...args] = process.argv.slice(2);
