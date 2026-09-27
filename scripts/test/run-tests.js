@@ -3093,6 +3093,7 @@ test("Agent contract test suites pass under node --test", () => {
     "router-observability.test.js",
     "config-closure.test.js",
     "example-baseline-consistency.test.js",
+    "greenfield-compatible-set.test.js",
     "dependency-guardrail.test.js",
     "evidence-cohort.test.js",
     "lite-host.test.js",
