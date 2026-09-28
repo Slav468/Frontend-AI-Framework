@@ -8,7 +8,7 @@ const path = require("path");
 const { exec, spawn } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "..");
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 const REPORT_PATH = path.join(ROOT, "docs", "coverage-report.html");
 
 function openBrowser(url) {
@@ -62,7 +62,7 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, () => {
   const url = `http://localhost:${PORT}/`;
   console.log(`\n  📊 FAIF Coverage Dashboard\n  → ${url}\n  → ${REPORT_PATH}\n`);
-  openBrowser(url);
+  if (process.env.FAIF_NO_OPEN_BROWSER !== "1") openBrowser(url);
 });
 
 // Graceful shutdown
