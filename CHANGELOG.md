@@ -93,7 +93,92 @@ runtime.start → agent-selection → configuration-resolved → routed
 → learning → complete
 ```
 
-### Added — Deterministic end-to-end runtime flow on an installed host
+### Changed — The real-agent E2E is agent-agnostic
+
+`scripts/test/e2e-real-agent.js` was still pinned to Cline: it installed
+`install-agent.js cline`, resolved the payload from `<host>/.cline/runtime`, ignored
+only `.cline/`, and isolated only `CLINE_HOME`. The harness now works the same way
+for Cline, Copilot and any future adapter, through the contracts that already exist:
+
+- **Agent/adapter resolution** (`resolveAgentSpec`) — the agent id comes from the CLI
+  argument (`node scripts/test/e2e-real-agent.js copilot`), `FAIF_REAL_AGENT_ID`, or
+  the documented `primary` default; the adapter is the requested one, the agent id
+  when it is installable, an id inferred from the host command (`copilot …`,
+  `cline.cmd …`), or the Cline default. Installability is read from
+  `config/agent-installation-v1.json`, and the adapter root is resolved from the
+  adapter spec or `config/agents/<id>.config.json` (`nativeConfigDir`) — never from
+  a hardcoded provider list. `FAIF_REAL_AGENT_ADAPTER` overrides the adapter for a
+  custom agent id, and `FAIF_REAL_AGENT_LABEL` overrides the reported label.
+- **Host command** — `FAIF_HOST_AGENT_COMMAND`, the agent-specific
+  `FAIF_<AGENT>_COMMAND` (e.g. `FAIF_COPILOT_COMMAND`), or `--command=…`; the
+  resolved command is exported to the run exactly as before.
+- **Installed payload** — the runtime root is read from
+  `<host>/.faif/config/framework-location.json` (`hostRuntimeDir`), which the
+  installer writes for every adapter, so `runtime.js`, `event-schema.js`,
+  `runtime-integrity.js`, `host-agent-adapter.js` and `secure-command.js` are
+  required from `<host>/.github/runtime/scripts` for Copilot and
+  `<host>/.cline/runtime/scripts` for Cline. Provenance stays strict: a
+  framework-checkout module loaded while the host runtime runs still fails the run.
+- **Isolation** — every known adapter home (`CLINE_HOME`, `FAIF_COPILOT_HOME`,
+  `CURSOR_HOME`, `CLAUDE_HOME`, `GEMINI_HOME`, `CODEX_HOME`, plus a derived variable
+  for an unknown adapter) is redirected into the throwaway temp tree, so a run can
+  never touch a developer's real agent configuration.
+- **Fixture** — `.gitignore` now ignores every adapter root, not just `.cline/`, so
+  changed-file accounting stays about the agent's work; the fixture registry is an
+  Agent Contract v1 entry carrying `execution.adapterId`, `detection.detectorId` and
+  `readinessId` for the resolved adapter.
+- **Native-config installs** — Copilot deliberately ships no FAIF layer directories
+  (`config/agent-installation-v1.json`, `docs/COPILOT-INSTALLATION.md`). Such a host
+  reaches the canonical layers through the documented explicit channel,
+  `FAIF_LAYER_ROOT` (first priority in `agent-paths.resolveLayout`), and the harness
+  reports `installedHost.layerRoot = { via: "env:FAIF_LAYER_ROOT", nativeConfigOnly:
+  true }` instead of hiding it. A layer-based adapter (Cline, and every other one) is
+  left untouched: its run never reads the checkout.
+- **Command pre-flight** — placeholders are rendered before the shell-free tokenizer
+  runs, matching the runtime (`host-agent-adapter.js render() → tokenize()`;
+  `agent-adapter-contract.js renderTemplate() → buildInvocation()`). Tokenizing the
+  raw template rejected any command whose placeholder was not quoted — commands the
+  runtime executes without complaint — and the check now inspects the invocation that
+  will actually be spawned, with the run's own task text. Genuinely unsafe syntax is
+  still refused.
+- **Result evidence** — the report now carries `agentId` and `adapter` alongside the
+  label, the resolved `hostRuntimeDir`, the layer-root fact and the same seven stage
+  verdicts. Provider refusals are recognised for every provider (policy denial,
+  authentication, free-model and usage/rate limits) and still report
+  `REAL_AGENT_UNAVAILABLE`, never a successful lifecycle.
+
+`scripts/test/e2e-real-agent.test.js` (16 tests) drives the harness directly: spec
+resolution for all six installable adapters, agent-id/command/label resolution,
+pre-flight rendering and refusal, provider-refusal classification, fixture and install
+assertions, the layer-root policy, and two full lifecycles with a simulated host agent —
+one under Copilot, one under Cline — each asserting the seven stages,
+`foreignModules: 0`, event order, correlation, event schema and integrity.
+
+### Fixed — A provider quota refusal was reported as a lifecycle failure
+
+A real Copilot CLI 1.0.43 run was stopped mid-lifecycle by its provider:
+
+```text
+402 {"error":{"message":"You have exceeded your monthly quota","code":"quota_exceeded"}}
+```
+
+The harness reported that as `REAL_AGENT_LIFECYCLE_ASSERTION_FAILED`, blaming the
+lifecycle for an external condition it had correctly refused. The classifier carried
+`free usage limit reached`, so the message that actually arrives — `free usage
+limit`, without the trailing word — did not match either.
+
+The existing classifier (still the only one, in the real-agent E2E) now recognises
+`quota_exceeded` and its prose form, `free usage limit` with or without `reached`, and
+`402` **in combination with** a quota/billing word. A bare `402` is still not a signal:
+a status number or a byte count in unrelated agent output is never classified as a
+provider refusal. Policy, authentication, free-model and usage/rate-limit patterns are
+unchanged, and no other failure category was touched — FAIF, configuration, runtime,
+verification, security and command failures keep their own codes.
+
+Covered by `scripts/test/e2e-real-agent.test.js` (ERA 5c/5d/5e), including the
+negative case that an ordinary error is not a provider refusal.
+
+
 
 The full lifecycle is now proven on the **installed** FAIF copy, not just on the
 framework checkout: `scripts/test/e2e-runtime-flow.test.js` installs FAIF into a

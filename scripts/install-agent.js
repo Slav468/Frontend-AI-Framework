@@ -1,6 +1,6 @@
 // install-agent.js — install the framework into an agent adapter layout.
 //
-// Usage: node scripts/install-agent.js <cline|cursor|codex|claude|gemini> [targetDir] [flags]
+// Usage: node scripts/install-agent.js <cline|cursor|codex|claude|gemini|copilot> [targetDir] [flags]
 //   targetDir defaults to the current directory (the user's project).
 //   --global, -g    install to agent HOME instead of per-project
 //

@@ -62,7 +62,16 @@ Task → Context → Router → Real Agent → Verification FAIL
 → Rework → Real Agent → Verification PASS → Lifecycle Complete
 ```
 
-Run it with any real host-owned coding-agent CLI configured through the existing host-agent mechanism. The agent id used by the isolated fixture is controlled by `FAIF_REAL_AGENT_ID` (default: `primary`):
+Run it with any real host-owned coding-agent CLI configured through the existing host-agent mechanism. The harness is agent-agnostic: the **agent id** comes from the
+first CLI argument (`node scripts/test/e2e-real-agent.js copilot`), `--agent=<id>`, or
+`FAIF_REAL_AGENT_ID` (default: `primary`), and the **adapter** is the requested
+`FAIF_REAL_AGENT_ADAPTER`, the agent id itself when it is installable, an id inferred
+from the host command (`copilot …`, `cline.cmd …`), or the Cline default. Installability
+is read from `config/agent-installation-v1.json`, so a newly added adapter needs no
+harness change. The **host command** is `FAIF_HOST_AGENT_COMMAND`, the agent-specific
+`FAIF_<AGENT>_COMMAND` (e.g. `FAIF_COPILOT_COMMAND`), or `--command=…`.
+
+Cline:
 
 ```powershell
 $env:FAIF_REAL_AGENT_ID = 'cline'
@@ -70,6 +79,12 @@ $env:FAIF_REAL_AGENT_LABEL = 'Cline'
 $env:FAIF_HOST_AGENT_COMMAND = 'cline.cmd --yolo --json -c "{project}" "{task}"'
 npm run agent:readiness -- --project=$PWD
 npm run test:e2e:real-agent
+```
+
+GitHub Copilot:
+
+```powershell
+node scripts/test/e2e-real-agent.js copilot --command='copilot -p "{task}"'
 ```
 
 ### Windows + Cline CLI
@@ -81,6 +96,39 @@ Cline documents one-shot/headless execution and `--auto-approve`/`--yolo` for un
 If the Cline free-model quota is exhausted, readiness can still be `READY`; the real E2E will stop at the provider boundary and report the provider usage-limit refusal rather than falsely passing the lifecycle.
 
 The command is provider-owned; FAIF only tokenizes and executes it shell-free. The test runs in an isolated temporary Git workspace. The first agent attempt is instructed to create an artifact that fails the fixture verification; the second attempt receives the persisted FAIF verification evidence through the rework workspace and must repair the artifact. The harness asserts the actual artifact, runtime state, event order, correlation IDs, event schema, and integrity manifest. `REAL_AGENT_UNAVAILABLE` is an explicit failure diagnostic when the CLI or host command is unavailable; it is never reported as a successful lifecycle.
+
+### What the harness installs
+
+FAIF is installed into the temporary host exactly as a user would install it for the
+selected adapter (`node scripts/install-agent.js <adapter> --cwd=<host>`), and the
+runtime under test is the installed payload: its root is read from
+`<host>/.faif/config/framework-location.json` (`hostRuntimeDir`), so Copilot runs from
+`<host>/.github/runtime/scripts` and Cline from `<host>/.cline/runtime/scripts`. Every
+known adapter home (`CLINE_HOME`, `FAIF_COPILOT_HOME`, `CURSOR_HOME`, `CLAUDE_HOME`,
+`GEMINI_HOME`, `CODEX_HOME`) is redirected into the throwaway temp tree, every adapter
+root is git-ignored (so changed-file accounting reflects the agent's work, not the
+install), and the fixture registry is an Agent Contract v1 entry with
+`execution.adapterId` for the resolved adapter. A single framework-checkout module
+loaded while the host runtime runs fails the run (`foreignModules`).
+
+A native-config-only adapter — Copilot, by its installation contract — installs no
+FAIF layer directories, so the harness supplies the canonical layers through the
+documented explicit channel, `FAIF_LAYER_ROOT`, and reports it as
+`installedHost.layerRoot = { via: "env:FAIF_LAYER_ROOT", nativeConfigOnly: true }`.
+A layer-based adapter resolves its own layers and is never pointed at the checkout.
+
+Pre-flight checks the invocation that will actually be spawned: `{task}`, `{project}`
+and `{handoff}` are rendered before the shell-free tokenizer runs, exactly as the
+runtime renders them (`host-agent-adapter.js` → `agent-adapter-contract.js`), and
+unsafe shell syntax is still refused.
+
+The report names the agent id, the adapter, the resolved `hostRuntimeDir`, the
+layer-root fact and the per-attempt verification statuses. `REAL_AGENT_UNAVAILABLE` is
+reported for a provider policy, authentication, free-model, quota or usage/rate-limit
+refusal on any provider — never as a successful lifecycle. An exhausted quota is
+recognised from the provider's own refusal, e.g. HTTP `402` with `quota_exceeded`; a
+bare `402` in unrelated agent output is not treated as a refusal. An external provider
+condition is therefore never reported as a framework or lifecycle failure.
 
 Canonical runtime event names are used as implemented by FAIF: `runtime.start`, `runtime.agent-selection`, `runtime.routed`, `runtime.implementation`, `runtime.verification`, `runtime.rework`, repeated `runtime.verification`, and `runtime.complete`. No parallel lifecycle or mock-agent success path is used.
 
