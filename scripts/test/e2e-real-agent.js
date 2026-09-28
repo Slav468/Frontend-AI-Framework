@@ -10,15 +10,27 @@ const INSTALL = path.join(FRAMEWORK_ROOT, 'scripts', 'install-agent.js');
 const ARTIFACT = 'artifact.txt';
 const quote = (v) => `"${String(v).replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`;
 
-// Known adapters and their standard directory / environment metadata
-const ADAPTER_SPECS = {
-  cline: { name: 'Cline', env: 'CLINE_HOME', adapterRoot: '.cline' },
-  copilot: { name: 'GitHub Copilot', env: 'FAIF_COPILOT_HOME', adapterRoot: '.github' },
-  cursor: { name: 'Cursor', env: 'CURSOR_HOME', adapterRoot: '.cursor' },
-  claude: { name: 'Claude Code', env: 'CLAUDE_HOME', adapterRoot: '.claude' },
-  gemini: { name: 'Gemini CLI', env: 'GEMINI_HOME', adapterRoot: '.gemini/framework' },
-  codex: { name: 'Codex CLI', env: 'CODEX_HOME', adapterRoot: '.agents/framework' },
-};
+// Known adapters and their standard directory / environment metadata.
+//
+// The harness keeps no private adapter table: it reads the canonical registry
+// (scripts/adapter-registry.js) so it cannot drift from what install-agent and
+// the runtime actually use. The registry is loaded in a CHILD process on
+// purpose. `prepareHost` asserts that this harness loads zero framework-checkout
+// modules while the host runtime executes (`foreignModules`), and a direct
+// `require` here would populate require.cache and fail that invariant. A
+// short-lived child keeps the harness's own module graph clean.
+function readAdapterSpecsFromRegistry() {
+  const registry = path.join(FRAMEWORK_ROOT, 'scripts', 'adapter-registry.js');
+  const probe = [
+    'const r = require(process.argv[1]);',
+    'process.stdout.write(JSON.stringify(r.e2eSpecsView()));',
+  ].join('');
+  const r = spawnSync(process.execPath, ['-e', probe, registry], { encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`adapter registry probe failed: ${r.stderr || r.stdout}`);
+  return JSON.parse(r.stdout);
+}
+
+const ADAPTER_SPECS = readAdapterSpecsFromRegistry();
 
 function readInstallationManifest() {
   const manifestPath = path.join(FRAMEWORK_ROOT, 'config', 'agent-installation-v1.json');

@@ -1551,10 +1551,14 @@ test("fmcheck rejects an invalid tier value", () => {
   assert.match(r.stdout, /platinum/);
 });
 
-// Copy agent-paths.js next to a fixture script: export-to-cline requires it.
+// Copy export-to-cline.js into a fixture, plus the module chain it needs.
+// agent-paths.js reads adapter identity from adapter-registry.js, so both must
+// travel together or the fixture cannot resolve them.
 function fixtureExport(tmp) {
   fixtureScript(tmp, "export-to-cline.js");
-  fs.copyFileSync(path.join(SCRIPTS, "agent-paths.js"), path.join(tmp, "scripts", "agent-paths.js"));
+  for (const dep of ["agent-paths.js", "adapter-registry.js"]) {
+    fs.copyFileSync(path.join(SCRIPTS, dep), path.join(tmp, "scripts", dep));
+  }
 }
 
 function fixtureSkill(dir, name, tier) {
@@ -3099,6 +3103,7 @@ test("Agent contract test suites pass under node --test", () => {
     "router-observability.test.js",
     "windows-bare-command.test.js",
     "agent-fallback-security.test.js",
+    "adapter-registry.test.js",
     "benchmark-harness.test.js",
     "config-closure.test.js",
     "example-baseline-consistency.test.js",

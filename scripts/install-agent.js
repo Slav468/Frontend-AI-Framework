@@ -30,6 +30,7 @@ const { spawnSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "..");
 const { AGENTS, resolveAgentHome, parseArgs, writeFrameworkLocation, relativeFrameworkLocator } = require("./agent-paths");
+const adapterRegistry = require("./adapter-registry");
 const { install: installRuntimeBootstrap } = require("./adapter-runtime");
 const runtimePayload = require("./runtime-payload");
 const { getAgentPlan, provisionProjectAgent } = require("./agent-installation");
@@ -40,18 +41,23 @@ const LAYERS = [
   "playbooks", "checklists", "commands", "triggers", "context", "runtime",
 ];
 
-// Adapter layer overrides: where to put each layer relative to adapter root.
-const ADAPTER_OVERRIDES = {
-  cline:   { policies: "rules/policies", commands: "prompts/commands" },
-  claude:  { policies: "rules/policies" },
-  cursor:  { policies: "rules/policies" },
-  codex:   { policies: "rules/policies" },
-  gemini:  { policies: "rules/policies" },
-};
+// Adapter layer overrides and per-project skips live in `adapter-registry.js`.
+// `commands` maps to the canonical `commands/` layer; it used to point at
+// `prompts/commands`, a directory that does not exist (the prompt layer was
+// folded into `commands/`), so the Cline command install silently wrote nothing.
+const ADAPTER_OVERRIDES = new Proxy({}, {
+  get: (_t, adapter) => adapterRegistry.layersView(adapter),
+  ownKeys: () => adapterRegistry.ADAPTER_IDS,
+  getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }),
+});
 
 // For Cline: never copy skills per-project (Cline reads only ~/.cline/skills/).
 // Skills always go to global ~/.cline/skills/ via runExportSkills().
-const SKIP_LAYERS_PER_PROJECT = { cline: ["skills"] };
+const SKIP_LAYERS_PER_PROJECT = new Proxy({}, {
+  get: (_t, adapter) => adapterRegistry.skipLayersPerProject(adapter),
+  ownKeys: () => adapterRegistry.ADAPTER_IDS,
+  getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }),
+});
 
 // A2: context files owned by the framework's own repository. They describe
 // FAIF itself or another project (e.g. an analyze-project report, a foreign ADR

@@ -2,6 +2,48 @@
 
 ## 1.5.2 (unreleased)
 
+### Changed — Adapter identity now has one canonical source
+
+`ARCHITECTURE-FULL-AUDIT.md` (FAIF-ARCH-001) found adapter identity declared in
+four places at once: `agent-paths.js` (AGENTS), `adapter-runtime.js` (LABELS /
+DEFAULT_ROOTS / SPECS), `doctor.js` (ADAPTER_ROOTS) and the E2E harness
+(ADAPTER_SPECS). They had already drifted — `adapter-runtime` called Codex
+`Codex` while the other two called it `Codex CLI` — and `config/agents/<id>.config.json`
+restated `adapterRoot` as `nativeConfigDir`.
+
+- **`scripts/adapter-registry.js` (new)** is the single canonical declaration of
+  adapter identity: id, label, env override, default home, `adapterRoot`,
+  `runtimeRoot`, bootstrap spec, skills layout and installer layer overrides. It
+  deliberately holds no runtime state, health, readiness, detected executable
+  path or temporary path — those stay with `agent-registry.js`,
+  `agent-detection.js` and the harness that owns them.
+- The four consumers no longer declare anything; each derives a view on every
+  call. `doctor.js` derives its root list from the first path segment of each
+  `adapterRoot`, so `.gemini/framework` and `.agents/framework` are handled
+  without a hand-written list. Every public export is preserved, so no caller
+  changed: `agent-paths.AGENTS`, `adapter-runtime.SPECS` / `DEFAULT_ROOTS`, the
+  doctor's roots and the E2E `ADAPTER_SPECS` all still exist with their previous
+  values.
+- The E2E harness reads the registry in a short-lived **child process**, not via
+  `require`. `prepareHost` asserts the harness loads zero framework-checkout
+  modules (`foreignModules === 0`) while the host runtime executes, so a direct
+  require would have populated `require.cache` and failed that gate. The existing
+  suite caught this during the migration.
+
+Covered by `scripts/test/adapter-registry.test.js`, which pins every pre-existing
+value, asserts that no consumer declares a literal identity table, checks
+`nativeConfigDir` against the canonical `adapterRoot`, and verifies the registry
+carries no per-host state.
+
+### Fixed — the Cline install wrote no command files
+
+`ARCHITECTURE-FULL-AUDIT.md` (FAIF-CFG-001): `install-agent.js` mapped Cline's
+`commands` layer to `prompts/commands`, a directory that does not exist anywhere
+in the repository — the prompt layer had been folded into `commands/`. The Cline
+install therefore produced no command files at all. Cline now installs the
+canonical `commands/` layer; an isolated project install writes all 21 commands
+to `<project>/.cline/commands/`. No Cline behavior else changed.
+
 ### Security — the agent fallback could execute task text as a shell command
 
 Found by `ARCHITECTURE-FULL-AUDIT.md` (FAIF-SEC-001).

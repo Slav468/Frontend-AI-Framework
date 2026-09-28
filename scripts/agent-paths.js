@@ -1,5 +1,10 @@
 // agent-paths.js — cross-platform path resolution for all supported AI agents.
 //
+// Adapter identity (ids, display names, env overrides, default homes, adapter
+// roots) lives in `adapter-registry.js`. The AGENTS table below is a derived
+// view of it, kept because callers destructure this shape. To add an adapter,
+// edit the registry, not this file.
+//
 // Priority order (highest first):
 //   1. CLI argument (--global)
 //   2. ENV variable (CLINE_HOME, CLAUDE_HOME, etc.)
@@ -14,102 +19,12 @@
 //   const home = resolveAgentHome("cline", { cwd: "/my/project" });  // per-project
 
 const fs = require("fs");
-const os = require("os");
 const path = require("path");
+const adapterRegistry = require("./adapter-registry");
 
-// ─── Platform defaults ──────────────────────────────────────────────────────────
+// ——— Registry (derived view of adapter-registry.js) ———
 
-function defaultClineHome() {
-  if (os.platform() === "win32") {
-    return path.join(os.homedir(), ".cline");
-  }
-  return path.join(os.homedir(), ".cline");
-}
-
-function defaultClaudeHome() {
-  if (os.platform() === "win32") {
-    return path.join(os.homedir(), ".claude");
-  }
-  return path.join(os.homedir(), ".claude");
-}
-
-function defaultCursorHome() {
-  if (os.platform() === "win32") {
-    return path.join(process.env.APPDATA || os.homedir(), "Cursor");
-  }
-  return path.join(os.homedir(), ".cursor");
-}
-
-function defaultGeminiHome() {
-  return path.join(os.homedir(), ".gemini");
-}
-
-function defaultCodexHome() {
-  // Codex CLI — no standard home, use ~/.agents/codex
-  return path.join(os.homedir(), ".agents", "codex");
-}
-
-function defaultCopilotHome() {
-  // GitHub Copilot CLI — confirmed user config directory. Its own settings.json
-  // lives there and is user-owned; FAIF writes only the files it owns.
-  if (process.env.FAIF_COPILOT_HOME) return path.resolve(process.env.FAIF_COPILOT_HOME);
-  return path.join(os.homedir(), ".copilot");
-}
-
-// ─── Registry ──────────────────────────────────────────────────────────────────
-
-const AGENTS = {
-  cline: {
-    name: "Cline",
-    env: "CLINE_HOME",
-    default: defaultClineHome,
-    adapterRoot: ".cline",
-    // Cline-specific: skills exported to ~/.cline/skills (not .cline/skills)
-    skillsSubdir: null, // null = directly under home
-  },
-  claude: {
-    name: "Claude Code",
-    env: "CLAUDE_HOME",
-    default: defaultClaudeHome,
-    adapterRoot: ".claude",
-    skillsSubdir: null,
-  },
-  cursor: {
-    name: "Cursor",
-    env: "CURSOR_HOME",
-    default: defaultCursorHome,
-    adapterRoot: ".cursor",
-    skillsSubdir: null,
-  },
-  gemini: {
-    name: "Gemini CLI",
-    env: "GEMINI_HOME",
-    default: defaultGeminiHome,
-    adapterRoot: ".gemini/framework",
-    skillsSubdir: null,
-  },
-  codex: {
-    name: "Codex CLI",
-    env: "CODEX_HOME",
-    default: defaultCodexHome,
-    adapterRoot: ".agents/framework",
-    skillsSubdir: null,
-  },
-  copilot: {
-    name: "GitHub Copilot",
-    // Copilot has no FAIF-owned home variable; the user's own Copilot settings live
-    // in the same directory, so the override is deliberately FAIF-scoped
-    // (FAIF_COPILOT_HOME) and is used by tests to avoid touching the real ~/.copilot.
-    env: "FAIF_COPILOT_HOME",
-    default: defaultCopilotHome,
-    // Copilot's repository-level configuration lives under .github/. The FAIF
-    // bookkeeping root (stamp + runtime payload) is therefore <project>/.github, and
-    // the Copilot-native artifacts are written relative to the project root — the two
-    // are the same directory, so `doctor <project>/.github` verifies the install.
-    adapterRoot: ".github",
-    skillsSubdir: null,
-  },
-};
+const AGENTS = adapterRegistry.agentsView();
 
 // ─── CLI argument parser ───────────────────────────────────────────────────────
 // Parses argv for global/cwd flags, returns { global, cwd, positional }.

@@ -25,7 +25,11 @@ const { spawnSync } = require("child_process");
 
 const SCRIPTS = __dirname;
 
-const ADAPTER_ROOTS = [".cline", ".claude", ".cursor", ".gemini", ".agents", ".github"];
+const adapterRegistry = require("./adapter-registry");
+
+// Derived from the canonical registry: the first segment of every adapter root,
+// so a new adapter is discoverable here without editing this file.
+const ADAPTER_ROOTS = adapterRegistry.adapterRootsView();
 
 function findStampDir(base) {
   const direct = path.join(base, "agent-version.json");

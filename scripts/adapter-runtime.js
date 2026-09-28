@@ -1,27 +1,19 @@
 #!/usr/bin/env node
 // Generate the compact, agent-native FAIF runtime bootstrap for supported hosts.
+//
+// Adapter identity (labels, runtime roots, bootstrap specs) lives in
+// `adapter-registry.js`; the three tables below are derived views of it, kept
+// because they are part of this module's public shape. To add an adapter, edit
+// the registry, not this file.
 const fs = require('fs');
 const path = require('path');
+const adapterRegistry = require('./adapter-registry');
 const ROOT = path.resolve(__dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 
-const LABELS = { claude: 'Claude Code', codex: 'Codex', gemini: 'Gemini CLI', cursor: 'Cursor', cline: 'Cline', copilot: 'GitHub Copilot' };
-const DEFAULT_ROOTS = { claude: '.claude/runtime', codex: '.agents/framework/runtime', gemini: '.gemini/framework/runtime', cursor: '.cursor/runtime', cline: '.cline/runtime', copilot: '.github/runtime' };
-const SPECS = {
-  claude: { file: 'CLAUDE.md', dir: '' },
-  codex: { file: 'AGENTS.md', dir: '' },
-  gemini: { file: 'GEMINI.md', dir: '' },
-  cursor: { file: '00-faif-runtime.mdc', dir: '.cursor/rules' },
-  cline: { file: '00-faif-runtime.md', dir: '.cline/rules' },
-  // Copilot: a custom agent is selected explicitly (`copilot --agent faif`), so the
-  // runtime contract lives in .github/agents/faif.agent.md per project and
-  // ~/.copilot/agents/faif.agent.md globally. It is NOT auto-loaded — that is the
-  // agent's purpose, and the auto-loaded surface is the instructions files the
-  // Copilot installer writes (see scripts/agent-install-copilot.js).
-  // `globalDir` exists because a global Copilot install must not write into the
-  // caller's project: the project root and the Copilot home are different trees.
-  copilot: { file: 'agents/faif.agent.md', dir: '.github', globalDir: '' },
-};
+const LABELS = adapterRegistry.labelsView();
+const DEFAULT_ROOTS = adapterRegistry.defaultRootsView();
+const SPECS = adapterRegistry.specsView();
 
 // The Copilot agent file is part of the Copilot Installation Contract, so it must
 // carry the same ownership marker the contract's inspect() looks for — otherwise a file
