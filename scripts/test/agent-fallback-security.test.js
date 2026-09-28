@@ -239,8 +239,21 @@ test("S7b: a metacharacter payload survives the Windows spawn plan as one argume
     "task; rm -rf /",
     "",
   );
-  assert.equal(path.extname(invocation.file).toLowerCase() === ".cmd", false,
-    "a .cmd program must be resolved away, never spawned directly");
+  if (process.platform === "win32") {
+    assert.equal(path.extname(invocation.file).toLowerCase() === ".cmd", false,
+      "a .cmd program must be resolved away, never spawned directly");
+  } else {
+    // resolveSpawn is a deliberate no-op off Windows (secure-command.js): there
+    // is no ComSpec hop to make, and a `.cmd` is not an executable there, so
+    // there is no shell to be tricked into re-splitting argv. S7 pins the
+    // Windows hop deterministically via injected deps, so scoping this
+    // assertion to Windows does not lose coverage. The path still uses a
+    // backslash, so POSIX path.extname (which splits on "/") sees the whole
+    // string as the basename and reports ".cmd" — which is why asserting it
+    // unconditionally made this test fail on every non-Windows CI runner.
+    assert.equal(invocation.file, 'C:\\tools\\faif-agent.cmd',
+      "off Windows the program is spawned exactly as given");
+  }
   assert.ok(invocation.args.includes("task; rm -rf /"),
     "the metacharacter payload must survive as one literal argument");
 });
