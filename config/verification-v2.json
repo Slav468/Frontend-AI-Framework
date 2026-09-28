@@ -57,6 +57,7 @@
   "rework": {
     "enabled": true,
     "maxAttempts": 3,
+    "mode": "AUTO",
     "verificationCommand": "node scripts/verification.js --json",
     "stopOnDeterministicFail": true
   }

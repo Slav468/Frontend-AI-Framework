@@ -4,6 +4,7 @@
   "preferredBudgetTokens": 18000,
   "hardBudgetTokens": 35000,
   "maxReworkAttempts": 3,
+  "reworkMode": "AUTO",
   "requireVerificationBeforeDone": true,
   "requireJudgeForHighRisk": true,
   "highRiskKeywords": ["security", "auth", "authentication", "payment", "migration", "production", "database", "delete", "permission"],
