@@ -40,7 +40,7 @@ and consumed by `verification-metrics.js` to decide accept vs. rework. Their nam
 (`experiment-*`) are historical, not experimental status.
 
 **Clean separation already in place:** benchmark and eval tooling is not shipped to
-hosts at all (`node scripts/runtime-payload.js` → 62 scripts, none from that group).
+hosts at all (`node scripts/runtime-payload.js` → 63 scripts, none from that group).
 
 ---
 
