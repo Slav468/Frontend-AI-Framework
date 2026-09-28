@@ -1,4 +1,4 @@
-// scripts/test/agent-fallback-security.test.js РІР‚вЂќ the agent fallback must never let
+// scripts/test/agent-fallback-security.test.js — the agent fallback must never let
 // task/handoff text be parsed by a shell.
 //
 // The failure this locks: `agent-fallback.execute` built ONE command string
@@ -11,7 +11,7 @@
 //
 // What is locked:
 //   S1  no `shell: true` anywhere in the fallback source (static guard)
-//   S2  the spawn receives (file, args, options) РІР‚вЂќ a program plus argv, never a
+//   S2  the spawn receives (file, args, options) — a program plus argv, never a
 //       string, and options carry no `shell` key
 //   S3  an ordinary task survives as one literal argument (semantics preserved)
 //   S4  task/handoff with ; | & > < ` $() && || is passed through verbatim and
@@ -52,7 +52,7 @@ function makeProject() {
 
 // An "agent" that writes every argv entry it received to argv.txt. It never
 // interprets anything: if a metacharacter had been consumed by a shell, it would
-// have arrived here as a missing, split or extra argument РІР‚вЂќ or the injected
+// have arrived here as a missing, split or extra argument — or the injected
 // command would have run and written its own marker file.
 function recordingAgent(root) {
   const argvFile = path.join(root, "argv.txt");
@@ -149,7 +149,7 @@ test("S4/S5: shell metacharacters in task and handoff are inert", () => {
       `payload ${JSON.stringify(payload)} must not execute a second command`);
     assert.equal(fs.existsSync(path.join(root, "PWNED2.txt")), false,
       "handoff metacharacters must not execute a second command");
-    // The payload arrives verbatim, as a single argument РІР‚вЂќ not split, not eaten.
+    // The payload arrives verbatim, as a single argument — not split, not eaten.
     assert.deepEqual(received, [payload, "handoff; touch PWNED2.txt"],
       `payload ${JSON.stringify(payload)} must survive intact as one argument`);
   }
