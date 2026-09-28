@@ -3114,6 +3114,7 @@ test("Agent contract test suites pass under node --test", () => {
     "knowledge-depth-metrics.test.js",
     "benchmark-harness.test.js",
     "config-closure.test.js",
+    "unknown-config-reads.test.js",
     "example-baseline-consistency.test.js",
     "greenfield-compatible-set.test.js",
     "dependency-guardrail.test.js",
