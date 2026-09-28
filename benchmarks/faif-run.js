@@ -100,11 +100,20 @@ if (install.status !== 0) fail("FAIF install failed", install.stdout + install.s
 // Committing the post-install state makes the harness measure the agent's diff from
 // here, so the two variants are compared on the same unit: what the agent changed.
 // Installation stays visible — it is timed separately above and it is in the history.
-if (fs.existsSync(path.join(project, ".git"))) {
-  const gitOpts = ["-c", "user.email=benchmark@faif.invalid", "-c", "user.name=FAIF Benchmark"];
-  spawnSync("git", ["add", "-A"], { cwd: project, encoding: "utf8" });
-  spawnSync("git", [...gitOpts, "commit", "-qm", "FAIF installed (installation, not task work)"], { cwd: project, encoding: "utf8" });
-}
+//
+// The repository is CREATED when absent, not merely used when present. The harness
+// copies the fixture into <framework>/.faif/benchmarks/<run>/<task>-faif, so with
+// no .git here every git call walked up into the framework checkout itself, whose
+// .gitignore excludes .faif/ — the agent's real edits became invisible and
+// changedFiles was reported as 0 on every FAIF run, while the baseline arm (which
+// does `git init`) counted 1-3. That was a measurement artefact of running inside
+// the checkout, not a runtime result, and it made the changed-files comparison
+// meaningless. Both arms now measure against a repository of their own.
+const gitOpts = ["-c", "user.email=benchmark@faif.invalid", "-c", "user.name=FAIF Benchmark"];
+spawnSync("git", ["init", "-q"], { cwd: project, encoding: "utf8" });
+fs.writeFileSync(path.join(project, ".gitignore"), ".faif/\nnode_modules/\n", "utf8");
+spawnSync("git", ["add", "-A"], { cwd: project, encoding: "utf8" });
+spawnSync("git", [...gitOpts, "commit", "-qm", "FAIF installed (installation, not task work)"], { cwd: project, encoding: "utf8" });
 
 // ── 2. run the lifecycle with the very same coding agent ────────────────
 const runtime = require(path.join(project, ".cline", "runtime", "scripts", "runtime.js"));
