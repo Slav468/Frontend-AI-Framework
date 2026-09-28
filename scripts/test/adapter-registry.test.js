@@ -69,6 +69,16 @@ test("R2: the pre-consolidation identity of every adapter is preserved", () => {
     assert.equal(a.env, want.env, `${id}: env override`);
     assert.equal(a.adapterRoot, want.adapterRoot, `${id}: adapter root`);
     assert.equal(a.runtimeRoot, want.runtimeRoot, `${id}: runtime root`);
+    assert.equal(a.bootstrap.file, want.file, `${id}: bootstrap file`);
+    assert.equal(a.bootstrap.dir, want.dir, `${id}: bootstrap dir`);
+  }
+  // Copilot is the one adapter that needs a globalDir: a global install must not
+  // write into the caller's project.
+  assert.equal(registry.get("copilot").bootstrap.globalDir, "", "copilot keeps its globalDir contract");
+  // Cline is the one adapter that must not copy skills per project.
+  assert.deepEqual(registry.skipLayersPerProject("cline"), ["skills"]);
+  assert.deepEqual(registry.skipLayersPerProject("claude"), []);
+});
 
 test("R3: every consumer is a derived view, not a restated table", () => {
   const agentPaths = require(path.join(SCRIPTS, "agent-paths.js"));
@@ -161,15 +171,4 @@ test("R7: the E2E harness has no private adapter table", () => {
   // populate require.cache and fail the harness's foreignModules === 0 gate.
   assert.match(src, /spawnSync\(process\.execPath/, "the registry probe must run in a child process");
   assert.match(src, /readAdapterSpecsFromRegistry/, "the probe helper must be used");
-});
-
-    assert.equal(a.bootstrap.file, want.file, `${id}: bootstrap file`);
-    assert.equal(a.bootstrap.dir, want.dir, `${id}: bootstrap dir`);
-  }
-  // Copilot is the one adapter that needs a globalDir: a global install must not
-  // write into the caller's project.
-  assert.equal(registry.get("copilot").bootstrap.globalDir, "", "copilot keeps its globalDir contract");
-  // Cline is the one adapter that must not copy skills per project.
-  assert.deepEqual(registry.skipLayersPerProject("cline"), ["skills"]);
-  assert.deepEqual(registry.skipLayersPerProject("claude"), []);
 });
