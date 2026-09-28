@@ -148,6 +148,36 @@ if (fs.readFileSync('src/artifact.ts', 'utf8').trim() !== 'PASS') { console.erro
 console.log('LITE_FIXTURE_PASS');
 `;
 
+test("L12: no npm script the installer wires may point at a file it did not ship", () => {
+  // report-gap.js is an OPTIONAL module, so a lite host legitimately does not
+  // receive it. The installer used to write `npm run report-gap` into the host
+  // manifest regardless of profile, leaving every lite host with a script that
+  // failed on a module that was never delivered. The rule is general, not
+  // specific to that script: whatever the installer wires must exist.
+  for (const mode of ["full", "lite"]) {
+    const { host, result, scripts } = install(mode, `host-${mode}`);
+    assert.equal(result.status, 0, `${mode}: install must succeed\n${result.stdout}\n${result.stderr}`);
+    const hostPkg = JSON.parse(fs.readFileSync(path.join(host, "package.json"), "utf8"));
+    for (const [name, command] of Object.entries(hostPkg.scripts || {})) {
+      const m = String(command).match(/runtime\/scripts\/([\w.-]+\.js)/);
+      if (!m) continue;
+      assert.equal(fs.existsSync(path.join(scripts, m[1])), true,
+        `${mode}: npm script "${name}" points at ${m[1]}, which the ${mode} profile did not install`);
+    }
+    // The two profiles are genuinely different here, so the check above is not
+    // passing merely because everything is always shipped.
+    if (mode === "lite") {
+      assert.equal(fs.existsSync(path.join(scripts, "report-gap.js")), false,
+        "lite must not ship the optional report-gap module");
+      assert.equal((hostPkg.scripts || {})["report-gap"], undefined,
+        "lite must not wire an npm script for a module it does not ship");
+    } else {
+      assert.equal((hostPkg.scripts || {})["report-gap"], "node .cline/runtime/scripts/report-gap.js",
+        "full must keep wiring the report-gap script it ships");
+    }
+  }
+});
+
 test("L8/L9/L11: the mandatory lifecycle runs on a lite host", async () => {
   const { result, host, scripts } = install("lite", "lite-runtime-host");
   assert.equal(result.status, 0, result.stderr);

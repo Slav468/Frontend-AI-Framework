@@ -395,7 +395,13 @@ function main() {
     const hostPkgPath = path.join(projectRoot, "package.json");
     const hostReportGap = path.join(destRoot, "runtime", "scripts", "report-gap.js");
     const hostReportGapRel = path.relative(projectRoot, hostReportGap).split(path.sep).join("/");
-    if (fs.existsSync(hostPkgPath)) {
+    // Wire the script only when the file it points at was actually installed.
+    // report-gap.js is an OPTIONAL module, so a lite profile (core closure only)
+    // legitimately does not ship it. Wiring the script regardless left lite
+    // hosts with `npm run report-gap` failing on a module never delivered.
+    if (!fs.existsSync(hostReportGap)) {
+      console.log(`note: report-gap is not part of this install profile; no npm script added`);
+    } else if (fs.existsSync(hostPkgPath)) {
       try {
         const hostPkg = JSON.parse(fs.readFileSync(hostPkgPath, "utf8"));
         hostPkg.scripts = hostPkg.scripts || {};
