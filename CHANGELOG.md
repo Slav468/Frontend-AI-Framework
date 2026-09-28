@@ -44,6 +44,16 @@ install therefore produced no command files at all. Cline now installs the
 canonical `commands/` layer; an isolated project install writes all 21 commands
 to `<project>/.cline/commands/`. No Cline behavior else changed.
 
+### Documentation — environment variables, and two audit findings corrected
+
+- **FAIF-ARCH-002 was incorrect.** `scripts/experiment.js` is not research tooling
+  that leaked into the runtime payload: `runtime.js` requires it and calls
+  `design` / `execution` / `stats` / `reproducibility` on both the initial and
+  the resume path, and `renderHandoff` prints the results to the agent. It was
+  NOT removed. `scripts/test/runtime-payload-boundary.test.js` records this as
+  executable evidence so a later reader cannot "fix" it by deleting a module the
+  runtime needs.
+
 ### Security — the agent fallback could execute task text as a shell command
 
 Found by `ARCHITECTURE-FULL-AUDIT.md` (FAIF-SEC-001).
