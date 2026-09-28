@@ -2,6 +2,42 @@
 
 ## 1.5.2 (unreleased)
 
+### Security — the agent fallback could execute task text as a shell command
+
+Found by `ARCHITECTURE-FULL-AUDIT.md` (FAIF-SEC-001).
+
+- `scripts/agent-fallback.js` built **one command string**
+  (`command.replaceAll('{task}', task).replaceAll('{handoff}', handoff)`) and handed
+  it to a shell-based spawn. A shell re-parses that string, so any shell
+  metacharacter carried by the task or the handoff — semicolon, pipe, ampersand,
+  redirection, backtick, `$(...)`, `&&`, `||` — started a second command. Task text
+  is untrusted input; it must never become a command.
+- The fallback was the **only** remaining shell-based spawn in the runtime. Every
+  other execution path — the implementation step, the rework step and the host
+  agent adapter — already rendered through `secure-command.tokenize` +
+  `resolveSpawn` + `spawnSync(file, args)`. The fix reuses that existing
+  abstraction rather than adding a new execution layer: `buildInvocation()`
+  reduces the rendered command to a program plus argv, and the injected `spawn`
+  now receives `(file, args, options)`.
+- `scripts/runtime.js` — the single call site adopts the `(file, args, options)`
+  signature. No behavioural change: cwd, `childEnv`, exit codes, the
+  `stdout`/`stderr` tail, the reported `command` string and the
+  `runtime.agent-fallback` event are all unchanged.
+
+The Windows `.cmd` case keeps working through the existing ComSpec hop
+(`comspec /d /c <program> <args…>` with program and arguments kept as separate
+argv entries), so no command string is re-parsed there either. A command
+*template* that smuggles an unquoted metacharacter still fails closed with
+`UNSAFE_COMMAND_SYNTAX`, exactly as the other execution paths do.
+
+Covered by `scripts/test/agent-fallback-security.test.js` (11 tests), registered in
+`npm test`. The payloads — semicolon, pipe, ampersand, redirection, backtick,
+command substitution, `&&`, `||` and a quote-breakout — each run inside a throwaway
+temp workspace and assert that a real agent stub received exactly one argument per
+placeholder **and** that the injected side effect never happened. Reverting the fix
+to a shell-based spawn makes 5 of the 11 tests fail, so the regression is genuinely
+locked.
+
 ### Fixed — Real host agents could not be executed on Windows
 
 `npm run test:e2e:real-agent` reported `REAL_AGENT_UNAVAILABLE` on a host where

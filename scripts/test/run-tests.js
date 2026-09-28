@@ -3097,6 +3097,7 @@ test("Agent contract test suites pass under node --test", () => {
     "real-agent-resolution.test.js",
     "router-observability.test.js",
     "windows-bare-command.test.js",
+    "agent-fallback-security.test.js",
     "benchmark-harness.test.js",
     "config-closure.test.js",
     "example-baseline-consistency.test.js",

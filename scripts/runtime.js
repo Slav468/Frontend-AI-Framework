@@ -314,7 +314,7 @@ async function run(root, task, opts = {}) {
       const fallbackPolicy = registry.fallbackPolicy || {};
       const eligible = fallbackPolicy.enabled === false ? [] : registryCandidates.filter(a => agentRegistry.canUse(a, fallbackPolicy, a.health));
       const candidates = eligible.length ? configuredCandidates.filter(x => eligible.some(a => a.id === x.id)) : (registry.agents.length ? [] : configuredCandidates);
-      const fallback = agentFallback.execute(root, task, command, candidates, handoff, (cmd, options) => spawnSync(cmd, { ...options, env: childEnv }));
+      const fallback = agentFallback.execute(root, task, command, candidates, handoff, (file, args, options) => spawnSync(file, args, { ...options, env: childEnv }));
       state.fallback = fallback;
       writeEvent(root, { type: 'runtime.agent-fallback', runId, status: fallback.status, selected: fallback.selected || null, registryVersion: registry.version, policyEnabled: fallbackPolicy.enabled !== false });
       if (fallback.status === 'PASS') state.implementation = { ...state.implementation, status: 'PASS', fallback: true, fallbackId: fallback.selected, fallbackCommand: fallback.command };
