@@ -11,6 +11,13 @@ const { spawnSync } = require('child_process');
 const { tokenize } = require('./secure-command');
 
 const ROOT = path.resolve(__dirname, '..');
+// Where a run's state is read from. Taken from the runtime's own config instead
+// of a hard-coded filename: the FAIF arm writes runtime-state.json (see
+// config/runtime-v2.json `stateFile`), so a hard-coded .faif/state.json meant the
+// FAIF column was never measured and every comparison scored an empty cell.
+// benchmark-matrix.js already reads it this way; this keeps both runners on one
+// contract, and {result} now points at the same file.
+const RUNTIME_STATE_FILE = loadJson(path.join(ROOT, 'config', 'runtime-v2.json')).stateFile;
 function arg(name, fallback = null) { const p = `${name}=`; const hit = process.argv.find(a => a.startsWith(p)); return hit ? hit.slice(p.length) : fallback; }
 function flag(name) { return process.argv.includes(name); }
 function loadJson(file) { return JSON.parse(fs.readFileSync(file, 'utf8')); }
@@ -78,7 +85,7 @@ function main() {
     const row = { id: task.id, task: task.task, project: task.project, runs: {} };
     for (const [label, command] of [['baseline', baselineCommand], ['faif', faifCommand]]) {
       const runDir = path.join(outputDir, `${safeName(task.id)}-${label}`);
-      const resultPath = path.join(runDir, '.faif', 'state.json');
+      const resultPath = path.join(runDir, RUNTIME_STATE_FILE);
       prepareProject(source, runDir);
       if (!execute || !command) {
         row.runs[label] = { status: 'NOT_RUN', reason: !execute ? 'plan-only' : 'command-not-provided', project: runDir };
