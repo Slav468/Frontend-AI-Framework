@@ -874,3 +874,88 @@ npm run evidence -- archive:integrity:validate
 ```
 
 Reconciliation and integrity checks do not infer causality, modify source code, delete evidence or promote results into project policy.
+
+## v2.24 — Rework trigger modes и ручное восстановление
+
+FAIF различает три режима автоматического перезапуска rework после провала
+проверки. Режим влияет ровно на одно решение: **запускать ли готовый rework
+автоматически или остановиться и ждать явного триггера.** Приём задачи, лимит
+попыток и правило «resolved только через verification» от режима не зависят —
+поэтому ни один режим не может ослабить гарантию.
+
+| Режим | Первый FAIL | Повторный FAIL | Агент вызывается автоматически? |
+| ----- | ----------- | -------------- | ------------------------------- |
+| `AUTO` | rework | rework снова, до PASS | да |
+| `AUTO_ONCE` | один rework | `WAITING_FOR_REWORK` | ровно один раз |
+| `MANUAL` | `WAITING_FOR_REWORK` | `WAITING_FOR_REWORK` | никогда |
+
+Режим по умолчанию — `AUTO`, поэтому поведение не меняется, пока режим не выбран
+явно. Приоритет: **CLI `--rework-mode` → конфиг → `AUTO`**
+(`config/runtime-v2.json` → `reworkMode`, `config/verification-v2.json` →
+`rework.mode`). Нераспознанное имя режима деградирует до `MANUAL` (самый
+строгий), а не наследует права `AUTO`.
+
+```bash
+npm run runtime -- --task="Fix login" --rework-command="..." --rework-mode=MANUAL
+npm run verify:loop -- --task="Fix login" --rework-command="..." --rework-mode=AUTO_ONCE
+```
+
+`AUTO_ONCE` решает по записям проблем, а не по счётчику рядом: как только
+хотя бы одна активная проблема получила событие `DISPATCHED` (или статус
+`IN_PROGRESS`), единственная автоматическая попытка считается израсходованной.
+Поэтому возобновлённый прогон не может молча получить её заново.
+
+### WAITING_FOR_REWORK ≠ BLOCKED
+
+Это намеренно разные состояния:
+
+- **`WAITING_FOR_REWORK`** — работа продолжаема, но ничего не запускается без
+  явного триггера. Проблемы остаются **активными**, то есть агенту есть что
+  передать. Цикл лишь перестаёт вызывать агента.
+- **`BLOCKED`** — ограничение безопасности запрещает дальнейший прогон и
+  автоматический, и ручной. Лимит попыток исчерпан, поэтому никакой триггер
+  его не снимет.
+
+Только действительно завершившийся прогон помечает проблемы как `BLOCKED`.
+Припаркованный — никогда, иначе FAIF ложно утверждал бы, что работа
+невосстановима.
+
+`runtime.js` и `rework-loop.js` сообщают `WAITING_FOR_REWORK` и завершаются с
+кодом `0`: это парковка, а не провал, и ненулевой код заставил бы любого
+вызывающего считать её терминальной.
+
+### Ручное восстановление
+
+Единственный поддерживаемый выход из `WAITING_FOR_REWORK` — повторный запуск с
+`--manual-rework`:
+
+```bash
+npm run runtime -- --project=<root> --task "<task>" --rework-command "<cmd>" --manual-rework
+npm run verify:loop -- --task "<task>" --rework-command "<cmd>" --manual-rework
+```
+
+Триггер — **не второй rework-движок**. Это тот же вызов `decide()` с одним
+документированным дополнительным входом (`manualTrigger`), доступный через
+`feedbackLifecycle.triggerRework()`. Поэтому он не может:
+
+- обойти verification — триггер разрешает запуск, а не завершение; прогон без
+  открытых проблем всё равно завершится `DONE` по собственным фактам;
+- обойти лимит попыток — лимит важнее триггера, и отказ возвращается явно
+  (`released: false`), а не скрывается;
+- ничего не «resolve» — проблемы не трогаются, и в `RESOLVED` проблему может
+  перевести только последующий прогон verification.
+
+Решение возвращает `manualTrigger: true`, `released: true|false` и
+`trigger: "manual_trigger"`, поэтому любой запущенный rework всегда
+прослеживается.
+
+### Проверка
+
+```bash
+node --test scripts/test/rework-modes.test.js
+node --test scripts/test/rework-modes-parity.test.js
+node --test scripts/test/feedback-lifecycle.test.js
+node --test scripts/test/rework-loop-lifecycle.test.js
+```
+
+Подробнее: `docs/VERIFICATION-ENGINE-V2-1.md`.

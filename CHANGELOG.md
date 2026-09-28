@@ -2,6 +2,57 @@
 
 ## 1.5.2 (unreleased)
 
+### Feature → rework trigger modes AUTO / AUTO_ONCE / MANUAL and manual recovery
+
+The feedback lifecycle could express only one policy — dispatch a rework, or
+stop — so "rework automatically" and "rework once, then ask a human" were not
+distinguishable. There is now an explicit mode, and it is the **only** thing the
+mode controls.
+
+- **`AUTO`** (default) — rework until verification passes or the attempt budget
+  is spent. This is the previous behaviour, unchanged.
+- **`AUTO_ONCE`** — exactly one automatic rework. A second failure parks as
+  `WAITING_FOR_REWORK` instead of dispatching again.
+- **`MANUAL`** — never dispatches automatically; always parks for an explicit
+  trigger.
+
+The mode is resolved once per run as **CLI `--rework-mode` → config → `AUTO`**
+(`config/runtime-v2.json` → `reworkMode`, `config/verification-v2.json` →
+`rework.mode`). An unrecognised mode name degrades to `MANUAL`, so a typo can
+never hand itself `AUTO`'s privileges. `AUTO_ONCE` decides from the issue
+records (a `DISPATCHED` event or `IN_PROGRESS` status) rather than a counter, so
+a resumed run cannot silently regain its single allowance.
+
+- **`WAITING_FOR_REWORK` is a new action and is deliberately not `BLOCKED`.** A
+  parked run is continuable: the issues stay **active**, so a trigger still has
+  real work to hand to an agent. `BLOCKED` means a safety limit forbids further
+  automatic *or* manual progress. Only a genuinely terminal run marks its issues
+  `BLOCKED`; marking a parked run would falsely claim the work is
+  unrecoverable. Both `runtime.js` and `rework-loop.js` report the parked status
+  and exit `0`, because a non-zero exit would make every caller treat it as
+  terminal.
+- **Manual recovery is `--manual-rework`,** and it is *not* a second rework
+  engine: it is the same `decide()` call with one documented extra input
+  (`manualTrigger`), via `feedbackLifecycle.triggerRework()`. It cannot bypass
+  verification (a trigger authorises a dispatch, not a completion), cannot
+  bypass the attempt budget (the budget outranks the trigger and the refusal is
+  reported as `released: false`), and cannot resolve anything. Every released
+  dispatch is attributable via `trigger: "manual_trigger"`.
+- **The policy stays pure.** `feedback-lifecycle.js` still spawns nothing, reads
+  no filesystem and knows no agent; `decide()` remains a pure function of its
+  evidence, now including the mode.
+- **`feedback-lifecycle.js` is the single policy source** for both entrypoints.
+  `runtime.js` and `rework-loop.js` resolve the mode through the same
+  `normalizeMode()` and pass it into the same decision, so runtime and
+  standalone policy cannot drift.
+
+Covered by `scripts/test/rework-modes.test.js` (16 tests),
+`scripts/test/rework-modes-parity.test.js` (5), plus the existing
+`feedback-lifecycle` (13) and `rework-loop-lifecycle` (10) suites. These are
+**simulated** lifecycle tests: no host, no agent, no network, and not a
+real-agent E2E. Documented in `docs/VERIFICATION-ENGINE-V2-1.md` and in both
+`USAGE.md` / `USAGE.en.md` (v2.24 section).
+
 ### Documentation — root docs describe the current framework, not its history
 
 The root documentation had drifted behind the code. Audited every claim against

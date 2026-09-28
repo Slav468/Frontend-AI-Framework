@@ -871,3 +871,85 @@ npm run evidence -- archive:integrity:validate
 ```
 
 Reconciliation and integrity checks do not infer causality, modify source code, delete evidence, or promote results into project policy.
+
+## v2.24 — Rework trigger modes and manual recovery
+
+FAIF distinguishes three modes for restarting rework after verification fails.
+The mode affects exactly one decision: **whether a dispatchable rework runs
+automatically, or parks until an explicit trigger.** Acceptance, the attempt
+budget, and the rule that only verification resolves an issue are
+mode-independent, so no mode can weaken a safety limit.
+
+| Mode | First FAIL | Second FAIL | Agent called automatically? |
+| ---- | ---------- | ----------- | -------------------------- |
+| `AUTO` | rework | rework again, until PASS | yes |
+| `AUTO_ONCE` | one rework | `WAITING_FOR_REWORK` | once only |
+| `MANUAL` | `WAITING_FOR_REWORK` | `WAITING_FOR_REWORK` | never |
+
+The default is `AUTO`, so behaviour is unchanged until a mode is chosen
+explicitly. Precedence: **CLI `--rework-mode` → config → `AUTO`**
+(`config/runtime-v2.json` → `reworkMode`, `config/verification-v2.json` →
+`rework.mode`). An unrecognised mode name degrades to `MANUAL` (the strictest
+one) rather than inheriting `AUTO`'s privileges.
+
+```bash
+npm run runtime -- --task="Fix login" --rework-command="..." --rework-mode=MANUAL
+npm run verify:loop -- --task="Fix login" --rework-command="..." --rework-mode=AUTO_ONCE
+```
+
+`AUTO_ONCE` decides from the issue records, not from a counter kept beside them:
+as soon as any active issue carries a `DISPATCHED` event (or is `IN_PROGRESS`),
+the single automatic allowance is spent. A resumed run therefore cannot silently
+regain it.
+
+### WAITING_FOR_REWORK ≠ BLOCKED
+
+These are deliberately different states:
+
+- **`WAITING_FOR_REWORK`** — continuable, but nothing runs without an explicit
+  trigger. The issues stay **active**, so there is real work to hand to an
+  agent. The loop simply stops dispatching.
+- **`BLOCKED`** — a safety limit forbids further automatic *or* manual progress.
+  The attempt budget is spent, so no trigger can release it.
+
+Only a genuinely terminal run marks its issues `BLOCKED`. A parked run never
+does, because that would falsely claim the work is unrecoverable.
+
+`runtime.js` and `rework-loop.js` report `WAITING_FOR_REWORK` and exit `0`: it is
+a park, not a failure, and a non-zero exit would make every caller treat it as
+terminal.
+
+### Manual recovery
+
+The one supported way out of `WAITING_FOR_REWORK` is to re-run with
+`--manual-rework`:
+
+```bash
+npm run runtime -- --project=<root> --task "<task>" --rework-command "<cmd>" --manual-rework
+npm run verify:loop -- --task "<task>" --rework-command "<cmd>" --manual-rework
+```
+
+The trigger is **not** a second rework engine. It is the same `decide()` call
+with one documented extra input (`manualTrigger`), reached through
+`feedbackLifecycle.triggerRework()`. It therefore cannot:
+
+- bypass verification — a trigger authorises a dispatch, not a completion. A run
+  with nothing outstanding still finishes `DONE` on its own evidence;
+- bypass max attempts — the budget outranks the trigger, and the refusal is
+  reported (`released: false`) rather than hidden;
+- resolve anything — the issues are untouched, and only a later verification run
+  can move one to `RESOLVED`.
+
+The returned decision carries `manualTrigger: true`, `released: true|false` and
+`trigger: "manual_trigger"`, so any released dispatch is always attributable.
+
+### Validation
+
+```bash
+node --test scripts/test/rework-modes.test.js
+node --test scripts/test/rework-modes-parity.test.js
+node --test scripts/test/feedback-lifecycle.test.js
+node --test scripts/test/rework-loop-lifecycle.test.js
+```
+
+See `docs/VERIFICATION-ENGINE-V2-1.md` for the full contract.
