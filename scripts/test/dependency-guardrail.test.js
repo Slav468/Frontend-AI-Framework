@@ -202,3 +202,92 @@ test("DG9b: the git baseline is used when no snapshot is recorded", () => {
   assert.equal(changed.status, 1);
   assert.equal(changed.report.status, "UNAUTHORIZED");
 });
+
+// ── Runtime verification of the guardrail's real limits ─────────────────────
+//
+// The suite above proves the version-policy gate. These lock the parts a
+// version-diff-only reading of the guardrail would miss: a dependency that is
+// ADDED rather than bumped, one that is REMOVED, devDependencies, and — the
+// important one — the fact that the gate is manifest-only, so the thing that
+// actually keeps the framework dependency-free is asserted separately.
+
+test("DG10: adding a dependency is a change needing authorisation", () => {
+  // A new external package is the case that matters most for a zero-dependency
+  // framework, and it is not a "version change" of anything the baseline knew.
+  const addedRoot = project({ ...VALID, dependencies: { ...VALID.dependencies, lodash: "4.17.21" } }, VALID.dependencies);
+  const added = runGuard(addedRoot);
+  assert.equal(added.status, 1, "an added dependency must fail the gate");
+  assert.equal(added.report.status, "UNAUTHORIZED");
+  assert.deepEqual(added.report.changes[0], {
+    package: "lodash", from: null, to: "4.17.21", kind: "added", majorChange: true,
+  });
+  // devDependencies are guarded on the same footing — a dev-only package is
+  // still a package.
+  const dev = runGuard(project({ ...VALID, devDependencies: { vitest: "9.0.0" } }, VALID.dependencies));
+  assert.equal(dev.status, 1, "an added devDependency must fail the gate too");
+  assert.equal(dev.report.changes[0].package, "vitest");
+  // The human-readable failure must name the package, the transition and the
+  // policy to read — an exit code alone is not a diagnosable failure.
+  const human = spawnSync(node, [GUARDRAIL, addedRoot], { encoding: "utf8" });
+  assert.equal(human.status, 1);
+  assert.match(human.stdout, /UNAUTHORIZED/);
+  assert.match(human.stdout, /lodash/);
+  assert.match(human.stdout, /\(absent\)\s*->\s*4\.17\.21/);
+  assert.match(human.stdout, /policies\/dependencies\/version-policy\.md/);
+});
+
+test("DG11: removing a dependency is also a change needing authorisation", () => {
+  const r = runGuard(project({ ...VALID, dependencies: { react: "18.2.0" } }, { ...VALID.dependencies, lodash: "4.17.21" }));
+  assert.equal(r.status, 1, "a removed dependency must fail the gate");
+  assert.equal(r.report.status, "UNAUTHORIZED");
+  assert.deepEqual(r.report.changes[0], {
+    package: "lodash", from: "4.17.21", to: null, kind: "removed", majorChange: true,
+  });
+});
+
+test("DG12: the guardrail is manifest-only, so an undeclared require is invisible", () => {
+  // Documented limit, asserted so nobody later mistakes the gate for a
+  // transitive-dependency scanner: a package that no manifest declares — the
+  // classic indirect bypass — passes. The guardrail reads package.json and the
+  // baseline, and nothing else; it never resolves a require() to a module.
+  const dir = project(VALID, VALID.dependencies);
+  fs.writeFileSync(path.join(dir, "sneaky.js"), 'const x = require("left-pad");\nmodule.exports = x;\n');
+  const r = runGuard(dir);
+  assert.equal(r.status, 0, "the gate reads the manifest only");
+  assert.equal(r.report.status, "CLEAN", "an undeclared require is outside the gate's reach");
+  // Therefore the guarantee has to come from somewhere else — see DG13.
+});
+
+test("DG13: the framework itself is dependency-free, so the bypass has nothing to reach", () => {
+  // The compensating control for DG12. If the guardrail cannot see a transitive
+  // dependency, then nothing in the repository may depend on anything, in any
+  // runtime profile, or the bypass would be live.
+  assert.deepEqual(pkg.dependencies || {}, {}, "the framework root must declare no runtime dependencies");
+  assert.deepEqual(pkg.devDependencies || {}, {}, "the framework root must declare no dev dependencies either");
+
+  const builtins = new Set(require("module").builtinModules);
+  // Static require() and dynamic import() are both external dependencies if the
+  // specifier is not relative and not a Node builtin.
+  const external = (source) => {
+    const found = [];
+    for (const m of source.matchAll(/(?:require|import)\(\s*['"]([^'"]+)['"]\s*\)/g)) {
+      const spec = m[1];
+      if (spec.startsWith(".")) continue;
+      if (spec.startsWith("node:") || builtins.has(spec)) continue;
+      found.push(spec);
+    }
+    return found;
+  };
+  for (const [label, scripts] of [
+    ["full", plan.scripts],
+    ["core", plan.core.scripts],
+    ["optional", plan.optional.scripts],
+  ]) {
+    const offenders = [];
+    for (const name of scripts) {
+      const source = fs.readFileSync(path.join(ROOT, "scripts", name), "utf8");
+      for (const spec of external(source)) offenders.push(`${name} -> ${spec}`);
+    }
+    assert.deepEqual(offenders, [], `${label} profile must require nothing outside the repository`);
+  }
+});
