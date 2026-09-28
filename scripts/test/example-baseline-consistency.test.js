@@ -116,3 +116,84 @@ test("C6: the example fixture the baseline points at exists", () => {
   assert.ok(fixture, "technology-baseline must declare its example fixture");
   assert.ok(fs.existsSync(path.join(ROOT, fixture)), `declared fixture is missing: ${fixture}`);
 });
+
+// ── Baseline ↔ repository agreement ─────────────────────────────────────────
+//
+// C1-C6 check the baseline against itself and against the payload. These check it
+// against the repository it routes into: a ruleFamily that names a rule file
+// nobody ships, or a supported major with no family, would degrade routing
+// silently — the router falls back to the generic family and nothing fails.
+
+const baselineConfig = JSON.parse(read(path.join(CONFIG, "technology-baseline.json")));
+
+test("C7: every ruleFamily the baseline declares resolves to a real rule file", () => {
+  // refPath() turns a family name into <layer>/<family>.md under LAYER_ROOT, so a
+  // family that does not exist on disk is a promise routing cannot keep.
+  const missing = [];
+  for (const [name, tech] of Object.entries(baselineConfig.technologies)) {
+    const family = tech.ruleFamily || {};
+    const refs = [family.generic, ...Object.values(family.byMajor || {})].filter(Boolean);
+    for (const ref of refs) {
+      if (!fs.existsSync(path.join(ROOT, "rules", `${ref}.md`))) missing.push(`${name} -> rules/${ref}.md`);
+    }
+  }
+  assert.deepEqual(missing, [], "every declared ruleFamily must ship a rule file");
+});
+
+test("C8: byMajor families cover exactly the supported majors", () => {
+  // A supported major with no family silently routes to the generic one; a family
+  // for a major the baseline does not support is a rule nothing can reach.
+  for (const [name, tech] of Object.entries(baselineConfig.technologies)) {
+    const byMajor = Object.keys((tech.ruleFamily || {}).byMajor || {});
+    if (!byMajor.length) continue;
+    const supported = tech.supportedMajors.map(String);
+    assert.deepEqual(byMajor.sort(), supported.slice().sort(),
+      `${name}: byMajor families and supportedMajors must describe the same majors`);
+  }
+});
+
+test("C9: every technology declares the fields the resolver reads", () => {
+  // version-resolver reads spec.supportedMajors, spec.ruleFamily and the
+  // detection sources; a missing field is a silent "unknown" rather than an error.
+  for (const [name, tech] of Object.entries(baselineConfig.technologies)) {
+    assert.equal(typeof tech.package, "string", `${name}: package must be declared`);
+    assert.ok(tech.package.length > 0, `${name}: package must not be empty`);
+    assert.ok(Array.isArray(tech.supportedMajors) && tech.supportedMajors.length > 0,
+      `${name}: supportedMajors must be a non-empty list`);
+    assert.ok(tech.supportedMajors.every((m) => Number.isInteger(m)),
+      `${name}: supportedMajors must be integers`);
+    assert.ok(tech.detection && Array.isArray(tech.detection.sources) && tech.detection.sources.length > 0,
+      `${name}: detection.sources must be a non-empty list`);
+    assert.equal(typeof tech.ruleFamily, "object", `${name}: ruleFamily must be declared (may be empty)`);
+  }
+});
+
+test("C10: a known conflict names a real technology and stays self-explaining", () => {
+  // A conflict entry pointing at a technology the baseline dropped would be
+  // dead policy: nothing could ever evaluate it.
+  for (const conflict of baselineConfig.knownConflicts || []) {
+    assert.ok(Object.prototype.hasOwnProperty.call(baselineConfig.technologies, conflict.technology),
+      `knownConflicts entry ${conflict.id} names unknown technology "${conflict.technology}"`);
+    assert.ok(Array.isArray(conflict.blockedMajors) && conflict.blockedMajors.length > 0,
+      `knownConflicts entry ${conflict.id} must list the blocked majors`);
+    assert.ok(typeof conflict.reason === "string" || typeof conflict.note === "string",
+      `knownConflicts entry ${conflict.id} must carry a human-readable reason`);
+  }
+  // The example fixture is allowed to sit outside supportedMajors only when the
+  // baseline says why — that is exactly what a knownConflict documents.
+  const ex = JSON.parse(read(path.join(ROOT, "examples", "package.json")));
+  const deps = { ...(ex.dependencies || {}), ...(ex.devDependencies || {}) };
+  const blocked = new Set();
+  for (const conflict of baselineConfig.knownConflicts || []) {
+    for (const major of conflict.blockedMajors || []) blocked.add(`${conflict.technology}@${major}`);
+  }
+  for (const [name, tech] of Object.entries(baselineConfig.technologies)) {
+    const declared = deps[tech.package];
+    if (declared === undefined) continue;
+    const major = parseInt(String(declared).replace(/[^0-9].*$/, ""), 10);
+    if (tech.supportedMajors.includes(major)) continue;
+    assert.ok(blocked.has(`${name}@${major}`),
+      `examples/ uses ${tech.package}@${major}, which is outside supportedMajors ` +
+      `and is not listed in knownConflicts`);
+  }
+});

@@ -161,11 +161,6 @@ function resolveVersionRules(projectDir, includes) {
 // unknown version keeps only the generic family — a major is never inferred.
 // Hosts without an installed baseline keep the previous declared-based behaviour
 // above, so older installations route exactly as before.
-// Version-aware rule routing. `config/technology-baseline.json` is canonical:
-// the project's *resolved* major (lockfile) wins over the declared range, and an
-// unknown version keeps only the generic family — a major is never inferred.
-// Hosts without an installed baseline keep the previous declared-based behaviour
-// above, so older installations route exactly as before.
 //
 // The resolver already produces the per-technology decision (rule family, major,
 // major source, status, reason) as part of this very call. Returning it — instead
