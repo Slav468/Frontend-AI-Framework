@@ -59,6 +59,14 @@ to `<project>/.cline/commands/`. No Cline behavior else changed.
   NOT removed. `scripts/test/runtime-payload-boundary.test.js` records this as
   executable evidence so a later reader cannot "fix" it by deleting a module the
   runtime needs.
+- **FAIF-ARCH-003 is not applicable.** `adapters/` is a documentation layer whose
+  READMEs describe where FAIF *layer directories* land inside an agent's
+  directory. Copilot is deliberately exempt: `install-agent.js` sets
+  `nativeConfigOnly` for it and installs an empty layer list, because Copilot
+  auto-loads only the instruction and agent files in its installation contract.
+  An `adapters/copilot/README.md` would document a placement that does not
+  happen. No directory was created; Copilot stays documented in
+  `docs/COPILOT-INSTALLATION.md`.
 
 ### Security — the agent fallback could execute task text as a shell command
 
