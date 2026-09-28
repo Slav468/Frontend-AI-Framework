@@ -66,9 +66,14 @@ test("K2: the .md selection matches an independent enumeration", () => {
   assert.equal(r.status, 0, r.stderr);
   assert.ok(r.stdout.length > 0, "the report must be produced");
   // The enumeration itself is the contract: filtering in JS must not drop or add.
-  const reimplemented = execSync("git ls-files", { cwd: ROOT, encoding: "utf8" })
+  // The rule under test is the script's rule — tracked PLUS untracked-but-not-ignored
+  // .md files, exactly as knowledge-depth-metrics.js enumerates them. Comparing
+  // against tracked-only here made K2 fail for any untracked .md in the working
+  // tree (e.g. a report being written right now), which is a property of the
+  // developer's disk, not of the filter under test.
+  const reimplemented = execSync("git ls-files --cached --others --exclude-standard", { cwd: ROOT, encoding: "utf8" })
     .split("\n").map((f) => f.trim()).filter((f) => f && f.endsWith(".md"));
-  assert.deepEqual(reimplemented.sort(), expected, "JS filter must equal the git+grep rule");
+  assert.deepEqual([...new Set(reimplemented)].sort(), expected, "JS filter must equal the git+grep rule");
 });
 
 test("K3: the source no longer invokes a POSIX-only tool", () => {

@@ -39,10 +39,24 @@ function envFor(overrides) {
   return { ...env, ...(overrides || {}) };
 }
 
+// Default child cwd. Framework resolution walks env -> project config ->
+// "a FAIF checkout next to the project" (agent-paths.discoverFrameworkNear),
+// which scans the PARENT directory. Running children with cwd=ROOT therefore
+// made the suite depend on the developer's disk: a stale sibling checkout
+// (e.g. an older benchmark fixture left in the parent folder) was discovered
+// as "the framework", so GAP ids continued from that inbox and the
+// "framework unavailable" case silently exported instead of deferring.
+//
+// A dedicated temp dir whose parent we control removes that ambient input:
+// discovery finds nothing, and the two cases that care about the framework
+// (export/id-collision) pass FAIF_HOME explicitly anyway.
+const ISOLATED = path.join(tmpDir("faif-fb-cwd-"), "project");
+fs.mkdirSync(ISOLATED, { recursive: true });
+
 function run(script, args, opts) {
   opts = opts || {};
   return spawnSync(node, [script, ...args], {
-    cwd: opts.cwd || ROOT,
+    cwd: opts.cwd || ISOLATED,
     encoding: "utf8",
     env: envFor(opts.env),
   });
