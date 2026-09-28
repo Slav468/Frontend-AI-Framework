@@ -24,6 +24,7 @@
   - [Commands](#commands)
   - [Project context](#project-context)
     - [Technology versions](#technology-versions)
+    - [Version resolution](#version-resolution)
   - [Skills, standards, workflows, playbooks](#skills-standards-workflows-playbooks)
   - [Agent behavior](#agent-behavior)
     - [Model choice by task type](#model-choice-by-task-type)
@@ -32,6 +33,7 @@
   - [Programmatic API](#programmatic-api)
   - [Adding content](#adding-content)
   - [Troubleshooting](#troubleshooting)
+  - [Environment variables](#environment-variables)
   - [Quick contract for AI agents](#quick-contract-for-ai-agents)
   - [Where to go next](#where-to-go-next)
   - [FAIF v2 routing and project intelligence](#faif-v2-routing-and-project-intelligence)
@@ -522,6 +524,26 @@ npm test
 | validator: missing inline ref             | a broken inline `.md` reference                   | fix the path                                     |
 | `count.js`: drift                         | files added/removed without updating the manifest | `npm run manifest`                               |
 | pre-commit rejected the commit            | at least one gate failed                          | fix per the output, commit again                 |
+
+## Environment variables
+
+FAIF needs no environment variables to run. These are the ones that change
+behavior when you set them explicitly.
+
+| Variable                     | Purpose                                                                     | Default                                   |
+| ---------------------------- | --------------------------------------------------------------------------- | ----------------------------------------- |
+| `FAIF_ROOT`                  | path to the framework checkout, when it is not found next to the project    | auto-detected                             |
+| `FAIF_LAYER_ROOT`            | the FAIF layer root, when a project installed it outside its own folder     | the adapter directory next to the project |
+| `FAIF_COPILOT_HOME`          | Copilot config directory; set it to keep the real `~/.copilot` untouched    | `~/.copilot`                              |
+| `FAIF_HOST_AGENT_COMMAND`    | the host agent command to run instead of the installed agent                | unset — the installed agent               |
+| `FAIF_HOST_AGENT_TIMEOUT_MS` | agent run timeout in milliseconds                                           | `1800000` (30 minutes)                    |
+| `FAIF_JUDGE_MODEL`           | model for the LLM verification judge; without it the judge is deterministic | deterministic mode                        |
+| `FAIF_RUNTIME_FORCE`         | `1` — overwrite an already installed runtime file during install            | the file is not overwritten               |
+| `FAIF_EXPORT_TIER`           | `all` at install time — export every skill globally, not the core set       | `core`                                    |
+| `OPENAI_API_KEY`             | key for the LLM judge; without it verification stays deterministic          | unset                                     |
+
+Internal variables (`FAIF_INJECT_FAILURE`, `FAIF_FEEDBACK_DIR`, `FAIF_GAPS_FILE`)
+exist for scenarios and tests and are not part of the user-facing contract.
 
 ## Quick contract for AI agents
 

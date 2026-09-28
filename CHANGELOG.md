@@ -46,6 +46,12 @@ to `<project>/.cline/commands/`. No Cline behavior else changed.
 
 ### Documentation — environment variables, and two audit findings corrected
 
+- **`USAGE.md` / `USAGE.en.md`**: added a matching "Environment variables"
+  section (RU 54 / EN 54 headings, in sync) for the user-facing variables
+  (`FAIF_ROOT`, `FAIF_LAYER_ROOT`, `FAIF_COPILOT_HOME`, `FAIF_HOST_AGENT_COMMAND`,
+  `FAIF_HOST_AGENT_TIMEOUT_MS`, `FAIF_JUDGE_MODEL`, `FAIF_RUNTIME_FORCE`,
+  `FAIF_EXPORT_TIER`, `OPENAI_API_KEY`). The internal scenario/test variables are
+  named once as explicitly not part of the user contract.
 - **FAIF-ARCH-002 was incorrect.** `scripts/experiment.js` is not research tooling
   that leaked into the runtime payload: `runtime.js` requires it and calls
   `design` / `execution` / `stats` / `reproducibility` on both the initial and
