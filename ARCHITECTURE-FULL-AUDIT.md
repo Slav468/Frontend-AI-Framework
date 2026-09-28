@@ -35,9 +35,9 @@ FAIF (Frontend AI Framework) is a **zero-dependency Node.js framework** that exp
 1. Adapter identity (names, roots, env vars) is declared in **at least four independent places** вЂ” a structural change to add an agent touches all of them, which is the single largest drift risk in the system (FAIF-ARCH-001, HIGH).
 2. `agent-fallback.js` executed a host command via `spawn(..., { shell: true })` with `{task}`/`{handoff}` interpolated вЂ” a **command-injection surface** that contradicts the framework's own shell-free security contract (FAIF-SEC-001, HIGH) — **resolved in 1.5.2**; the text below records the audit-time state).
 3. A Cline install mapping points at a **non-existent directory** `prompts/commands` (FAIF-CFG-001, MEDIUM).
-4. Legacy `prompts/` duplicates the canonical `commands/` layer; two prompt files are fully orphaned (FAIF-DEAD-001, LOW).
-5. `cleanup-standards.js` is a completed one-off migration helper with no remaining callers (FAIF-DEAD-002, LOW).
-6. An untracked, non-ignored artifact `tmp-diag2.js` (actually an empty directory) sits in the repo root (FAIF-GIT-001, LOW).
+4. Legacy `prompts/` duplicates the canonical `commands/` layer; two prompt files are fully orphaned (FAIF-DEAD-001, LOW) **DEFERRED** — the layer is documented and counted, so removing files is a content decision, not dead-code cleanup.
+5. `cleanup-standards.js` was a completed one-off migration helper with no callers (FAIF-DEAD-002, LOW) **RESOLVED** — removed after proving zero references.
+6. An untracked artifact `tmp-diag2.js` (actually an empty directory) sits in the repo root (FAIF-GIT-001, LOW) **DEFERRED** — git cannot track an empty directory, so there is nothing to ignore and nothing to commit; removal needs provenance.
 7. `adapters/copilot/` does not exist even though Copilot is a first-class, fully-tested adapter everywhere else (FAIF-ARCH-003, LOW).
 
 No CRITICAL findings. The framework is functional, tested, and internally consistent; the issues are maintainability, one real security surface, and repository hygiene.
@@ -146,7 +146,7 @@ Production executable logic lives entirely in `scripts/*.js` (142 files). `scrip
 | `scripts/test/e2e-real-agent.js` | Real-agent E2E harness | Test | `test:e2e:real-agent` | e2e-real-agent.test | TEST_ONLY | ADAPTER_SPECS duplicate |
 | `scripts/test/run-tests.js` | Test orchestrator (186 KB) | Test | `npm test` | self | TEST_ONLY | |
 | `prompts/*.md` (9) | Legacy prompt layer | Commands | вЂ” (install maps to non-existent `prompts/commands`) | mdcheck | **LEGACY / DEAD** | superseded by `commands/` |
-| `cleanup-standards.js` | One-off migration helper | Tooling | вЂ” | вЂ” | **DEAD** | FAIF-DEAD-002 |
+| `cleanup-standards.js` | One-off migration helper | Tooling | — | — | **REMOVED** | deleted in 1.5.3; 0 references (FAIF-DEAD-002) |
 | `scripts/experiment.js`, `benchmark*.js`, `run-evals.js` | Research/eval tooling | Experimental | `experiment`, `benchmark*` scripts | benchmark-harness | EXPERIMENTAL | `experiment.js` in runtime payload |
 | `snippets/`, `adapters/`, `runtime/` (root) | Documentation example code / README | Docs | вЂ” | вЂ” | DOC_ONLY | not compiled |
 
@@ -228,7 +228,7 @@ Method: every production `scripts/*.js` scanned for provider literals (`cline|co
 
 ### Hardcoded provider executable names
 
-`agent-preflight.js:7` hardcodes a candidate executable list, including `'cursor-agent'` (a binary name, not the adapter id `cursor`). Intentional for preflight, but it is a **naming asymmetry**: adapter id в‰  executable name for cursor. Recorded as INFO (FAIF-ARCH-004).
+`agent-preflight.js:7` hardcodes a candidate executable list, including `'cursor-agent'` (a binary name, not the adapter id `cursor`). Intentional for preflight, but it is a **naming asymmetry**: adapter id в‰  executable name for cursor. Recorded as INFO (FAIF-ARCH-004), later re-investigated and marked **NOT APPLICABLE**: `cursor` is the agent/adapter id, `cursor-agent` is the executable, and the split is deliberate, documented in docs/AGENT-DETECTION-READINESS.md, and locked by two tests. Preflight and readiness enumerate executables, so they must use the binary name.
 
 ### Environment variables
 
@@ -342,8 +342,8 @@ Static review only; no exploitation, no destructive testing.
 | FAIF-SEC-001 | `scripts/agent-fallback.js` | **RESOLVED in 1.5.2** — was: command injection | `spawn(command, { shell: true })` where `command = selected.command.replaceAll('{task}', task).replaceAll('{handoff}', handoff)` (line 25) вЂ” a host-configured command string is executed through the shell with task/handoff text interpolated unescaped. Task text containing shell metacharacters reaches `cmd.exe`/`sh`. | None вЂ” no escaping. Contradicts the framework's own shell-free contract. | **HIGH** |
 | FAIF-SEC-002 | `scripts/agent-detection.js:19` | Contract-vs-code risk | Comments and `docs/AGENT-DETECTION-READINESS.md:65,152` assert detection is shell-free and never uses `shell: true`. | Code confirmed shell-free. | INFO (contract upheld) |
 | FAIF-SEC-003 | `scripts/secure-command.js:47`, `package-manager.js:6` | `.cmd` spawn on Windows | `.cmd`/`.bat` cannot be spawned without a shell post CVE-2024-27980. | Deliberate: explicit `comspec /d /c` hop with argv kept separate, no concatenation; `package-manager.js` locates `npm-cli.js` and runs it via `node` (no shell). Documented. | INFO (mitigated) |
-| FAIF-SEC-004 | `scripts/dev.js:20` | `exec(cmd)` | Runs a developer command string through a shell. | Developer-local only. | LOW |
-| FAIF-SEC-005 | `scripts/knowledge-depth-metrics.js:6-7` | `execSync` with shell `grep` | POSIX `grep` via shell; Windows-incompatible. | Tooling script. | LOW (also В§16) |
+| FAIF-SEC-004 | `scripts/dev.js:20` | `exec(cmd)` | Runs a fixed, developer-local browser-open command. | The interpolated `url` is built from the constant `PORT`; **no untrusted input reaches the shell**, and the only call site is the server-listen callback. | INFO — **NOT APPLICABLE**, not a vulnerability |
+| FAIF-SEC-005 | `scripts/knowledge-depth-metrics.js` | POSIX `grep` dependency | The script piped `git ls-files` into `grep "\\.md$"`. | **RESOLVED in 1.5.3**: the filter now runs in JS, so only `git` is invoked. It previously died on Windows with "not recognized" (exit 255). | LOW, fixed |
 
 No other `exec`-family execution interpolating untrusted input was found, and no path-traversal sink or arbitrary-path agent execution beyond documented `os.tmpdir()` usage in the E2E harness.
 
@@ -356,7 +356,7 @@ FAIF targets Windows (this audit ran on Windows/PowerShell) and POSIX. The frame
 - **ComSpec hop** for `.cmd` binaries is intentional and correct (`secure-command.js`). (FAIF-SEC-003)
 - **PATH resolution without PATHEXT:** `npm` в†’ `npm-cli.js` via `process.execPath` (`package-manager.js`) is the correct Windows workaround.
 - **Env isolation:** `run-tests.js:1056-1059` documents that `CLINE_HOME` overrides per-project targets during tests, so it uses a throwaway `HOME` instead вЂ” good Windows-aware test hygiene.
-- **Windows-incompatible tooling (LOW):** `knowledge-depth-metrics.js:6-7` uses POSIX `grep` through `execSync`; will not run on Windows cmd. (FAIF-SEC-005)
+- **Windows-incompatible tooling: FIXED in 1.5.3.** `knowledge-depth-metrics.js` used to pipe `git ls-files` into POSIX `grep` and therefore could not run in a plain Windows shell (reproduced: 'grep' is not recognized, exit 255). The .md selection is now done in JS, so `git` is the only external program. Locked by `scripts/test/knowledge-depth-metrics.test.js` (FAIF-CROSS-001 / FAIF-SEC-005).
 - **No Unix-only assumptions in the runtime core**; `path.join`/`path.resolve` used consistently; `os.homedir()`/`APPDATA` handled in `agent-paths.js:38`.
 
 ---
@@ -385,7 +385,7 @@ Failure categories present: configuration, detection, readiness, command, agent,
 
 - `README.md`, `USAGE.md` (RU, 57 KB), `USAGE.en.md` (EN, 45 KB), `docs/` (158 files), `CHANGELOG.md`, `commands/` (21) all present. A `usage-sync-check.js` gate keeps USAGE/README aligned and passes.
 - **All 114 npm scripts are documented** (0 undocumented script targets) and **all 21 commands are referenced** (0 orphan commands).
-- **Command-slash vs file drift:** several commands exist in `commands/` but their exact slash name was not matched in USAGE by name (`a11y-audit, analyze-project, create-component, create-feature, create-form, create-page, debug, doctor, implement-figma, performance-audit, prepare-release, refactor, review-code, security-audit, sync-context, write-docs`). Some are likely invoked via a `/faif:` prefix my exact-name regex did not match; not confirmed as drift, but worth a manual pass (INFO, FAIF-DOC-001).
+- **Command-slash vs file drift: NOT APPLICABLE — the original finding was a false positive.** A regex-based check suggested several commands were unnamed. A direct comparison shows both `USAGE.md` and `USAGE.en.md` list **21 of 21** commands in their Commands tables, with zero missing and zero extra entries (FAIF-DOC-001).
 - **Documentation drift confirmed by code:** the Cline install layer mapping points to `prompts/commands`, but the canonical command layer is `commands/`. `prompts/` is legacy (superseded by `commands/` in commit `00c8c28`), and `install-agent.js:45` was not updated during that consolidation. **DOCUMENTATION_DRIFT / stale config** (FAIF-CFG-001).
 - **`adapters/copilot/` missing:** `adapters/` documents claude/cline/codex/cursor/gemini but not copilot, though copilot is fully supported and tested elsewhere вЂ” structure/doc inconsistency (FAIF-ARCH-003).
 - **EN/RU drift:** both `USAGE.md` and `USAGE.en.md` exist and are gated by `usage-sync-check.js` (passing), so no detected drift.
@@ -406,7 +406,7 @@ Failure categories present: configuration, detection, readiness, command, agent,
 - `.gitignore` covers `node_modules/`, `.cline`, `*.log`, `.DS_Store`, `Thumbs.db`, `__pycache__/`, `nul/con/prn/aux`, `.env*`, `.husky/_/`, `docs/coverage-report.html`, `.faif/`, `benchmarks/agents.json`, `test.out`, `validate.out`, `.tmp-*`.
 - No generated/runtime/log/database artifacts are committed. `.faif/` (benchmark workspaces) is correctly ignored.
 - `git count-objects`: pack 1.86 MiB, 708 loose objects, no garbage.
-- **FAIF-GIT-001 (LOW):** an untracked, **non-ignored** artifact `tmp-diag2.js` sits in the repo root. Inspection via `Get-Item -Force` shows it is actually an empty **directory** (a Windows naming artifact; `Get-Content` returns `PermissionDenied`). It is neither tracked nor matched by `.gitignore` вЂ” leftover from a prior diagnostic run. It does not affect `npm test`/`validate` but is repository litter.
+- **FAIF-GIT-001 (LOW)** — `tmp-diag2.js` empty directory. **DEFERRED**: git cannot track an empty directory, so there is no committed or staged pollution; removal needs provenance.
 
 ---
 
@@ -416,8 +416,8 @@ Evidence-based; nothing is labeled DEAD without a caller/reference search across
 
 | ID | File | Evidence | Verdict |
 | --- | --- | --- | --- |
-| FAIF-DEAD-001 | `prompts/accessibility-check.md`, `prompts/security-check.md` | Zero cross-references from any `.js`/`.json`/`.md`/`.yaml`. Superseded by `commands/a11y-audit.md` and `commands/security-audit.md` during consolidation commit `00c8c28`. | **DEAD** (orphaned by the promptsв†’commands consolidation) |
-| FAIF-DEAD-002 | `scripts/cleanup-standards.js` | Not in `package.json`; 0 doc references; 0 test references; 0 code callers. Header: "One-off maintenance helper вЂ¦ superseded by the consolidated subdomain files. Safe to re-run." The migration is complete. | **DEAD** (completed one-off migration tool) |
+| FAIF-DEAD-001 | `prompts/accessibility-check.md`, `prompts/security-check.md` | Zero framework references (only the audit documents mention them). `prompts/` is not in `install-agent.js` `LAYERS`, so it is never shipped; but it IS a documented, counted layer (`MANIFEST.json` has `"prompts": 9`). | **DEFERRED** — not a safe deletion: removing files changes the counted layer, so `npm run manifest` would have to regenerate `MANIFEST.json` and `README.md`. That is a content decision. |
+| FAIF-DEAD-002 | `scripts/cleanup-standards.js` | 0 references in code, `package.json`, CI, docs or tests; its own header calls it a one-off helper; it would delete 0 files today. | **RESOLVED in 1.5.3** — file removed (`f08f651`). |
 
 **LEGACY (not dead, but superseded):** the remaining 7 `prompts/*.md` still exist alongside the canonical `commands/`, and the installer still references the non-existent `prompts/commands` path (FAIF-CFG-001).
 
@@ -526,14 +526,14 @@ Consolidated list, expanded in В§26вЂ“В§30 with file/line evidence.
 - FAIF-ARCH-002 (MEDIUM) вЂ” `experiment.js` shipped in runtime payload. **NOT APPLICABLE — the finding was incorrect**: `experiment.js` is a mandatory runtime dependency (see the batch resolution log).
 - FAIF-CFG-001 (MEDIUM) вЂ” stale `prompts/commands` Cline mapping. **RESOLVED in the cleanup batch**: Cline now installs the canonical `commands/` layer.
 - FAIF-CFG-002 (LOW) вЂ” 2 undocumented env vars. **RESOLVED in the cleanup batch**: user-facing variables documented in `USAGE.md` / `USAGE.en.md`.
-- FAIF-CROSS-001 / FAIF-SEC-005 (LOW) вЂ” `knowledge-depth-metrics.js` POSIX `grep`.
-- FAIF-SEC-004 (LOW) вЂ” `dev.js exec`.
-- FAIF-GIT-001 (LOW) вЂ” non-ignored `tmp-diag2.js` artifact.
-- FAIF-DEAD-001 (LOW) вЂ” 2 orphaned `prompts/*.md`.
-- FAIF-DEAD-002 (LOW) вЂ” dead `cleanup-standards.js`.
+- FAIF-CROSS-001 / FAIF-SEC-005 (LOW) — `knowledge-depth-metrics.js` POSIX `grep`. **RESOLVED in 1.5.3**.
+- FAIF-SEC-004 (LOW) — `dev.js exec`. **NOT APPLICABLE** — no untrusted input reaches the shell.
+- FAIF-GIT-001 (LOW) — non-ignored `tmp-diag2.js` artifact. **DEFERRED** — git cannot track an empty directory.
+- FAIF-DEAD-001 (LOW) — 2 orphaned `prompts/*.md`. **DEFERRED** — documented, counted layer; deletion is a content decision.
+- FAIF-DEAD-002 (LOW) — dead `cleanup-standards.js`. **RESOLVED in 1.5.3** — removed.
 - FAIF-ARCH-003 (LOW) вЂ” missing `adapters/copilot/`. **NOT APPLICABLE — not architecturally required** (see the batch resolution log).
-- FAIF-ARCH-004 (INFO) вЂ” `cursor` id vs `cursor-agent` executable asymmetry.
-- FAIF-DOC-001 (INFO) вЂ” command-slash naming in USAGE to verify manually.
+- FAIF-ARCH-004 (INFO) — `cursor` id vs `cursor-agent` executable. **NOT APPLICABLE** — deliberate, documented, test-locked.
+- FAIF-DOC-001 (INFO) — USAGE slash-command naming. **NOT APPLICABLE** — all 21 commands documented in both languages.
 
 ### Severity counts
 
@@ -542,9 +542,9 @@ Consolidated list, expanded in В§26вЂ“В§30 with file/line evidence.
 | CRITICAL | 0 |
 | HIGH | 0 open, 2 resolved |
 | MEDIUM | 0 open, 1 not applicable, 1 resolved |
-| LOW | 5 open, 2 resolved/not applicable |
-| INFO | 2 |
-| **Total** | **13** (5 open, 6 resolved, 2 not applicable) |
+| LOW | 0 open, 2 resolved, 2 deferred, 1 not applicable |
+| INFO | 0 open, 2 not applicable |
+| **Total** | **13** (0 open, 8 resolved, 4 not applicable, 2 deferred) |
 
 ---
 
@@ -728,12 +728,12 @@ here because a "green" claim without them would have been wrong.
 
 ## 28. Low Priority Issues
 
-- **FAIF-SEC-004 (LOW)** вЂ” `scripts/dev.js:20` uses `exec(cmd)` (shell) for a developer command. Developer-local; no untrusted input.
-- **FAIF-SEC-005 / FAIF-CROSS-001 (LOW)** вЂ” `scripts/knowledge-depth-metrics.js:6-7` uses POSIX `grep` via `execSync`; will not run on Windows. Tooling script.
+- **FAIF-SEC-004 (LOW)** — `scripts/dev.js:20` uses `exec(cmd)`. **NOT APPLICABLE**: the command is a fixed browser-open built from the constant `PORT`; no untrusted input reaches the shell.
+- **FAIF-SEC-005 / FAIF-CROSS-001 (LOW)** — POSIX `grep`. **RESOLVED in 1.5.3**: the `.md` filter moved into JS; the script ran and failed on a real Windows host before the fix.
 - **FAIF-CFG-002 (LOW)** вЂ” `FAIF_GAPS_FILE` and `FAIF_HOST_AGENT_TIMEOUT_MS` are read in production but not documented.
-- **FAIF-GIT-001 (LOW)** вЂ” untracked, non-ignored `tmp-diag2.js` (actually an empty directory) artifact in the repo root.
-- **FAIF-DEAD-001 (LOW)** вЂ” `prompts/accessibility-check.md` and `prompts/security-check.md` are fully orphaned (superseded by `commands/a11y-audit.md` and `commands/security-audit.md`).
-- **FAIF-DEAD-002 (LOW)** вЂ” `scripts/cleanup-standards.js` is a completed one-off migration helper with no callers.
+- **FAIF-GIT-001 (LOW)** — untracked `tmp-diag2.js` (an empty directory). **DEFERRED**: git does not track empty directories, so it never appears in `git status` and `git add` refuses it; there is no pollution to fix, and removal needs provenance.
+- **FAIF-DEAD-001 (LOW)** — 2 orphaned `prompts/*.md`. **DEFERRED**: `prompts/` is a documented, counted layer (`MANIFEST.json` "prompts": 9), so deleting files forces a manifest regeneration - a content decision, not dead-code cleanup.
+- **FAIF-DEAD-002 (LOW)** — dead `scripts/cleanup-standards.js`. **RESOLVED in 1.5.3**: removed after proving 0 references.
 - **FAIF-ARCH-003 (LOW)** вЂ” `adapters/copilot/` doc directory is missing though copilot is fully supported and tested elsewhere.
 
 ---
@@ -752,10 +752,10 @@ here because a "green" claim without them would have been wrong.
 7. ~~Document the two env vars~~ DONE: user-facing variables are documented in `USAGE.md` / `USAGE.en.md`.
 
 **P2 вЂ” technical debt / improvements**
-8. Remove orphaned `prompts/*.md` and dead `cleanup-standards.js` (FAIF-DEAD-001/002).
-9. Make `knowledge-depth-metrics.js` cross-platform (FAIF-SEC-005).
-10. Clean `tmp-diag2.js`; consider ignoring `tmp-*` (FAIF-GIT-001).
-11. Manual USAGE slash-command pass (FAIF-DOC-001).
+8. ~~Remove orphaned `prompts/*.md`~~ **DEFERRED**: counted layer, content decision. ~~Remove dead `cleanup-standards.js`~~ **DONE (1.5.3)**.
+9. ~~Make `knowledge-depth-metrics.js` cross-platform~~ **DONE (1.5.3)**.
+10. ~~Clean `tmp-diag2.js`~~ **DEFERRED**: git cannot track an empty directory; removal needs provenance.
+11. ~~Manual USAGE slash-command pass~~ **NOT APPLICABLE**: all 21 commands are documented in both languages.
 
 ---
 

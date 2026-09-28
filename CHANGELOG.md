@@ -2,6 +2,45 @@
 
 ## 1.5.2 (unreleased)
 
+### Fixed — knowledge metrics could not run on Windows
+
+`scripts/knowledge-depth-metrics.js` enumerated markdown files by piping
+`git ls-files` into a POSIX `grep` filter. A pipe needs `grep` on PATH, which exists
+in Git Bash / WSL but **not** in a plain Windows shell: the script aborted with
+'grep is not recognized' (exit 255) on a Windows host. The .md filter now runs
+in JavaScript, so `git` is the only external program and the selection rule is
+unchanged. Covered by `scripts/test/knowledge-depth-metrics.test.js`, which also
+snapshots and restores the report the script regenerates, so the suite stays
+side-effect free.
+
+### Removed — the one-off standards cleanup helper
+
+`scripts/cleanup-standards.js` was a completed migration helper from the standards
+consolidation. It had zero references in code, `package.json`, CI, docs or tests,
+and would delete 0 files today, but it was a `unlinkSync` loop driven by a 2018
+keep-list: had `standards/` gained a file, running it would have deleted it. Removed.
+
+### Audit corrections
+
+Three findings from `ARCHITECTURE-FULL-AUDIT.md` were re-investigated and are **not**
+defects:
+
+- **`dev.js` `exec`** (FAIF-SEC-004): the command is a fixed browser-open built from
+  the constant `PORT`; no untrusted input reaches the shell.
+- **`cursor` vs `cursor-agent`** (FAIF-ARCH-004): `cursor` is the agent/adapter id,
+  `cursor-agent` is the executable. The split is deliberate, documented in
+  `docs/AGENT-DETECTION-READINESS.md`, and locked by two tests; preflight and
+  readiness enumerate executables, so they must use the binary name.
+- **USAGE slash commands** (FAIF-DOC-001): the original check was a false positive.
+  `USAGE.md` and `USAGE.en.md` list **21 of 21** commands, with none missing and none
+  extra.
+
+Two findings are **deferred** rather than closed: `tmp-diag2.js` (FAIF-GIT-001) is an
+empty directory, which git cannot track at all, and the two `prompts/*.md` files
+(FAIF-DEAD-001) sit in a documented, counted layer where deleting them would force a
+`MANIFEST.json` / `README.md` regeneration — a content decision, not dead code.
+
+
 ### Changed — Adapter identity now has one canonical source
 
 `ARCHITECTURE-FULL-AUDIT.md` (FAIF-ARCH-001) found adapter identity declared in
