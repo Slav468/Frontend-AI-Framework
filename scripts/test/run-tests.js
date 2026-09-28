@@ -41,11 +41,12 @@ function run(script, args = [], opts = {}) {
   });
 }
 
-function runServer(script) {
+function runServer(script, env = {}) {
   const child = spawn(node, [path.join(SCRIPTS, script)], {
     detached: true,
     stdio: "ignore",
     cwd: ROOT,
+    env: { ...process.env, ...env },
   });
   child.unref();
   return child;
@@ -533,7 +534,8 @@ test("build-coverage.js generates an HTML dashboard", () => {
 });
 
 test("dev.js starts an HTTP server and serves the coverage dashboard", async () => {
-  const server = runServer("dev.js");
+  const port = 31000 + (process.pid % 20000);
+  const server = runServer("dev.js", { PORT: String(port), FAIF_NO_OPEN_BROWSER: "1" });
   // Poll instead of a fixed sleep: a single 800ms wait is flaky when the machine
   // is loaded (spawn latency on Windows), while the server itself listens as soon
   // as it boots. The first successful connection is the readiness signal.
@@ -546,7 +548,7 @@ test("dev.js starts an HTTP server and serves the coverage dashboard", async () 
         assert.fail(`dev.js exited before listening (exit code ${server.exitCode})`);
       }
       try {
-        res = await httpGet("http://localhost:3000/");
+        res = await httpGet(`http://127.0.0.1:${port}/`);
         break;
       } catch (err) {
         lastError = err;
@@ -3309,6 +3311,32 @@ test("event schema validates required runtime event contracts", () => {
   const bad = schema.validateEvent({ schemaVersion: 1, eventId: "e2", at: new Date().toISOString(), type: "runtime.complete", runId: "r1" });
   assert.equal(bad.status, "FAIL");
   assert.ok(bad.problems.some(x => x.includes("attempt")));
+});
+
+test("every event type emitted by the runtime is declared in the event schema", () => {
+  // A new writeEvent(...) call that is not added to
+  // config/evidence-event-schema-v1.json makes writeEvent() throw
+  // EVENT_SCHEMA_INVALID at runtime, i.e. the lifecycle dies on its own
+  // evidence contract. The E2E suite catches that only indirectly and after a
+  // full host install, so the two lists are cross-checked statically here.
+  const config = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "config", "evidence-event-schema-v1.json"), "utf8")
+  );
+  const declared = new Set(Object.keys(config.types));
+  const emitters = ["runtime.js", "rework-loop.js"].map((f) =>
+    fs.readFileSync(path.join(SCRIPTS, f), "utf8")
+  );
+  const emitted = new Set();
+  for (const source of emitters) {
+    for (const m of source.matchAll(/writeEvent\([^)]*?type:\s*'([^']+)'/g)) emitted.add(m[1]);
+  }
+  assert.ok(emitted.size > 0, "the runtime must emit events for this guard to mean anything");
+  const undeclared = [...emitted].filter((t) => !declared.has(t)).sort();
+  assert.deepEqual(undeclared, [], `event types emitted but not declared in the schema: ${undeclared.join(", ")}`);
+  // Terminal types must stay a subset of the declared vocabulary.
+  for (const t of config.terminalTypes) {
+    assert.ok(declared.has(t), `terminalTypes references undeclared type ${t}`);
+  }
 });
 
 test("event schema rejects unknown event types and mixed run ids", () => {

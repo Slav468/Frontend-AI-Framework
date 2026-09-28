@@ -18,6 +18,7 @@
     "runtime.verification-metrics": ["attempt", "metrics"],
     "runtime.learning": ["candidates"],
     "runtime.rework": ["attempt", "status"],
+    "runtime.feedback": ["attempt", "action", "trigger"],
     "runtime.exception": ["status", "message"],
     "runtime.complete": ["status", "attempt"],
     "runtime.failed": ["status"]
