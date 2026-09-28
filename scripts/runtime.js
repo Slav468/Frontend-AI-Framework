@@ -45,6 +45,7 @@ const agentSelection = require('./agent-selection');
 const runtimeIntegrity = require('./runtime-integrity');
 const eventSchema = require('./event-schema');
 const resourceLimits = require('./resource-limits');
+const feedbackLifecycle = require('./feedback-lifecycle');
 
 const ROOT = path.resolve(__dirname, '..');
 const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'runtime-v2.json'), 'utf8'));
@@ -402,7 +403,46 @@ async function run(root, task, opts = {}) {
     state.verificationMetrics = row.verificationMetrics;
     writeEvent(root, { type: 'runtime.verification-metrics', runId, attempt, metrics: row.verificationMetrics });
 
-    if (verification.status !== 'FAIL' && row.selfReview.status !== 'FAIL' && row.judge.verdict === 'PASS' && row.verificationMetrics.confidence.accepted) {
+    // Feedback lifecycle: turn this attempt's deterministic evidence into
+    // structured, stably-identified issues and reconcile them against the
+    // issues the previous attempts saw. Resolution is possible here and only
+    // here, because only a real verification run can supply this evidence.
+    const detectedIssues = feedbackLifecycle.deriveIssues({ verification, selfReview: row.selfReview, judge: row.judge });
+    const reconciled = feedbackLifecycle.reconcile({ previous: state.feedback?.issues || [], detected: detectedIssues, attempt, at: new Date().toISOString() });
+    const active = feedbackLifecycle.activeIssues(reconciled.issues);
+    const blocking = feedbackLifecycle.blockingIssues(reconciled.issues);
+    // The mode is resolved ONCE per run (CLI > config > AUTO) so the runtime and
+    // the standalone loop can never disagree about which policy is in force.
+    const reworkMode = feedbackLifecycle.normalizeMode(opts.reworkMode || CONFIG.reworkMode);
+    const manualTrigger = opts.manualTrigger === true;
+    const decideInput = {
+      mode: reworkMode,
+      all: reconciled.issues, active, blocking, attempt, maxAttempts,
+      verification, selfReview: row.selfReview, judge: row.judge,
+      confidenceAccepted: row.verificationMetrics.confidence.accepted,
+      hasReworkCommand: Boolean(opts.reworkCommand),
+    };
+    // Manual recovery is the same policy with one documented extra input, not a
+    // bypass: the budget and verification-only resolution still apply.
+    const decision = manualTrigger
+      ? feedbackLifecycle.triggerRework(decideInput)
+      : feedbackLifecycle.decide(decideInput);
+    state.reworkMode = reworkMode;
+    // A run that is not going to reattempt parks whatever is still unresolved as
+    // BLOCKED (Rule 6). A run that WILL reattempt must keep the issues ACTIVE:
+    // blocking them here would strip them from the agent payload below. A
+    // WAITING_FOR_REWORK run keeps them active too -- it is continuable, so
+    // marking it BLOCKED would falsely claim the work is unrecoverable.
+    const terminal = decision.action === feedbackLifecycle.ACTION.BLOCKED
+      || decision.action === feedbackLifecycle.ACTION.REWORK_REQUIRED;
+    const decisionState = terminal
+      ? { ...reconciled, issues: feedbackLifecycle.markBlocked(reconciled.issues, { attempt, at: new Date().toISOString() }) }
+      : reconciled;
+    state.feedback = feedbackLifecycle.summarize(decisionState, decision);
+    row.feedback = state.feedback;
+    writeEvent(root, { type: 'runtime.feedback', runId, attempt, action: decision.action, trigger: decision.trigger, active: state.feedback.summary.active, blocking: state.feedback.summary.blocking, resolved: state.feedback.summary.resolved, regressed: state.feedback.summary.regressed, blocked: state.feedback.summary.blocked, issues: state.feedback.blockingIssueIds });
+
+    if (decision.action === feedbackLifecycle.ACTION.DONE) {
       contextFeedback.record(root, { runId, task, selected: context.selected, outcome: 'PASS', metrics: { coverage: context.metrics?.coverage?.signalCoverage, relevance: context.metrics?.relevance?.score, redundancy: context.metrics?.redundancy?.score } });
       state.learning = learningLoop.analyze(task, root, { review: row.selfReview, verification });
       learningLoop.saveCandidates(root, state.learning);
@@ -413,7 +453,20 @@ async function run(root, task, opts = {}) {
 
     contextFeedback.record(root, { runId, task, selected: context.selected, outcome: 'REWORK_REQUIRED', metrics: { coverage: context.metrics?.coverage?.signalCoverage, relevance: context.metrics?.relevance?.score, redundancy: context.metrics?.redundancy?.score } });
 
-    if (attempt === maxAttempts || !opts.reworkCommand) {
+    // Parked: continuable but not automatic. The run stops here WITHOUT marking
+    // the issues blocked, and records exactly how to continue it.
+    if (decision.action === feedbackLifecycle.ACTION.WAITING_FOR_REWORK) {
+      state.learning = learningLoop.analyze(task, root, { review: row.selfReview, verification });
+      learningLoop.saveCandidates(root, state.learning);
+      writeEvent(root, { type: 'runtime.learning', runId, candidates: state.learning.candidates.length });
+      state.status = 'WAITING_FOR_REWORK';
+      state.manualRecovery = { required: true, mode: reworkMode, flag: '--manual-rework', note: 'Re-run the same command with --manual-rework to release exactly one rework. The attempt budget still applies.' };
+      state.finishedAt = new Date().toISOString();
+      writeEvent(root, { type: 'runtime.failed', runId, status: state.status });
+      saveState(root, state); state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId); release(); return state;
+    }
+
+    if (decision.action === feedbackLifecycle.ACTION.BLOCKED || decision.action === feedbackLifecycle.ACTION.REWORK_REQUIRED) {
       state.learning = learningLoop.analyze(task, root, { review: row.selfReview, verification });
       learningLoop.saveCandidates(root, state.learning);
       writeEvent(root, { type: 'runtime.learning', runId, candidates: state.learning.candidates.length });
@@ -424,8 +477,15 @@ async function run(root, task, opts = {}) {
     state.status = 'REWORKING';
     saveState(root, state);
     maybeInjectFailure(opts, 'reworking');
-    const evidence = JSON.stringify({ task, verification, judge: row.judge });
-    const command = opts.reworkCommand.replaceAll('{task}', task).replaceAll('{evidence}', evidence);
+    // The agent receives only the issues that are still unresolved, each with a
+    // stable id. {feedback} is the rendered, active-only instruction; {evidence}
+    // stays the raw record so existing adapters keep working unchanged.
+    const reworkRequest = feedbackLifecycle.renderReworkRequest({ decision, issues: state.feedback.issues });
+    row.reworkRequest = reworkRequest;
+    state.feedback.issues = feedbackLifecycle.markInProgress(state.feedback.issues, { attempt, at: new Date().toISOString() });
+    saveState(root, state);
+    const evidence = JSON.stringify({ task, verification, judge: row.judge, feedback: reworkRequest });
+    const command = opts.reworkCommand.replaceAll('{task}', task).replaceAll('{evidence}', evidence).replaceAll('{feedback}', reworkRequest.instruction);
     const [program, ...rest] = tokenize(command);
     const { file, args } = resolveSpawn(program, rest);
     const r = spawnSync(file, args, { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout: Number(opts.agentTimeoutMs || 10 * 60 * 1000), env: childEnv });
@@ -449,10 +509,12 @@ async function main() {
   const root = path.resolve(arg('--project', process.cwd()));
   const task = arg('--task', taskFromArgs());
   const paths = process.argv.flatMap((a, i, arr) => a === '--path' && arr[i + 1] ? [arr[i + 1]] : []);
-  const result = await run(root, task, { resume: flag('--resume'), force: flag('--force'), paths, implementCommand: arg('--implement-command'), fallbackCommands: arg('--fallback-commands') ? JSON.parse(arg('--fallback-commands')) : [], reworkCommand: arg('--rework-command'), judge: flag('--judge'), provider: arg('--provider'), model: arg('--model'), maxAttempts: arg('--max-attempts'), maxFiles: arg('--max-files'), agentTimeoutMs: arg('--agent-timeout-ms') });
+  const result = await run(root, task, { resume: flag('--resume'), force: flag('--force'), paths, implementCommand: arg('--implement-command'), fallbackCommands: arg('--fallback-commands') ? JSON.parse(arg('--fallback-commands')) : [], reworkCommand: arg('--rework-command'), reworkMode: arg('--rework-mode'), manualTrigger: flag('--manual-rework'), judge: flag('--judge'), provider: arg('--provider'), model: arg('--model'), maxAttempts: arg('--max-attempts'), maxFiles: arg('--max-files'), agentTimeoutMs: arg('--agent-timeout-ms') });
   if (flag('--json')) console.log(JSON.stringify(result, null, 2));
-  else { console.log(`FAIF Runtime v2: ${result.status}`); console.log(result.handoff || ''); if (result.attempts?.length) console.log(`verification attempts: ${result.attempts.length}`); }
-  process.exit(['PASS', 'IMPLEMENTATION_HANDOFF'].includes(result.status) ? 0 : 1);
+  else { console.log(`FAIF Runtime v2: ${result.status}`); console.log(result.handoff || ''); if (result.attempts?.length) console.log(`verification attempts: ${result.attempts.length}`); if (result.status === 'WAITING_FOR_REWORK') console.log('Rework is parked. Re-run the same command with --manual-rework to release one rework.'); }
+  // WAITING_FOR_REWORK exits 0: it is a continuable park, not a failed run, and a
+  // non-zero code would make every caller treat it as terminal.
+  process.exit(['PASS', 'IMPLEMENTATION_HANDOFF', 'WAITING_FOR_REWORK'].includes(result.status) ? 0 : 1);
 }
 if (require.main === module) main().catch(e => {
   const root = path.resolve(arg('--project', process.cwd()));
