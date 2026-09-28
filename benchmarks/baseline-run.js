@@ -20,7 +20,7 @@
 const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
-const { tokenize } = require("../scripts/secure-command");
+const { tokenize, resolveSpawn } = require("../scripts/secure-command");
 
 const arg = (name, fallback = null) => {
   const p = `${name}=`;
@@ -78,7 +78,10 @@ agentArgv[0] = resolveOnPath(agentArgv[0]);
 // (`<out>/<taskId>-<label>`), which is deterministic and needs no production
 // change. The identical gate is run over the FAIF arm afterwards by the
 // comparison step, so both arms are judged by exactly the same command.
-const derivedTaskId = path.basename(project).replace(/-(baseline|faif)$/, "");
+// The harness names each run directory with a lowercased, slugged task id
+// (`safeName` -> "b1-baseline"), while the gate matches the manifest id exactly
+// (`node gate.js B1`). Upper-casing restores the manifest form.
+const derivedTaskId = path.basename(project).replace(/-(baseline|faif)$/, "").toUpperCase();
 const gateCommand = gate || `node gate.js ${derivedTaskId}`;
 
 // ── 0. snapshot the starting state ────────────────────────────────────────
@@ -99,10 +102,24 @@ try {
 // ── 1. Task -> Agent ──────────────────────────────────────────────────────
 const started = Date.now();
 const agentStarted = Date.now();
-const agent = spawnSync(agentArgv[0], agentArgv.slice(1), {
+// Spawning the agent must go through the SAME resolution the FAIF arm uses.
+// A bare `cline` never starts on Windows — the npm global dir holds an
+// extensionless shim and cline.cmd, and CreateProcess runs neither as a bare
+// name. And since the CVE-2024-27980 hardening, spawnSync refuses a `.cmd`
+// outright with EINVAL: a batch file is only executable through a shell.
+// resolveSpawn() is the project's existing answer — it resolves the binary on
+// PATH and routes `.cmd`/`.bat` through ComSpec — so both arms spawn the agent
+// identically and the comparison stays fair.
+const spawnPlan = resolveSpawn(agentArgv[0], agentArgv.slice(1));
+const agent = spawnSync(spawnPlan.file, spawnPlan.args, {
   cwd: project, encoding: "utf8", timeout: 10 * 60 * 1000, maxBuffer: 16 * 1024 * 1024,
 });
 const agentMs = Date.now() - agentStarted;
+// A failed spawn reports `error` and leaves status null; without this the record
+// would read as "the agent ran and did nothing".
+if (agent.error) {
+  console.error(`baseline-run: agent could not be spawned (${spawnPlan.file}): ${agent.error.message}`);
+}
 
 // ── 2. Tests: the acceptance gate, identical for both arms ─────────────────
 const gateStarted = Date.now();
@@ -135,6 +152,8 @@ const record = {
   status,
   attempts: 1,
   agentExitCode: agent.status,
+  agentSpawnError: agent.error ? agent.error.message : null,
+  agentCommand: spawnPlan.file,
   agentMs,
   gate: { command: gateCommand, status: gateStatus, exitCode: gateExit, ms: gateMs, output: gateOutput },
   changedFiles,
