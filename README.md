@@ -1,140 +1,179 @@
 # Frontend AI Framework v1.5.1
 
-## What's new in v1.4
+An **agent-agnostic engineering framework** for coding agents. It ships rules,
+skills, personas, standards and verification gates as installable layers, and a
+deterministic runtime that routes a task, assembles the relevant context, runs
+the agent, and verifies the result.
 
-- **Persona-driven model**: 19 personas, each owning an explicit toolkit —
-  `skills:` + `rules:` + `standards:` (+ `behavior:` workflow where a canonical
-  process exists). The binding contract is validated by refscheck and covered
-  by end-to-end routing tests; `policies/behavior/persona-routing.md` documents
-  ownership: policies and commands are global, workflows optional, a missing
-  field means "does not own" — not an error.
-- **AI-risk hardening** against 9 failure modes (behavior drift, hallucination,
-  context overload, memory loss, scope creep, accountability, bad data, tool
-  overload, one-model-fits-all): reality-check rule, scope statement,
-  `context/stack.md` vs `package.json` conflict flag, memory routing, eval
-  discipline, model-choice guidance.
-- **Skill tier system**: `tier: core` (64 daily-driver skills) vs `extended`
-  (the rest). `install:cline --global` exports only core — the Cline UI stays
-  navigable; per-project install exports everything. CRLF frontmatter bug that
-  silently dropped 36 skills from export found and fixed.
-- **Eval harness**: 9 reference tasks (`docs/evals/`), validated structure
-  (`npm run evals:check`), result records with scores, trend via
-  `npm run evals:run -- --score` — closing the loop: run → gap → fix → release.
-- **Repository health gate**: `npm run health` checks npm-script integrity,
-  version drift (package.json / MANIFEST / CHANGELOG / README / USAGE),
-  manifest sync and tracked build artifacts; wired into releases.
-- **Tech-versions policy** (`rules/general/tech-versions.md`): never guess
-  versions — follow the project's `package.json`, install latest stable on
-  greenfield, honor user-pinned versions; enforced in `/onboard`.
+The same layers and runtime serve Cline, GitHub Copilot, Cursor, Claude Code,
+Codex and Gemini. There is no build step and no dependency to install.
 
-## What's new in v1.3
+- Install → Configure → Verify → Start working
+- Full usage guide: [USAGE.md](USAGE.md) (RU) · [USAGE.en.md](USAGE.en.md) (EN)
+- Release history: [CHANGELOG.md](CHANGELOG.md) · Inventory: [MANIFEST.json](MANIFEST.json)
 
-- **Cline installation library backported** (~130 files): new top-level layers
-  `checklists/` (pre-coding / commit / PR gates), `examples/` (example
-  topics; `crud` and `authentication` are fully coded), `prompts/`
-  (utility prompts); `rules/frontend` gained
-  conditional-stack rules (`react-19`, `react-compiler`) and agent-conduct rules
-  (`ai-behavior`, `ai-verification`); 25 new skills, 4 end-to-end workflows,
-  14 templates and 9 snippets added.
-- **Content upgraded**: the 45 rule files that had been enriched in practice
-  during real usage (architecture, frontend, general, styling, ui) now carry
-  the detailed in-repo versions instead of thin canonical stubs;
-  `personas/senior-frontend-engineer` includes the Working Mode contract.
-- Validators stay green and were extended with a **content-honesty gate**: the
-  new `simcheck.js` (stubs / lazy frontmatter / redistributed boilerplate /
-  duplicates detector) plus the skill/projects validation scripts wired into
-  `npm run validate` (see "Content honesty" below).
+## What FAIF does
 
-## What's new in v1.2
+FAIF is two things that reinforce each other:
 
-- **Canonical library unpacked to the repo root** — `rules/`, `standards/`,
-  `personas/`, `skills/`, `workflows/`, `playbooks/`, `templates/`, `snippets/`
-  are now first-class top-level layers; every `triggers/*.yaml` include
-  resolves literally against them (verified: 89/89 refs).
-- The `releases/v0.1–v0.9` archive is gone; original foundation documents were
-  kept under `docs/foundation/` (`LICENSE`, `CONTRIBUTING.md`,
-  `CODE_OF_CONDUCT.md` promoted to the repo root).
-- Validators extended: `mdcheck.js` covers all 420 md files; `releases-mdcheck`
-  retired with `releases/`.
-
-## Architecture Upgrade
-
-v1.1 adds:
-
-- **Policies** — non-negotiable constraints (`policies/*`)
-- **Triggers** — routing based on paths, keywords or task type (`triggers/*.yaml`)
-- **Context** — project-specific facts (`context/*.md`), fill-in templates
-- **Commands** — human-invoked task entry points (`commands/*.md`)
-
-## Runtime model
+1. **A content library** — versioned rules, standards, skills, workflows,
+   personas, triggers, commands and checklists. An agent loads only the slice a
+   task needs (see *Triggers* below), not the whole library.
+2. **A runtime** — a deterministic lifecycle that turns a task into verified
+   output:
 
 ```txt
 Task
-→ Understand / Clarify   (confirm goal, scope, acceptance — ask if unclear)
-→ Trigger
-→ Context
-→ Persona
-→ Relevant Rules
-→ Skill
-→ Workflow
-→ Validation
+→ Context      assemble the project facts and the relevant layers
+→ Router       match the task to a trigger, persona, rules and a skill
+→ Agent        hand a grounded handoff to the installed agent
+→ Verification deterministic gates + evidence
+→ Rework       feed a failure back for another attempt
+→ Final state  PASS / FAIL, with an event log
 ```
 
-> The **Understand/Clarify** step (via `/clarify-task`) ensures the task is
-> understood before building. It also seeds/updates `context/` (`/init-context`
-> for greenfield, `/sync-context` for existing repos).
+The **FAIF core** (library + runtime) is the same for every agent. What is
+agent-specific is only the *installation*: where an agent looks for its
+instructions, commands and skills.
 
-```mermaid
-flowchart LR
-    T[Task] --> U["Understand / Clarify<br>/clarify-task"]
-    U --> TR{Trigger<br>triggers/*.yaml}
-    TR --> C[Context<br>project facts]
-    TR --> P[Persona<br>review lens]
-    TR --> R[Rules<br>version-aware]
-    TR --> S[Skill<br>delta over CONTRACT]
-    S --> W[Workflow<br>7-step CONTRACT]
-    P --> V[Validation<br>checklists + standards]
-    R --> V
-    W --> V
-    V --> D[Done]
-```
-
-The trigger resolves a **token-budgeted include set** (rules + skills +
-standards + personas, ≤ 35k default) — the agent loads the relevant slice, not
-the whole library. Reachability (every skill loadable by ≥ 1 trigger) and the
-budget are enforced by `npm run validate`.
-
-## Install into an agent
-
-FAIF separates the **global daily-use baseline** from **project-specific
-configuration**. The global baseline installs only the mandatory `core` skill
-tier; project installation adds local configuration without copying that
-baseline unnecessarily.
+## Quick start
 
 ```bash
-# Global baseline — shared by projects.
-npm run install:global -- cline --global
+git clone <this-repo> faif && cd faif
+npm install          # no dependencies; prepares the local toolchain
 
-# Project integration.
-npm run install:project -- cline --cwd="/path/to/project"
-
-# Both in one operation.
-npm run install:both -- cline --cwd="/path/to/project" --both
-
-npm run doctor
+npm run install:global -- cline --global      # 1. global baseline (once)
+npm run install:project -- cline --cwd=.     # 2. this project
+npm run doctor                                # 3. verify the install
 ```
 
-The same operations are available through the linked `faif` CLI (`bin` in
-`package.json`), which keeps one command surface across projects:
+Then open the project in your agent and start with a command such as
+`/analyze-project` or `/clarify-task`. See *Commands* below.
+
+The same operations are available through the linked `faif` CLI, which keeps one
+command surface across projects:
 
 ```bash
-npm link                       # in this repository: puts `faif` on PATH
+npm link                # in this repository: puts `faif` on PATH
 faif install cline --global
 faif install cline --cwd="/path/to/project"
-faif install cline --cwd="/path/to/project" --both
-faif agent use cline           # project-scoped active agent
+faif agent use cline    # project-scoped active agent
 faif agent current
 ```
+
+### Global vs project
+
+| Scope         | What it holds                                                        | Typical use |
+| ------------- | -------------------------------------------------------------------- | ----------- |
+| Global        | the mandatory `core` skill tier + the shared runtime bootstrap        | one copy, shared by all your projects |
+| Project       | the framework layers and runtime for a single repository               | versioned with the project |
+| Agent-native  | the instruction / command / skill files the agent actually loads (e.g. `.cline/`, `.github/`) | written per agent |
+
+FAIF separates a **global daily-use baseline** from **project configuration**:
+the global install exports only the mandatory `core` tier so an agent UI stays
+navigable, and a project install adds local configuration. For Cline, native
+skills are global-only, so a project install never mutates `~/.cline/skills`.
+
+Path resolution is CLI → env var (`CLINE_HOME`, `CLAUDE_HOME`, `CURSOR_HOME`,
+`CODEX_HOME`, `GEMINI_HOME`, `FAIF_COPILOT_HOME`) → platform default. Full
+contract: [docs/AGENT-INSTALLATION-CONTRACT.md](docs/AGENT-INSTALLATION-CONTRACT.md).
+
+## Supported agents
+
+| Adapter   | Executable     | Project install lands in             | Model |
+| --------- | -------------- | ------------------------------------ | ----- |
+| `cline`   | `cline`        | `<project>/.cline/`                  | layer copy + global-only skills |
+| `claude`  | `claude`       | `<project>/.claude/`                 | layer copy |
+| `cursor`  | `cursor-agent` | `<project>/.cursor/`                 | layer copy |
+| `codex`   | `codex`        | `<project>/.agents/framework/`       | layer copy |
+| `gemini`  | `gemini`       | `<project>/.gemini/framework/`       | layer copy |
+| `copilot` | `copilot`      | `<project>/.github/` + `~/.copilot/` | **native-config-only** (see below) |
+
+Two things to keep straight:
+
+- The **adapter id** is FAIF's identifier (`cursor`); the **executable** is the
+  binary name (`cursor-agent`). They differ for Cursor on purpose, so a project
+  only ever registers the agent id — see
+  [docs/AGENT-DETECTION-READINESS.md](docs/AGENT-DETECTION-READINESS.md).
+- **Copilot differs from the rest.** By its installation contract it does not
+  consume FAIF layer directories; FAIF writes only the instruction and agent
+  files Copilot auto-loads. See
+  [docs/COPILOT-INSTALLATION.md](docs/COPILOT-INSTALLATION.md).
+
+FAIF configures an agent; it does **not** install the agent's CLI. An agent whose
+executable is missing is simply unavailable at runtime.
+
+## Verify the install
+
+```bash
+npm run doctor            # installation stamp, drift, adapter readiness
+npm run validate          # content + structure + consistency gates
+npm test                  # the full test suite
+```
+
+`doctor` reports the installed adapter and whether it is ready. On `DRIFT
+DETECTED`, re-run the install — do not hand-edit installed files.
+
+## Real-agent status
+
+FAIF does **not** claim a proven full lifecycle with a real external agent.
+Current, factual state:
+
+| What | Status |
+| ---- | ------ |
+| Internal end-to-end runtime tests | covered, green |
+| Real-agent E2E harness (`npm run test:e2e:real-agent`) | green against a **simulated** agent |
+| Real Copilot process | **reached**, but stopped by the provider: `HTTP 402`, `code: quota_exceeded` |
+| A full `Task → … → PASS` run with a real agent | **not proven** |
+| Cursor (`cursor-agent`) | CLI not installed, so it could not be exercised |
+
+The launch infrastructure exists and is tested against a simulator; a successful
+end-to-end run against a real agent has not completed. The recorded blocker is
+external (provider quota), not a FAIF defect — see
+[docs/REAL-AGENT-READINESS.md](docs/REAL-AGENT-READINESS.md).
+
+## Platforms
+
+Windows, macOS and Linux, with explicit Windows support: `.cmd`/`ComSpec`
+resolution, running npm through `node <npm-cli.js>`, and `APPDATA` handling.
+Every command here is a plain `npm run …`; the internal scripts do not depend on
+POSIX-only tools such as `grep`.
+
+## Environment variables
+
+FAIF needs none to run. The user-facing ones are documented in
+[USAGE.md](USAGE.md) / [USAGE.en.md](USAGE.en.md) — notably `FAIF_ROOT`,
+`FAIF_LAYER_ROOT`, `FAIF_COPILOT_HOME`, `FAIF_HOST_AGENT_COMMAND`,
+`FAIF_HOST_AGENT_TIMEOUT_MS`, `FAIF_JUDGE_MODEL`, `FAIF_RUNTIME_FORCE`,
+`FAIF_EXPORT_TIER` and `OPENAI_API_KEY`.
+
+## Release history
+
+Earlier release notes live in [CHANGELOG.md](CHANGELOG.md). Highlights:
+
+- **v1.4** — persona-driven model (19 personas, each owning an explicit
+  toolkit), AI-risk hardening, the `core`/`extended` skill tier system, the
+  eval harness, and the `npm run health` repository gate.
+- **v1.3** — the enriched Cline installation library backported as top-level
+  layers (`checklists/`, `examples/`, `prompts/`), plus the content-honesty gate
+  (`simcheck.js`).
+- **v1.2** — the canonical library unpacked into top-level layers; every
+  `triggers/*.yaml` include resolves literally against them.
+- **v1.1** — the `policies/`, `triggers/`, `context/` and `commands/` layers
+  introduced.
+
+### Detailed install reference
+
+The three install shapes, and the combined one:
+
+```bash
+npm run install:global  -- cline --global                # global baseline only
+npm run install:project -- cline --cwd="/path/to/project" # project integration
+npm run install:both    -- cline --cwd="/path/to/project" --both
+```
+
+`faif install cline --global | --cwd=… | --cwd=… --both` are the CLI equivalents
+(`faif` is the `bin` entry in `package.json`; `npm link` puts it on PATH).
 
 A project install also provisions `<project>/config/agent-registry-v1.json`, so
 the installed agent is registered (`faif agent list`), selectable
@@ -143,14 +182,8 @@ the installed agent is registered (`faif agent list`), selectable
 preserved: only a missing entry is appended, and a file that is not a registry is
 reported and left untouched.
 
-The full contract is documented in `docs/AGENT-INSTALLATION-CONTRACT.md` and
-`config/agent-installation-v1.json`. Install path resolution remains CLI → env
-var (`CLINE_HOME`, `CLAUDE_HOME`, `CURSOR_HOME`, `CODEX_HOME`, `GEMINI_HOME`) →
-platform default.
-
-For Cline, native Skills are global-only. A project install therefore never
-mutates `~/.cline/skills`; project-specific skills stay in FAIF's canonical
-configuration/context and are selected by the runtime.
+Full contract: [docs/AGENT-INSTALLATION-CONTRACT.md](docs/AGENT-INSTALLATION-CONTRACT.md)
+and `config/agent-installation-v1.json`.
 
 ## P9 documentation
 
@@ -294,6 +327,9 @@ don't interrogate).
 
 ## Adapters
 
-`adapters/*/README.md` translate the same runtime model to each CLI (Cline,
-Cursor, Codex, Claude Code, Gemini CLI) as a compact always-on file + on-demand
-loading.
+`adapters/*/README.md` translate the runtime model to each layer-copying CLI
+(Cline, Cursor, Codex, Claude Code, Gemini CLI) as a compact always-on file plus
+on-demand loading. Copilot has no entry there by design: it is
+native-config-only, so its placement is documented in
+[docs/COPILOT-INSTALLATION.md](docs/COPILOT-INSTALLATION.md) instead. The
+authoritative adapter table is `scripts/adapter-registry.js`.

@@ -2,6 +2,43 @@
 
 ## 1.5.2 (unreleased)
 
+### Documentation — root docs describe the current framework, not its history
+
+The root documentation had drifted behind the code. Audited every claim against
+the implementation and corrected it:
+
+- **`README.md` is now an entry point.** It opened with a v1.1–v1.4 changelog
+  dump and the *old* v1.1 pipeline (`Task → Understand → Trigger → Context →
+  Persona → …`). It now leads with what FAIF is, the current lifecycle
+  (`Task → Context → Router → Agent → Verification → Rework`), a quick start,
+  supported agents, verification, and platform notes; the release history is
+  compressed and points at `CHANGELOG.md`.
+- **Real-agent status is stated, not implied.** README and both USAGE files now
+  say explicitly that a full `Task → … → PASS` run against a real external agent
+  is **not proven**: the harness is green against a simulator, the real Copilot
+  process was reached but stopped by the provider (`HTTP 402`,
+  `code: quota_exceeded`), and `cursor-agent` is not installed.
+- **Cline command path corrected.** The supported-agents tables still claimed
+  Cline's `commands` layer lands in `prompts/commands`, a directory that does not
+  exist. Both tables now match the canonical registry (`commands`), and both
+  gained the previously missing **Copilot** row describing its
+  native-config-only model.
+- **Four non-existent npm scripts fixed.** `regression:save`,
+  `regression:validate`, `decision:reconcile` and `decision:reconcile:apply` are
+  subcommands of the `regression` dispatcher, not scripts. Both USAGE files now
+  show `npm run regression -- <subcommand>` and say why.
+- **Adapter id vs executable clarified.** The supported-agents tables now state
+  that the adapter is FAIF's identifier (`cursor`) and the executable is the
+  binary (`cursor-agent`), and that FAIF configures an agent but does not install
+  its CLI.
+- **Platform section added** to both USAGE files, recording Windows support
+  (`.cmd`/`ComSpec`, npm via `node <npm-cli.js>`, `APPDATA`) and that internal
+  scripts do not depend on POSIX-only tools.
+
+`USAGE.md` and `USAGE.en.md` remain structurally synchronized (56 headings each,
+`usage-sync-check` green), and every `npm run` command in the root docs resolves
+to a real script in `package.json`.
+
 ### Fixed — knowledge metrics could not run on Windows
 
 `scripts/knowledge-depth-metrics.js` enumerated markdown files by piping

@@ -33,6 +33,8 @@
   - [Programmatic API](#programmatic-api)
   - [Добавление контента](#добавление-контента)
   - [Устранение неполадок](#устранение-неполадок)
+  - [Статус real-agent проверки](#статус-real-agent-проверки)
+  - [Платформы](#платформы)
   - [Переменные окружения](#переменные-окружения)
   - [Краткий контракт для ИИ-агента](#краткий-контракт-для-ии-агента)
   - [Куда смотреть дальше](#куда-смотреть-дальше)
@@ -114,13 +116,19 @@ npm run doctor /путь/к/вашему/проекту/.cline
 
 ### Поддерживаемые агенты
 
-| Адаптер  | Куда ставится                 | Особенности раскладки                                          |
-| -------- | ----------------------------- | -------------------------------------------------------------- |
-| `cline`  | `<проект>/.cline/`            | `policies` → `rules/policies`, `commands` → `prompts/commands` |
-| `claude` | `<проект>/.claude/`           | `policies` → `rules/policies`                                  |
-| `cursor` | `<проект>/.cursor/`           | `policies` → `rules/policies`                                  |
-| `codex`  | `<проект>/.agents/framework/` | `policies` → `rules/policies`                                  |
-| `gemini` | `<проект>/.gemini/framework/` | `policies` → `rules/policies`                                  |
+| Адаптер   | Куда ставится                       | Особенности раскладки                                                                                                                                                        |
+| --------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cline`   | `<проект>/.cline/`                  | `policies` → `rules/policies`, `commands` → `commands`; скиллы только глобально                                                                                              |
+| `claude`  | `<проект>/.claude/`                 | `policies` → `rules/policies`                                                                                                                                                |
+| `cursor`  | `<проект>/.cursor/`                 | `policies` → `rules/policies`                                                                                                                                                |
+| `codex`   | `<проект>/.agents/framework/`       | `policies` → `rules/policies`                                                                                                                                                |
+| `gemini`  | `<проект>/.gemini/framework/`       | `policies` → `rules/policies`                                                                                                                                                |
+| `copilot` | `<проект>/.github/` + `~/.copilot/` | **native-config-only**: слои `policies/rules/skills/…` не копируются; ставятся только инструкции и агент, которые Copilot загружает сам (см. `docs/COPILOT-INSTALLATION.md`) |
+
+> Адаптер — это идентификатор в FAIF (`cline`, `copilot`, …), а не имя
+> исполняемого файла. Например, для Cursor адаптер — `cursor`, а CLI — `cursor-agent`
+> (см. §Переменные окружения и `docs/AGENT-DETECTION-READINESS.md`). Установленный
+> CLI у вас может отсутствовать: FAIF настраивает агента, но не устанавливает его.
 
 ### Режимы: per-project и global
 
@@ -525,6 +533,31 @@ npm test
 | `count.js`: drift                         | файлы добавлены/удалены без обновления манифеста   | `npm run manifest`                                 |
 | коммит отклонён pre-commit                | хотя бы один из гейтов не прошёл                   | исправить по выводу, повторить коммит              |
 
+## Статус real-agent проверки
+
+FAIF не заявляет, что полный жизненный цикл с настоящим внешним агентом
+пройден. Фактическое состояние:
+
+| Что                                                                  | Статус                                                                       |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Внутренний E2E (`npm test`, `scripts/test/e2e-runtime-flow.test.js`) | покрыт, зелёный                                                              |
+| E2E-обвязка реального агента (`npm run test:e2e:real-agent`)         | зелёная на **симулированном** агенте; `foreignModules = 0`                   |
+| Реальный процесс Copilot                                             | **достигнут**, но остановлен провайдером: `HTTP 402`, `code: quota_exceeded` |
+| Полный проход `Task → … → PASS` с реальным агентом                   | **не доказан**                                                               |
+| Cursor (`cursor-agent`)                                              | CLI не установлен, проверка недоступна                                       |
+
+То есть: инфраструктура реального запуска существует и покрыта тестами на
+симуляторе, но успешного завершения цикла с настоящим внешним агентом пока нет.
+Блокер внешний (квота провайдера), а не дефект FAIF. См.
+`docs/REAL-AGENT-READINESS.md`.
+
+## Платформы
+
+FAIF работает на Windows, macOS и Linux и имеет явную Windows-поддержку:
+разрешение `.cmd`/`ComSpec`, запуск npm через `node <npm-cli.js>`, обработка
+`APPDATA`. Команды в этом документе — обычные `npm run …`; POSIX-only утилиты
+(`grep`, `awk`, `sed`) во внутренних скриптах не используются.
+
 ## Переменные окружения
 
 FAIF работает без переменных окружения. Ниже — только те, которые меняют
@@ -683,11 +716,15 @@ See `docs/DECISION-REGRESSION-LEARNING-V2-10.md`.
 The Regression Registry groups recurring findings, selects targeted validation profiles, detects conflicting decision/constraint evidence, and reconciles accepted project decisions with ADRs only through an explicit apply action.
 
 ```bash
-npm run regression:save -- --project=/path/to/project
-npm run regression:validate -- --project=/path/to/project
-npm run decision:reconcile -- --project=/path/to/project
-npm run decision:reconcile:apply -- --project=/path/to/project
+npm run regression -- regression:save          -- --project=/path/to/project
+npm run regression -- regression:validate      -- --project=/path/to/project
+npm run regression -- decision:reconcile       -- --project=/path/to/project
+npm run regression -- decision:reconcile:apply -- --project=/path/to/project
 ```
+
+> `regression` is a dispatcher: every `regression:*` / `decision:*` action is a
+> **subcommand** of `npm run regression`, not its own script. Invoking one
+> directly fails — no such script exists.
 
 See `docs/REGRESSION-REGISTRY-DECISION-RECONCILIATION-V2-11.md`.
 
