@@ -4,7 +4,7 @@
 // resolution, fs only): no `where`, no `command -v`, no spawn, no shell.
 const detection = require('./agent-detection');
 
-const names = ['codex', 'claude', 'cline', 'cursor-agent', 'gemini'];
+const names = ['codex', 'claude', 'cline', 'cursor-agent', 'gemini', 'copilot'];
 
 function executable(name) {
   try {

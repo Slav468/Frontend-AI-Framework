@@ -190,7 +190,13 @@ function main() {
   const counts = {};
   const installationPlan = getAgentPlan(adapter, ROOT);
   const skipLayers = SKIP_LAYERS_PER_PROJECT[adapter] || [];
-  const layers = args.global ? installationPlan.globalLayers : installationPlan.projectLayers;
+  // Copilot does not consume FAIF layer directories. It auto-loads only the paths
+  // recorded in the Copilot Installation Contract (scripts/agent-install-copilot.js,
+  // evidence-based). Copying policies/ rules/ standards/ … into .github/ would create
+  // files Copilot never reads — that is fabricated support, not an installation, so
+  // Copilot is installed through its own contract and skips the layer copy entirely.
+  const nativeConfigOnly = adapter === "copilot";
+  const layers = nativeConfigOnly ? [] : (args.global ? installationPlan.globalLayers : installationPlan.projectLayers);
   const installedLayerDests = {};
   for (const layer of layers) {
     if (skipLayers.includes(layer)) continue;
@@ -207,7 +213,7 @@ function main() {
   // Global installs deliberately receive only the mandatory core skills.
   // Project installs can receive the complete catalog where the native agent
   // supports project-local skills; Cline remains global-native-only.
-  if (args.global && !skipLayers.includes('skills')) {
+  if (args.global && !skipLayers.includes('skills') && !nativeConfigOnly) {
     const src = path.join(ROOT, 'skills');
     const dest = path.join(destRoot, overrides.skills || 'skills');
     counts.skills = copySkillsTier(src, dest, installationPlan.globalSkills);
@@ -259,6 +265,23 @@ function main() {
     fs.copyFileSync(src, dest);
   }
   counts["runtime"] = countFiles(path.join(destRoot, "runtime"));
+
+  // Copilot: install the evidence-based native configuration instead of FAIF layers.
+  // This is the only place that writes Copilot files, and readiness/doctor verify the
+  // very same artifact list (scripts/agent-install-copilot.js → inspect()).
+  // The stamp is written LATER, after the runtime bootstrap has produced the
+  // faif-agent artifact — a stamp written before that would record a partial install.
+  if (nativeConfigOnly) {
+    const copilotInstall = require("./agent-install-copilot");
+    const level = args.global ? "global" : "project";
+    const written = copilotInstall.installLevel(level, { project: projectRoot, env: process.env, frameworkRoot: ROOT });
+    for (const entry of written.results) {
+      if (entry.action === "delegated") continue;
+      const reason = entry.reason ? ` (${entry.reason})` : "";
+      console.log(`copilot ${entry.id}: ${entry.action} ${path.relative(process.cwd(), entry.path) || entry.path}${reason}`);
+    }
+    console.log(`copilot install: ${level} scope -> ${written.root}`);
+  }
 
   // Canonical framework location: a RELATIVE locator plus package identity —
   // never an absolute path, so hosts stay portable. Runtime resolves it at
@@ -385,11 +408,15 @@ function main() {
   // Bootstrap target: per-project installs write <project>/.cline/rules/...;
   // global cline installs must land in the agent home itself (~/.cline/rules/),
   // not in the cwd — otherwise doctor reports "runtime bootstrap missing".
+  // A GLOBAL Copilot install has the same constraint: the agent home (~/.copilot)
+  // and the caller's project are different trees, and a global install must never
+  // write into a project it was not asked to configure.
   const isGlobalCline = adapter === "cline" && args.global;
-  const bootstrapTarget = isGlobalCline ? destRoot : path.resolve(projectRoot);
+  const bootstrapTarget = (isGlobalCline || (adapter === "copilot" && args.global)) ? destRoot : path.resolve(projectRoot);
   const bootstrap = installRuntimeBootstrap(adapter, bootstrapTarget, {
     frameworkRoot: args.global ? "runtime" : undefined,
     dirOverride: isGlobalCline ? "rules" : undefined,
+    global: args.global,
     mode,
     frameworkInfo: { packageName: pkg.name, version: pkg.version, gitSha: sourceSha, locator: locator },
   });
@@ -429,6 +456,15 @@ function main() {
   console.log(`run "node scripts/doctor.js ${destRoot}" to verify the install.`);
   console.log(`${bootstrap.created ? "created" : bootstrap.skipped ? "kept existing" : "updated"} runtime bootstrap: ${bootstrap.file}`);
   if (bootstrap.skipped) console.log(`existing ${bootstrap.file} was not overwritten; merge the FAIF runtime instructions into the host entrypoint to enable automatic routing/verification.`);
+
+  // The Copilot contract stamp is written after the bootstrap so it records the
+  // finished state, including the faif-agent artifact the bootstrap produces.
+  if (nativeConfigOnly) {
+    const copilotInstall = require("./agent-install-copilot");
+    const level = args.global ? "global" : "project";
+    const copilotStamp = copilotInstall.writeStamp(level, { project: projectRoot, env: process.env, frameworkRoot: ROOT });
+    console.log(`copilot stamp: ${path.relative(process.cwd(), copilotStamp.path) || copilotStamp.path} (${copilotStamp.stamp.status}, autoLoadedConfirmed=${copilotStamp.stamp.autoLoadedConfirmed})`);
+  }
 
   // A project install also provisions the project agent registry, so the agent
   // it just installed is known to the project (`faif agent use <agent>`,

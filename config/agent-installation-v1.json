@@ -20,10 +20,12 @@
       "projectSkills": "global-native-only"
     },
     "copilot": {
-      "globalLayers": ["policies", "rules", "workflows"],
-      "projectLayers": ["policies", "rules", "standards", "personas", "workflows", "playbooks", "checklists", "commands", "triggers", "context", "runtime"],
+      "globalLayers": [],
+      "projectLayers": [],
       "globalSkills": "core",
-      "projectSkills": "all"
+      "projectSkills": "all",
+      "nativeConfig": true,
+      "notes": "Copilot is installed through the Copilot Installation Contract, not through FAIF layer directories: Copilot auto-loads only .github/copilot-instructions.md, .github/instructions/**/*.instructions.md, AGENTS.md/CLAUDE.md/GEMINI.md, .github/skills/ and ~/.copilot/**. See scripts/agent-install-copilot.js for the evidence behind every path."
     },
     "codex": {
       "globalLayers": ["policies", "rules", "workflows"],

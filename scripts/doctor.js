@@ -25,7 +25,7 @@ const { spawnSync } = require("child_process");
 
 const SCRIPTS = __dirname;
 
-const ADAPTER_ROOTS = [".cline", ".claude", ".cursor", ".gemini", ".agents"];
+const ADAPTER_ROOTS = [".cline", ".claude", ".cursor", ".gemini", ".agents", ".github"];
 
 function findStampDir(base) {
   const direct = path.join(base, "agent-version.json");
@@ -109,6 +109,45 @@ function main() {
     );
   } else if (stamp.adapter === "cline" && stamp.runtimeBootstrap === true) {
     problems.push("rules/00-faif-runtime.md: runtime bootstrap missing");
+  }
+
+  // Copilot is installed through the Copilot Installation Contract, not through
+  // FAIF layer directories, so the layer count above is intentionally empty. Verify
+  // the exact artifacts the installer wrote, using the same inspect() the readiness
+  // provider uses — doctor and readiness must never disagree about what is installed.
+  if (stamp.adapter === "copilot") {
+    const copilotInstall = require("./agent-install-copilot");
+    const level = stamp.installationScope === "global" ? "global" : "project";
+    // The project-level artifacts are relative to the project root, which is the
+    // parent of the .github/ directory doctor was pointed at.
+    const projectBase = level === "project" ? path.resolve(path.dirname(stampDir)) : path.dirname(stampDir);
+    const report = copilotInstall.inspect(level, { base: projectBase, env: process.env });
+    console.log(
+      `copilot configuration: ${report.status} — ${report.statusMeaning} ` +
+      `(${report.counts.managed}/${report.counts.total} FAIF-managed, ${report.counts.foreign} foreign, ${report.counts.missing} missing; root ${report.root})`
+    );
+    if (report.status === "NOT_INSTALLED") {
+      problems.push("copilot configuration: no FAIF Copilot configuration found (reinstall: npm run install:agent -- copilot)");
+    } else if (report.status === "PARTIAL") {
+      problems.push(
+        "copilot configuration: incomplete — missing " +
+        report.artifacts.filter(entry => !entry.exists).map(entry => entry.relativePath).join(", "),
+      );
+    } else if (report.status === "FOREIGN_CONTENT") {
+      problems.push(
+        "copilot configuration: present but not FAIF-managed — " +
+        report.artifacts.filter(entry => entry.exists && !entry.managed).map(entry => entry.relativePath).join(", "),
+      );
+    }
+    if (report.status === "INSTALLED" && !report.autoLoadedConfirmed) {
+      problems.push("copilot configuration: installed, but the auto-loaded instruction files are empty or incomplete — Copilot discovery is not confirmed");
+    }
+    const copilotStamp = copilotInstall.readStamp(level, { base: projectBase, env: process.env });
+    console.log(
+      "copilot stamp: " + (copilotStamp
+        ? `OK (${copilotStamp.status}, autoLoadedConfirmed=${copilotStamp.autoLoadedConfirmed})`
+        : "MISSING (reinstall to regenerate)"),
+    );
   }
 
   // refscheck: only when skills are installed locally in the checked directory.

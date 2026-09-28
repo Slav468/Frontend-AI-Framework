@@ -113,15 +113,22 @@ three independent surfaces: `agent-registry-v1.json` (runtime agent selection),
 `agent-installation-v1.json` (install contract), and `agent-paths.AGENTS` (what the
 installer actually accepts).
 
-They currently disagree on one id:
+They now agree on every id.
 
-> **Copilot installation contract: UNRESOLVED — explicitly outside the current
-> greenfield guarantee.** An adapter (`agent-adapter-copilot.js`), a detector and a
-> config file exist, and `agent-installation-v1.json` lists `copilot` as an
-> installable agent — but `agent-paths.AGENTS` has no `copilot` entry, so
-> `install-agent.js copilot` exits 1. Copilot is therefore **not** claimed as
-> greenfield-compatible merely because it appears in the registry. Recorded as a
-> finding; deliberately not fixed here (it is installer/adapter architecture).
+> **Copilot installation contract: RESOLVED.** An adapter (`agent-adapter-copilot.js`), a
+> detector and a config file already existed, and `agent-installation-v1.json` listed
+> `copilot` as an installable agent — but `agent-paths.AGENTS` had no `copilot` entry, so
+> `install-agent.js copilot` exited 1. Copilot is now installable at both the global and
+> project level through the evidence-based
+> [Copilot Installation Contract](COPILOT-INSTALLATION.md)
+> (`scripts/agent-install-copilot.js`), and `doctor` / readiness verify the same artifact
+> list. Copilot's install plan declares `nativeConfig: true` with empty layer lists,
+> because Copilot does not consume FAIF layer directories.
+
+Copilot is still **not** claimed greenfield-compatible end to end: the contract covers
+installation, configuration and verification, while real-agent execution keeps its own
+host-owned command boundary and a real-agent smoke test that reports `SKIP` when the CLI
+is absent.
 
 ## 8. Where compatibility is decided
 

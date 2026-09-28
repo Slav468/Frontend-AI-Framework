@@ -3086,6 +3086,7 @@ test("Agent contract test suites pass under node --test", () => {
     "config-resolver.test.js",
     "agent-adapters-extended.test.js",
     "agent-installation.test.js",
+    "copilot-installation.test.js",
     "feedback.test.js",
     "framework-location.test.js",
     "context-isolation.test.js",

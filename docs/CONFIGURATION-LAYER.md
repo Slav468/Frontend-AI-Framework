@@ -137,11 +137,13 @@ const native = adapter.toNative(effectiveConfig);
 | Agent | Native directory | Rules file | Settings file |
 | --- | --- | --- | --- |
 | `cline` | `.cline` | `faif.rules.md` | `faif.settings.json` |
-| `copilot` | `.github` | `copilot-instructions.md` | `faif.copilot.settings.json` |
+| `copilot` | `.github` | `copilot-instructions.md` | *(none — see below)* |
 | `codex` | `.agents/framework` | `faif.rules.md` | `faif.settings.json` |
 | `cursor` | `.cursor` | `faif.rules.md` | `faif.settings.json` |
 | `gemini` | `.gemini/framework` | `faif.rules.md` | `faif.settings.json` |
 | `claude` | `.claude` | `faif.rules.md` | `faif.settings.json` |
+
+**Copilot has no settings file in its contract.** It therefore uses a dedicated adapter (`scripts/config-adapter-copilot.js`) that emits only `.github/copilot-instructions.md` — the single file Copilot actually auto-loads. This entry previously declared a `faif.copilot.settings.json` file; no such mechanism exists in the Copilot CLI, and writing it proved nothing about discovery, so it was removed rather than kept as fictional support. See [COPILOT-INSTALLATION.md](COPILOT-INSTALLATION.md) for the full evidence-based contract.
 
 `codex`, `cursor`, `gemini` and `claude` now have a Config Adapter, an execution adapter and a detector, wired the same way as `cline` and `copilot` (see `docs/AGENT-ADAPTER-CONTRACT.md` and `docs/AGENT-DETECTION-READINESS.md`). Each is a process-mode agent invoked through a host-owned command (its own `FAIF_<AGENT>_COMMAND` env var, falling back to `FAIF_HOST_AGENT_COMMAND`); Cursor's detector specifically looks for the `cursor-agent` executable, not `cursor`. None of this required a Core Runtime change.
 

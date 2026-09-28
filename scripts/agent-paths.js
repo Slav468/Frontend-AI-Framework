@@ -49,6 +49,13 @@ function defaultCodexHome() {
   return path.join(os.homedir(), ".agents", "codex");
 }
 
+function defaultCopilotHome() {
+  // GitHub Copilot CLI — confirmed user config directory. Its own settings.json
+  // lives there and is user-owned; FAIF writes only the files it owns.
+  if (process.env.FAIF_COPILOT_HOME) return path.resolve(process.env.FAIF_COPILOT_HOME);
+  return path.join(os.homedir(), ".copilot");
+}
+
 // ─── Registry ──────────────────────────────────────────────────────────────────
 
 const AGENTS = {
@@ -86,6 +93,20 @@ const AGENTS = {
     env: "CODEX_HOME",
     default: defaultCodexHome,
     adapterRoot: ".agents/framework",
+    skillsSubdir: null,
+  },
+  copilot: {
+    name: "GitHub Copilot",
+    // Copilot has no FAIF-owned home variable; the user's own Copilot settings live
+    // in the same directory, so the override is deliberately FAIF-scoped
+    // (FAIF_COPILOT_HOME) and is used by tests to avoid touching the real ~/.copilot.
+    env: "FAIF_COPILOT_HOME",
+    default: defaultCopilotHome,
+    // Copilot's repository-level configuration lives under .github/. The FAIF
+    // bookkeeping root (stamp + runtime payload) is therefore <project>/.github, and
+    // the Copilot-native artifacts are written relative to the project root — the two
+    // are the same directory, so `doctor <project>/.github` verifies the install.
+    adapterRoot: ".github",
     skillsSubdir: null,
   },
 };

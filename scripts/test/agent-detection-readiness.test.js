@@ -637,6 +637,11 @@ test("copilot readiness blocks on a stale loader path reported by detection", ()
     },
     { agentId: "copilot", detectorId: "copilot-cli" },
   );
+  // The loader check passes, but the project has no FAIF Copilot configuration, so
+  // readiness must still refuse to report READY. An earlier version of this test
+  // asserted READY here — that was the false READY the Copilot Installation Contract
+  // exists to eliminate: a loadable CLI with no installed configuration is not a
+  // usable Copilot host.
   const ready = readiness.assess(
     descriptor({ id: "copilot", name: "GitHub Copilot", adapterId: "copilot", readinessId: "copilot-readiness", detection: { detectorId: "copilot-cli" } }),
     readyOptions(project, {
@@ -645,8 +650,27 @@ test("copilot readiness blocks on a stale loader path reported by detection", ()
       detection: loadedDetection,
     }),
   );
-  assert.equal(ready.status, "READY");
   assert.equal(ready.checks.find((check) => check.id === "copilot-loader").status, "PASS");
+  assert.equal(ready.checks.find((check) => check.id === "copilot-configuration").code, "COPILOT_CONFIGURATION_MISSING");
+  assert.equal(ready.ready, false, "a loadable CLI without an installed configuration must never be READY");
+  assert.equal(ready.status, "NOT_READY");
+
+  // Installing the configuration the same way the installer does makes the very same
+  // assessment READY — the check reflects disk state, not a hardcoded verdict.
+  const copilotInstall = require(path.join(SCRIPTS, "agent-install-copilot.js"));
+  copilotInstall.installLevel("project", { project, frameworkRoot: ROOT });
+  require(path.join(SCRIPTS, "adapter-runtime.js")).install("copilot", project, {});
+  const configured = readiness.assess(
+    descriptor({ id: "copilot", name: "GitHub Copilot", adapterId: "copilot", readinessId: "copilot-readiness", detection: { detectorId: "copilot-cli" } }),
+    readyOptions(project, {
+      agent: { id: "copilot", role: "primary", enabled: true, health: { status: "unknown" } },
+      selectedAgent: "copilot",
+      detection: loadedDetection,
+    }),
+  );
+  assert.equal(configured.checks.find((check) => check.id === "copilot-configuration").status, "PASS");
+  assert.equal(configured.status, "READY");
+  assert.deepEqual(configured.blockers, []);
 });
 
 // ------------------------------------------------------------ contract edges
@@ -773,13 +797,14 @@ test("legacy preflight delegates executable lookup to the Detection Contract", (
   assert.equal(report.schemaVersion, 1);
   assert.equal(report.configuredHostCommand, false);
   assert.equal(report.hostCommand, null);
-  assert.deepEqual(report.candidates.map((entry) => entry.id), ["codex", "claude", "cline", "cursor-agent", "gemini"]);
+  assert.deepEqual(report.candidates.map((entry) => entry.id), ["codex", "claude", "cline", "cursor-agent", "gemini", "copilot"]);
   assert.ok(report.candidates.every((entry) => entry.available === false && entry.command === null));
 
   const preflight = require(path.join(SCRIPTS, "agent-preflight.js"));
   assert.equal(preflight.executable("node"), true);
   assert.equal(preflight.executable("definitely-missing-preflight-agent"), false);
-  assert.equal(preflight.names.length, 5);
+  assert.equal(preflight.names.length, 6);
+  assert.ok(preflight.names.includes("copilot"), "preflight must be able to report Copilot as available");
 });
 
 test("real-agent readiness is scoped to an explicitly requested agent and honours handoff mode", () => {

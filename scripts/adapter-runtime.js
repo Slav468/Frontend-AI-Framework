@@ -5,15 +5,34 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 
-const LABELS = { claude: 'Claude Code', codex: 'Codex', gemini: 'Gemini CLI', cursor: 'Cursor', cline: 'Cline' };
-const DEFAULT_ROOTS = { claude: '.claude/runtime', codex: '.agents/framework/runtime', gemini: '.gemini/framework/runtime', cursor: '.cursor/runtime', cline: '.cline/runtime' };
+const LABELS = { claude: 'Claude Code', codex: 'Codex', gemini: 'Gemini CLI', cursor: 'Cursor', cline: 'Cline', copilot: 'GitHub Copilot' };
+const DEFAULT_ROOTS = { claude: '.claude/runtime', codex: '.agents/framework/runtime', gemini: '.gemini/framework/runtime', cursor: '.cursor/runtime', cline: '.cline/runtime', copilot: '.github/runtime' };
 const SPECS = {
   claude: { file: 'CLAUDE.md', dir: '' },
   codex: { file: 'AGENTS.md', dir: '' },
   gemini: { file: 'GEMINI.md', dir: '' },
   cursor: { file: '00-faif-runtime.mdc', dir: '.cursor/rules' },
   cline: { file: '00-faif-runtime.md', dir: '.cline/rules' },
+  // Copilot: a custom agent is selected explicitly (`copilot --agent faif`), so the
+  // runtime contract lives in .github/agents/faif.agent.md per project and
+  // ~/.copilot/agents/faif.agent.md globally. It is NOT auto-loaded — that is the
+  // agent's purpose, and the auto-loaded surface is the instructions files the
+  // Copilot installer writes (see scripts/agent-install-copilot.js).
+  // `globalDir` exists because a global Copilot install must not write into the
+  // caller's project: the project root and the Copilot home are different trees.
+  copilot: { file: 'agents/faif.agent.md', dir: '.github', globalDir: '' },
 };
+
+// The Copilot agent file is part of the Copilot Installation Contract, so it must
+// carry the same ownership marker the contract's inspect() looks for — otherwise a file
+// FAIF just wrote would be reported back as a hand-written foreign file. The marker is
+// load-bearing, not decorative: it is what lets the installer distinguish "FAIF wrote
+// this" from "a human wrote this", and therefore what stops FAIF from overwriting a
+// user's own agent definition. Other agents have no such contract and get none.
+function ownershipMarker(agent) {
+  if (agent !== 'copilot') return '';
+  return `\n<!-- ${require('./agent-install-copilot').MARKER} -->\n`;
+}
 
 function common(agent, frameworkRoot, info, lite = false) {
   const src = info || {};
@@ -69,17 +88,26 @@ function common(agent, frameworkRoot, info, lite = false) {
 function install(agent, projectRoot, opts = {}) {
   const spec = SPECS[agent];
   if (!spec) throw new Error(`unknown adapter: ${agent}`);
+  // A global install targets the agent home, never the caller's project. `globalDir`
+  // lets a spec say where inside that home the bootstrap belongs ('' = the home root).
+  const scopeDir = opts.global && spec.globalDir !== undefined ? spec.globalDir : spec.dir;
+  const dir = path.join(projectRoot, opts.dirOverride !== undefined ? opts.dirOverride : scopeDir);
+  fs.mkdirSync(dir, { recursive: true });
   const frameworkRoot = opts.frameworkRoot || DEFAULT_ROOTS[agent];
-  const content = (agent === 'cursor' ? '---\ndescription: FAIF mandatory runtime and verification gate\nalwaysApply: true\n---\n\n' : '') + common(agent, frameworkRoot, opts.frameworkInfo, opts.mode === 'lite');
-  const dir = path.join(projectRoot, opts.dirOverride || spec.dir); fs.mkdirSync(dir, { recursive: true });
-  const file = path.join(dir, spec.file); const existed = fs.existsSync(file);
+  const content = (agent === 'cursor' ? '---\ndescription: FAIF mandatory runtime and verification gate\nalwaysApply: true\n---\n\n' : '') + common(agent, frameworkRoot, opts.frameworkInfo, opts.mode === 'lite') + ownershipMarker(agent);
+  const file = path.join(dir, spec.file);
+  // The file may live in a subdirectory of the spec dir (Copilot: .github/agents/),
+  // so its own parent is created too. mkdirSync on an existing directory is a no-op,
+  // so single-level agents are unaffected.
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const existed = fs.existsSync(file);
   if (!existed || process.env.FAIF_RUNTIME_FORCE === '1') fs.writeFileSync(file, content);
   return { agent, file, created: !existed, updated: existed && process.env.FAIF_RUNTIME_FORCE === '1', skipped: existed && process.env.FAIF_RUNTIME_FORCE !== '1', framework: opts.frameworkInfo || null };
 }
 
 if (require.main === module) {
   const agent = process.argv[2]; const projectRoot = path.resolve(process.argv[3] || process.cwd());
-  if (!agent) { console.error('usage: node scripts/adapter-runtime.js <cline|cursor|codex|claude|gemini> [project]'); process.exit(1); }
-  console.log(JSON.stringify(install(agent, projectRoot), null, 2));
+  if (!agent) { console.error('usage: node scripts/adapter-runtime.js <cline|cursor|codex|claude|gemini|copilot> [project] [--global]'); process.exit(1); }
+  console.log(JSON.stringify(install(agent, projectRoot, { global: process.argv.includes('--global') }), null, 2));
 }
 module.exports = { install, SPECS, DEFAULT_ROOTS, common };
