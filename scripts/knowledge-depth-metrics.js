@@ -2,9 +2,23 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
-// Все .md файлы репозитория (git-tracked + untracked, без дублей)
-const tracked = execSync('git ls-files | grep "\\.md$"', { cwd: '.' }).toString().trim().split('\n').filter(Boolean);
-const untracked = execSync('git ls-files --cached --others --exclude-standard | grep "\\.md$"', { cwd: '.' }).toString().trim().split('\n').filter(Boolean);
+// All .md files of the repository (git-tracked + untracked, no duplicates).
+//
+// The .md filter is done in JS, not by piping git output into `grep`. A pipe
+// needs a POSIX `grep` on PATH, which exists in Git Bash/WSL but NOT in a plain
+// Windows shell — the script died with "'grep' is not recognized" on a Windows
+// host. `git` alone is the only external tool here, and it is present wherever
+// the framework runs. The rule is unchanged: a path ending in `.md`.
+function markdownFiles(args) {
+  return execSync(`git ls-files ${args}`, { cwd: '.' })
+    .toString()
+    .split('\n')
+    .map((f) => f.trim())
+    .filter((f) => f && f.endsWith('.md'));
+}
+
+const tracked = markdownFiles('');
+const untracked = markdownFiles('--cached --others --exclude-standard');
 const files = [...new Set([...tracked, ...untracked])];
 
 // Тема = первый сегмент пути после docs/ (или 'root' если файл на верхнем уровне)

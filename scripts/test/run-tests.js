@@ -3105,6 +3105,7 @@ test("Agent contract test suites pass under node --test", () => {
     "agent-fallback-security.test.js",
     "adapter-registry.test.js",
     "runtime-payload-boundary.test.js",
+    "knowledge-depth-metrics.test.js",
     "benchmark-harness.test.js",
     "config-closure.test.js",
     "example-baseline-consistency.test.js",
