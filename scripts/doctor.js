@@ -58,6 +58,28 @@ function countFiles(dir) {
   return n;
 }
 
+// Files the project has edited, reported so a changed count is not mistaken for a
+// damaged install. The installer keeps a human's edit instead of overwriting it,
+// which means the stamped file count no longer matches — without this note that
+// looks like drift. It never fails the run: a local edit is a supported state.
+function checkLocalEdits(stampDir) {
+  const ownership = require("./ownership");
+  const manifest = ownership.readManifest(path.join(stampDir, "agent-ownership.json"));
+  if (!manifest || !manifest.layers) return [];
+  const edited = [];
+  for (const layer of Object.keys(manifest.layers)) {
+    for (const rel of Object.keys(manifest.layers[layer])) {
+      const file = path.join(stampDir, layer, rel);
+      if (!fs.existsSync(file)) continue;
+      if (ownership.hashFile(file) !== manifest.layers[layer][rel]) edited.push(layer + "/" + rel);
+    }
+  }
+  if (edited.length === 0) return ["local edits: none (content matches the install)"];
+  const shown = edited.slice(0, 3).join(", ") + (edited.length > 3 ? ", …" : "");
+  return ["local edits: " + edited.length + " file(s) kept as yours — " + shown];
+}
+
+
 function main() {
   const base = path.resolve(process.argv[2] || process.cwd());
   const stampDir = findStampDir(base);
@@ -93,6 +115,9 @@ function main() {
       problems.push(`${rel}/: ${actual} files on disk, ${expected} stamped`);
     }
   }
+
+  for (const line of checkLocalEdits(stampDir)) console.log(line);
+
 
   // The host-native bootstrap lives inside the adapter layout but is excluded
   // from layer counts (host integration file, not canonical content). It is
@@ -236,6 +261,38 @@ function main() {
         ? "OK (" + framework.root + ") via " + framework.via
         : "NOT CONFIGURED (valid; set FAIF_ROOT or reinstall)")
   );
+  // The review queue. Informational by design: a backlog is a process problem,
+  // not a broken install, so it never changes the exit code. It is printed
+  // because 12 records once sat open here, 8 of them already fixed, and nothing
+  // in the system said so.
+  if (framework) {
+    try {
+      const fb = require("./feedback-store");
+      // The queue and the archive answer different questions. The queue is work
+      // waiting for a decision; the archive is the memory that keeps a fixed
+      // finding from being reported again. Staleness is a property of the queue
+      // only — a repository whose records are all closed is healthy, however old.
+      const listed = fb.listInbox(fb.inboxOf(framework.root));
+      const archived = fb.listInbox(fb.archiveOf(framework.root));
+      const open = listed.entries.filter((e) => e.status === "open");
+      const memory = archived.entries.length > 0 ? ", " + archived.entries.length + " archived" : "";
+      if (open.length === 0) {
+        console.log("feedback queue: OK (" + listed.entries.length + " record(s), none open" + memory + ")");
+      } else {
+        const oldest = open.reduce((a, b) => (!a || b.createdAt < a.createdAt ? b : a), null);
+        const days = oldest ? Math.floor((Date.now() - new Date(oldest.createdAt).getTime()) / 86400000) : 0;
+        const state = days >= 30 ? "STALE" : "open";
+        console.log(
+          "feedback queue: " + state + " (" + open.length + " open of " + listed.entries.length +
+          ", oldest " + days + "d " + (oldest ? oldest.id : "") + memory + ")" +
+          " — review: node scripts/feedback-command.js triage --inbox"
+        );
+      }
+    } catch (err) {
+      // A missing or unreadable store is not a reason to fail the install check.
+    }
+  }
+
 
   if (problems.length === 0) {
     console.log("OK: install matches its stamp, all trigger includes resolve.");
