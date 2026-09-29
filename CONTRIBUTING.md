@@ -32,6 +32,29 @@ consistent and every gate green.
 Layer counts in README's "Layer inventory" are generated — never edit them by
 hand, run `npm run manifest` (`scripts/count.js`).
 
+## Branches
+
+`main` is not a working branch: never commit a feature, a fix or a refactor
+directly to it. Cut a branch first, named for what it delivers — `feat/…` for a
+feature, `fix/…` for a bug, in kebab-case — and merge through a pull request.
+
+```bash
+git checkout -b feat/policy-index
+git checkout -b fix/feedback-duplicate-resurrection
+```
+
+The branch name is the first line of the change's description, so it carries
+the intent rather than a ticket number or a date: in a branch list,
+`fix/feedback-duplicate-resurrection` explains itself and `fix/stuff` does not.
+Prefer the issue or gap id when the change has one.
+
+The commit history is the argument for the change, so a branch carries logical
+commits and the PR body states what was needed and what was verified.
+
+The default branch is `main`. A host still carrying git's `master` is renamed
+rather than left alongside: git has defaulted to `main` since 2.28, and two
+default branches is one too many.
+
 ## Before you commit
 
 Run the gates yourself; CI re-runs all of them on every push and PR:

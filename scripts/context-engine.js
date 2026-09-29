@@ -10,6 +10,7 @@ const agentPaths = require('./agent-paths');
 const { spawnSync } = require('child_process');
 const { calculateMetrics } = require('./context-metrics');
 const contextFeedback = require('./context-feedback');
+const policyIndex = require('./policy-index');
 const contextQuality = require('./context-quality');
 const configResolver = require('./config-resolver');
 const ROOT = path.resolve(__dirname, '..');
@@ -71,6 +72,12 @@ if (/test|spec|coverage|e2e/.test(lower)) add('domain:testing', 'task signal');
 
 const feedback = contextFeedback.recommend(projectRoot, task);
 for (const hint of feedback.hints) add(hint, 'deterministic feedback from prior runtime outcomes');
+
+// The rules that govern this task, by canonical document. Without this the
+// agent is told a check failed and given an internal id it cannot resolve; with
+// it, the actual requirement arrives in the same context as the work.
+const governing = policyIndex.policiesForTask(task);
+for (const file of governing.files) add('policy:' + file, 'canonical policy governing this task');
 
 // Configuration Layer: merge the resolved agent's rules/skills/workflows/
 // policies/commands into the router's own include lists. This is additive —
