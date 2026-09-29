@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.6.1 (unreleased)
+
+### Fixed → a test suite that could never fail
+
+`run-tests.js` keeps its suite list hardcoded. `policy-index.test.js` shipped in
+1.6.0 and was never executed once: written, committed, merged, reported green.
+The worst failure mode available — a suite that looks like coverage, cannot fail,
+and leaves the count plausible. The list is now checked against the directory, so
+a suite on disk that nobody runs fails the run.
+
+### Fixed → a function that returned two different types
+
+`policiesForTask("")` returned `[]` while every other input returned
+`{ruleIds, files}`. A caller reading `.files` would have had to guard a read that
+should never need guarding. Latent, because the only caller is a CLI that
+rejects an empty task first — but a trap with a delayed trigger.
+
+### Fixed → a context matcher that cried wolf
+
+Task signals matched bare substrings, so `major` and `minor` matched inside
+"majority" and "minority" and pulled the version policy into unrelated work. A
+context engine that loads the wrong document is one nobody reads.
+
+### Not fixed → ~43 duplicated lines, deliberately
+
+`parseInclude` (16), `parseProvenance` (23) and `fileTokens` (4) are
+byte-identical across two script pairs. Real, but extracting a shared module for
+three functions is a larger change than the duplication justifies.
+
 ## 1.6.0 (2026-09-29)
 
 ### BREAKING → a project carries two FAIF directories, not four
