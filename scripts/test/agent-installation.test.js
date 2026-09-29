@@ -81,7 +81,7 @@ test('project install provisions the project agent registry for the installed ag
   assert.equal(registry.agents[0].detection.detectorId, 'executable:cline');
   assert.equal(registry.agents[0].readinessId, 'cline-readiness');
   assert.equal(registry.fallbackPolicy.enabled, false);
-  assert.match(r.stdout, /agent "cline" registered for this project: .cline\\config/);
+  assert.match(r.stdout, /agent "cline" registered for this project: \.cline\/config/);
   // The entry the installer writes must satisfy the Agent Contract that reads it.
   const agentContract = require(path.join(ROOT, 'scripts', 'agent-contract.js'));
   const descriptor = agentContract.createDescriptor(registry.agents[0]);
@@ -111,11 +111,11 @@ test('project install appends only a missing agent and preserves the rest of the
   assert.deepEqual(registry.agents.map(agent => agent.id), ['primary', 'cline']);
   assert.deepEqual(registry.agents[0], existing.agents[0]);
   assert.deepEqual(registry.fallbackPolicy, existing.fallbackPolicy);
-  assert.match(r.stdout, /agent "cline" appended to .cline\\config/);
+  assert.match(r.stdout, /agent "cline" appended to \.cline\/config/);
   // Idempotent: a second install recognises the entry and rewrites nothing.
   const again = spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${project}`], { cwd: ROOT, env: envFor(tmp), encoding: 'utf8' });
   assert.equal(again.status, 0, `${again.stdout}\n${again.stderr}`);
-  assert.match(again.stdout, /agent "cline" is already registered in .cline\\config/);
+  assert.match(again.stdout, /agent "cline" is already registered in \.cline\/config/);
   assert.equal(fs.readFileSync(file, 'utf8'), JSON.stringify(registry, null, 2) + '\n');
 });
 

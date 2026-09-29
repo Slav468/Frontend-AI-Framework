@@ -111,7 +111,11 @@ function provisionProjectAgent(projectRoot, agentId) {
   const hostRecords = require('./host-records');
   const agentRoot = require('./agent-paths').resolveAgentHome(agentId, { global: false, cwd: projectRoot });
   const file = hostRecords.recordPath(agentRoot, REGISTRY_RECORD);
-  const relative = path.relative(projectRoot, file);
+  // Display path only — nothing consumes this as a filesystem path. Forward
+  // slashes on every platform: the message is read and copied by humans and by
+  // tests on Linux, and `path.relative` would otherwise emit `\` on Windows and
+  // make the same output platform-dependent.
+  const relative = path.relative(projectRoot, file).split(path.sep).join("/");
   if (!fs.existsSync(file)) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify({ version: 1, agents: [entry], fallbackPolicy: { enabled: false } }, null, 2) + '\n');

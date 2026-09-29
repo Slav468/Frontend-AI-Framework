@@ -243,7 +243,15 @@ function main() {
   // agent never used. What matters is the guarantee below: an edit survives.
   const ownershipManifest = ownership.readManifest(path.join(destRoot, "agent-ownership.json")) || {};
   const ownershipNext = {};
-  const preservedFiles = [];
+  // Paths in installer output always use forward slashes. `path.relative` emits
+// the platform separator, so the same install printed `.cline\config` on Windows
+// and `.cline/config` on Linux — output that a reader copies, and that tests on
+// either platform must not have to special-case.
+function displayPath(target) {
+  return String(target).split(path.sep).join("/");
+}
+
+const preservedFiles = [];
 
   // Write a framework file without clobbering a human edit. `expectedHash` is
   // the manifest hash from the previous install; undefined means "not ours".
@@ -255,7 +263,7 @@ function main() {
     }
     if (expectedHash === undefined) {
       // Present but never stamped: a human's file from before this manifest existed.
-      preservedFiles.push(path.relative(projectRoot, file));
+      preservedFiles.push(displayPath(path.relative(projectRoot, file)));
       return "PRESERVED";
     }
     if (ownership.hashFile(file) === expectedHash) {
@@ -264,7 +272,7 @@ function main() {
       return "WRITTEN";
     }
     // Content differs: the file has been edited. The project owns it now.
-    preservedFiles.push(path.relative(projectRoot, file));
+    preservedFiles.push(displayPath(path.relative(projectRoot, file)));
     return "PRESERVED";
   }
 
@@ -362,7 +370,7 @@ function main() {
     for (const entry of written.results) {
       if (entry.action === "delegated") continue;
       const reason = entry.reason ? ` (${entry.reason})` : "";
-      console.log(`copilot ${entry.id}: ${entry.action} ${path.relative(process.cwd(), entry.path) || entry.path}${reason}`);
+      console.log(`copilot ${entry.id}: ${entry.action} ${displayPath(path.relative(process.cwd(), entry.path)) || entry.path}${reason}`);
     }
     console.log(`copilot install: ${level} scope -> ${written.root}`);
   }
@@ -388,7 +396,7 @@ function main() {
     installationScope: args.global ? "global" : "project",
     installedAt: new Date().toISOString(),
   });
-  console.log(`framework source: ${locator || "(discovery/env)"} · ${pkg.name}@${pkg.version} -> ${path.relative(locationHostRoot, locationFile) || locationFile}`);
+  console.log(`framework source: ${locator || "(discovery/env)"} · ${pkg.name}@${pkg.version} -> ${displayPath(path.relative(locationHostRoot, locationFile)) || locationFile}`);
 
   // A2: the project context is project-owned state. A fresh install seeds it
   // from the canonical templates in templates/context/ (neutral, no facts about
@@ -438,14 +446,14 @@ function main() {
   for (const item of DOCS_SCAFFOLD) {
     const destFile = hostRecords.recordPath(destRoot, item.record);
     if (fs.existsSync(destFile)) {
-      console.log(`docs: kept existing ${path.relative(projectRoot, destFile)}`);
+      console.log(`docs: kept existing ${displayPath(displayPath(path.relative(projectRoot, destFile)))}`);
       continue;
     }
     const srcFile = path.join(ROOT, item.source);
     if (!fs.existsSync(srcFile)) continue;
     fs.mkdirSync(path.dirname(destFile), { recursive: true });
     fs.copyFileSync(srcFile, destFile);
-    console.log(`docs: created ${path.relative(projectRoot, destFile)}`);
+    console.log(`docs: created ${displayPath(displayPath(path.relative(projectRoot, destFile)))}`);
   }
   }
 
@@ -476,11 +484,11 @@ function main() {
     delete fbConfig.frameworkRoot;
     fbConfig.updatedAt = new Date().toISOString();
     fs.writeFileSync(fbConfigPath, JSON.stringify(fbConfig, null, 2) + "\n", "utf8");
-    console.log(`feedback store: ${path.relative(projectRoot, feedbackRoot) || feedbackRoot} (export target resolved at runtime)`);
+    console.log(`feedback store: ${displayPath(path.relative(projectRoot, feedbackRoot)) || feedbackRoot} (export target resolved at runtime)`);
 
     const hostPkgPath = path.join(projectRoot, "package.json");
     const hostReportGap = path.join(destRoot, "runtime", "scripts", "report-gap.js");
-    const hostReportGapRel = path.relative(projectRoot, hostReportGap).split(path.sep).join("/");
+    const hostReportGapRel = displayPath(path.relative(projectRoot, hostReportGap));
     // Wire the script only when the file it points at was actually installed.
     // report-gap.js is an OPTIONAL module, so a lite profile (core closure only)
     // legitimately does not ship it. Wiring the script regardless left lite
@@ -568,7 +576,7 @@ function main() {
 
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   console.log(
-    `installed ${total} files -> ${path.relative(process.cwd(), destRoot) || destRoot}`
+    `installed ${total} files -> ${displayPath(path.relative(process.cwd(), destRoot)) || destRoot}`
   );
   console.log(
     `framework ${stamp.framework} @ ${stamp.gitSha.slice(0, 7)}; stamped agent-version.json`
@@ -583,7 +591,7 @@ function main() {
     const copilotInstall = require("./agent-install-copilot");
     const level = args.global ? "global" : "project";
     const copilotStamp = copilotInstall.writeStamp(level, { project: projectRoot, env: process.env, frameworkRoot: ROOT });
-    console.log(`copilot stamp: ${path.relative(process.cwd(), copilotStamp.path) || copilotStamp.path} (${copilotStamp.stamp.status}, autoLoadedConfirmed=${copilotStamp.stamp.autoLoadedConfirmed})`);
+    console.log(`copilot stamp: ${displayPath(path.relative(process.cwd(), copilotStamp.path)) || copilotStamp.path} (${copilotStamp.stamp.status}, autoLoadedConfirmed=${copilotStamp.stamp.autoLoadedConfirmed})`);
   }
 
   // A project install also provisions the project agent registry, so the agent
