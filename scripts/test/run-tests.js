@@ -3161,7 +3161,10 @@ async function runSuitesConcurrently(suites, limit) {
 }
 
 test("Agent contract test suites pass under node --test", async () => {
-  const suites = [
+  // Every .test.js in this directory must be listed. A suite that exists but is
+  // not here never runs, and never fails — the worst possible failure mode,
+  // because the suite count looks plausible and CI is green.
+  const listedSuites = [
     "agent-contract.test.js",
     "agent-adapter-contract.test.js",
     "agent-detection-readiness.test.js",
@@ -3197,7 +3200,17 @@ test("Agent contract test suites pass under node --test", async () => {
     "dependency-guardrail.test.js",
     "evidence-cohort.test.js",
     "lite-host.test.js",
+    "policy-index.test.js",
   ];
+  const suites = listedSuites;
+
+  // A suite on disk that nobody runs is worse than no suite at all: it looks like
+  // coverage, it never fails, and the count stays plausible. `policy-index.test.js`
+  // sat unlisted for one commit and nothing noticed.
+  const onDisk = fs.readdirSync(path.join(SCRIPTS, "test")).filter((f) => f.endsWith(".test.js"));
+  const unlisted = onDisk.filter((f) => suites.includes(f) === false);
+  assert.deepEqual(unlisted, [], `suite(s) present but never run: ${unlisted.join(", ")}`);
+
   // Existence is checked up front for all suites so a missing file reports the
   // whole list at once, instead of surfacing one name per re-run.
   const missing = suites.filter(

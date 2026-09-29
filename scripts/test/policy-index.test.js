@@ -89,3 +89,20 @@ test("a task unrelated to any rule adds no policy", () => {
   const ctx = JSON.parse(r.stdout);
   assert.deepEqual(ctx.selected.filter((x) => String(x).startsWith("policy:")), []);
 });
+
+test("the task matcher respects word boundaries", () => {
+  // `major` and `minor` are version words only when they are words. Matching
+  // inside "majority" pulls the version policy for an unrelated task, and a
+  // context engine that cries wolf is a context engine nobody reads.
+  assert.deepEqual(policyIndex.policiesForTask("fix a majority bug").files, []);
+  assert.deepEqual(policyIndex.policiesForTask("minority report").files, []);
+  assert.ok(policyIndex.policiesForTask("bump the react major").files.length > 0);
+});
+
+test("an empty task returns the same shape as any other", () => {
+  // Returning [] for the empty case and an object for everything else makes
+  // every caller guard a read that should never need guarding.
+  const empty = policyIndex.policiesForTask("");
+  assert.deepEqual(empty, { ruleIds: [], files: [] });
+  assert.equal(Array.isArray(empty), false);
+});
