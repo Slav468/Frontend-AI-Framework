@@ -22,6 +22,7 @@
 const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
+const { parseProvenance } = require("./shared/eval-provenance");
 
 const ROOT = path.resolve(__dirname, "..");
 const EVALS = path.join(ROOT, "docs", "evals");
@@ -113,30 +114,6 @@ function scoreFromFile(f) {
 // carries a real commit SHA and every human field is filled in — the
 // `<заполнить>` template placeholder counts as unfilled. Same rule as
 // scripts/evals-staleness.js (--strict).
-function parseProvenance(text) {
-  const t = text.replace(/\r\n/g, "\n");
-  const fm = t.match(/^---\n([\s\S]*?)\n---/);
-  if (!fm) return { valid: false, reason: "no provenance frontmatter" };
-  const get = (k) => {
-    const m = fm[1].match(new RegExp("^" + k + ":\\s*(.+)$", "m"));
-    if (!m) return null;
-    return m[1]
-      .trim()
-      .replace(/^"([\s\S]*)"$/, (_, inner) => inner.replace(/\\"/g, '"'));
-  };
-  const commit = get("commit");
-  if (commit == null) return { valid: false, reason: "missing commit" };
-  if (!/^[0-9a-f]{7,40}$/i.test(commit))
-    return { valid: false, reason: `commit is not a sha: ${commit}` };
-  for (const k of ["agent", "model", "validated_by"]) {
-    const v = get(k);
-    if (v == null || v === "") return { valid: false, reason: `missing ${k}` };
-    if (v === "<заполнить>")
-      return { valid: false, reason: `${k} not filled in` };
-  }
-  return { valid: true };
-}
-
 // HEAD of the repo the harness runs in — the commit the run is recorded
 // against. `unknown` outside a git work tree => the result stays unverified.
 function gitHead() {
