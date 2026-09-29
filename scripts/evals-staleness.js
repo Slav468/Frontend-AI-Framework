@@ -25,6 +25,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { parseProvenance } = require("./shared/eval-provenance");
 
 function parseArgs(argv) {
   const args = { root: null, strict: false, trend: false, maxAgeDays: 30 };
@@ -76,30 +77,6 @@ function listEvals(evalsDir) {
 
 // Provenance gate (A3): same rule as scripts/run-evals.js — frontmatter must
 // carry a real commit SHA and filled-in human fields to count as verified.
-function parseProvenance(text) {
-  const t = text.replace(/\r\n/g, "\n");
-  const fm = t.match(/^---\n([\s\S]*?)\n---/);
-  if (!fm) return { valid: false, reason: "no provenance frontmatter" };
-  const get = (k) => {
-    const m = fm[1].match(new RegExp("^" + k + ":\\s*(.+)$", "m"));
-    if (!m) return null;
-    return m[1]
-      .trim()
-      .replace(/^"([\s\S]*)"$/, (_, inner) => inner.replace(/\\"/g, '"'));
-  };
-  const commit = get("commit");
-  if (commit == null) return { valid: false, reason: "missing commit" };
-  if (!/^[0-9a-f]{7,40}$/i.test(commit))
-    return { valid: false, reason: `commit is not a sha: ${commit}` };
-  for (const k of ["agent", "model", "validated_by"]) {
-    const v = get(k);
-    if (v == null || v === "") return { valid: false, reason: `missing ${k}` };
-    if (v === "<заполнить>")
-      return { valid: false, reason: `${k} not filled in` };
-  }
-  return { valid: true };
-}
-
 /** Results per eval id: [{ file, date, score, valid, invalidReason }]. */
 function listResults(resultsDir) {
   const byId = new Map();

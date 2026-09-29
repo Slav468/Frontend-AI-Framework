@@ -68,21 +68,7 @@ const layouts = {
   },
 };
 
-function parseInclude(yaml) {
-  const include = {};
-  const i = yaml.indexOf("include:");
-  if (i === -1) return include;
-  let section = null;
-  for (const line of yaml.slice(i).split(/\r?\n/)) {
-    const s = line.match(/^\s{2}(\w+):\s*$/);
-    if (s) { section = s[1]; continue; }
-    const item = line.match(/^\s*-\s*(.+?)\s*$/);
-    if (!item || !section || !layouts.root[section]) continue;
-    const ref = item[1].trim().replace(/^["']|["']$/g, "");
-    (include[section] = include[section] || []).push(ref);
-  }
-  return include;
-}
+const { parseInclude, fileTokens } = require("./shared/layout-parse");
 
 function walk(dir, arr, rootDir) {
   if (!fs.existsSync(dir)) return;
@@ -90,11 +76,6 @@ function walk(dir, arr, rootDir) {
     if (e.isDirectory()) walk(path.join(dir, e.name), arr, rootDir);
     else if (e.name.endsWith(".md")) arr.push(path.relative(rootDir, path.join(dir, e.name)).replace(/\\/g, "/"));
   }
-}
-
-function fileTokens(p) {
-  if (!p || !fs.existsSync(p)) return 0;
-  return Math.ceil(fs.readFileSync(p, "utf8").length / 4);
 }
 
 // ------------------------------------------------- gather data
@@ -114,7 +95,7 @@ const wired = new Set();
 
 for (const t of triggers) {
   const yaml = fs.readFileSync(path.join(root, "triggers", t), "utf8");
-  const include = parseInclude(yaml);
+  const include = parseInclude(yaml, layouts);
   const budgetMatch = yaml.match(/^#\s*budget:\s*(\d+)\s*$/m);
   const budget = budgetMatch ? Number(budgetMatch[1]) : DEFAULT_BUDGET_TOKENS;
   let tokens = 0;

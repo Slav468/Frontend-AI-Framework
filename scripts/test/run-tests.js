@@ -72,7 +72,33 @@ function fixtureScript(tmp, script) {
   fs.mkdirSync(path.join(tmp, "scripts"), { recursive: true });
   const dest = path.join(tmp, "scripts", script);
   fs.copyFileSync(path.join(SCRIPTS, script), dest);
+  copyScriptDeps(tmp, script);
   return dest;
+}
+
+// Copy whatever the script requires from scripts/ alongside it.
+//
+// A script that depends on a shared module is unusable in isolation, and the
+// failure is a MODULE_NOT_FOUND that looks like a bug in the script rather than
+// in the fixture. Copied by resolved path so the dependency set stays derived
+// from the code instead of maintained by hand.
+function copyScriptDeps(tmp, script, seen) {
+  const visited = seen || new Set();
+  const file = path.join(SCRIPTS, script);
+  if (visited.has(file) || fs.existsSync(file) === false) return;
+  visited.add(file);
+  const text = fs.readFileSync(file, "utf8");
+  const re = /require\((["'])(\.\/[^"']+)\1\)/g;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const dep = m[2].replace(/^\.\//, "");
+    const candidates = [dep, dep + ".js", path.join(dep, "index.js")];
+    const found = candidates.find((c) => fs.existsSync(path.join(SCRIPTS, c)));
+    if (!found) continue;
+    fs.mkdirSync(path.dirname(path.join(tmp, "scripts", found)), { recursive: true });
+    fs.copyFileSync(path.join(SCRIPTS, found), path.join(tmp, "scripts", found));
+    copyScriptDeps(tmp, found, visited);
+  }
 }
 
 // Create a minimal fixture root for mdcheck/linkcheck tests that need
