@@ -45,13 +45,23 @@ adapter instead.
 
 ## Project agent registry
 
-A project install also provisions `<project>/config/agent-registry-v1.json`,
-because both selection and readiness read agents from the project:
+A project install also provisions `<project>/.cline/config/agent-registry-v1.json`,
+because both selection and readiness read agents from the project. The registry
+lives inside the agent's own directory, so a project carries exactly two FAIF
+folders — the agent's and the runtime state — with nothing FAIF-owned in the
+project root:
 
 ```text
-faif agent list / faif agent use <agent>   -> <project>/config/agent-registry-v1.json
+faif agent list / faif agent use <agent>   -> <project>/.cline/config/agent-registry-v1.json
 readiness `agent-registered` check         -> the same registry
 ```
+
+The registry stays in version control: gitignore-ensure ignores specific layer
+directories under the adapter root, not the root itself, so `config/` and `docs/`
+match no ignore pattern. The ownership manifest beside it
+(`<project>/.cline/agent-ownership.json`) is ignored, because it carries a
+per-file hash and a fresh `installedAt` on every run and would otherwise conflict
+for everyone who installed FAIF independently.
 
 The entry is derived from the Agent Adapter Contract and the Agent Readiness
 Contract registries (adapter id, detector id, readiness id) and is validated
@@ -86,13 +96,13 @@ From the FAIF repository:
 
 ```bash
 # Global baseline only — core skills.
-npm run install:global -- cline --global
+npm run install:global -- cline
 
 # Project integration only.
 npm run install:project -- cline --cwd="/path/to/project"
 
 # Both in one operation.
-npm run install:both -- cline --cwd="/path/to/project" --both
+npm run install:both -- cline --cwd="/path/to/project"
 ```
 
 Equivalent direct command:
@@ -229,5 +239,5 @@ What each consumer gets:
   predates the installed framework (regenerate with
   `FAIF_RUNTIME_FORCE=1 npm run install:agent -- <agent>`).
 
-See also `docs/feedback/inbox/` (host feedback routed into human review) and
+See also `feedback/inbox/` (host feedback routed into human review) and
 `commands/report-gap.md`.

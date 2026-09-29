@@ -176,25 +176,28 @@ test("A3 a fresh host gets a minimal, project-local docs scaffold", () => {
   const host = writeHost(path.join(tmp, "host-a"));
   assert.equal(installHost(host, path.join(tmp, "home")).status, 0);
 
-  const adrReadme = path.join(host, "docs", "adr", "README.md");
-  const gaps = path.join(host, "docs", "gaps.md");
+  // The docs scaffold lives at <project>/docs/, which is where the
+  // "exactly one documentation location" rule now points.
+  const adrReadme = path.join(host, ".cline", "docs", "adr", "README.md");
+  const gaps = path.join(host, ".cline", "docs", "gaps.md");
   assert.equal(fs.existsSync(adrReadme), true);
   assert.equal(fs.existsSync(gaps), true);
   assert.equal(read(adrReadme), read(path.join(ROOT, "templates", "project", "adr-readme.md")));
   assert.equal(read(gaps), read(path.join(ROOT, "templates", "project", "gaps.md")));
 
-  // Exactly one documentation location: nothing under .faif/ or the adapter root.
+  // Exactly one documentation location: inside the agent directory, never in the
+  // project root and never in runtime state.
   assert.equal(fs.existsSync(path.join(host, ".faif", "docs")), false);
-  assert.equal(fs.existsSync(path.join(host, ".cline", "docs")), false);
+  assert.equal(fs.existsSync(path.join(host, "docs")), false);
   // The framework's own docs are not copied wholesale into a host.
-  assert.equal(fs.existsSync(path.join(host, "docs", "AGENT-INSTALLATION-CONTRACT.md")), false);
+  assert.equal(fs.existsSync(path.join(host, ".cline", "docs", "AGENT-INSTALLATION-CONTRACT.md")), false);
 });
 
 test("A3 the scaffold carries no absolute or host-specific paths", () => {
   const tmp = tmpDir("faif-docs-");
   const host = writeHost(path.join(tmp, "host-a"));
   assert.equal(installHost(host, path.join(tmp, "home")).status, 0);
-  for (const rel of [path.join("docs", "adr", "README.md"), path.join("docs", "gaps.md")]) {
+  for (const rel of [path.join(".cline", "docs", "adr", "README.md"), path.join(".cline", "docs", "gaps.md")]) {
     const text = read(path.join(host, rel));
     assert.equal(ABSOLUTE_PATH.test(text), false, `${rel} must not contain an absolute path`);
     assert.equal(HOST_SPECIFIC.test(text), false, `${rel} must not contain a host-specific reference`);
@@ -208,14 +211,34 @@ test("A3 reinstall preserves existing documentation and is idempotent", () => {
   assert.equal(installHost(host, home).status, 0);
 
   const marker = "# Our own gap log\n\nkept by the team\n";
-  fs.writeFileSync(path.join(host, "docs", "gaps.md"), marker, "utf8");
-  const adrBefore = read(path.join(host, "docs", "adr", "README.md"));
+  fs.writeFileSync(path.join(host, ".cline", "docs", "gaps.md"), marker, "utf8");
+  const adrBefore = read(path.join(host, ".cline", "docs", "adr", "README.md"));
 
   const second = installHost(host, home);
   assert.equal(second.status, 0, second.stdout + second.stderr);
-  assert.equal(read(path.join(host, "docs", "gaps.md")), marker, "existing documentation must never be overwritten");
-  assert.equal(read(path.join(host, "docs", "adr", "README.md")), adrBefore);
+  assert.equal(read(path.join(host, ".cline", "docs", "gaps.md")), marker, "existing documentation must never be overwritten");
+  assert.equal(read(path.join(host, ".cline", "docs", "adr", "README.md")), adrBefore);
   assert.match(second.stdout, /docs: kept existing/);
+});
+
+test("A3 a pre-migration docs/ layout is adopted, not replaced", () => {
+  const tmp = tmpDir("faif-docs-legacy-");
+  const host = writeHost(path.join(tmp, "host-a"));
+  // A host as it looked before the `.agent/` move: documentation at <project>/docs.
+  fs.mkdirSync(path.join(host, ".cline", "docs", "adr"), { recursive: true });
+  const gapsMarker = "# Our gaps\n\nkept by the team\n";
+  const adrMarker = "# ADRs\n\n| 001 | our own decision | accepted |\n";
+  fs.writeFileSync(path.join(host, ".cline", "docs", "gaps.md"), gapsMarker, "utf8");
+  fs.writeFileSync(path.join(host, ".cline", "docs", "adr", "README.md"), adrMarker, "utf8");
+
+  const r = installHost(host, path.join(tmp, "home"));
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  // Carried into the canonical location...
+  assert.equal(read(path.join(host, ".cline", "docs", "gaps.md")), gapsMarker);
+  assert.equal(read(path.join(host, ".cline", "docs", "adr", "README.md")), adrMarker);
+  // ...and the originals are left alone rather than deleted.
+  assert.equal(read(path.join(host, ".cline", "docs", "gaps.md")), gapsMarker);
+  assert.equal(read(path.join(host, ".cline", "docs", "adr", "README.md")), adrMarker);
 });
 
 // ── A4: canonical context templates ────────────────────────────────────────

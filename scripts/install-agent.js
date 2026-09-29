@@ -30,10 +30,12 @@ const { spawnSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "..");
 const { AGENTS, resolveAgentHome, parseArgs, writeFrameworkLocation, relativeFrameworkLocator } = require("./agent-paths");
+const ownership = require("./ownership");
 const adapterRegistry = require("./adapter-registry");
 const { install: installRuntimeBootstrap } = require("./adapter-runtime");
 const runtimePayload = require("./runtime-payload");
 const { getAgentPlan, provisionProjectAgent } = require("./agent-installation");
+const { ensureGitignore } = require("./gitignore-ensure");
 
 // Layers an agent consumes (docs/, templates/, examples/ and scripts/ stay out).
 const LAYERS = [
@@ -58,6 +60,10 @@ const SKIP_LAYERS_PER_PROJECT = new Proxy({}, {
   ownKeys: () => adapterRegistry.ADAPTER_IDS,
   getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }),
 });
+
+// The project-owned canonical content root. Named once, in agent-paths.js, and
+// imported from there by the installer, the resolver and the gitignore template
+// so the three cannot drift apart.
 
 // A2: context files owned by the framework's own repository. They describe
 // FAIF itself or another project (e.g. an analyze-project report, a foreign ADR
@@ -196,6 +202,9 @@ function main() {
   const counts = {};
   const installationPlan = getAgentPlan(adapter, ROOT);
   const skipLayers = SKIP_LAYERS_PER_PROJECT[adapter] || [];
+  // Declared here rather than further down: the canonical layer root below is
+  // derived from it, and a later declaration would be in the temporal dead zone.
+  const projectRoot = args.global ? process.cwd() : (args.cwd || targetArg || process.cwd());
   // Copilot does not consume FAIF layer directories. It auto-loads only the paths
   // recorded in the Copilot Installation Contract (scripts/agent-install-copilot.js,
   // evidence-based). Copying policies/ rules/ standards/ … into .github/ would create
@@ -203,17 +212,86 @@ function main() {
   // Copilot is installed through its own contract and skips the layer copy entirely.
   const nativeConfigOnly = adapter === "copilot";
   const layers = nativeConfigOnly ? [] : (args.global ? installationPlan.globalLayers : installationPlan.projectLayers);
+
+  // ── Canonical layer vs projection ────────────────────────────────────────
+  // A project install has two roots with different jobs:
+  //
+  //   <project>/.agent/<layer>   CANONICAL — the project's own content, named
+  //                               after the framework's layers and identical for
+  //                               every adapter. This is what a human edits.
+  //   <adapter>/<dest>            PROJECTION — the layout the agent natively
+  //                               reads, regenerated from the canonical root.
+  //
+  // Separating them is what makes "edit once" true. Before, a Cline install wrote
+  // `.cline/rules/` and a Claude install wrote `.claude/rules/`, so a project that
+  // used two agents had two divergent copies of the same content. A global install
+  // has no project to own a canonical root, so it is projection-only, as before.
+  //
+  // The canonical root is written for every adapter, including Copilot: the content
+  // belongs to the project, not to the agent. Copilot simply has no projection,
+  // which is exactly what its contract says.
+  // ── Ownership ─────────────────────────────────────────────────────────────
+  // The manifest records what THIS install wrote into the adapter directory, so a
+  // file a human has since edited is recognised and left alone on the next run.
+  // It is read before anything is written, because its whole purpose is to describe
+  // the state the install is about to change.
+  //
+  // There is no second copy of the content. The adapter directory is the single
+  // place an agent reads from, and it is also where a project's own edits live;
+  // a separate canonical root was tried and removed — it duplicated ~1 MB per
+  // project and only bought cross-adapter propagation, which a project with one
+  // agent never used. What matters is the guarantee below: an edit survives.
+  const ownershipManifest = ownership.readManifest(path.join(destRoot, "agent-ownership.json")) || {};
+  const ownershipNext = {};
+  const preservedFiles = [];
+
+  // Write a framework file without clobbering a human edit. `expectedHash` is
+  // the manifest hash from the previous install; undefined means "not ours".
+  function writeOwned(file, source, expectedHash) {
+    if (fs.existsSync(file) === false) {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.copyFileSync(source, file);
+      return "WRITTEN";
+    }
+    if (expectedHash === undefined) {
+      // Present but never stamped: a human's file from before this manifest existed.
+      preservedFiles.push(path.relative(projectRoot, file));
+      return "PRESERVED";
+    }
+    if (ownership.hashFile(file) === expectedHash) {
+      // Exactly what we wrote last time — still ours, safe to refresh.
+      fs.copyFileSync(source, file);
+      return "WRITTEN";
+    }
+    // Content differs: the file has been edited. The project owns it now.
+    preservedFiles.push(path.relative(projectRoot, file));
+    return "PRESERVED";
+  }
+
   const installedLayerDests = {};
   for (const layer of layers) {
     if (skipLayers.includes(layer)) continue;
     // A2: the project context is project-owned state — seeded separately below
     // from the canonical templates, never copied from the framework repository.
     if (!args.global && layer === "context") continue;
-    const src = path.join(ROOT, layer);
-    if (!fs.existsSync(src)) continue;
+    // The projection is derived from the canonical root when there is one, so a
+    // host that the user has already customised keeps serving its own content.
+    const srcDir = path.join(ROOT, layer);
+    if (fs.existsSync(srcDir) === false) continue;
     const dest = path.join(destRoot, overrides[layer] || layer);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
-    copyLayer(src, dest);
+
+    for (const rel of ownership.listFiles(srcDir)) {
+      const target = path.join(dest, rel);
+      const source = path.join(srcDir, rel);
+      const outcome = writeOwned(target, source, ownershipManifest.layers?.[layer]?.[rel]);
+      // Record the hash of what the FRAMEWORK holds, never of what happens to be
+      // on disk. Stamping the disk copy would make a preserved edit look
+      // "unchanged" on the next run, and the protection would go blind exactly
+      // one reinstall after it first saved someone's file.
+      ownershipNext[layer] = ownershipNext[layer] || {};
+      ownershipNext[layer][rel] = ownership.hashFile(fs.existsSync(source) ? source : target);
+    }
     installedLayerDests[overrides[layer] || layer] = dest;
   }
   // Global installs deliberately receive only the mandatory core skills.
@@ -230,7 +308,7 @@ function main() {
 
   // Install the host-native bootstrap. It is created only when the host entrypoint
   // does not already exist, so user-authored instructions are never overwritten.
-  const projectRoot = args.global ? process.cwd() : (args.cwd || targetArg || process.cwd());
+  // (`projectRoot` is declared above, next to the canonical layer root that uses it.)
   // Runtime payload = the transitive closure of the runtime entrypoints
   // (scripts/runtime-payload.js), not a hand-maintained file list: a host must
   // be able to run what it depends on. Missing modules are reported instead of
@@ -320,46 +398,54 @@ function main() {
   // no project context (contract: Cline-native global layers only).
   if (!args.global) {
   const contextDest = path.join(destRoot, overrides.context || "context");
-  if (fs.existsSync(contextDest)) {
-    counts.context = countFiles(contextDest);
-    installedLayerDests.context = contextDest;
-    console.log("context: kept existing project context (project-owned)");
-  } else {
+
+  // Context is project-owned: seeded once from the neutral templates, then never
+  // touched again. An existing context is the project's own memory and is left
+  // exactly as it is.
+  if (fs.existsSync(contextDest) === false) {
     copyLayer(path.join(ROOT, "context"), contextDest);
     for (const name of FRAMEWORK_OWNED_CONTEXT) {
       const owned = path.join(contextDest, name);
       if (fs.existsSync(owned)) fs.rmSync(owned);
     }
-    const canonicalDir = path.join(ROOT, "templates", "context");
-    if (fs.existsSync(canonicalDir)) {
-      for (const entry of fs.readdirSync(canonicalDir).filter((f) => f.endsWith(".md")).sort()) {
-        fs.copyFileSync(path.join(canonicalDir, entry), path.join(contextDest, entry));
+    const templateDir = path.join(ROOT, "templates", "context");
+    if (fs.existsSync(templateDir)) {
+      for (const entry of fs.readdirSync(templateDir).filter((f) => f.endsWith(".md")).sort()) {
+        fs.copyFileSync(path.join(templateDir, entry), path.join(contextDest, entry));
       }
     }
-    counts.context = countFiles(contextDest);
-    installedLayerDests.context = contextDest;
-    console.log(`context: seeded project context from canonical templates (${path.relative(projectRoot, contextDest) || contextDest})`);
+    console.log("context: seeded project context from canonical templates");
+  } else {
+    console.log("context: kept existing project context (project-owned)");
   }
+  counts.context = countFiles(contextDest);
+  installedLayerDests.context = contextDest;
 
   // A3: project-local documentation scaffold. Minimal and additive: an existing
   // file is never overwritten, a reinstall changes nothing, and the framework's
   // own docs/ is not copied into a host — host documentation and framework
   // documentation are different entities.
+  //
+  // These land in the canonical `.agent/docs/`, not in `<project>/docs/`. A host
+  // installed before that move keeps its `docs/` files: they are adopted into the
+  // canonical location first, so an ADR index a project already maintains is
+  // carried over rather than replaced by a fresh template.
+  const hostRecords = require("./host-records");
   const DOCS_SCAFFOLD = [
-    { target: path.join("docs", "adr", "README.md"), source: path.join("templates", "project", "adr-readme.md") },
-    { target: path.join("docs", "gaps.md"), source: path.join("templates", "project", "gaps.md") },
+    { record: "adr-index", target: path.join("docs", "adr", "README.md"), source: path.join("templates", "project", "adr-readme.md") },
+    { record: "gaps", target: path.join("docs", "gaps.md"), source: path.join("templates", "project", "gaps.md") },
   ];
   for (const item of DOCS_SCAFFOLD) {
-    const destFile = path.join(projectRoot, item.target);
+    const destFile = hostRecords.recordPath(destRoot, item.record);
     if (fs.existsSync(destFile)) {
-      console.log(`docs: kept existing ${item.target}`);
+      console.log(`docs: kept existing ${path.relative(projectRoot, destFile)}`);
       continue;
     }
     const srcFile = path.join(ROOT, item.source);
     if (!fs.existsSync(srcFile)) continue;
     fs.mkdirSync(path.dirname(destFile), { recursive: true });
     fs.copyFileSync(srcFile, destFile);
-    console.log(`docs: created ${item.target}`);
+    console.log(`docs: created ${path.relative(projectRoot, destFile)}`);
   }
   }
 
@@ -458,6 +544,28 @@ function main() {
     JSON.stringify(stamp, null, 2) + "\n"
   );
 
+  // The ownership manifest is written LAST, after every file this install touched
+  // is in its final state. Writing it earlier would stamp files that a later step
+  // still changes, and the next install would then see a false "UNCHANGED".
+  // Written LAST, after every file this install touched is in its final state:
+  // writing it earlier would stamp files a later step still changes, and the next
+  // install would see a false "UNCHANGED".
+  ownership.writeManifest(path.join(destRoot, "agent-ownership.json"), {
+    adapter,
+    framework: pkg.version,
+    gitSha: stamp.gitSha,
+    installedAt: stamp.installedAt,
+    layers: ownershipNext,
+  });
+
+  // Say plainly what was kept, because a silently preserved file looks
+  // identical to one the install simply forgot.
+  if (preservedFiles.length > 0) {
+    const shown = preservedFiles.slice(0, 3).join(", ") + (preservedFiles.length > 3 ? `, …` : "");
+    console.log(`content: kept ${preservedFiles.length} locally modified file(s) untouched: ${shown}`);
+    console.log("content: delete a file to let the install manage it again, or keep editing it as project-owned.");
+  }
+
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   console.log(
     `installed ${total} files -> ${path.relative(process.cwd(), destRoot) || destRoot}`
@@ -488,6 +596,17 @@ function main() {
     if (provisioning.status === "CREATED" || provisioning.status === "APPENDED") {
       console.log(`  select it with: node scripts/faif-cli.js agent use ${adapter} --project=${projectRoot}`);
     }
+
+    // The install just vendored several hundred files into this project, so
+    // `.gitignore` is part of the install, not an afterthought: without it a
+    // `git add .` commits the whole installed framework. Derived from the
+    // registry, additive only, and it never ignores project-owned paths.
+    const ignore = ensureGitignore(projectRoot, adapter);
+    console.log(
+      ignore.unchanged
+        ? `gitignore: already covers ${ignore.patterns.length} managed path(s)`
+        : `gitignore: ${ignore.created ? "created" : "updated"} (+${ignore.added.length} path(s))`,
+    );
   }
 
   // Cline's native Skills directory is global-only. A project install must

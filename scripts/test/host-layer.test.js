@@ -139,6 +139,90 @@ test("HL T10: the repository layout still resolves to itself", () => {
   assert.deepEqual(routed, ["frontend/react"], "the framework repo has no react version → generic family only");
 });
 
+// ── T11–T14: the project-owned canonical layer root (.agent) ───────────────
+
+// A host that has a canonical <project>/.agent alongside its adapter projection.
+function projectWithAgent(adapterRelative) {
+  const project = tmpDir("faif-project-");
+  const layers = ["triggers", "rules", "personas", "skills", "context"];
+  for (const layer of layers) {
+    fs.mkdirSync(path.join(project, ".agent", layer), { recursive: true });
+  }
+  const adapter = path.join(project, adapterRelative);
+  for (const layer of layers) {
+    fs.mkdirSync(path.join(adapter, layer), { recursive: true });
+  }
+  fs.mkdirSync(path.join(adapter, "runtime", "scripts"), { recursive: true });
+  fs.mkdirSync(path.join(adapter, "runtime", "config"), { recursive: true });
+  return { project, adapter };
+}
+
+test("HL T12: the runtime root is unchanged by the canonical layer", () => {
+  // The canonical layer answers "which content"; it must not move the runtime.
+  const { adapter } = projectWithAgent(".cline");
+  const opts = { scriptDir: path.join(adapter, "runtime", "scripts"), noCache: true };
+  assert.equal(
+    agentPaths.resolveRuntimeScript("route-task.js", opts),
+    path.join(adapter, "runtime", "scripts", "route-task.js"),
+  );
+  assert.equal(
+    agentPaths.resolveRuntimePath(path.join("config", "routing-v2.json"), opts),
+    path.join(adapter, "runtime", "config", "routing-v2.json"),
+  );
+});
+
+test("HL T14: the project root is found for every adapter root shape", () => {
+  // The resolver identifies the project by walking to the adapter's outermost
+  // dot-directory. If a future adapter's adapterRoot does not start with a
+  // dot-directory, its canonical layer would be invisible — so fail here.
+  const registry = require(path.join(SCRIPTS, "adapter-registry.js"));
+  for (const id of registry.ADAPTER_IDS) {
+    const rel = registry.ADAPTERS[id].adapterRoot.split("/");
+    assert.ok(
+      rel[0].startsWith("."),
+      `adapter ${id} has adapterRoot "${registry.ADAPTERS[id].adapterRoot}" whose first segment is not a dot-directory`,
+    );
+  }
+});
+
+test("HL T15: a .agent belonging to a PARENT project is not adopted", () => {
+  // The project root is the parent of the adapter's outermost dot-directory, so
+  // a host nested inside a project cannot read that project's content.
+  const outer = tmpDir("faif-outer-");
+  for (const layer of ["triggers", "rules"]) {
+    fs.mkdirSync(path.join(outer, ".agent", layer), { recursive: true });
+  }
+  const inner = path.join(outer, "inner");
+  const adapter = path.join(inner, ".cline");
+  for (const layer of ["triggers", "rules"]) {
+    fs.mkdirSync(path.join(adapter, layer), { recursive: true });
+  }
+  fs.mkdirSync(path.join(adapter, "runtime", "scripts"), { recursive: true });
+
+  const layout = agentPaths.resolveLayout({ scriptDir: path.join(adapter, "runtime", "scripts"), noCache: true });
+  assert.notEqual(layout.layout, "project-agent", "must not adopt an ancestor's .agent");
+  assert.equal(layout.layerRoot, adapter, "falls back to the host's own adapter root");
+});
+
+test("HL T16: a checkout never treats its parent as a project", () => {
+  // The resolver only looks for a canonical layer when the runtime directory is
+  // named `runtime`. Without that guard, running inside the framework repo would
+  // consider the repo's PARENT as the project and adopt its .agent.
+  const project = tmpDir("faif-checkout-parent-");
+  for (const layer of ["triggers", "rules"]) {
+    fs.mkdirSync(path.join(project, ".agent", layer), { recursive: true });
+  }
+  const checkout = path.join(project, "framework");
+  for (const layer of ["triggers", "rules", "personas", "skills"]) {
+    fs.mkdirSync(path.join(checkout, layer), { recursive: true });
+  }
+  fs.mkdirSync(path.join(checkout, "scripts"), { recursive: true });
+
+  const layout = agentPaths.resolveLayout({ scriptDir: path.join(checkout, "scripts"), noCache: true });
+  assert.equal(layout.layout, "repository");
+  assert.equal(layout.layerRoot, checkout, "a checkout is its own layer root");
+});
+
 // ── T8: payload closure ───────────────────────────────────────────────────
 
 test("HL T8: the runtime payload is closed over relative requires", () => {

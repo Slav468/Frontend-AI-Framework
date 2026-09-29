@@ -222,7 +222,10 @@ test('C2b: FAIF layer directories are NOT copied into .github/', () => {
   assert.ok(fs.existsSync(path.join(project, '.github', 'skills', 'faif', 'SKILL.md')));
   // Every directory FAIF creates under .github/ is either a documented Copilot
   // location or the agent-agnostic runtime/bookkeeping FAIF always writes.
-  const documented = new Set(['agents', 'instructions', 'skills', 'runtime', 'context']);
+  // `config` and `docs` are project records (the agent registry, the ADR index and
+  // the gap log); they live with the agent but are project state, not Copilot
+  // config, and are never presented to Copilot as native configuration.
+  const documented = new Set(['agents', 'instructions', 'skills', 'runtime', 'context', 'config', 'docs']);
   for (const entry of fs.readdirSync(path.join(project, '.github'))) {
     assert.ok(
       documented.has(entry) || entry.endsWith('.json') || entry.endsWith('.md'),
