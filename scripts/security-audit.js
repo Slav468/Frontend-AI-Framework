@@ -2,6 +2,7 @@
 // P10 security audit: static, conservative, no network access and no source mutation.
 const fs = require('fs');
 const path = require('path');
+const policyIndex = require('./policy-index');
 const ROOT = path.resolve(__dirname, '..');
 const SKIP = new Set(['.git', 'node_modules', 'coverage', 'evals/results']);
 const TEXT_EXT = new Set(['.js','.json','.md','.yaml','.yml','.txt','.sh','.mjs','.cjs']);
@@ -30,6 +31,10 @@ function audit(root=ROOT) {
       findings.push({ severity:'WARN', rule:'SHELL_TRUE_REVIEW', file:rel });
     }
   }
+  // Every finding names the canonical document that defines the rule it violates.
+  // Without that, a reported id is only meaningful inside this file, and neither
+  // the reader nor an agent can look up what the rule actually requires.
+  policyIndex.annotateAll(findings);
   return { schemaVersion:1, status: findings.some(x=>x.severity==='ERROR')?'FAIL':findings.length?'WARN':'PASS', findings };
 }
 if (require.main===module) { const r=audit(); console.log(JSON.stringify(r,null,2)); process.exit(r.status==='FAIL'?1:0); }
