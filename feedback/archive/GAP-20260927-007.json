@@ -11,5 +11,12 @@
   "evidence": "FAIF_ROOT (8 scripts) and __dirname-based self-location were the only mechanisms; the host never learned the framework path, install-agent referenced the project source only by logging it, and A9 had to introduce a second env name (FAIF_HOME) for feedback export",
   "impact": "every host feature needing the framework had to invent its own resolution, and the two env names drifted apart",
   "proposedResolution": "single resolver agent-paths.resolveFrameworkRoot (FAIF_ROOT -> FAIF_HOME -> relative locator file -> legacy feedback.json -> discovery -> null) plus a relative .faif/config/framework-location.json written at install time; no absolute path is persisted (implemented in this change set)",
-  "status": "open"
+  "status": "resolved",
+  "resolution": "agent-paths.resolveFrameworkRoot is the single resolver; relative locator at .faif/config/framework-location.json",
+  "resolvedAt": "2026-09-29T12:59:56.268Z",
+  "resolvedBy": {
+    "files": [
+      ".faif/config/framework-location.json"
+    ]
+  }
 }

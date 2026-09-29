@@ -98,7 +98,7 @@ do not report them as verified without running the greenfield E2E first.
 ## 6. Known Blocked
 
 - **TypeScript 7** — blocked by `typescript-7-typescript-eslint` (evidence:
-  `docs/feedback/inbox/GAP-20260927-005.json`). The resolver reports
+  `feedback/inbox/GAP-20260927-005.json`). The resolver reports
   `supportedMajor: false` and `conflicts[].status: "blocked"`, and still refuses to
   guess a different version. This is the reference implementation of _blocked stays
   blocked_.

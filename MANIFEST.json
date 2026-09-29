@@ -12,7 +12,7 @@
     "policies": 23,
     "triggers": 23,
     "context": 13,
-    "commands": 21,
+    "commands": 22,
     "rules": 56,
     "standards": 14,
     "personas": 19,
@@ -25,6 +25,6 @@
     "examples": 42,
     "prompts": 9,
     "adapters": 5,
-    "docs": 159
+    "docs": 151
   }
 }

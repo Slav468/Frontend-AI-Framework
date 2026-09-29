@@ -39,7 +39,7 @@ Not verified. Real Cline/Copilot/Cursor execution requires installed/authenticat
 | Config resolver precedence (code/tests) | PASS; provider consumption unverified |
 | Inventory count sync | PASS |
 | Full `npm test` | INCOMPLETE; timeout before final summary |
-| `.agent` as populated canonical source | OPEN; requires migration design |
+| `.agent` as canonical host layer | IN PROGRESS; scaffold removed, migration underway |
 | Real-agent E2E / `CONFIG_CONSUMED` | BLOCKED / not run |
 | `FAIF-GIT-001` tmp diagnostic cleanup | N/A in this archive; file absent |
 | `FAIF-DEAD-001` orphan prompts | NOT PROVEN dead; tracked, retained |
@@ -48,11 +48,39 @@ Not verified. Real Cline/Copilot/Cursor execution requires installed/authenticat
 
 All work was performed on an extracted archive copy. No changes were made to the user's local repository and no commits or pushes were created.
 
-### 6. Follow-up: canonical-layer migration guard
+### 6. Follow-up: canonical-layer migration guard (superseded)
 
-Added `.agent/README.md` to make the current source-of-truth boundary explicit and prevent accidental duplicate authoring. This does **not** claim the `.agent` migration is complete: the repository-level layer directories remain authoritative. The README defines migration exit criteria covering schema/precedence, one mapping registry, all readers/installers/validators, six isolated projections, idempotence/user-file preservation, full tests, and a rollback path.
+An `.agent/README.md` scaffold was written locally to make the current source-of-truth
+boundary explicit. It was never committed (`.agent` is gitignored), so it existed on one
+working copy only and could not act as the guard it was written to be. It is now
+removed, and its exit criteria are preserved below — this report is the task tracker,
+so the criteria belong here rather than in an unversioned folder.
 
-This is a documentation guard, not runtime behavior. It reduces ambiguity while the actual migration remains a separate implementation task.
+The scaffold also became actively wrong once the migration started: it instructed readers
+*not* to author content in `.agent`, which is the opposite of the target model. Its
+placeholder layout (`instructions/`, `agents/`, `runtime/`) also did not match the
+designed layout (`config/`, `feedback/`, `state/`, `docs/`).
+
+`.agent` is a **host-side** concept. In this repository the layer directories at the root
+are the source for every host; an `.agent/` copy here would be a second copy of the
+framework's own content.
+
+#### Migration exit criteria (preserved from the scaffold)
+
+The scaffold may be called authoritative only after all of the following are true:
+
+1. A schema defines ownership and merge precedence for global, project, agent-specific, and task-level data.
+2. One registry maps canonical `.agent` paths to supported native projection paths.
+3. Install, sync, runtime, validation, and packaging tools read from the same canonical source (no fallback that silently prefers legacy duplicate content).
+4. Migration tests prove precedence, preservation of user-owned files, idempotence, and all six adapter projections in isolated directories.
+5. Existing content is migrated once, with duplicate-source detection and a documented rollback path.
+6. `npm run validate` and the complete test suite pass; live provider consumption is reported separately from file-generation tests.
+
+Criterion 1 is already satisfied by `scopePrecedence: ["global", "project", "project-agent", "task"]`
+in `config/agent-installation-v1.json`. Criterion 2 is to be derived from
+`adapter-registry.js` rather than duplicated into a second table. Criterion 6 can only be
+satisfied in part: no agent CLI is installed in this environment, so live provider
+consumption stays unverifiable (`CONFIG_CONSUMED` BLOCKED) and is reported as such.
 
 
 ## Follow-up: test-server isolation fix (2026-09-28)

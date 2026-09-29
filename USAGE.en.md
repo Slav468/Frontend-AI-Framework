@@ -427,8 +427,8 @@ but not every task deserves the same model:
 
 | Script                                     | Purpose                                                                                              |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `npm run validate`                         | all 8 validators in one command                                                                      |
-| `npm run validate:fast`                    | the same validators run in parallel (`scripts/validate-parallel.js`)                                 |
+| `npm run validate`                         | all 14 content + policy validators in one command                                                     |
+| `npm run validate:fast`                    | blocking release gate — the same 14 validators (`scripts/validate-parallel.js`)                     |
 | `npm run validate:cline`                   | refscheck for the cline layout                                                                       |
 | `npm run install:agent -- <adapter> [dir]` | install the framework into an agent's project                                                        |
 | `npm run install:cline [-- --global]`      | Cline install (+ automatic export; `--global` exports the core tier only)                            |

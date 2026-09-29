@@ -118,9 +118,9 @@
     "agent:readiness": "node scripts/agent-readiness.js",
     "runtime:long-run": "node scripts/runtime-long-run.js",
     "security:review-preflight": "node scripts/security-review-preflight.js",
-    "install:global": "node scripts/install-agent.js",
+    "install:global": "node scripts/install-agent.js --global",
     "install:project": "node scripts/install-agent.js",
-    "install:both": "node scripts/install-agent.js"
+    "install:both": "node scripts/install-agent.js --both"
   },
   "engines": {
     "node": ">=22.13.0"

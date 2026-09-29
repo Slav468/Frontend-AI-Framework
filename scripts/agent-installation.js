@@ -57,6 +57,10 @@ function validateManifest(root = ROOT) {
 // validated against the Agent Contract before anything is written to disk.
 
 const REGISTRY_RELATIVE_PATH = path.join('config', 'agent-registry-v1.json');
+// Where the registry is actually read and written now. REGISTRY_RELATIVE_PATH
+// stays as the pre-migration path: host-records.js falls back to it so a host
+// installed before the `.agent/` migration keeps resolving without a reinstall.
+const REGISTRY_RECORD = 'agent-registry';
 const REGISTRY_CAPABILITIES = ['implement', 'verify', 'rework'];
 
 function projectAgentEntry(agentId) {
@@ -100,8 +104,18 @@ function mergeAgentRegistry(registry, entry) {
 // untouched — the installer never guesses at a file it does not own.
 function provisionProjectAgent(projectRoot, agentId) {
   const entry = projectAgentEntry(agentId);
-  const file = path.join(projectRoot, REGISTRY_RELATIVE_PATH);
-  const relative = path.relative(projectRoot, file);
+  // The registry belongs to the agent that registered it, so it lives inside that
+  // agent's own directory: the project root then carries only the agent folders
+  // and the runtime state. An existing registry is read where it already is, so
+  // a host installed before the move is not abandoned with a second empty one.
+  const hostRecords = require('./host-records');
+  const agentRoot = require('./agent-paths').resolveAgentHome(agentId, { global: false, cwd: projectRoot });
+  const file = hostRecords.recordPath(agentRoot, REGISTRY_RECORD);
+  // Display path only — nothing consumes this as a filesystem path. Forward
+  // slashes on every platform: the message is read and copied by humans and by
+  // tests on Linux, and `path.relative` would otherwise emit `\` on Windows and
+  // make the same output platform-dependent.
+  const relative = path.relative(projectRoot, file).split(path.sep).join("/");
   if (!fs.existsSync(file)) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify({ version: 1, agents: [entry], fallbackPolicy: { enabled: false } }, null, 2) + '\n');

@@ -3,12 +3,13 @@
 const fs = require('fs');
 const path = require('path');
 const activeAgent = require('./active-agent');
+const hostRecords = require('./host-records');
 const schemaVersion = 1;
 
 function load(root) {
-  const file = path.join(root, 'config', 'agent-registry-v1.json');
-  if (!fs.existsSync(file)) return { schemaVersion, version: 1, agents: [], fallbackPolicy: { enabled: false } };
-  return { schemaVersion, ...JSON.parse(fs.readFileSync(file, 'utf8')) };
+  const config = hostRecords.readJson(root, 'agent-registry');
+  if (!config) return { schemaVersion, version: 1, agents: [], fallbackPolicy: { enabled: false } };
+  return { schemaVersion, ...config };
 }
 function normalizeHealth(agent, observations = []) {
   const relevant = observations.filter(x => x.agentId === agent.id).slice(-20);

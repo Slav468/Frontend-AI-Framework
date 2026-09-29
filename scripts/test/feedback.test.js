@@ -143,7 +143,7 @@ test("feedback: records are stored locally under the project store only", () => 
   const rel = path.relative(storeRoot, path.join(storeRoot, "gaps", `GAP-${today()}-001.json`));
   assert.equal(rel.startsWith(".."), false, "record must live inside the store");
   // the framework repo inbox must be untouched by local creation
-  assert.equal(r.stdout.includes(path.join(ROOT, "docs", "feedback")), false);
+  assert.equal(r.stdout.includes(path.join(ROOT, "feedback")), false);
 });
 
 test("feedback: export delivers records to the framework inbox", () => {
@@ -153,7 +153,7 @@ test("feedback: export delivers records to the framework inbox", () => {
   const r = run(COMMAND, ["export"], { env: { FAIF_FEEDBACK_DIR: storeRoot, FAIF_HOME: fw } });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /export: exported 1/);
-  const inboxFile = path.join(fw, "docs", "feedback", "inbox", `GAP-${today()}-001.json`);
+  const inboxFile = path.join(fw, "feedback", "inbox", `GAP-${today()}-001.json`);
   assert.equal(fs.existsSync(inboxFile), true);
   const source = JSON.parse(fs.readFileSync(path.join(storeRoot, "gaps", `GAP-${today()}-001.json`), "utf8"));
   const delivered = JSON.parse(fs.readFileSync(inboxFile, "utf8"));
@@ -182,7 +182,7 @@ test("feedback: repeated export is idempotent", () => {
   assert.equal(second.status, 0, second.stderr);
   assert.match(second.stdout, /exported 0/);
   assert.match(second.stdout, /skipped 1/);
-  const inbox = path.join(fw, "docs", "feedback", "inbox");
+  const inbox = path.join(fw, "feedback", "inbox");
   assert.equal(fs.readdirSync(inbox).length, 1, "inbox must not accumulate duplicates");
 });
 
@@ -197,7 +197,7 @@ test("feedback: corrupt records are reported and skipped, valid ones still expor
   assert.match(r.stdout, /corrupt record skipped/);
   assert.match(r.stdout, /corrupt 1/);
   assert.match(r.stdout, /exported 1/);
-  const inbox = path.join(fw, "docs", "feedback", "inbox");
+  const inbox = path.join(fw, "feedback", "inbox");
   assert.deepEqual(fs.readdirSync(inbox), [`GAP-${today()}-001.json`]);
 });
 
@@ -215,7 +215,7 @@ test("feedback: missing store directory is handled without crashing", () => {
 test("feedback: ids never collide with records already in the framework inbox", () => {
   const storeRoot = freshStore();
   const fw = tmpDir("faif-fb-fw-");
-  const inbox = path.join(fw, "docs", "feedback", "inbox");
+  const inbox = path.join(fw, "feedback", "inbox");
   fs.mkdirSync(inbox, { recursive: true });
   // Another host already reported GAP-<today>-001 into the shared inbox.
   fs.writeFileSync(
@@ -247,7 +247,7 @@ test("feedback E2E: install → report-gap → store → export → framework in
     "utf8",
   );
   const fw = path.join(tmp, "framework-fixture");
-  fs.mkdirSync(path.join(fw, "docs", "feedback"), { recursive: true });
+  fs.mkdirSync(path.join(fw, "feedback", "inbox"), { recursive: true });
   const env = envFor({
     FAIF_HOME: fw,
     CLINE_HOME: path.join(tmp, "cline-home"),
@@ -301,14 +301,14 @@ test("feedback E2E: install → report-gap → store → export → framework in
   const first = spawnSync(node, [exportCmd, "export"], { cwd: host, encoding: "utf8", env });
   assert.equal(first.status, 0, first.stderr);
   assert.match(first.stdout, /exported 1/);
-  assert.equal(fs.existsSync(path.join(fw, "docs", "feedback", "inbox", gapFiles[0])), true);
+  assert.equal(fs.existsSync(path.join(fw, "feedback", "inbox", gapFiles[0])), true);
 
   // 5. repeated export stays idempotent
   const second = spawnSync(node, [exportCmd, "export"], { cwd: host, encoding: "utf8", env });
   assert.equal(second.status, 0, second.stderr);
   assert.match(second.stdout, /exported 0/);
   assert.match(second.stdout, /skipped 1/);
-  assert.equal(fs.readdirSync(path.join(fw, "docs", "feedback", "inbox")).length, 1);
+  assert.equal(fs.readdirSync(path.join(fw, "feedback", "inbox")).length, 1);
 
   // 6. doctor reports the feedback capability (informational, still healthy)
   const doctor = spawnSync(node, [path.join(SCRIPTS, "doctor.js"), path.join(host, ".cline")], {
@@ -323,3 +323,310 @@ test("feedback E2E: install → report-gap → store → export → framework in
   assert.match(doctor.stdout, /framework source: OK/);
   assert.match(doctor.stdout, /runtime bootstrap: \d+\.\d+\.\d+/);
 });
+
+// ── Review: triage + resolve ────────────────────────────────────────────────
+// The gap these cover: a record in the FLAT framework inbox could not be
+// closed at all, because findEntry() only looked in the host's type
+// subdirectories. Review had no terminal state it could actually reach.
+
+function seedInbox(dir, records) {
+  fs.mkdirSync(dir, { recursive: true });
+  for (const r of records) {
+    fs.writeFileSync(path.join(dir, r.id + ".json"), JSON.stringify(r, null, 2) + "\n", "utf8");
+  }
+  return dir;
+}
+
+function inboxRecord(id, over) {
+  return Object.assign({
+    schemaVersion: 1, id: id, createdAt: "2026-09-01T00:00:00.000Z",
+    source: "report-gap", project: "p", type: "gap", severity: "medium",
+    // The problem text must NOT repeat the id: the triage test scans stdout for
+    // ids, and an id inside the text would read as a second queue entry.
+    component: "c", problem: "a finding worth reading", evidence: "e",
+    impact: "i", proposedResolution: "r", status: "open",
+  }, over || {});
+}
+
+test("feedback: triage lists the inbox worst-first and hides nothing silently", () => {
+  const fw = tmpDir("faif-fb-triage-");
+  // Distinct components: this test reads ids out of stdout to prove the ordering,
+  // and identical wording across the queue would (correctly) trip the duplicate
+  // check and print each id a second time.
+  seedInbox(path.join(fw, "feedback", "inbox"), [
+    inboxRecord("GAP-20260901-001", { severity: "low", component: "c1" }),
+    inboxRecord("GAP-20260901-002", { severity: "critical", component: "c2" }),
+    inboxRecord("GAP-20260901-003", { severity: "high", component: "c3" }),
+    inboxRecord("GAP-20260901-004", { status: "resolved", component: "c4" }),
+  ]);
+  const r = run(COMMAND, ["triage", "--inbox"], { env: envFor({ FAIF_HOME: fw }) });
+  assert.equal(r.status, 0, r.stderr);
+  const order = r.stdout.match(/GAP-20260901-\d+/g) || [];
+  // critical → high → low, and an already-closed record is not in the queue.
+  assert.deepEqual(order, ["GAP-20260901-002", "GAP-20260901-003", "GAP-20260901-001"]);
+  assert.match(r.stdout, /open: 3, terminal: 1/);
+});
+
+test("feedback: triage points at a finding that was already closed", () => {
+  const fw = tmpDir("faif-fb-triage-dup-");
+  // One closed in the archive, one newly reported with the same wording. The
+  // reviewer must be told, because that pair is exactly how the repository ended
+  // up with three duplicate gaps closed by hand.
+  seedInbox(path.join(fw, "feedback", "inbox"), [
+    inboxRecord("GAP-20260901-002", { component: "policies/deps", problem: "no rule for ranges" }),
+  ]);
+  seedInbox(path.join(fw, "feedback", "archive"), [
+    inboxRecord("GAP-20260901-001", {
+      component: "policies/deps", problem: "no rule for ranges", status: "resolved",
+      resolvedBy: { files: ["policies/dependencies/version-policy.md"] },
+    }),
+  ]);
+  const r = run(COMMAND, ["triage", "--inbox"], { env: envFor({ FAIF_HOME: fw }) });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /already recorded as GAP-20260901-001 \[resolved\]/);
+  assert.match(r.stdout, /fixed in policies\/dependencies\/version-policy\.md/);
+});
+
+test("feedback: a resolved record moves to the archive instead of vanishing", () => {
+  const fw = tmpDir("faif-fb-archive-");
+  const store = require(path.join(ROOT, "scripts", "feedback-store.js"));
+  const inboxDir = path.join(fw, "feedback", "inbox");
+  const archiveDir = path.join(fw, "feedback", "archive");
+  seedInbox(inboxDir, [inboxRecord("GAP-20260901-001", { component: "c1" })]);
+  const r = run(COMMAND, ["resolve", "GAP-20260901-001", "--inbox", "--note=fixed", "--file=rules/a.md"],
+    { env: envFor({ FAIF_HOME: fw }) });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(store.listInbox(inboxDir).entries.length, 0, "the live queue keeps only open work");
+  const archived = store.listInbox(archiveDir).entries;
+  assert.equal(archived.length, 1, "the record is kept, not deleted");
+  assert.equal(archived[0].status, "resolved");
+  // The file pointer is what the archive is for: "already fixed, and here".
+  assert.deepEqual(archived[0].resolvedBy.files, ["rules/a.md"]);
+});
+
+test("feedback: a duplicate must name the record it repeats", () => {
+  const fw = tmpDir("faif-fb-duporig-");
+  seedInbox(path.join(fw, "feedback", "inbox"), [inboxRecord("GAP-20260901-001", { component: "c1" })]);
+  const r = run(COMMAND, ["resolve", "GAP-20260901-001", "--inbox", "--status=duplicate", "--note=dup"],
+    { env: envFor({ FAIF_HOME: fw }) });
+  assert.equal(r.status, 1, "a duplicate with no original is an untraceable decision");
+  assert.match(r.stderr, /--duplicate-of/);
+});
+
+test("feedback: a record in the flat inbox can be resolved", () => {
+  const fw = tmpDir("faif-fb-resolve-");
+  const store = require(path.join(ROOT, "scripts", "feedback-store.js"));
+  const archiveDir = path.join(fw, "feedback", "archive");
+  seedInbox(path.join(fw, "feedback", "inbox"), [inboxRecord("GAP-20260901-001", { component: "c1" })]);
+  const r = run(COMMAND, ["resolve", "GAP-20260901-001", "--inbox", "--note=fixed in rules/styling.md"], { env: envFor({ FAIF_HOME: fw }) });
+  assert.equal(r.status, 0, r.stderr);
+  // A closed record leaves the queue for the archive; the decision it carries is
+  // still readable afterwards.
+  const after = JSON.parse(fs.readFileSync(path.join(archiveDir, "GAP-20260901-001.json"), "utf8"));
+  assert.equal(after.status, "resolved");
+  assert.equal(after.resolution, "fixed in rules/styling.md");
+  assert.ok(after.resolvedAt, "a resolution must be dated");
+  assert.deepEqual(after.resolvedBy.files, ["rules/styling.md"], "a file named in the note becomes a pointer");
+  assert.equal(store.listInbox(path.join(fw, "feedback", "inbox")).entries.length, 0);
+});
+
+test("feedback: a non-resolved outcome refuses to happen without a reason", () => {
+  const fw = tmpDir("faif-fb-note-");
+  const inbox = path.join(fw, "feedback", "inbox");
+  const archiveDir = path.join(fw, "feedback", "archive");
+  seedInbox(inbox, [inboxRecord("GAP-20260901-001", { component: "c1" })]);
+  const env = envFor({ FAIF_HOME: fw });
+  const bare = run(COMMAND, ["resolve", "GAP-20260901-001", "--inbox", "--status=rejected"], { env });
+  assert.equal(bare.status, 1, "a rejection without a note must be refused");
+  assert.match(bare.stderr, /FEEDBACK_NOTE_REQUIRED/);
+  // A refused call must write nothing at all.
+  assert.equal(JSON.parse(fs.readFileSync(path.join(inbox, "GAP-20260901-001.json"), "utf8")).status, "open");
+
+  const withNote = run(COMMAND, ["resolve", "GAP-20260901-001", "--inbox", "--status=rejected", "--note=not reproducible"], { env });
+  assert.equal(withNote.status, 0, withNote.stderr);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(archiveDir, "GAP-20260901-001.json"), "utf8")).status, "rejected");
+});
+
+test("feedback: resolve rejects an unknown status and an unknown id", () => {
+  const fw = tmpDir("faif-fb-bad-");
+  seedInbox(path.join(fw, "feedback", "inbox"), [inboxRecord("GAP-20260901-001")]);
+  const env = envFor({ FAIF_HOME: fw });
+  const badStatus = run(COMMAND, ["resolve", "GAP-20260901-001", "--inbox", "--status=banana"], { env });
+  assert.equal(badStatus.status, 1);
+  assert.match(badStatus.stderr, /FEEDBACK_BAD_STATUS/);
+  const missing = run(COMMAND, ["resolve", "GAP-19700101-999", "--inbox"], { env });
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /No record found/);
+});
+
+// ── The three defects the archive introduced ───────────────────────────────
+// Splitting queue from memory created a path by which a closed record could
+// re-enter the queue. These are regression tests for the exact scenarios.
+
+test("feedback: re-export does not resurrect a record that was closed upstream", () => {
+  const storeRoot = freshStore();
+  const fw = tmpDir("faif-fb-revive-fw-");
+  const env = { FAIF_FEEDBACK_DIR: storeRoot, FAIF_HOME: fw };
+  const store = require(path.join(ROOT, "scripts", "feedback-store.js"));
+  const inboxDir = path.join(fw, "feedback", "inbox");
+  const archiveDir = path.join(fw, "feedback", "archive");
+
+  // The host reports a finding and exports it.
+  addGap(storeRoot, "the finding", "c");
+  let r = run(COMMAND, ["export"], { env });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /exported 1/);
+  assert.equal(store.listInbox(inboxDir).entries.length, 1);
+
+  // A reviewer closes it. It leaves the queue for the archive.
+  const id = `GAP-${today()}-001`;
+  const closed = run(COMMAND, ["resolve", id, "--inbox", "--note=fixed"], { env });
+  assert.equal(closed.status, 0, closed.stderr);
+  assert.equal(store.listInbox(inboxDir).entries.length, 0);
+  assert.equal(store.listInbox(archiveDir).entries.length, 1);
+
+  // The host reports again, on routine. Its local copy is still `open`, so
+  // without the archive check the record comes back to the queue as open work.
+  r = run(COMMAND, ["export"], { env });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /exported 0/);
+  assert.match(r.stdout, /already closed upstream 1/, "the closed record must be reported, not silently dropped");
+  assert.equal(store.listInbox(inboxDir).entries.length, 0, "a closed record must not re-enter the queue");
+});
+
+test("feedback: a fresh host does not reuse an id that only exists in the archive", () => {
+  const fw = tmpDir("faif-fb-fresh-fw-");
+  const store = require(path.join(ROOT, "scripts", "feedback-store.js"));
+  const env = { FAIF_HOME: fw };
+  fs.mkdirSync(store.archiveOf(fw), { recursive: true });
+  fs.writeFileSync(
+    path.join(store.archiveOf(fw), `GAP-${today()}-001.json`),
+    JSON.stringify(inboxRecord(`GAP-${today()}-001`, { component: "c", status: "resolved" }))
+  );
+  // A host with no local records must not mint an id the archive already holds.
+  // nextId reads the framework from the process environment, so point it at the
+  // fixture rather than at the repository running the tests.
+  const storeRoot = freshStore();
+  const previous = process.env.FAIF_HOME;
+  process.env.FAIF_HOME = fw;
+  let made;
+  try {
+    made = store.createEntry(storeRoot, "gap", { component: "c", problem: "a different finding", severity: "low" });
+  } finally {
+    if (previous === undefined) delete process.env.FAIF_HOME;
+    else process.env.FAIF_HOME = previous;
+  }
+  assert.notEqual(made.entry.id, `GAP-${today()}-001`, "an archived id must never be reissued");
+
+  // And exporting it must land, not collide.
+  const r = run(COMMAND, ["export"], { env: { ...env, FAIF_FEEDBACK_DIR: storeRoot } });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /exported 1/);
+  assert.match(r.stdout, /conflicts 0/);
+});
+
+test("feedback: report-gap warns that a finding is already on record", () => {
+  const fw = tmpDir("faif-fb-warn-fw-");
+  const store = require(path.join(ROOT, "scripts", "feedback-store.js"));
+  const storeRoot = freshStore();
+  fs.mkdirSync(store.archiveOf(fw), { recursive: true });
+  fs.writeFileSync(
+    path.join(store.archiveOf(fw), `GAP-${today()}-001.json`),
+    JSON.stringify(inboxRecord(`GAP-${today()}-001`, {
+      component: "policies/deps", problem: "no rule for ranges", status: "resolved",
+      resolvedBy: { files: ["policies/dependencies/version-policy.md"] },
+    }))
+  );
+  const r = run(REPORT, ["--add", "no rule for ranges", "missing", "ctx", "exp", "--component=policies/deps"], {
+    env: { FAIF_FEEDBACK_DIR: storeRoot, FAIF_HOME: fw },
+  });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /already recorded as GAP-/);
+  assert.match(r.stdout, /closed by: policies\/dependencies\/version-policy\.md/);
+});
+
+test("feedback: a duplicate is recorded as one, not deleted", () => {
+  const fw = tmpDir("faif-fb-dup-");
+  const store = require(path.join(ROOT, "scripts", "feedback-store.js"));
+  const inboxDir = path.join(fw, "feedback", "inbox");
+  const archiveDir = path.join(fw, "feedback", "archive");
+  seedInbox(inboxDir, [
+    inboxRecord("GAP-20260901-002", { problem: "same finding", component: "c2" }),
+    inboxRecord("GAP-20260901-003", { problem: "same finding", component: "c3" }),
+  ]);
+  const r = run(COMMAND, [
+    "resolve", "GAP-20260901-003", "--inbox", "--status=duplicate",
+    "--note=duplicate of GAP-20260901-002", "--duplicate-of=GAP-20260901-002",
+  ], { env: envFor({ FAIF_HOME: fw }) });
+  assert.equal(r.status, 0, r.stderr);
+  // The record is still there — in the archive, pointing at what it repeats. A
+  // deleted duplicate is a silently re-reportable finding.
+  assert.equal(store.listInbox(inboxDir).entries.length, 1, "only the open record stays queued");
+  const archived = store.listInbox(archiveDir).entries;
+  assert.equal(archived.length, 1, "closing a duplicate must not delete the record");
+  assert.equal(archived[0].resolvedBy.duplicateOf, "GAP-20260901-002");
+});
+
+// ── doctor surfaces the review queue ───────────────────────────────────────
+// A queue nobody reviews grows until it stops being a signal: 12 records sat
+// open here, and 8 of them were already fixed by unrelated work. Nothing in the
+// system mentioned it. This is the check that would have said so.
+
+const DOCTOR = path.join(SCRIPTS, "doctor.js");
+
+function hostWithStamp(tag) {
+  const host = tmpDir("faif-doc-" + tag + "-");
+  fs.mkdirSync(path.join(host, ".cline"), { recursive: true });
+  fs.writeFileSync(path.join(host, ".cline", "agent-version.json"), JSON.stringify({
+    framework: "1.5.1", adapter: "cline", installedAt: "2026-01-01T00:00:00.000Z",
+    gitSha: "x", layers: {}, installationScope: "project", canonicalRoot: ".agent",
+  }), "utf8");
+  return host;
+}
+
+function queueLine(fw, host) {
+  const r = spawnSync(node, [DOCTOR, path.join(host, ".cline")], { encoding: "utf8", env: envFor({ FAIF_ROOT: fw }) });
+  return { status: r.status, line: (r.stdout.split("\n").find((l) => l.includes("feedback queue")) || "") };
+}
+
+test("doctor: a clean feedback queue says so, and never fails the install", () => {
+  const fw = tmpDir("faif-doc-fw-");
+  fs.writeFileSync(path.join(fw, "package.json"), JSON.stringify({ name: "frontend-ai-framework" }));
+  seedInbox(path.join(fw, "feedback", "inbox"), []);
+  const host = hostWithStamp("clean");
+  const out = queueLine(fw, host);
+  assert.match(out.line, /feedback queue: OK .*none open/);
+  assert.equal(out.status, 0, "a clean queue is a healthy install");
+});
+
+test("doctor: a backlog is reported with its age, and stays non-fatal", () => {
+  const fw = tmpDir("faif-doc-fw-");
+  fs.writeFileSync(path.join(fw, "package.json"), JSON.stringify({ name: "frontend-ai-framework" }));
+  const inbox = seedInbox(path.join(fw, "feedback", "inbox"), [
+    inboxRecord("GAP-20260901-001", { createdAt: new Date(Date.now() - 2 * 86400000).toISOString() }),
+    inboxRecord("GAP-20260101-001", { createdAt: new Date(Date.now() - 240 * 86400000).toISOString() }),
+  ]);
+  const host = hostWithStamp("backlog");
+  const out = queueLine(fw, host);
+  // The OLDEST record decides the wording, so a fresh entry cannot hide a stale one.
+  assert.match(out.line, /STALE/);
+  assert.match(out.line, /2 open of 2/);
+  assert.match(out.line, /oldest 2\d\dd/);
+  assert.match(out.line, /triage --inbox/, "the note must say how to act on it");
+  // The point of the check: a backed-up queue is a process problem, not a broken
+  // install, so it must never turn a green doctor red.
+  assert.equal(out.status, 0, "a backlog must not make the install look broken");
+
+  // Closing the stale record calms the line without touching the fresh one.
+  const closed = JSON.parse(fs.readFileSync(path.join(inbox, "GAP-20260101-001.json"), "utf8"));
+  closed.status = "resolved";
+  fs.writeFileSync(path.join(inbox, "GAP-20260101-001.json"), JSON.stringify(closed, null, 2) + "\n");
+  const after = queueLine(fw, host);
+  assert.match(after.line, /1 open of 2/);
+  assert.equal(/STALE/.test(after.line), false, "a resolved record must stop ageing in the queue");
+});
+
+// ── Review: triage + resolve ────────────────────────────────────────────────
+// The gap these cover: a record in the FLAT framework inbox could not be
+// closed at all, because findEntry() only looked in the host's type
+// subdirectories. Review had no terminal state it could actually reach.

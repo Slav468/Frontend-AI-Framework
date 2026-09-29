@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const registryModule = require('./agent-registry');
 const activeAgent = require('./active-agent');
+const hostRecords = require('./host-records');
 
 const schemaVersion = 1;
 const DEFAULT_POLICY = {
@@ -18,9 +19,9 @@ const DEFAULT_POLICY = {
 };
 
 function loadPolicy(root) {
-  const file = path.join(root, 'config', 'agent-selection-v1.json');
-  if (!fs.existsSync(file)) return { schemaVersion, ...DEFAULT_POLICY };
-  return { schemaVersion, ...DEFAULT_POLICY, ...JSON.parse(fs.readFileSync(file, 'utf8')) };
+  const stored = hostRecords.readJson(root, 'agent-selection');
+  if (!stored) return { schemaVersion, ...DEFAULT_POLICY };
+  return { schemaVersion, ...DEFAULT_POLICY, ...stored };
 }
 
 function scoreCapability(agent, capability) {

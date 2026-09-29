@@ -8,6 +8,15 @@ responsiveness, visual quality.
 1. **Design tokens as the single source.** Colors, type, spacing, radii and
    shadows come from tokens, not component-local literals. Components consume
    tokens; themes remap tokens without editing components.
+   **Every `var()` carries a fallback** — `var(--color-text, #1a1a1a)`, never a
+   bare `var(--color-text)`. The fallback is what renders while the theme
+   stylesheet is still loading, and its absence is a silent failure: the
+   declaration is simply invalid, so the property falls back to initial or
+   inherited, and the component looks unstyled rather than broken. A bare
+   `var()` in a component is a defect, not a style choice.
+   Token declarations themselves (`:root { --color-text: … }`) are exempt — there
+   is no earlier value to fall back to. For the Sass-side gotcha with custom
+   properties inside `@each` loops, see `rules/styling/scss.md`.
 2. **Component library.** Reusable UI is built as a small internal library
    (design-system layer) rather than duplicated per feature. New UI starts from
    the existing set (`template ui/*`, skills `ui/*`); reinventing a button is a

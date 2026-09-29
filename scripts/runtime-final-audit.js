@@ -1,9 +1,21 @@
 #!/usr/bin/env node
 // Final local runtime audit. This intentionally excludes real-agent and human gates.
+//
+//   node scripts/runtime-final-audit.js               # full gate, tests included
+//   node scripts/runtime-final-audit.js --skip-tests   # for CI, where the 237-test
+//                                                     # suite already ran as its own
+//                                                     # visible step
+//
+// --skip-tests exists so a CI pipeline that runs the suite separately (so a failure
+// points at one owner) does not pay for it twice. It never reports the skipped gate as
+// PASS: the gate is reported as SKIPPED and the report records testsExecuted:false, so
+// an audit can never be read as a test result it did not produce.
 const { spawnSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const ROOT = path.resolve(__dirname, '..');
+
+const skipTests = process.argv.includes('--skip-tests');
 
 const gates = [
   ['tests', ['scripts/test/run-tests.js']],
@@ -29,17 +41,26 @@ function runReadiness() {
   return { name: 'agent-readiness', status: (r.status === 0 || r.status === 2) && dryRunRespected && statusAccepted ? 'PASS' : 'FAIL', exitCode: r.status, expected: 'DRY_RUN readiness report: READY/WARN with a host command, BLOCKED without one; never invokes the agent', stdout: (r.stdout || '').trim().slice(-3000), stderr: (r.stderr || '').trim().slice(-1000) };
 }
 
-const results = gates.map(([name, args]) => run(name, args));
+const results = gates
+  .filter(([name]) => !(skipTests && name === 'tests'))
+  .map(([name, args]) => run(name, args));
+if (skipTests) {
+  results.unshift({
+    name: 'tests',
+    status: 'SKIPPED',
+    reason: '--skip-tests: the test suite runs as its own CI step, not inside this audit',
+  });
+}
 results.push(runReadiness());
 const liveLockInvariant = fs.readFileSync(path.join(ROOT, 'scripts/runtime.js'), 'utf8').includes('A live owner is authoritative');
 results.push({ name: 'live-lock-safety', status: liveLockInvariant ? 'PASS' : 'FAIL', evidence: liveLockInvariant ? 'live owner cannot be stolen by age alone' : 'lock age safety invariant missing' });
 
-const pass = results.every(x => x.status === 'PASS');
+const pass = results.every(x => x.status === 'PASS' || x.status === 'SKIPPED');
 const report = {
   schemaVersion: 1,
   audit: 'FAIF_FINAL_RUNTIME_AUDIT',
   status: pass ? 'PASS' : 'FAIL',
-  scope: { localOnly: true, invokesRealAgent: false, humanReviewIncluded: false },
+  scope: { localOnly: true, invokesRealAgent: false, humanReviewIncluded: false, testsExecuted: !skipTests },
   gates: results,
   excludedExternalGates: ['real-agent', 'long-running-production-scale', '30-run-real-benchmark', 'human-security-review', 'release-readiness'],
 };

@@ -264,12 +264,20 @@ function countPresent(dir, names) {
 
 const layoutCache = new Map();
 
+// Locate <project>/.agent for an installed host.
+//
+// Two structural facts replace a "walk N levels up" heuristic, which was wrong:
+// a bounded walk still reaches a PARENT project when the host sits one level
+// down, so a host could silently start reading a neighbour's content.
+//
+//   1. Only a host qualifies. An installed host's runtime directory is literally
 // Deterministic candidate order:
 //   1. explicit configuration (env FAIF_LAYER_ROOT or opts.layerRoot)
-//   2. installed adapter layer root (the parent of the runtime root)
-//   3. repository layer root (the runtime root itself, as in a checkout)
-//   4. legacy-compatible fallback (runtime root, flagged as fallback)
-//   5. NOT_FOUND — a diagnosable result, never a guess
+//   2. project-owned canonical layer root (<project>/.agent)
+//   3. installed adapter layer root (the parent of the runtime root)
+//   4. repository layer root (the runtime root itself, as in a checkout)
+//   5. legacy-compatible fallback (runtime root, flagged as fallback)
+//   6. NOT_FOUND — a diagnosable result, never a guess
 function resolveLayout(opts = {}) {
   const scriptDir = opts.scriptDir || __dirname;
   const cacheKey = `${scriptDir}|${opts.layerRoot || ""}|${process.env.FAIF_LAYER_ROOT || ""}`;
@@ -281,6 +289,9 @@ function resolveLayout(opts = {}) {
 
   const candidates = [];
   if (explicit) candidates.push({ via: explicit === process.env.FAIF_LAYER_ROOT ? "env:FAIF_LAYER_ROOT" : "explicit", layerRoot: path.resolve(explicit) });
+  // The adapter directory is where the agent's layers actually live. A separate
+  // canonical project root was tried and removed: it duplicated the whole tree
+  // per project and only changed which of two identical copies won.
   candidates.push({ via: "adapter-parent-of-runtime", layerRoot: adapterRoot });
   candidates.push({ via: "repository-root", layerRoot: runtimeRoot });
 
@@ -308,8 +319,11 @@ function resolveLayout(opts = {}) {
     if (!opts.noCache) layoutCache.set(cacheKey, result);
     return result;
   }
+  const LAYOUT_BY_VIA = {
+    "adapter-parent-of-runtime": "adapter",
+  };
   const result = {
-    layout: picked.via === "adapter-parent-of-runtime" ? "adapter" : "repository",
+    layout: LAYOUT_BY_VIA[picked.via] || "repository",
     layerRoot: picked.layerRoot,
     runtimeRoot: runtimeRoot,
     layerScore: picked.score,

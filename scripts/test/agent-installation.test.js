@@ -9,6 +9,8 @@ const test = require('node:test');
 const ROOT = path.resolve(__dirname, '..', '..');
 const INSTALL = path.join(ROOT, 'scripts', 'install-agent.js');
 const contract = require(path.join(ROOT, 'scripts', 'agent-installation.js'));
+const { patternsFor } = require(path.join(ROOT, 'scripts', 'gitignore-ensure.js'));
+const registry = require(path.join(ROOT, 'scripts', 'adapter-registry.js'));
 
 function envFor(home) {
   return { ...process.env, CLINE_HOME: path.join(home, '.cline'), CLAUDE_HOME: path.join(home, '.claude'), CURSOR_HOME: path.join(home, '.cursor'), CODEX_HOME: path.join(home, '.agents', 'codex'), GEMINI_HOME: path.join(home, '.gemini') };
@@ -70,14 +72,16 @@ test('project install provisions the project agent registry for the installed ag
   fs.mkdirSync(project, { recursive: true });
   const r = spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${project}`], { cwd: ROOT, env: envFor(tmp), encoding: 'utf8' });
   assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
-  const registry = JSON.parse(fs.readFileSync(path.join(project, 'config', 'agent-registry-v1.json'), 'utf8'));
+  // The registry is a project record, kept with the agent that registered it.
+  const registryFile = path.join(project, '.cline', 'config', 'agent-registry-v1.json');
+  const registry = JSON.parse(fs.readFileSync(registryFile, 'utf8'));
   assert.equal(registry.version, 1);
   assert.deepEqual(registry.agents.map(agent => agent.id), ['cline']);
   assert.equal(registry.agents[0].execution.adapterId, 'cline');
   assert.equal(registry.agents[0].detection.detectorId, 'executable:cline');
   assert.equal(registry.agents[0].readinessId, 'cline-readiness');
   assert.equal(registry.fallbackPolicy.enabled, false);
-  assert.match(r.stdout, /agent "cline" registered for this project: config/);
+  assert.match(r.stdout, /agent "cline" registered for this project: \.cline\/config/);
   // The entry the installer writes must satisfy the Agent Contract that reads it.
   const agentContract = require(path.join(ROOT, 'scripts', 'agent-contract.js'));
   const descriptor = agentContract.createDescriptor(registry.agents[0]);
@@ -88,33 +92,38 @@ test('project install provisions the project agent registry for the installed ag
 test('project install appends only a missing agent and preserves the rest of the registry', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faif-install-registry-merge-'));
   const project = path.join(tmp, 'project');
-  fs.mkdirSync(path.join(project, 'config'), { recursive: true });
+  // Seeded at the PRE-migration path on purpose: this is the case that proves an
+  // existing host's registry is adopted, not replaced by an empty one.
+  fs.mkdirSync(path.join(project, ".cline", "config"), { recursive: true });
   const existing = {
     version: 1,
     agents: [{ id: 'primary', role: 'primary', enabled: true, capabilities: ['implement'], health: { status: 'unknown' } }],
     fallbackPolicy: { enabled: true, statusesAllowed: ['unknown'] },
   };
-  const file = path.join(project, 'config', 'agent-registry-v1.json');
-  fs.writeFileSync(file, JSON.stringify(existing, null, 2) + '\n');
+  const legacyFile = path.join(project, '.cline', 'config', 'agent-registry-v1.json');
+  const file = path.join(project, '.cline', 'config', 'agent-registry-v1.json');
+  fs.writeFileSync(legacyFile, JSON.stringify(existing, null, 2) + '\n');
   const r = spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${project}`], { cwd: ROOT, env: envFor(tmp), encoding: 'utf8' });
   assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
+  // The legacy file is left on disk; the canonical copy is what the install writes.
+  assert.equal(fs.existsSync(legacyFile), true, 'the pre-migration file must not be deleted');
   const registry = JSON.parse(fs.readFileSync(file, 'utf8'));
   assert.deepEqual(registry.agents.map(agent => agent.id), ['primary', 'cline']);
   assert.deepEqual(registry.agents[0], existing.agents[0]);
   assert.deepEqual(registry.fallbackPolicy, existing.fallbackPolicy);
-  assert.match(r.stdout, /agent "cline" appended to config/);
+  assert.match(r.stdout, /agent "cline" appended to \.cline\/config/);
   // Idempotent: a second install recognises the entry and rewrites nothing.
   const again = spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${project}`], { cwd: ROOT, env: envFor(tmp), encoding: 'utf8' });
   assert.equal(again.status, 0, `${again.stdout}\n${again.stderr}`);
-  assert.match(again.stdout, /agent "cline" is already registered in config/);
+  assert.match(again.stdout, /agent "cline" is already registered in \.cline\/config/);
   assert.equal(fs.readFileSync(file, 'utf8'), JSON.stringify(registry, null, 2) + '\n');
 });
 
 test('project install leaves a file that is not an agent registry untouched', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faif-install-registry-invalid-'));
   const project = path.join(tmp, 'project');
-  fs.mkdirSync(path.join(project, 'config'), { recursive: true });
-  const file = path.join(project, 'config', 'agent-registry-v1.json');
+  fs.mkdirSync(path.join(project, ".cline", "config"), { recursive: true });
+  const file = path.join(project, '.cline', 'config', 'agent-registry-v1.json');
   const untouched = JSON.stringify({ version: 1, agents: { primary: true } }, null, 2) + '\n';
   fs.writeFileSync(file, untouched);
   const r = spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${project}`], { cwd: ROOT, env: envFor(tmp), encoding: 'utf8' });
@@ -131,9 +140,113 @@ test('global install never writes project state', () => {
   assert.equal(/registered for this project/.test(r.stdout), false);
 });
 
+// ── Ownership: a human edit is never silently overwritten ──────────────────
+//
+// Each case is asserted from the FILE, not from the installer's log, so an
+// install that reports the right thing while writing the wrong thing still fails.
+
+function installInto(host, tag) {
+  return spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${host}`], {
+    cwd: ROOT, encoding: 'utf8', timeout: 180000,
+    env: { ...process.env, CLINE_HOME: path.join(host, `.home-${tag}`) },
+  });
+}
+function hostWith(tag) {
+  const host = fs.mkdtempSync(path.join(os.tmpdir(), `faif-own-${tag}-`));
+  fs.writeFileSync(path.join(host, 'package.json'), JSON.stringify({ name: tag, version: '0.1.0', private: true }) + '\n');
+  return host;
+}
+const PROJECTED_RULE = (h) => path.join(h, '.cline', 'rules', 'general', 'general.md');
+
+test('stateOf separates an absent file from a present but unstamped one', () => {
+  const pc = require(path.join(ROOT, 'scripts', 'project-content.js'));
+  const own = require(path.join(ROOT, 'scripts', 'ownership.js'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'faif-stateof-'));
+  const file = path.join(dir, 'x.md');
+  assert.equal(pc.stateOf(file, undefined), 'MISSING', 'an absent file must be MISSING so an install writes it');
+  fs.writeFileSync(file, 'x');
+  assert.equal(pc.stateOf(file, undefined), 'UNKNOWN', 'a present, unstamped file belongs to a human');
+  const hash = own.hashFile(file);
+  assert.equal(pc.stateOf(file, hash), 'UNCHANGED');
+  fs.writeFileSync(file, 'edited');
+  assert.equal(pc.stateOf(file, hash), 'MODIFIED');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
 test('faif install and faif agent commands form the documented project flow', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faif-install-cli-'));
   const project = path.join(tmp, 'project');
+
+// ── Ownership, one directory ────────────────────────────────────────────────
+// The agent's directory is the only copy. What must survive a reinstall is the
+// EDIT, not a second tree: these cover that the install never overwrites a file
+// the project changed, and that it keeps noticing across repeated runs.
+
+const RUNTIME_RULE = (host) => path.join(host, '.cline', 'rules', 'general', 'general.md');
+
+test('an edit inside the agent directory survives repeated reinstalls', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faif-own-keep-'));
+  const project = path.join(tmp, 'project');
+  fs.mkdirSync(project, { recursive: true });
+  const env = { ...process.env, CLINE_HOME: path.join(tmp, '.cline') };
+  const run = () => spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${project}`], { cwd: ROOT, env, encoding: 'utf8' });
+  assert.equal(run().status, 0);
+
+  // The agent edits the file it actually reads.
+  fs.appendFileSync(RUNTIME_RULE(project), '\n<!-- house rule -->\n');
+  for (let i = 0; i < 3; i++) {
+    const r = run();
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.ok(
+      fs.readFileSync(RUNTIME_RULE(project), 'utf8').includes('house rule'),
+      `reinstall ${i + 1} must not overwrite a project edit`,
+    );
+  }
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('the manifest records the FRAMEWORK hash, so a project edit stays visible', () => {
+  // Regression: stamping the hash of whatever is ON DISK makes a preserved edit
+  // look unchanged on the very next run, and the protection goes blind exactly
+  // one reinstall after it first saved the file.
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faif-own-hash-'));
+  const project = path.join(tmp, 'project');
+  fs.mkdirSync(project, { recursive: true });
+  const env = { ...process.env, CLINE_HOME: path.join(tmp, '.cline') };
+  const run = () => spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${project}`], { cwd: ROOT, env, encoding: 'utf8' });
+  assert.equal(run().status, 0);
+  fs.appendFileSync(RUNTIME_RULE(project), '\n<!-- edit -->\n');
+  assert.equal(run().status, 0);
+
+  const own = require(path.join(ROOT, 'scripts', 'ownership.js'));
+  const manifest = JSON.parse(fs.readFileSync(path.join(project, '.cline', 'agent-ownership.json'), 'utf8'));
+  const recorded = manifest.layers.rules['general/general.md'];
+  assert.equal(recorded, own.hashFile(path.join(ROOT, 'rules', 'general', 'general.md')), 'the manifest must describe the framework copy');
+  assert.notEqual(recorded, own.hashFile(RUNTIME_RULE(project)), 'and must NOT describe the edited file on disk');
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('doctor names the project edits and still passes', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faif-own-doc-'));
+  const project = path.join(tmp, 'project');
+  fs.mkdirSync(project, { recursive: true });
+  const env = { ...process.env, CLINE_HOME: path.join(tmp, '.cline') };
+  const run = () => spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${project}`], { cwd: ROOT, env, encoding: 'utf8' });
+  assert.equal(run().status, 0);
+
+  const clean = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'doctor.js'), path.join(project, '.cline')], { encoding: 'utf8' });
+  assert.match(clean.stdout, /local edits: none/);
+
+  fs.appendFileSync(RUNTIME_RULE(project), '\n<!-- edit -->\n');
+  assert.equal(run().status, 0);
+  const dirty = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'doctor.js'), path.join(project, '.cline')], { encoding: 'utf8' });
+  assert.match(dirty.stdout, /local edits: 1 file\(s\)/);
+  assert.match(dirty.stdout, /rules\/general\/general\.md/);
+  // A project edit is a supported state, not a damaged install.
+  assert.equal(dirty.status, 0, dirty.stdout);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
   fs.mkdirSync(project, { recursive: true });
   const cli = path.join(ROOT, 'scripts', 'faif-cli.js');
   const spawn = (args, env = {}) => spawnSync(process.execPath, [cli, ...args], { cwd: ROOT, env: { ...process.env, ...env }, encoding: 'utf8' });

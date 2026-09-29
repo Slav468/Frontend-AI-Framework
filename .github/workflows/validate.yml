@@ -9,16 +9,25 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     # Fails the run instead of hanging forever if a step stalls (e.g. npm ci).
-    # 30 minutes covers the P10/P11 local aggregate gate (runtime:final-audit),
-    # which re-runs the regression suite, static audits and resource checks.
-    timeout-minutes: 30
+    # 20 minutes is the ceiling for the whole job. It no longer has to cover two
+    # copies of the 237-test suite: `npm test` runs once as its own step, and the
+    # final audit is invoked with --skip-tests (see below).
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        # Node >= 22.13 is required by the examples toolchain (vitest 4 / jsdom 30:
-        # @asamuzakjp/css-color demands ^22.13.0 || >=24.0.0). The framework itself
-        # is zero-dependency, but keeping one matrix keeps CI simple.
-        node-version: [22, 24]
+        # One version, not two. The declared floor lives in package.json
+        # `engines.node: ">=22.13.0"` and is unchanged — that stays the public
+        # contract for hosts. The matrix only decides what CI *executes*.
+        #
+        # Why one entry: the framework is zero-dependency, and its validators,
+        # tests and runtime behave identically on 22 and 24, so the second entry
+        # bought a second full pass of the 237-test suite (~175 s measured)
+        # without adding a distinct failure mode. Node 22 stays supported, and
+        # examples/ requires ^22.13.0 || >=24 — 24 satisfies it. If a future
+        # change makes the framework behave differently across majors, re-add
+        # the entry here rather than widening `engines`.
+        node-version: [24]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -58,12 +67,22 @@ jobs:
         timeout-minutes: 5
         run: npm run architecture:audit
 
-      # Local aggregate gate: regression suite, security, architecture, fast
-      # validation, resource limits, agent-readiness DRY_RUN, live-lock safety
-      # invariant. It never claims real-agent, benchmark or human-review evidence.
+      # The 237-test suite runs exactly once per job. It is the single most
+      # expensive gate (measured ~175 s), and the aggregate audit below re-runs it —
+      # so the audit is invoked with --skip-tests. That flag reports the tests gate
+      # as SKIPPED and sets scope.testsExecuted:false, so the audit can never be
+      # misread as a test result. Run `npm run runtime:final-audit` with no flags
+      # to get the standalone, self-contained gate.
       - name: Final runtime audit (local aggregate)
-        timeout-minutes: 20
-        run: npm run runtime:final-audit
+        timeout-minutes: 5
+        run: npm run runtime:final-audit -- --skip-tests
+
+      # Unique hardening gate: a 1000-file scan that nothing else in this workflow
+      # exercises. It is listed in config/release-gates-v1.json as a blocking gate,
+      # so it must actually run somewhere — see docs/NPM-SCRIPTS-AUDIT.md 9.3.
+      - name: Large-repo smoke (1000 files)
+        timeout-minutes: 5
+        run: npm run large-repo:smoke
 
       - name: Cache examples/node_modules
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
