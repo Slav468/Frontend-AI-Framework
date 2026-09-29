@@ -36,13 +36,14 @@
    # или: node <adapter>/runtime/scripts/feedback-command.js export
    ```
 
-   Экспорт идемпотентен по id. Цель (`docs/feedback/inbox/`) берётся из `FAIF_HOME` или из `.faif/config/feedback.json` (записывает установщик). Без настроенной цели — статус `DEFERRED`, записи остаются локально, повторный экспорт возможен позже.
+   Экспорт идемпотентен по id. Цель (`feedback/inbox/`) берётся из `FAIF_HOME` или из `.faif/config/feedback.json` (записывает установщик). Без настроенной цели — статус `DEFERRED`, записи остаются локально, повторный экспорт возможен позже.
 
 ## Resources
 
 - Хост-стор: `.faif/feedback/{gaps,lessons,incidents}/` (JSON по одной записи на файл)
-- Инбокс фреймворка: `docs/feedback/inbox/` → human review → улучшение
-- Скрипты: `scripts/report-gap.js` (`--add`, `--list`, `--resolve`), `scripts/feedback-store.js`, `scripts/feedback-command.js` (`list`, `export`)
+- Инбокс фреймворка: `feedback/inbox/` → human review → улучшение
+- Обработка инбокса: `/triage-feedback`
+- Скрипты: `scripts/report-gap.js` (`--add`, `--list`, `--resolve`), `scripts/feedback-store.js`, `scripts/feedback-command.js` (`list`, `triage`, `resolve`, `export`)
 - Режимы: в репозитории FAIF `--add/--list/--resolve` пишут в `docs/gaps.md` (прежнее поведение)
 - Политика: `policies/behavior/verification-before-completion.md`
 
@@ -50,5 +51,6 @@
 
 - [ ] Пробел создан: хост — JSON во `.faif/feedback/gaps/` со всеми полями схемы; репо FAIF — секция в `docs/gaps.md`
 - [ ] Дубликаты не созданы: похожие записи сначала просмотрены через `--list`
+- [ ] Запись экспортирована в инбокс фреймворка: `node scripts/feedback-command.js export`
 - [ ] Запись либо `open` (требует улучшения), либо `resolved` (пробел уже закрыт)
 - [ ] Хост: при готовности выполнен `feedback export` (статус `DEFERRED` допустим — это не потеря данных)

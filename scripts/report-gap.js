@@ -238,6 +238,18 @@ function hostAdd(args) {
   console.log(
     "Recorded " + created.entry.id + " -> " + path.relative(process.cwd(), created.file).split(path.sep).join("/")
   );
+  // Say it here, where it is cheap: the alternative is discovering at review time
+  // that the same finding was already reported and closed.
+  const similar = created.similar || { exact: [], related: [] };
+  for (const hit of similar.exact) {
+    console.log("WARNING: already recorded as " + hit.id + " [" + hit.status + "] — this is very likely a duplicate.");
+    if (hit.resolvedBy && hit.resolvedBy.files) {
+      console.log("  closed by: " + hit.resolvedBy.files.join(", "));
+    }
+  }
+  for (const hit of similar.related) {
+    console.log("NOTE: possibly related to " + hit.id + " [" + hit.status + "]: " + hit.problem);
+  }
   console.log("Export to the framework when ready: node " + relativeScript("feedback-command.js") + " export");
   return 0;
 }
