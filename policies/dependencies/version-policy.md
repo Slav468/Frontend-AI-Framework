@@ -61,6 +61,41 @@ numbers from memory. The process is:
 - A version that is deliberately held back carries the reason (peer range,
   runtime floor) next to it.
 
+## Version discipline
+
+**The rule above says: never upgrade on your own initiative. This section says:
+when you are behind, say so.** The two are not in tension — silence about a
+multi-major drift is a defect of its own, because the next person inherits it
+without knowing it exists.
+
+**Notice the drift.** After a task that installs or changes dependencies, run the
+package manager's outdated report and read it:
+
+```bash
+npm outdated
+```
+
+Report anything several majors behind as a fact with the concrete cost, not as a
+suggestion to upgrade. A finding that stays unmentioned in the task summary is
+indistinguishable from a finding that was never made.
+
+**The declared range must match what is installed.** `package.json` and
+`node_modules` describing different versions means the lockfile is stale, the
+manifest was hand-edited, or the install did not run. That is a broken state:
+reinstall and reconcile it before trusting either side. A range that knowingly
+holds back a newer major is not broken, but see below.
+
+**A deliberate pin is documented, not remembered.** When a version is held back
+for a stated reason — peer range, runtime floor, a blocking bug — that reason
+belongs in an ADR (or the host context's version-policy line), naming the
+package, the held-back version and the thing that blocks moving. An undocumented
+pin is indistinguishable from neglect, and the next task will "fix" it.
+
+**What this does not do.** None of the above installs, upgrades or repairs
+anything, and none of it is enforced automatically — `scripts/dependency-guardrail.js`
+guards the manifest, not the gap between the manifest and the registry. This
+section is about the agent reporting a true state instead of a convenient one.
+
 ## Boundaries
 
 This policy governs agent behaviour. It does not implement version resolution:
