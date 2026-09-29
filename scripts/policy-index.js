@@ -128,18 +128,22 @@ function audit() {
  * be unnecessary costs a few hundred tokens, while a missing one costs a rework
  * cycle in which the agent never learns what the rule says.
  */
+// Word boundaries, not bare substrings: `major` and `minor` appear inside
+// "majority" and "minority", and a context engine that pulls the version policy
+// for a majority bug is a context engine nobody trusts.
 const TASK_SIGNALS = [
-  { re: /secret|credential|password|token|api[- ]?key|private key|leak|redact/i, rules: ["PRIVATE_KEY", "AWS_ACCESS_KEY", "GENERIC_SECRET_ASSIGNMENT"] },
-  { re: /shell|spawn|exec|command line|injection|child_process|subprocess/i, rules: ["SHELL_TRUE_REVIEW"] },
-  { re: /version|outdated|dependenc|upgrade|bump|major|minor/i, rules: ["react-next", "declared-vs-resolved"] },
+  { re: /\b(secrets?|credentials?|passwords?|tokens?|api[ -]?keys?|private key|leaks?|redact|exfiltrat)/i, rules: ["PRIVATE_KEY", "AWS_ACCESS_KEY", "GENERIC_SECRET_ASSIGNMENT"] },
+  { re: /\b(shell|spawn|exec|execute|command line|injection|child_process|subprocess)\b/i, rules: ["SHELL_TRUE_REVIEW"] },
+  { re: /\b(versions?|outdated|dependencies|dependency|upgrade|downgrade|bump|major|minor|patch|semver|react 19|next\.js 15)\b/i, rules: ["react-next", "declared-vs-resolved"] },
 ];
 
 function policiesForTask(task) {
   const text = String(task || "");
-  if (text === "") return [];
+  // Always the same shape, so a caller can read `.files` without guarding.
   const ids = [];
   for (const signal of TASK_SIGNALS) {
-    if (signal.re.test(text)) for (const id of signal.rules) if (ids.includes(id) === false) ids.push(id);
+    if (text === "" || !signal.re.test(text)) continue;
+    for (const id of signal.rules) if (ids.includes(id) === false) ids.push(id);
   }
   return { ruleIds: ids, files: policyFilesFor(ids) };
 }
