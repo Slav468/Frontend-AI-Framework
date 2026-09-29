@@ -273,6 +273,15 @@ function writeFixture(root, { agentId, agentLabel, adapter, adapterRoot, command
 
   // The installed FAIF copy is host tooling, not implementation work.
   // Ignoring all known adapter roots keeps changed-file accounting about what the agent actually did.
+  // The canonical `.agent/` root belongs here for the same reason: it is written by
+  // the install, so without this the install's own ~270 files would be staged and
+  // charged to the task. Its project records (config/, docs/, context/) are
+  // re-included by install-agent.js, but the generated layers are not.
+  //
+  // The name is spelled out rather than imported from scripts/agent-paths.js on
+  // purpose: this harness deliberately loads NO framework module, because the
+  // e2e run asserts that the installed host executes from its own payload. The
+  // literal is checked against that module's export by agent-installation.test.js.
   const ignorePatterns = [
     '.faif/',
     '.cline/',
@@ -282,6 +291,7 @@ function writeFixture(root, { agentId, agentLabel, adapter, adapterRoot, command
     '.gemini/',
     '.agents/',
     'node_modules/',
+    '.agent/',
   ];
   if (adapterRoot) {
     const top = adapterRoot.split('/')[0].split('\\')[0] + '/';

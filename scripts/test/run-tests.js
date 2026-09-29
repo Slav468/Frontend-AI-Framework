@@ -3084,7 +3084,83 @@ test("Runtime recovers after a real process interruption during implementation",
 // The versioned agent contract suites live as standalone node:test files.
 // Running them here keeps `npm test` (and CI) covering them, mirroring the
 // documented `node --test scripts/test/<suite>` invocation.
-test("Agent contract test suites pass under node --test", () => {
+//
+// They are spawned CONCURRENTLY, not one after another. Sequentially this single
+// test dominated the suite: 35 suites x ~4 s each = ~136 s of a ~177 s run, i.e.
+// 77% of `npm test` was waiting for subprocesses. Each suite already runs in its
+// own `node --test` process with its own tmp fixtures and FAIF_* overrides, so
+// concurrency does not change what they assert — only when they finish.
+//
+// Concurrency is deliberately bounded rather than "all 35 at once": the suites
+// are process-heavy (each spawns installs and runtimes), and an unbounded fan-out
+// on a 2-core CI runner trades wall-clock for flakiness and memory pressure.
+// Override with FAIF_TEST_CONCURRENCY=1 to reproduce the old serial behaviour.
+const SUITE_CONCURRENCY = Math.max(
+  1,
+  Number(process.env.FAIF_TEST_CONCURRENCY) || 4,
+);
+
+// A suite's report is bounded so one noisy failure cannot blow up the parent.
+const SUITE_OUTPUT_CAP = 8 * 1024 * 1024;
+
+function runSuiteProcess(suite) {
+  const file = path.join(SCRIPTS, "test", suite);
+  // Strip the parent's test-runner context: when this file is itself launched
+  // via `node --test [--test-name-pattern=…]`, the leaked NODE_TEST_CONTEXT
+  // makes the child addon print no report at all.
+  const suiteEnv = { ...process.env };
+  delete suiteEnv.NODE_TEST_CONTEXT;
+  delete suiteEnv.NODE_TEST_WORKER_ID;
+
+  return new Promise((resolve) => {
+    let stdout = "";
+    let stderr = "";
+    const child = spawn(node, ["--test", file], { cwd: ROOT, env: suiteEnv });
+    child.stdout.on("data", (d) => {
+      if (stdout.length < SUITE_OUTPUT_CAP) stdout += d;
+    });
+    child.stderr.on("data", (d) => {
+      if (stderr.length < SUITE_OUTPUT_CAP) stderr += d;
+    });
+    child.on("error", (err) => {
+      resolve({ suite, ok: false, detail: `${suite}: could not spawn (${err.message})` });
+    });
+    child.on("close", (code) => {
+      const output = `${stdout}${stderr}`;
+      // Both conditions are required, exactly as the serial version asserted:
+      // exit 0 AND an explicit "fail 0" line. A child that printed no report
+      // would otherwise pass on exit code alone.
+      const ok = code === 0 && /(ℹ|#) fail 0/.test(output);
+      resolve({
+        suite,
+        ok,
+        detail: ok ? null : `${suite} failed (exit ${code}):\n${stdout}\n${stderr}`,
+      });
+    });
+  });
+}
+
+async function runSuitesConcurrently(suites, limit) {
+  const results = new Array(suites.length);
+  let cursor = 0;
+  const workers = [];
+  const workerCount = Math.min(limit, suites.length);
+  for (let w = 0; w < workerCount; w++) {
+    workers.push(
+      (async () => {
+        for (;;) {
+          const index = cursor++;
+          if (index >= suites.length) return;
+          results[index] = await runSuiteProcess(suites[index]);
+        }
+      })(),
+    );
+  }
+  await Promise.all(workers);
+  return results;
+}
+
+test("Agent contract test suites pass under node --test", async () => {
   const suites = [
     "agent-contract.test.js",
     "agent-adapter-contract.test.js",
@@ -3110,6 +3186,7 @@ test("Agent contract test suites pass under node --test", () => {
     "windows-bare-command.test.js",
     "agent-fallback-security.test.js",
     "adapter-registry.test.js",
+    "gitignore-ensure.test.js",
     "runtime-payload-boundary.test.js",
     "knowledge-depth-metrics.test.js",
     "benchmark-harness.test.js",
@@ -3121,19 +3198,27 @@ test("Agent contract test suites pass under node --test", () => {
     "evidence-cohort.test.js",
     "lite-host.test.js",
   ];
-  for (const suite of suites) {
-    const file = path.join(SCRIPTS, "test", suite);
-    assert.equal(fs.existsSync(file), true, `missing suite: ${suite}`);
-    // Strip the parent's test-runner context: when this file is itself launched
-    // via `node --test [--test-name-pattern=…]`, the leaked NODE_TEST_CONTEXT
-    // makes the child addon print no report at all.
-    const suiteEnv = { ...process.env };
-    delete suiteEnv.NODE_TEST_CONTEXT;
-    delete suiteEnv.NODE_TEST_WORKER_ID;
-    const r = spawnSync(node, ["--test", file], { cwd: ROOT, encoding: "utf8", env: suiteEnv });
-    assert.equal(r.status, 0, `${suite} failed:\n${r.stdout}\n${r.stderr}`);
-    assert.match(`${r.stdout}${r.stderr}`, /(ℹ|#) fail 0/);
-  }
+  // Existence is checked up front for all suites so a missing file reports the
+  // whole list at once, instead of surfacing one name per re-run.
+  const missing = suites.filter(
+    (suite) => fs.existsSync(path.join(SCRIPTS, "test", suite)) === false,
+  );
+  assert.deepEqual(missing, [], `missing suite(s): ${missing.join(", ")}`);
+
+  const started = Date.now();
+  const results = await runSuitesConcurrently(suites, SUITE_CONCURRENCY);
+  const elapsed = Math.round((Date.now() - started) / 1000);
+  const failures = results.filter((r) => r.ok === false);
+
+  // One assertion for the whole batch: a failure report lists every broken suite
+  // together, because with concurrency a single early exit would hide the rest.
+  assert.equal(
+    failures.length,
+    0,
+    `contract suites: ${results.length} run in ${elapsed}s at concurrency ` +
+      `${SUITE_CONCURRENCY}, ${failures.length} failed\n\n` +
+      failures.map((f) => f.detail).join("\n\n"),
+  );
 });
 
 test("Real-agent readiness is a side-effect-free dry-run and blocks without a host command", () => {
@@ -3481,6 +3566,62 @@ test('P10.6 release gates bind each local gate to its own audit command', () => 
   assert.equal(regression.command, 'npm test');
   const validation = cfg.gates.find(g => g.id === 'validation');
   assert.equal(validation.command, 'npm run validate:fast');
+});
+
+// Regression: `validate:fast` IS the blocking release gate, and it had silently
+// drifted to 10 validators while `npm run validate` ran 14. The release gate was
+// therefore weaker than the local gate, and nothing failed. This compares the two
+// sets by parsing the real definitions, so a validator added to one and not the
+// other breaks the build. See docs/NPM-SCRIPTS-AUDIT.md 9.2.
+test('release gate validation covers every validator that `npm run validate` runs', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  const validateCmd = pkg.scripts.validate;
+
+  // `node scripts/X.js [args] && …` — collect the script file of each step.
+  const fromValidate = new Set();
+  for (const m of validateCmd.matchAll(/node\s+scripts\/([\w/.-]+\.js)/g)) {
+    fromValidate.add(m[1]);
+  }
+  assert.ok(fromValidate.size >= 14, `expected the full chain, parsed ${fromValidate.size}`);
+
+  // validate-parallel.js declares its two phases as literal entries.
+  const src = fs.readFileSync(path.join(SCRIPTS, 'validate-parallel.js'), 'utf8');
+  const fromGate = new Set();
+  for (const m of src.matchAll(/script:\s*"([\w/.-]+\.js)"/g)) fromGate.add(m[1]);
+
+  const missing = [...fromValidate].filter((f) => fromGate.has(f) === false);
+  assert.deepEqual(
+    missing,
+    [],
+    `release gate is missing validator(s) that \`npm run validate\` runs: ${missing.join(', ')}`,
+  );
+});
+
+test('declared Node floor is enforced by engines and matches the documented floor', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  const floor = pkg.engines && pkg.engines.node;
+  assert.ok(floor, 'package.json must declare engines.node');
+  // The public contract for hosts. CI may execute a narrower set of versions
+  // (see validate.yml matrix), but it must never be WIDER than this floor.
+  assert.match(floor, /^>=\s*22\.13\.0$/, `unexpected Node floor: ${floor}`);
+
+  const major = Number(process.versions.node.split('.')[0]);
+  assert.ok(
+    major >= 22,
+    `this suite runs on Node ${process.versions.node}, below the declared floor ${floor}`,
+  );
+});
+
+test('runtime:final-audit --skip-tests reports the tests gate as SKIPPED, never PASS', () => {
+  const r = run('runtime-final-audit.js', ['--skip-tests']);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const report = JSON.parse(r.stdout);
+  const tests = report.gates.find((g) => g.name === 'tests');
+  assert.ok(tests, 'the tests gate must still be present in the report');
+  // Truthfulness: a skipped gate must never be readable as a passed gate.
+  assert.equal(tests.status, 'SKIPPED');
+  assert.equal(report.scope.testsExecuted, false);
+  assert.equal(report.status, 'PASS');
 });
 
 test('P10.6 package manager resolution stays shell-free on this platform', () => {

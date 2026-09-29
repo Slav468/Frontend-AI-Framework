@@ -123,7 +123,11 @@ function installHost(name) {
   // A real host project ignores its agent directory: the installed FAIF copy is
   // not part of the implementation, and counting it as changed work would blow
   // the self-review budget (380 files) and mask the agent's actual diff.
-  fs.writeFileSync(path.join(host, ".gitignore"), ".faif/\n.cline/\nnode_modules/\n");
+  // The canonical `.agent/` root belongs here for the same reason: the install
+  // writes it, so without this its ~270 generated files would be staged and
+  // charged to the task. The project's own records under it (config/, docs/,
+  // context/) are re-included by install-agent.js, not here.
+  fs.writeFileSync(path.join(host, ".gitignore"), ".faif/\n.cline/\n.agent/\nnode_modules/\n");
   fs.mkdirSync(path.join(host, "src"), { recursive: true });
   // The committed baseline is deliberately different from both agent outcomes
   // (BROKEN on the first pass, PASS after rework), so the implementation stage
@@ -132,9 +136,9 @@ function installHost(name) {
   fs.writeFileSync(path.join(host, "verify-fixture.js"), VERIFY_FIXTURE);
   fs.writeFileSync(path.join(host, "gates.js"), GATE_SCRIPT);
   fs.writeFileSync(path.join(host, "agent.js"), AGENT_SOURCE);
-  fs.mkdirSync(path.join(host, "config"), { recursive: true });
+  fs.mkdirSync(path.join(host, ".cline", "config"), { recursive: true });
   fs.writeFileSync(
-    path.join(host, "config", "agent-registry-v1.json"),
+    path.join(host, ".cline", "config", "agent-registry-v1.json"),
     JSON.stringify({
       version: 1,
       agents: [{ id: "primary", role: "primary", name: "Deterministic E2E agent", provider: "process", command: "node agent.js", enabled: true, capabilities: ["implement", "verify", "rework"], health: { status: "unknown", maxConsecutiveFailures: 2 } }],

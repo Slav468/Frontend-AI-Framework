@@ -427,8 +427,8 @@ npm run verify:dependencies   # гейт: менялись ли зависимо
 
 | Скрипт                                     | Назначение                                                                                   |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| `npm run validate`                         | все 8 валидаторов одной командой                                                             |
-| `npm run validate:fast`                    | те же валидаторы параллельно (`scripts/validate-parallel.js`)                                |
+| `npm run validate`                         | все 14 валидаторов одной командой                                                            |
+| `npm run validate:fast`                    | blocking-гейт релиза — те же 14 валидаторов (`scripts/validate-parallel.js`)                 |
 | `npm run validate:cline`                   | refscheck для cline-раскладки                                                                |
 | `npm run install:agent -- <adapter> [dir]` | установить фреймворк в проект агента                                                         |
 | `npm run install:cline [-- --global]`      | установка для Cline (+ автоэкспорт core в глобальный home; `--global` — плюс слои в home)    |

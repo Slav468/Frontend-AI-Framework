@@ -2,6 +2,199 @@
 
 ## 1.5.2 (unreleased)
 
+### Closed feedback now archives instead of piling up in the queue
+
+`triage --inbox` listed every record ever reported, and 12 of the 13 in this
+repository were already closed. The queue had stopped being a queue. Worse, the
+inbox carried three duplicate pairs — `GAP-20260927-004/008`,
+`GAP-20260927-005/009`, `INC-20260927-001/003` — the same finding reported twice
+and closed twice by hand, because nothing remembered that it had been handled.
+
+A terminal record now moves to `feedback/archive/` when it is closed. The record
+is kept, not deleted: it stays under version control, so the history of what was
+decided survives, and `feedback/inbox/` again means "work waiting for a
+decision". `doctor` reports the two separately, because they answer different
+questions — a repository whose records are all closed is healthy however old
+they are, so `STALE` still applies to the queue only.
+
+Deletion was the alternative and it was rejected on evidence: without a record
+of the closed finding, the same gap returns as new, which is precisely how the
+three duplicate pairs arose.
+
+### A resolution now records WHICH file closed it
+
+`resolution` was free prose, which meant "already fixed, and where?" had no
+answer a machine could use. `resolve` accepts `--file=<path>` and
+`--duplicate-of=<id>` and writes a structured `resolvedBy` block. A file named
+in the note is still picked up automatically, so records closed before this
+change keep a usable pointer.
+
+`--status=duplicate` now requires `--duplicate-of`. A duplicate with no original
+is an untraceable decision — the same defect the `--note` requirement already
+prevents for rejections.
+
+### Duplicate detection at review time
+
+`triage` now matches the queue against the archive and says so, rather than
+leaving it to memory:
+
+```text
+[open] GAP-20260927-005 (gap, high) policies/dependencies: Dependency policy has no rule to keep package.json ranges in sync with installed versions
+    already recorded as GAP-20260927-009 [duplicate]
+```
+
+Two confidence levels, never one. An exact match on component + problem wording
+is reported as `already recorded`; a token-overlap match inside the same
+component is reported as `possibly related` and is left to the reviewer, because
+one component can legitimately produce different findings. Measured against this
+repository's own 13 records: 6 exact matches found, 0 false positives, 0 missed.
+
+### Fixed → three defects the archive itself introduced
+
+Introducing the archive opened a path by which a closed record could come back,
+and the first two were found by running the scenario rather than by reading it.
+
+**A closed record re-entered the queue as open work.** `export` only checked the
+inbox, so once a reviewer closed a record and it moved to the archive, the host's
+next routine export re-created it — the host's own copy is still `open`, and
+nothing told it otherwise. Before the archive, a closed record stayed in the inbox
+and re-export correctly reported `skipped`. `export` now also reads the archive
+and reports such records as `already closed upstream` rather than passing over
+them in silence, so the divergence between a host's copy and the decision taken
+is visible instead of permanent.
+
+**A fresh host reissued an id that only existed in the archive.** `nextId`
+scanned the local store and the inbox. A host with no local records could mint
+`GAP-<today>-001` for a date whose `-001` was already archived, and the export
+landed as a conflict with a decision already taken. The archive is now scanned
+alongside the inbox.
+
+**`report-gap` still created a known finding silently.** Duplicate detection
+existed only in `triage`, at the expensive end of the loop. `createEntry` now
+returns what is already on record and `report-gap` prints it immediately, naming
+the archived id and the file that closed it.
+
+All three are covered by regression tests that reproduce the original scenario.
+
+### BREAKING → the framework feedback inbox moved to `feedback/inbox/`
+
+It was `docs/feedback/inbox/`. That put routine incoming host feedback inside
+`docs/`, which is an inventoried content layer, so every record a host exported
+changed the `docs` count and `npm run health` failed with
+`MANIFEST docs: 163 != 164 on disk` until someone re-ran `npm run manifest`.
+A host with a working feedback loop could therefore leave the framework
+repository red.
+
+The inbox is now a top-level directory, a sibling of the layers rather than a
+member of one. `scripts/count.js` inventories an explicit layer list, so the
+inbox is never counted and incoming mail can no longer invalidate the inventory.
+
+- `scripts/feedback-store.js` — `inboxOf()` resolves `<framework>/feedback/inbox`.
+- Existing records were moved with `git mv`, so their history follows.
+- Historical `docs/feedback/inbox/…` references in this changelog are left as
+  written; they record the path that was current at the time.
+
+### BREAKING → `install:global` / `install:both` now do what their names say
+
+The three install aliases were byte-identical strings:
+
+```json
+"install:global":  "node scripts/install-agent.js",
+"install:project": "node scripts/install-agent.js",
+"install:both":    "node scripts/install-agent.js"
+```
+
+`install-agent.js` resolves scope only from `--global` / `--both` / `--scope=`, so
+`npm run install:global -- cline` performed a **per-project** install and exited 0.
+The documentation hid the defect by appending the correct flag by hand.
+
+- `install:global` now passes `--global`; `install:both` now passes `--both`.
+- `install:project` is unchanged — it already meant per-project.
+- Old invocations that appended the flag themselves still work; `--global` is
+  idempotent and `--both` is detected by presence. Existing documented commands
+  therefore keep their meaning, and the manual flag is now optional.
+- If you relied on `install:global` behaving per-project **and** omitted the flag,
+  that was the bug; your installs were per-project all along.
+
+### Fix → the blocking release gate had silently lost 4 validators
+
+`npm run validate` runs 14 validators. `scripts/validate-parallel.js` — which
+`config/release-gates-v1.json` declares as the **blocking** `validation` gate and
+which `integration-suite.js` builds the hardening gate on — ran only 10. Missing:
+`stylecheck`, `evals-staleness`, `regression.js validate`, `dependency-guardrail.js`.
+The release gate was weaker than the local gate.
+
+All four are restored, and a new parity test compares both sets by parsing the real
+definitions, so a validator added to one and not the other now fails the build. This
+is the same bug class CHANGELOG recorded earlier for the neighbouring `hardening`
+entry; the parity test now covers the whole gate.
+
+The file is still named `validate-parallel.js` but does not parallelise — it spawns
+with `spawnSync` inside `.map()`. Measured: `validate` 2.74 s vs `validate:fast` 2.71 s,
+a difference inside noise. The header now says so instead of claiming a wall-clock
+win that does not exist.
+
+### Fix → `hardening:audit` is a blocking gate that CI never ran
+
+`config/release-gates-v1.json` declares it blocking, but no step in `validate.yml`
+invoked it, so `large-repo:smoke` and `integration-suite` never executed. The 1000-file
+scan now has its own visible CI step.
+
+### Performance → the 237-test suite ran twice per CI job
+
+`npm test` was a standalone CI step *and* gate #1 of `runtime:final-audit`. Measured
+`npm test` = 174.9 s, `runtime:final-audit` = 174.0 s — so the job paid for the suite
+twice, on every matrix entry.
+
+- `runtime-final-audit.js` accepts `--skip-tests`. It reports the gate as `SKIPPED`
+  (never `PASS`) and sets `scope.testsExecuted: false`, so an audit cannot be misread
+  as a test result. Without the flag it is still the self-contained standalone gate.
+- CI invokes the audit with `--skip-tests`; `npm test` runs exactly once.
+
+### Performance → the contract suites now run concurrently
+
+`npm test` was dominated by one test: "Agent contract test suites" spawned its 35
+sub-suites serially with `spawnSync`, costing 136.3 s of a 177.1 s run — 77% of the
+suite was waiting on subprocesses.
+
+Each suite already runs in its own `node --test` process against its own tmp fixtures
+and `FAIF_*` overrides, so they are now spawned concurrently with bounded fan-out:
+
+| Concurrency | contract suites | `npm test` |
+| --- | --- | --- |
+| 1 (previous) | 136.3 s | 177.1 s |
+| 2 | 82.2 s | 119.0 s |
+| **4 (default)** | **63.6 s** | **98.1 s** |
+| 8 | 59.1 s | — |
+
+4 is the default: past it the gain is ~7% for double the process pressure, and CI
+runners have fewer cores than a developer workstation. Set
+`FAIF_TEST_CONCURRENCY=1` to reproduce the old serial behaviour. A failure still
+requires both exit 0 **and** an explicit `fail 0` line, exactly as before, and all
+failing suites are now reported together instead of one per re-run.
+
+### CI → the matrix executes one Node version; the declared floor is unchanged
+
+`package.json` `engines.node` stays `">=22.13.0"` — that remains the public contract for
+hosts and is unchanged. The CI matrix drops from `[22, 24]` to `[24]`.
+
+The framework is zero-dependency and its validators, tests and runtime behave
+identically on both majors, so the second entry bought a second full pass of the
+suite without adding a distinct failure mode. Node 22 remains supported;
+`examples/` requires `^22.13.0 || >=24` and 24 satisfies it. If a future change makes
+the framework behave differently across majors, re-add the matrix entry rather than
+widening `engines`. A new test asserts the floor is declared and that the running
+major is not below it.
+
+### Docs → validator counts
+
+README said "9 content validators", USAGE said "all 8 validators" and called
+`validate:fast` "the same validators run in parallel". The real numbers are 14 and 14,
+and the runner is sequential. All three statements are corrected in README.md,
+USAGE.md and USAGE.en.md.
+
+See `docs/NPM-SCRIPTS-AUDIT.md` for the full audit behind these changes.
+
 ### Feature → rework trigger modes AUTO / AUTO_ONCE / MANUAL and manual recovery
 
 The feedback lifecycle could express only one policy — dispatch a rework, or
