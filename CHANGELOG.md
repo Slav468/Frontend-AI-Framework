@@ -1,6 +1,45 @@
 # Changelog
 
-## 1.5.2 (unreleased)
+## 1.6.0 (unreleased)
+
+### BREAKING → a project carries two FAIF directories, not four
+
+A project had four of them: the agent's, runtime state, `config/` and `docs/`.
+The split was historical. The canonical `.agent/` layer is gone, the installer
+writes straight into the agent's native directory, and project records follow
+the agent that owns them:
+
+```text
+<project>/.cline/config/agent-registry-v1.json
+<project>/.cline/docs/adr/README.md
+<project>/.cline/docs/gaps.md
+```
+
+**No `.gitignore` change was needed.** `gitignore-ensure` ignores specific layer
+directories under the adapter root, not the root itself, so `config/` and
+`docs/` match no pattern and stay tracked. Verified by staging a project and
+reading back what git would track.
+
+**Ownership is one-way.** The manifest moved to `<agent>/agent-ownership.json`
+and stores a hash of the FRAMEWORK version. A locally edited file is no longer
+overwritten on reinstall, and stays visibly modified on every later run instead
+of silently reverting. The trade-off: with the canonical layer gone there is no
+second copy, so installing a second adapter gives each agent its own.
+
+**`doctor` no longer fails on local edits.** It did, which made the one-way
+manifest unusable in practice — the survival of a hand-edited rule was reported
+as damage. Local edits are now a supported state.
+
+**The ownership manifest is git-ignored.** It carries a per-file hash and a
+fresh `installedAt` on every run, so committing it guaranteed a merge conflict
+for anyone who installed FAIF independently.
+
+### BREAKING → installer output paths are platform-independent
+
+`path.relative` emits the platform separator, so one install printed
+`.cline\config\agent-registry-v1.json` on Windows and `.cline/config/…` on Linux.
+All user-facing paths now use forward slashes. Found by CI: the tests passed on
+Windows and failed on Linux because they had hardcoded the Windows form.
 
 ### Closed feedback now archives instead of piling up in the queue
 
