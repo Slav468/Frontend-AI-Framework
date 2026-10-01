@@ -142,6 +142,12 @@ function check(p) {
     // without that, every fence after it is misread.
     const fm = trimmed.match(/^(`{3,}|~{3,})(.*)$/);
     if (fm) {
+      // A fence marker belongs to the fenced region. Marking it here, before
+      // the `continue` below, is what lets the spacing rules see a ``` line
+      // inside a ```` block as content rather than as a fence of its own.
+      // Without it the line after the marker looks unfenced, and any rule that
+      // asks what sits next to a fence answers about the wrong line.
+      fenced[i] = true;
       const ch = fm[1][0];
       const len = fm[1].length;
       const info = fm[2].trim();

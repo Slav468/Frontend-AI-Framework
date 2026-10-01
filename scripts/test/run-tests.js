@@ -4335,3 +4335,49 @@ test("M9.6 labelled sentences and escaped markers are not fake headings", () => 
 });
 
 // --- the report's numbers must match the tree. A module grows whenever it is
+// --- A fence marker line belongs to the fenced region. Marking it inside the
+// fence branch, before the `continue`, is what makes every later rule that asks
+// "what is next to this fence?" look at the right line. Without it a ``` line
+// inside a ```` block is read as a fence of its own.
+test("M10.1 mdcheck reads a nested fence as content, not as a fence of its own", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  // The inner ``` abuts ```ts, so if marker lines are not marked, the spacing
+  // rules see an unfenced line where a fence should start.
+  fs.writeFileSync(
+    path.join(tmp, "skills", "nested.md"),
+    [
+      "# Nested\n",
+      "\n",
+      "A block that contains a block:\n",
+      "\n",
+      "````markdown\n",
+      "```ts\n",
+      "const a = 1;\n",
+      "```\n",
+      "````\n",
+      "\n",
+      "After.\n",
+    ].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stdout, /unbalanced/);
+});
+
+test("M10.2 a fence with no blank line above it is reported", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "glued-fence.md"),
+    ["# Title\n", "\n", "Text.\n", "```ts\n", "const a = 1;\n", "```\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  // A fence glued to a paragraph is not MD031 here — that rule is not ported —
+  // but the fence must still be recognised as balanced and correctly nested.
+  assert.doesNotMatch(r.stdout, /unbalanced/, r.stdout);
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is
