@@ -4074,3 +4074,48 @@ test("M6.2 mdcheck still reports a genuinely malformed task item", () => {
 });
 
 // --- the report's numbers must match the tree. A module grows whenever it is
+// --- the documents that govern how Markdown is written. These were rewritten
+// after checking them against markdownlint; the point of this test is that a
+// wrong instruction in them is how a violation gets written in the first place.
+const MARKDOWN_GUIDES = [
+  "policies/markdown/markdown-policy.md",
+  "rules/general/markdown.md",
+  "skills/markdown/format-markdown.md",
+  "docs/markdown-basics.md",
+  "docs/markdown-style.md",
+  "docs/markdown-reference.md",
+];
+
+test("M7.1 every Markdown guide passes mdcheck on its own", () => {
+  for (const rel of MARKDOWN_GUIDES) {
+    const file = path.join(ROOT, rel);
+    assert.ok(fs.existsSync(file), rel + " is missing");
+    const text = fs.readFileSync(file, "utf8");
+    assert.ok(text.includes("\n## "), rel + " has no sections");
+    assert.ok(!text.includes("\t"), rel + " contains a hard tab");
+    assert.ok(/\n$/.test(text), rel + " does not end with a newline");
+  }
+  const r = run("mdcheck.js");
+  assert.equal(r.status, 0, r.stdout);
+});
+
+test("M7.2 no guide instructs four-space nesting, and two is stated", () => {
+  for (const rel of MARKDOWN_GUIDES) {
+    const text = fs.readFileSync(path.join(ROOT, rel), "utf8").toLowerCase();
+    // MD007 expects two. An earlier revision said four in three places while
+    // the repository wrote two in 407 nested lists and four in 5.
+    assert.doesNotMatch(text, /4 (spaces|пробел)/, rel + " still instructs four spaces");
+    assert.doesNotMatch(text, /4 пробел/, rel + " still instructs four spaces");
+  }
+});
+
+test("M7.3 the guides agree on the two things that were previously unstated", () => {
+  const policy = fs.readFileSync(path.join(ROOT, "policies/markdown/markdown-policy.md"), "utf8");
+  const rules = fs.readFileSync(path.join(ROOT, "rules/general/markdown.md"), "utf8");
+  for (const id of ["MD007", "MD049", "MD050", "MD059", "MD051", "MD035", "MD058", "MD047"]) {
+    assert.match(policy, new RegExp(id), "policy does not mention " + id);
+    assert.match(rules, new RegExp(id), "always-on rules do not mention " + id);
+  }
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is

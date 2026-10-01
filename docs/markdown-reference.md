@@ -11,9 +11,13 @@ as a template and as a smoke test: if this file passes `mdcheck` and
 - [md-rules] — the full markdownlint rule set this file satisfies.
 - [doka] — editorial rules for Russian technical prose.
 - `policies/markdown/markdown-policy.md` — this repository's binding rules.
+- `rules/general/markdown.md` — the short always-on list.
+- `docs/markdown-basics.md` — syntax reference with source snippets.
+- `docs/markdown-style.md` — project conventions and examples.
 
 Precedence when sources disagree: the policy wins, then this project, then GFM,
-then markdownlint defaults.
+then markdownlint defaults. Where the project deviates from the defaults, the
+deviations are listed at the end of the policy.
 
 [gh-syntax]: https://docs.github.com/ru/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax
 [gh-tables]: https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-tables
