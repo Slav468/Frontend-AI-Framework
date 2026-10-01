@@ -38,16 +38,50 @@ function repoBlob() {
   return out.join("\n");
 }
 
-/** The first comment lines: this repository keeps the "what is this for" there. */
+/**
+ * The header comment: this repository keeps the "what is this for" there.
+ *
+ * Only the leading comment block counts. Reading a fixed window of lines
+ * instead runs into code once a module opens with a shebang plus its
+ * requires, and the "purpose" column fills with `const fs = require(...)` —
+ * true, and useless as a description.
+ */
 function purpose(text) {
-  const out = [];
-  for (const line of text.split("\n").slice(0, 12)) {
-    const t = line.replace(/^\s*(\/\/|#!)/, "").replace(/^'use strict'/, "").trim();
-    if (!t || t === "*" || t.startsWith("/")) continue;
-    out.push(t);
-    if (out.length >= 2) break;
+  const lines = text.split("\n");
+  // Two passes. The strict one reads only the header block, which ends at the
+  // first line of code. A module may open with a shebang and its requires
+  // before saying anything, so the fallback scans the preamble for the nearest
+  // comment instead of giving up and printing a blank cell.
+  const describe = (line) => {
+    const inner = line.replace(/^\/\*+/, "").replace(/\*+\/$/, "").replace(/^\*+ ?/, "");
+    return inner.replace(/^\/\//, "").replace(/^#!.*/, "").replace(/^'use strict';?$/, "").trim();
+  };
+  const strict = [];
+  for (const raw of lines) {
+    const t = raw.trim();
+    if (t === "") break;
+    if (!/^(\/\/|#!|\/\*|\*)/.test(t)) break;
+    const line = describe(t);
+    if (line === "" || line.startsWith("/")) continue; // wrapped URL continuation
+    strict.push(line);
+    if (strict.length >= 2) break;
   }
-  return out.join(" ").slice(0, 130);
+  // The fallback stays inside the preamble. Reaching further down finds a
+  // comment about one specific bug and presents it as the module's purpose,
+  // which reads as authoritative and is not.
+  const out = strict.slice();
+  if (out.length === 0) {
+    for (const raw of lines.slice(0, 10)) {
+      const t = raw.trim();
+      if (!/^(\/\/|#!|\/\*|\*)/.test(t)) continue;
+      const line = describe(t);
+      if (line === "" || line.startsWith("/")) continue;
+      out.push(line);
+      if (out.length >= 2) break;
+    }
+  }
+  const joined = out.join(" ");
+  return joined.length > 130 ? joined.slice(0, 129).trimEnd() + "…" : joined;
 }
 
 function requiredBy(name) {
@@ -101,6 +135,92 @@ function build() {
   };
 }
 
+/**
+ * Escape a cell for a Markdown table. The report is read in rendered form, so
+ * a bare pipe would split the row into the wrong number of columns.
+ */
+function escapeCell(s) {
+  return s.replace(/([|*_\\])/g, "\\$1");
+}
+
+/** Re-pad a block of consecutive table rows so the raw Markdown stays aligned. */
+function padBlock(rows) {
+  const width = [];
+  for (const { cells } of rows) {
+    cells.forEach((c, i) => {
+      width[i] = Math.max(width[i] || 0, c.length);
+    });
+  }
+  return rows.map(({ cells, sep }) => {
+    const body = cells.map((c, i) => (sep ? "-".repeat(width[i]) : c.padEnd(width[i])));
+    return "| " + body.join(" | ") + " |";
+  });
+}
+
+/** Split a table row into cells, treating `\|` as content rather than a separator. */
+function splitRow(line) {
+  return line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split(/(?<!\\)\|/)
+    .map((c) => c.trim());
+}
+
+const isSep = (line) => /^\|(?:\s*-{3,}\s*\|)+\s*$/.test(line);
+
+/**
+ * Rewrite the purpose cell of every module row in the report in place.
+ *
+ * The report groups modules by family, and that grouping is judgement rather
+ * than fact, so it stays hand-written. Everything inside a row is not, which
+ * is why this updates the cell instead of regenerating the section.
+ */
+function syncDoc(file) {
+  const byName = new Map(build().modules.map((m) => [m.name, m]));
+  const lines = fs.readFileSync(file, "utf8").split("\n");
+  let updated = 0;
+  const missing = [];
+
+  const out = [];
+  let block = [];
+  const flush = () => {
+    if (block.length === 0) return;
+    out.push(...padBlock(block));
+    block = [];
+  };
+  for (const line of lines) {
+    const isTableLine = line.startsWith("|") && line.trimEnd().endsWith("|");
+    if (!isTableLine) {
+      flush();
+      out.push(line);
+      continue;
+    }
+    const cells = splitRow(line);
+    const sep = isSep(line);
+    block.push({ cells, sep });
+    if (sep) continue;
+    const name = (cells[0] || "").match(/^`([^`]+\.js)`$/);
+    if (!name || cells.length !== 5) continue;
+    const mod = byName.get(name[1]);
+    if (!mod) {
+      missing.push(name[1]);
+      continue;
+    }
+    const cell = mod.purpose ? escapeCell(mod.purpose) : "—";
+    if (cell === cells[4]) continue;
+    block[block.length - 1].cells[4] = cell;
+    updated++;
+  }
+  flush();
+
+  if (missing.length > 0) {
+    throw new Error("modules in the report are absent from scripts/: " + missing.join(", "));
+  }
+  fs.writeFileSync(file, out.join("\n"));
+  return updated;
+}
+
 function main() {
   const args = process.argv.slice(2);
   const report = build();
@@ -112,6 +232,10 @@ function main() {
       console.log("ORPHAN modules (no npm entry, referenced by nothing):");
       for (const n of report.orphans) console.log("  - " + n);
     }
+  } else if (args.includes("--sync")) {
+    const file = path.join(ROOT, "docs", "MODULE-AUDIT.md");
+    const n = syncDoc(file);
+    console.log(`synced ${n} purpose cells in docs/MODULE-AUDIT.md`);
   } else {
     console.log(`scripts/: ${report.moduleCount} modules, ${report.totalLines} lines`);
     console.log(`  entry points: ${report.entries}   libraries: ${report.libraries}   orphans: ${report.orphans.length}`);
