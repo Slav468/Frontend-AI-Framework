@@ -34,6 +34,7 @@ task → trigger → context → skill → validation decision diagram.
 ## Findings (flagged, not fixed per analyze-project scope)
 
 ### 1. README inventory table is stale (content-honesty drift)
+
 `npm run manifest` is the stated source of truth, but README's static
 "Layer inventory" table does not match it:
 
@@ -50,6 +51,7 @@ against: a static fact drifting from reality. README auto-updates nothing;
 the onus is manual.
 
 ### 2. `examples/` overstates coverage
+
 README v1.3 claims "examples/ (7 scenario walkthroughs)". Of the 7 example
 topics (`admin-panel, authentication, crud, dashboard, design-system,
 ecommerce, landing-page`), only **`examples/crud/`** is a full coded
@@ -58,6 +60,7 @@ description-only folders. "Walkthrough" implies end-to-end code — a
 consumer cloning it gets 1/7.
 
 ### 3. `context/` stays a template, not facts
+
 `context/stack.md`, `project-context.md` etc. are documented as
 "fill-in templates"; most contain the schema, not project facts
 (`stack.md` is the template verbatim, `project-context.md` is 21 lines of
@@ -67,6 +70,7 @@ is untested here — the feature exists, but with no example project there is
 no evidence it runs end-to-end. Low risk, worth a note.
 
 ### 4. Playbooks are intentionally slim, but README/INDEX imply more
+
 `playbooks/*.md` are uniformly ~30 lines (scenario specifics + pitfalls +
 done-when) by design (commit `00c8c28` "scenario-rich playbooks"). None
 exceed 44 lines, so they're deltas over `playbooks/README.md` +
@@ -75,16 +79,19 @@ exceed 44 lines, so they're deltas over `playbooks/README.md` +
 format is actually a tight scenario-card. Not a bug — a clarity gap.
 
 ### 5. Standards layer is flat (no subdirs) unlike its peers
+
 `standards/{type}.md` files sit directly (e.g. `standards/seo/seo.md` is
 the only subdir; most are `standards/react/react.md`). Contrast `rules/`
 and `skills/` which are categorized. Trivial, but inconsistent with the
 "feature-based nesting" ethos in `folder-structure.md`.
 
 ## Metrics
+
 - 453 `*.md` files; 148 skills; 54 rules; 14 standards; 21 triggers (+INDEX);
   11 checklists. `npm run validate` green.
 
 ## Recommendation (next small batch, if continued)
+
 1. **Fix README inventory (#1)** — run `npm run manifest`, paste the
    output table into README, and reword the `examples` claim to
    "example topics (skeletons; `crud` is fully coded)". Pure truthfulness

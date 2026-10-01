@@ -44,5 +44,6 @@ whole behavior or use a headless lib.
   states verified in the browser.
 
 ## Done-when
+
 - The dropdown is operable keyboard-only with a screen reader announcing
   options, and matches the layout at viewport edges.

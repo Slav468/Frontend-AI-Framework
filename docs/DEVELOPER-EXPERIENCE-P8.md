@@ -5,6 +5,7 @@ FAIF exposes a deterministic, read-only diagnostics contract through `faif diagn
 ## Schema
 
 Every diagnostic result uses `schemaVersion: 1` and `diagnosticSchemaVersion: 1`. Individual findings have:
+
 - `code`
 - `severity`: `INFO | WARN | ERROR | BLOCKED`
 - `message`

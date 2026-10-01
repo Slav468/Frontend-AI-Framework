@@ -389,7 +389,6 @@ empty directory, which git cannot track at all, and the two `prompts/*.md` files
 (FAIF-DEAD-001) sit in a documented, counted layer where deleting them would force a
 `MANIFEST.json` / `README.md` regeneration — a content decision, not dead code.
 
-
 ### Changed — Adapter identity now has one canonical source
 
 `ARCHITECTURE-FULL-AUDIT.md` (FAIF-ARCH-001) found adapter identity declared in
@@ -631,8 +630,6 @@ verification, security and command failures keep their own codes.
 
 Covered by `scripts/test/e2e-real-agent.test.js` (ERA 5c/5d/5e), including the
 negative case that an ordinary error is not a provider refusal.
-
-
 
 The full lifecycle is now proven on the **installed** FAIF copy, not just on the
 framework checkout: `scripts/test/e2e-runtime-flow.test.js` installs FAIF into a
@@ -2023,7 +2020,9 @@ the runtime actually requires. Both are now derived, not hardcoded.
 - Documentation command: `/write-docs` + `workflows/writing/write-docs.md`
   (docs from confirmed context, not invention).
 - Agent-behavior policies: `policies/behavior/{anti-sycophancy,
+
 complexity-minimalism, verification-before-completion, test-driven}.md`
+
   - `triggers/behavior.yaml`.
 - `/debug` upgraded to systematic root-cause (reproduce → isolate → fix → verify).
 - Frontend skills layer (`skills/ui/*`, `skills/scss/*`): `frontend-design`

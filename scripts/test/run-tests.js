@@ -4119,3 +4119,118 @@ test("M7.3 the guides agree on the two things that were previously unstated", ()
 });
 
 // --- the report's numbers must match the tree. A module grows whenever it is
+// --- blank-line and final-newline rules: MD012, MD022, MD032, MD047.
+test("M8.1 mdcheck reports a heading with no blank line above or below", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "tight.md"),
+    ["# Title\n", "## Section\n", "Text.\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /heading needs a blank line below/);
+});
+
+test("M8.2 mdcheck reports a list with no blank line around it", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "glued.md"),
+    ["# Title\n", "\n", "Intro text.\n", "- first\n", "- second\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /list needs a blank line above/);
+});
+
+test("M8.3 mdcheck does not treat a wrapped list item as a new list", () => {
+  // A bullet that continues on an indented line, itself continued on a third,
+  // is one item. Judging each line against its neighbour reported a violation
+  // for the second and third lines of every wrapped bullet in the repository.
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "wrapped.md"),
+    [
+      "# Title\n",
+      "\n",
+      "- **First part**: continues here\n",
+      "  and continues again\n",
+      "- Second item\n",
+      "\n",
+      "After.\n",
+    ].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stdout, /list needs a blank line/);
+});
+
+test("M8.4 mdcheck does not judge YAML front matter as Markdown lists", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.mkdirSync(path.join(tmp, "personas"));
+  fs.writeFileSync(
+    path.join(tmp, "personas", "front.md"),
+    [
+      "---\n",
+      "name: Example\n",
+      "skills:\n",
+      "  - one/skill\n",
+      "  - two/skill\n",
+      "---\n",
+      "\n",
+      "# Example\n",
+      "\n",
+      "Text.\n",
+    ].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stdout, /list needs a blank line/);
+});
+
+test("M8.5 mdcheck requires exactly one newline at end of file", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  const file = path.join(tmp, "skills", "eof.md");
+  fs.writeFileSync(file, "# Title\n\nText.");
+  let r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /missing final newline/);
+  fs.writeFileSync(file, "# Title\n\nText.\n\n\n");
+  r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /more than one trailing newline/);
+});
+
+test("M8.6 blank lines inside a fence are content, not violations", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "fenced.md"),
+    [
+      "# Title\n",
+      "\n",
+      "```text\n",
+      "## not a heading\n",
+      "\n",
+      "\n",
+      "- not a list\n",
+      "```\n",
+      "\n",
+      "After.\n",
+    ].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is

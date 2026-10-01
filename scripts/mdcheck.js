@@ -78,6 +78,10 @@ function h1RuleApplies(p) {
 
 const problems = [];
 
+// A line that opens or closes a fenced block. The spacing rules treat these as
+// boundaries: a list may sit next to a fence without a blank line between them.
+const isFenceMarker = (trimmed) => /^(`{3,}|~{3,})/.test(trimmed);
+
 // Strip inline code spans so syntax examples inside `` ` `` don't trip checks.
 function stripInline(line) {
   return line.replace(/`[^`]*`/g, " ");
@@ -92,7 +96,8 @@ const PAIRED_TAGS = new Set([
 const tagRe = /<\/?([a-zA-Z][a-zA-Z0-9]*)((?:"[^"]*"|'[^']*'|[^"'>])*)>/g;
 
 function check(p) {
-  const lines = fs.readFileSync(p, "utf8").split(/\r?\n/);
+  const src = fs.readFileSync(p, "utf8");
+  const lines = src.split(/\r?\n/);
   let inFence = false;
   let fenceChar = "";
   let fenceLen = 0;
@@ -111,6 +116,20 @@ function check(p) {
 
   // Per-line text checks run outside fences with inline code stripped.
   const textLines = []; // { ln, text } for table grouping
+  const fenced = new Array(lines.length).fill(false); // true inside a fence or on a marker
+
+  // YAML front matter is not Markdown: its `- item` lines are bindings, not a
+  // list, so the spacing rules must not judge them. Roughly a third of our
+  // documents carry front matter, and treating it as a list produced a
+  // violation for every binding it declares.
+  if (lines[0].trim() === "---") {
+    for (let i = 1; i < lines.length; i++) {
+      if (lines[i].trim() === "---") {
+        for (let j = 0; j <= i; j++) fenced[j] = true;
+        break;
+      }
+    }
+  }
 
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i];
@@ -149,6 +168,11 @@ function check(p) {
         `${p}:${ln} hard tab${inFence ? ` in a ${fenceLang} block` : ""} — use spaces (TAB_OK_LANGUAGES exempts go/make)`,
       );
     }
+    // Record fence membership by real line index. The spacing rules below must
+    // judge a line against its true neighbours, not against a filtered list:
+    // dropping fence lines and pretending the rest are adjacent invents
+    // violations wherever a block sits next to a list.
+    fenced[i] = fenced[i] === true || inFence || isFenceMarker(trimmed);
     if (inFence) continue;
 
     const text = stripInline(raw);
@@ -242,6 +266,82 @@ function check(p) {
 
   for (const [tag, n] of Object.entries(tagStack)) {
     if (n !== 0) problems.push(`${p}: unbalanced <${tag}> tags (${n > 0 ? `${n} unclosed` : `${-n} extra closing`})`);
+  }
+
+  // ------------------------------------------------------- blank-line spacing
+  // MD012, MD022, MD032. Every line is judged against its real neighbours;
+  // a line inside a fence, and a fence marker itself, is a boundary the rules
+  // yield to rather than a candidate.
+  const isBlankAt = (i) => i >= 0 && i < lines.length && lines[i].trim() === "";
+  const isHeadingAt = (i) => i >= 0 && i < lines.length && /^#{1,6}\s+\S/.test(lines[i].trim());
+  const isListAt = (i) => i >= 0 && i < lines.length && /^\s*([-*+]|\d+[.)])\s+\S/.test(lines[i]);
+  const fencedAt = (i) => i < 0 || i >= lines.length || fenced[i] === true;
+
+  for (let i = 0; i < lines.length; i++) {
+    if (fenced[i]) continue;
+
+    // MD012: never two consecutive blank lines.
+    if (isBlankAt(i) && isBlankAt(i - 1) && fencedAt(i - 1) === false) {
+      problems.push(`${p}:${i + 1} multiple consecutive blank lines`);
+      continue;
+    }
+
+    if (isHeadingAt(i)) {
+      // MD022: a blank line above and below every heading. At the very top of a
+      // file there is nothing above, so the first heading is exempt.
+      if (i > 0 && !isBlankAt(i - 1) && fencedAt(i - 1) === false) {
+        problems.push(`${p}:${i + 1} heading needs a blank line above`);
+      }
+      if (isBlankAt(i + 1) === false && fencedAt(i + 1) === false) {
+        problems.push(`${p}:${i + 2} heading needs a blank line below`);
+      }
+    }
+  }
+
+  // MD032, as its own pass over list runs. A list item may wrap onto several
+  // indented continuation lines, so "is this line an item" does not locate the
+  // end of a list — membership has to carry forward, or every second line of a
+  // wrapped bullet looks like the start of a new list. Judging each line
+  // against its neighbour alone reported a violation for most wrapped bullets.
+  const inRun = new Array(lines.length).fill(false);
+  const runs = [];
+  let run = null;
+  for (let i = 0; i < lines.length; i++) {
+    if (fenced[i]) continue;
+    const indented = /^\s+\S/.test(lines[i]) && lines[i].trim() !== "";
+    const belongs = isListAt(i) || (indented && inRun[i - 1] === true);
+    inRun[i] = belongs;
+    if (belongs === false) {
+      if (run) {
+        runs.push(run);
+        run = null;
+      }
+      continue;
+    }
+    if (run) run.last = i;
+    else run = { first: i, last: i };
+  }
+  if (run) runs.push(run);
+
+  for (const r of runs) {
+    const before = r.first - 1;
+    const after = r.last + 1;
+    if (before >= 0 && !isBlankAt(before) && fencedAt(before) === false) {
+      problems.push(`${p}:${r.first + 1} list needs a blank line above`);
+    }
+    if (after < lines.length && !isBlankAt(after) && fencedAt(after) === false) {
+      problems.push(`${p}:${after + 1} list needs a blank line below`);
+    }
+  }
+
+  // MD047: exactly one trailing newline. stylecheck enforces this for .js
+  // only, so a Markdown file could end without one and nothing would say so.
+  if (src.length > 0) {
+    if (src.endsWith("\n\n")) {
+      problems.push(`${p}: more than one trailing newline at end of file`);
+    } else if (src.endsWith("\n") === false) {
+      problems.push(`${p}: missing final newline`);
+    }
   }
 
   if (inFence) problems.push(`${p}: unbalanced fence (${fenceChar})`);

@@ -30,6 +30,7 @@ The runtime never upgrades a deterministic `FAIL` to `PASS`. Rework is bounded b
 ## Agent adapter rule
 
 The adapter must:
+
 1. invoke routing/context before implementation;
 2. expose the handoff to the agent;
 3. require verification before declaring completion;

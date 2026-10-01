@@ -20,9 +20,11 @@ with aligned labels. Define tracks by intent, not by pixel archaeology.
 ## Method
 
 1. **Track patterns over magic numbers**: `repeat(auto-fill, minmax(240px,
+
 1fr))` for responsive card grids (no media queries needed), explicit
    `grid-template-columns` for fixed shells, `minmax()` for sidebar/content
    splits (`snippets/scss/container.scss` for page frames).
+
 2. **Name the areas** for page/component shells: `grid-template-areas`
    makes the layout readable and re-orderable per breakpoint by editing a
    string — reordering via area names beats re-parenting DOM for
