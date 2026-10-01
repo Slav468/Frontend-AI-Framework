@@ -3,7 +3,7 @@
   "default": true,
 
   "MD013": {
-    "line_length": 80,
+    "line_length": 150,
     "code_blocks": true,
     "tables": true,
     "headings": true,
@@ -12,6 +12,10 @@
 
   "MD024": {
     "siblings_only": true
+  },
+
+  "MD060": {
+    "style": "aligned"
   },
 
   "MD033": {

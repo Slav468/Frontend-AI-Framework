@@ -228,12 +228,12 @@ suite was waiting on subprocesses.
 Each suite already runs in its own `node --test` process against its own tmp fixtures
 and `FAIF_*` overrides, so they are now spawned concurrently with bounded fan-out:
 
-| Concurrency | contract suites | `npm test` |
-| --- | --- | --- |
-| 1 (previous) | 136.3 s | 177.1 s |
-| 2 | 82.2 s | 119.0 s |
-| **4 (default)** | **63.6 s** | **98.1 s** |
-| 8 | 59.1 s | — |
+|  Concurrency     |  contract suites |  `npm test`  |
+|  --------------- |  --------------- |  ----------  |
+|  1 (previous)    |  136.3 s         |  177.1 s     |
+|  2               |  82.2 s          |  119.0 s     |
+|  **4 (default)** |  **63.6 s**      |  **98.1 s**  |
+|  8               |  59.1 s          |  —           |
 
 4 is the default: past it the gain is ~7% for double the process pressure, and CI
 runners have fewer cores than a developer workstation. Set

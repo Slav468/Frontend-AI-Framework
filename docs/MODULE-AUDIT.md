@@ -208,13 +208,13 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 ### Runtime harness — ownership, long-run, integrity, audit — 5 modules, 578 lines
 
-| module                        | lines | role    | npm entry           | purpose                                                                                                                               |
-| ----------------------------- | ----- | ------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `runtime-payload.js`          | 371   | library | —                   | runtime-payload.js — reproducible runtime payload closure. An installed host must be able to \*run\* its runtime, which means shipp…  |
-| `runtime-long-run.js`         | 73    | entry   | runtime:long-run    | Deterministic long-running runtime harness. It exercises runtime ownership, timeout boundaries, and completion without invoking a…    |
-| `runtime-final-audit.js`      | 69    | entry   | runtime:final-audit | Final local runtime audit. This intentionally excludes real-agent and human gates. node scripts/runtime-final-audit.js…               |
-| `runtime-integrity.js`        | 61    | entry   | runtime:integrity   | FAIF Runtime Evidence Integrity v1 — hashes terminal runtime state and event evidence.                                                |
-| `runtime-long-run-fixture.js` | 4     | library | —                   | —                                                                                                                                     |
+| module                        | lines | role    | npm entry           | purpose                                                                                                                              |
+| ----------------------------- | ----- | ------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `runtime-payload.js`          | 371   | library | —                   | runtime-payload.js — reproducible runtime payload closure. An installed host must be able to \*run\* its runtime, which means shipp… |
+| `runtime-long-run.js`         | 73    | entry   | runtime:long-run    | Deterministic long-running runtime harness. It exercises runtime ownership, timeout boundaries, and completion without invoking a…   |
+| `runtime-final-audit.js`      | 69    | entry   | runtime:final-audit | Final local runtime audit. This intentionally excludes real-agent and human gates. node scripts/runtime-final-audit.js…              |
+| `runtime-integrity.js`        | 61    | entry   | runtime:integrity   | FAIF Runtime Evidence Integrity v1 — hashes terminal runtime state and event evidence.                                               |
+| `runtime-long-run-fixture.js` | 4     | library | —                   | —                                                                                                                                    |
 
 ### Feedback — store, lifecycle, CLI, triage — 3 modules, 1451 lines
 
@@ -226,12 +226,12 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 ### Context — engine, metrics, feedback hints — 4 modules, 461 lines
 
-| module                | lines | role    | npm entry       | purpose                                                                                                                            |
-| --------------------- | ----- | ------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `context-metrics.js`  | 169   | entry   | context:metrics | context-metrics.js — deterministic D6 quality metrics for selected FAIF context. Metrics: size, coverage, relevance, redundancy.   |
-| `context-engine.js`   | 147   | entry   | context:engine  | context-engine.js — deterministic context selector built on repo intelligence. Usage:                                              |
-| `context-quality.js`  | 115   | entry   | context:quality | Deterministic P2 Context Intelligence: thresholds, degradation detection and bounded optimization advice.                          |
-| `context-feedback.js` | 30    | library | —               | Deterministic feedback ledger: converts prior runtime outcomes into bounded context hints.                                         |
+| module                | lines | role    | npm entry       | purpose                                                                                                                          |
+| --------------------- | ----- | ------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `context-metrics.js`  | 169   | entry   | context:metrics | context-metrics.js — deterministic D6 quality metrics for selected FAIF context. Metrics: size, coverage, relevance, redundancy. |
+| `context-engine.js`   | 147   | entry   | context:engine  | context-engine.js — deterministic context selector built on repo intelligence. Usage:                                            |
+| `context-quality.js`  | 115   | entry   | context:quality | Deterministic P2 Context Intelligence: thresholds, degradation detection and bounded optimization advice.                        |
+| `context-feedback.js` | 30    | library | —               | Deterministic feedback ledger: converts prior runtime outcomes into bounded context hints.                                       |
 
 ### Eval harness and staleness — 2 modules, 276 lines
 

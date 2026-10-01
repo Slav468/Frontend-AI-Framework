@@ -84,14 +84,14 @@ integrity and events (`runtime-integrity.js`, `event-schema.js`), the evidence c
 
 ## 7. Optional modules
 
-| Module                | Why it is optional                                              | Why it still ships                                    |
-| --------------------- | --------------------------------------------------------------- | ----------------------------------------------------- |
-| `agent-executor.js`   | the lifecycle never calls it                                    | named by the host bootstrap as the execution bridge   |
-| `feedback-command.js` | same                                                            | named by the bootstrap for framework-level operations |
-| `feedback-store.js`   | same (store behind feedback-command)                            | required by feedback-command                          |
-| `memory.js`           | regression/learning read it as a _store_, not as a runtime call | a host capability                                     |
-| `rework-loop.js`      | the runtime reworks inline                                      | standalone CLI a host may run                         |
-| `report-gap.js`       | nothing in the lifecycle calls it                               | documented by the `/report-gap` host command          |
+|  Module                |  Why it is optional                                              |  Why it still ships                                     |
+|  --------------------- |  --------------------------------------------------------------- |  -----------------------------------------------------  |
+|  `agent-executor.js`   |  the lifecycle never calls it                                    |  named by the host bootstrap as the execution bridge    |
+|  `feedback-command.js` |  same                                                            |  named by the bootstrap for framework-level operations  |
+|  `feedback-store.js`   |  same (store behind feedback-command)                            |  required by feedback-command                           |
+|  `memory.js`           |  regression/learning read it as a _store_, not as a runtime call |  a host capability                                      |
+|  `rework-loop.js`      |  the runtime reworks inline                                      |  standalone CLI a host may run                          |
+|  `report-gap.js`       |  nothing in the lifecycle calls it                               |  documented by the `/report-gap` host command           |
 
 ## 8. Tooling modules
 
@@ -101,12 +101,12 @@ Benchmark (`benchmark.js`, `benchmark-matrix.js`), eval (`run-evals.js`,
 
 ## 9. Payload comparison
 
-|                                  |           Before |              After |
-| -------------------------------- | ---------------: | -----------------: |
-| payload (shipped)                |               62 |             **61** |
-| core closure                     |               55 |             **55** |
-| optional                         | unclassified (7) | **6** (classified) |
-| `missingScripts` / `coreMissing` |            0 / 0 |              0 / 0 |
+|                                   |  Before           |  After               |
+|  -------------------------------- |  ---------------: |  -----------------:  |
+|  payload (shipped)                |  62               |  **61**              |
+|  core closure                     |  55               |  **55**              |
+|  optional                         |  unclassified (7) |  **6** (classified)  |
+|  `missingScripts` / `coreMissing` |  0 / 0            |  0 / 0               |
 
 **Removed from hosts:** `dependency-guardrail.js` (1 module).
 **Retained in core:** all 55 — the lifecycle is unchanged.
