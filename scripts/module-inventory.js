@@ -208,9 +208,23 @@ function syncDoc(file) {
       continue;
     }
     const cell = mod.purpose ? escapeCell(mod.purpose) : "—";
-    if (cell === cells[4]) continue;
-    block[block.length - 1].cells[4] = cell;
-    updated++;
+    const row = block[block.length - 1];
+    // Role, line count and entry point are facts, not judgement: a module
+    // grows every time it is edited, and a stale count is how the family
+    // totals in the headings stop summing to the total above them.
+    const role = mod.status === "ORPHAN" ? "**ORPHAN**" : mod.status;
+    const fixes = [
+      [1, String(mod.lines)],
+      [2, role],
+      [3, mod.entryPoint || "—"],
+      [4, cell],
+    ];
+    for (const [col, value] of fixes) {
+      if (row.cells[col] !== value) {
+        row.cells[col] = value;
+        updated++;
+      }
+    }
   }
   flush();
 

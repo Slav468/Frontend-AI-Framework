@@ -3928,3 +3928,59 @@ test("M3.4 no document in the repository opens a fence without a language", () =
 });
 
 // --- module-inventory: the purpose column must describe a module, not quote
+// --- the report's numbers must match the tree. A module grows whenever it is
+// edited, so a hand-kept line count drifts the moment anyone touches a file.
+test("M4.1 every family heading matches the line counts under it", () => {
+  const { build } = require("../module-inventory.js");
+  const lines = fs.readFileSync(path.join(ROOT, "docs", "MODULE-AUDIT.md"), "utf8").split(/\r?\n/);
+  let declared = null;
+  let actual = 0;
+  let mods = 0;
+  const families = [];
+  for (const line of lines) {
+    const h = line.match(/^### .+ — (\d+) modules, (\d+) lines$/);
+    // A blank line sits between a heading and its table, so the block only
+    // ends at the next heading or at the end of the file.
+    if (h || (declared && !line.startsWith("|") && line.trim() !== "")) {
+      if (declared) families.push({ declared, actual, mods });
+      declared = null;
+      actual = 0;
+      mods = 0;
+      if (h) declared = { mods: Number(h[1]), lines: Number(h[2]) };
+      continue;
+    }
+    if (!declared) continue;
+    if (!/^\| `[^`]+\.js`/.test(line)) continue;
+    const cells = line.split(/(?<!\\)\|/).map((c) => c.trim());
+    actual += Number(cells[2]);
+    mods++;
+  }
+  if (declared) families.push({ declared, actual, mods });
+  assert.ok(families.length > 0, "expected family headings in the report");
+  for (const f of families) {
+    assert.equal(f.mods, f.declared.mods, `family declares ${f.declared.mods} modules, rows hold ${f.mods}`);
+    assert.equal(f.actual, f.declared.lines, `family declares ${f.declared.lines} lines, rows sum to ${f.actual}`);
+  }
+});
+
+test("M4.2 the module table covers every module and the totals agree with the inventory", () => {
+  const { build } = require("../module-inventory.js");
+  const report = build();
+  const text = fs.readFileSync(path.join(ROOT, "docs", "MODULE-AUDIT.md"), "utf8");
+  const listed = new Set();
+  let summed = 0;
+  for (const line of text.split(/\r?\n/)) {
+    if (!/^\| `[^`]+\.js`/.test(line)) continue;
+    const cells = line.split(/(?<!\\)\|/).map((c) => c.trim());
+    const name = cells[1].replace(/`/g, "");
+    listed.add(name);
+    const mod = report.modules.find((m) => m.name === name);
+    assert.ok(mod, `${name} is listed but absent from scripts/`);
+    assert.equal(Number(cells[2]), mod.lines, `${name}: report says ${cells[2]} lines, file has ${mod.lines}`);
+    summed += mod.lines;
+  }
+  assert.equal(listed.size, report.moduleCount, "every module must be listed exactly once");
+  assert.equal(summed, report.totalLines, "table total must equal the inventory total");
+});
+
+// --- module-inventory: the purpose column must describe a module, not quote
