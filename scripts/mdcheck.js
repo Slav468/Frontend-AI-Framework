@@ -101,6 +101,14 @@ function check(p) {
   const hLevels = [];
   const tagStack = {}; // tag name -> open count
 
+  // Reference-style links: `[text]` and `[text][ref]` open the same way a task
+  // marker does, so collect the definitions and use them to tell the two apart.
+  const refDefs = new Set();
+  for (const line of lines) {
+    const def = line.match(/^\[([^\]]+)\]:/);
+    if (def) refDefs.add(def[1]);
+  }
+
   // Per-line text checks run outside fences with inline code stripped.
   const textLines = []; // { ln, text } for table grouping
 
@@ -175,10 +183,11 @@ function check(p) {
     }
 
     // Task lists: only `- [ ]`, `- [x]`, `- [X]` are valid checkbox forms.
-    // A bullet that opens with a link — `- [text](url)` — is not a broken
-    // checkbox, so look at what follows the bracket before judging it.
+    // A bullet that opens with a link — `- [text](url)` or `- [ref]` — is not a
+    // broken checkbox. Inline links give themselves away with the bracket that
+    // follows; reference links are recognised by having a definition in the file.
     const task = text.match(/^\s*[-*+]\s+\[([^\]]*)\](.)?/);
-    const isLinkOrRef = task && (task[2] === "(" || task[2] === "[");
+    const isLinkOrRef = task && (task[2] === "(" || task[2] === "[" || refDefs.has(task[1]));
     if (task && !isLinkOrRef && ![" ", "x", "X"].includes(task[1])) {
       problems.push(`${p}:${ln} malformed checklist item: [${task[1]}] (use [ ], [x] or [X])`);
     }

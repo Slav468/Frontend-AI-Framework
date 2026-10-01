@@ -4048,9 +4048,11 @@ test("M6.1 mdcheck does not read a bullet that opens with a link as a task item"
       "\n",
       "- [A relative link](../policies/x.md) — trailing prose\n",
       "- [A reference link][ref]\n",
+      "- [A defined reference][other] — defined below\n",
       "- ![Alt](img.png)\n",
       "\n",
       "[ref]: https://example.com\n",
+      "[other]: https://example.org\n",
     ].join(""),
   );
   const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
