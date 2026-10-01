@@ -14,7 +14,7 @@ breaks and compaction. Governed by `policies/behavior/task-checkpoint.md`.
 
 ## Fill-in template
 
-```
+```txt
 Goal: <what "done" looks like, one line>
 Done: <completed steps, newest last>
 Next: <the single next step>

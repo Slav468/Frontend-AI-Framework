@@ -857,7 +857,7 @@ test("mdcheck passes on guide-syntax used correctly", () => {
       "\n",
       "Some text with <kbd>Ctrl</kbd> + <kbd>C</kbd>.\n",
       "\n",
-      "```\n",
+      "```txt\n",
       "code fence\n",
       "```\n",
       "\n",
@@ -3852,6 +3852,79 @@ test("M2.3 the real repo declares no include section that refscheck cannot place
   for (const section of ["policies", "rules", "skills", "standards", "workflows", "playbooks", "commands"]) {
     assert.match(src, new RegExp("\\n\\s+" + section + ": \\["), "layout is missing " + section);
   }
+});
+
+// --- module-inventory: the purpose column must describe a module, not quote
+// --- mdcheck: policies/markdown/markdown-policy.md requires a language on every
+// fence. Nothing checked it, so ten documents in the repository opened a fence
+// bare and rendered with no syntax highlighting.
+test("M3.1 mdcheck exits 1 on a fence without a language", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "bare.md"),
+    ["# Bare Fence\n", "\n", "```\n", "code\n", "```\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /fence without a language/);
+});
+
+test("M3.2 mdcheck accepts any language tag, and a tilde fence too", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "tagged.md"),
+    [
+      "# Tagged\n",
+      "\n",
+      "```ts\n",
+      "const a = 1;\n",
+      "```\n",
+      "\n",
+      "~~~yaml\n",
+      "a: 1\n",
+      "~~~\n",
+    ].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test("M3.3 mdcheck reads a three-backtick fence as content inside a four-backtick one", () => {
+  // CommonMark: the closing fence is at least as long as the opener. Treating
+  // ``` as a close desynchronises every fence after it, and the file that
+  // follows gets checked as if it were code.
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "nested.md"),
+    [
+      "# Nested\n",
+      "\n",
+      "````txt\n",
+      "```\n",
+      "## not a heading, it is inside the fence\n",
+      "```\n",
+      "````\n",
+      "\n",
+      "## Real Heading\n",
+      "\n",
+      "- [x] done\n",
+    ].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stdout, /unbalanced/);
+});
+
+test("M3.4 no document in the repository opens a fence without a language", () => {
+  const r = run("mdcheck.js");
+  assert.equal(r.status, 0, r.stdout);
+  assert.doesNotMatch(r.stdout, /fence without a language/);
 });
 
 // --- module-inventory: the purpose column must describe a module, not quote

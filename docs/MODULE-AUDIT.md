@@ -68,7 +68,7 @@ the installation contract would be skipped just as quietly. An include section
 the layout does not know is now reported with its reference count and the
 triggers carrying it, names the layout key to add, and exits 1:
 
-```
+```txt
 UNKNOWN INCLUDE SECTION(S) (1) — these refs were NOT checked:
  - checklists: 8 ref(s) in 1 trigger(s), no directory in the 'root' layout
    add 'checklists' to layouts.root in scripts/refscheck.js
@@ -96,9 +96,15 @@ misleading as missing the real ones.
   default, so a dangling skill reference degrades to a lower score rather than
   throwing. The router reads `skills/` only, so a playbook's `type:`-shaped
   frontmatter is not a gap.
-- **`mdcheck.js` tracks the fence character** — it opens on ` ` ```or`~~~`
+- **`mdcheck.js` tracks the fence character** — it opens on ` ``` ` or `~~~`
   and only closes on the same character, so a backtick fence is not closed by a
-  tilde one.
+  tilde one. It also compared only the character, not the length: CommonMark says
+  the closing fence is at least as long as the opener, so a ` ``` ` inside a
+  ` ```` ` block was read as its close, and every fence after it was misread.
+
+  Both are fixed: `mdcheck.js` now compares the length as well, and enforces the
+  language that `policies/markdown/markdown-policy.md` has always required. Ten
+  documents opened a fence bare, including one added by this audit.
 
 ## Known risks, not defects
 
@@ -124,7 +130,7 @@ by guesswork later.
 
 ## What a healthy state looks like here
 
-`node scripts/module-inventory.js --orphans` exits 0. `npm test` is 247/247.
+`node scripts/module-inventory.js --orphans` exits 0. `npm test` is 251/251.
 `npm run validate:fast` is 14/14. `node scripts/policy-index.js` reports no
 unregistered or missing policy. A truncated state file is distinguishable from an
 absent one. Every playbook a trigger references is checked.
