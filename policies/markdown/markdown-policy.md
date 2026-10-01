@@ -98,6 +98,17 @@ These are house rules, not Markdown requirements, and the config in
   link checking. The older `[//]: # (…)` form works in some static-site
   generators but not on GitHub, so it is not the portable choice here.
 
+## Scope of these rules
+
+1. **New documents follow these rules in full**, without exception.
+2. **Existing documents are corrected when they are worked on**, not in a sweep.
+   Reformatting a file nobody asked about produces a diff nobody can review,
+   which is the opposite of the diff-hygiene rules above.
+3. A sweep over many files is justified only when the change is mechanical and
+   reviewable in one pass. Re-aligning 185 tables was reverted for exactly this
+   reason: it closed nothing, it lengthened 217 lines, and it broke a test that
+   asserts on text the rewrite had moved.
+
 ## Framework files (skills, rules, standards, templates)
 
 1. **Start from a template, not a blank file.** Copy `templates/skill.md` for a
