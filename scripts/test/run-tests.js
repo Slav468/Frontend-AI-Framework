@@ -4234,3 +4234,104 @@ test("M8.6 blank lines inside a fence are content, not violations", () => {
 });
 
 // --- the report's numbers must match the tree. A module grows whenever it is
+// --- MD007, MD049, MD050, MD036: the rules that catch errors written by habit.
+test("M9.1 mdcheck reports a nested list that does not align to its parent", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "indent.md"),
+    ["# Title\n", "\n", "- parent\n", "    - child with four spaces\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /MD007/);
+});
+
+test("M9.2 a child of an ordered item aligns to that item's content column", () => {
+  // `2. ` is three characters wide, so the bullet under it needs three spaces.
+  // Demanding two everywhere reported every such list in the repository.
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "nested-ol.md"),
+    ["# Title\n", "\n", "1. parent\n", "   - child with three spaces\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test("M9.3 mdcheck reports mixed emphasis and strong styles", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "mixed.md"),
+    ["# Title\n", "\n", "This is _underscored_ and *asterisked*.\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /MD049/);
+});
+
+test("M9.4 bold italic in one marker passes, but the wrong style is reported", () => {
+  // `**both**` uses asterisk strong and underscore emphasis together, which is
+  // what MD050 and MD049 each expect. The trap was `___both___`, which
+  // satisfies one rule and breaks the other.
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "ok-style.md"),
+    ["# Title\n", "\n", "A phrase **_both_** in the middle of a sentence.\n"].join(""),
+  );
+  let r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+
+  fs.writeFileSync(
+    path.join(tmp, "skills", "ok-style.md"),
+    ["# Title\n", "\n", "A phrase **bold** and __also bold__ here.\n"].join(""),
+  );
+  r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /MD050/);
+});
+
+test("M9.5 mdcheck reports a whole paragraph written as a heading in emphasis", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "fake-heading.md"),
+    ["# Title\n", "\n", "**A section title in bold**\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /MD036/);
+});
+
+test("M9.6 labelled sentences and escaped markers are not fake headings", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "labels.md"),
+    [
+      "# Title\n",
+      "\n",
+      "**Baseline:** some value.\n",
+      "\n",
+      "A line explaining \\*not emphasis\\* in plain text.\n",
+      "\n",
+      "Paragraph opening with bold and closing **later**.\n",
+      "\n",
+      "***\n",
+    ].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stdout, /MD036|MD049/);
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is

@@ -12,7 +12,7 @@ host bootstrap text and the host-facing command layer — not from file names.
 `install-agent.js` ships `runtimePayload.plan(ROOT).scripts` — the closure of every
 declared entrypoint. Until now that closure had one undifferentiated list, so two
 different questions had the same answer: _"what does the lifecycle need?"_ and
-_"what may a host invoke?"_
+_“what may a host invoke?”_.
 
 ## 2. Problem
 

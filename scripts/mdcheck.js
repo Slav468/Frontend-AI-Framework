@@ -334,6 +334,90 @@ function check(p) {
     }
   }
 
+  // MD007: a nested list aligns to the content column of its parent item. The
+  // guides now say two spaces for a bullet under a bullet, and nothing here
+  // checked it — a document could contradict the rule it was told to follow.
+  const stack = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (fenced[i]) continue;
+    const m = lines[i].match(/^(\s*)([-*+]|\d+[.)])(\s+)\S/);
+    if (!m) {
+      // A blank line ends the current nesting level but keeps the outer ones.
+      if (isBlankAt(i)) stack.length = Math.min(stack.length, 1);
+      continue;
+    }
+    const indent = m[1].replace(/\t/g, "  ").length;
+    // Where the item's text starts. A child aligns to that, not to a fixed
+    // two: a bullet under `1. ` needs three spaces, because the ordered marker
+    // is three characters wide. Requiring two everywhere reports every such
+    // list in the repository.
+    const content = indent + m[2].length + m[3].length;
+    while (stack.length > 0 && stack[stack.length - 1].indent > indent) stack.pop();
+    const parent = stack.length > 0 ? stack[stack.length - 1] : null;
+    // Equal indent means a sibling of the open item, not a child of it.
+    if (parent === null || parent.indent === indent) {
+      stack.push({ indent, content });
+      continue;
+    }
+    if (indent !== parent.content) {
+      problems.push(`${p}:${i + 1} list indent ${indent}, expected ${parent.content} (MD007)`);
+    }
+    stack.push({ indent, content });
+  }
+
+  // MD049 / MD050: one emphasis marker and one strong marker per document.
+  // They are checked separately because they are separate rules, which is
+  // exactly the trap: `___text___` satisfies one and breaks the other.
+  let emphStyle = null;
+  let strongStyle = null;
+  for (let i = 0; i < lines.length; i++) {
+    if (fenced[i]) continue;
+    const text = stripInline(lines[i]);
+    if (text.trim() === "") continue;
+
+    // MD036: a whole paragraph in emphasis is a heading that was not marked up
+    // as one. It renders as body text and disappears from the document outline.
+    // Two exemptions, both matching markdownlint: the inner text may not
+    // contain the marker, so `**Label:** text **more**` is an ordinary
+    // paragraph; and emphasis ending in punctuation is a labelled sentence,
+    // not a heading.
+    const trim = text.trim();
+    const PUNCT = /[.,;:!?]$/;
+    const aloneAsterisk = trim.match(/^(\*{1,3})(\S[^*]*?\S)\1$/);
+    const aloneUnderscore = trim.match(/^(_{1,3})(\S[^_]*?\S)\1$/);
+    const asHeading = [aloneAsterisk, aloneUnderscore].find((m) => m && PUNCT.test(m[2]) === false);
+    if (asHeading) {
+      problems.push(`${p}:${i + 1} emphasis used instead of a heading (MD036)`);
+      continue;
+    }
+
+    // Mask strong spans first so `**text**` is not also read as emphasis.
+    let masked = text;
+    const strongAsterisk = /\*\*(?!\s)([^*]+?)(?<!\s)\*\*/g;
+    const strongUnderscore = /(?<![A-Za-z0-9_])__(?!\s)([^_]+?)(?<!\s)__(?![A-Za-z0-9_])/g;
+    for (const [re, kind] of [[strongAsterisk, "asterisk"], [strongUnderscore, "underscore"]]) {
+      if (re.test(masked) === false) continue;
+      if (strongStyle === null) strongStyle = kind;
+      else if (strongStyle !== kind) {
+        problems.push(`${p}:${i + 1} strong style is ${kind}, document uses ${strongStyle} (MD050)`);
+      }
+      masked = masked.replace(re, " ");
+    }
+
+    // A marker escaped with a backslash is literal text, not emphasis: the line
+    // explaining `\*not emphasis\*` must not be read as using the wrong style.
+    const emphAsterisk = /(?<![A-Za-z0-9*\\])\*(?!\s)([^*\n]+?)(?<!\s)\*(?![A-Za-z0-9*\\])/g;
+    const emphUnderscore = /(?<![A-Za-z0-9_])_(?!\s)([^_\n]+?)(?<!\s)_(?![A-Za-z0-9_])/g;
+    for (const [re, kind] of [[emphAsterisk, "asterisk"], [emphUnderscore, "underscore"]]) {
+      if (re.test(masked) === false) continue;
+      if (emphStyle === null) emphStyle = kind;
+      else if (emphStyle !== kind) {
+        problems.push(`${p}:${i + 1} emphasis style is ${kind}, document uses ${emphStyle} (MD049)`);
+      }
+      masked = masked.replace(re, " ");
+    }
+  }
+
   // MD047: exactly one trailing newline. stylecheck enforces this for .js
   // only, so a Markdown file could end without one and nothing would say so.
   if (src.length > 0) {

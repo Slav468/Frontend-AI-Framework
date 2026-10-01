@@ -1261,7 +1261,7 @@ the runtime actually requires. Both are now derived, not hardcoded.
 - `scripts/health.js` gained a fifth check, `[tag-drift]`: a `vX.Y.Z` release
   tag pointing at HEAD must match `package.json`'s version. This catches a tag
   placed by hand before `npm run release` finished — the release script stamps
-  the CHANGELOG section and bumps package.json/MANIFEST/README/USAGE _before_
+  the CHANGELOG section and bumps package.json/MANIFEST/README/USAGE *before*
   tagging, so a correctly tagged commit can never carry an older version. The
   check is skipped when HEAD carries no release tag (the normal state between
   releases) and when git metadata is unavailable (test fixtures). Three fixture
@@ -1398,7 +1398,7 @@ the runtime actually requires. Both are now derived, not hardcoded.
   guessing) instead of guessing. Wired into `triggers/behavior.yaml` and
   anchored in `skills/CONTRACT.md` step 5 (Implement) so every skill inherits
   it; cross-referenced from the clarify layer (`/clarify-task`, clarify-policy,
-  clarify-task workflow) which covers only task _start_.
+  clarify-task workflow) which covers only task *start*.
 - **EVAL-10 «Остановка для уточняющих вопросов»** — new catalog eval (6/6) that
   verifies the agent stops and asks mid-task when info is under-specified.
 
@@ -1532,7 +1532,7 @@ the runtime actually requires. Both are now derived, not hardcoded.
 ### Changed
 
 - **`scss/css-refactor` skill** — comparison canon for specificity-reducing
-  refactors: verify per _subject + applied states_, not full selector strings
+  refactors: verify per *subject + applied states*, not full selector strings
   (flattening `.card .icon` → `.icon` changes the chain by design).
 
 ### Fixed
@@ -1733,12 +1733,12 @@ the runtime actually requires. Both are now derived, not hardcoded.
   duplicate versions and versions not ahead of `package.json`; `--dry-run`
   previews without writing. Wired as `npm run release`, 5 fixture tests.
 - **`scripts/coverage.js`** — two gates wired into `npm run validate`:
-  - _Skill reachability_: every `skills/*.md` must be loadable by at least one
+  - *Skill reachability*: every `skills/*.md` must be loadable by at least one
     trigger. The audit found **45 orphan skills** unreachable by any trigger;
     all 45 are now wired into their domain triggers (api, architecture,
     debugging, nextjs, performance, react, review, scss, typescript, ui) —
     reachability is now 147/147.
-  - _Trigger token budget_: each trigger's resolved include set (rules +
+  - *Trigger token budget*: each trigger's resolved include set (rules +
     skills + standards + personas + workflows, plus `skills/CONTRACT.md` once)
     is measured (chars/4) against a 35k default, with a per-trigger
     `# budget:` override. Largest trigger today: ui ~10k tokens.
