@@ -175,8 +175,11 @@ function check(p) {
     }
 
     // Task lists: only `- [ ]`, `- [x]`, `- [X]` are valid checkbox forms.
-    const task = text.match(/^\s*[-*+]\s+\[([^\]]*)\]/);
-    if (task && ![" ", "x", "X"].includes(task[1])) {
+    // A bullet that opens with a link — `- [text](url)` — is not a broken
+    // checkbox, so look at what follows the bracket before judging it.
+    const task = text.match(/^\s*[-*+]\s+\[([^\]]*)\](.)?/);
+    const isLinkOrRef = task && (task[2] === "(" || task[2] === "[");
+    if (task && !isLinkOrRef && ![" ", "x", "X"].includes(task[1])) {
       problems.push(`${p}:${ln} malformed checklist item: [${task[1]}] (use [ ], [x] or [X])`);
     }
 

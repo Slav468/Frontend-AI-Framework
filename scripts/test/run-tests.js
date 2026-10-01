@@ -4034,3 +4034,41 @@ test("M5.4 no Markdown file in the repository carries a hard tab", () => {
 });
 
 // --- the report's numbers must match the tree. A module grows whenever it is
+// --- mdcheck task-list check: a bullet opening with a link is not a broken
+// checkbox. Found by docs/markdown-reference.md, where three bullets start
+// with `[text](url)` and all three were reported as malformed.
+test("M6.1 mdcheck does not read a bullet that opens with a link as a task item", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "link-bullets.md"),
+    [
+      "# Links\n",
+      "\n",
+      "- [A relative link](../policies/x.md) — trailing prose\n",
+      "- [A reference link][ref]\n",
+      "- ![Alt](img.png)\n",
+      "\n",
+      "[ref]: https://example.com\n",
+    ].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stdout, /malformed checklist/);
+});
+
+test("M6.2 mdcheck still reports a genuinely malformed task item", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "bad-task.md"),
+    ["# Tasks\n", "\n", "- [todo] not a checkbox state\n", "- [ ] fine\n", "- [x] also fine\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /malformed checklist item: \[todo\]/);
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is
