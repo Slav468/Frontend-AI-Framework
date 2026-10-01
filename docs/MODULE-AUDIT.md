@@ -76,6 +76,34 @@ misleading as missing the real ones.
 - **`yamlcheck` appears to ignore an empty `include:`** — a bad test of mine. The
   YAML nests references under sub-sections (`persona:`, `playbooks:`), so a
   direct search for list items finds nothing. The validator is correct.
+- **`route-task.js` reads frontmatter from missing files** — safe. Both
+  `parseFrontmatterFile` and `skillTier` guard with `existsSync` and return a
+  default, so a dangling skill reference degrades to a lower score rather than
+  throwing. The router reads `skills/` only, so a playbook's `type:`-shaped
+  frontmatter is not a gap.
+- **`mdcheck.js` tracks the fence character** — it opens on ``` ``` ``` or `~~~`
+  and only closes on the same character, so a backtick fence is not closed by a
+  tilde one.
+
+## Known risks, not defects
+
+Recorded so they are not rediscovered as surprises, and so nobody "fixes" them
+by guesswork later.
+
+- **`linkcheck.js` strips only backtick fences.** `mdcheck.js` handles both
+  characters, `linkcheck.js` only ```` ``` ````. No file uses `~~~` today, so
+  nothing is currently mis-scanned; the first document that does will have its
+  contents treated as prose.
+- **`mdcheck.js` treats any line containing `|` as a table row**, not only lines
+  that begin with one. Three documents have such prose today — a status list, a
+  pipeline example, a state machine. None sits directly under a separator row, so
+  no false positive fires today; one that did would be reported as a column
+  mismatch against a table it does not belong to.
+- **`refscheck.js` skips an include section it does not know** rather than
+  reporting it. That is what let `playbooks` go unchecked for so long, and it is
+  still the failure mode for the next section somebody adds.
+- **`mdcheck.js` covers README and CHANGELOG but not CONTRIBUTING.** `linkcheck.js`
+  lists CONTRIBUTING, so it is link-checked but not structure-checked.
 
 ## What a healthy state looks like here
 
