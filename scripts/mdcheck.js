@@ -11,6 +11,7 @@
 //   7. pipe tables: a separator row exists under the header, and every
 //      row keeps the header's column count (renders broken otherwise)
 //   8. paired inline HTML tags balance (`<kbd>`, `<table>`, `<tr>`, …)
+//   9. no hard tabs, except where the language makes them meaningful
 //
 // Usage: node scripts/mdcheck.js
 // Exit 0 = clean, 1 = problems found.
@@ -19,6 +20,15 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.resolve(__dirname, "..");
+
+// A tab is meaningful indentation in these languages, so a block of Go or a
+// Makefile cannot be space-converted without changing what it means. Every
+// other language indents with spaces, and a hard tab there is a typo that
+// survives review because nothing in the gate chain looks for one:
+// stylecheck's no-tabs-in-indent rule scans .js only, and markdownlint is not
+// wired into this repository.
+const TAB_OK_LANGUAGES = new Set(["go", "make", "makefile", "gmake", "cmake"]);
+
 const dirs = [
   "adapters",
   "commands",
@@ -86,6 +96,7 @@ function check(p) {
   let inFence = false;
   let fenceChar = "";
   let fenceLen = 0;
+  let fenceLang = "";
   let h1count = 0;
   const hLevels = [];
   const tagStack = {}; // tag name -> open count
@@ -111,13 +122,24 @@ function check(p) {
         inFence = true;
         fenceChar = ch;
         fenceLen = len;
+        fenceLang = info.toLowerCase();
         if (info === "") problems.push(`${p}:${ln} fence without a language (policy requires one)`);
       } else if (ch === fenceChar && len >= fenceLen && info === "") {
         inFence = false;
         fenceChar = "";
         fenceLen = 0;
+        fenceLang = "";
       }
       continue;
+    }
+
+    // Hard tabs. Checked before the `inFence` skip below, because tabs hide
+    // inside code blocks where the rest of the per-line checks do not run —
+    // which is where all 201 of them were found.
+    if (raw.includes("\t") && !TAB_OK_LANGUAGES.has(fenceLang)) {
+      problems.push(
+        `${p}:${ln} hard tab${inFence ? ` in a ${fenceLang} block` : ""} — use spaces (TAB_OK_LANGUAGES exempts go/make)`,
+      );
     }
     if (inFence) continue;
 

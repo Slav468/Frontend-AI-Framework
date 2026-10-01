@@ -22,20 +22,20 @@ Integrating design tokens (colors, spacing, typography) with React components.
 // ThemeContext.tsx (React 19: <Context> renders the provider, no .Provider;
 // on React <=18 use <ThemeContext.Provider> — see rules/frontend/react-18.md)
 interface Theme {
-	colors: Record<string, string>;
-	spacing: Record<string, string>;
+    colors: Record<string, string>;
+    spacing: Record<string, string>;
 }
 
 const ThemeContext = createContext<Theme>(null!);
 
 function ThemeProvider({
-	theme,
-	children,
+    theme,
+    children,
 }: {
-	theme: Theme;
-	children: ReactNode;
+    theme: Theme;
+    children: ReactNode;
 }) {
-	return <ThemeContext value={theme}>{children}</ThemeContext>;
+    return <ThemeContext value={theme}>{children}</ThemeContext>;
 }
 ```
 
@@ -84,23 +84,23 @@ $color-background: #ffffff !default;
 $space-md: 1rem !default;
 
 :root {
-	--color-primary: #{$color-primary};
-	--color-background: #{$color-background};
-	--space-md: #{$space-md};
+    --color-primary: #{$color-primary};
+    --color-background: #{$color-background};
+    --space-md: #{$space-md};
 }
 ```
 
 ```tsx
 // In component
 function Card({ children }: CardProps) {
-	return <div className={styles.card}>{children}</div>;
+    return <div className={styles.card}>{children}</div>;
 }
 ```
 
 ```scss
 .card {
-	background-color: var(--color-background, $color-background);
-	padding: var(--space-md, $space-md);
+    background-color: var(--color-background, $color-background);
+    padding: var(--space-md, $space-md);
 }
 ```
 
@@ -109,11 +109,11 @@ function Card({ children }: CardProps) {
 ```tsx
 // Runtime theme switch via CSS custom properties
 <button
-	onClick={() => {
-		document.documentElement.style.setProperty('--color-background', '#1a1a1a');
-	}}
+    onClick={() => {
+        document.documentElement.style.setProperty('--color-background', '#1a1a1a');
+    }}
 >
-	Toggle dark mode
+    Toggle dark mode
 </button>
 ```
 
@@ -122,22 +122,22 @@ function Card({ children }: CardProps) {
 ```typescript
 // Conditional token loading
 const themes = {
-	light: {
-		'--color-background': '#ffffff',
-		'--color-text': '#1a1a1a',
-	},
-	dark: {
-		'--color-background': '#1a1a1a',
-		'--color-text': '#ffffff',
-	},
+    light: {
+        '--color-background': '#ffffff',
+        '--color-text': '#1a1a1a',
+    },
+    dark: {
+        '--color-background': '#1a1a1a',
+        '--color-text': '#ffffff',
+    },
 };
 
 function ThemeLoader({ theme = 'light' }: { theme: 'light' | 'dark' }) {
-	useEffect(() => {
-		Object.entries(themes[theme]).forEach(([key, value]) => {
-			document.documentElement.style.setProperty(key, value);
-		});
-	}, [theme]);
+    useEffect(() => {
+        Object.entries(themes[theme]).forEach(([key, value]) => {
+            document.documentElement.style.setProperty(key, value);
+        });
+    }, [theme]);
 }
 ```
 

@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 20 330 |
+| total lines                               | 20 418 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -246,7 +246,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `benchmark-matrix.js` | 175   | entry | benchmark:matrix | benchmark-matrix.js — repeated baseline-vs-FAIF benchmark orchestration. It delegates actual coding to explicitly supplied agent…  |
 | `benchmark.js`        | 130   | entry | benchmark        | benchmark.js — reproducible baseline-vs-FAIF benchmark harness. It does not pretend to be an agent: callers provide implementatio… |
 
-### Core and validators — 94 modules, 13058 lines
+### Core and validators — 94 modules, 13146 lines
 
 | module                         | lines | role    | npm entry                 | purpose                                                                                                                               |
 | ------------------------------ | ----- | ------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -272,7 +272,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `gitignore-ensure.js`          | 230   | library | —                         | gitignore-ensure.js — keep a host project's .gitignore aligned with an install. WHY THIS EXISTS                                       |
 | `run-evals.js`                 | 226   | entry   | evals:run                 | run-evals.js — run harness for the eval catalog (docs/evals/). Gives the catalog a measurable loop: a checkpoint list and a recor…    |
 | `evidence.js`                  | 215   | entry   | evidence                  | FAIF evidence advisory dispatcher (C1 consolidation, group 2/5). Absorbs eight v2.12-v2.23 modules behind one CLI file:               |
-| `mdcheck.js`                   | 228   | entry   | validate                  | mdcheck — structural markdown validation, aligned with docs/markdown-basics.md (syntax reference) and docs/markdown-style.md (pro…    |
+| `mdcheck.js`                   | 250   | entry   | validate                  | mdcheck — structural markdown validation, aligned with docs/markdown-basics.md (syntax reference) and docs/markdown-style.md (pro…    |
 | `skillify-data.js`             | 197   | library | —                         | Per-category guidance embedded into collapsed skill deltas. Keys = first path segment under skills/.                                  |
 | `onboard.js`                   | 195   | entry   | onboard                   | scripts/onboard.js — interactive interview for a new project: asks about the stack the auto-detector could not determine, then ru…    |
 | `linkcheck.js`                 | 181   | entry   | validate                  | linkcheck — verify internal markdown links and inline-code .md references. refscheck verifies triggers/\*.yaml includes; this clos…   |
@@ -284,7 +284,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `rework-loop.js`               | 157   | entry   | verify:loop               | Verification -> Feedback -> Trigger -> Rework orchestration loop (standalone). This loop is the entrypoint documented for a host…     |
 | `release-readiness.js`         | 140   | entry   | release:readiness         | Release readiness is a gate report, not a benchmark or agent simulator. It was previously a list: every gate with `requiresExtern…    |
 | `config-adapter-contract.js`   | 137   | library | —                         | Config Adapter Contract v1 — translates the canonical EffectiveConfiguration (produced by config-resolver.js) into one agent's na…    |
-| `module-inventory.js`          | 273   | library | —                         | scripts/module-inventory.js — inventory of scripts/, and the facts the module audit report is derived from.                           |
+| `module-inventory.js`          | 339   | library | —                         | scripts/module-inventory.js — inventory of scripts/, and the facts the module audit report is derived from.                           |
 | `experiment.js`                | 132   | entry   | experiment                | FAIF experiment advisory dispatcher (C1 consolidation, group 1/5). Absorbs five v2.17-v2.20 modules behind one CLI file:              |
 | `lib.js`                       | 131   | library | —                         | lib.js — programmatic API over the framework tooling (roadmap v1.4). External tools (CI jobs, editors, dashboards) can require th…    |
 | `project-content.js`           | 131   | library | —                         | project-content.js — the three-state reconciliation between the canonical root and an adapter's native projection.                    |

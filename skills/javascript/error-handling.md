@@ -20,22 +20,22 @@ Strategies for robust error handling in JavaScript applications.
 ```javascript
 // ✅ Good: structured approach
 try {
-	const data = await fetchData();
-	processResult(data);
+    const data = await fetchData();
+    processResult(data);
 } catch (error) {
-	if (isNetworkError(error)) {
-		showMessage('Connection failed. Please try again.');
-	} else {
-		logError(error);
-		showMessage('Something went wrong.');
-	}
+    if (isNetworkError(error)) {
+        showMessage('Connection failed. Please try again.');
+    } else {
+        logError(error);
+        showMessage('Something went wrong.');
+    }
 }
 
 // ❌ Avoid: empty catch blocks
 try {
-	riskyOperation();
+    riskyOperation();
 } catch {
-	// silently swallowed — impossible to debug
+    // silently swallowed — impossible to debug
 }
 ```
 
@@ -46,11 +46,11 @@ try {
 
 ```javascript
 class ApiError extends Error {
-	constructor(message, status, context) {
-		super(message);
-		this.status = status;
-		this.context = context;
-	}
+    constructor(message, status, context) {
+        super(message);
+        this.status = status;
+        this.context = context;
+    }
 }
 ```
 

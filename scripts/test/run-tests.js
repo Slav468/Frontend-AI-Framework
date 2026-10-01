@@ -3779,7 +3779,7 @@ test("M1.3 module-inventory --sync is idempotent and leaves no code in the repor
     encoding: "utf8",
   });
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /synced 0 purpose cells/, "a committed report must already be in sync");
+  assert.match(r.stdout, /synced 0 /, "a committed report must already be in sync");
   // The regression itself: no require() call may appear in a purpose cell.
   for (const line of fs.readFileSync(doc, "utf8").split("\n")) {
     if (!/^\| `\S+\.js`/.test(line)) continue;
@@ -3984,3 +3984,53 @@ test("M4.2 the module table covers every module and the totals agree with the in
 });
 
 // --- module-inventory: the purpose column must describe a module, not quote
+// --- mdcheck rule 9: hard tabs. stylecheck's no-tabs-in-indent scans .js
+// only, so 201 hard tabs sat in eleven Markdown files for two months and only
+// an external markdownlint ever reported them.
+test("M5.1 mdcheck exits 1 on a hard tab inside a fenced block", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "tabs.md"),
+    ["# Tabs\n", "\n", "```ts\n", "const a = {\n", "\tx: 1,\n", "};\n", "```\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /hard tab/);
+});
+
+test("M5.2 mdcheck exits 1 on a hard tab in prose", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "prose-tabs.md"),
+    ["# Prose\n", "\n", "- item\n", "  \tindented with a tab\n", "- second\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /hard tab/);
+});
+
+test("M5.3 mdcheck permits hard tabs where the language makes them meaningful", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  // Go indents with tabs; converting them would change the example.
+  fs.writeFileSync(
+    path.join(tmp, "skills", "go.md"),
+    ["# Go\n", "\n", "```go\n", "func main() {\n", "\tif true {\n", "\t\tprintln(1)\n", "\t}\n", "}\n", "```\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stdout, /hard tab/);
+});
+
+test("M5.4 no Markdown file in the repository carries a hard tab", () => {
+  const r = run("mdcheck.js");
+  assert.equal(r.status, 0, r.stdout);
+  assert.doesNotMatch(r.stdout, /hard tab/);
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is

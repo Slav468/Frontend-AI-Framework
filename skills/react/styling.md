@@ -19,7 +19,7 @@ Patterns for styling React components with CSS, SCSS, and CSS-in-JS.
 import styles from './Button.module.scss';
 
 function Button({ children }: ButtonProps) {
-	return <button className={styles.root}>{children}</button>;
+    return <button className={styles.root}>{children}</button>;
 }
 ```
 
@@ -99,20 +99,20 @@ function ProgressBar({ progress }: { progress: number }) {
 import styles from './Card.module.scss';
 
 function Card({ children }: CardProps) {
-	return <div className={styles.card}>{children}</div>;
+    return <div className={styles.card}>{children}</div>;
 }
 ```
 
 ```scss
 .card {
-	padding: var(--space-sm, 0.5rem);
+    padding: var(--space-sm, 0.5rem);
 
-	@include breakpoint(md) {
-		padding: var(--space-lg, 1rem);
-	}
+    @include breakpoint(md) {
+        padding: var(--space-lg, 1rem);
+    }
 
-	@include breakpoint(lg) {
-		padding: var(--space-xl, 1.5rem);
-	}
+    @include breakpoint(lg) {
+        padding: var(--space-xl, 1.5rem);
+    }
 }
 ```

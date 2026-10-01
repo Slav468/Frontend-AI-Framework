@@ -231,8 +231,74 @@ function syncDoc(file) {
   if (missing.length > 0) {
     throw new Error("modules in the report are absent from scripts/: " + missing.join(", "));
   }
-  fs.writeFileSync(file, out.join("\n"));
+
+  const doc = refreshShapeTotal(out.join("\n"), () => updated);
+  fs.writeFileSync(file, refreshHeadings(doc, () => updated));
   return updated;
+}
+
+/**
+ * Rewrite the "— N modules, M lines" tail of every family heading from the rows
+ * beneath it.
+ *
+ * The grouping is hand judgement, but the counts are arithmetic over rows this
+ * script just rewrote. Leaving them by hand means editing any module makes the
+ * heading disagree with the table directly below it — which is exactly the
+ * drift the table was introduced to remove.
+ */
+function refreshHeadings(text, bump) {
+  const lines = text.split("\n");
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const h = lines[i].match(/^(### .+ — )(\d+)( modules, )(\d+)( lines)$/);
+    if (!h) {
+      out.push(lines[i]);
+      continue;
+    }
+    let mods = 0;
+    let lineSum = 0;
+    for (let j = i + 1; j < lines.length; j++) {
+      if (lines[j].startsWith("### ")) break;
+      const row = lines[j].match(/^\| `[^`]+\.js`/);
+      if (!row) continue;
+      const cells = lines[j].split(/(?<!\\)\|/).map((c) => c.trim());
+      const n = Number(cells[2]);
+      if (Number.isFinite(n)) {
+        mods++;
+        lineSum += n;
+      }
+    }
+    if (mods === 0 || (mods === Number(h[2]) && lineSum === Number(h[4]))) {
+      out.push(lines[i]);
+      continue;
+    }
+    out.push(h[1] + mods + h[3] + lineSum + h[5]);
+    bump();
+  }
+  return out.join("\n");
+}
+
+/**
+ * The "total lines" row of the Shape table is the same arithmetic one level up:
+ * the sum of the family rows. Leaving it by hand is the same drift in a
+ * different cell.
+ */
+function refreshShapeTotal(text, bump) {
+  const sum = text.split("\n").reduce((acc, line) => {
+    const h = line.match(/^### .+ — \d+ modules, (\d+) lines$/);
+    return acc + (h ? Number(h[1]) : 0);
+  }, 0);
+  return text.replace(
+    /(\| total lines +\| +)([\d ]+)( \|)/,
+    (m, head, current, tail) => {
+      // Compare digits, not the padded cell: spacing around the number is
+      // alignment, the number is the fact.
+      if (Number(current.replace(/ /g, "")) === sum) return m;
+      bump();
+      const grouped = String(sum).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      return head + grouped + tail;
+    },
+  );
 }
 
 function main() {
@@ -249,7 +315,7 @@ function main() {
   } else if (args.includes("--sync")) {
     const file = path.join(ROOT, "docs", "MODULE-AUDIT.md");
     const n = syncDoc(file);
-    console.log(`synced ${n} purpose cells in docs/MODULE-AUDIT.md`);
+    console.log(`synced ${n} cells/headings in docs/MODULE-AUDIT.md (line counts, role, entry point, purpose, family totals)`);
   } else {
     console.log(`scripts/: ${report.moduleCount} modules, ${report.totalLines} lines`);
     console.log(`  entry points: ${report.entries}   libraries: ${report.libraries}   orphans: ${report.orphans.length}`);
