@@ -3808,3 +3808,50 @@ test("M1.4 every table row in the module audit has the column count its header d
     assert.equal(cells.length, expected, "ragged table row: " + line.slice(0, 90));
   }
 });
+// --- refscheck: a section the layout does not know used to be skipped in
+// silence, which is how 37 `playbooks` references went unchecked. The section
+// must now be reported rather than ignored.
+test("M2.1 refscheck exits 1 on an include section absent from the layout", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "refscheck.js");
+  fs.mkdirSync(path.join(tmp, "triggers"));
+  fs.mkdirSync(path.join(tmp, "checklists"));
+  fs.writeFileSync(
+    path.join(tmp, "triggers", "unknown-section.yaml"),
+    "include:\n  checklists:\n    - some-checklist\n",
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "refscheck.js"), tmp, "root"], { encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /UNKNOWN INCLUDE SECTION/);
+  assert.match(r.stdout, /checklists/);
+  // The message must say what to do, not merely that something is wrong.
+  assert.match(r.stdout, /add 'checklists' to layouts\.root/);
+});
+
+test("M2.2 refscheck still passes a section that is known to the layout", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "refscheck.js");
+  fs.mkdirSync(path.join(tmp, "triggers"));
+  fs.mkdirSync(path.join(tmp, "policies"));
+  fs.writeFileSync(path.join(tmp, "policies", "known.md"), "---\nname: x\n---\n");
+  fs.writeFileSync(
+    path.join(tmp, "triggers", "known-section.yaml"),
+    "include:\n  policies:\n    - known\n",
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "refscheck.js"), tmp, "root"], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout);
+  assert.doesNotMatch(r.stdout, /UNKNOWN INCLUDE SECTION/);
+});
+
+test("M2.3 the real repo declares no include section that refscheck cannot place", () => {
+  const r = run("refscheck.js", [".", "root"]);
+  assert.equal(r.status, 0, r.stdout);
+  assert.doesNotMatch(r.stdout, /UNKNOWN INCLUDE SECTION/);
+  // Every layer a trigger may reference is covered by the layout table.
+  const src = fs.readFileSync(path.join(SCRIPTS, "refscheck.js"), "utf8");
+  for (const section of ["policies", "rules", "skills", "standards", "workflows", "playbooks", "commands"]) {
+    assert.match(src, new RegExp("\\n\\s+" + section + ": \\["), "layout is missing " + section);
+  }
+});
+
+// --- module-inventory: the purpose column must describe a module, not quote

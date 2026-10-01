@@ -62,6 +62,21 @@ the layout table. 37 references across 30 playbooks were unchecked — all resol
 today, but a rename would have failed silently. Adding the section took the
 checked count from 286 to 323; a deliberately broken reference is now caught.
 
+**The silent skip itself is now gone** (`refscheck.js`). Adding the section fixed
+this one layer and left the failure mode intact: the next layer somebody adds to
+the installation contract would be skipped just as quietly. An include section
+the layout does not know is now reported with its reference count and the
+triggers carrying it, names the layout key to add, and exits 1:
+
+```
+UNKNOWN INCLUDE SECTION(S) (1) — these refs were NOT checked:
+ - checklists: 8 ref(s) in 1 trigger(s), no directory in the 'root' layout
+   add 'checklists' to layouts.root in scripts/refscheck.js
+```
+
+Verified by pointing a trigger at a real but unmapped layer. The repo declares no
+such section today, so the gate is green as it stands.
+
 ## Checked and found sound
 
 Not every suspicious pattern was a defect, and saying otherwise would be as
@@ -102,12 +117,14 @@ by guesswork later.
 - **`refscheck.js` skips an include section it does not know** rather than
   reporting it. That is what let `playbooks` go unchecked for so long, and it is
   still the failure mode for the next section somebody adds.
+
+  Closed below: an unknown section is now reported and exits 1.
 - **`mdcheck.js` covers README and CHANGELOG but not CONTRIBUTING.** `linkcheck.js`
   lists CONTRIBUTING, so it is link-checked but not structure-checked.
 
 ## What a healthy state looks like here
 
-`node scripts/module-inventory.js --orphans` exits 0. `npm test` is 240/240.
+`node scripts/module-inventory.js --orphans` exits 0. `npm test` is 247/247.
 `npm run validate:fast` is 14/14. `node scripts/policy-index.js` reports no
 unregistered or missing policy. A truncated state file is distinguishable from an
 absent one. Every playbook a trigger references is checked.
