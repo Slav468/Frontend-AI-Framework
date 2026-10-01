@@ -9,6 +9,13 @@ const fs = require('fs'), path = require('path');
 //               .cline copy where policies live under rules/policies and
 //               commands under prompts/commands)
 
+// Every section a trigger may reference, mapped to where it lives.
+//
+// `playbooks` was missing here while ten triggers referenced it. Unknown sections
+// are skipped silently (see the `!sectionDirs[section]` guard below), so those 37
+// references were never checked: all of them resolve today, but renaming one
+// playbook would have failed silently. A layer listed in
+// config/agent-installation-v1.json and referenced by a trigger belongs here.
 const layouts = {
   root: {
     policies: ['policies'],
@@ -18,6 +25,7 @@ const layouts = {
     persona: ['personas'],
     personas: ['personas'],
     workflows: ['workflows'],
+    playbooks: ['playbooks'],
     commands: ['commands'],
   },
   cline: {
@@ -31,6 +39,7 @@ const layouts = {
     persona: ['personas'],
     personas: ['personas'],
     workflows: ['workflows'],
+    playbooks: ['playbooks', 'rules/playbooks'],
     commands: ['prompts/commands', 'commands'],
   },
 };
