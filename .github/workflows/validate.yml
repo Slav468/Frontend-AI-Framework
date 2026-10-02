@@ -31,6 +31,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # mdcheck reads its MD060 baseline from origin/main so the table debt
+          # already sitting in the read-only audit reports is grandfathered
+          # instead of failing the run. The default shallow fetch has no
+          # origin/main on a pull_request: the baseline came back empty and all
+          # 135 inherited violations failed this step. Full history is ~3 MiB.
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
