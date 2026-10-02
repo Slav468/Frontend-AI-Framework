@@ -82,11 +82,11 @@ automatically, or parks for an explicit operator trigger.** Everything else —
 acceptance, the attempt budget, and "only verification resolves an issue" — is
 mode-independent on purpose, so no mode can weaken a safety limit.
 
-| Mode | On verification FAIL | On a second FAIL | Agent called automatically? |
-| ---- | -------------------- | ----------------- | -------------------------- |
-| `AUTO` | rework | rework again, until PASS | yes |
-| `AUTO_ONCE` | one rework | `WAITING_FOR_REWORK` | once only |
-| `MANUAL` | `WAITING_FOR_REWORK` | `WAITING_FOR_REWORK` | never |
+| Mode        | On verification FAIL | On a second FAIL         | Agent called automatically? |
+| ----------- | -------------------- | ------------------------ | --------------------------- |
+| `AUTO`      | rework               | rework again, until PASS | yes                         |
+| `AUTO_ONCE` | one rework           | `WAITING_FOR_REWORK`     | once only                   |
+| `MANUAL`    | `WAITING_FOR_REWORK` | `WAITING_FOR_REWORK`     | never                       |
 
 `AUTO` is the default, so behaviour is unchanged unless a mode is chosen:
 

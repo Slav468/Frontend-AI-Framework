@@ -199,6 +199,22 @@ function md060Violations(lines) {
         break;
       }
     }
+    // The data rows, measured exactly as the live check measures them. A
+    // baseline that only knew about separators reported every pre-existing body
+    // row as new the day the row check was added — the file had not changed, the
+    // check had, and that reads as 100+ regressions in a document nobody edited.
+    for (let j = i + 1; j < lines.length; j++) {
+      const row = lines[j].trim();
+      if (!row.startsWith("|") || !/\S/.test(row) || isSep(row)) break;
+      const r = cells(row);
+      if (r.length !== s.length) continue;
+      for (let c = 0; c < s.length; c++) {
+        if (r[c].length !== s[c].length) {
+          out.push(`${table}|${c}`);
+          break;
+        }
+      }
+    }
   }
   return out;
 }

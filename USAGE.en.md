@@ -427,8 +427,8 @@ but not every task deserves the same model:
 
 | Script                                     | Purpose                                                                                              |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `npm run validate`                         | all 14 content + policy validators in one command                                                     |
-| `npm run validate:fast`                    | blocking release gate — the same 14 validators (`scripts/validate-parallel.js`)                     |
+| `npm run validate`                         | all 14 content + policy validators in one command                                                    |
+| `npm run validate:fast`                    | blocking release gate — the same 14 validators (`scripts/validate-parallel.js`)                      |
 | `npm run validate:cline`                   | refscheck for the cline layout                                                                       |
 | `npm run install:agent -- <adapter> [dir]` | install the framework into an agent's project                                                        |
 | `npm run install:cline [-- --global]`      | Cline install (+ automatic export; `--global` exports the core tier only)                            |
@@ -880,11 +880,11 @@ automatically, or parks until an explicit trigger.** Acceptance, the attempt
 budget, and the rule that only verification resolves an issue are
 mode-independent, so no mode can weaken a safety limit.
 
-| Mode | First FAIL | Second FAIL | Agent called automatically? |
-| ---- | ---------- | ----------- | -------------------------- |
-| `AUTO` | rework | rework again, until PASS | yes |
-| `AUTO_ONCE` | one rework | `WAITING_FOR_REWORK` | once only |
-| `MANUAL` | `WAITING_FOR_REWORK` | `WAITING_FOR_REWORK` | never |
+| Mode        | First FAIL           | Second FAIL              | Agent called automatically? |
+| ----------- | -------------------- | ------------------------ | --------------------------- |
+| `AUTO`      | rework               | rework again, until PASS | yes                         |
+| `AUTO_ONCE` | one rework           | `WAITING_FOR_REWORK`     | once only                   |
+| `MANUAL`    | `WAITING_FOR_REWORK` | `WAITING_FOR_REWORK`     | never                       |
 
 The default is `AUTO`, so behaviour is unchanged until a mode is chosen
 explicitly. Precedence: **CLI `--rework-mode` → config → `AUTO`**

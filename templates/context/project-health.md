@@ -11,11 +11,11 @@ and what is still open.
 
 ## Required information
 
-| Field | What to record |
-| ----- | -------------- |
-| Gates | command, result, date last run |
-| Known limitations | what is deliberately not fixed, and why |
-| Open findings | reproducible defect with evidence |
+| Field             | What to record                                        |
+| ----------------- | ----------------------------------------------------- |
+| Gates             | command, result, date last run                        |
+| Known limitations | what is deliberately not fixed, and why               |
+| Open findings     | reproducible defect with evidence                     |
 | Resolved findings | what was found, how it was fixed, how it was verified |
 
 ## Confirmed facts

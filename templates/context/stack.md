@@ -14,18 +14,18 @@ Give version-sensitive work a grounded starting point instead of model priors.
 
 ## Required information
 
-| Area | What to record | Where the fact comes from |
-| ---- | -------------- | -------------------------- |
-| Framework | routing/UI framework | `package.json` dependencies |
-| Language | language + strictness | `tsconfig.json` / `package.json` |
-| Styling | approach + token source | stylesheet entrypoints |
-| State (server / client) | library + where it is configured | `package.json` + code |
-| Data / ORM | driver + migrations | `package.json` + config |
-| Auth | library + adapter | `package.json` + config |
-| Testing | runner + runner command | `package.json` scripts |
-| Package manager | name | lockfile present in the repo |
-| Runtime | Node/npm constraint | `.nvmrc` or `package.json` engines, plus `node -v` |
-| Versions policy | `follow package.json` / `pinned by user (<what>)` / `latest stable` | user decision |
+| Area                  | What to record                         | Where the fact comes from |
+| --------------------- | -------------------------------------- | ------------------------- |
+| Framework             | routing/UI framework                   | `package.json`            |
+| Language              | language + strictness                  | `tsconfig.json`           |
+| Styling               | approach + token source                | stylesheet entrypoints    |
+| State (server/client) | library + where it is configured       | `package.json` + code     |
+| Data / ORM            | driver + migrations                    | `package.json` + config   |
+| Auth                  | library + adapter                      | `package.json` + config   |
+| Testing               | runner + runner command                | `package.json` scripts    |
+| Package manager       | name                                   | lockfile in the repo      |
+| Runtime               | Node/npm constraint                    | `.nvmrc`, `package.json`  |
+| Versions policy       | `follow package.json` / `pinned (<x>)` | user decision             |
 
 ## Confirmed facts
 

@@ -63,11 +63,11 @@ faif agent current
 
 ### Global vs project
 
-| Scope         | What it holds                                                        | Typical use |
-| ------------- | -------------------------------------------------------------------- | ----------- |
-| Global        | the mandatory `core` skill tier + the shared runtime bootstrap        | one copy, shared by all your projects |
-| Project       | the framework layers and runtime for a single repository               | versioned with the project |
-| Agent-native  | the instruction / command / skill files the agent actually loads (e.g. `.cline/`, `.github/`) | written per agent |
+| Scope        | What it holds                                       | Typical use                      |
+| ------------ | --------------------------------------------------- | -------------------------------- |
+| Global       | the mandatory `core` skill tier + shared bootstrap  | one copy, shared by all projects |
+| Project      | the framework layers and runtime for one repository | versioned with the project       |
+| Agent-native | the instruction / command / skill files loaded      | written per agent                |
 
 FAIF separates a **global daily-use baseline** from **project configuration**:
 the global install exports only the mandatory `core` tier so an agent UI stays
@@ -80,13 +80,13 @@ contract: [docs/AGENT-INSTALLATION-CONTRACT.md](docs/AGENT-INSTALLATION-CONTRACT
 
 ## Supported agents
 
-| Adapter   | Executable     | Project install lands in             | Model |
-| --------- | -------------- | ------------------------------------ | ----- |
-| `cline`   | `cline`        | `<project>/.cline/`                  | layer copy + global-only skills |
-| `claude`  | `claude`       | `<project>/.claude/`                 | layer copy |
-| `cursor`  | `cursor-agent` | `<project>/.cursor/`                 | layer copy |
-| `codex`   | `codex`        | `<project>/.agents/framework/`       | layer copy |
-| `gemini`  | `gemini`       | `<project>/.gemini/framework/`       | layer copy |
+| Adapter   | Executable     | Project install lands in             | Model                              |
+| --------- | -------------- | ------------------------------------ | ---------------------------------- |
+| `cline`   | `cline`        | `<project>/.cline/`                  | layer copy + global-only skills    |
+| `claude`  | `claude`       | `<project>/.claude/`                 | layer copy                         |
+| `cursor`  | `cursor-agent` | `<project>/.cursor/`                 | layer copy                         |
+| `codex`   | `codex`        | `<project>/.agents/framework/`       | layer copy                         |
+| `gemini`  | `gemini`       | `<project>/.gemini/framework/`       | layer copy                         |
 | `copilot` | `copilot`      | `<project>/.github/` + `~/.copilot/` | **native-config-only** (see below) |
 
 Two things to keep straight:
@@ -119,13 +119,13 @@ DETECTED`, re-run the install — do not hand-edit installed files.
 FAIF does **not** claim a proven full lifecycle with a real external agent.
 Current, factual state:
 
-| What | Status |
-| ---- | ------ |
-| Internal end-to-end runtime tests | covered, green |
-| Real-agent E2E harness (`npm run test:e2e:real-agent`) | green against a **simulated** agent |
-| Real Copilot process | **reached**, but stopped by the provider: `HTTP 402`, `code: quota_exceeded` |
-| A full `Task → … → PASS` run with a real agent | **not proven** |
-| Cursor (`cursor-agent`) | CLI not installed, so it could not be exercised |
+| What                                                   | Status                                                                       |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Internal end-to-end runtime tests                      | covered, green                                                               |
+| Real-agent E2E harness (`npm run test:e2e:real-agent`) | green against a **simulated** agent                                          |
+| Real Copilot process                                   | **reached**, but stopped by the provider: `HTTP 402`, `code: quota_exceeded` |
+| A full `Task → … → PASS` run with a real agent         | **not proven**                                                               |
+| Cursor (`cursor-agent`)                                | CLI not installed, so it could not be exercised                              |
 
 The launch infrastructure exists and is tested against a simulator; a successful
 end-to-end run against a real agent has not completed. The recorded blocker is
@@ -201,20 +201,20 @@ These documents explicitly preserve the host-owned boundary for real coding-agen
 
 ## Tooling
 
-| Command                                      | Purpose                                                        |
-| -------------------------------------------- | -------------------------------------------------------------- |
-| `npm run validate`                              | all 14 content + policy validators, sequential                  |
-| `npm run validate:fast`                         | blocking release gate — the same 14 validators                  |
-| `npm run health`                             | repo health: scripts, version drift, manifest sync, artifacts  |
-| `npm test`                                   | validator test suite                                           |
-| `npm run evals:check` / `npm run evals:run`  | validate eval tasks / run the reference-task harness           |
-| `npm run report-gap`                         | log a framework gap discovered in real usage (`docs/gaps.md`)  |
-| `npm run onboard`                            | interactive interview → fills `context/stack.md` + deep detect |
-| `npm run coverage:html`                      | HTML coverage dashboard → `docs/coverage-report.html`          |
-| `npm run adr "<Title>"`                      | create a numbered ADR in `docs/adr/`                           |
-| `npm run context:detect`                     | auto-fill `context/stack.md` from the project's `package.json` |
-| `npm run release -- --changelog <section>`   | move conventional commits into a CHANGELOG section             |
-| `npm run export:cline-skills`                | convert skills to the Cline UI format (`--tier core\|all`)     |
+| Command                                     | Purpose                                                        |
+| ------------------------------------------- | -------------------------------------------------------------- |
+| `npm run validate`                          | all 14 content + policy validators, sequential                 |
+| `npm run validate:fast`                     | blocking release gate — the same 14 validators                 |
+| `npm run health`                            | repo health: scripts, version drift, manifest sync, artifacts  |
+| `npm test`                                  | validator test suite                                           |
+| `npm run evals:check` / `npm run evals:run` | validate eval tasks / run the reference-task harness           |
+| `npm run report-gap`                        | log a framework gap discovered in real usage (`docs/gaps.md`)  |
+| `npm run onboard`                           | interactive interview → fills `context/stack.md` + deep detect |
+| `npm run coverage:html`                     | HTML coverage dashboard → `docs/coverage-report.html`          |
+| `npm run adr "<Title>"`                     | create a numbered ADR in `docs/adr/`                           |
+| `npm run context:detect`                    | auto-fill `context/stack.md` from the project's `package.json` |
+| `npm run release -- --changelog <section>`  | move conventional commits into a CHANGELOG section             |
+| `npm run export:cline-skills`               | convert skills to the Cline UI format (`--tier core\|all`)     |
 
 Full command reference: [USAGE.md](USAGE.md) (RU) · [USAGE.en.md](USAGE.en.md) (EN).
 
@@ -222,10 +222,10 @@ Full command reference: [USAGE.md](USAGE.md) (RU) · [USAGE.en.md](USAGE.en.md) 
 
 | Layer       | Purpose                                               | Count     |
 | ----------- | ----------------------------------------------------- | --------- |
-| policies/   | always-on, non-negotiable                             | 26 files |
+| policies/   | always-on, non-negotiable                             | 26 files  |
 | triggers/   | topic routing (paths/keywords) + INDEX                | 23 files  |
 | context/    | project facts (fill-in templates + sourcing)          | 13 files  |
-| commands/   | `/`-style task entry points                           | 22 files |
+| commands/   | `/`-style task entry points                           | 22 files  |
 | rules/      | coding & process rules (enriched library)             | 56 files  |
 | standards/  | verifiable quality standards                          | 14 files  |
 | personas/   | expert-reviewer perspectives                          | 19 files  |
