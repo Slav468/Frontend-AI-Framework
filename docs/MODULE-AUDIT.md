@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 20 704 |
+| total lines                               | 20 854 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -290,7 +290,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `benchmark-matrix.js` | 175   | entry | benchmark:matrix | benchmark-matrix.js — repeated baseline-vs-FAIF benchmark orchestration. It delegates actual coding to explicitly supplied agent…  |
 | `benchmark.js`        | 130   | entry | benchmark        | benchmark.js — reproducible baseline-vs-FAIF benchmark harness. It does not pretend to be an agent: callers provide implementatio… |
 
-### Core and validators — 94 modules, 13432 lines
+### Core and validators — 95 modules, 13582 lines
 
 | module                         | lines | role    | npm entry                 | purpose                                                                                                                               |
 | ------------------------------ | ----- | ------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -326,6 +326,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `policy-index.js`              | 166   | library | —                         | scripts/policy-index.js — the bridge from a reported rule id to the canonical document that defines it.                               |
 | `refscheck.js`                 | 182   | entry   | validate                  | refscheck — verify that every include ref in triggers/\*.yaml resolves against the layer directories (run alongside fmcheck/mdchec…   |
 | `rework-loop.js`               | 157   | entry   | verify:loop               | Verification -> Feedback -> Trigger -> Rework orchestration loop (standalone). This loop is the entrypoint documented for a host…     |
+| `workspace-check.js`           | 149   | entry   | validate                  | workspace-check.js — flag temporary files left in the working tree. WHY THIS EXISTS                                                   |
 | `release-readiness.js`         | 140   | entry   | release:readiness         | Release readiness is a gate report, not a benchmark or agent simulator. It was previously a list: every gate with `requiresExtern…    |
 | `config-adapter-contract.js`   | 137   | library | —                         | Config Adapter Contract v1 — translates the canonical EffectiveConfiguration (produced by config-resolver.js) into one agent's na…    |
 | `module-inventory.js`          | 339   | library | —                         | scripts/module-inventory.js — inventory of scripts/, and the facts the module audit report is derived from.                           |
@@ -340,7 +341,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `adapter-runtime.js`           | 106   | library | —                         | Generate the compact, agent-native FAIF runtime bootstrap for supported hosts. Adapter identity (labels, runtime roots, bootstrap…    |
 | `memory.js`                    | 106   | entry   | memory:init               | memory.js — deterministic FAIF v2 memory manager. Usage:                                                                              |
 | `learning-loop.js`             | 105   | entry   | learning:analyze          | FAIF Decision + Regression Learning Loop v2.10. Analyzes execution/review evidence into bounded candidates. It never silently         |
-| `validate-parallel.js`         | 101   | entry   | validate:fast             | scripts/validate-parallel.js — the release-gate validator set, run in two phases. SCOPE: this is the BLOCKING RELEASE GATE (confi…    |
+| `validate-parallel.js`         | 102   | entry   | validate:fast             | scripts/validate-parallel.js — the release-gate validator set, run in two phases. SCOPE: this is the BLOCKING RELEASE GATE (confi…    |
 | `knowledge-depth-metrics.js`   | 98    | library | —                         | All .md files of the repository (git-tracked + untracked, no duplicates). The .md filter is done in JS, not by piping git output…     |
 | `secure-command.js`            | 96    | library | —                         | A backslash only escapes when it precedes a quote, whitespace or another backslash. Everywhere else — notably in Windows paths su…    |
 | `replication.js`               | 93    | entry   | replication               | FAIF replication advisory dispatcher (C1 consolidation, group 3/5). Absorbs three v2.21-v2.23 modules behind one CLI file:            |

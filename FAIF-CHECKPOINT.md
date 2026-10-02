@@ -26,8 +26,8 @@ Nothing is staged. No commit was created by this task.
 
 ## 2. Current task inventory
 
-| Task                                              |                 Files | Status         | Verification                                   |
-| ------------------------------------------------- | --------------------: | -------------- | ---------------------------------------------- |
+| Task                                            |                 Files | Status         | Verification                                   |
+| ----------------------------------------------- | --------------------: | -------------- | ---------------------------------------------- |
 | GROUP A — FAIF-SEC-001 shell injection          |          4 + 2 shared | COMPLETE       | 11-test security suite green; npm test 236/236 |
 | GROUP B — agent-agnostic E2E + provider refusal |          6 + 3 shared | COMPLETE       | 16-test E2E suite green (foreignModules = 0)   |
 | GROUP C — FAIF-ARCH-001 canonical registry      |                     8 | COMPLETE       | 7-test registry suite green                    |
@@ -47,25 +47,25 @@ changes from more than one task; the owning hunks are named.
 | File                                            |   + |   - | Owning task                                                                                                                | Type           | Depends on                               |
 | ----------------------------------------------- | --: | --: | -------------------------------------------------------------------------------------------------------------------------- | -------------- | ---------------------------------------- |
 | `scripts/agent-fallback.js`                     |  29 |   3 | **A**                                                                                                                      | production     | `secure-command.js` (unchanged)          |
-| `scripts/runtime.js`                            |   1 |   1 | **A** — call-site `(file,args,options)`                                                                                  | production     | `agent-fallback.js`                      |
+| `scripts/runtime.js`                            |   1 |   1 | **A** — call-site `(file,args,options)`                                                                                    | production     | `agent-fallback.js`                      |
 | `scripts/test/agent-fallback-security.test.js`  | 273 |   0 | **A** NEW                                                                                                                  | test           | `agent-fallback.js`, `secure-command.js` |
 | `scripts/test/e2e-real-agent.js`                | 407 |  49 | **B** (harness refactor, ~380 ln) + **C** (hunk 1 only, ~27 ln: `readAdapterSpecsFromRegistry`) SHARED                     | test           | C hunk needs `adapter-registry.js`       |
 | `scripts/test/e2e-real-agent.test.js`           | 377 |   0 | **B** NEW                                                                                                                  | test           | `e2e-real-agent.js`                      |
-| `docs/REAL-AGENT-READINESS.md`                  |  49 |   1 | **B**                                                                                                                      | docs           | —                                      |
-| `commands/doctor.md`                            |   1 |   1 | **B** — adds copilot to the install hint                                                                                 | docs           | —                                      |
+| `docs/REAL-AGENT-READINESS.md`                  |  49 |   1 | **B**                                                                                                                      | docs           | —                                        |
+| `commands/doctor.md`                            |   1 |   1 | **B** — adds copilot to the install hint                                                                                   | docs           | —                                        |
 | `scripts/doctor.js`                             |   6 |   2 | **C** (hunk 1: `ADAPTER_ROOTS` derived) + **B** (hunk 2: copilot in install message) SHARED                                | production     | C hunk needs `adapter-registry.js`       |
 | `scripts/install-agent.js`                      |  16 |  10 | **B** (hunk 1: usage comment) + **C** (hunks 2-4: registry require, `ADAPTER_OVERRIDES`, `SKIP_LAYERS_PER_PROJECT`) SHARED | production     | C hunks need `adapter-registry.js`       |
-| `scripts/adapter-registry.js`                   | 263 |   0 | **C** NEW (canonical; `layers.cline.commands` is also D)                                                                   | production     | —                                      |
-| `scripts/agent-paths.js`                        |   8 |  93 | **C** — `AGENTS` table deleted, now `agentsView()`                                                                       | production     | `adapter-registry.js`                    |
-| `scripts/adapter-runtime.js`                    |   9 |  17 | **C** — `LABELS`/`DEFAULT_ROOTS`/`SPECS` now derived                                                                     | production     | `adapter-registry.js`                    |
+| `scripts/adapter-registry.js`                   | 263 |   0 | **C** NEW (canonical; `layers.cline.commands` is also D)                                                                   | production     | —                                        |
+| `scripts/agent-paths.js`                        |   8 |  93 | **C** — `AGENTS` table deleted, now `agentsView()`                                                                         | production     | `adapter-registry.js`                    |
+| `scripts/adapter-runtime.js`                    |   9 |  17 | **C** — `LABELS`/`DEFAULT_ROOTS`/`SPECS` now derived                                                                       | production     | `adapter-registry.js`                    |
 | `scripts/test/adapter-registry.test.js`         | 176 |   0 | **C** NEW                                                                                                                  | test           | registry + all 4 consumers               |
 | `scripts/test/run-tests.js`                     |  10 |   2 | **A** (1 line) + **B** (1 line) + **C** (5 lines) + **E** (1 line) SHARED                                                  | test           | C part needs `adapter-registry.js`       |
-| `USAGE.md`                                      |  22 |   0 | **F**                                                                                                                      | docs           | —                                      |
-| `USAGE.en.md`                                   |  21 |   0 | **F**                                                                                                                      | docs           | —                                      |
-| `docs/LITE-HOST-INSTALL.md`                     |   4 |   4 | **C** — payload counts 61 to 62, 55 to 56                                                                                | docs           | C payload growth                         |
-| `docs/EVIDENCE-COHORT-AUDIT.md`                 |   1 |   1 | **C** — payload count 61 to 62                                                                                           | docs           | C payload growth                         |
+| `USAGE.md`                                      |  22 |   0 | **F**                                                                                                                      | docs           | —                                        |
+| `USAGE.en.md`                                   |  21 |   0 | **F**                                                                                                                      | docs           | —                                        |
+| `docs/LITE-HOST-INSTALL.md`                     |   4 |   4 | **C** — payload counts 61 to 62, 55 to 56                                                                                  | docs           | C payload growth                         |
+| `docs/EVIDENCE-COHORT-AUDIT.md`                 |   1 |   1 | **C** — payload count 61 to 62                                                                                             | docs           | C payload growth                         |
 | `scripts/test/runtime-payload-boundary.test.js` |  98 |   0 | **E** NEW                                                                                                                  | test           | `runtime.js`, `runtime-payload.js`       |
-| `CHANGELOG.md`                                  | 188 |   1 | **A** + **B** + **C** + **D** + **E** + **F** + **G** — six `###` sections SHARED (7-way)                                | docs           | all groups                               |
+| `CHANGELOG.md`                                  | 188 |   1 | **A** + **B** + **C** + **D** + **E** + **F** + **G** — six `###` sections SHARED (7-way)                                  | docs           | all groups                               |
 | `ARCHITECTURE-FULL-AUDIT.md`                    | 798 |   0 | **H** NEW; contains A's status update, E/F/G resolutions, C's batch log SHARED (4-way)                                     | audit artifact | all groups                               |
 
 ### Untracked file inventory (all intentional)
@@ -228,14 +228,14 @@ Verification: markdown/link/stylecheck via npm run validate
 
 ### Files that legitimately belong to more than one commit
 
-| File                             | Commits             | Split required                          | Mechanism                                                                           |
-| -------------------------------- | ------------------- | --------------------------------------- | ----------------------------------------------------------------------------------- |
+| File                             | Commits             | Split required                        | Mechanism                                                                           |
+| -------------------------------- | ------------------- | ------------------------------------- | ----------------------------------------------------------------------------------- |
 | `CHANGELOG.md`                   | 1,2,3,4,5,6,7       | **Yes** — 7 contiguous `###` sections | Each section is self-contained under `1.5.2 (unreleased)`; stage section by section |
 | `scripts/test/run-tests.js`      | 1,2,3,5             | **Yes** — 4 discrete line groups      | Separate hunks already: L1554/L1557 (C), L3097 (B), L3099 (A), L3101-3103 (C + E)   |
 | `scripts/test/e2e-real-agent.js` | 2,3                 | **Yes** — 2 groups                    | Hunk 1 (registry reader, C) vs the rest (B)                                         |
 | `scripts/doctor.js`              | 2,3                 | **Yes** — 2 hunks                     | Hunk 1 `ADAPTER_ROOTS` (C), hunk 2 copilot message (B)                              |
 | `scripts/install-agent.js`       | 2,3,4               | **Yes** — 4 hunks                     | Hunk 1 usage comment (B), hunks 2-4 registry (C, and C+D)                           |
-| `ARCHITECTURE-FULL-AUDIT.md`     | 7 (reports 1,3,5,6) | No                                      | Committed whole, last                                                               |
+| `ARCHITECTURE-FULL-AUDIT.md`     | 7 (reports 1,3,5,6) | No                                    | Committed whole, last                                                               |
 
 ### Ordering constraints (hard)
 
@@ -316,11 +316,11 @@ Focused suites, run individually, all green:
 | `agent-fallback-security`  | pass                                                    |
 | `adapter-registry`         | pass                                                    |
 | `runtime-payload-boundary` | pass                                                    |
-| — subtotal, new suites   | **48 pass / 0 fail**                                    |
+| — subtotal, new suites     | **48 pass / 0 fail**                                    |
 | `e2e-real-agent`           | pass                                                    |
 | `agent-contract`           | pass                                                    |
 | `windows-bare-command`     | pass                                                    |
-| — subtotal               | **36 pass / 0 fail**                                    |
+| — subtotal                 | **36 pass / 0 fail**                                    |
 | `copilot-installation`     | **39 pass / 0 fail**                                    |
 | `agent-installation`       | **41 pass / 0 fail** (with `agent-detection-readiness`) |
 
@@ -334,13 +334,13 @@ functional code at all.
 From `ARCHITECTURE-FULL-AUDIT.md` (section 24 findings list, verified by reading
 the file back):
 
-| Finding                                    | Severity | Status                                       |
-| ------------------------------------------ | -------- | -------------------------------------------- |
-| FAIF-SEC-001 command injection             | HIGH     | **RESOLVED** (1.5.2)                         |
-| FAIF-ARCH-001 adapter identity duplication | HIGH     | **RESOLVED** (cleanup batch)                 |
+| Finding                                    | Severity | Status                                     |
+| ------------------------------------------ | -------- | ------------------------------------------ |
+| FAIF-SEC-001 command injection             | HIGH     | **RESOLVED** (1.5.2)                       |
+| FAIF-ARCH-001 adapter identity duplication | HIGH     | **RESOLVED** (cleanup batch)               |
 | FAIF-ARCH-002 experiment.js in payload     | MEDIUM   | **NOT APPLICABLE** — finding was incorrect |
-| FAIF-CFG-001 Cline prompts/commands        | MEDIUM   | **RESOLVED**                                 |
-| FAIF-CFG-002 undocumented env vars         | LOW      | **RESOLVED**                                 |
+| FAIF-CFG-001 Cline prompts/commands        | MEDIUM   | **RESOLVED**                               |
+| FAIF-CFG-002 undocumented env vars         | LOW      | **RESOLVED**                               |
 | FAIF-ARCH-003 missing adapters/copilot/    | LOW      | **NOT APPLICABLE** — not required          |
 
 Tally in the report: **13 findings — 5 open, 6 resolved, 2 not applicable**;
@@ -348,11 +348,11 @@ Tally in the report: **13 findings — 5 open, 6 resolved, 2 not applicable**;
 
 ### Unresolved (5 open + 2 INFO)
 
-| ID                            | Severity | Summary                                                                    |
-| ----------------------------- | -------- | -------------------------------------------------------------------------- |
+| ID                            | Severity | Summary                                                                  |
+| ----------------------------- | -------- | ------------------------------------------------------------------------ |
 | FAIF-CROSS-001 / FAIF-SEC-005 | LOW      | `knowledge-depth-metrics.js` uses POSIX `grep` — will not run on Windows |
 | FAIF-SEC-004                  | LOW      | `scripts/dev.js` uses `exec(cmd)` (shell) — developer-local              |
-| FAIF-GIT-001                  | LOW      | `tmp-diag2.js` empty directory, not covered by `.gitignore`                |
+| FAIF-GIT-001                  | LOW      | `tmp-diag2.js` empty directory, not covered by `.gitignore`              |
 
 ---
 
@@ -387,8 +387,8 @@ Total changed files: 21  (15 modified + 6 untracked)
 Total added lines  : 2757 (of which 1985 are new files, 772 are edits)
 ```
 
-| Proposed commit              | Files | Added | Assessment                                                                                                                                                                                            |
-| ---------------------------- | ----: | ----: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Proposed commit            | Files | Added | Assessment                                                                                                                                                                                            |
+| -------------------------- | ----: | ----: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1 — security (SEC-001)     |     5 |  ~304 | Reasonable: 1 production file, 1 call site, 1 new test, 2 partial                                                                                                                                     |
 | 2 — E2E + provider refusal |     8 |  ~429 | **Largest.** Justified: one inseparable harness rewrite + its test + 3 consumer touch-ups. Splitting the harness from its test would leave the suite unregistered                                     |
 | 3 — canonical registry     |    11 |  ~283 | Large by file count but coherent: 1 new module + 5 migrated consumers + 1 test + 2 doc count fixes. Separating the doc counts from the module that changed them would leave docs wrong at that commit |

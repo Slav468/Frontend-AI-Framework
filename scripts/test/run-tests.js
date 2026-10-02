@@ -4507,3 +4507,57 @@ test("R10.3 an untracked scratch file in the root does not fail the gate", () =>
 });
 
 // --- the report's numbers must match the tree. A module grows whenever it is
+// --- policies/behavior/workspace-cleanliness says to delete what you created.
+// Written rules are forgotten; this script exists because the leftovers are
+// invisible — `git status` shows them among other untracked entries, and nothing
+// else in the chain looks. Each test pins one shape this repo has actually
+// produced, because a false positive on a real file is worse than the leftover.
+test("W10.1 workspace-check reports a leftover and exits 1", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "workspace-check.js");
+  gitInit(tmp);
+  fs.writeFileSync(path.join(tmp, "README.md"), "# R\n\nText.\n");
+  gitAdd(tmp);
+  fs.writeFileSync(path.join(tmp, "_probe.js"), "// scratch\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "workspace-check.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, "a scratch file must fail the gate");
+  assert.match(r.stdout, /_probe\.js/);
+  assert.match(r.stdout, /workspace-cleanliness/, "the report must point at the rule");
+});
+
+test("W10.2 workspace-check is quiet on a clean tree with someone's draft in it", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "workspace-check.js");
+  gitInit(tmp);
+  fs.writeFileSync(path.join(tmp, "README.md"), "# R\n\nText.\n");
+  gitAdd(tmp);
+  // An untracked draft that is not scratch must not be reported. The policy says
+  // never delete a file you did not create, and a gate that flags drafts trains
+  // people to delete them.
+  fs.writeFileSync(path.join(tmp, "my-notes.md"), "# Notes\n\nSomething in progress.\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "workspace-check.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, "an untracked non-scratch draft must pass: " + r.stdout + r.stderr);
+  assert.match(r.stdout, /clean/);
+});
+
+test("W10.3 workspace-check says TRACKED when a leftover has been git added", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "workspace-check.js");
+  gitInit(tmp);
+  fs.writeFileSync(path.join(tmp, "README.md"), "# R\n\nText.\n");
+  fs.writeFileSync(path.join(tmp, "_probe.js"), "// scratch\n");
+  gitAdd(tmp); // committed by accident — worse than untracked
+  const r = spawnSync(node, [path.join(tmp, "scripts", "workspace-check.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /TRACKED/, "an accidentally committed leftover must be called out as such");
+});
+
+test("W10.4 workspace-check survives a directory that is not a git repository", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "workspace-check.js");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "workspace-check.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, "no git must not fail the gate: " + r.stdout + r.stderr);
+  assert.match(r.stdout, /not a git repository/);
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is

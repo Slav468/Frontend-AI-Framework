@@ -222,7 +222,7 @@ Full command reference: [USAGE.md](USAGE.md) (RU) · [USAGE.en.md](USAGE.en.md) 
 
 | Layer       | Purpose                                               | Count     |
 | ----------- | ----------------------------------------------------- | --------- |
-| policies/   | always-on, non-negotiable                             | 25 files |
+| policies/   | always-on, non-negotiable                             | 26 files |
 | triggers/   | topic routing (paths/keywords) + INDEX                | 23 files  |
 | context/    | project facts (fill-in templates + sourcing)          | 13 files  |
 | commands/   | `/`-style task entry points                           | 22 files |

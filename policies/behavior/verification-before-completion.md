@@ -31,10 +31,11 @@ claims."
    state it and the risk, rather than pretending it passed.
 
 6. **Re-read the full diff at the final gate.** Verification is not only running
-   checks: before declaring done, re-read your own complete diff — debug
-   leftovers (`console.log`, scratch files), unintended files and scope creep
-   are removed or explicitly explained (mid-skill this is step 7 Review; this
-   rule makes it non-skippable at the completion gate).
+   checks: before declaring done, re-read your own complete diff — unintended
+   files and scope creep are removed or explicitly explained (mid-skill this is
+   step 7 Review; this rule makes it non-skippable at the completion gate).
+   Temporary files left on disk are governed by `behavior/workspace-cleanliness`,
+   which this rule points at rather than restates.
 
 ## Application
 
