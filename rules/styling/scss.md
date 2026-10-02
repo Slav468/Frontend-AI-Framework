@@ -11,21 +11,28 @@ Conventions for projects using SCSS/Sass.
 
 ## Variables
 
-- **SCSS variables use `!default`** so they can be overridden: `$color-primary: #0066dd !default;`. This makes them safe to redeclare in theme configs and prevents accidental overwrites.
-- **SCSS variables carry a sensible fallback value** — the `!default` value is the safe default when no override is provided.
-- **Prefer CSS custom properties for runtime theming** (see `rules/styling/css.md` Variables section); SCSS variables are build-time only. Use SCSS variables for math, breakpoints, and values that don't change per theme.
-- **When a SCSS variable feeds into a `var()` call, the custom property gets the fallback**: `color: var(--color-text, $color-text)` — the SCSS value becomes the CSS fallback, bridging build-time and runtime.
+- **SCSS variables use `!default`** so they can be overridden:
+  `$color-primary: #0066dd !default;`. This makes them safe to redeclare in theme
+  configs and prevents accidental overwrites.
+- **SCSS variables carry a sensible fallback value** — the `!default` value is
+  the safe default when no override is provided.
+- **Prefer CSS custom properties for runtime theming** (see the Variables
+  section of `rules/styling/css.md`); SCSS variables are build-time only. Use
+  SCSS variables for math, breakpoints, and values that don't change per theme.
+- **When a SCSS variable feeds into a `var()` call, the custom property gets
+  the fallback**: `color: var(--color-text, $color-text)` — the SCSS value
+  becomes the CSS fallback, bridging build-time and runtime.
 
 ### Which variable for which concern
 
 This split is canonical; the styling rules that appear to say otherwise are wrong.
 
-| Concern | Use | Why |
-| --- | --- | --- |
-| Runtime / design-system tokens: colors, spacing, typography, radii, z-index that must react to cascade, theme or runtime state | **CSS custom property** — `var(--color-primary)`, `var(--spacing-md)`, `var(--font-size-body)` | resolvable at runtime, themeable without a rebuild |
-| Media-query breakpoints | **Sass variable** — `$breakpoint-md: 768px;` | custom properties are not allowed in media-query conditions |
-| Grid maths, mixin defaults, maps, build-time computations | **Sass variable** — `$grid-columns: 12;` | compile-time concern, never read by the browser |
-| A value that is genuinely one component's own build-time constant | **Sass variable, component-local** — `$avatar-size: 36px;` | scoped to that component, named for it, declared next to its use |
+| Concern                                      | Use                                              | Why                                     |
+| -------------------------------------------- | ------------------------------------------------ | --------------------------------------- |
+| Runtime / design-system tokens: colors, type | **CSS custom property** — `var(--color-primary)` | resolvable at runtime, themeable        |
+| Media-query breakpoints                      | **Sass variable** — `$breakpoint-md: 768px;`     | not allowed in media-query conditions   |
+| Grid maths, mixin defaults, build-time maps  | **Sass variable** — `$grid-columns: 12;`         | compile-time, never read by the browser |
+| A component's own build-time constant        | **Sass variable, local** — `$avatar-size: 36px;` | scoped and named for the component      |
 
 A Sass variable is **not** a substitute for a runtime custom property: if the
 value must be switchable by theme or runtime state, it belongs in the token layer
@@ -84,7 +91,9 @@ name. (The same applies to any custom property fed from a variable or function.)
 - **Avoid mixins for applying styles** — prefer `@extend` with `%` placeholder selectors or utility classes for shared styles.
 - **Always add default values to mixin arguments**: `@mixin card($padding: 10px)` — makes mixins usable without arguments.
 - **Use dash notation for mixin names**: `card-generator`, not `cardGenerator`.
-- **Prefer pure functions (`@function`) over mixins** when the goal is computing a value, not emitting styles: `padding: padding-generator(4, 10px)` instead of `@include padding-generator(4, 10px)`.
+- **Prefer pure functions (`@function`) over mixins** when the goal is computing a
+  value, not emitting styles: `padding: padding-generator(4, 10px)` instead of
+  `@include padding-generator(4, 10px)`.
 
 ## Extending
 
