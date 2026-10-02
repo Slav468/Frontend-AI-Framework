@@ -169,6 +169,44 @@ function splitRow(line) {
 
 const isSep = (line) => /^\|(?:\s*-{3,}\s*\|)+\s*$/.test(line);
 
+const PURPOSE_START = "<!-- purpose:start -->";
+const PURPOSE_END = "<!-- purpose:end -->";
+
+/**
+ * Render the purpose of each module as a list below its family's table.
+ *
+ * The purpose used to be a column of the table. It is a median of 129
+ * characters, and a table row cannot wrap: beside four short columns the row
+ * came out at 216 characters, past any line limit a reader would accept. A list
+ * item wraps, so moving the same text out of the cell keeps every word of it
+ * and leaves the table four columns wide. Nothing is lost but the table shape.
+ */
+function purposeList(mods) {
+  // Blank lines around both markers: an HTML comment interrupts a list, so
+  // without them mdcheck reads the list as starting inside the comment. The
+  // caller supplies the blank line before the block.
+  const out = [PURPOSE_START, ""];
+  for (const m of mods) {
+    const line = `- \`${m.name}\` — ${m.purpose || "—"}`;
+    let cur = "";
+    for (const w of line.split(/\s+/)) {
+      if (!cur) {
+        cur = w;
+        continue;
+      }
+      if ([...cur + " " + w].length <= 170) {
+        cur += " " + w;
+        continue;
+      }
+      out.push(cur);
+      cur = "  " + w;
+    }
+    out.push(cur);
+  }
+  out.push("", PURPOSE_END);
+  return out;
+}
+
 /**
  * Rewrite the purpose cell of every module row in the report in place.
  *
@@ -184,15 +222,52 @@ function syncDoc(file) {
 
   const out = [];
   let block = [];
+  let blockMods = null;
+  // Purpose lists print in place of the markers, not at flush time. Printing
+  // them from flush put a fresh list before the old one on every rerun, so the
+  // report grew a duplicate list per family per sync.
+  let pending = null;
   const flush = () => {
     if (block.length === 0) return;
     out.push(...padBlock(block));
+    if (blockMods) pending = blockMods;
     block = [];
+    blockMods = null;
   };
-  for (const line of lines) {
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    // Replace a previously generated list: drop the old one, print the new one
+    // where it stood. Stopping at the first end marker and refusing to cross a
+    // heading keeps an unbalanced pair from swallowing the families between it.
+    if (line.trim() === PURPOSE_START) {
+      flush();
+      let end = i + 1;
+      while (end < lines.length && lines[end].trim() !== PURPOSE_END) end++;
+      const crossed = lines
+        .slice(i + 1, end)
+        .some((l) => l.startsWith("### ") || l.trim() === PURPOSE_START);
+      if (end < lines.length && !crossed) {
+        // No leading blank here: the one already in the file before the marker
+        // is the separator, and adding one more grows a blank line per sync.
+        out.push(...purposeList(pending || []));
+        pending = null;
+        i = end;
+        continue;
+      }
+    }
     const isTableLine = line.startsWith("|") && line.trimEnd().endsWith("|");
     if (!isTableLine) {
       flush();
+      // A heading or the end of the file closes the family: if it never had a
+      // marker, print its list now so no family is left without one.
+      if (pending && (line.startsWith("### ") || i === lines.length - 1)) {
+        if (out.length > 0 && out[out.length - 1] !== "") out.push("");
+        out.push(...purposeList(pending));
+        // The replace path inherits this blank from the old block it consumed;
+        // a freshly written list has to bring its own.
+        if (line.startsWith("### ")) out.push("");
+        pending = null;
+      }
       out.push(line);
       continue;
     }
@@ -201,23 +276,24 @@ function syncDoc(file) {
     block.push({ cells, sep });
     if (sep) continue;
     const name = (cells[0] || "").match(/^`([^`]+\.js)`$/);
-    if (!name || cells.length !== 5) continue;
+    // 5 columns is the old shape with purpose in it, 4 the current one. Both are
+    // accepted so a report written by the previous generator still syncs.
+    if (!name || (cells.length !== 5 && cells.length !== 4)) continue;
     const mod = byName.get(name[1]);
     if (!mod) {
       missing.push(name[1]);
       continue;
     }
-    const cell = mod.purpose ? escapeCell(mod.purpose) : "—";
+    (blockMods = blockMods || []).push(mod);
     const row = block[block.length - 1];
-    // Role, line count and entry point are facts, not judgement: a module
-    // grows every time it is edited, and a stale count is how the family
-    // totals in the headings stop summing to the total above them.
+    // Role, line count and entry point are facts, not judgement: a module grows
+    // every time it is edited, and a stale count is how the family totals in the
+    // headings stop summing to the total above them.
     const role = mod.status === "ORPHAN" ? "**ORPHAN**" : mod.status;
     const fixes = [
       [1, String(mod.lines)],
       [2, role],
       [3, mod.entryPoint || "—"],
-      [4, cell],
     ];
     for (const [col, value] of fixes) {
       if (row.cells[col] !== value) {
@@ -225,15 +301,32 @@ function syncDoc(file) {
         updated++;
       }
     }
+    // Drop the purpose cell; its text moves to the list below the table. Every
+    // row in the block shrinks together, so the header, the separator and the
+    // body keep one width.
+    for (const r of block) {
+      if (r.cells.length > 4) {
+        r.cells.length = 4;
+        updated++;
+      }
+    }
   }
   flush();
+  if (pending) {
+    if (out.length > 0 && out[out.length - 1] !== "") out.push("");
+    out.push(...purposeList(pending));
+    pending = null;
+  }
 
   if (missing.length > 0) {
     throw new Error("modules in the report are absent from scripts/: " + missing.join(", "));
   }
 
-  const doc = refreshShapeTotal(out.join("\n"), () => updated);
-  fs.writeFileSync(file, refreshHeadings(doc, () => updated));
+  // Headings first, then the total: the total is a sum over the headings, so
+  // summing the old ones and correcting them afterwards leaves the two disagree
+  // by exactly the drift this run just repaired.
+  const doc = refreshHeadings(out.join("\n"), () => updated);
+  fs.writeFileSync(file, refreshShapeTotal(doc, () => updated));
   return updated;
 }
 
