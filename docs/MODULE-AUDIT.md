@@ -198,13 +198,17 @@ figures in this document were stale and this paragraph replaces them.
 - **MD060: 37 violations in 20 files**, unenforced until now. `mdcheck` checks
   them against a baseline taken from `origin/main`, so a document is corrected
   as it is worked on. None fires on this branch.
-- **MD013: 1519 lines over 150 characters in 318 files**, and the shape matters.
-  In `docs/MODULE-AUDIT.md` — the worst case at 165 — **164 of 165 are table
-  rows**, not prose. An aligned table pads every row to the width of its widest
-  cell, so a `purpose` column holding module descriptions produces long lines by
-  construction. `.markdownlint.json` sets `tables: true`, so these are formally
-  violations; the real question is whether the fix is to wrap them or to accept
-  that an aligned wide column is not wrap-able. Not decided here.
+- **MD013: 1183 lines over 170 characters in 318 files** — it was 1537 over 150,
+  so the limit was raised, not the debt paid. The shape matters: in
+  `docs/MODULE-AUDIT.md` — the worst case at 165 — **164 of 165 are table rows**,
+  not prose. An aligned table pads every row to the width of its widest cell, so
+  a `purpose` column holding module descriptions produces long lines by
+  construction. `tables: false` in `.markdownlint.json` would exempt them, at the
+  cost of not noticing a genuinely wide cell; that trade is still open.
+- **The four files alignment made longer are the ones still over the limit:**
+  `VERSION-RESOLUTION-AUDIT.md` (tables of 532 characters), `MODULE-AUDIT.md`
+  (216), `context/stack.md` (176), `advisory-layer-audit.md` (172). Their cell
+  content has to be rewritten; no formatting setting reaches them.
 - **`ARCHITECTURE-FULL-AUDIT.md` is deliberately not reformatted.** Read-only
   record of an audit dated 2026-09-28, twelve compact-separator tables, 126 long
   lines. Reformatting it changes no present-tense fact and buries the history it
