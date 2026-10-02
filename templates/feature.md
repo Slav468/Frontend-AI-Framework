@@ -4,7 +4,7 @@ Baseline folder layout for a new feature module.
 
 ## Template
 
-```
+```txt
 src/features/thing/
 ├── components/
 │   └── ThingList.tsx

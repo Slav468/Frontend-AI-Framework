@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 20 155 |
+| total lines                               | 20 330 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -31,7 +31,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 
 Seven families carry the weight: the agent layer (39 modules, 4 201 lines), the
 runtime harness, the feedback pipeline, the context engine, the eval harness and
-the benchmark tooling. Everything else — 94 modules, 12 883 lines — is core logic
+the benchmark tooling. Everything else — 94 modules, 13 058 lines — is core logic
 and validators, where the concentration raises the stakes: this is where a check
 that quietly stops checking would hide.
 
@@ -62,6 +62,21 @@ the layout table. 37 references across 30 playbooks were unchecked — all resol
 today, but a rename would have failed silently. Adding the section took the
 checked count from 286 to 323; a deliberately broken reference is now caught.
 
+**The silent skip itself is now gone** (`refscheck.js`). Adding the section fixed
+this one layer and left the failure mode intact: the next layer somebody adds to
+the installation contract would be skipped just as quietly. An include section
+the layout does not know is now reported with its reference count and the
+triggers carrying it, names the layout key to add, and exits 1:
+
+```txt
+UNKNOWN INCLUDE SECTION(S) (1) — these refs were NOT checked:
+ - checklists: 8 ref(s) in 1 trigger(s), no directory in the 'root' layout
+   add 'checklists' to layouts.root in scripts/refscheck.js
+```
+
+Verified by pointing a trigger at a real but unmapped layer. The repo declares no
+such section today, so the gate is green as it stands.
+
 ## Checked and found sound
 
 Not every suspicious pattern was a defect, and saying otherwise would be as
@@ -81,33 +96,43 @@ misleading as missing the real ones.
   default, so a dangling skill reference degrades to a lower score rather than
   throwing. The router reads `skills/` only, so a playbook's `type:`-shaped
   frontmatter is not a gap.
-- **`mdcheck.js` tracks the fence character** — it opens on ` ` ```or`~~~`
+- **`mdcheck.js` tracks the fence character** — it opens on ` ``` ` or `~~~`
   and only closes on the same character, so a backtick fence is not closed by a
-  tilde one.
+  tilde one. It also compared only the character, not the length: CommonMark says
+  the closing fence is at least as long as the opener, so a ` ``` ` inside a
+  ` ```` ` block was read as its close, and every fence after it was misread.
+
+  Both are fixed (`bd0aa76`): `mdcheck.js` now compares the length as well, and
+  enforces the language that `policies/markdown/markdown-policy.md` has always
+  required. Ten documents opened a fence bare, including one added by this audit.
 
 ## Known risks, not defects
 
 Recorded so they are not rediscovered as surprises, and so nobody "fixes" them
-by guesswork later.
+by guesswork later. Two of the four found during this audit are now closed; they
+are listed under **Defects found and fixed** with their commits.
+
+**Still open — all three are real, none fires today:**
 
 - **`linkcheck.js` strips only backtick fences.** `mdcheck.js` handles both
   characters, `linkcheck.js` only ` ``` `. No file uses `~~~` today, so
   nothing is currently mis-scanned; the first document that does will have its
-  contents treated as prose.
+  contents treated as prose. This was attempted once and reverted — the fix
+  desynchronised fence tracking and produced false positives. `mdcheck.js`
+  now carries a correct implementation (length-aware, language-checking) to
+  port, but that is only worth doing with a fixture that reproduces the
+  regression, not as a fresh edit.
 - **`mdcheck.js` treats any line containing `|` as a table row**, not only lines
   that begin with one. Three documents have such prose today — a status list, a
   pipeline example, a state machine. None sits directly under a separator row, so
   no false positive fires today; one that did would be reported as a column
   mismatch against a table it does not belong to.
-- **`refscheck.js` skips an include section it does not know** rather than
-  reporting it. That is what let `playbooks` go unchecked for so long, and it is
-  still the failure mode for the next section somebody adds.
 - **`mdcheck.js` covers README and CHANGELOG but not CONTRIBUTING.** `linkcheck.js`
   lists CONTRIBUTING, so it is link-checked but not structure-checked.
 
 ## What a healthy state looks like here
 
-`node scripts/module-inventory.js --orphans` exits 0. `npm test` is 240/240.
+`node scripts/module-inventory.js --orphans` exits 0. `npm test` is 251/251.
 `npm run validate:fast` is 14/14. `node scripts/policy-index.js` reports no
 unregistered or missing policy. A truncated state file is distinguishable from an
 absent one. Every playbook a trigger references is checked.
@@ -115,7 +140,7 @@ absent one. Every playbook a trigger references is checked.
 ## What is still open
 
 - **144 modules unread.** One sweep found two defects in seven modules read, which
-  is a high rate and suggests more remain in the 12 883-line core group.
+  is a high rate and suggests more remain in the 13 058-line core group.
 - **Release gates.** Five of eight pass. `long-running` and `benchmark` need
   measured runs against a real agent; `security-review` needs a person.
 - **Duplication.** Extracted where the copies were byte-identical; the general
@@ -221,7 +246,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `benchmark-matrix.js` | 175   | entry | benchmark:matrix | benchmark-matrix.js — repeated baseline-vs-FAIF benchmark orchestration. It delegates actual coding to explicitly supplied agent…  |
 | `benchmark.js`        | 130   | entry | benchmark        | benchmark.js — reproducible baseline-vs-FAIF benchmark harness. It does not pretend to be an agent: callers provide implementatio… |
 
-### Core and validators — 94 modules, 12883 lines
+### Core and validators — 94 modules, 13058 lines
 
 | module                         | lines | role    | npm entry                 | purpose                                                                                                                               |
 | ------------------------------ | ----- | ------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -247,7 +272,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `gitignore-ensure.js`          | 230   | library | —                         | gitignore-ensure.js — keep a host project's .gitignore aligned with an install. WHY THIS EXISTS                                       |
 | `run-evals.js`                 | 226   | entry   | evals:run                 | run-evals.js — run harness for the eval catalog (docs/evals/). Gives the catalog a measurable loop: a checkpoint list and a recor…    |
 | `evidence.js`                  | 215   | entry   | evidence                  | FAIF evidence advisory dispatcher (C1 consolidation, group 2/5). Absorbs eight v2.12-v2.23 modules behind one CLI file:               |
-| `mdcheck.js`                   | 213   | entry   | validate                  | mdcheck — structural markdown validation, aligned with docs/markdown-basics.md (syntax reference) and docs/markdown-style.md (pro…    |
+| `mdcheck.js`                   | 228   | entry   | validate                  | mdcheck — structural markdown validation, aligned with docs/markdown-basics.md (syntax reference) and docs/markdown-style.md (pro…    |
 | `skillify-data.js`             | 197   | library | —                         | Per-category guidance embedded into collapsed skill deltas. Keys = first path segment under skills/.                                  |
 | `onboard.js`                   | 195   | entry   | onboard                   | scripts/onboard.js — interactive interview for a new project: asks about the stack the auto-detector could not determine, then ru…    |
 | `linkcheck.js`                 | 181   | entry   | validate                  | linkcheck — verify internal markdown links and inline-code .md references. refscheck verifies triggers/\*.yaml includes; this clos…   |
@@ -255,11 +280,11 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `health.js`                    | 178   | entry   | health                    | health.js — aggregate health check for the framework repo itself. Usage:                                                              |
 | `repo-intel.js`                | 174   | entry   | repo-intel                | repo-intel.js — deterministic repository intelligence for FAIF v2. Usage:                                                             |
 | `policy-index.js`              | 166   | library | —                         | scripts/policy-index.js — the bridge from a reported rule id to the canonical document that defines it.                               |
-| `refscheck.js`                 | 160   | entry   | validate                  | refscheck — verify that every include ref in triggers/\*.yaml resolves against the layer directories (run alongside fmcheck/mdchec…   |
+| `refscheck.js`                 | 182   | entry   | validate                  | refscheck — verify that every include ref in triggers/\*.yaml resolves against the layer directories (run alongside fmcheck/mdchec…   |
 | `rework-loop.js`               | 157   | entry   | verify:loop               | Verification -> Feedback -> Trigger -> Rework orchestration loop (standalone). This loop is the entrypoint documented for a host…     |
 | `release-readiness.js`         | 140   | entry   | release:readiness         | Release readiness is a gate report, not a benchmark or agent simulator. It was previously a list: every gate with `requiresExtern…    |
 | `config-adapter-contract.js`   | 137   | library | —                         | Config Adapter Contract v1 — translates the canonical EffectiveConfiguration (produced by config-resolver.js) into one agent's na…    |
-| `module-inventory.js`          | 135   | library | —                         | scripts/module-inventory.js — inventory of scripts/, and the facts the module audit report is derived from.                           |
+| `module-inventory.js`          | 273   | library | —                         | scripts/module-inventory.js — inventory of scripts/, and the facts the module audit report is derived from.                           |
 | `experiment.js`                | 132   | entry   | experiment                | FAIF experiment advisory dispatcher (C1 consolidation, group 1/5). Absorbs five v2.17-v2.20 modules behind one CLI file:              |
 | `lib.js`                       | 131   | library | —                         | lib.js — programmatic API over the framework tooling (roadmap v1.4). External tools (CI jobs, editors, dashboards) can require th…    |
 | `project-content.js`           | 131   | library | —                         | project-content.js — the three-state reconciliation between the canonical root and an adapter's native projection.                    |

@@ -85,6 +85,7 @@ function check(p) {
   const lines = fs.readFileSync(p, "utf8").split(/\r?\n/);
   let inFence = false;
   let fenceChar = "";
+  let fenceLen = 0;
   let h1count = 0;
   const hLevels = [];
   const tagStack = {}; // tag name -> open count
@@ -97,11 +98,25 @@ function check(p) {
     const trimmed = raw.trim();
     const ln = i + 1;
 
-    // fence open/close
-    const fm = trimmed.match(/^(`{3,}|~{3,})/);
+    // fence open/close. A closing fence carries no info string; an opening one
+    // must, per policies/markdown/markdown-policy.md. Per CommonMark a closing
+    // fence is at least as long as the opener, so ``` cannot close ```` — and
+    // without that, every fence after it is misread.
+    const fm = trimmed.match(/^(`{3,}|~{3,})(.*)$/);
     if (fm) {
-      if (!inFence) { inFence = true; fenceChar = fm[1][0]; }
-      else if (fm[1][0] === fenceChar) { inFence = false; fenceChar = ""; }
+      const ch = fm[1][0];
+      const len = fm[1].length;
+      const info = fm[2].trim();
+      if (!inFence) {
+        inFence = true;
+        fenceChar = ch;
+        fenceLen = len;
+        if (info === "") problems.push(`${p}:${ln} fence without a language (policy requires one)`);
+      } else if (ch === fenceChar && len >= fenceLen && info === "") {
+        inFence = false;
+        fenceChar = "";
+        fenceLen = 0;
+      }
       continue;
     }
     if (inFence) continue;

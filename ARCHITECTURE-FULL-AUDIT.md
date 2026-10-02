@@ -157,7 +157,7 @@ Production executable logic lives entirely in `scripts/*.js` (142 files). `scrip
 
 ### 4.1 Runtime flow (actual files)
 
-```
+```txt
 Task
  └─ scripts/runtime.js
      ├─ Context     в†’ scripts/context-engine.js  (+ config-resolver.js, repo-intel.js)
@@ -175,7 +175,7 @@ CLI surface: `npm run runtime` / `runtime:json` в†’ `scripts/runtime.js`; `
 
 ### 4.2 Installation / configuration plane
 
-```
+```txt
 User
  └─ npm run install:agent -- <agent>
      └─ scripts/install-agent.js
@@ -460,7 +460,7 @@ No magic numbers materially affecting correctness were found beyond these docume
 
 ### 23.1 Current runtime
 
-```
+```txt
 Task
   в†“  scripts/runtime.js
 Context        в†’ context-engine.js  (config-resolver.js, repo-intel.js; config/agents/*.config.json)
@@ -484,7 +484,7 @@ Final state    в†’ evidence.js в†’ runtime.complete | runtime.failed
 
 ### 23.2 Installation / configuration plane
 
-```
+```txt
 User
   в†“  npm run install:agent -- <agent>
 install-agent.js
@@ -502,7 +502,7 @@ Readiness       в†’ doctor.js + agent-readiness.js + agent-readiness-provid
 
 ### 23.3 Repository structure
 
-```
+```txt
 Core / Rules     rules/ policies/ standards/ skills/ personas/ playbooks/ checklists/ triggers/
 Runtime          scripts/runtime.js + context/router/agent/verify/rework/evidence pipeline
 Agent layer      scripts/agent-* , adapter-runtime.js , agent-adapter-*/detector-*/readiness-*

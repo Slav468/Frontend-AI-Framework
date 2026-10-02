@@ -857,7 +857,7 @@ test("mdcheck passes on guide-syntax used correctly", () => {
       "\n",
       "Some text with <kbd>Ctrl</kbd> + <kbd>C</kbd>.\n",
       "\n",
-      "```\n",
+      "```txt\n",
       "code fence\n",
       "```\n",
       "\n",
@@ -3808,3 +3808,179 @@ test("M1.4 every table row in the module audit has the column count its header d
     assert.equal(cells.length, expected, "ragged table row: " + line.slice(0, 90));
   }
 });
+// --- refscheck: a section the layout does not know used to be skipped in
+// silence, which is how 37 `playbooks` references went unchecked. The section
+// must now be reported rather than ignored.
+test("M2.1 refscheck exits 1 on an include section absent from the layout", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "refscheck.js");
+  fs.mkdirSync(path.join(tmp, "triggers"));
+  fs.mkdirSync(path.join(tmp, "checklists"));
+  fs.writeFileSync(
+    path.join(tmp, "triggers", "unknown-section.yaml"),
+    "include:\n  checklists:\n    - some-checklist\n",
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "refscheck.js"), tmp, "root"], { encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /UNKNOWN INCLUDE SECTION/);
+  assert.match(r.stdout, /checklists/);
+  // The message must say what to do, not merely that something is wrong.
+  assert.match(r.stdout, /add 'checklists' to layouts\.root/);
+});
+
+test("M2.2 refscheck still passes a section that is known to the layout", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "refscheck.js");
+  fs.mkdirSync(path.join(tmp, "triggers"));
+  fs.mkdirSync(path.join(tmp, "policies"));
+  fs.writeFileSync(path.join(tmp, "policies", "known.md"), "---\nname: x\n---\n");
+  fs.writeFileSync(
+    path.join(tmp, "triggers", "known-section.yaml"),
+    "include:\n  policies:\n    - known\n",
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "refscheck.js"), tmp, "root"], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout);
+  assert.doesNotMatch(r.stdout, /UNKNOWN INCLUDE SECTION/);
+});
+
+test("M2.3 the real repo declares no include section that refscheck cannot place", () => {
+  const r = run("refscheck.js", [".", "root"]);
+  assert.equal(r.status, 0, r.stdout);
+  assert.doesNotMatch(r.stdout, /UNKNOWN INCLUDE SECTION/);
+  // Every layer a trigger may reference is covered by the layout table.
+  const src = fs.readFileSync(path.join(SCRIPTS, "refscheck.js"), "utf8");
+  for (const section of ["policies", "rules", "skills", "standards", "workflows", "playbooks", "commands"]) {
+    assert.match(src, new RegExp("\\n\\s+" + section + ": \\["), "layout is missing " + section);
+  }
+});
+
+// --- module-inventory: the purpose column must describe a module, not quote
+// --- mdcheck: policies/markdown/markdown-policy.md requires a language on every
+// fence. Nothing checked it, so ten documents in the repository opened a fence
+// bare and rendered with no syntax highlighting.
+test("M3.1 mdcheck exits 1 on a fence without a language", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "bare.md"),
+    ["# Bare Fence\n", "\n", "```\n", "code\n", "```\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /fence without a language/);
+});
+
+test("M3.2 mdcheck accepts any language tag, and a tilde fence too", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "tagged.md"),
+    [
+      "# Tagged\n",
+      "\n",
+      "```ts\n",
+      "const a = 1;\n",
+      "```\n",
+      "\n",
+      "~~~yaml\n",
+      "a: 1\n",
+      "~~~\n",
+    ].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test("M3.3 mdcheck reads a three-backtick fence as content inside a four-backtick one", () => {
+  // CommonMark: the closing fence is at least as long as the opener. Treating
+  // ``` as a close desynchronises every fence after it, and the file that
+  // follows gets checked as if it were code.
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "nested.md"),
+    [
+      "# Nested\n",
+      "\n",
+      "````txt\n",
+      "```\n",
+      "## not a heading, it is inside the fence\n",
+      "```\n",
+      "````\n",
+      "\n",
+      "## Real Heading\n",
+      "\n",
+      "- [x] done\n",
+    ].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stdout, /unbalanced/);
+});
+
+test("M3.4 no document in the repository opens a fence without a language", () => {
+  const r = run("mdcheck.js");
+  assert.equal(r.status, 0, r.stdout);
+  assert.doesNotMatch(r.stdout, /fence without a language/);
+});
+
+// --- module-inventory: the purpose column must describe a module, not quote
+// --- the report's numbers must match the tree. A module grows whenever it is
+// edited, so a hand-kept line count drifts the moment anyone touches a file.
+test("M4.1 every family heading matches the line counts under it", () => {
+  const { build } = require("../module-inventory.js");
+  const lines = fs.readFileSync(path.join(ROOT, "docs", "MODULE-AUDIT.md"), "utf8").split(/\r?\n/);
+  let declared = null;
+  let actual = 0;
+  let mods = 0;
+  const families = [];
+  for (const line of lines) {
+    const h = line.match(/^### .+ — (\d+) modules, (\d+) lines$/);
+    // A blank line sits between a heading and its table, so the block only
+    // ends at the next heading or at the end of the file.
+    if (h || (declared && !line.startsWith("|") && line.trim() !== "")) {
+      if (declared) families.push({ declared, actual, mods });
+      declared = null;
+      actual = 0;
+      mods = 0;
+      if (h) declared = { mods: Number(h[1]), lines: Number(h[2]) };
+      continue;
+    }
+    if (!declared) continue;
+    if (!/^\| `[^`]+\.js`/.test(line)) continue;
+    const cells = line.split(/(?<!\\)\|/).map((c) => c.trim());
+    actual += Number(cells[2]);
+    mods++;
+  }
+  if (declared) families.push({ declared, actual, mods });
+  assert.ok(families.length > 0, "expected family headings in the report");
+  for (const f of families) {
+    assert.equal(f.mods, f.declared.mods, `family declares ${f.declared.mods} modules, rows hold ${f.mods}`);
+    assert.equal(f.actual, f.declared.lines, `family declares ${f.declared.lines} lines, rows sum to ${f.actual}`);
+  }
+});
+
+test("M4.2 the module table covers every module and the totals agree with the inventory", () => {
+  const { build } = require("../module-inventory.js");
+  const report = build();
+  const text = fs.readFileSync(path.join(ROOT, "docs", "MODULE-AUDIT.md"), "utf8");
+  const listed = new Set();
+  let summed = 0;
+  for (const line of text.split(/\r?\n/)) {
+    if (!/^\| `[^`]+\.js`/.test(line)) continue;
+    const cells = line.split(/(?<!\\)\|/).map((c) => c.trim());
+    const name = cells[1].replace(/`/g, "");
+    listed.add(name);
+    const mod = report.modules.find((m) => m.name === name);
+    assert.ok(mod, `${name} is listed but absent from scripts/`);
+    assert.equal(Number(cells[2]), mod.lines, `${name}: report says ${cells[2]} lines, file has ${mod.lines}`);
+    summed += mod.lines;
+  }
+  assert.equal(listed.size, report.moduleCount, "every module must be listed exactly once");
+  assert.equal(summed, report.totalLines, "table total must equal the inventory total");
+});
+
+// --- module-inventory: the purpose column must describe a module, not quote

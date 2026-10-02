@@ -6,7 +6,7 @@ lesson, dated, with its source. Governed by `policies/context/lessons-loop.md`.
 
 ## Fill-in template
 
-```
+```txt
 - YYYY-MM-DD — <lesson> — source: `user:` / `code:` / `evidence:`
 ```
 

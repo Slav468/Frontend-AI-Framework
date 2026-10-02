@@ -18,7 +18,7 @@ strategy so that every contribution follows the same quality bar.
 
 ## Testing Pyramid
 
-```
+```txt
                     ┌─────────────────────┐
                     │   Contract Tests    │  ← adapters/ (low-volume)
                     │   (adapter contracts)│

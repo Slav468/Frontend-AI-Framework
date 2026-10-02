@@ -61,6 +61,12 @@ function existsAny(ref, dirs) {
 }
 
 let total = 0, unresolved = [];
+// A section the layout does not know cannot be resolved, and used to be skipped
+// without a word. `playbooks` sat in that state while ten triggers referenced
+// it: 37 references, none of them verified, and renaming one playbook would
+// have failed silently. Report it instead, so adding a layer that triggers can
+// reference means adding it to `layouts` too.
+const unknownSections = new Map();
 for (const t of fs.readdirSync(path.join(target, 'triggers'))) {
   const y = fs.readFileSync(path.join(target, 'triggers', t), 'utf8');
   const inc = y.slice(y.indexOf('include:'));
@@ -70,7 +76,14 @@ for (const t of fs.readdirSync(path.join(target, 'triggers'))) {
     const sec = line.match(/^\s{2}(\w+):\s*$/);
     if (sec) { section = sec[1]; continue; }
     const item = line.match(/^\s*-\s*(.+?)\s*$/);
-    if (!item || !section || !sectionDirs[section]) continue;
+    if (!item || !section) continue;
+    if (!sectionDirs[section]) {
+      if (!unknownSections.has(section)) unknownSections.set(section, { triggers: [], refs: 0 });
+      const entry = unknownSections.get(section);
+      if (!entry.triggers.includes(t)) entry.triggers.push(t);
+      entry.refs++;
+      continue;
+    }
     const ref = item[1].replace(/^["']|["']$/g, '');
     total++;
     const hit = existsAny(ref, sectionDirs[section]);
@@ -150,10 +163,19 @@ unresolved.push(...personaErrors);
 
 console.log('include refs checked:', total);
 if (personaCount) console.log(`persona bindings checked: ${personaCount}`);
-if (unresolved.length === 0) {
+if (unknownSections.size > 0) {
+  console.log(`UNKNOWN INCLUDE SECTION(S) (${unknownSections.size}) — these refs were NOT checked:`);
+  for (const [section, info] of [...unknownSections].sort()) {
+    console.log(` - ${section}: ${info.refs} ref(s) in ${info.triggers.length} trigger(s), no directory in the '${layoutName}' layout`);
+    console.log(`   add '${section}' to layouts.${layoutName} in scripts/refscheck.js`);
+  }
+}
+if (unresolved.length === 0 && unknownSections.size === 0) {
   console.log('OK: all trigger includes and persona bindings resolve.');
 } else {
-  console.log(`UNRESOLVED (${unresolved.length}):`);
-  unresolved.forEach((x) => console.log(' - ' + x));
+  if (unresolved.length > 0) {
+    console.log(`UNRESOLVED (${unresolved.length}):`);
+    unresolved.forEach((x) => console.log(' - ' + x));
+  }
 }
-process.exit(unresolved.length ? 1 : 0);
+process.exit(unresolved.length > 0 || unknownSections.size > 0 ? 1 : 0);
