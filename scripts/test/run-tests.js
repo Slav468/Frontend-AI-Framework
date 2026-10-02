@@ -869,6 +869,33 @@ test("mdcheck passes on guide-syntax used correctly", () => {
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /OK: no structural markdown problems/);
 });
+test("mdcheck scans the GitHub templates under .github", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.mkdirSync(path.join(tmp, ".github", "ISSUE_TEMPLATE"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, ".github", "ISSUE_TEMPLATE", "bug.md"), "## Описание\n\n```js\nconst x = 1;\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /unbalanced/);
+});
+
+// A GitHub issue/PR body is pasted under a title GitHub renders itself, so the
+// templates start at H2 by upstream convention. They stay in scope for every
+// other rule — the missing final newline this exemption sits next to was found
+// precisely because .github was brought into the file set.
+test("mdcheck exempts the .github templates from the one-H1 rule", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.mkdirSync(path.join(tmp, ".github"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, ".github", "pull_request_template.md"), "## Сводка\n\nТекст.\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /OK: no structural markdown problems/);
+});
+
+
 
 test("simcheck exits 1 on stub and duplicate content", () => {
   const tmp = makeTmp();

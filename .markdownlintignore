@@ -1,0 +1,10 @@
+# Historical records that policies/markdown/markdown-policy.md §Scope rule 4
+# protects from reformatting. docs/MODULE-AUDIT.md records the same decision:
+# "ARCHITECTURE-FULL-AUDIT.md is deliberately not reformatted ... reformatting
+# it changes no present-tense fact and buries the history it exists to keep."
+# docs/ARCHITECTURE-AUDIT-V3.md carries one numbered backlog (1..15) split
+# across six headings: re-numbering each block would rewrite a completed
+# diagnostic audit. Neither file is skipped by mdcheck/linkcheck — this file
+# only keeps a cosmetic line-length/list-prefix sweep off an immutable record.
+ARCHITECTURE-FULL-AUDIT.md
+docs/ARCHITECTURE-AUDIT-V3.md

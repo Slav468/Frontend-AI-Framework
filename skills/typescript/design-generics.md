@@ -23,16 +23,14 @@ Write them when the variance is real, not to look clever.
 1. **Inference is the API**: generics that must be spelled out at call
    sites (`fn<Foo>(...)`) have failed the ergonomics test — design so T
    flows from the arguments (`function useData<T>(fetcher: () =>
-
-Promise<T>)`). Write the call site first, then make it type-check
+   Promise<T>)`). Write the call site first, then make it type-check
    without annotations.
 
 2. **Constrain what you rely on**: `T extends { id: string }` when you read
    `.id`; the constraint documents the requirement and enables
    autocomplete. No constraint = `unknown`-in-`any`-out theater.
 3. **Preserve relationships**: keyed maps (`getObjectKeys<T extends
-
-object>(obj: T): (keyof T)[]`), tuple passthroughs — the classic win is
+   object>(obj: T): (keyof T)[]`), tuple passthroughs — the classic win is
    correlating input type to output type, not just parameterizing.
 
 4. **Defaults and bounds**: sensible defaults (`T = string`) for the common

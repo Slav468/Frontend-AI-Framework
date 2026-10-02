@@ -29,9 +29,9 @@ const path = require("path");
 const root = path.resolve(__dirname, "..");
 
 const SCAN_DIRS = [
-  "adapters", "checklists", "commands", "context", "docs", "examples",
-  "policies", "personas", "playbooks", "prompts", "rules", "skills",
-  "snippets", "standards", "templates", "workflows",
+  ".github", "adapters", "checklists", "commands", "context", "docs",
+  "examples", "policies", "personas", "playbooks", "prompts", "rules",
+  "skills", "snippets", "standards", "templates", "workflows",
 ];
 // Root documents, derived from git rather than listed. See the note in
 // mdcheck.js: a hardcoded list is how CONTRIBUTING, CODE_OF_CONDUCT, USAGE and

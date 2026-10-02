@@ -878,7 +878,10 @@ Use worker-result reconciliation after a host agent executes a replication contr
 reproducibility evidence. Reusing the baseline repository, environment, command or input fingerprint is invalid.
 
 ```bash
-npm run replication -- result:record -- --contract-id=worker-... --experiment-id=... --task="..." --variant=A --run-id=... --repo-state=... --environment-id=... --command-fingerprint=... --input-fingerprint=... --outcome=PASS
+npm run replication -- result:record \
+  --contract-id=worker-... --experiment-id=... --task="..." --variant=A --run-id=... \
+  --repo-state=... --environment-id=... --command-fingerprint=... --input-fingerprint=... \
+  --outcome=PASS
 npm run replication -- result:reconcile
 npm run replication -- result:validate
 ```

@@ -43,6 +43,6 @@ skill turns "we know it's bad" into a managed ledger.
 
 ## Done-when
 
-- The ledger reflects reality (entries match the code), each entry has cost
-  + trigger, and the highest-interest item has a scheduled or opportunistic
+- The ledger reflects reality (entries match the code), each entry has cost +
+  trigger, and the highest-interest item has a scheduled or opportunistic
   paydown path.

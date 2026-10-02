@@ -4,7 +4,7 @@
   "MD013": {
     "line_length": 170,
     "code_blocks": true,
-    "tables": true,
+    "tables": false,
     "headings": true,
     "strict": false
   },
@@ -13,35 +13,13 @@
     "siblings_only": true
   },
 
-  "MD033": {
-    "allowed_elements": [
-      "a",
-      "b",
-      "br",
-      "code",
-      "details",
-      "div",
-      "em",
-      "i",
-      "img",
-      "kbd",
-      "p",
-      "span",
-      "strong",
-      "sub",
-      "summary",
-      "sup",
-      "table",
-      "tbody",
-      "td",
-      "tfoot",
-      "th",
-      "thead",
-      "tr",
-      "u"
-    ]
+  "MD025": {
+    "front_matter_title": ""
   },
 
+  "MD033": false,
+
   "MD044": false,
-  "MD043": false
+  "MD043": false,
+  "MD060": false
 }

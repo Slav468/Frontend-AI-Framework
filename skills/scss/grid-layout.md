@@ -20,8 +20,7 @@ with aligned labels. Define tracks by intent, not by pixel archaeology.
 ## Method
 
 1. **Track patterns over magic numbers**: `repeat(auto-fill, minmax(240px,
-
-1fr))` for responsive card grids (no media queries needed), explicit
+   1fr))` for responsive card grids (no media queries needed), explicit
    `grid-template-columns` for fixed shells, `minmax()` for sidebar/content
    splits (`snippets/scss/container.scss` for page frames).
 

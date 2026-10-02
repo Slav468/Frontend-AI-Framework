@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 170 |
+| total lines                               | 21 189 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -405,7 +405,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 13898 lines
+### Core and validators — 95 modules, 13917 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -431,7 +431,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `gitignore-ensure.js`          | 230   | library | —                         |
 | `run-evals.js`                 | 226   | entry   | evals:run                 |
 | `evidence.js`                  | 215   | entry   | evidence                  |
-| `mdcheck.js`                   | 697   | entry   | validate                  |
+| `mdcheck.js`                   | 710   | entry   | validate                  |
 | `skillify-data.js`             | 197   | library | —                         |
 | `onboard.js`                   | 195   | entry   | onboard                   |
 | `linkcheck.js`                 | 243   | entry   | validate                  |
@@ -444,7 +444,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `workspace-check.js`           | 149   | entry   | validate                  |
 | `release-readiness.js`         | 140   | entry   | release:readiness         |
 | `config-adapter-contract.js`   | 137   | library | —                         |
-| `module-inventory.js`          | 432   | library | —                         |
+| `module-inventory.js`          | 438   | library | —                         |
 | `experiment.js`                | 132   | entry   | experiment                |
 | `lib.js`                       | 131   | library | —                         |
 | `project-content.js`           | 131   | library | —                         |
@@ -540,7 +540,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 - `refscheck.js` — refscheck — verify that every include ref in triggers/*.yaml resolves against the layer directories (run alongside fmcheck/mdchec…
 - `rework-loop.js` — Verification -> Feedback -> Trigger -> Rework orchestration loop (standalone). This loop is the entrypoint documented for a host…
 - `workspace-check.js` — workspace-check.js — flag temporary files left in the working tree. WHY THIS EXISTS
-- `release-readiness.js` — Release readiness is a gate report, not a benchmark or agent simulator. It was previously a list: every gate with `requiresExtern…
+- `release-readiness.js` — Release readiness is a gate report, not a benchmark or agent simulator. It was previously a list: every gate with requiresExtern…
 - `config-adapter-contract.js` — Config Adapter Contract v1 — translates the canonical EffectiveConfiguration (produced by config-resolver.js) into one agent's na…
 - `module-inventory.js` — scripts/module-inventory.js — inventory of scripts/, and the facts the module audit report is derived from.
 - `experiment.js` — FAIF experiment advisory dispatcher (C1 consolidation, group 1/5). Absorbs five v2.17-v2.20 modules behind one CLI file:

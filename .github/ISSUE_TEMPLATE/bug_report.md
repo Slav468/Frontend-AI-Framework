@@ -23,7 +23,7 @@ labels: bug
 ## Окружение
 
 - Версия: (vX.Y.Z из package.json / `npm run health`)
-- OS / Node: 
+- OS / Node:
 
 ## Правки по чек-листу (опционально)
 

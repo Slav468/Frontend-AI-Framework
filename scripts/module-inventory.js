@@ -81,7 +81,13 @@ function purpose(text) {
     }
   }
   const joined = out.join(" ");
-  return joined.length > 130 ? joined.slice(0, 129).trimEnd() + "…" : joined;
+  if (joined.length <= 130) return joined;
+  const clipped = joined.slice(0, 129).trimEnd() + "…";
+  // Truncation can cut inside an inline-code span. A dangling backtick then
+  // opens a span that swallows the rest of the rendered paragraph, so drop it.
+  return (clipped.match(/`/g) || []).length % 2 === 1
+    ? clipped.replace(/`(?=[^`]*$)/, "")
+    : clipped;
 }
 
 function requiredBy(name) {

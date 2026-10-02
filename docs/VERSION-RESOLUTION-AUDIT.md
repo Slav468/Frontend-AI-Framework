@@ -53,8 +53,7 @@ Consequences observed in the audit:
 1. **The strongest version policy is not routed.** `rules/general/tech-versions.md`
    is the only document that says "never install `pkg@X.Y.Z` from memory" and
    "do not proactively upgrade an existing project" — yet `grep -rn
-
-"tech-versions" triggers/*.yaml` returns **nothing**, and
+   "tech-versions" triggers/*.yaml` returns **nothing**, and
    `config/routing-v2.json.alwaysOn` contains only the weak policy stub. An
    agent that only receives routed context never sees the real policy.
 

@@ -42,7 +42,9 @@ This is an experiment/evidence substrate, not a causal inference engine.
 ## Example
 
 ```bash
-npm run provenance:record -- --project=/path/to/project --provenance=verification --claim=observed --source-id=runtime:1 --task="fix form validation" --event=runtime.verification --subject=verification.status --value=PASS
+npm run provenance:record -- --project=/path/to/project --provenance=verification --claim=observed \
+  --source-id=runtime:1 --task="fix form validation" --event=runtime.verification \
+  --subject=verification.status --value=PASS
 
 npm run counterfactual:record -- --project=/path/to/project --experiment-id=form-01 --task="fix form validation" --variant=A --profiles=forms --outcome=FAIL
 npm run counterfactual:record -- --project=/path/to/project --experiment-id=form-01 --task="fix form validation" --variant=B --profiles=forms,test --outcome=PASS

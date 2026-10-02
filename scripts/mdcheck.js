@@ -30,7 +30,11 @@ const root = path.resolve(__dirname, "..");
 // wired into this repository.
 const TAB_OK_LANGUAGES = new Set(["go", "make", "makefile", "gmake", "cmake"]);
 
+// `.github` is included: the issue/PR templates sat outside every gate, and a
+// missing final newline lived there unnoticed because no validator and no
+// markdownlint glob reaches a dot-directory.
 const dirs = [
+  ".github",
   "adapters",
   "commands",
   "context",
@@ -228,6 +232,15 @@ function h1RuleApplies(p) {
   if (!p.replace(/\\/g, "/").includes("/skills/")) return true;
   const rel = path.relative(root, p).replace(/\\/g, "/");
   return h1StrictSkills.includes(rel);
+}
+
+// Two paths carry no H1 by design. CHANGELOG.md is one growing list. A GitHub
+// issue/PR template is a body fragment: GitHub pastes it under a title it
+// renders itself, so the upstream convention starts at H2 and an H1 would
+// duplicate that title. Every other rule still applies to both.
+function h1RuleExempt(p) {
+  const rel = path.relative(root, p).replace(/\\/g, "/");
+  return p.endsWith("CHANGELOG.md") || rel.startsWith(".github/");
 }
 
 const problems = [];
@@ -680,7 +693,7 @@ function check(p) {
   }
 
   if (inFence) problems.push(`${p}: unbalanced fence (${fenceChar})`);
-  if (h1count !== 1 && !p.endsWith("CHANGELOG.md") && h1RuleApplies(p)) {
+  if (h1count !== 1 && !h1RuleExempt(p) && h1RuleApplies(p)) {
     problems.push(`${p}: H1 count = ${h1count} (expected 1)`);
   }
 }
