@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 20 620 |
+| total lines                               | 20 666 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -113,7 +113,7 @@ Recorded so they are not rediscovered as surprises, and so nobody "fixes" them
 by guesswork later. Two of the four found during this audit are now closed; they
 are listed under **Defects found and fixed** with their commits.
 
-**Still open — all three are real, none fires today:**
+**Two still open, both real, neither fires today:**
 
 - **`linkcheck.js` strips only backtick fences.** `mdcheck.js` handles both
   characters, `linkcheck.js` only ` ``` `. No file uses `~~~` today, so
@@ -123,6 +123,27 @@ are listed under **Defects found and fixed** with their commits.
   now carries a correct implementation (length-aware, language-checking) to
   port, but that is only worth doing with a fixture that reproduces the
   regression, not as a fresh edit.
+
+  **Closed in `b6e4d8a`'s follow-up** (`fix(linkcheck): read fenced code the way
+  CommonMark does`). The earlier revert failed for a reason this audit had not
+  identified, and it is the reason a naive fix fails again: `linkcheck.js` kept
+  **two** independent fence trackers. `stripFences` removed blocks with a regex,
+  and `collectAnchors` re-scanned the already-stripped text for markers. They
+  disagreed, so changing one moved the boundary the other was reading. There is
+  now one tracker; `collectAnchors` no longer keeps its own.
+
+  Two more defects surfaced while fixing it, both hidden by the first:
+
+  - The regex replaced a whole block with a single space, collapsing the
+    newlines, so a line-oriented reader downstream walked a mangled string.
+  - `stripInline` paired backticks across the whole document. `docs/markdown-reference.md`
+    has a table cell containing `` ` `` — an inline span holding one backtick —
+    and that odd count shifted every later pair. Three findings appeared on
+    files that had been clean, and one of them was real: a link to
+    `img/example.png` that does not exist. Both are fixed; inline spans are
+    now paired per line. Tests `L10.1`–`L10.3` pin all of it, and the odd
+    count that caused it is now in a fixture rather than only in prose.
+
 - **`mdcheck.js` treats any line containing `|` as a table row**, not only lines
   that begin with one. Three documents have such prose today — a status list, a
   pipeline example, a state machine. None sits directly under a separator row, so
@@ -247,7 +268,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `benchmark-matrix.js` | 175   | entry | benchmark:matrix | benchmark-matrix.js — repeated baseline-vs-FAIF benchmark orchestration. It delegates actual coding to explicitly supplied agent…  |
 | `benchmark.js`        | 130   | entry | benchmark        | benchmark.js — reproducible baseline-vs-FAIF benchmark harness. It does not pretend to be an agent: callers provide implementatio… |
 
-### Core and validators — 94 modules, 13348 lines
+### Core and validators — 94 modules, 13394 lines
 
 | module                         | lines | role    | npm entry                 | purpose                                                                                                                               |
 | ------------------------------ | ----- | ------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -276,7 +297,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `mdcheck.js`                   | 452   | entry   | validate                  | mdcheck — structural markdown validation, aligned with docs/markdown-basics.md (syntax reference) and docs/markdown-style.md (pro…    |
 | `skillify-data.js`             | 197   | library | —                         | Per-category guidance embedded into collapsed skill deltas. Keys = first path segment under skills/.                                  |
 | `onboard.js`                   | 195   | entry   | onboard                   | scripts/onboard.js — interactive interview for a new project: asks about the stack the auto-detector could not determine, then ru…    |
-| `linkcheck.js`                 | 181   | entry   | validate                  | linkcheck — verify internal markdown links and inline-code .md references. refscheck verifies triggers/\*.yaml includes; this clos…   |
+| `linkcheck.js`                 | 227   | entry   | validate                  | linkcheck — verify internal markdown links and inline-code .md references. refscheck verifies triggers/\*.yaml includes; this clos…   |
 | `count.js`                     | 179   | entry   | validate                  | count.js — regenerate MANIFEST.json counts and print the layer-inventory table, and keep README's "Layer inventory" table truthfu…    |
 | `health.js`                    | 178   | entry   | health                    | health.js — aggregate health check for the framework repo itself. Usage:                                                              |
 | `repo-intel.js`                | 174   | entry   | repo-intel                | repo-intel.js — deterministic repository intelligence for FAIF v2. Usage:                                                             |

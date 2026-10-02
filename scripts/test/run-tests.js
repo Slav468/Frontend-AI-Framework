@@ -4381,3 +4381,78 @@ test("M10.2 a fence with no blank line above it is reported", () => {
 });
 
 // --- the report's numbers must match the tree. A module grows whenever it is
+// --- linkcheck must treat fenced code as code, whatever character opens it and
+// however long the run is. It shipped one regex that matched ``` only, so the
+// body of a ~~~ block was read as prose and an example link inside it was
+// reported as broken. These pin the three cases that regex got wrong or, in the
+// nested case, got right by accident.
+test("L10.1 a link inside a ~~~ block is not scanned", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "linkcheck.js");
+  const mk = (body) => {
+    fs.mkdirSync(path.join(tmp, "docs"), { recursive: true });
+    fs.writeFileSync(path.join(tmp, "docs", "t.md"), body);
+  };
+  mk(["# T\n", "\n", "[real](nope.md)\n", "\n", "~~~\n", "[example](tilde.md)\n", "~~~\n", "\n", "[real2](nope2.md)\n"].join(""));
+  const r = spawnSync(node, [path.join(tmp, "scripts", "linkcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.doesNotMatch(r.stdout, /tilde\.md/, "a link inside ~~~ must not be checked");
+  assert.match(r.stdout, /nope\.md/, "a real broken link must still be reported");
+  assert.match(r.stdout, /nope2\.md/, "scanning must resume after the ~~~ block closes");
+});
+
+test("L10.2 a link inside a ```` block, past a nested ``` line, is not scanned", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "linkcheck.js");
+  fs.mkdirSync(path.join(tmp, "docs"), { recursive: true });
+  // Per CommonMark the inner ``` is too short to close the ```` opener, so the
+  // fence stays open across it. Reading length is what makes this work.
+  fs.writeFileSync(
+    path.join(tmp, "docs", "t.md"),
+    [
+      "# T\n",
+      "\n",
+      "[real](nope.md)\n",
+      "\n",
+      "````md\n",
+      "```js\n",
+      "[example](nested.md)\n",
+      "```\n",
+      "````\n",
+      "\n",
+      "[real2](nope2.md)\n",
+    ].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "linkcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.doesNotMatch(r.stdout, /nested\.md/, "a link after a nested ``` must not be checked");
+  assert.match(r.stdout, /nope\.md/, "a real broken link must still be reported");
+  assert.match(r.stdout, /nope2\.md/, "scanning must resume after the ```` block closes");
+});
+
+test("L10.3 an odd backtick count on one line does not derail the rest of the file", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "linkcheck.js");
+  fs.mkdirSync(path.join(tmp, "docs"), { recursive: true });
+  // The ``` inside this table cell is an inline span holding a backtick. Pairing
+  // backticks across the whole document used to shift every later pair, and
+  // prose that was never code came back looking like a link — this is how
+  // CHANGELOG.md's `[](...)` and two `[text](url)` examples started failing.
+  fs.writeFileSync(
+    path.join(tmp, "docs", "t.md"),
+    [
+      "# T\n",
+      "\n",
+      "| a | b |\n",
+      "| --- | --- |\n",
+      "| x | ``` ` ``` |\n",
+      "\n",
+      "an inline `[example](inline.md)` is still hidden\n",
+      "\n",
+      "[real](nope.md)\n",
+    ].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "linkcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.doesNotMatch(r.stdout, /inline\.md/, "inline code must stay hidden after an odd backtick line");
+  assert.match(r.stdout, /nope\.md/, "a real broken link must still be reported");
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is

@@ -97,7 +97,8 @@ nowhere.
 
 ## 6. Images
 
-![A short description of the image](img/example.png)
+The image syntax is `![alt](path)` — alt text first, in square brackets, then the
+path in parentheses.
 
 The alt text is mandatory; it is read aloud by screen readers and shown when the
 image fails to load. Use an empty alt for decorative images.
