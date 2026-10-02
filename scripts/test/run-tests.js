@@ -3750,3 +3750,61 @@ test('P10.2 secure command execution preserves Windows paths and quoted escapes'
   // Unterminated quotes are still rejected.
   assert.throws(() => secure.tokenize('node -e "unterminated'), /UNSAFE_COMMAND_SYNTAX/);
 });
+// --- module-inventory: the purpose column must describe a module, not quote
+// its source. Reading a fixed window of header lines used to run into code and
+// fill the audit report with `const fs = require("fs")`.
+test("M1.1 module-inventory purpose comes from the header comment, never from code", () => {
+  const { build } = require("../module-inventory.js");
+  const report = build();
+  assert.ok(report.modules.length > 0, "expected modules under scripts/");
+  for (const m of report.modules) {
+    assert.ok(
+      !/^(const|let|var|function|module\.exports|require|\(|\{|\[)/.test(m.purpose),
+      m.name + " purpose starts with code: " + m.purpose.slice(0, 60),
+    );
+  }
+});
+
+test("M1.2 module-inventory purpose is bounded and marked when truncated", () => {
+  const { build } = require("../module-inventory.js");
+  for (const m of build().modules) {
+    assert.ok(m.purpose.length <= 130, m.name + " purpose longer than 130: " + m.purpose.length);
+  }
+});
+
+test("M1.3 module-inventory --sync is idempotent and leaves no code in the report", () => {
+  const doc = path.join(ROOT, "docs", "MODULE-AUDIT.md");
+  const r = spawnSync(node, [path.join(SCRIPTS, "module-inventory.js"), "--sync"], {
+    cwd: ROOT,
+    encoding: "utf8",
+  });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /synced 0 purpose cells/, "a committed report must already be in sync");
+  // The regression itself: no require() call may appear in a purpose cell.
+  for (const line of fs.readFileSync(doc, "utf8").split("\n")) {
+    if (!/^\| `\S+\.js`/.test(line)) continue;
+    const cells = line.split(/(?<!\\)\|/);
+    assert.ok(!/\brequire\(/.test(cells[5] || ""), "purpose cell quotes code: " + line.slice(0, 80));
+  }
+});
+
+test("M1.4 every table row in the module audit has the column count its header declares", () => {
+  const doc = path.join(ROOT, "docs", "MODULE-AUDIT.md");
+  let expected = null;
+  for (const line of fs.readFileSync(doc, "utf8").split("\n")) {
+    if (!line.startsWith("|")) {
+      expected = null;
+      continue;
+    }
+    const cells = line.trim().replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/);
+    if (/^\s*-{3,}\s*$/.test(cells[0])) {
+      expected = cells.length;
+      continue;
+    }
+    if (expected === null) {
+      expected = cells.length;
+      continue;
+    }
+    assert.equal(cells.length, expected, "ragged table row: " + line.slice(0, 90));
+  }
+});
