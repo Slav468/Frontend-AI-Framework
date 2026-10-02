@@ -8,4 +8,5 @@ Reusable prompt for this recurring task.
 
 ## Prompt
 
-Profile and identify the performance bottleneck in [this component/page/flow]. Explain what's actually slow and why before proposing a fix. Apply the fix and note how to verify the improvement.
+Profile and identify the performance bottleneck in [this component/page/flow]. Explain what's actually slow and why before proposing a fix. Apply the fix and note how to
+verify the improvement.

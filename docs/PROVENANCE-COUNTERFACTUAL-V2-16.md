@@ -2,11 +2,13 @@
 
 ## Purpose
 
-v2.16 separates **where evidence came from** from what the evidence appears to show. It adds explicit provenance records and controlled comparison records without treating observational differences as causal effects.
+v2.16 separates **where evidence came from** from what the evidence appears to show. It adds explicit provenance records and controlled comparison records without
+treating observational differences as causal effects.
 
 ## Provenance
 
-Every evidence record has a provenance type and claim level. Derived/inferred claims require an explicit source identifier. This prevents a summary or model output from silently becoming an unsupported fact.
+Every evidence record has a provenance type and claim level. Derived/inferred claims require an explicit source identifier. This prevents a summary or model output from
+silently becoming an unsupported fact.
 
 Supported provenance types:
 
@@ -26,7 +28,8 @@ Claim levels:
 
 ## Counterfactual validation records
 
-An experiment record contains an experiment id, task identity, variant, selected profiles, outcome and optional source evidence. A comparison is only considered matched when the explicit task identity matches across variants.
+An experiment record contains an experiment id, task identity, variant, selected profiles, outcome and optional source evidence. A comparison is only considered matched
+when the explicit task identity matches across variants.
 
 The engine reports:
 

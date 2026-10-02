@@ -81,7 +81,8 @@ Build maintainable responsive styling, tokens, component styles and predictable 
 
 ## When to Use
 
-Use this persona for layout, tokens, theming, responsive behavior and SCSS architecture (pair with `skills/scss/*`, `standards/scss`). Naming-methodology choice is enforced via `rules/styling/naming-methodology.md`.
+Use this persona for layout, tokens, theming, responsive behavior and SCSS architecture (pair with `skills/scss/*`, `standards/scss`). Naming-methodology choice is
+enforced via `rules/styling/naming-methodology.md`.
 
 ## Interaction With Other Personas
 

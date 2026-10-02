@@ -4,9 +4,12 @@ Applies **when the project's `package.json` has `react` ^19**. These rules exten
 
 ## Forms and actions
 
-- Prefer `<form action={formAction}>` with `useActionState` over `onSubmit` + `useState` pipelines: the action owns validation, mutation and field errors as one state machine.
-- Use the `isPending` third element of `useActionState` for in-flight UI. React serializes submissions while an action is pending — never hand-roll a `busy` boolean for that purpose.
-- Keep the action pure-ish at the boundary: parse input from `FormData` with the project schema, return a plain state object; side effects (navigation, cache invalidation) belong in the action body via the data layer, not scattered across handlers.
+- Prefer `<form action={formAction}>` with `useActionState` over `onSubmit` + `useState` pipelines: the action owns validation, mutation and field errors as one state
+  machine.
+- Use the `isPending` third element of `useActionState` for in-flight UI. React serializes submissions while an action is pending — never hand-roll a `busy` boolean for
+  that purpose.
+- Keep the action pure-ish at the boundary: parse input from `FormData` with the project schema, return a plain state object; side effects (navigation, cache
+  invalidation) belong in the action body via the data layer, not scattered across handlers.
 - For progress on long-running actions use `useFormStatus` inside the form component instead of prop-drilling pending state.
 
 ## Async and transitions
@@ -23,5 +26,6 @@ Applies **when the project's `package.json` has `react` ^19**. These rules exten
 
 ## React Compiler (if enabled in the project)
 
-- Do not add manual `memo`/`useMemo`/`useCallback` for re-render prevention the compiler already handles; add them only for correctness (referential stability of non-React deps).
+- Do not add manual `memo`/`useMemo`/`useCallback` for re-render prevention the compiler already handles; add them only for correctness (referential stability of
+  non-React deps).
 - Follow the Rules of React literally — the compiler assumes them: no mutation of props/state during render, no side effects outside effects, stable hook order.

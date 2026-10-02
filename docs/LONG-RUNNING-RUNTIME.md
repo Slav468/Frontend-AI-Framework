@@ -10,7 +10,8 @@ It proves local runtime semantics only:
 - completion releases the lock;
 - terminal runtime integrity is produced.
 
-This is **not** evidence of production-scale coding-agent performance. The real long-running gate still requires an actual host agent and production-like execution conditions.
+This is **not** evidence of production-scale coding-agent performance. The real long-running gate still requires an actual host agent and production-like execution
+conditions.
 
 Options:
 

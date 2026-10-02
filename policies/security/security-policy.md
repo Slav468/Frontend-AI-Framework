@@ -1,6 +1,7 @@
 ---
 name: Security Policy
-description: Never expose secrets or server-only configuration client-side, never treat client checks as authorization, treat external/user data as untrusted, and validate sensitive operations on the server.
+description: Never expose secrets or server-only configuration client-side, never treat client checks as authorization, treat external/user data as untrusted, and
+validate sensitive operations on the server.
 tier: extended
 tags:
   - security

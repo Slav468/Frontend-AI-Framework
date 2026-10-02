@@ -50,17 +50,21 @@ npm run repo-intel -- /path/to/project --json
 npm run context:engine -- "your task" --path src/example.tsx --json
 ```
 
-Do not load the whole framework. Treat `candidateTriggers` as discovery and `loadedTriggers` as the allowed default slice. Resolve project versions before loading version-specific rules. Read project memory only when it is relevant to the current task.
+Do not load the whole framework. Treat `candidateTriggers` as discovery and `loadedTriggers` as the allowed default slice. Resolve project versions before loading
+version-specific rules. Read project memory only when it is relevant to the current task.
 
 ## v2.5 executable runtime integration
 
-The adapter MUST treat the runtime as the completion gate, not as optional documentation. The installer creates a compact host-native bootstrap and copies the executable runtime subset into the adapter runtime directory. Before implementation, obtain the FAIF handoff; before reporting completion, run verification. For automated integrations use:
+The adapter MUST treat the runtime as the completion gate, not as optional documentation. The installer creates a compact host-native bootstrap and copies the executable
+runtime subset into the adapter runtime directory. Before implementation, obtain the FAIF handoff; before reporting completion, run verification. For automated
+integrations use:
 
 ```bash
 node scripts/runtime.js --project /path/to/project --task="your task" --json
 ```
 
-After the agent edits the project, run the same runtime with the configured implementation/rework bridge, or run `npm run verify:json` followed by `npm run verify:judge`. Never report DONE while deterministic verification is `FAIL`.
+After the agent edits the project, run the same runtime with the configured implementation/rework bridge, or run `npm run verify:json` followed by `npm run verify:judge`.
+Never report DONE while deterministic verification is `FAIL`.
 
 ## Runtime model (same as framework)
 

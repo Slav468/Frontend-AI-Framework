@@ -1,6 +1,7 @@
 ---
 name: Deployment Review
-description: Pre-ship audit of a Next.js app — env vars, build output, headers, ISR/cache correctness, error monitoring, runtime config — before the deploy happens, not after.
+description: Pre-ship audit of a Next.js app — env vars, build output, headers, ISR/cache correctness, error monitoring, runtime config — before the deploy happens, not
+after.
 tags:
   - nextjs
 ---

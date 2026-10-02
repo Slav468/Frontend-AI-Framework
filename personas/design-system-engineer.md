@@ -72,7 +72,8 @@ Create and maintain tokens, components, variants, states and usage conventions.
 
 ## When to Use
 
-Use this persona for design-system components, token architecture, theming and component API design (pair with `skills/scss/design-tokens`, `theme-system`, `standards/ui`). Works from designs via `figma-implementation-specialist`.
+Use this persona for design-system components, token architecture, theming and component API design (pair with `skills/scss/design-tokens`, `theme-system`,
+`standards/ui`). Works from designs via `figma-implementation-specialist`.
 
 ## Interaction With Other Personas
 

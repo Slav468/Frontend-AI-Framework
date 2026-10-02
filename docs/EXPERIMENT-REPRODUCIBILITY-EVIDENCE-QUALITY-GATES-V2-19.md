@@ -2,7 +2,9 @@
 
 ## Purpose
 
-v2.19 makes experiment evidence auditable for replication and introduces a bounded quality-gate layer. It checks whether repeated observations share the task, repository state and command identity required by the configured replication contract. It also combines provenance, reproducibility and sample sufficiency into an advisory evidence-quality status.
+v2.19 makes experiment evidence auditable for replication and introduces a bounded quality-gate layer. It checks whether repeated observations share the task, repository
+state and command identity required by the configured replication contract. It also combines provenance, reproducibility and sample sufficiency into an advisory
+evidence-quality status.
 
 ## Added
 
@@ -71,4 +73,6 @@ These values are written to runtime state and the implementation handoff but do 
 
 ## Migration boundary
 
-v2.19 verifies the identity of repeated experiment evidence and applies bounded evidence-quality gates. It does not automatically execute replications, establish causal effects, perform statistical hypothesis testing for release decisions, or promote experimental findings into project policy. The next boundary should focus on **replication scheduling and evidence lifecycle management**, while keeping execution host-owned and policy changes explicit.
+v2.19 verifies the identity of repeated experiment evidence and applies bounded evidence-quality gates. It does not automatically execute replications, establish causal
+effects, perform statistical hypothesis testing for release decisions, or promote experimental findings into project policy. The next boundary should focus on
+**replication scheduling and evidence lifecycle management**, while keeping execution host-owned and policy changes explicit.

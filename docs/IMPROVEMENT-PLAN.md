@@ -70,7 +70,9 @@
   1000 байт). Factually thin-темы в репозитории: `CONTEXT-ENGINE-V2.md` (980 байт) и
   `foundation` (avg 581 байт, 20 файлов). Порог гейта и целевые темы зададим позже при
   переходе к гейту (D1 = только отчёт). Скрипт генерации: `scripts/knowledge-depth-metrics.js`.
-- [x] **D2** — сценарные тесты для `examples/` (crud, authentication): добавлен executable scenario слой с CRUD-01/02 и AUTH-01/02/03; сценарии покрывают пользовательский поток, mutation boundary, query invalidation, auth session, single-flight refresh и `401 ≠ 403`; во время сценария выявлено и исправлено фактическое расхождение CRUD-примера: схема требовала `authorId`, а форма не рендерила поле автора. Документация сценариев: `examples/scenarios/README.md`.
+- [x] **D2** — сценарные тесты для `examples/` (crud, authentication): добавлен executable scenario слой с CRUD-01/02 и AUTH-01/02/03; сценарии покрывают пользовательский
+  поток, mutation boundary, query invalidation, auth session, single-flight refresh и `401 ≠ 403`; во время сценария выявлено и исправлено фактическое расхождение
+  CRUD-примера: схема требовала `authorId`, а форма не рендерила поле автора. Документация сценариев: `examples/scenarios/README.md`.
 
 ## Архитектурный аудит
 
@@ -88,14 +90,17 @@ A1 → A2 → A3 → B2 → B1 → C2 → **C1** → D1 → D2 → P1 benchmark
 
 ## Фаза P1 — измеримость runtime
 
-- [x] **P1.1** — benchmark harness: добавлены `scripts/benchmark.js`, `benchmarks/tasks.json` и `docs/BENCHMARKING.md`. Harness изолирует baseline/FAIF runs, сохраняет raw report и измеряет verification, self-review, attempts, changed files, risk/impact, context metrics и runtime duration.
-- [ ] **P1.2** — выполнить реальные baseline-vs-FAIF прогоны через подключённые coding-agent commands. До предоставления/подключения этих команд benchmark намеренно не делает никаких заявлений о превосходстве FAIF.
+- [x] **P1.1** — benchmark harness: добавлены `scripts/benchmark.js`, `benchmarks/tasks.json` и `docs/BENCHMARKING.md`. Harness изолирует baseline/FAIF runs, сохраняет
+  raw report и измеряет verification, self-review, attempts, changed files, risk/impact, context metrics и runtime duration.
+- [ ] **P1.2** — выполнить реальные baseline-vs-FAIF прогоны через подключённые coding-agent commands. До предоставления/подключения этих команд benchmark намеренно не
+  делает никаких заявлений о превосходстве FAIF.
 
 #
 
 ## P0 — runtime hardening
 
-- [x] **P0 failure-injection matrix** — runtime failure injection now covers `routing`, `context`, `implementation`, `impact-risk`, `verification`, `verifying`, and `reworking`; each checkpoint persists deterministic failure evidence and releases the runtime lock. Added a full matrix regression plus a rework-path fixture.
+- [x] **P0 failure-injection matrix** — runtime failure injection now covers `routing`, `context`, `implementation`, `impact-risk`, `verification`, `verifying`, and
+  `reworking`; each checkpoint persists deterministic failure evidence and releases the runtime lock. Added a full matrix regression plus a rework-path fixture.
 
 ## P1.2 — benchmark execution readiness
 

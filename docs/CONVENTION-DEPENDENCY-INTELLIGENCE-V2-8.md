@@ -7,7 +7,8 @@ v2.8 adds deterministic repository evidence for two things that materially affec
 1. the conventions actually present in the project;
 2. the dependency versions actually declared/resolved by the project.
 
-The engines produce evidence, not invented rules. Host agents should treat high-confidence mined conventions as project guidance, while ambiguous signals require inspection.
+The engines produce evidence, not invented rules. Host agents should treat high-confidence mined conventions as project guidance, while ambiguous signals require
+inspection.
 
 ## Convention Miner
 
@@ -42,7 +43,8 @@ npm run dependencies:json
 node scripts/dependency-intel.js /path/to/project --write --json
 ```
 
-The engine combines `package.json` declarations with supported lockfile evidence. npm lockfiles are resolved precisely for package entries; pnpm/yarn/bun parsing is deliberately conservative where lockfile formats are more complex.
+The engine combines `package.json` declarations with supported lockfile evidence. npm lockfiles are resolved precisely for package entries; pnpm/yarn/bun parsing is
+deliberately conservative where lockfile formats are more complex.
 
 Tracked framework/tooling packages include React, Next.js, Vite, TypeScript, ESLint, Tailwind, Sass, TanStack Query, Zustand and React Router.
 
@@ -68,8 +70,10 @@ The host agent must still inspect the actual project before making architectural
 
 ## Limitations
 
-Convention mining is statistical and bounded; it cannot prove intent. Dependency intelligence reports evidence from manifests and supported lockfiles but does not replace package-manager installation or a full peer-dependency solver.
+Convention mining is statistical and bounded; it cannot prove intent. Dependency intelligence reports evidence from manifests and supported lockfiles but does not replace
+package-manager installation or a full peer-dependency solver.
 
 ## Next boundary
 
-The next useful layer is to make mined conventions and dependency evidence actively constrain implementation/review decisions, while keeping the evidence deterministic and auditable.
+The next useful layer is to make mined conventions and dependency evidence actively constrain implementation/review decisions, while keeping the evidence deterministic
+and auditable.

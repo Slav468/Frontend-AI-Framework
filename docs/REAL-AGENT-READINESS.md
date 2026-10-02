@@ -43,7 +43,8 @@ reported as `AGENT_UNKNOWN`; it is never replaced by another agent.
 
 ## Safety contract
 
-Readiness is **DRY_RUN**. It does not invoke the coding agent, modify the target project, or create runtime evidence. A `READY` result means the host boundary is syntactically/configurationally ready; it is not evidence that a real agent successfully completed a task.
+Readiness is **DRY_RUN**. It does not invoke the coding agent, modify the target project, or create runtime evidence. A `READY` result means the host boundary is
+syntactically/configurationally ready; it is not evidence that a real agent successfully completed a task.
 
 Recommended host command shape:
 
@@ -89,13 +90,20 @@ node scripts/test/e2e-real-agent.js copilot --command='copilot -p "{task}"'
 
 ### Windows + Cline CLI
 
-For the Windows Cline CLI, use the host-owned `cline.cmd` entry point. `-c "{project}"` scopes the agent to the target workspace and `--yolo --json` makes the invocation unattended and machine-readable. The `{task}` placeholder is the only required FAIF payload; `{project}` is included so the Cline working directory is explicit. FAIF executes this command with `shell: false` and does not construct or inject provider-specific flags beyond the command supplied by the host.
+For the Windows Cline CLI, use the host-owned `cline.cmd` entry point. `-c "{project}"` scopes the agent to the target workspace and `--yolo --json` makes the invocation
+unattended and machine-readable. The `{task}` placeholder is the only required FAIF payload; `{project}` is included so the Cline working directory is explicit. FAIF
+executes this command with `shell: false` and does not construct or inject provider-specific flags beyond the command supplied by the host.
 
-Cline documents one-shot/headless execution and `--auto-approve`/`--yolo` for unattended runs. Use this only against a disposable or dedicated target workspace because unattended Cline can edit files and run commands. citeturn0search0turn0search1
+Cline documents one-shot/headless execution and `--auto-approve`/`--yolo` for unattended runs. Use this only against a disposable or dedicated target workspace because
+unattended Cline can edit files and run commands. citeturn0search0turn0search1
 
-If the Cline free-model quota is exhausted, readiness can still be `READY`; the real E2E will stop at the provider boundary and report the provider usage-limit refusal rather than falsely passing the lifecycle.
+If the Cline free-model quota is exhausted, readiness can still be `READY`; the real E2E will stop at the provider boundary and report the provider usage-limit refusal
+rather than falsely passing the lifecycle.
 
-The command is provider-owned; FAIF only tokenizes and executes it shell-free. The test runs in an isolated temporary Git workspace. The first agent attempt is instructed to create an artifact that fails the fixture verification; the second attempt receives the persisted FAIF verification evidence through the rework workspace and must repair the artifact. The harness asserts the actual artifact, runtime state, event order, correlation IDs, event schema, and integrity manifest. `REAL_AGENT_UNAVAILABLE` is an explicit failure diagnostic when the CLI or host command is unavailable; it is never reported as a successful lifecycle.
+The command is provider-owned; FAIF only tokenizes and executes it shell-free. The test runs in an isolated temporary Git workspace. The first agent attempt is instructed
+to create an artifact that fails the fixture verification; the second attempt receives the persisted FAIF verification evidence through the rework workspace and must
+repair the artifact. The harness asserts the actual artifact, runtime state, event order, correlation IDs, event schema, and integrity manifest. `REAL_AGENT_UNAVAILABLE`
+is an explicit failure diagnostic when the CLI or host command is unavailable; it is never reported as a successful lifecycle.
 
 ### What the harness installs
 
@@ -130,7 +138,8 @@ recognised from the provider's own refusal, e.g. HTTP `402` with `quota_exceeded
 bare `402` in unrelated agent output is not treated as a refusal. An external provider
 condition is therefore never reported as a framework or lifecycle failure.
 
-Canonical runtime event names are used as implemented by FAIF: `runtime.start`, `runtime.agent-selection`, `runtime.routed`, `runtime.implementation`, `runtime.verification`, `runtime.rework`, repeated `runtime.verification`, and `runtime.complete`. No parallel lifecycle or mock-agent success path is used.
+Canonical runtime event names are used as implemented by FAIF: `runtime.start`, `runtime.agent-selection`, `runtime.routed`, `runtime.implementation`,
+`runtime.verification`, `runtime.rework`, repeated `runtime.verification`, and `runtime.complete`. No parallel lifecycle or mock-agent success path is used.
 
 ## Failure-path integrity finalization
 
@@ -142,4 +151,6 @@ Terminal failure evidence now follows the same integrity contract as successful 
 runtime.failed → integrity manifest finalized → runtime integrity verified
 ```
 
-The deterministic failure-path regression covers initial verification failure, a controlled non-zero rework-agent exit, persisted `runtime.failed`, valid event schema, terminal event ordering, and SHA-256 hashes matching the final state and event files. This regression uses a local fake agent only; the separate `test:e2e:real-agent` command remains the real external-agent boundary through `FAIF_HOST_AGENT_COMMAND`.
+The deterministic failure-path regression covers initial verification failure, a controlled non-zero rework-agent exit, persisted `runtime.failed`, valid event schema,
+terminal event ordering, and SHA-256 hashes matching the final state and event files. This regression uses a local fake agent only; the separate `test:e2e:real-agent`
+command remains the real external-agent boundary through `FAIF_HOST_AGENT_COMMAND`.

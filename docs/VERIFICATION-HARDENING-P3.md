@@ -6,7 +6,8 @@ P3 hardens the deterministic Verification → Judge → Rework → Acceptance pa
 
 ## Verification confidence
 
-`verification-confidence.js` produces a bounded evidence score. It is **not** a probability of correctness. Acceptance requires no deterministic hard failure, no blocking self-review failure, sufficient evidence completeness, and no judge request for rework or insufficient evidence. WARN remains admissible but lowers confidence.
+`verification-confidence.js` produces a bounded evidence score. It is **not** a probability of correctness. Acceptance requires no deterministic hard failure, no blocking
+self-review failure, sufficient evidence completeness, and no judge request for rework or insufficient evidence. WARN remains admissible but lowers confidence.
 
 Configuration: `config/verification-confidence-v1.json`.
 
@@ -20,4 +21,5 @@ Runtime acceptance now requires the hardened confidence gate in addition to dete
 
 ## Tests
 
-Regression tests cover deterministic failure rejection, judge rework rejection, complete no-LLM acceptance, remediation planning, and propagation through verification metrics.
+Regression tests cover deterministic failure rejection, judge rework rejection, complete no-LLM acceptance, remediation planning, and propagation through verification
+metrics.

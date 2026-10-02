@@ -30,7 +30,8 @@ The runtime writes `.faif/runtime-state.json` and `.faif/runtime-events.jsonl` i
 
 ## Why this layer exists
 
-Without the runtime, FAIF can be consulted by an agent but completion discipline depends on the agent remembering to run every stage. The runtime makes the quality loop explicit and machine-readable.
+Without the runtime, FAIF can be consulted by an agent but completion discipline depends on the agent remembering to run every stage. The runtime makes the quality loop
+explicit and machine-readable.
 
 ## v2.5 host integration
 
@@ -55,9 +56,11 @@ The installed runtime subset contains `runtime.js`, `context-engine.js`, `repo-i
 
 ## Agent capability registry and health policy
 
-Runtime may optionally load `config/agent-registry-v1.json`. The registry is descriptive and deterministic: it records agent IDs, capabilities, enablement and host-owned health status. A fallback candidate is eligible only when it is explicitly supplied by the host and its registry health satisfies `fallbackPolicy.statusesAllowed`.
+Runtime may optionally load `config/agent-registry-v1.json`. The registry is descriptive and deterministic: it records agent IDs, capabilities, enablement and host-owned
+health status. A fallback candidate is eligible only when it is explicitly supplied by the host and its registry health satisfies `fallbackPolicy.statusesAllowed`.
 
-FAIF does not discover, install, authenticate, or invent external agent commands. If no registry is present, the existing explicit fallback contract remains unchanged. Registry evidence is persisted in runtime state and the `runtime.agent-fallback` event.
+FAIF does not discover, install, authenticate, or invent external agent commands. If no registry is present, the existing explicit fallback contract remains unchanged.
+Registry evidence is persisted in runtime state and the `runtime.agent-fallback` event.
 
 ## Runtime hardening: recovery, concurrency, and long-running agents
 
@@ -80,9 +83,11 @@ beyond the process timeout boundary and does not fabricate recovery results.
 
 ## Runtime recovery and evidence integrity
 
-Runtime v2 persists an explicit `IMPLEMENTING` state before invoking the host agent. If the runtime process is interrupted during implementation, the persisted state and lock remain available for a controlled `--resume` run. Resume reuses the original `runId` and does not create a second execution identity.
+Runtime v2 persists an explicit `IMPLEMENTING` state before invoking the host agent. If the runtime process is interrupted during implementation, the persisted state and
+lock remain available for a controlled `--resume` run. Resume reuses the original `runId` and does not create a second execution identity.
 
-Terminal runs also produce `.faif/runtime-integrity.json`. It contains SHA-256 hashes for the terminal `runtime-state.json` and `runtime-events.jsonl`. The manifest is invalidated whenever runtime state changes and is recreated only after terminal evidence has been written.
+Terminal runs also produce `.faif/runtime-integrity.json`. It contains SHA-256 hashes for the terminal `runtime-state.json` and `runtime-events.jsonl`. The manifest is
+invalidated whenever runtime state changes and is recreated only after terminal evidence has been written.
 
 Check terminal evidence integrity with:
 

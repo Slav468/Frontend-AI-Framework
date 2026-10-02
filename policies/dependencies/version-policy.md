@@ -1,6 +1,7 @@
 ---
 name: Dependency Version Policy
-description: Preserve the project's installed dependency versions by default; never upgrade or swap a dependency unless the user asked for it; resolve a compatible set for new projects and re-detect what actually landed.
+description: Preserve the project's installed dependency versions by default; never upgrade or swap a dependency unless the user asked for it; resolve a compatible set
+for new projects and re-detect what actually landed.
 tier: core
 tags:
   - dependencies

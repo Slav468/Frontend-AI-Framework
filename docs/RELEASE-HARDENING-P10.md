@@ -42,8 +42,10 @@ not substitutes for production-scale load testing.
 
 ## Release readiness gate
 
-`npm run release:readiness` aggregates deterministic local gates and explicitly reports external prerequisites as `BLOCKED` rather than treating them as passed. In particular, real-agent execution, the 30-run benchmark, long-running real-agent integration, and human security review cannot be simulated by FAIF.
+`npm run release:readiness` aggregates deterministic local gates and explicitly reports external prerequisites as `BLOCKED` rather than treating them as passed. In
+particular, real-agent execution, the 30-run benchmark, long-running real-agent integration, and human security review cannot be simulated by FAIF.
 
 ### Release-readiness semantics
 
-`release:readiness` is deliberately non-simulating: local gates are reported as `AVAILABLE` until their commands are independently executed, while external-agent and human-review prerequisites are `BLOCKED`. This prevents a release report from fabricating PASS evidence.
+`release:readiness` is deliberately non-simulating: local gates are reported as `AVAILABLE` until their commands are independently executed, while external-agent and
+human-review prerequisites are `BLOCKED`. This prevents a release report from fabricating PASS evidence.

@@ -4,7 +4,8 @@ FAIF v2 keeps the existing knowledge catalog and introduces a deterministic rout
 
 ## Why v2
 
-The v1 catalog is healthy and fully reachable, but its runtime contract relies heavily on the model interpreting `triggers/INDEX.md`. That works, but it can activate too much context when broad keywords overlap.
+The v1 catalog is healthy and fully reachable, but its runtime contract relies heavily on the model interpreting `triggers/INDEX.md`. That works, but it can activate too
+much context when broad keywords overlap.
 
 v2 therefore adds:
 
@@ -57,11 +58,13 @@ Verification
 
 ## Important semantic change
 
-The existing v1 trigger files remain valid. v2 does not require rewriting the knowledge catalog. It adds an execution policy around the catalog so that an agent can make a smaller, more deterministic selection.
+The existing v1 trigger files remain valid. v2 does not require rewriting the knowledge catalog. It adds an execution policy around the catalog so that an agent can make
+a smaller, more deterministic selection.
 
 ## Memory integration
 
-v2 also includes a lightweight project-memory layer. After task classification and before final context assembly, the router retrieves a small ranked set of relevant memory records.
+v2 also includes a lightweight project-memory layer. After task classification and before final context assembly, the router retrieves a small ranked set of relevant
+memory records.
 
 ```text
 Task
@@ -77,6 +80,7 @@ Persona + Skills
 Context budget
 ```
 
-Memory is deliberately file-based and auditable. The default retrieval is limited to eight records and uses scope, confidence and priority as ranking signals. Project memory never automatically becomes global framework knowledge.
+Memory is deliberately file-based and auditable. The default retrieval is limited to eight records and uses scope, confidence and priority as ranking signals. Project
+memory never automatically becomes global framework knowledge.
 
 See `docs/MEMORY-V2.md` and `config/memory-v2.json` for the memory contract.

@@ -19,7 +19,8 @@ Deliver the outcome for **Bug Investigation** — the smallest correct change in
 
 ## Process
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the debugging checkpoints below inside each step.
+Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the debugging
+checkpoints below inside each step.
 
 ## Checkpoints (debugging)
 

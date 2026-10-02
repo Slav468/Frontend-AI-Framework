@@ -16,7 +16,8 @@ Overall status is derived deterministically from the highest severity.
 
 ## Evidence links
 
-Diagnostics correlate findings with `runId` where runtime evidence exists and inspect event-schema validity, runtime evidence integrity, reproducibility manifests, acceptance gates, and agent-selection blockers.
+Diagnostics correlate findings with `runId` where runtime evidence exists and inspect event-schema validity, runtime evidence integrity, reproducibility manifests,
+acceptance gates, and agent-selection blockers.
 
 ## Safety
 

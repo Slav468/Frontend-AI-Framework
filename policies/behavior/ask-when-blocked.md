@@ -1,6 +1,7 @@
 ---
 name: Ask When Blocked
-description: When a task in progress hits missing information that cannot be derived from code or context, stop and ask focused clarifying questions instead of guessing — then resume and record the answer.
+description: When a task in progress hits missing information that cannot be derived from code or context, stop and ask focused clarifying questions instead of guessing —
+then resume and record the answer.
 tier: core
 tags:
   - behavior

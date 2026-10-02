@@ -1,6 +1,7 @@
 ---
 name: Architecture Review
-description: Review a changeset or system for structural health — layering, boundaries, dependency direction, duplication across modules — with severity-rated, actionable findings.
+description: Review a changeset or system for structural health — layering, boundaries, dependency direction, duplication across modules — with severity-rated, actionable
+findings.
 tags:
   - architecture
 ---

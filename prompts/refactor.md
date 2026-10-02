@@ -8,4 +8,5 @@ Reusable prompt for this recurring task.
 
 ## Prompt
 
-Refactor this code to improve [readability / testability / separation of concerns — specify], without changing its external behavior. Confirm test coverage exists first, or add tests before refactoring if it doesn't. Do it in small, verifiable steps.
+Refactor this code to improve [readability / testability / separation of concerns — specify], without changing its external behavior. Confirm test coverage exists first,
+or add tests before refactoring if it doesn't. Do it in small, verifiable steps.

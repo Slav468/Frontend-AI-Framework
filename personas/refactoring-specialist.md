@@ -73,7 +73,8 @@ Reduce duplication and complexity while preserving behavior and improving bounda
 
 ## When to Use
 
-Use this persona for extract/split/move work, dead-code removal, migration plans and technical-debt paydown (pair with `skills/architecture/split-*`, `extract-module`, `technical-debt`). Verified with `test-engineer`.
+Use this persona for extract/split/move work, dead-code removal, migration plans and technical-debt paydown (pair with `skills/architecture/split-*`, `extract-module`,
+`technical-debt`). Verified with `test-engineer`.
 
 ## Interaction With Other Personas
 

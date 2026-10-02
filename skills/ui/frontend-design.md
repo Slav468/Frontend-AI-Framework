@@ -1,6 +1,7 @@
 ---
 name: Frontend Design
-description: Create deliberate, distinctive visual design that does not read as templated "AI slop". Choose an aesthetic direction, palette, typography and a signature element before writing code. Useful when building new UI or reshaping an existing page.
+description: Create deliberate, distinctive visual design that does not read as templated "AI slop". Choose an aesthetic direction, palette, typography and a signature
+element before writing code. Useful when building new UI or reshaping an existing page.
 tags:
   - ui
 ---

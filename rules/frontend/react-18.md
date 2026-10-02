@@ -1,11 +1,13 @@
 # React 18 Downshift
 
-Applies **when the project's `package.json` has `react` ^18** (or older). Follow the base in `rules/frontend/react.md`, then apply these substitutions instead of any React 19 patterns.
+Applies **when the project's `package.json` has `react` ^18** (or older). Follow the base in `rules/frontend/react.md`, then apply these substitutions instead of any
+React 19 patterns.
 
 ## Forms (instead of `useActionState` / form actions)
 
 - Do not use `useActionState`, `<form action={fn}>` server-style actions, `useFormStatus` — none exist in 18.
-- Submit pipeline: `onSubmit` + `e.preventDefault()` + `new FormData(e.currentTarget)` → schema parse → mutation, with an explicit `isPending` state or the data layer's mutation status.
+- Submit pipeline: `onSubmit` + `e.preventDefault()` + `new FormData(e.currentTarget)` → schema parse → mutation, with an explicit `isPending` state or the data layer's
+  mutation status.
 - Guard double-submit with an in-flight check, not by disabling the button.
 - For heavy forms prefer `react-hook-form` (uncontrolled + schema resolver) over hand-rolled state.
 

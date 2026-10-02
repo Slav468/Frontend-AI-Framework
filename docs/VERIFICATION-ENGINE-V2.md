@@ -77,4 +77,5 @@ real task → implementation → verification → evidence → eval/memory
 
 ## Current limitation
 
-The engine does not yet judge semantic correctness, UX quality, architecture quality, or requirement satisfaction beyond simple task/path signals. Those belong to the optional LLM Judge layer described in `docs/VERIFICATION-JUDGE-V2.md`.
+The engine does not yet judge semantic correctness, UX quality, architecture quality, or requirement satisfaction beyond simple task/path signals. Those belong to the
+optional LLM Judge layer described in `docs/VERIFICATION-JUDGE-V2.md`.

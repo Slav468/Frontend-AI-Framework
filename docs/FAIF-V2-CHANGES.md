@@ -34,7 +34,8 @@ The framework package version remains `1.4.9` for compatibility; v2 is implement
 
 ## Real-agent provider-neutral E2E
 
-The canonical real-agent lifecycle harness is provider-neutral. `scripts/test/e2e-real-agent.js` no longer requires GitHub Copilot or discovers a provider-specific loader.
+The canonical real-agent lifecycle harness is provider-neutral. `scripts/test/e2e-real-agent.js` no longer requires GitHub Copilot or discovers a provider-specific
+loader.
 
 Host integration uses:
 
@@ -43,9 +44,11 @@ Host integration uses:
 - Windows Cline CLI host-command example: `cline.cmd --yolo --json -c "{project}" "{task}"`; this remains host-owned and is not hardcoded into FAIF runtime configuration.
 - `FAIF_REAL_AGENT_LABEL` — human-readable label for reports.
 
-The same lifecycle assertions can therefore be exercised by Cline CLI, Copilot CLI, or another compatible host-owned coding-agent process. Provider-specific flags remain outside FAIF.
+The same lifecycle assertions can therefore be exercised by Cline CLI, Copilot CLI, or another compatible host-owned coding-agent process. Provider-specific flags remain
+outside FAIF.
 
-The harness still requires the real process boundary and verifies initial verification failure, rework, final verification acceptance, event ordering, run-id correlation, event schema, lifecycle completion, and runtime integrity.
+The harness still requires the real process boundary and verifies initial verification failure, rework, final verification acceptance, event ordering, run-id correlation,
+event schema, lifecycle completion, and runtime integrity.
 
 ## 1. Deterministic task routing
 
@@ -324,7 +327,8 @@ Self-review
 
 > FAIF v2 should make the agent more precise, not merely more verbose.
 
-The framework already has a large knowledge catalog. The next quality gains come from better routing, smaller context, project-specific memory, stronger verification and controlled feedback loops.
+The framework already has a large knowledge catalog. The next quality gains come from better routing, smaller context, project-specific memory, stronger verification and
+controlled feedback loops.
 
 ## 6. Repository Intelligence v2
 
@@ -335,7 +339,8 @@ scripts/repo-intel.js
 docs/REPOSITORY-INTELLIGENCE-V2.md
 ```
 
-Repository Intelligence detects verified project facts before routing, including framework/version, TypeScript, aliases, package manager, styling, state, testing, routing, architecture signals, tooling and dependency inventory.
+Repository Intelligence detects verified project facts before routing, including framework/version, TypeScript, aliases, package manager, styling, state, testing,
+routing, architecture signals, tooling and dependency inventory.
 
 It can produce a machine-readable snapshot:
 
@@ -536,7 +541,8 @@ The entire v1 knowledge catalog remains intact. v2.6 adds an execution bridge an
 
 ### Compatibility / boundary
 
-v2.6 does not claim direct control of proprietary host-agent APIs. The host agent still owns source-code implementation. FAIF owns routing/context evidence, deterministic verification, judge evidence, bounded rework orchestration and execution state.
+v2.6 does not claim direct control of proprietary host-agent APIs. The host agent still owns source-code implementation. FAIF owns routing/context evidence, deterministic
+verification, judge evidence, bounded rework orchestration and execution state.
 
 The existing `runtime.js` contract remains supported; `agent-executor.js` is a stable façade over that runtime and related verification components.
 
@@ -568,11 +574,13 @@ The next layer can add richer host callbacks and streaming event protocols witho
 
 ### Preserved from v1
 
-The complete v1 knowledge catalog remains unchanged. v2.7 adds execution intelligence around the existing policies, rules, skills, personas, workflows, playbooks, templates, snippets and checklists.
+The complete v1 knowledge catalog remains unchanged. v2.7 adds execution intelligence around the existing policies, rules, skills, personas, workflows, playbooks,
+templates, snippets and checklists.
 
 ### Compatibility / boundary
 
-Impact analysis is intentionally static and bounded. Relative imports are resolved; aliases, dynamic imports, package consumers and runtime coupling are not guaranteed to be discovered. Risk classification is evidence-based but does not replace human judgment for critical changes.
+Impact analysis is intentionally static and bounded. Relative imports are resolved; aliases, dynamic imports, package consumers and runtime coupling are not guaranteed to
+be discovered. Risk classification is evidence-based but does not replace human judgment for critical changes.
 
 ### Validation
 
@@ -593,7 +601,8 @@ Impact analysis is intentionally static and bounded. Relative imports are resolv
 
 ### Next migration boundary
 
-The next layer should mine project conventions and dependency/version compatibility from the repository, using impact/risk evidence to decide how much analysis is required.
+The next layer should mine project conventions and dependency/version compatibility from the repository, using impact/risk evidence to decide how much analysis is
+required.
 
 ## 15. v2.8 — Convention Miner + Dependency Intelligence
 
@@ -617,11 +626,13 @@ The next layer should mine project conventions and dependency/version compatibil
 
 ### Preserved from v1
 
-The complete v1 knowledge catalog remains intact. v2.8 does not replace or duplicate policies, rules, skills, personas, workflows, playbooks, templates or checklists. The new engines provide repository evidence around that knowledge.
+The complete v1 knowledge catalog remains intact. v2.8 does not replace or duplicate policies, rules, skills, personas, workflows, playbooks, templates or checklists. The
+new engines provide repository evidence around that knowledge.
 
 ### Compatibility / behavior
 
-Convention mining is advisory evidence with explicit confidence; it does not silently convert observations into global rules. Dependency intelligence combines manifest and lockfile evidence where supported and reports compatibility signals rather than claiming full package-manager peer resolution.
+Convention mining is advisory evidence with explicit confidence; it does not silently convert observations into global rules. Dependency intelligence combines manifest
+and lockfile evidence where supported and reports compatibility signals rather than claiming full package-manager peer resolution.
 
 The package version remains `1.4.9` for compatibility; v2.8 is additive framework behavior.
 
@@ -647,7 +658,8 @@ npm run dependencies:json
 
 ### Known limitations
 
-The convention miner cannot infer undocumented intent and may produce medium/low-confidence observations in mixed-codebase repositories. pnpm/yarn/bun lockfile parsing is intentionally conservative. Dependency intelligence is not a complete peer-dependency solver.
+The convention miner cannot infer undocumented intent and may produce medium/low-confidence observations in mixed-codebase repositories. pnpm/yarn/bun lockfile parsing is
+intentionally conservative. Dependency intelligence is not a complete peer-dependency solver.
 
 ### Next migration boundary
 
@@ -667,7 +679,8 @@ docs/CONSTRAINT-SELF-REVIEW-V2-9.md
 
 ### Changed
 
-- Convention Miner evidence is now converted into bounded implementation constraints. High-confidence supported conventions become `REQUIRED`; medium-confidence observations remain `RECOMMENDED`. Statistical observations are never promoted to unconditional global rules.
+- Convention Miner evidence is now converted into bounded implementation constraints. High-confidence supported conventions become `REQUIRED`; medium-confidence
+  observations remain `RECOMMENDED`. Statistical observations are never promoted to unconditional global rules.
 - Dependency Intelligence compatibility signals now become explicit `BLOCKING` or `REVIEW` implementation constraints.
 - Risk + Impact now contribute directly to implementation inspection requirements and review checks.
 - Runtime handoff now contains implementation constraints and review checks.
@@ -708,7 +721,9 @@ npm run agent:run
 
 ### Limitations + next migration boundary
 
-The v2.9 layer converts evidence into explicit constraints and review gates, but it does not yet persist accepted/rejected constraints as first-class project decisions or automatically learn from review outcomes. The next boundary is a controlled **decision/regression learning loop**: record review findings, distinguish one-off failures from recurring project constraints, and feed accepted decisions back into Memory/ADR without silently creating global rules.
+The v2.9 layer converts evidence into explicit constraints and review gates, but it does not yet persist accepted/rejected constraints as first-class project decisions or
+automatically learn from review outcomes. The next boundary is a controlled **decision/regression learning loop**: record review findings, distinguish one-off failures
+from recurring project constraints, and feed accepted decisions back into Memory/ADR without silently creating global rules.
 
 ## v2.10 Decision + Regression Learning Loop
 
@@ -758,7 +773,8 @@ npm run learning:validate -- --project=/path/to/project
 
 ### Limitations + next migration boundary
 
-v2.10 records and classifies evidence but does not yet reconcile accepted decisions with the ADR index or automatically select regression validation profiles. v2.11 should add a formal regression registry and decision reconciliation layer.
+v2.10 records and classifies evidence but does not yet reconcile accepted decisions with the ADR index or automatically select regression validation profiles. v2.11
+should add a formal regression registry and decision reconciliation layer.
 
 ## v2.14 Regression Dispatcher (registries + test synthesis)
 
@@ -774,11 +790,13 @@ docs/VALIDATION-POLICY-LEARNING-V2-13.md
 
 ### Changed
 
-- `scripts/regression-registry.js` and `scripts/regression-test-synthesis.js` are absorbed into a single dispatcher `scripts/regression.js` behind 8 preserved subcommands.
+- `scripts/regression-registry.js` and `scripts/regression-test-synthesis.js` are absorbed into a single dispatcher `scripts/regression.js` behind 8 preserved
+  subcommands.
 - `regression:build`, `regression:save`, `regression:validate`, `decision:reconcile`, `decision:reconcile:apply` continue to map onto the regression-registry module.
 - `test-synthesis:build`, `test-synthesis:save`, `test-synthesis:validate` continue to map onto the test-synthesis module via the same dispatcher.
 - `package.json` regression surface collapses from 8 npm entries to one `"regression": "node scripts/regression.js"`.
-- `scripts/install-agent.js` no longer installs `regression-test-synthesis-v2.json` into runtime bundles; config installs preserve both regression-registry and test-synthesis configs via the dispatcher modules.
+- `scripts/install-agent.js` no longer installs `regression-test-synthesis-v2.json` into runtime bundles; config installs preserve both regression-registry and
+  test-synthesis configs via the dispatcher modules.
 - Runtime, experiment, validation-intel and the test suite now require `./regression` and use exported `regressionRegistry` / `regressionTestSynthesis` bindings.
 - Internal test-synthesis IIFE now captures the dispatcher's regression-registry namespace by closure instead of requiring the removed `./regression-registry` file.
 
@@ -817,7 +835,8 @@ npm run regression -- test-synthesis:validate -- --project=/path/to/project
 
 ### Limitations + next migration boundary
 
-v2.14 consolidates two advisory modules behind one dispatcher without changing their semantics. The next boundary is continued consolidation of remaining advisory scripts into grouped dispatchers, gated individually per group.
+v2.14 consolidates two advisory modules behind one dispatcher without changing their semantics. The next boundary is continued consolidation of remaining advisory scripts
+into grouped dispatchers, gated individually per group.
 
 ## v2.12 — Adaptive Validation + Evidence Quality
 
@@ -956,7 +975,8 @@ v2.14 consolidates two advisory modules behind one dispatcher without changing t
 
 ### Limitations + next migration boundary
 
-v2.14 measures observed outcomes but does not build a graph across the full task-to-prevention chain or optimize validation portfolios. Next boundary: **Causal Evidence Graph + Validation Portfolio Optimization**.
+v2.14 measures observed outcomes but does not build a graph across the full task-to-prevention chain or optimize validation portfolios. Next boundary: **Causal Evidence
+Graph + Validation Portfolio Optimization**.
 
 ## v2.15 — Causal Evidence Graph + Validation Portfolio Optimization
 
@@ -1000,7 +1020,8 @@ v2.14 measures observed outcomes but does not build a graph across the full task
 
 ### Limitations + next migration boundary
 
-v2.15 does not infer causal effects from observational evidence and does not auto-edit validation configuration. The next boundary is **v2.16: Evidence Provenance + Counterfactual Validation Experiments**, with explicit experiment records rather than inferred causality.
+v2.15 does not infer causal effects from observational evidence and does not auto-edit validation configuration. The next boundary is **v2.16: Evidence Provenance +
+Counterfactual Validation Experiments**, with explicit experiment records rather than inferred causality.
 
 ## v2.16 — Evidence Provenance + Counterfactual Validation Experiments
 
@@ -1046,7 +1067,8 @@ v2.15 does not infer causal effects from observational evidence and does not aut
 
 ### Limitations + next migration boundary
 
-v2.16 records provenance and supports controlled comparison records, but does not claim experimental causal identification, automatically randomize variants, or promote findings into policy. Next boundary: **v2.17 — Experiment Design + Evidence Provenance Reconciliation**.
+v2.16 records provenance and supports controlled comparison records, but does not claim experimental causal identification, automatically randomize variants, or promote
+findings into policy. Next boundary: **v2.17 — Experiment Design + Evidence Provenance Reconciliation**.
 
 ## v2.17 — Experiment Design + Evidence Provenance Reconciliation
 
@@ -1067,7 +1089,8 @@ v2.16 records provenance and supports controlled comparison records, but does no
 
 ### Preserved from v1/v2
 
-- Full v1 catalog and all prior routing, memory, verification, learning, regression, adaptive-validation, attribution, graph, portfolio, provenance and counterfactual layers remain additive.
+- Full v1 catalog and all prior routing, memory, verification, learning, regression, adaptive-validation, attribution, graph, portfolio, provenance and counterfactual
+  layers remain additive.
 - Deterministic verification, risk constraints and required validation gates remain authoritative.
 
 ### Compatibility / behavioral caveats
@@ -1092,7 +1115,8 @@ v2.16 records provenance and supports controlled comparison records, but does no
 
 ### Limitations + next migration boundary
 
-v2.17 designs experiments and reconciles evidence provenance, but does not execute randomized experiments, estimate treatment effects, or promote experimental findings into project policy. Next boundary: **v2.18 — Experiment Execution Evidence + Statistical Outcome Analysis**.
+v2.17 designs experiments and reconciles evidence provenance, but does not execute randomized experiments, estimate treatment effects, or promote experimental findings
+into project policy. Next boundary: **v2.18 — Experiment Execution Evidence + Statistical Outcome Analysis**.
 
 ## v2.18 — Experiment Execution Evidence + Statistical Outcome Analysis
 
@@ -1112,7 +1136,8 @@ v2.17 designs experiments and reconciles evidence provenance, but does not execu
 
 ### Preserved from v1/v2
 
-- Full v1 catalog and all prior routing, memory, verification, learning, regression, adaptive-validation, attribution, graph, portfolio, provenance, counterfactual, experiment-design and reconciliation layers remain additive.
+- Full v1 catalog and all prior routing, memory, verification, learning, regression, adaptive-validation, attribution, graph, portfolio, provenance, counterfactual,
+  experiment-design and reconciliation layers remain additive.
 - Deterministic verification, risk constraints and required validation gates remain authoritative.
 
 ### Compatibility / behavioral caveats
@@ -1137,7 +1162,8 @@ v2.17 designs experiments and reconciles evidence provenance, but does not execu
 
 ### Limitations + next migration boundary
 
-v2.18 provides reproducible execution records and bounded descriptive statistics, but does not perform causal identification, automated randomized execution, or policy promotion. Next boundary: **v2.19 — Experiment Reproducibility + Evidence Quality Gates**.
+v2.18 provides reproducible execution records and bounded descriptive statistics, but does not perform causal identification, automated randomized execution, or policy
+promotion. Next boundary: **v2.19 — Experiment Reproducibility + Evidence Quality Gates**.
 
 ## v2.19 — Experiment Reproducibility + Evidence Quality Gates
 
@@ -1157,7 +1183,8 @@ v2.18 provides reproducible execution records and bounded descriptive statistics
 
 ### Preserved from v1/v2
 
-- Full v1 catalog and all prior routing, memory, verification, learning, regression, adaptive-validation, attribution, graph, portfolio, provenance, counterfactual, experiment-design, reconciliation, execution and statistical layers remain additive.
+- Full v1 catalog and all prior routing, memory, verification, learning, regression, adaptive-validation, attribution, graph, portfolio, provenance, counterfactual,
+  experiment-design, reconciliation, execution and statistical layers remain additive.
 - Deterministic verification, risk constraints and required validation gates remain authoritative.
 
 ### Compatibility / behavioral caveats
@@ -1181,7 +1208,8 @@ v2.18 provides reproducible execution records and bounded descriptive statistics
 
 ### Limitations + next migration boundary
 
-v2.19 checks reproducibility evidence and applies bounded quality gates, but does not automatically schedule or execute replications, infer causal effects, or promote experimental findings into policy. Next boundary: **v2.20 — Replication Scheduling + Evidence Lifecycle Management**.
+v2.19 checks reproducibility evidence and applies bounded quality gates, but does not automatically schedule or execute replications, infer causal effects, or promote
+experimental findings into policy. Next boundary: **v2.20 — Replication Scheduling + Evidence Lifecycle Management**.
 
 ## v2.20 — Replication Scheduling + Evidence Lifecycle Management
 
@@ -1225,7 +1253,8 @@ v2.19 checks reproducibility evidence and applies bounded quality gates, but doe
 
 ### Limitations + next migration boundary
 
-v2.20 tracks evidence freshness and produces an advisory replication schedule, but does not execute replications, randomize experiments, archive evidence automatically, or promote findings into policy. Next boundary: **v2.21 — Replication Queue + Evidence Retention/Archival Policy**.
+v2.20 tracks evidence freshness and produces an advisory replication schedule, but does not execute replications, randomize experiments, archive evidence automatically,
+or promote findings into policy. Next boundary: **v2.21 — Replication Queue + Evidence Retention/Archival Policy**.
 
 ## v2.21 — Replication Queue + Evidence Retention/Archival Policy
 
@@ -1246,7 +1275,8 @@ v2.20 tracks evidence freshness and produces an advisory replication schedule, b
 
 ### Preserved from v1/v2
 
-- Full v1 catalog and all prior routing, memory, verification, learning, regression, evidence, experiment, provenance, reproducibility, lifecycle and statistical layers remain additive.
+- Full v1 catalog and all prior routing, memory, verification, learning, regression, evidence, experiment, provenance, reproducibility, lifecycle and statistical layers
+  remain additive.
 - Deterministic verification, risk constraints and required validation gates remain authoritative.
 - Host agents retain ownership of source edits and experiment execution.
 
@@ -1276,7 +1306,8 @@ v2.20 tracks evidence freshness and produces an advisory replication schedule, b
 
 ### Limitations + next migration boundary
 
-v2.21 creates an operational queue and explicit retention policy, but does not execute queued replications, delete evidence automatically, infer causal effects, or promote experimental findings into project policy. Next boundary: **v2.22 — Replication Worker Contract + Evidence Archive Index**.
+v2.21 creates an operational queue and explicit retention policy, but does not execute queued replications, delete evidence automatically, infer causal effects, or
+promote experimental findings into project policy. Next boundary: **v2.22 — Replication Worker Contract + Evidence Archive Index**.
 
 ## v2.22 — Replication Worker Contract + Evidence Archive Index
 
@@ -1297,7 +1328,8 @@ v2.21 creates an operational queue and explicit retention policy, but does not e
 
 ### Preserved from v1/v2
 
-- Full v1 catalog and all prior routing, memory, verification, learning, regression, evidence, experiment, provenance, reproducibility, lifecycle, queue, retention and statistical layers remain additive.
+- Full v1 catalog and all prior routing, memory, verification, learning, regression, evidence, experiment, provenance, reproducibility, lifecycle, queue, retention and
+  statistical layers remain additive.
 - Deterministic verification and required validation gates remain authoritative.
 - Host agents retain ownership of source edits and experiment execution.
 
@@ -1325,7 +1357,8 @@ v2.21 creates an operational queue and explicit retention policy, but does not e
 
 ### Limitations + next migration boundary
 
-v2.22 defines the host-facing replication handoff and a stable archive index, but does not execute workers, schedule external infrastructure, delete evidence, infer causality, or promote findings into policy. Next boundary: **v2.23 — Worker Result Reconciliation + Archive Integrity Checks**.
+v2.22 defines the host-facing replication handoff and a stable archive index, but does not execute workers, schedule external infrastructure, delete evidence, infer
+causality, or promote findings into policy. Next boundary: **v2.23 — Worker Result Reconciliation + Archive Integrity Checks**.
 
 ## v2.23 — Worker Result Reconciliation + Archive Integrity Checks
 
@@ -1346,7 +1379,8 @@ v2.22 defines the host-facing replication handoff and a stable archive index, bu
 
 ### Preserved from v1/v2
 
-- Full v1 catalog and all prior routing, memory, verification, learning, regression, evidence, experiment, provenance, reproducibility, lifecycle, queue, retention, worker and archive-index layers remain additive.
+- Full v1 catalog and all prior routing, memory, verification, learning, regression, evidence, experiment, provenance, reproducibility, lifecycle, queue, retention,
+  worker and archive-index layers remain additive.
 - Deterministic verification and required validation gates remain authoritative.
 - Host agents retain ownership of source edits and experiment execution.
 
@@ -1373,7 +1407,8 @@ v2.22 defines the host-facing replication handoff and a stable archive index, bu
 
 ### Limitations + next migration boundary
 
-v2.23 reconciles host-worker results and verifies archive-index integrity, but does not execute workers, alter source code, delete evidence, infer causality or promote findings into policy. Next boundary: **v2.24 — Replication Outcome Promotion Gates + Evidence Lineage Closure**.
+v2.23 reconciles host-worker results and verifies archive-index integrity, but does not execute workers, alter source code, delete evidence, infer causality or promote
+findings into policy. Next boundary: **v2.24 — Replication Outcome Promotion Gates + Evidence Lineage Closure**.
 
 ## 9. Architecture & Runtime Audit v3
 
@@ -1400,7 +1435,11 @@ The audit also records a documentation drift issue: `package.json` declares Node
 
 ## D2 — executable example scenarios
 
-Added an executable scenario layer for the coded examples. `examples/scenarios/README.md` documents five fixed flows: CRUD list/create and invalid submission, plus authentication login, concurrent-401 single-flight refresh, and forbidden-state handling. Scenario tests live next to the example tests so they run under the existing example CI gate. This changes the evidence model from isolated component assertions toward user-flow verification without adding a new runtime subsystem. During scenario implementation, CRUD-01 exposed a real contract/UI drift: `createPostInput` requires `authorId` while `PostForm` omitted the field; the example now renders the required author field.
+Added an executable scenario layer for the coded examples. `examples/scenarios/README.md` documents five fixed flows: CRUD list/create and invalid submission, plus
+authentication login, concurrent-401 single-flight refresh, and forbidden-state handling. Scenario tests live next to the example tests so they run under the existing
+example CI gate. This changes the evidence model from isolated component assertions toward user-flow verification without adding a new runtime subsystem. During scenario
+implementation, CRUD-01 exposed a real contract/UI drift: `createPostInput` requires `authorId` while `PostForm` omitted the field; the example now renders the required
+author field.
 
 ## D3 — Runtime benchmark harness
 
@@ -1412,7 +1451,8 @@ Added an executable scenario layer for the coded examples. `examples/scenarios/R
 
 ### P1 benchmark status
 
-The benchmark infrastructure is complete, but measured baseline-vs-FAIF results are intentionally not included: an external coding-agent command must execute each task in both isolated variants. This keeps the evidence layer honest and reproducible.
+The benchmark infrastructure is complete, but measured baseline-vs-FAIF results are intentionally not included: an external coding-agent command must execute each task in
+both isolated variants. This keeps the evidence layer honest and reproducible.
 
 ## P1.2 — repeated benchmark matrix
 

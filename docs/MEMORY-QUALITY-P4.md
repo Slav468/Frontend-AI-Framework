@@ -2,7 +2,8 @@
 
 ## Purpose
 
-P4 turns project memory into an evidence-backed subsystem. Memory is not treated as permanent truth: usefulness is measured, stale records can decay, and invalidation is explicit and auditable.
+P4 turns project memory into an evidence-backed subsystem. Memory is not treated as permanent truth: usefulness is measured, stale records can decay, and invalidation is
+explicit and auditable.
 
 ## Components
 
@@ -13,7 +14,8 @@ P4 turns project memory into an evidence-backed subsystem. Memory is not treated
 
 ## Usefulness
 
-Memory usefulness is derived from explicit usage evidence in `.faif/memory-usage.jsonl` and recurrence/confidence metadata. The framework does not infer that a memory is useful merely because it exists.
+Memory usefulness is derived from explicit usage evidence in `.faif/memory-usage.jsonl` and recurrence/confidence metadata. The framework does not infer that a memory is
+useful merely because it exists.
 
 ```text
 memory selected

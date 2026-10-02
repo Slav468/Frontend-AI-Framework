@@ -12,4 +12,5 @@ npm run evidence:bundle -- --project=./examples/crud --run-id=<run-id>
 npm run report -- --project=./examples/crud --run-id=<run-id>
 ```
 
-No agent is invoked by either command. The bundle references the canonical `.faif/runtime-state.json`, `.faif/runtime-events.jsonl`, and `.faif/runtime-integrity.json` evidence.
+No agent is invoked by either command. The bundle references the canonical `.faif/runtime-state.json`, `.faif/runtime-events.jsonl`, and `.faif/runtime-integrity.json`
+evidence.

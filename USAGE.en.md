@@ -642,7 +642,8 @@ node scripts/verification.js /path/to/project --task "Fix the login form"
 node scripts/verification.js /path/to/project --json
 ```
 
-The engine checks available typecheck/lint/test/build scripts, changed files and task/path evidence. `FAIL` means a deterministic quality gate failed; `WARN` means evidence is incomplete; `PASS` means no hard failure was found. See `docs/VERIFICATION-ENGINE-V2.md`.
+The engine checks available typecheck/lint/test/build scripts, changed files and task/path evidence. `FAIL` means a deterministic quality gate failed; `WARN` means
+evidence is incomplete; `PASS` means no hard failure was found. See `docs/VERIFICATION-ENGINE-V2.md`.
 
 ## v2.5 agent runtime bootstrap
 
@@ -673,11 +674,13 @@ For host-agent integrations, use the stable execution facade instead of coupling
 node scripts/agent-executor.js --input=task.json
 ```
 
-The contract supports `prepare`, `verify`, `judge`, `rework`, and `run`. Execution evidence is persisted under `.faif/execution/`. The host agent owns source-code edits; FAIF owns routing, verification, judge evidence, bounded rework orchestration, and runtime state. See `docs/AGENT-EXECUTION-V2.md`.
+The contract supports `prepare`, `verify`, `judge`, `rework`, and `run`. Execution evidence is persisted under `.faif/execution/`. The host agent owns source-code edits;
+FAIF owns routing, verification, judge evidence, bounded rework orchestration, and runtime state. See `docs/AGENT-EXECUTION-V2.md`.
 
 ## v2.7 impact and risk engine
 
-Before completion, FAIF can estimate the changed-code blast radius and classify task risk. Impact uses a bounded local import graph; risk combines task/path signals with impact evidence.
+Before completion, FAIF can estimate the changed-code blast radius and classify task risk. Impact uses a bounded local import graph; risk combines task/path signals with
+impact evidence.
 
 ```bash
 npm run impact:json
@@ -695,15 +698,18 @@ npm run conventions -- /path/to/project --json
 npm run dependencies:intel -- /path/to/project --json
 ```
 
-Runtime and Context Engine consume these reports automatically. Mined conventions are evidence with confidence, not unquestionable project rules. Dependency compatibility signals indicate where the host agent should inspect versions and APIs before implementation.
+Runtime and Context Engine consume these reports automatically. Mined conventions are evidence with confidence, not unquestionable project rules. Dependency compatibility
+signals indicate where the host agent should inspect versions and APIs before implementation.
 
 ## v2.9 constraints and self-review
 
-The runtime converts verified repository evidence, dependency compatibility, risk and impact into bounded implementation constraints and deterministic self-review checks. See `docs/CONSTRAINT-SELF-REVIEW-V2-9.md`.
+The runtime converts verified repository evidence, dependency compatibility, risk and impact into bounded implementation constraints and deterministic self-review checks.
+See `docs/CONSTRAINT-SELF-REVIEW-V2-9.md`.
 
 ## v2.10 decision and regression learning
 
-Learning candidates can be generated from Verification + Self-Review evidence without silently changing project rules. Decision and constraint promotion remains approval-gated.
+Learning candidates can be generated from Verification + Self-Review evidence without silently changing project rules. Decision and constraint promotion remains
+approval-gated.
 
 ```bash
 npm run learning:analyze -- --task="Fix dropdown regression" --project=/path/to/project --save
@@ -714,7 +720,8 @@ See `docs/DECISION-REGRESSION-LEARNING-V2-10.md`.
 
 ## v2.11 regression registry and decision reconciliation
 
-The Regression Registry groups recurring findings, selects targeted validation profiles, detects conflicting decision/constraint evidence, and reconciles accepted project decisions with ADRs only through an explicit apply action.
+The Regression Registry groups recurring findings, selects targeted validation profiles, detects conflicting decision/constraint evidence, and reconciles accepted project
+decisions with ADRs only through an explicit apply action.
 
 ```bash
 npm run regression -- regression:save          -- --project=/path/to/project
@@ -731,7 +738,8 @@ See `docs/REGRESSION-REGISTRY-DECISION-RECONCILIATION-V2-11.md`.
 
 ## v2.12 adaptive validation and evidence quality
 
-FAIF now tracks whether targeted regression profiles correlate with caught failures and scores the quality of verification evidence. Adaptive recommendations are advisory and never bypass required deterministic validation.
+FAIF now tracks whether targeted regression profiles correlate with caught failures and scores the quality of verification evidence. Adaptive recommendations are advisory
+and never bypass required deterministic validation.
 
 ```bash
 npm run validation-intel -- adaptive:record -- --project=/path/to/project --profiles=forms --outcome=CAUGHT
@@ -750,7 +758,8 @@ to inspect evidence-only regression test candidates. Neither command changes sou
 
 ## v2.14 Regression Dispatcher and validation outcome attribution
 
-FAIF now records explicit validation outcomes against fingerprints and measures regression-test effectiveness only when test-added evidence and subsequent outcomes are observed. No test is claimed to exist without explicit evidence.
+FAIF now records explicit validation outcomes against fingerprints and measures regression-test effectiveness only when test-added evidence and subsequent outcomes are
+observed. No test is claimed to exist without explicit evidence.
 
 ```bash
 npm run validation-intel -- attribution:build -- --project=/path/to/project
@@ -764,7 +773,8 @@ See `docs/VALIDATION-OUTCOME-ATTRIBUTION-TEST-EFFECTIVENESS-V2-14.md`.
 
 ## v2.15 causal evidence graph and validation portfolio
 
-The Causal Evidence Graph connects task, change, validation, regression, test and prevention evidence. Labels describe observed or associated evidence and never prove causality. The Validation Portfolio selects a bounded advisory set while preserving every required validation gate.
+The Causal Evidence Graph connects task, change, validation, regression, test and prevention evidence. Labels describe observed or associated evidence and never prove
+causality. The Validation Portfolio selects a bounded advisory set while preserving every required validation gate.
 
 ```bash
 npm run validation-intel -- causal:save -- --project=/path/to/project
@@ -777,7 +787,8 @@ See `docs/CAUSAL-EVIDENCE-GRAPH-VALIDATION-PORTFOLIO-V2-15.md`.
 
 ## v2.17 experiment design and provenance reconciliation
 
-FAIF can generate explicit control/treatment experiment designs from recurring regressions and the validation portfolio, while execution remains with the host agent. It can also reconcile evidence source references and flag orphaned derived evidence without inventing missing provenance.
+FAIF can generate explicit control/treatment experiment designs from recurring regressions and the validation portfolio, while execution remains with the host agent. It
+can also reconcile evidence source references and flag orphaned derived evidence without inventing missing provenance.
 
 ```bash
 npm run experiment -- design -- --project=/path/to/project --task="Validate dropdown regression"
@@ -789,7 +800,8 @@ npm run evidence -- reconcile:validate -- --project=/path/to/project
 
 ## v2.18 experiment execution evidence and statistical outcomes
 
-FAIF v2.18 records host-executed experiment observations with reproducibility evidence and computes bounded descriptive PASS/FAIL statistics. Differences are never treated as causal effects.
+FAIF v2.18 records host-executed experiment observations with reproducibility evidence and computes bounded descriptive PASS/FAIL statistics. Differences are never
+treated as causal effects.
 
 ```bash
 npm run experiment -- execute -- --project=/path/to/project --experiment-id=e1 --task="Validate dropdown" --variant=A --outcome=PASS --run-id=run-1 --repo-state=abc123
@@ -803,7 +815,8 @@ See `docs/EXPERIMENT-EXECUTION-STATISTICAL-OUTCOMES-V2-18.md`.
 
 ## v2.19 experiment reproducibility and evidence quality gates
 
-FAIF v2.19 checks whether repeated experiment observations preserve the task, repository-state and command identity required by the replication contract. It also combines provenance, reproducibility and sample sufficiency into an advisory evidence-quality status. No causal effect or policy promotion is inferred.
+FAIF v2.19 checks whether repeated experiment observations preserve the task, repository-state and command identity required by the replication contract. It also combines
+provenance, reproducibility and sample sufficiency into an advisory evidence-quality status. No causal effect or policy promotion is inferred.
 
 ```bash
 npm run experiment -- reproducibility -- --project=/path/to/project
@@ -816,7 +829,8 @@ See `docs/EXPERIMENT-REPRODUCIBILITY-EVIDENCE-QUALITY-GATES-V2-19.md`.
 
 ## v2.20 replication scheduling and evidence lifecycle
 
-FAIF tracks experiment evidence freshness and produces an advisory replication schedule. Lifecycle status is FRESH, STALE, EXPIRED, or ARCHIVED. Expired evidence requires human review and FAIF never executes replications automatically.
+FAIF tracks experiment evidence freshness and produces an advisory replication schedule. Lifecycle status is FRESH, STALE, EXPIRED, or ARCHIVED. Expired evidence requires
+human review and FAIF never executes replications automatically.
 
 ```bash
 npm run experiment -- lifecycle -- --project=/path/to/project
@@ -826,7 +840,8 @@ npm run experiment -- lifecycle:validate -- --project=/path/to/project
 
 ## v2.21 replication queue and evidence retention
 
-FAIF v2.21 turns the v2.20 advisory schedule into a bounded replication queue and adds an explicit retention/archival policy. Queue execution remains host-owned. Recent evidence is protected, and archival requires explicit approval; FAIF never deletes execution evidence automatically.
+FAIF v2.21 turns the v2.20 advisory schedule into a bounded replication queue and adds an explicit retention/archival policy. Queue execution remains host-owned. Recent
+evidence is protected, and archival requires explicit approval; FAIF never deletes execution evidence automatically.
 
 ```bash
 npm run replication -- queue -- --project=/path/to/project
@@ -841,7 +856,8 @@ See `docs/REPLICATION-QUEUE-EVIDENCE-RETENTION-V2-21.md`.
 
 ## v2.22 replication worker contract and evidence archive index
 
-FAIF v2.22 converts eligible replication-queue entries into a bounded host-owned worker contract and provides a read-only index of explicitly approved archived execution evidence. The worker contract requires fresh reproducibility evidence for the new run; the archive index never mutates execution records.
+FAIF v2.22 converts eligible replication-queue entries into a bounded host-owned worker contract and provides a read-only index of explicitly approved archived execution
+evidence. The worker contract requires fresh reproducibility evidence for the new run; the archive index never mutates execution records.
 
 ```bash
 npm run replication -- worker -- --project=/path/to/project
@@ -855,7 +871,8 @@ See `docs/REPLICATION-WORKER-ARCHIVE-INDEX-V2-22.md`.
 
 ## v2.23 — Worker Result Reconciliation + Archive Integrity
 
-Run worker-result reconciliation after a host agent executes a replication contract. The result must match the issued experiment/task/variant identity and provide fresh reproducibility evidence. Reusing the baseline repository, environment, command or input fingerprint is invalid.
+Run worker-result reconciliation after a host agent executes a replication contract. The result must match the issued experiment/task/variant identity and provide fresh
+reproducibility evidence. Reusing the baseline repository, environment, command or input fingerprint is invalid.
 
 ```bash
 npm run replication -- result:record -- --contract-id=worker-... --experiment-id=... --task="..." --variant=A --run-id=... --repo-state=... --environment-id=... --command-fingerprint=... --input-fingerprint=... --outcome=PASS

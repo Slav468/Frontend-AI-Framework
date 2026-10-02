@@ -1,6 +1,7 @@
 ---
 name: Create Modal
-description: Build a dialog with correct focus management, stacking, scroll-lock and dismissal rules — the a11y and z-index traps solved once, per templates/react/modal.md.
+description: Build a dialog with correct focus management, stacking, scroll-lock and dismissal rules — the a11y and z-index traps solved once, per
+templates/react/modal.md.
 tier: core
 tags:
   - react

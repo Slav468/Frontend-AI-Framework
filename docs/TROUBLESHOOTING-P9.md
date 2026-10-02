@@ -58,12 +58,15 @@ Drift is a factual difference between two manifests. Inspect the reported catego
 
 ## Verification fails
 
-Inspect the execution report, verification metrics and remediation plan. A deterministic verification failure blocks acceptance until the host agent performs the required remediation and final verification passes.
+Inspect the execution report, verification metrics and remediation plan. A deterministic verification failure blocks acceptance until the host agent performs the required
+remediation and final verification passes.
 
 ## Diagnostics exit with code 1
 
-`ERROR` and `BLOCKED` findings intentionally produce a non-zero exit code. Use the remediation field in the diagnostic output as the next action rather than bypassing the diagnostic result.
+`ERROR` and `BLOCKED` findings intentionally produce a non-zero exit code. Use the remediation field in the diagnostic output as the next action rather than bypassing the
+diagnostic result.
 
 ## No real agent installed
 
-This is an expected development state. FAIF's adapter and runtime infrastructure can be tested without fabricating an external agent. Real-agent benchmark items remain open until a genuine host provider is configured.
+This is an expected development state. FAIF's adapter and runtime infrastructure can be tested without fabricating an external agent. Real-agent benchmark items remain
+open until a genuine host provider is configured.

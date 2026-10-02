@@ -1,6 +1,7 @@
 ---
 name: Workflow Contract
-description: The canonical shared 7-step process every workflows/* file is built on. Workflow files are deltas (when to use, category specifics, done-when) that reference this contract instead of repeating it.
+description: The canonical shared 7-step process every workflows/* file is built on. Workflow files are deltas (when to use, category specifics, done-when) that reference
+this contract instead of repeating it.
 tags:
   - meta
 ---

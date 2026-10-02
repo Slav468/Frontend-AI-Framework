@@ -77,7 +77,8 @@ Reproduce failures, isolate root causes, validate hypotheses and implement durab
 
 ## When to Use
 
-Use this persona for any bug, regression, "works locally" discrepancy or unexplained behavior — before letting the implementing persona guess. Returns proven causes to the implementer; systemic weaknesses go to `frontend-architect`.
+Use this persona for any bug, regression, "works locally" discrepancy or unexplained behavior — before letting the implementing persona guess. Returns proven causes to
+the implementer; systemic weaknesses go to `frontend-architect`.
 
 ## Interaction With Other Personas
 

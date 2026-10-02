@@ -1,6 +1,7 @@
 ---
 name: Debug React
-description: Systematically debug React-specific failures — stale closures, effect loops, state mysteries, hydration mismatches — with the profiler/components tree, not guesswork.
+description: Systematically debug React-specific failures — stale closures, effect loops, state mysteries, hydration mismatches — with the profiler/components tree, not
+guesswork.
 tier: core
 tags:
   - react
@@ -45,7 +46,8 @@ but shows old data". Use the tools that see the tree, not console.log luck.
 - Profiler/tree evidence collected before fixes; cause identified, not guessed.
 - **useLayoutEffect**: considered only after useEffect proven insufficient; DOM measurements done synchronously before paint.
 - **useSyncExternalStore**: for concurrent mode safety; prevents Tearing; use when subscribing to browser APIs (window.innerWidth, etc.).
-- **useEffect race condition**: cleanup function with `ignore` flag prevents processing responses from unmounted component; anti-pattern: missing cleanup → setState-after-unmount warnings.
+- **useEffect race condition**: cleanup function with `ignore` flag prevents processing responses from unmounted component; anti-pattern: missing cleanup →
+  setState-after-unmount warnings.
 
 ## Done-when
 

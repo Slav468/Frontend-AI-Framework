@@ -37,7 +37,8 @@ Document material drift; do not infer causality without independent evidence.
 
 ## 4. Real-agent validation
 
-If a real host coding agent is available, run the adapter smoke test and benchmark matrix with the actual provider command. Record provider/version, duration, verification results, rework count and failures. Never label synthetic or unavailable-agent runs as real-agent results.
+If a real host coding agent is available, run the adapter smoke test and benchmark matrix with the actual provider command. Record provider/version, duration,
+verification results, rework count and failures. Never label synthetic or unavailable-agent runs as real-agent results.
 
 ## 5. Security review
 

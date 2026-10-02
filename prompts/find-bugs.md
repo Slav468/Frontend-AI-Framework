@@ -8,4 +8,5 @@ Reusable prompt for this recurring task.
 
 ## Prompt
 
-Review this code for potential bugs: unhandled edge cases, race conditions, off-by-one errors, incorrect null/undefined handling, and logic errors. For each, explain the scenario that would trigger it and suggest a fix.
+Review this code for potential bugs: unhandled edge cases, race conditions, off-by-one errors, incorrect null/undefined handling, and logic errors. For each, explain the
+scenario that would trigger it and suggest a fix.

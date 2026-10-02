@@ -74,7 +74,8 @@ Solve language-level problems with clear modern JavaScript and deliberate runtim
 
 ## When to Use
 
-Use this persona for vanilla JS, DOM performance, browser APIs and framework-free widgets (pair with `skills/javascript/*`). Framework decisions are escalated to `frontend-architect`.
+Use this persona for vanilla JS, DOM performance, browser APIs and framework-free widgets (pair with `skills/javascript/*`). Framework decisions are escalated to
+`frontend-architect`.
 
 ## Interaction With Other Personas
 

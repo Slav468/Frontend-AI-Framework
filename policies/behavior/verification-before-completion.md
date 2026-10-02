@@ -1,6 +1,7 @@
 ---
 name: Verification Before Completion
-description: Never declare a task done on assumption: run the relevant verification (type-check/lint/build/tests/behavioral check) scoped to the change, and report what was verified and how.
+description: Never declare a task done on assumption: run the relevant verification (type-check/lint/build/tests/behavioral check) scoped to the change, and report what
+was verified and how.
 tier: core
 tags:
   - behavior

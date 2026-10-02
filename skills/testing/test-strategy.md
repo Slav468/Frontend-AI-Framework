@@ -1,6 +1,7 @@
 ---
 name: Test Strategy
-description: Decide what to test for a feature and in which layer — the right testing pyramid shape, coverage targets, and what not to test. Pair with skills/testing/component-testing and e2e-playwright.
+description: Decide what to test for a feature and in which layer — the right testing pyramid shape, coverage targets, and what not to test. Pair with
+skills/testing/component-testing and e2e-playwright.
 tier: core
 tags:
   - testing

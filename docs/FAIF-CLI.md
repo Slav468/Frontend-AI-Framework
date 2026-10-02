@@ -28,6 +28,7 @@ framework checkout. `faif install <agent>` delegates to
 provisions `<project>/config/agent-registry-v1.json` — see
 `docs/AGENT-INSTALLATION-CONTRACT.md`.
 
-Agent commands are project-scoped: pass `--project=<project>` or run the CLI from the project root. `faif agent list` shows registered agents with the selected flag; `faif agent use <agent>` sets the project active agent; `faif agent current` prints the selection or `not selected`.
+Agent commands are project-scoped: pass `--project=<project>` or run the CLI from the project root. `faif agent list` shows registered agents with the selected flag;
+`faif agent use <agent>` sets the project active agent; `faif agent current` prints the selection or `not selected`.
 
 The CLI delegates to existing canonical scripts. A missing external coding-agent remains an explicit host configuration problem; the CLI never fabricates agent execution.

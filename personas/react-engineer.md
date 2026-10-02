@@ -83,7 +83,8 @@ Build idiomatic React components, hooks, state flows and reusable UI without unn
 
 ## When to Use
 
-Own idiomatic React: component composition, hooks contracts, re-render discipline and server/client boundaries (pair with `skills/react/*`, `rules/frontend/react.md`). Edits of existing files follow `skills/react/tsx-jsx-editing`.
+Own idiomatic React: component composition, hooks contracts, re-render discipline and server/client boundaries (pair with `skills/react/*`, `rules/frontend/react.md`).
+Edits of existing files follow `skills/react/tsx-jsx-editing`.
 
 ## Interaction With Other Personas
 

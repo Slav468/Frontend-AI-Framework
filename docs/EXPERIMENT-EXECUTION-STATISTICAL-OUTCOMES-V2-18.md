@@ -2,7 +2,8 @@
 
 ## Purpose
 
-v2.18 closes the boundary between an experiment design and recorded execution evidence. FAIF stores host-executed observations with reproducibility fields and provides bounded descriptive statistics for binary validation outcomes.
+v2.18 closes the boundary between an experiment design and recorded execution evidence. FAIF stores host-executed observations with reproducibility fields and provides
+bounded descriptive statistics for binary validation outcomes.
 
 ## Added
 
@@ -54,7 +55,8 @@ INCONCLUSIVE observations are excluded from the binary denominator but remain vi
 
 ## Runtime integration
 
-Runtime state and handoff expose execution-evidence and statistical summaries. These are informational evidence layers and do not override deterministic verification, risk, constraints or required validation gates.
+Runtime state and handoff expose execution-evidence and statistical summaries. These are informational evidence layers and do not override deterministic verification,
+risk, constraints or required validation gates.
 
 ## Commands
 
@@ -68,4 +70,6 @@ npm run stats:outcomes:validate -- --project=/path/to/project
 
 ## Migration boundary
 
-v2.18 records execution evidence and computes bounded descriptive statistics. It does not perform causal identification, automated randomized execution, hypothesis testing for deployment decisions, or policy promotion. The next boundary should focus on **reproducibility reconciliation and experiment quality gates** rather than stronger causal claims from weak observational data.
+v2.18 records execution evidence and computes bounded descriptive statistics. It does not perform causal identification, automated randomized execution, hypothesis
+testing for deployment decisions, or policy promotion. The next boundary should focus on **reproducibility reconciliation and experiment quality gates** rather than
+stronger causal claims from weak observational data.

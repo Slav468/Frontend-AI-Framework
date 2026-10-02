@@ -1,6 +1,7 @@
 ---
 name: React Performance
-description: Optimize React with the compiler in mind — measure first, let the React Compiler auto-memoize, and reach for manual memoization, virtualization and code-splitting only where it earns its keep.
+description: Optimize React with the compiler in mind — measure first, let the React Compiler auto-memoize, and reach for manual memoization, virtualization and
+code-splitting only where it earns its keep.
 tags:
   - react
   - performance

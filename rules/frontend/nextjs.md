@@ -6,16 +6,19 @@ Conventions for the Next.js App Router.
 
 - Default to Server Components; add `'use client'` only where interactivity/browser APIs are actually needed.
 - Push `'use client'` boundaries as low/leaf as possible instead of marking whole trees client-side.
-- Props crossing the boundary must be serializable; pass functions only to client components, never the reverse (server → client function props are a finding — pass Server Action references instead).
+- Props crossing the boundary must be serializable; pass functions only to client components, never the reverse (server → client function props are a finding — pass
+  Server Action references instead).
 
 ## Data Fetching
 
 - Fetch data in Server Components/route handlers, not in `useEffect` on the client, unless it's user-triggered.
-- Use Next's caching/revalidation options deliberately — don't leave fetches at default caching without considering staleness. See `rules/frontend/nextjs-data-caching.md`.
+- Use Next's caching/revalidation options deliberately — don't leave fetches at default caching without considering staleness. See
+  `rules/frontend/nextjs-data-caching.md`.
 
 ## Rendering & streaming
 
-- Wrap slow independent sections in `<Suspense>` (shell paints fast); co-locate `loading.tsx` per segment that fetches; `error.tsx` must be a client component with a reset affordance.
+- Wrap slow independent sections in `<Suspense>` (shell paints fast); co-locate `loading.tsx` per segment that fetches; `error.tsx` must be a client component with a
+  reset affordance.
 - Parallel data fetching with `Promise.all` (or `unstable_noStore` awareness) — sequential awaits in RSCs serialize the render.
 
 ## Routing

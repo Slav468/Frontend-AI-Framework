@@ -1,6 +1,7 @@
 ---
 name: Escape the Loop
-description: When the same failure repeats across attempts, stop guessing — consolidate what was excluded, switch strategy class, and escalate instead of burning tokens on variation of the same fix.
+description: When the same failure repeats across attempts, stop guessing — consolidate what was excluded, switch strategy class, and escalate instead of burning tokens
+on variation of the same fix.
 tier: core
 tags:
   - behavior

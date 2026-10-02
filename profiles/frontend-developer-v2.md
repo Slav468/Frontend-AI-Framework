@@ -55,4 +55,5 @@ If the preferred slice exceeds 18k, remove examples, redundant standards, and se
 
 ## Handoff
 
-A handoff is justified only when the current persona cannot safely answer the task with its own primary kit. State the reason and load the receiving persona's primary kit.
+A handoff is justified only when the current persona cannot safely answer the task with its own primary kit. State the reason and load the receiving persona's primary
+kit.
