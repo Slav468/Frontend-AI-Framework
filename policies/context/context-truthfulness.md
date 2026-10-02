@@ -1,6 +1,7 @@
 ---
 name: Context Truthfulness Policy
-description: The agent must never fabricate project facts in context/ or in answers; every recorded fact is either confirmed from a source or explicitly marked as inferred/assumed.
+description: The agent must never fabricate project facts in context/ or in answers; every recorded fact is either confirmed from a source or explicitly marked as
+inferred/assumed.
 tier: core
 tags:
   - context

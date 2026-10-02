@@ -1,6 +1,7 @@
 ---
 name: Animations (performance)
-description: Find and fix animation performance problems: layout thrashing, non-compositor properties, scroll-linked motion and blur filters. Extends the canonical animations skill with performance techniques.
+description: Find and fix animation performance problems: layout thrashing, non-compositor properties, scroll-linked motion and blur filters. Extends the canonical
+animations skill with performance techniques.
 tags:
   - scss
 ---

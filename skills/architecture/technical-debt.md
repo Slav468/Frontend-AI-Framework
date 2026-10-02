@@ -1,6 +1,7 @@
 ---
 name: Technical Debt
-description: Register, triage and pay down technical debt deliberately — a ledger with interest rates, not a guilt list; every debt item names its future cost and paydown trigger.
+description: Register, triage and pay down technical debt deliberately — a ledger with interest rates, not a guilt list; every debt item names its future cost and paydown
+trigger.
 tier: core
 tags:
   - architecture
@@ -42,6 +43,6 @@ skill turns "we know it's bad" into a managed ledger.
 
 ## Done-when
 
-- The ledger reflects reality (entries match the code), each entry has cost
-  + trigger, and the highest-interest item has a scheduled or opportunistic
+- The ledger reflects reality (entries match the code), each entry has cost +
+  trigger, and the highest-interest item has a scheduled or opportunistic
   paydown path.

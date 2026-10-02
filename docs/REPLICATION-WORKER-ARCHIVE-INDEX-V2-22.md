@@ -16,11 +16,13 @@ v2.22 turns the v2.21 replication queue into a stable handoff contract for a hos
 - `HOST_OWNED` execution and source-edit policies;
 - `causalClaim: NONE`.
 
-The worker contract is a **handoff**, not an execution engine. The host agent must create a new `runId`, repository-state hash, environment ID, command fingerprint and input fingerprint for the new observation. FAIF does not edit source code, start processes, randomize variants, or declare causal effects.
+The worker contract is a **handoff**, not an execution engine. The host agent must create a new `runId`, repository-state hash, environment ID, command fingerprint and
+input fingerprint for the new observation. FAIF does not edit source code, start processes, randomize variants, or declare causal effects.
 
 ## Evidence Archive Index
 
-`scripts/evidence-archive-index.js` reads only `ARCHIVE_APPROVAL` events emitted by the v2.21 approval-gated retention layer. It creates a compact index pointing to the original execution IDs.
+`scripts/evidence-archive-index.js` reads only `ARCHIVE_APPROVAL` events emitted by the v2.21 approval-gated retention layer. It creates a compact index pointing to the
+original execution IDs.
 
 The index:
 

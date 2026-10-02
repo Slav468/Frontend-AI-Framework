@@ -7,7 +7,8 @@ status: active
 
 ## Purpose
 
-v2.15 connects evidence across the lifecycle `task → change → validation → regression → test → prevention` and selects a bounded validation portfolio from observed project evidence.
+v2.15 connects evidence across the lifecycle `task → change → validation → regression → test → prevention` and selects a bounded validation portfolio from observed
+project evidence.
 
 ## Evidence graph
 
@@ -21,7 +22,8 @@ The graph is bounded by node, edge and event limits from `config/causal-evidence
 
 ## Validation portfolio
 
-The optimizer considers required validation, recurring regression profiles and adaptive recommendations. Required gates are immutable. If a candidate portfolio cannot preserve a required gate, validation fails instead of silently weakening the portfolio.
+The optimizer considers required validation, recurring regression profiles and adaptive recommendations. Required gates are immutable. If a candidate portfolio cannot
+preserve a required gate, validation fails instead of silently weakening the portfolio.
 
 ## Commands
 
@@ -34,4 +36,5 @@ npm run portfolio:validate -- --project=/path/to/project --required=typecheck,te
 
 ## Safety
 
-Portfolio selection is advisory. It does not override risk, constraints, deterministic verification, or explicit project requirements. The graph does not infer causal effects from observational evidence.
+Portfolio selection is advisory. It does not override risk, constraints, deterministic verification, or explicit project requirements. The graph does not infer causal
+effects from observational evidence.

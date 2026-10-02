@@ -29,7 +29,8 @@ Do not replace this with a fake success command when measuring real-agent perfor
 npm run runtime -- "Create a login form with validation"
 ```
 
-The runtime creates a `runId`, builds context, routes the task, selects an eligible agent, persists the implementation state, invokes the host command, verifies the result and records terminal evidence.
+The runtime creates a `runId`, builds context, routes the task, selects an eligible agent, persists the implementation state, invokes the host command, verifies the
+result and records terminal evidence.
 
 ## 4. Inspect evidence
 
@@ -62,7 +63,8 @@ The comparison reports evidence drift by source, environment, runtime, agent, co
 
 ## 7. Rework
 
-If verification produces a deterministic blocking failure, FAIF can enter the rework path. The rework implementation remains host-agent-owned; FAIF supplies evidence and remediation guidance.
+If verification produces a deterministic blocking failure, FAIF can enter the rework path. The rework implementation remains host-agent-owned; FAIF supplies evidence and
+remediation guidance.
 
 ## 8. Acceptance
 

@@ -8,4 +8,5 @@ Reusable prompt for this recurring task.
 
 ## Prompt
 
-Explain what this code does, step by step, in plain language. Call out any non-obvious behavior, edge cases it handles (or doesn't), and any assumptions it makes about its inputs.
+Explain what this code does, step by step, in plain language. Call out any non-obvious behavior, edge cases it handles (or doesn't), and any assumptions it makes about
+its inputs.

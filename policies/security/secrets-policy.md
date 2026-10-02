@@ -1,6 +1,7 @@
 ---
 name: Repository Secrets Policy
-description: Secrets belong in the environment or a secret manager, never in the repository. A committed credential is exposed to everyone who can clone, and rotating it does not un-clone it.
+description: Secrets belong in the environment or a secret manager, never in the repository. A committed credential is exposed to everyone who can clone, and rotating it
+does not un-clone it.
 tier: extended
 tags:
   - security

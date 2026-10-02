@@ -12,33 +12,33 @@ below are reproducible with the same scan.
 
 ## Inventory (25 modules, 71 npm entries)
 
-| Script | Lines | npm entries | In tests | Required by |
-| ------ | ----- | ----------- | -------- | ----------- |
-| `validation-outcome-attribution` | 12 | 3 | yes | runtime, test-effectiveness |
-| `test-effectiveness` | 7 | 2 | yes | runtime |
-| `causal-evidence-graph` | 46 | 3 | yes | runtime |
-| `validation-portfolio` | 40 | 2 | yes | experiment-design, runtime |
-| `evidence-provenance` | 21 | 3 | yes | provenance-reconciliation, runtime |
-| `counterfactual-validation` | 15 | 3 | yes | provenance-reconciliation, runtime |
-| `experiment-design` | 17 | 3 | yes | runtime |
-| `provenance-reconciliation` | 14 | 2 | yes | evidence-quality-gates, runtime |
-| `experiment-execution` | 15 | 3 | yes | 7 modules + runtime |
-| `statistical-outcome-analysis` | 14 | 2 | yes | evidence-quality-gates, runtime |
-| `experiment-reproducibility` | 14 | 2 | yes | evidence-quality-gates, experiment-lifecycle, runtime |
-| `evidence-quality-gates` | 14 | 2 | yes | runtime |
-| `experiment-lifecycle` | 19 | 4 | yes | replication-queue |
-| `replication-queue` | 13 | 3 | yes | replication-worker, runtime |
-| `evidence-retention` | 16 | 5 | yes | runtime |
-| `replication-worker` | 13 | 2 | yes | runtime, worker-result-reconciliation |
-| `evidence-archive-index` | 14 | 3 | yes | runtime |
-| `archive-integrity` | 11 | 2 | yes | runtime |
-| `worker-result-reconciliation` | 18 | 4 | yes | runtime |
-| `adaptive-validation` | 58 | 3 | yes | runtime, validation-portfolio |
-| `validation-policy-learning` | 38 | 3 | yes | runtime |
-| `regression-registry` | 208 | 5 | yes | 4 modules + runtime |
-| `regression-test-synthesis` | 13 | 3 | yes | runtime |
-| `learning-loop` | 105 | 3 | yes | runtime |
-| `evidence-quality` | 41 | 1 | yes | runtime |
+| Script                           | Lines | npm entries | In tests | Required by                                           |
+| -------------------------------- | ----- | ----------- | -------- | ----------------------------------------------------- |
+| `validation-outcome-attribution` | 12    | 3           | yes      | runtime, test-effectiveness                           |
+| `test-effectiveness`             | 7     | 2           | yes      | runtime                                               |
+| `causal-evidence-graph`          | 46    | 3           | yes      | runtime                                               |
+| `validation-portfolio`           | 40    | 2           | yes      | experiment-design, runtime                            |
+| `evidence-provenance`            | 21    | 3           | yes      | provenance-reconciliation, runtime                    |
+| `counterfactual-validation`      | 15    | 3           | yes      | provenance-reconciliation, runtime                    |
+| `experiment-design`              | 17    | 3           | yes      | runtime                                               |
+| `provenance-reconciliation`      | 14    | 2           | yes      | evidence-quality-gates, runtime                       |
+| `experiment-execution`           | 15    | 3           | yes      | 7 modules + runtime                                   |
+| `statistical-outcome-analysis`   | 14    | 2           | yes      | evidence-quality-gates, runtime                       |
+| `experiment-reproducibility`     | 14    | 2           | yes      | evidence-quality-gates, experiment-lifecycle, runtime |
+| `evidence-quality-gates`         | 14    | 2           | yes      | runtime                                               |
+| `experiment-lifecycle`           | 19    | 4           | yes      | replication-queue                                     |
+| `replication-queue`              | 13    | 3           | yes      | replication-worker, runtime                           |
+| `evidence-retention`             | 16    | 5           | yes      | runtime                                               |
+| `replication-worker`             | 13    | 2           | yes      | runtime, worker-result-reconciliation                 |
+| `evidence-archive-index`         | 14    | 3           | yes      | runtime                                               |
+| `archive-integrity`              | 11    | 2           | yes      | runtime                                               |
+| `worker-result-reconciliation`   | 18    | 4           | yes      | runtime                                               |
+| `adaptive-validation`            | 58    | 3           | yes      | runtime, validation-portfolio                         |
+| `validation-policy-learning`     | 38    | 3           | yes      | runtime                                               |
+| `regression-registry`            | 208   | 5           | yes      | 4 modules + runtime                                   |
+| `regression-test-synthesis`      | 13    | 3           | yes      | runtime                                               |
+| `learning-loop`                  | 105   | 3           | yes      | runtime                                               |
+| `evidence-quality`               | 41    | 1           | yes      | runtime                                               |
 
 Totals: 796 lines across 25 files (average 32); 71 of the repository's 130
 npm scripts (55%) point at these files; 30+ test titles and 25 direct test
@@ -65,13 +65,13 @@ npm scripts (55%) point at these files; 30+ test titles and 25 direct test
 
 ## Proposal — five dispatchers with subcommands
 
-| New module | Absorbs | npm before | npm after |
-| ---------- | ------- | ---------- | --------- |
-| `scripts/experiment.js` | design, execution, reproducibility, lifecycle, statistical outcomes | 14 | 1 |
-| `scripts/evidence.js` | provenance, counterfactual, reconciliation, quality gates, quality, retention, archive index, archive integrity | 21 | 1 |
-| `scripts/replication.js` | queue, worker, result reconciliation | 9 | 1 |
-| `scripts/validation-intel.js` | attribution, test effectiveness, causal graph, portfolio, adaptive validation, policy learning | 16 | 1 |
-| `scripts/regression.js` | regression registry, test synthesis, learning loop | 11 | 1 |
+| New module                    | Absorbs                                                                                                         | npm before | npm after |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------- | --------- |
+| `scripts/experiment.js`       | design, execution, reproducibility, lifecycle, statistical outcomes                                             | 14         | 1         |
+| `scripts/evidence.js`         | provenance, counterfactual, reconciliation, quality gates, quality, retention, archive index, archive integrity | 21         | 1         |
+| `scripts/replication.js`      | queue, worker, result reconciliation                                                                            | 9          | 1         |
+| `scripts/validation-intel.js` | attribution, test effectiveness, causal graph, portfolio, adaptive validation, policy learning                  | 16         | 1         |
+| `scripts/regression.js`       | regression registry, test synthesis, learning loop                                                              | 11         | 1         |
 
 71 → 5 npm entries (−66; the plan targeted −40), repository total 130 → ~64.
 Each dispatcher keeps the old semantics verbatim:

@@ -2,7 +2,8 @@
 
 ## Purpose
 
-v2.21 turns the advisory replication schedule from v2.20 into a bounded queue and adds an explicit evidence-retention policy. The layer is operationally useful without becoming an autonomous experiment runner or a causal inference system.
+v2.21 turns the advisory replication schedule from v2.20 into a bounded queue and adds an explicit evidence-retention policy. The layer is operationally useful without
+becoming an autonomous experiment runner or a causal inference system.
 
 ## Replication Queue
 
@@ -29,7 +30,8 @@ The queue is bounded by `maxQueueItems`. Ordering is deterministic and follows t
 
 Recent evidence is protected by `retainRecentRecords` even when its age would otherwise make it archivable.
 
-Archival is **approval-gated**. The default analysis only produces a recommendation. `archive --approve` records an explicit archival approval event and deliberately does not delete or rewrite execution evidence.
+Archival is **approval-gated**. The default analysis only produces a recommendation. `archive --approve` records an explicit archival approval event and deliberately does
+not delete or rewrite execution evidence.
 
 ## Safety boundaries
 

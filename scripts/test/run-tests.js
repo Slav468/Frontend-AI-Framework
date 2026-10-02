@@ -869,6 +869,33 @@ test("mdcheck passes on guide-syntax used correctly", () => {
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /OK: no structural markdown problems/);
 });
+test("mdcheck scans the GitHub templates under .github", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.mkdirSync(path.join(tmp, ".github", "ISSUE_TEMPLATE"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, ".github", "ISSUE_TEMPLATE", "bug.md"), "## Описание\n\n```js\nconst x = 1;\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /unbalanced/);
+});
+
+// A GitHub issue/PR body is pasted under a title GitHub renders itself, so the
+// templates start at H2 by upstream convention. They stay in scope for every
+// other rule — the missing final newline this exemption sits next to was found
+// precisely because .github was brought into the file set.
+test("mdcheck exempts the .github templates from the one-H1 rule", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.mkdirSync(path.join(tmp, ".github"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, ".github", "pull_request_template.md"), "## Сводка\n\nТекст.\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /OK: no structural markdown problems/);
+});
+
+
 
 test("simcheck exits 1 on stub and duplicate content", () => {
   const tmp = makeTmp();
@@ -4632,6 +4659,116 @@ test("MD060-4 a file that aligns one table must align all of them", () => {
   );
   const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
   assert.match(r.stdout, /MD060/, "the compact table must be flagged once the file aligns: " + r.stdout);
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is
+// --- "columns must be even" covers the data rows, not just the separator. A
+// table whose separator matches its header and whose body does not is the shape
+// this missed: it renders misaligned and every check above said it was fine.
+test("MD060-5 a data row wider than its column is reported", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.mkdirSync(path.join(tmp, "docs"), { recursive: true });
+  // Separator and header agree on every column; only the last row is too wide.
+  fs.writeFileSync(
+    path.join(tmp, "docs", "t.md"),
+    [
+      "# T",
+      "",
+      "| a     | b   |",
+      "| ----- | --- |",
+      "| ok    | x   |",
+      "| A MUCH LONGER ROW | x   |",
+      "",
+    ].join("\n"),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.match(r.stdout, /MD060/, "an over-wide data row must be reported: " + r.stdout);
+});
+
+test("MD060-6 a data row narrower than its column is reported", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.mkdirSync(path.join(tmp, "docs"), { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "docs", "t.md"),
+    [
+      "# T",
+      "",
+      "| a          | b   |",
+      "| ---------- | --- |",
+      "| ok         | x   |",
+      "| short | y   |",
+      "",
+    ].join("\n"),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.match(r.stdout, /MD060/, "an under-wide data row must be reported too: " + r.stdout);
+});
+
+test("MD060-7 a table whose rows all match passes", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.mkdirSync(path.join(tmp, "docs"), { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "docs", "t.md"),
+    [
+      "# T",
+      "",
+      "| a     | b   |",
+      "| ----- | --- |",
+      "| ok    | x   |",
+      "| also  | yy  |",
+      "",
+    ].join("\n"),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.doesNotMatch(r.stdout, /MD060/, "an even table must pass: " + r.stdout);
+});
+
+// --- MD060 baseline: the gate inherits table debt from the base branch instead
+// --- of demanding a sweep the policy forbids. Nothing pinned that mechanism,
+// --- and the first CI run on a shallow checkout had no origin/main: the gate
+// --- took an empty baseline and failed on 135 violations this branch never made.
+test("MD060-baseline: debt in the base ref is grandfathered, a missing ref is named", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "docs", "t.md"),
+    ["# T\n", "\n", "| name | v |\n", "| ---- | --- |\n", "| a | 1 |\n"].join(""),
+  );
+  git(["init", "-q"], { cwd: tmp });
+  git(["add", "-A"], { cwd: tmp });
+  const committed = git(
+    ["-c", "user.email=faif@example.com", "-c", "user.name=faif", "commit", "-q", "-m", "base"],
+    { cwd: tmp },
+  );
+  assert.equal(committed.status, 0, "the fixture must commit: " + committed.stderr);
+
+  const runMdcheck = (ref) =>
+    spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], {
+      cwd: tmp,
+      encoding: "utf8",
+      env: { ...process.env, FAIF_MD060_BASE: ref },
+    });
+
+  // The misalignment is committed, so the base ref carries it too: inherited
+  // debt, and a document nobody has worked on must not fail the gate.
+  const inherited = runMdcheck("HEAD");
+  assert.equal(inherited.status, 0, inherited.stdout + inherited.stderr);
+  assert.doesNotMatch(inherited.stdout, /MD060/, "debt in the base ref must be grandfathered: " + inherited.stdout);
+
+  // A ref this clone does not have empties the baseline. The debt is then
+  // reported — correct — and the gate names the ref it could not read, which is
+  // what a shallow checkout needs to see instead of 135 bare errors.
+  const missing = runMdcheck("refs/heads/no-such-base");
+  assert.equal(missing.status, 1, missing.stdout + missing.stderr);
+  assert.match(missing.stdout, /MD060/, "with no baseline the debt must be reported: " + missing.stdout);
+  assert.match(missing.stderr, /baseline ref "refs\/heads\/no-such-base" could not be read/, "the unreadable ref must be named: " + missing.stderr);
 });
 
 // --- the report's numbers must match the tree. A module grows whenever it is

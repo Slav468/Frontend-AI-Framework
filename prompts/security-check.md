@@ -8,4 +8,5 @@ Reusable prompt for this recurring task.
 
 ## Prompt
 
-Review this code for security issues: unvalidated input, XSS risk, exposed secrets, missing server-side authorization checks, and unsafe dependency usage. List findings by severity with concrete fixes.
+Review this code for security issues: unvalidated input, XSS risk, exposed secrets, missing server-side authorization checks, and unsafe dependency usage. List findings
+by severity with concrete fixes.

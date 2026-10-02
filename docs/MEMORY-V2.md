@@ -1,6 +1,7 @@
 # FAIF v2 Memory System
 
-FAIF v2 now includes a lightweight, deterministic project-memory layer. It is intentionally file-based: Markdown/YAML metadata first, retrieval by metadata and lexical relevance, with no vector database required.
+FAIF v2 now includes a lightweight, deterministic project-memory layer. It is intentionally file-based: Markdown/YAML metadata first, retrieval by metadata and lexical
+relevance, with no vector database required.
 
 ## Goals
 
@@ -163,4 +164,5 @@ Future iterations should add a garbage-collection pass for:
 
 ## Design principle
 
-Memory is not another knowledge catalog. It is a **small project-specific state layer** that tells the agent what is true here, what was decided here, and what was learned here.
+Memory is not another knowledge catalog. It is a **small project-specific state layer** that tells the agent what is true here, what was decided here, and what was
+learned here.

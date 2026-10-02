@@ -8,4 +8,5 @@ Reusable prompt for this recurring task.
 
 ## Prompt
 
-Analyze this project's structure, stack, and conventions. Identify: the framework/language versions in use, the folder structure pattern, state-management approach, API layer pattern, and testing setup. Flag any inconsistencies or notable technical debt. Don't change anything — just report findings.
+Analyze this project's structure, stack, and conventions. Identify: the framework/language versions in use, the folder structure pattern, state-management approach, API
+layer pattern, and testing setup. Flag any inconsistencies or notable technical debt. Don't change anything — just report findings.

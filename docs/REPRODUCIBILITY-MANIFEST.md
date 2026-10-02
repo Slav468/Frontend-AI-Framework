@@ -21,4 +21,5 @@ npm run repro -- --project=./examples/crud --run-id=<run-id>
 
 The manifest is written under `.faif/reproducibility-<run-id>.json` by default.
 
-The manifest is descriptive evidence. It does not claim that an external agent was installed, executed, or reproduced unless the host environment provides corresponding evidence.
+The manifest is descriptive evidence. It does not claim that an external agent was installed, executed, or reproduced unless the host environment provides corresponding
+evidence.

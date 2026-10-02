@@ -1,6 +1,7 @@
 ---
 name: Skill Contract
-description: The canonical shared 8-step process every skills/* file is built on. Skill files are deltas (when to use, category checkpoints, done-when) that reference this contract instead of repeating it.
+description: The canonical shared 8-step process every skills/* file is built on. Skill files are deltas (when to use, category checkpoints, done-when) that reference
+this contract instead of repeating it.
 tags:
   - meta
 ---

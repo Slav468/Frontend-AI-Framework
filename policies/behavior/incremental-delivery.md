@@ -1,6 +1,7 @@
 ---
 name: Incremental Delivery Policy
-description: Large tasks are delivered as user-visible, shippable milestones ordered by risk — planned up front, reported and paused on at each step — instead of one big-bang change.
+description: Large tasks are delivered as user-visible, shippable milestones ordered by risk — planned up front, reported and paused on at each step — instead of one
+big-bang change.
 tier: extended
 tags:
   - behavior

@@ -18,7 +18,8 @@ Deliver the outcome for **Network Debug** — the smallest correct change inside
 
 ## Process
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the debugging checkpoints below inside each step.
+Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the debugging
+checkpoints below inside each step.
 
 ## Checkpoints (debugging)
 

@@ -25,7 +25,8 @@ Coverage is diagnostic evidence, not a claim that the selected context is semant
 
 ### 3. Relevance
 
-Each selected document receives a deterministic lexical overlap score against task terms. The aggregate is capped at `1` and is intended for comparing routing/context changes, not for subjective quality grading.
+Each selected document receives a deterministic lexical overlap score against task terms. The aggregate is capped at `1` and is intended for comparing routing/context
+changes, not for subjective quality grading.
 
 ### 4. Redundancy
 
@@ -67,8 +68,10 @@ npm run context:metrics -- "Fix the login form validation" --path src/features/l
 
 ## Relationship to D5
 
-D5 explains **why** the router selected a route and context. D6 measures the resulting context slice so later benchmark work can compare routing/context decisions using observable evidence.
+D5 explains **why** the router selected a route and context. D6 measures the resulting context slice so later benchmark work can compare routing/context decisions using
+observable evidence.
 
 ## Runtime integration
 
-D6 metrics are preserved by the Runtime state and handoff so context quality is observable at execution time, not only when `context-engine.js` is invoked directly. The runtime also preserves the D5 `decisionTrace` alongside the resolved context metrics and emits both in the `runtime.routed` event.
+D6 metrics are preserved by the Runtime state and handoff so context quality is observable at execution time, not only when `context-engine.js` is invoked directly. The
+runtime also preserves the D5 `decisionTrace` alongside the resolved context metrics and emits both in the `runtime.routed` event.

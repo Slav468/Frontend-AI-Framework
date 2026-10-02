@@ -1,6 +1,7 @@
 ---
 name: Task Checkpoint
-description: Long or multi-reply tasks get an explicit, tiny state record at context/task-state.md (goal, done, next, decisions, open questions) so a session break or compaction never silently erases the plan.
+description: Long or multi-reply tasks get an explicit, tiny state record at context/task-state.md (goal, done, next, decisions, open questions) so a session break or
+compaction never silently erases the plan.
 tier: extended
 tags:
   - behavior

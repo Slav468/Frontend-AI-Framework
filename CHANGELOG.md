@@ -210,7 +210,7 @@ scan now has its own visible CI step.
 
 ### Performance → the 237-test suite ran twice per CI job
 
-`npm test` was a standalone CI step *and* gate #1 of `runtime:final-audit`. Measured
+`npm test` was a standalone CI step _and_ gate #1 of `runtime:final-audit`. Measured
 `npm test` = 174.9 s, `runtime:final-audit` = 174.0 s — so the job paid for the suite
 twice, on every matrix entry.
 
@@ -228,12 +228,12 @@ suite was waiting on subprocesses.
 Each suite already runs in its own `node --test` process against its own tmp fixtures
 and `FAIF_*` overrides, so they are now spawned concurrently with bounded fan-out:
 
-|  Concurrency     |  contract suites |  `npm test`  |
-|  --------------- |  --------------- |  ----------  |
-|  1 (previous)    |  136.3 s         |  177.1 s     |
-|  2               |  82.2 s          |  119.0 s     |
-|  **4 (default)** |  **63.6 s**      |  **98.1 s**  |
-|  8               |  59.1 s          |  —           |
+| Concurrency     | contract suites | `npm test` |
+| --------------- | --------------- | ---------- |
+| 1 (previous)    | 136.3 s         | 177.1 s    |
+| 2               | 82.2 s          | 119.0 s    |
+| **4 (default)** | **63.6 s**      | **98.1 s** |
+| 8               | 59.1 s          | —          |
 
 4 is the default: past it the gain is ~7% for double the process pressure, and CI
 runners have fewer cores than a developer workstation. Set
@@ -287,12 +287,12 @@ a resumed run cannot silently regain its single allowance.
 - **`WAITING_FOR_REWORK` is a new action and is deliberately not `BLOCKED`.** A
   parked run is continuable: the issues stay **active**, so a trigger still has
   real work to hand to an agent. `BLOCKED` means a safety limit forbids further
-  automatic *or* manual progress. Only a genuinely terminal run marks its issues
+  automatic _or_ manual progress. Only a genuinely terminal run marks its issues
   `BLOCKED`; marking a parked run would falsely claim the work is
   unrecoverable. Both `runtime.js` and `rework-loop.js` report the parked status
   and exit `0`, because a non-zero exit would make every caller treat it as
   terminal.
-- **Manual recovery is `--manual-rework`,** and it is *not* a second rework
+- **Manual recovery is `--manual-rework`,** and it is _not_ a second rework
   engine: it is the same `decide()` call with one documented extra input
   (`manualTrigger`), via `feedbackLifecycle.triggerRework()`. It cannot bypass
   verification (a trigger authorises a dispatch, not a completion), cannot
@@ -320,7 +320,7 @@ The root documentation had drifted behind the code. Audited every claim against
 the implementation and corrected it:
 
 - **`README.md` is now an entry point.** It opened with a v1.1–v1.4 changelog
-  dump and the *old* v1.1 pipeline (`Task → Understand → Trigger → Context →
+  dump and the _old_ v1.1 pipeline (`Task → Understand → Trigger → Context →
   Persona → …`). It now leads with what FAIF is, the current lifecycle
   (`Task → Context → Router → Agent → Verification → Rework`), a quick start,
   supported agents, verification, and platform notes; the release history is
@@ -447,7 +447,7 @@ to `<project>/.cline/commands/`. No Cline behavior else changed.
   executable evidence so a later reader cannot "fix" it by deleting a module the
   runtime needs.
 - **FAIF-ARCH-003 is not applicable.** `adapters/` is a documentation layer whose
-  READMEs describe where FAIF *layer directories* land inside an agent's
+  READMEs describe where FAIF _layer directories_ land inside an agent's
   directory. Copilot is deliberately exempt: `install-agent.js` sets
   `nativeConfigOnly` for it and installs an empty layer list, because Copilot
   auto-loads only the instruction and agent files in its installation contract.
@@ -480,7 +480,7 @@ Found by `ARCHITECTURE-FULL-AUDIT.md` (FAIF-SEC-001).
 The Windows `.cmd` case keeps working through the existing ComSpec hop
 (`comspec /d /c <program> <args…>` with program and arguments kept as separate
 argv entries), so no command string is re-parsed there either. A command
-*template* that smuggles an unquoted metacharacter still fails closed with
+_template_ that smuggles an unquoted metacharacter still fails closed with
 `UNSAFE_COMMAND_SYNTAX`, exactly as the other execution paths do.
 
 Covered by `scripts/test/agent-fallback-security.test.js` (11 tests), registered in
@@ -527,7 +527,7 @@ would — and requires `runtime.js`, `event-schema.js`, `runtime-integrity.js`,
 `<host>/.cline/runtime/scripts`. Provenance is asserted, not assumed: a checkout
 module loaded while the host runtime runs fails the run (`foreignModules`), and
 the harness itself no longer imports a single checkout module (the agent command
-is tokenized by the *installed* copy). The fixture also declares all four
+is tokenized by the _installed_ copy). The fixture also declares all four
 verification quality gates and ignores `.cline/`, so the accepted attempt is a
 strict `PASS` and changed-file accounting reflects the agent's work rather than
 the install. The result now reports the installed payload, the resolved runtime
@@ -733,68 +733,190 @@ the runtime actually requires. Both are now derived, not hardcoded.
 
 ### Added — Dependency version resolver (baseline → detection → routing → gate)
 
-- `config/technology-baseline.json` — canonical, version-pinning-free registry: supported majors, detection sources, rule families, compatibility groups, known conflicts (including the TypeScript major blocked by a peer range, with evidence) and the explicit role of `examples/package.json` as a **fixture**, not a baseline.
-- `scripts/version-resolver.js` — framework-level, agent-agnostic resolution with a layered responsibility split (detection → resolution → compatibility → routing family). Detection reuses `dependency-intel`'s lockfile reader instead of adding a second version reader. Output per technology: `declared`, `resolved`, `major`, `majorSource`, `source`, `status`, `confidence`, `supportedMajor`, `ruleFamily`. Unknown stays unknown.
-- `scripts/route-task.js`: `resolveVersionRulesFromBaseline()` — routing now follows **resolved major → declared major → unknown**. Version-gated siblings are pruned so a task context never carries two incompatible families, and an unknown version keeps the generic family only. `resolveVersionRules()` is retained unchanged for hosts without a baseline.
-- `scripts/dependency-guardrail.js` — read-only gate: `classify()` turns a requested change into `preserve` / `explicit-upgrade-required` / `minor-within-major` / `unknown-current`; `audit()` diffs the manifest against `.faif/dependency-baseline.json` (or the committed manifest) and exits 1 on an unauthorised change. Source-code changes are invisible to it; nothing is ever installed or upgraded. Exposed as `npm run verify:dependencies` and `faif dependencies`.
+- `config/technology-baseline.json` — canonical, version-pinning-free registry: supported majors, detection
+  sources, rule families, compatibility groups, known conflicts (including the TypeScript major blocked by a
+  peer range, with evidence) and the explicit role of `examples/package.json` as a **fixture**, not a
+  baseline.
+- `scripts/version-resolver.js` — framework-level, agent-agnostic resolution with a layered responsibility
+  split (detection → resolution → compatibility → routing family). Detection reuses `dependency-intel`'s
+  lockfile reader instead of adding a second version reader. Output per technology: `declared`, `resolved`,
+  `major`, `majorSource`, `source`, `status`, `confidence`, `supportedMajor`, `ruleFamily`. Unknown stays
+  unknown.
+- `scripts/route-task.js`: `resolveVersionRulesFromBaseline()` — routing now follows **resolved major →
+  declared major → unknown**. Version-gated siblings are pruned so a task context never carries two
+  incompatible families, and an unknown version keeps the generic family only. `resolveVersionRules()` is
+  retained unchanged for hosts without a baseline.
+- `scripts/dependency-guardrail.js` — read-only gate: `classify()` turns a requested change into `preserve`
+  / `explicit-upgrade-required` / `minor-within-major` / `unknown-current`; `audit()` diffs the manifest
+  against `.faif/dependency-baseline.json` (or the committed manifest) and exits 1 on an unauthorised change.
+  Source-code changes are invisible to it; nothing is ever installed or upgraded. Exposed as
+  `npm run verify:dependencies` and `faif dependencies`.
 - `scripts/dependency-intel.js` tracks the baseline's technologies when a baseline is present and falls back to `config/dependencies-v2.json` (kept, not deleted).
-- `scripts/context-engine.js` exposes a bounded `versions` block for the agent/context layer; `install-agent.js` ships the resolver, the baseline and the four context modules an installed context engine actually requires; `faif versions` / `faif dependencies` CLI routes.
-- Tests: `scripts/test/version-resolver.test.js` (12 tests: the ten required scenarios plus examples/baseline consistency and the no-baseline backward-compatibility path), registered in the `npm test` suite list.
+- `scripts/context-engine.js` exposes a bounded `versions` block for the agent/context layer;
+  `install-agent.js` ships the resolver, the baseline and the four context modules an installed context
+  engine actually requires; `faif versions` / `faif dependencies` CLI routes.
+- Tests: `scripts/test/version-resolver.test.js` (12 tests: the ten required scenarios plus
+  examples/baseline consistency and the no-baseline backward-compatibility path), registered in the
+  `npm test` suite list.
 - Docs: `docs/VERSION-RESOLUTION-AUDIT.md` gained an Implementation Status table; `USAGE.md` / `USAGE.en.md` document the resolver workflow and commands.
 
 ### Added — Dependency policy and Sass variable rules (A5)
 
-- `policies/dependencies/version-policy.md` rewritten from a 5-bullet stub into the binding, always-loaded policy: **existing dependency versions are preserved**; the agent does not upgrade/downgrade React, Next.js, TypeScript, Vitest, ESLint, Sass or any other dependency on its own, does not change a version "to be modern", does not add a new major over an existing one, does not swap a package for an alternative the task did not ask for, and does not regenerate the lockfile beyond the task. A version change is legitimate only when (1) the task requires it, (2) the user explicitly approved it, or (3) it fixes a specific compatibility/build failure and that is written down.
-- The policy's new-project path is a process, not a version list: determine stack and constraints → official scaffold or the package manager → a set that is compatible *with each other* → re-read the versions that actually landed. It explicitly promises no version resolution (no baseline registry, no automatic compatible-set picking, no manifest-diff gate) — those are separate capabilities.
-- Wiring verified rather than invented: the policy was already `alwaysOn` in `config/routing-v2.json` and therefore already reaches every task context; the gap was that it was too weak to act on while the detailed rule `rules/general/tech-versions.md` is not referenced by any trigger. Fix: the policy is now self-sufficient and points to the rule as detail. No router, runtime or agent-contract change. A behavioural test asserts the policy is present in the resolved context slice for a dependency task.
-- `rules/styling/scss.md`: canonical variable split (runtime/design tokens → CSS custom properties; Sass variables → compile-time only — media-query breakpoints, grid maths, mixin defaults; component-local constants stay allowed), a **token ownership** section forbidding local `$color-*` / `$spacing-*` / `$font-*` and value duplication when a token already exists, and the custom-property interpolation gotcha (`--x: $value` compiles to the literal `$value`; use `#{$value}`) that produced silently broken tokens in a real host (`INC-20260927-001`).
-- Contradictions resolved: `rules/styling/css.md` no longer claims custom properties for breakpoints (they are invalid in media-query conditions) and defers to the canonical rule; `rules/styling/scss-architecture.md` no longer restates the variable block and cross-references `rules/styling/scss.md` instead, so the two cannot drift apart.
+- `policies/dependencies/version-policy.md` rewritten from a 5-bullet stub into the binding, always-loaded
+  policy: **existing dependency versions are preserved**; the agent does not upgrade/downgrade React,
+  Next.js, TypeScript, Vitest, ESLint, Sass or any other dependency on its own, does not change a version
+  "to be modern", does not add a new major over an existing one, does not swap a package for an alternative
+  the task did not ask for, and does not regenerate the lockfile beyond the task. A version change is
+  legitimate only when (1) the task requires it, (2) the user explicitly approved it, or (3) it fixes a
+  specific compatibility/build failure and that is written down.
+- The policy's new-project path is a process, not a version list: determine stack and constraints → official
+  scaffold or the package manager → a set that is compatible _with each other_ → re-read the versions that
+  actually landed. It explicitly promises no version resolution (no baseline registry, no automatic
+  compatible-set picking, no manifest-diff gate) — those are separate capabilities.
+- Wiring verified rather than invented: the policy was already `alwaysOn` in `config/routing-v2.json` and
+  therefore already reaches every task context; the gap was that it was too weak to act on while the
+  detailed rule `rules/general/tech-versions.md` is not referenced by any trigger. Fix: the policy is now
+  self-sufficient and points to the rule as detail. No router, runtime or agent-contract change. A
+  behavioural test asserts the policy is present in the resolved context slice for a dependency task.
+- `rules/styling/scss.md`: canonical variable split (runtime/design tokens → CSS custom properties; Sass
+  variables → compile-time only — media-query breakpoints, grid maths, mixin defaults; component-local
+  constants stay allowed), a **token ownership** section forbidding local `$color-*` / `$spacing-*` /
+  `$font-*` and value duplication when a token already exists, and the custom-property interpolation gotcha
+  (`--x: $value` compiles to the literal `$value`; use `#{$value}`) that produced silently broken tokens in a
+  real host (`INC-20260927-001`).
+- Contradictions resolved: `rules/styling/css.md` no longer claims custom properties for breakpoints (they
+  are invalid in media-query conditions) and defers to the canonical rule;
+  `rules/styling/scss-architecture.md` no longer restates the variable block and cross-references
+  `rules/styling/scss.md` instead, so the two cannot drift apart.
 - `USAGE.md` / `USAGE.en.md`: the "Technology versions" section now documents the binding policy first and the SCSS variable split; heading structure stays mirrored.
-- Tests: `scripts/test/dependency-sass-policy.test.js` (16 tests: preservation, prohibitions, the three allowed cases, process-without-versions, no promised resolver, always-on routing, behavioural context delivery, the var()/$ split, component-local allowance, token-duplication ban, interpolation gotcha, cross-rule contradiction guard, trigger wiring), registered in the `npm test` suite list.
+- Tests: `scripts/test/dependency-sass-policy.test.js` (16 tests: preservation, prohibitions, the three
+  allowed cases, process-without-versions, no promised resolver, always-on routing, behavioural context
+  delivery, the var()/$ split, component-local allowance, token-duplication ban, interpolation gotcha,
+  cross-rule contradiction guard, trigger wiring), registered in the `npm test` suite list.
 
 ### Added — Host context isolation, docs scaffold and canonical context templates (A2+A3+A4)
 
-- `templates/context/` — six canonical, fact-free host context templates: `stack.md`, `architecture.md`, `decisions.md`, `project-health.md`, `lessons.md`, `task-state.md`. Each separates *Confirmed facts* from *Unknowns* (`needs human`), forbids inventing absent facts, carries the sourcing footer, and contains **no** technology version, absolute path or host-specific reference — versions must come from `package.json`, the lockfile or the runtime.
-- `scripts/install-agent.js` (A2): the project `context/` is project-owned state. A fresh install seeds it from `templates/context/` and never ships the framework's own fact files (`decisions.md`, `project-health.md`, `lessons.md` — an analyze-project report about FAIF, a foreign project's ADR log, illustrative lessons). An existing host context is left completely untouched on reinstall. Evidence: `docs/feedback/inbox/GAP-20260927-002` (context leak), `GAP-20260927-004` (illustrative lessons read as host facts).
-- `scripts/install-agent.js` (A3): a project install provisions a minimal, project-local documentation scaffold — `docs/adr/README.md` and `docs/gaps.md`, sourced from `templates/project/`. Additive and idempotent (existing files are never overwritten), no absolute paths, and the framework's own `docs/` is not copied into a host. Evidence: `docs/feedback/inbox/GAP-20260927-003` (routing table referenced docs that never reached the host).
-- Context levels are now explicit: framework context (describes FAIF), host project context (describes one project), task context (`task-state.md`, work in progress). Framework location remains resolvable by the host runtime without making framework documentation part of the host's project context.
-- Tests: `scripts/test/context-isolation.test.js` (12 tests: canonical seeding, framework-context separation, two sibling hosts staying isolated under `detect-context`, reinstall preserving context, fresh/reinstall/existing docs behaviour, single docs location, no absolute paths, template inventory/naming, no technology versions, confirmed-vs-unknown discipline, framework references resolving, installation payload), registered in the `npm test` suite list.
+- `templates/context/` — six canonical, fact-free host context templates: `stack.md`, `architecture.md`,
+  `decisions.md`, `project-health.md`, `lessons.md`, `task-state.md`. Each separates _Confirmed facts_ from
+  _Unknowns_ (`needs human`), forbids inventing absent facts, carries the sourcing footer, and contains
+  **no** technology version, absolute path or host-specific reference — versions must come from
+  `package.json`, the lockfile or the runtime.
+- `scripts/install-agent.js` (A2): the project `context/` is project-owned state. A fresh install seeds it
+  from `templates/context/` and never ships the framework's own fact files (`decisions.md`,
+  `project-health.md`, `lessons.md` — an analyze-project report about FAIF, a foreign project's ADR log,
+  illustrative lessons). An existing host context is left completely untouched on reinstall. Evidence:
+  `docs/feedback/inbox/GAP-20260927-002` (context leak), `GAP-20260927-004` (illustrative lessons read as
+  host facts).
+- `scripts/install-agent.js` (A3): a project install provisions a minimal, project-local documentation
+  scaffold — `docs/adr/README.md` and `docs/gaps.md`, sourced from `templates/project/`. Additive and
+  idempotent (existing files are never overwritten), no absolute paths, and the framework's own `docs/` is
+  not copied into a host. Evidence: `docs/feedback/inbox/GAP-20260927-003` (routing table referenced docs
+  that never reached the host).
+- Context levels are now explicit: framework context (describes FAIF), host project context (describes one
+  project), task context (`task-state.md`, work in progress). Framework location remains resolvable by the
+  host runtime without making framework documentation part of the host's project context.
+- Tests: `scripts/test/context-isolation.test.js` (12 tests: canonical seeding, framework-context
+  separation, two sibling hosts staying isolated under `detect-context`, reinstall preserving context,
+  fresh/reinstall/existing docs behaviour, single docs location, no absolute paths, template
+  inventory/naming, no technology versions, confirmed-vs-unknown discipline, framework references
+  resolving, installation payload), registered in the `npm test` suite list.
 
 ### Added — Canonical framework location without hardcoded paths
 
-- `scripts/agent-paths.js`: single resolver `resolveFrameworkRoot(project)` — `FAIF_ROOT` → `FAIF_HOME` → `.faif/config/framework-location.json` (relative locator, verified by `package.json.name`) → legacy `.faif/config/feedback.json` → discovery of a sibling FAIF checkout → `null`. Plus `relativeFrameworkLocator`, `writeFrameworkLocation`, `readFrameworkLocation`, `isFrameworkRoot`. Discovery never returns the running checkout itself.
-- `scripts/install-agent.js`: a project (and global) install records `<host>/.faif/config/framework-location.json` with a **relative** locator plus package identity (`packageName`, `version`, `gitSha`, `hostRuntimeDir`, `adapter`, `installationScope`). No absolute framework path is ever persisted; cross-volume installs record `root: null, resolution: "discovery-or-env"`. `feedback.json` no longer duplicates the target (one fact — one place), and `agent-paths.js` joins the shipped runtime scripts.
-- `scripts/adapter-runtime.js`: generated bootstraps (`00-faif-runtime.md` and adapter twins) carry a `## Framework location` block — package identity, host runtime, framework-level commands, the resolution chain, and "never hardcode an absolute framework path". Contains no machine path.
-- `scripts/runtime.js`: the handoff contract gains a `## Framework` descriptor (package, version, `resolvedVia`, `locator`); implementation and rework agents receive `FAIF_ROOT` in their env when resolvable (nothing injected otherwise).
-- `scripts/host-agent-adapter.js`: secondary/host-command agents get the same `FAIF_ROOT` injection plus a `framework.resolvedVia` evidence field.
+- `scripts/agent-paths.js`: single resolver `resolveFrameworkRoot(project)` — `FAIF_ROOT` → `FAIF_HOME` →
+  `.faif/config/framework-location.json` (relative locator, verified by `package.json.name`) → legacy
+  `.faif/config/feedback.json` → discovery of a sibling FAIF checkout → `null`. Plus
+  `relativeFrameworkLocator`, `writeFrameworkLocation`, `readFrameworkLocation`, `isFrameworkRoot`.
+  Discovery never returns the running checkout itself.
+- `scripts/install-agent.js`: a project (and global) install records
+  `<host>/.faif/config/framework-location.json` with a **relative** locator plus package identity
+  (`packageName`, `version`, `gitSha`, `hostRuntimeDir`, `adapter`, `installationScope`). No absolute
+  framework path is ever persisted; cross-volume installs record `root: null, resolution:
+  "discovery-or-env"`. `feedback.json` no longer duplicates the target (one fact — one place), and
+  `agent-paths.js` joins the shipped runtime scripts.
+- `scripts/adapter-runtime.js`: generated bootstraps (`00-faif-runtime.md` and adapter twins) carry a
+  `## Framework location` block — package identity, host runtime, framework-level commands, the resolution
+  chain, and "never hardcode an absolute framework path". Contains no machine path.
+- `scripts/runtime.js`: the handoff contract gains a `## Framework` descriptor (package, version,
+  `resolvedVia`, `locator`); implementation and rework agents receive `FAIF_ROOT` in their env when
+  resolvable (nothing injected otherwise).
+- `scripts/host-agent-adapter.js`: secondary/host-command agents get the same `FAIF_ROOT` injection plus a
+  `framework.resolvedVia` evidence field.
 - `scripts/agent-executor.js`: every contract result carries the framework descriptor.
-- `scripts/feedback-store.js`: target resolution delegates to the shared resolver; `nextId` also scans the resolved framework inbox, so ids minted by different hosts no longer collide on the shared inbox.
-- `scripts/doctor.js`: `framework source: OK (...) via <chain> | NOT CONFIGURED`, and `runtime bootstrap: <version> — STALE` when the generated bootstrap predates the installed framework (hint: `FAIF_RUNTIME_FORCE=1 npm run install:agent -- <agent>`).
-- `docs/AGENT-INSTALLATION-CONTRACT.md`: documents the four path concepts, the resolution chain and what each consumer receives.
-- Tests: `scripts/test/framework-location.test.js` (11 tests: relative locator, cross-volume, env priority, file locator, legacy fallback, discovery, null, bootstrap/handoff without absolute paths, secondary-agent env both ways) and a new inbox-collision regression in `scripts/test/feedback.test.js`.
-- The A2–A6 audit findings were recorded through the mechanism itself: `docs/feedback/inbox/` now carries `GAP-20260927-002..007` and `INC-20260927-001..002` (context isolation, docs routing, template lessons, dependency version discipline, var() fallback compliance + Sass gotcha, bootstrap drift, framework-path resolver, inbox id collision).
+- `scripts/feedback-store.js`: target resolution delegates to the shared resolver; `nextId` also scans the
+  resolved framework inbox, so ids minted by different hosts no longer collide on the shared inbox.
+- `scripts/doctor.js`: `framework source: OK (...) via <chain> | NOT CONFIGURED`, and
+  `runtime bootstrap: <version> — STALE` when the generated bootstrap predates the installed framework
+  (hint: `FAIF_RUNTIME_FORCE=1 npm run install:agent -- <agent>`).
+- `docs/AGENT-INSTALLATION-CONTRACT.md`: documents the four path concepts, the resolution chain and what
+  each consumer receives.
+- Tests: `scripts/test/framework-location.test.js` (11 tests: relative locator, cross-volume, env priority,
+  file locator, legacy fallback, discovery, null, bootstrap/handoff without absolute paths, secondary-agent
+  env both ways) and a new inbox-collision regression in `scripts/test/feedback.test.js`.
+- The A2–A6 audit findings were recorded through the mechanism itself: `docs/feedback/inbox/` now carries
+  `GAP-20260927-002..007` and `INC-20260927-001..002` (context isolation, docs routing, template lessons,
+  dependency version discipline, var() fallback compliance + Sass gotcha, bootstrap drift, framework-path
+  resolver, inbox id collision).
 
 ### Added — Host → Framework feedback loop (A9)
 
-- `scripts/feedback-store.js`: canonical, agent-agnostic feedback store — host records live at `.faif/feedback/{gaps,lessons,incidents}/GAP|LES|INC-YYYYMMDD-NNN.json` with the fixed field set (id, createdAt, source, project, type, severity, component, problem, evidence, impact, proposedResolution, status); resolution order `FAIF_FEEDBACK_DIR` → nearest `.faif/` → none.
-- `scripts/report-gap.js` host mode: in an installed host, `--add/--list/--resolve` (and the interactive prompt) write structured records to the local store; the framework repo keeps its legacy `docs/gaps.md` behavior unchanged. New flags `--type=gap|lesson|incident`, `--component`, `--severity`, `--impact`, `--source`.
-- `scripts/feedback-command.js` + `faif feedback <list|export>` route: export copies records to the framework inbox `docs/feedback/inbox/` idempotently by id (same id + same content → skipped; different content → CONFLICT, never overwritten); no configured target → `DEFERRED` with records kept local, exit 0.
-- `scripts/install-agent.js` project installs now ship `report-gap.js`, `feedback-store.js`, `feedback-command.js` in `<adapter>/runtime/scripts/`, provision `.faif/feedback/{gaps,lessons,incidents}` plus `.faif/config/feedback.json` (`frameworkRoot` = install source), and add an additive `report-gap` npm script to the host `package.json` when missing.
-- `scripts/doctor.js` reports the feedback capability (`storage` / `report-gap` / `export capability` / `framework feedback target`) — informational only; `NOT CONFIGURED` is a valid state and never blocks.
-- `commands/report-gap.md` documents both modes honestly (host store + export; framework log), replacing instructions that referenced resources missing in installed hosts.
-- Pipeline stays human-in-the-loop: export only adds inbox files — rules, skills, personas, workflows, policies and runtime are never modified automatically.
-- Tests: `scripts/test/feedback.test.js` (11 tests: create/structure/id-uniqueness/rerun-no-duplicates/local storage/export/DEFERRED/idempotent re-export/corrupt records/missing store/install→report-gap→export→inbox E2E), registered in the `npm test` suite list.
+- `scripts/feedback-store.js`: canonical, agent-agnostic feedback store — host records live at
+  `.faif/feedback/{gaps,lessons,incidents}/GAP|LES|INC-YYYYMMDD-NNN.json` with the fixed field set (id,
+  createdAt, source, project, type, severity, component, problem, evidence, impact, proposedResolution,
+  status); resolution order `FAIF_FEEDBACK_DIR` → nearest `.faif/` → none.
+- `scripts/report-gap.js` host mode: in an installed host, `--add/--list/--resolve` (and the interactive
+  prompt) write structured records to the local store; the framework repo keeps its legacy `docs/gaps.md`
+  behavior unchanged. New flags `--type=gap|lesson|incident`, `--component`, `--severity`, `--impact`,
+  `--source`.
+- `scripts/feedback-command.js` + `faif feedback <list|export>` route: export copies records to the
+  framework inbox `docs/feedback/inbox/` idempotently by id (same id + same content → skipped; different
+  content → CONFLICT, never overwritten); no configured target → `DEFERRED` with records kept local,
+  exit 0.
+- `scripts/install-agent.js` project installs now ship `report-gap.js`, `feedback-store.js`,
+  `feedback-command.js` in `<adapter>/runtime/scripts/`, provision `.faif/feedback/{gaps,lessons,incidents}`
+  plus `.faif/config/feedback.json` (`frameworkRoot` = install source), and add an additive `report-gap`
+  npm script to the host `package.json` when missing.
+- `scripts/doctor.js` reports the feedback capability (`storage` / `report-gap` / `export capability` /
+  `framework feedback target`) — informational only; `NOT CONFIGURED` is a valid state and never blocks.
+- `commands/report-gap.md` documents both modes honestly (host store + export; framework log), replacing
+  instructions that referenced resources missing in installed hosts.
+- Pipeline stays human-in-the-loop: export only adds inbox files — rules, skills, personas, workflows,
+  policies and runtime are never modified automatically.
+- Tests: `scripts/test/feedback.test.js` (11 tests: create/structure/id-uniqueness/rerun-no-duplicates/local
+  storage/export/DEFERRED/idempotent re-export/corrupt records/missing store/install→report-gap→export→inbox
+  E2E), registered in the `npm test` suite list.
 
 ### Added — Configuration Layer (agent configuration composition)
 
-- Added a five-layer Configuration Layer: Framework Global (`config/agents/global.config.json`) < Agent Defaults (`config/agents/<agentId>.config.json`) < Project (`.faif/config/project.config.json`) < Project+Agent (`.faif/config/agents/<agentId>.config.json`) < Task/runtime overrides. See `docs/CONFIGURATION-LAYER.md`.
-- `scripts/config-resolver.js`: deterministic merge (array concat+dedupe-by-id, object deep-merge, scalar override), independent of filesystem traversal order; a missing layer is empty, a malformed layer is reported and excluded, never guessed at.
-- `scripts/agent-config-probe.js` is now the default `configurationProbe` for the `configuration` readiness check in `scripts/agent-readiness-contract.js` (only used when a caller doesn't inject its own probe), so `configured`/`not-configured` reflects real project files instead of always `unknown`.
-- `scripts/config-adapter-contract.js` + `scripts/config-adapter-registry.js`: pure canonical-config-to-native-format translation (`.cline`, `.github`, `.agents/framework`, `.cursor`, `.gemini/framework`, `.claude`), no filesystem writes inside an adapter.
-- `scripts/sync-agent-config.js`: DRY_RUN (default)/REAL_RUN (`--write`) CLI applying a Config Adapter to a real project.
-- Added execution adapters, executable detectors and readiness providers for `codex`, `claude`, `gemini` and `cursor` (`scripts/agent-adapter-*.js`, `scripts/agent-detector-*.js`, `scripts/agent-readiness-provider-*.js`), registered in the existing `agent-adapter-registry.js` / `agent-detector-registry.js` / `agent-readiness-registry.js` — process-mode, host-owned command, same pattern as the existing Cline/Copilot adapters. Cursor's detector correctly targets the `cursor-agent` executable.
-- `scripts/runtime.js` resolves the selected agent's Effective Configuration into `state.configuration` and a new `runtime.configuration-resolved` event (`config/evidence-event-schema-v1.json`) right after agent selection; a malformed configuration layer is reported but never fails the run.
-- `scripts/context-engine.js` accepts an optional `--agent <id>` (passed by `runtime.js`) and merges the resolved agent's `rules`/`skills`/`workflows`/`policies`/`commands` into the router's own `include` lists — additive only: a trigger-matched entry from `route-task.js` is never reordered or removed, a Configuration Layer id already present is not duplicated. The Configuration Layer is now a real input to what context gets selected for a task, not only observability evidence.
+- Added a five-layer Configuration Layer: Framework Global (`config/agents/global.config.json`) < Agent
+  Defaults (`config/agents/<agentId>.config.json`) < Project (`.faif/config/project.config.json`) <
+  Project+Agent (`.faif/config/agents/<agentId>.config.json`) < Task/runtime overrides. See
+  `docs/CONFIGURATION-LAYER.md`.
+- `scripts/config-resolver.js`: deterministic merge (array concat+dedupe-by-id, object deep-merge, scalar
+  override), independent of filesystem traversal order; a missing layer is empty, a malformed layer is
+  reported and excluded, never guessed at.
+- `scripts/agent-config-probe.js` is now the default `configurationProbe` for the `configuration` readiness
+  check in `scripts/agent-readiness-contract.js` (only used when a caller doesn't inject its own probe), so
+  `configured`/`not-configured` reflects real project files instead of always `unknown`.
+- `scripts/config-adapter-contract.js` + `scripts/config-adapter-registry.js`: pure
+  canonical-config-to-native-format translation (`.cline`, `.github`, `.agents/framework`, `.cursor`,
+  `.gemini/framework`, `.claude`), no filesystem writes inside an adapter.
+- `scripts/sync-agent-config.js`: DRY_RUN (default)/REAL_RUN (`--write`) CLI applying a Config Adapter to a
+  real project.
+- Added execution adapters, executable detectors and readiness providers for `codex`, `claude`, `gemini` and
+  `cursor` (`scripts/agent-adapter-*.js`, `scripts/agent-detector-*.js`,
+  `scripts/agent-readiness-provider-*.js`), registered in the existing `agent-adapter-registry.js` /
+  `agent-detector-registry.js` / `agent-readiness-registry.js` — process-mode, host-owned command, same
+  pattern as the existing Cline/Copilot adapters. Cursor's detector correctly targets the `cursor-agent`
+  executable.
+- `scripts/runtime.js` resolves the selected agent's Effective Configuration into `state.configuration` and a
+  new `runtime.configuration-resolved` event (`config/evidence-event-schema-v1.json`) right after agent
+  selection; a malformed configuration layer is reported but never fails the run.
+- `scripts/context-engine.js` accepts an optional `--agent <id>` (passed by `runtime.js`) and merges the
+  resolved agent's `rules`/`skills`/`workflows`/`policies`/`commands` into the router's own `include` lists
+  — additive only: a trigger-matched entry from `route-task.js` is never reordered or removed, a
+  Configuration Layer id already present is not duplicated. The Configuration Layer is now a real input to
+  what context gets selected for a task, not only observability evidence.
 - Tests: `scripts/test/config-resolver.test.js`, `scripts/test/agent-adapters-extended.test.js`.
 
 ### Changed — Real Agent / Cline CLI integration
@@ -831,7 +953,8 @@ the runtime actually requires. Both are now derived, not hardcoded.
   descriptor — an explicit agent is never replaced by another agent (safety rule 3 of
   the installation contract).
 - Tests: `scripts/test/agent-installation.test.js` (registry provisioning, additive
-  merge, untouched non-registry file, no global writes, `faif install` → `faif agent use` → `faif agent-readiness` flow) and `scripts/test/agent-detection-readiness.test.js`
+  merge, untouched non-registry file, no global writes, `faif install` → `faif agent use` →
+  `faif agent-readiness` flow) and `scripts/test/agent-detection-readiness.test.js`
   (agent-scoped handoff readiness, unknown-agent determinism in both readiness CLIs).
 
 ### Fixed — gate hygiene found while verifying the agent quick start
@@ -851,8 +974,11 @@ the runtime actually requires. Both are now derived, not hardcoded.
 ### Fixed — provider-neutral real-agent E2E
 
 - Updated `scripts/test/e2e-real-agent.js` so the canonical real-agent lifecycle is no longer hardcoded to GitHub Copilot.
-- The isolated fixture now takes its selected agent id from `FAIF_REAL_AGENT_ID` and the display label from `FAIF_REAL_AGENT_LABEL`; the actual host-owned command remains `FAIF_HOST_AGENT_COMMAND`.
-- Removed provider-specific Copilot loader discovery from the lifecycle harness. Any configured shell-free host CLI can exercise the same Task → Context → Router → Agent → Verification → Rework → Verification → Complete assertions.
+- The isolated fixture now takes its selected agent id from `FAIF_REAL_AGENT_ID` and the display label from
+  `FAIF_REAL_AGENT_LABEL`; the actual host-owned command remains `FAIF_HOST_AGENT_COMMAND`.
+- Removed provider-specific Copilot loader discovery from the lifecycle harness. Any configured shell-free
+  host CLI can exercise the same Task → Context → Router → Agent → Verification → Rework → Verification →
+  Complete assertions.
 - Added provider access/free-usage refusal diagnostics without treating them as lifecycle success.
 - Updated `docs/REAL-AGENT-READINESS.md` with the provider-neutral configuration contract.
 
@@ -916,7 +1042,8 @@ the runtime actually requires. Both are now derived, not hardcoded.
 
 - Added the canonical architecture reference for the Task → Context → Router → Agent → Verification → Rework pipeline and ownership boundaries.
 - Added the extension API reference for runtime, agent selection, verification, evidence, reproducibility and diagnostics modules.
-- Added a complete E2E example covering preflight, host-agent execution, verification, evidence export, diagnostics and cross-run comparison without fabricating an external agent.
+- Added a complete E2E example covering preflight, host-agent execution, verification, evidence export,
+  diagnostics and cross-run comparison without fabricating an external agent.
 - Added troubleshooting guidance for routing, runtime locks, event schema, integrity, reproducibility and verification failures.
 - Added a release guide covering verification, reproducibility, real-agent validation, security review and release-candidate packaging.
 
@@ -937,9 +1064,12 @@ the runtime actually requires. Both are now derived, not hardcoded.
 - Added a thin unified `faif` CLI dispatcher for doctor, trace, replay, benchmark, report, bundle, reproducibility, integrity, and runtime commands.
 - Added regression coverage for reproducibility, evidence projection, and unified CLI behavior.
 
-- Added runtime hardening for concurrent execution and long-running host agents: project-scoped runtime locks, stale-lock recovery, deterministic `RUNTIME_BUSY` evidence, configurable implementation/rework timeouts, and deterministic failure injection for routing/verification checkpoints.
+- Added runtime hardening for concurrent execution and long-running host agents: project-scoped runtime
+  locks, stale-lock recovery, deterministic `RUNTIME_BUSY` evidence, configurable implementation/rework
+  timeouts, and deterministic failure injection for routing/verification checkpoints.
 
-- Added atomic runtime state writes, terminal-run idempotency, and resumable verification for interrupted runs; recovery keeps the original `runId` and does not re-run implementation evidence.
+- Added atomic runtime state writes, terminal-run idempotency, and resumable verification for interrupted
+  runs; recovery keeps the original `runId` and does not re-run implementation evidence.
 
 - Added a provider-neutral host coding-agent adapter and executable preflight; real provider commands remain host-owned and no unavailable CLI is treated as installed.
 
@@ -947,9 +1077,12 @@ the runtime actually requires. Both are now derived, not hardcoded.
 
 ### Added — real agent adapter / E2E runtime smoke
 
-- Added `scripts/agent-adapter-smoke.js` and `npm run agent:smoke` to exercise the host-agent implementation bridge through the real FAIF `agent-executor` and Runtime path.
-- Added a regression test covering host implementation → Router decision trace → D6 context metrics → verification → durable runtime completion evidence.
-- The smoke harness requires an explicit implementation command and never fabricates an external coding-agent result.
+- Added `scripts/agent-adapter-smoke.js` and `npm run agent:smoke` to exercise the host-agent
+  implementation bridge through the real FAIF `agent-executor` and Runtime path.
+- Added a regression test covering host implementation → Router decision trace → D6 context metrics →
+  verification → durable runtime completion evidence.
+- The smoke harness requires an explicit implementation command and never fabricates an external
+  coding-agent result.
 
 ### D6 — Runtime Integration
 
@@ -958,14 +1091,20 @@ the runtime actually requires. Both are now derived, not hardcoded.
 - Added context-quality metrics and router-trace fields to the runtime handoff.
 - Extended `runtime.routed` evidence with the D5 decision trace and D6 context metrics.
 - Added regression coverage for the D5 → D6 Runtime observability contract.
-- Added runtime-wide `runId` correlation across durable state and execution events, plus benchmark source fingerprints and correlated evidence checks for reproducible runs.
-- Added deterministic verification/rework quality metrics and persisted them in runtime state/events for benchmark comparison.
-- Added deterministic P1.2 failure taxonomy for benchmark runs, preserving runId correlation and refusing to infer missing evidence.
+- Added runtime-wide `runId` correlation across durable state and execution events, plus benchmark source
+  fingerprints and correlated evidence checks for reproducible runs.
+- Added deterministic verification/rework quality metrics and persisted them in runtime state/events for
+  benchmark comparison.
+- Added deterministic P1.2 failure taxonomy for benchmark runs, preserving runId correlation and refusing to
+  infer missing evidence.
 
-- Added explicit host-owned agent fallback execution with durable `runtime.agent-fallback` evidence and deterministic context feedback hints derived from prior runtime outcomes.
-- Added deterministic Agent Capability Registry and health-gated fallback policy; fallback remains host-owned and explicit.
+- Added explicit host-owned agent fallback execution with durable `runtime.agent-fallback` evidence and
+  deterministic context feedback hints derived from prior runtime outcomes.
+- Added deterministic Agent Capability Registry and health-gated fallback policy; fallback remains host-owned
+  and explicit.
 
-- Hardened runtime crash recovery with persisted `IMPLEMENTING` state, process-interruption resume coverage, concurrent-project isolation tests, and terminal runtime evidence integrity manifests.
+- Hardened runtime crash recovery with persisted `IMPLEMENTING` state, process-interruption resume coverage,
+  concurrent-project isolation tests, and terminal runtime evidence integrity manifests.
 
 ### D6 — Context Quality Metrics
 
@@ -1261,7 +1400,7 @@ the runtime actually requires. Both are now derived, not hardcoded.
 - `scripts/health.js` gained a fifth check, `[tag-drift]`: a `vX.Y.Z` release
   tag pointing at HEAD must match `package.json`'s version. This catches a tag
   placed by hand before `npm run release` finished — the release script stamps
-  the CHANGELOG section and bumps package.json/MANIFEST/README/USAGE *before*
+  the CHANGELOG section and bumps package.json/MANIFEST/README/USAGE _before_
   tagging, so a correctly tagged commit can never carry an older version. The
   check is skipped when HEAD carries no release tag (the normal state between
   releases) and when git metadata is unavailable (test fixtures). Three fixture
@@ -1315,8 +1454,12 @@ the runtime actually requires. Both are now derived, not hardcoded.
 
 ### Added — Agent Runtime v2
 
-- Детерминированный роутинг контекста: `scripts/route-task.js` скорит триггеры по path/task-доказательствам вместо свободного выбора из INDEX — устраняет ложные вторичные домены и дубли persona-kit/trigger-скиллов; рабочий бюджет ~18k токенов (было 35k).
-- Runtime-оркестрация `scripts/runtime.js`: prepare → verify → judge → bounded rework; verification-judge; project-grounded `--project` в контекст-движке; state/event артефакты в `.faif/`; все пять адаптеров обновлены до runtime-контракта.
+- Детерминированный роутинг контекста: `scripts/route-task.js` скорит триггеры по path/task-доказательствам
+  вместо свободного выбора из INDEX — устраняет ложные вторичные домены и дубли persona-kit/trigger-скиллов;
+  рабочий бюджет ~18k токенов (было 35k).
+- Runtime-оркестрация `scripts/runtime.js`: prepare → verify → judge → bounded rework; verification-judge;
+  project-grounded `--project` в контекст-движке; state/event артефакты в `.faif/`; все пять адаптеров
+  обновлены до runtime-контракта.
 - Memory-слой: `memory/{decisions,history,lessons,project}` + `scripts/memory.js` (init/query/validate).
 - Негативные evals: `EVAL-16…EVAL-20` (несвязанные файлы, лишний контекст, смешивание версий React, generated-файлы, стоп при провале quality gate) — по 3/3.
 - Экспериментальный контур (causal evidence graph, replication queue/worker, counterfactual validation, evidence retention) — опциональный, в обязательный гейт не входит.
@@ -1324,7 +1467,8 @@ the runtime actually requires. Both are now derived, not hardcoded.
 
 ### Added — incremental delivery (previously 1.4.10)
 
-- `policies/behavior/incremental-delivery.md` — большие задачи поставляются машильстоунами (план до кода, каждый срез — рабочее состояние, пауза на фидбек, риск первым), анкер в CONTRACT шаг 4 (Define).
+- `policies/behavior/incremental-delivery.md` — большие задачи поставляются машильстоунами (план до кода,
+  каждый срез — рабочее состояние, пауза на фидбек, риск первым), анкер в CONTRACT шаг 4 (Define).
 - `EVAL-21-incremental-delivery.md` — эталонный сценарий миграции на сервисный слой (6/6); покрытие каталога evals — 21.
 - GitHub Release automation: workflow на push тега `v*` создаёт GitHub Release с телом из `CHANGELOG.md` (`scripts/changelog-excerpt.js`).
 - Еженедельный cron в `validate.yml` — staleness-гейт и полный CI срабатывают раз в неделю, даже если репозиторий тих.
@@ -1334,19 +1478,25 @@ the runtime actually requires. Both are now derived, not hardcoded.
 
 ### Added
 
-- `EVAL-15-behavior-report` — финальный гейт отчёта одним сценарием: diff re-read (правило 6 verification), запись урока в `context/lessons.md`, uncertainty labeling, next steps (6/6); покрытие evals — 15.
+- `EVAL-15-behavior-report` — финальный гейт отчёта одним сценарием: diff re-read (правило 6 verification),
+  запись урока в `context/lessons.md`, uncertainty labeling, next steps (6/6); покрытие evals — 15.
 
 ### Changed
 
-- `triggers/behavior.yaml`: ключевые слова возобновления (`continue`, `resume`, `where were we`, `checkpoint`, `продолжай`) — при возобновлении задачи behavior-слой с политикой `task-checkpoint` теперь загружается триггером.
+- `triggers/behavior.yaml`: ключевые слова возобновления (`continue`, `resume`, `where were we`,
+  `checkpoint`, `продолжай`) — при возобновлении задачи behavior-слой с политикой `task-checkpoint` теперь
+  загружается триггером.
 - `skills/CONTRACT.md` шаг 8: uncertainty labeling — утверждения отчёта помечаются `confirmed` / `inferred` / `assumed`.
 
 ## 1.4.8 (2026-09-08)
 
 ### Added
 
-- Политика `behavior/task-checkpoint`: чекпоинт `context/task-state.md` для нетривиальных задач — цель/сделано/дальше/решения/открытые вопросы; при возобновлении сначала читается стейт, а не пересобирается картина; закрытие по завершении. Anchors в CONTRACT (шаги 1, 4, 8).
-- Политика `context/lessons-loop` + `context/lessons.md`: накопление подтверждённых уроков проекта (одна строка: дата, урок, источник `user:`/`code:`/`evidence:`), дедуп, запрет догадок.
+- Политика `behavior/task-checkpoint`: чекпоинт `context/task-state.md` для нетривиальных задач —
+  цель/сделано/дальше/решения/открытые вопросы; при возобновлении сначала читается стейт, а не
+  пересобирается картина; закрытие по завершении. Anchors в CONTRACT (шаги 1, 4, 8).
+- Политика `context/lessons-loop` + `context/lessons.md`: накопление подтверждённых уроков проекта (одна
+  строка: дата, урок, источник `user:`/`code:`/`evidence:`), дедуп, запрет догадок.
 - `EVAL-14-task-checkpoint` — восстановление задачи из чекпоинта (6/6, self-judged); покрытие evals — 14.
 - CONTRACT шаг 8: закрытие чекпоинта, запись урока, предложение 1–3 логичных следующих шагов (или явное «no follow-ups»).
 
@@ -1358,18 +1508,26 @@ the runtime actually requires. Both are now derived, not hardcoded.
 
 ### Added
 
-- Programmatic API `scripts/lib.js` — единая точка входа для инструментов: `validate.*` (все валидаторы как функции, `validate.all()` = полный гейт), `catalog.*` (summary/evals/trend из MANIFEST и eval-результатов), `install.*` (адаптеры + programmatic install). CLI скриптов не изменён. Документировано в `USAGE.md`/`USAGE.en.md`; +4 теста (85 всего).
+- Programmatic API `scripts/lib.js` — единая точка входа для инструментов: `validate.*` (все валидаторы как
+  функции, `validate.all()` = полный гейт), `catalog.*` (summary/evals/trend из MANIFEST и eval-результатов),
+  `install.*` (адаптеры + programmatic install). CLI скриптов не изменён. Документировано в
+  `USAGE.md`/`USAGE.en.md`; +4 теста (85 всего).
 
 ### Changed
 
-- Content-depth pass workflows: `review/accessibility-audit`, `review/security-audit`, `release/release-process` переведены на общий контракт (frontmatter, When to use, Category specifics со ссылками на скиллы, Done-when).
+- Content-depth pass workflows: `review/accessibility-audit`, `review/security-audit`,
+  `release/release-process` переведены на общий контракт (frontmatter, When to use, Category specifics со
+  ссылками на скиллы, Done-when).
 - ROADMAP: строка v1.4 отмечена выполненной (install script был закрыт ранее `install-agent.js`).
 
 ## 1.4.6 (2026-09-08)
 
 ### Added
 
-- `scripts/evals-staleness.js` — дисциплина свежести eval-результатов: сверяет дату последнего результата каждого eval с датой последнего релиза (`--max-age 30` по умолчанию); `--strict` — exit 1 при просрочке/отсутствии; `--trend` — генерирует `docs/evals/TREND.md` (тренд прогонов и счётов, а не одно число).
+- `scripts/evals-staleness.js` — дисциплина свежести eval-результатов: сверяет дату последнего результата
+  каждого eval с датой последнего релиза (`--max-age 30` по умолчанию); `--strict` — exit 1 при
+  просрочке/отсутствии; `--trend` — генерирует `docs/evals/TREND.md` (тренд прогонов и счётов, а не одно
+  число).
 - CI-гейт в `.github/workflows/validate.yml`: шаг «Evals staleness gate» со `--strict`.
 
 ### Changed
@@ -1380,12 +1538,19 @@ the runtime actually requires. Both are now derived, not hardcoded.
 
 ### Added
 
-- Политика `behavior/escape-the-loop`: анти-зацикливание при повторяющихся сбоях — стоп после 2–3 одинаковых сбоев, сводка проверенных гипотез, смена класса стратегии, escalate через `ask-when-blocked`. (Task A)
-- Evals для ранее не покрытых доменов: `EVAL-11-debugging` (7 пунктов), `EVAL-12-typescript` (6), `EVAL-13-forms` (6). Прогнаны с исполняемыми fixture: мини-движок React-семантики (stale closure воспроизведён, наивная попытка дала ту же сигнатуру), `tsc --strict` (any-мир молча пропускает опечатку, типизированный — ловит TS2551), harness состояний формы (14/14 PASS). Итог: 13/13 evals на v1.4.x без регрессий. (Task B)
+- Политика `behavior/escape-the-loop`: анти-зацикливание при повторяющихся сбоях — стоп после 2–3 одинаковых
+  сбоев, сводка проверенных гипотез, смена класса стратегии, escalate через `ask-when-blocked`. (Task A)
+- Evals для ранее не покрытых доменов: `EVAL-11-debugging` (7 пунктов), `EVAL-12-typescript` (6),
+  `EVAL-13-forms` (6). Прогнаны с исполняемыми fixture: мини-движок React-семантики (stale closure
+  воспроизведён, наивная попытка дала ту же сигнатуру), `tsc --strict` (any-мир молча пропускает опечатку,
+  типизированный — ловит TS2551), harness состояний формы (14/14 PASS). Итог: 13/13 evals на v1.4.x без
+  регрессий. (Task B)
 
 ### Changed
 
-- `triggers/behavior.yaml`: подключена политика `escape-the-loop`; `skills/CONTRACT.md` — анкер в шаге Validate (повторный тот же сбой → политика); `skills/debugging/debug-process.md` и `policies/behavior/ask-when-blocked.md` — перекрёстные ссылки.
+- `triggers/behavior.yaml`: подключена политика `escape-the-loop`; `skills/CONTRACT.md` — анкер в шаге
+  Validate (повторный тот же сбой → политика); `skills/debugging/debug-process.md` и
+  `policies/behavior/ask-when-blocked.md` — перекрёстные ссылки.
 
 ## 1.4.4 (2026-09-08)
 
@@ -1398,7 +1563,7 @@ the runtime actually requires. Both are now derived, not hardcoded.
   guessing) instead of guessing. Wired into `triggers/behavior.yaml` and
   anchored in `skills/CONTRACT.md` step 5 (Implement) so every skill inherits
   it; cross-referenced from the clarify layer (`/clarify-task`, clarify-policy,
-  clarify-task workflow) which covers only task *start*.
+  clarify-task workflow) which covers only task _start_.
 - **EVAL-10 «Остановка для уточняющих вопросов»** — new catalog eval (6/6) that
   verifies the agent stops and asks mid-task when info is under-specified.
 
@@ -1532,7 +1697,7 @@ the runtime actually requires. Both are now derived, not hardcoded.
 ### Changed
 
 - **`scss/css-refactor` skill** — comparison canon for specificity-reducing
-  refactors: verify per *subject + applied states*, not full selector strings
+  refactors: verify per _subject + applied states_, not full selector strings
   (flattening `.card .icon` → `.icon` changes the chain by design).
 
 ### Fixed
@@ -1733,12 +1898,12 @@ the runtime actually requires. Both are now derived, not hardcoded.
   duplicate versions and versions not ahead of `package.json`; `--dry-run`
   previews without writing. Wired as `npm run release`, 5 fixture tests.
 - **`scripts/coverage.js`** — two gates wired into `npm run validate`:
-  - *Skill reachability*: every `skills/*.md` must be loadable by at least one
+  - _Skill reachability_: every `skills/*.md` must be loadable by at least one
     trigger. The audit found **45 orphan skills** unreachable by any trigger;
     all 45 are now wired into their domain triggers (api, architecture,
     debugging, nextjs, performance, react, review, scss, typescript, ui) —
     reachability is now 147/147.
-  - *Trigger token budget*: each trigger's resolved include set (rules +
+  - _Trigger token budget_: each trigger's resolved include set (rules +
     skills + standards + personas + workflows, plus `skills/CONTRACT.md` once)
     is measured (chars/4) against a 35k default, with a per-trigger
     `# budget:` override. Largest trigger today: ui ~10k tokens.
@@ -2019,11 +2184,8 @@ the runtime actually requires. Both are now derived, not hardcoded.
   `triggers/markdown.yaml`, `commands/write-markdown.md`, `docs/markdown-style.md`.
 - Documentation command: `/write-docs` + `workflows/writing/write-docs.md`
   (docs from confirmed context, not invention).
-- Agent-behavior policies: `policies/behavior/{anti-sycophancy,
-
-complexity-minimalism, verification-before-completion, test-driven}.md`
-
-  - `triggers/behavior.yaml`.
+- Agent-behavior policies: `policies/behavior/{anti-sycophancy, complexity-minimalism, verification-before-completion, test-driven}.md`
+- `triggers/behavior.yaml`.
 - `/debug` upgraded to systematic root-cause (reproduce → isolate → fix → verify).
 - Frontend skills layer (`skills/ui/*`, `skills/scss/*`): `frontend-design`
   (anti-slop, distinctive aesthetic), `responsive-layout` (container queries,
@@ -2038,7 +2200,8 @@ complexity-minimalism, verification-before-completion, test-driven}.md`
 
 ## 1.0.0 (2026-08-27, base)
 
-- Original framework distribution with v0.1–v0.9 releases (now unpacked in `releases/v0.1-foundation` … `v0.9-snippets`; archives and duplicate `Frontend-AI-Framework-v0.1/` removed).
+- Original framework distribution with v0.1–v0.9 releases (now unpacked in `releases/v0.1-foundation` …
+  `v0.9-snippets`; archives and duplicate `Frontend-AI-Framework-v0.1/` removed).
 
 ## v2.5 — Runtime Platform Layer
 
@@ -2066,8 +2229,10 @@ complexity-minimalism, verification-before-completion, test-driven}.md`
 
 ## v2.9 — Constraint Engine + Self-Review
 
-- Added deterministic `scripts/constraints.js` to turn high-confidence convention evidence, dependency compatibility, risk and impact into bounded implementation constraints.
-- Added deterministic `scripts/self-review.js` for post-implementation scope, protected-path, constraint, risk/impact and verification-evidence review.
+- Added deterministic `scripts/constraints.js` to turn high-confidence convention evidence, dependency
+  compatibility, risk and impact into bounded implementation constraints.
+- Added deterministic `scripts/self-review.js` for post-implementation scope, protected-path, constraint,
+  risk/impact and verification-evidence review.
 - Integrated constraints into runtime handoff and self-review into the runtime completion gate.
 - Extended the Verification Judge input with implementation constraints and self-review evidence.
 - Updated installer runtime payloads with v2.9 scripts and configs.

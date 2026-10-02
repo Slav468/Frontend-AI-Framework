@@ -1,6 +1,7 @@
 ---
 name: Command Execution Policy
-description: Pass arguments as arguments. A shell parses its command line, so any text interpolated into one is code; `shell: true` turns task text and file paths into an execution surface.
+description: Pass arguments as arguments. A shell parses its command line, so any text interpolated into one is code; `shell: true` turns task text and file paths into an
+execution surface.
 tier: extended
 tags:
   - security

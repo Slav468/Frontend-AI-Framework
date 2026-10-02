@@ -23,7 +23,8 @@ findings require the configured recurrence threshold.
 
 ## Regression Test Synthesis Evidence
 
-`scripts/regression.js` provides the test-synthesis subcommands; the former `scripts/regression-test-synthesis.js` module is now exposed as `./regression.regressionTestSynthesis`.
+`scripts/regression.js` provides the test-synthesis subcommands; the former `scripts/regression-test-synthesis.js` module is now exposed as
+`./regression.regressionTestSynthesis`.
 `Given → When → Then`, affected profiles, recurrence count, and evidence metadata.
 It deliberately does **not** create or modify source tests and reports `testsActuallyAdded: 0`.
 A human or host coding agent must implement the test and subsequently provide verification evidence.

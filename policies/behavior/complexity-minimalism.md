@@ -1,6 +1,7 @@
 ---
 name: Complexity Minimalism
-description: Prefer the smallest solution that correctly satisfies the requirement: no speculative generality, no unrequested abstractions or layers, reuse before rebuilding.
+description: Prefer the smallest solution that correctly satisfies the requirement: no speculative generality, no unrequested abstractions or layers, reuse before
+rebuilding.
 tier: core
 tags:
   - behavior

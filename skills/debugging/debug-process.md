@@ -11,7 +11,8 @@ description: General Debugging Process — hands-on reference with concrete step
 
 ## Steps
 
-- 1. Reproduce reliably. 2. Isolate the smallest case that still reproduces it. 3. Form a hypothesis. 4. Test the hypothesis with the least invasive check possible (log, breakpoint, test). 5. Fix the root cause. 6. Verify the fix and add a regression test.
+- 1. Reproduce reliably. 2. Isolate the smallest case that still reproduces it. 3. Form a hypothesis. 4. Test the hypothesis with the least invasive check possible (log,
+  breakpoint, test). 5. Fix the root cause. 6. Verify the fix and add a regression test.
 - Use the debugger/breakpoints over scattered `console.log` when the environment supports it — faster and less noisy.
 - When stuck, explain the problem in writing (rubber-duck) before adding more code.
 - If the same failure repeats 2–3 times without new evidence, stop guessing and

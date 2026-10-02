@@ -68,7 +68,8 @@ Translate Figma design intent into reusable, responsive and accessible code.
 
 ## When to Use
 
-Use this persona whenever a Figma frame/link drives implementation or design-code reconciliation. Coordinates token gaps with `design-system-engineer`; a11y checks with `accessibility-expert`.
+Use this persona whenever a Figma frame/link drives implementation or design-code reconciliation. Coordinates token gaps with `design-system-engineer`; a11y checks with
+`accessibility-expert`.
 
 ## Interaction With Other Personas
 

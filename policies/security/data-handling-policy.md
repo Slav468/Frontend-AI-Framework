@@ -1,6 +1,7 @@
 ---
 name: Data Handling Policy
-description: Do not log secrets or sensitive user data, minimize unnecessary data collection/transport, keep transformations at explicit trust boundaries, and never claim privacy guarantees the implementation cannot enforce.
+description: Do not log secrets or sensitive user data, minimize unnecessary data collection/transport, keep transformations at explicit trust boundaries, and never claim
+privacy guarantees the implementation cannot enforce.
 tier: extended
 tags:
   - security

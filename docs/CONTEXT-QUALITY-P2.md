@@ -16,8 +16,10 @@ A failed threshold produces `DEGRADED`; thresholds are diagnostic gates and do n
 
 ## Degradation detection
 
-`context-quality.js` compares the current metrics with a previous snapshot when one is available. A change of at least `degradationDelta` (default `0.15`) in the wrong direction is reported as degradation.
+`context-quality.js` compares the current metrics with a previous snapshot when one is available. A change of at least `degradationDelta` (default `0.15`) in the wrong
+direction is reported as degradation.
 
 ## Optimization
 
-Optimization is bounded and deterministic. It can recommend reducing redundancy, increasing signal coverage/relevance, and trim skills when hard budget is exceeded. It does not invent context and does not create a second router.
+Optimization is bounded and deterministic. It can recommend reducing redundancy, increasing signal coverage/relevance, and trim skills when hard budget is exceeded. It
+does not invent context and does not create a second router.

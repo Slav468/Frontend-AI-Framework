@@ -1,6 +1,7 @@
 ---
 name: Web Artifacts Builder
-description: Build elaborate multi-file frontend artifacts (React + Tailwind + shadcn/ui) and bundle them into a single self-contained HTML file. Use for complex artifacts with state, routing, or many components — not simple single-file demos.
+description: Build elaborate multi-file frontend artifacts (React + Tailwind + shadcn/ui) and bundle them into a single self-contained HTML file. Use for complex
+artifacts with state, routing, or many components — not simple single-file demos.
 tags:
   - ui
   - react

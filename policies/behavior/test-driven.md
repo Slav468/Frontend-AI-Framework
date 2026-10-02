@@ -1,6 +1,7 @@
 ---
 name: Test-Driven Policy
-description: Where the project has a testing setup, write tests first for new behavior with clear inputs/outputs (red -> green -> refactor); never invent a test runner the project does not have.
+description: Where the project has a testing setup, write tests first for new behavior with clear inputs/outputs (red -> green -> refactor); never invent a test runner
+the project does not have.
 tier: core
 tags:
   - behavior

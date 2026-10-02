@@ -23,12 +23,15 @@ One naming methodology per codebase, chosen by protocol — not by habit.
 
 ## Catalog
 
-- **BEM** — `block__element--modifier`. Best for: large teams, SCSS, grep-able styles. Typical agent errors: element outside block context (`block__el1__el2`), bare modifier without block, styling by element position instead of class.
-- **ITCSS** — specificity inverted triangle: settings → tools → generic → elements → objects → components → utilities. Best for: plain CSS/SCSS architecture; pairs with 7-1 folders. Error: putting components before objects, using `!important` to fix cascade instead of moving a layer.
+- **BEM** — `block__element--modifier`. Best for: large teams, SCSS, grep-able styles. Typical agent errors: element outside block context (`block__el1__el2`), bare
+  modifier without block, styling by element position instead of class.
+- **ITCSS** — specificity inverted triangle: settings → tools → generic → elements → objects → components → utilities. Best for: plain CSS/SCSS architecture; pairs with
+  7-1 folders. Error: putting components before objects, using `!important` to fix cascade instead of moving a layer.
 - **SMACSS** — categories base/layout/module/state/theme (`.is-*`, `.l-*`, `.u-*`). Best for: reading legacy codebases; rarely for greenfield.
 - **CUBE CSS** — Blocks + Utilities + design tokens + Exceptions. Best for: modern projects mixing components and utility classes with a token layer.
 - **Utility-first** — Tailwind/atomic. Best for: rapid UI, design-token-driven stacks; requires the utility engine to be present — don't hand-roll atomic classes.
-- **CSS Modules** — bundler-scoped files (`*.module.scss`), compose via `composes:`. Best for: React/Next component styles; naming inside stays BEM-like but scoping is automatic.
+- **CSS Modules** — bundler-scoped files (`*.module.scss`), compose via `composes:`. Best for: React/Next component styles; naming inside stays BEM-like but scoping is
+  automatic.
 - **OOCSS** — separate structure from skin; historical principle, absorbed by the others. Know it to read old code.
 
 ## Rules

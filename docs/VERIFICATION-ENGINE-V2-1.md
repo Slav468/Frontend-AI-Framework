@@ -27,7 +27,8 @@ The judge consumes deterministic evidence, repository facts and a bounded git di
 - `REWORK` — a concrete defect should be fixed;
 - `INSUFFICIENT_EVIDENCE` — the judge cannot establish correctness.
 
-OpenAI is the first adapter. It uses the Responses API and reads `OPENAI_API_KEY` from the environment; credentials are never stored in memory or result files. The judge is disabled by default.
+OpenAI is the first adapter. It uses the Responses API and reads `OPENAI_API_KEY` from the environment; credentials are never stored in memory or result files. The judge
+is disabled by default.
 
 Enable explicitly with:
 
@@ -47,7 +48,8 @@ node scripts/rework-loop.js \
   --rework-command="YOUR_AGENT_COMMAND --task {task} --evidence '{evidence}'"
 ```
 
-The loop stops on deterministic verification failure until the supplied rework command succeeds, then verifies again. The maximum number of attempts is bounded by configuration/CLI.
+The loop stops on deterministic verification failure until the supplied rework command succeeds, then verifies again. The maximum number of attempts is bounded by
+configuration/CLI.
 
 ### Feedback lifecycle
 
@@ -82,11 +84,11 @@ automatically, or parks for an explicit operator trigger.** Everything else —
 acceptance, the attempt budget, and "only verification resolves an issue" — is
 mode-independent on purpose, so no mode can weaken a safety limit.
 
-| Mode | On verification FAIL | On a second FAIL | Agent called automatically? |
-| ---- | -------------------- | ----------------- | -------------------------- |
-| `AUTO` | rework | rework again, until PASS | yes |
-| `AUTO_ONCE` | one rework | `WAITING_FOR_REWORK` | once only |
-| `MANUAL` | `WAITING_FOR_REWORK` | `WAITING_FOR_REWORK` | never |
+| Mode        | On verification FAIL | On a second FAIL         | Agent called automatically? |
+| ----------- | -------------------- | ------------------------ | --------------------------- |
+| `AUTO`      | rework               | rework again, until PASS | yes                         |
+| `AUTO_ONCE` | one rework           | `WAITING_FOR_REWORK`     | once only                   |
+| `MANUAL`    | `WAITING_FOR_REWORK` | `WAITING_FOR_REWORK`     | never                       |
 
 `AUTO` is the default, so behaviour is unchanged unless a mode is chosen:
 
@@ -158,8 +160,10 @@ The returned decision carries `manualTrigger: true`, `released: true|false`, and
 
 ## Verification quality metrics
 
-The runtime now emits deterministic verification-quality metrics per attempt. They summarize gate pass/failure/skip rates, warnings and hard failures, changed-file budget utilization, task-signal status, self-review/judge state, rework execution, evidence completeness, and the final acceptance gate.
+The runtime now emits deterministic verification-quality metrics per attempt. They summarize gate pass/failure/skip rates, warnings and hard failures, changed-file budget
+utilization, task-signal status, self-review/judge state, rework execution, evidence completeness, and the final acceptance gate.
 
 Metrics are advisory evidence. They do not override deterministic verification failures.
 
-The same metrics are persisted in runtime state and emitted with `runtime.verification-metrics` so benchmark runs can compare verification quality without parsing human-readable output.
+The same metrics are persisted in runtime state and emitted with `runtime.verification-metrics` so benchmark runs can compare verification quality without parsing
+human-readable output.

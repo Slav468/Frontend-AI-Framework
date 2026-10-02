@@ -6,7 +6,8 @@ P10.2 hardens command execution at the FAIF host boundary. The goal is to avoid 
 
 ## Secure execution contract
 
-`scripts/secure-command.js` tokenizes a command into an executable plus arguments and rejects shell operators outside quoted arguments. Execution then uses Node `spawnSync(file, args)` with `shell` disabled.
+`scripts/secure-command.js` tokenizes a command into an executable plus arguments and rejects shell operators outside quoted arguments. Execution then uses Node
+`spawnSync(file, args)` with `shell` disabled.
 
 Rejected operators include command chaining, pipelines, redirection, command substitution, and shell grouping when they occur outside quoted arguments.
 
@@ -40,4 +41,5 @@ The P10.2 gate requires:
 
 ## Remaining security work
 
-This is command-execution hardening, not a complete security certification. A human review is still required for deployment-specific permissions, filesystem isolation, secret handling, network policy, and the selected external coding agent.
+This is command-execution hardening, not a complete security certification. A human review is still required for deployment-specific permissions, filesystem isolation,
+secret handling, network policy, and the selected external coding agent.

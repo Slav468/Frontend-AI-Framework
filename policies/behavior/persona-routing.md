@@ -1,6 +1,7 @@
 ---
 name: Persona Routing
-description: Personas are the aggregation point between task routing and the skill pool: a trigger selects who handles the task, the persona's primary/adjacent kit declares what it loads, and skills stay a shared pool never locked behind one persona.
+description: Personas are the aggregation point between task routing and the skill pool: a trigger selects who handles the task, the persona's primary/adjacent kit
+declares what it loads, and skills stay a shared pool never locked behind one persona.
 tier: core
 tags:
   - behavior

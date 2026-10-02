@@ -30,7 +30,11 @@ const root = path.resolve(__dirname, "..");
 // wired into this repository.
 const TAB_OK_LANGUAGES = new Set(["go", "make", "makefile", "gmake", "cmake"]);
 
+// `.github` is included: the issue/PR templates sat outside every gate, and a
+// missing final newline lived there unnoticed because no validator and no
+// markdownlint glob reaches a dot-directory.
 const dirs = [
+  ".github",
   "adapters",
   "commands",
   "context",
@@ -97,6 +101,30 @@ const h1StrictSkills = [
 // actually fails, so a clean run never shells out.
 let md060Base = null;
 let md060BaseRef = null;
+// An empty baseline is correct when there is nothing to inherit from: a
+// fixture outside any repository, a clone with no history to compare against.
+// It is a failure when the repository is there and the ref simply was not
+// fetched — a shallow CI checkout — because the gate then reports every
+// pre-existing table in the read-only audit reports as if this branch had
+// introduced it. Told apart here so the second case names itself instead of
+// arriving as 135 unrelated alignment errors.
+function warnMissingBaseline(ref) {
+  try {
+    execFileSync("git", ["rev-parse", "--git-dir"], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+  } catch {
+    return; // not a repository: an empty baseline is the expected answer
+  }
+  process.stderr.write(
+    `mdcheck: MD060 baseline ref "${ref}" could not be read, so the baseline is ` +
+      "empty and pre-existing table debt is reported as errors. Fetch the base " +
+      "branch, or set FAIF_MD060_BASE to a ref this clone has.\n",
+  );
+}
+
 function loadMd060Baseline() {
   const ref = process.env.FAIF_MD060_BASE || "origin/main";
   if (md060Base && md060BaseRef === ref) return md060Base;
@@ -114,7 +142,8 @@ function loadMd060Baseline() {
       maxBuffer: 32 << 20,
     });
   } catch {
-    return md060Base; // no base ref (shallow clone, fresh repo): nothing is pre-existing
+    warnMissingBaseline(ref);
+    return md060Base;
   }
   const wanted = [];
   const shaToPath = new Map();
@@ -141,6 +170,7 @@ function loadMd060Baseline() {
       maxBuffer: 256 << 20,
     });
   } catch {
+    warnMissingBaseline(ref);
     return md060Base;
   }
   // --batch answers `<sha> <type> <size>` then the bytes, then a newline. There
@@ -199,6 +229,22 @@ function md060Violations(lines) {
         break;
       }
     }
+    // The data rows, measured exactly as the live check measures them. A
+    // baseline that only knew about separators reported every pre-existing body
+    // row as new the day the row check was added — the file had not changed, the
+    // check had, and that reads as 100+ regressions in a document nobody edited.
+    for (let j = i + 1; j < lines.length; j++) {
+      const row = lines[j].trim();
+      if (!row.startsWith("|") || !/\S/.test(row) || isSep(row)) break;
+      const r = cells(row);
+      if (r.length !== s.length) continue;
+      for (let c = 0; c < s.length; c++) {
+        if (r[c].length !== s[c].length) {
+          out.push(`${table}|${c}`);
+          break;
+        }
+      }
+    }
   }
   return out;
 }
@@ -212,6 +258,15 @@ function h1RuleApplies(p) {
   if (!p.replace(/\\/g, "/").includes("/skills/")) return true;
   const rel = path.relative(root, p).replace(/\\/g, "/");
   return h1StrictSkills.includes(rel);
+}
+
+// Two paths carry no H1 by design. CHANGELOG.md is one growing list. A GitHub
+// issue/PR template is a body fragment: GitHub pastes it under a title it
+// renders itself, so the upstream convention starts at H2 and an H1 would
+// duplicate that title. Every other rule still applies to both.
+function h1RuleExempt(p) {
+  const rel = path.relative(root, p).replace(/\\/g, "/");
+  return p.endsWith("CHANGELOG.md") || rel.startsWith(".github/");
 }
 
 const problems = [];
@@ -477,6 +532,26 @@ function check(p) {
       }
       break; // one report per separator is enough to point at the table
     }
+
+    // The data rows, which were not checked at all. A table can have a
+    // separator matching its header perfectly and still contain a row that is
+    // wider than its column — that renders misaligned and is exactly what
+    // "columns must be even" means. Measured against the separator, since
+    // that is the column's declared width.
+    for (let j = i + 1; j < textLines.length; j++) {
+      const row = textLines[j];
+      if (!isTableRow(row.text) || isSeparator(row.text)) break;
+      if (columnCount(row.text) !== cols) continue; // column mismatch, reported above
+      for (let c = 0; c < cols; c++) {
+        if (cellWidth(row, c) === cellWidth(sep, c)) continue;
+        if (!md060Baseline(p, md060Table, c)) {
+          problems.push(
+            `${p}:${row.ln} table column ${c + 1} not aligned (MD060): row ${cellWidth(row, c)} vs column ${cellWidth(sep, c)}`,
+          );
+        }
+        break; // one report per row points at the table
+      }
+    }
   }
 
   for (const [tag, n] of Object.entries(tagStack)) {
@@ -644,7 +719,7 @@ function check(p) {
   }
 
   if (inFence) problems.push(`${p}: unbalanced fence (${fenceChar})`);
-  if (h1count !== 1 && !p.endsWith("CHANGELOG.md") && h1RuleApplies(p)) {
+  if (h1count !== 1 && !h1RuleExempt(p) && h1RuleApplies(p)) {
     problems.push(`${p}: H1 count = ${h1count} (expected 1)`);
   }
 }

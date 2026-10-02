@@ -87,4 +87,5 @@ A host adapter should report completion only after the executor returns `PASS`.
 
 ## Versioning
 
-`contractVersion` is independent from the framework package version. The contract is intentionally stable so adapter integrations can evolve without coupling to every FAIF catalog change.
+`contractVersion` is independent from the framework package version. The contract is intentionally stable so adapter integrations can evolve without coupling to every
+FAIF catalog change.

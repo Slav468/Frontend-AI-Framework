@@ -1,6 +1,7 @@
 ---
 name: Responsive Review
-description: Audit a page/feature across real viewports and input modes — overflow, reflow, touch targets, orientation, zoom — from a device matrix, not a resized desktop window.
+description: Audit a page/feature across real viewports and input modes — overflow, reflow, touch targets, orientation, zoom — from a device matrix, not a resized desktop
+window.
 tier: core
 tags:
   - ui

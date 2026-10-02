@@ -11,11 +11,13 @@ v2.14 records explicit validation outcomes against stable fingerprints and measu
 
 ## Attribution
 
-`CAUGHT`, `MISSED`, and `PASS` are observations. Each event requires a fingerprint so repeated evidence can be aggregated without pretending that temporal sequence proves causality.
+`CAUGHT`, `MISSED`, and `PASS` are observations. Each event requires a fingerprint so repeated evidence can be aggregated without pretending that temporal sequence proves
+causality.
 
 ## Test effectiveness
 
-A record may explicitly state `testAdded: true` and a subsequent `regressionOutcome` of `PREVENTED` or `REOCCURRED`. Effectiveness is reported only from those explicit observations and remains `INSUFFICIENT_EVIDENCE` until the configured observation threshold is met.
+A record may explicitly state `testAdded: true` and a subsequent `regressionOutcome` of `PREVENTED` or `REOCCURRED`. Effectiveness is reported only from those explicit
+observations and remains `INSUFFICIENT_EVIDENCE` until the configured observation threshold is met.
 
 ## Safety
 

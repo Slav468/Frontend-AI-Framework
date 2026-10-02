@@ -1,6 +1,7 @@
 ---
 name: App Router Patterns
-description: Advanced Next.js App Router patterns — streaming, parallel routes, intercepting routes, advanced data fetching, HTML streaming with async wrappers — production-grade architecture.
+description: Advanced Next.js App Router patterns — streaming, parallel routes, intercepting routes, advanced data fetching, HTML streaming with async wrappers —
+production-grade architecture.
 tags:
   - nextjs
 ---

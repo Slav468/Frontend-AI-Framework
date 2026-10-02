@@ -2,9 +2,11 @@
 
 ## Executive result
 
-The v1.4.9 repository is structurally healthy: the existing validation suite passes, all 161 skills are reachable, all 30 playbooks are reachable, and all 15 eval definitions pass freshness/structure checks.
+The v1.4.9 repository is structurally healthy: the existing validation suite passes, all 161 skills are reachable, all 30 playbooks are reachable, and all 15 eval
+definitions pass freshness/structure checks.
 
-The main weakness is not missing content. It is **runtime selection**: v1 describes routing through YAML triggers and `triggers/INDEX.md`, but broad path/keyword matches can cause multiple domains to be considered at once. Large trigger include lists also make a route heavier than the actual task needs.
+The main weakness is not missing content. It is **runtime selection**: v1 describes routing through YAML triggers and `triggers/INDEX.md`, but broad path/keyword matches
+can cause multiple domains to be considered at once. Large trigger include lists also make a route heavier than the actual task needs.
 
 FAIF v2 therefore keeps the knowledge catalog intact and adds a deterministic routing overlay.
 
@@ -38,7 +40,8 @@ Playbooks are end-to-end scenario documents. Loading every playbook attached to 
 
 The React trigger currently references both React 18 and React 19 rules. That is safe for a catalog, but undesirable as runtime context.
 
-**v2:** project `package.json` is inspected and the matching React major rule is selected. Example: React 18 resolves to `frontend/react-18` and excludes `frontend/react-19`.
+**v2:** project `package.json` is inspected and the matching React major rule is selected. Example: React 18 resolves to `frontend/react-18` and excludes
+`frontend/react-19`.
 
 ### P1 — No preferred working budget
 

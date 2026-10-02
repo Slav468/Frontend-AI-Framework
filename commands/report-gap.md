@@ -1,6 +1,7 @@
 # /report-gap
 
-Зафиксировать пробел в фреймворке: случай, когда ни один скилл/правило/workflow не покрыл задачу. Это команда для **честного** самоанализа — не для жалоб на проект, а для улучшения базы знаний.
+Зафиксировать пробел в фреймворке: случай, когда ни один скилл/правило/workflow не покрыл задачу. Это команда для **честного** самоанализа — не для жалоб на проект, а для
+улучшения базы знаний.
 
 Целевой лог зависит от окружения:
 
@@ -23,7 +24,8 @@
 
    Дополнительные флаги хост-режима: `--type=gap|lesson|incident`, `--component=..`, `--severity=low|medium|high|critical`, `--impact=..`, `--source=..`.
 
-2. Поля записи (JSON-схема хост-сторы): **id** (`GAP-YYYYMMDD-NNN`), **createdAt**, **source**, **project**, **type**, **severity**, **component**, **problem** (задача), **evidence** (чего не хватало + контекст), **impact**, **proposedResolution** (ожидание), **status**.
+2. Поля записи (JSON-схема хост-сторы): **id** (`GAP-YYYYMMDD-NNN`), **createdAt**, **source**, **project**, **type**, **severity**, **component**, **problem** (задача),
+  **evidence** (чего не хватало + контекст), **impact**, **proposedResolution** (ожидание), **status**.
 
 3. Если пробел уже зафиксирован — не плодите дубликаты: найдите через `report-gap --list` и закройте `report-gap --resolve <id>`.
 
@@ -36,7 +38,8 @@
    # или: node <adapter>/runtime/scripts/feedback-command.js export
    ```
 
-   Экспорт идемпотентен по id. Цель (`feedback/inbox/`) берётся из `FAIF_HOME` или из `.faif/config/feedback.json` (записывает установщик). Без настроенной цели — статус `DEFERRED`, записи остаются локально, повторный экспорт возможен позже.
+Экспорт идемпотентен по id. Цель (`feedback/inbox/`) берётся из `FAIF_HOME` или из `.faif/config/feedback.json` (записывает установщик). Без настроенной цели — статус
+   `DEFERRED`, записи остаются локально, повторный экспорт возможен позже.
 
 ## Resources
 

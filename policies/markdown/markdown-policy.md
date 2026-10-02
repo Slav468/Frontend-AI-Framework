@@ -125,6 +125,11 @@ These are house rules, not Markdown requirements, and the config in
    convention and does not demand alignment it never had. Read-only historical
    reports are the clearest case: reformatting one changes no present-tense
    fact and buries the record it exists to keep.
+5. **A GitHub issue/PR template is a body fragment, not a document.** GitHub
+   pastes it under a title it renders itself, so `## …` is the correct opening
+   and the one-H1 rule does not apply. `scripts/mdcheck.js` exempts `.github/`
+   from that rule alone — every other rule still applies, and the directory
+   stays in the scanned file set.
 
 ## Framework files (skills, rules, standards, templates)
 

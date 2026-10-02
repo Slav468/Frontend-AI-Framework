@@ -1,6 +1,7 @@
 ---
 name: Architecture Policy
-description: Preserve established project boundaries, prefer cohesive modules with directional dependencies, avoid circular dependencies and unjustified new layers, and keep public module APIs small.
+description: Preserve established project boundaries, prefer cohesive modules with directional dependencies, avoid circular dependencies and unjustified new layers, and
+keep public module APIs small.
 tier: extended
 tags:
   - architecture

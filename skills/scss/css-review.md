@@ -15,7 +15,8 @@ description: Review CSS/SCSS — hands-on reference with concrete steps, evidenc
 - Check specificity — flag `!important` and deeply nested/over-qualified selectors.
 - Check responsive behavior is mobile-first and uses shared breakpoints.
 - Check for unused/dead styles introduced or left behind.
-- **Check variables have fallbacks** — every `var(--x)` consumed in component styles must include a fallback (`var(--x, <value>)`); flag bare `var()` calls that would break if the theme scope is missing.
+- **Check variables have fallbacks** — every `var(--x)` consumed in component styles must include a fallback (`var(--x, <value>)`); flag bare `var()` calls that would
+  break if the theme scope is missing.
 - **Check SCSS variables use `!default`** — token definitions must be overridable; flag `$var: value` without `!default` in token partials.
 
 ## Checklist Before Finishing

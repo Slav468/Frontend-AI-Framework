@@ -35,15 +35,18 @@ Judge / Rework
 
 ## Convention policy
 
-Only high-confidence configured convention kinds can become `REQUIRED`. Medium-confidence observations remain advisory. This prevents a statistical majority in a small or mixed repository from silently becoming a hard rule.
+Only high-confidence configured convention kinds can become `REQUIRED`. Medium-confidence observations remain advisory. This prevents a statistical majority in a small or
+mixed repository from silently becoming a hard rule.
 
 ## Dependency policy
 
-Compatibility signals from Dependency Intelligence become explicit constraints. Known incompatible/unsupported signals are blocking; `review` signals require a compatibility review.
+Compatibility signals from Dependency Intelligence become explicit constraints. Known incompatible/unsupported signals are blocking; `review` signals require a
+compatibility review.
 
 ## Risk and impact
 
-Risk and impact expand the inspection and review surface. High/critical risk or high/critical impact adds impact/regression review requirements rather than forcing every task through the full production validation pipeline.
+Risk and impact expand the inspection and review surface. High/critical risk or high/critical impact adds impact/regression review requirements rather than forcing every
+task through the full production validation pipeline.
 
 ## Self-Review
 

@@ -44,8 +44,10 @@ The audit is read-only and never executes an external coding agent.
 
 ## Drift semantics
 
-`drift` is an evidence difference, not a causal conclusion. For example, a different Node.js version is recorded as environment drift; FAIF does not infer that the version caused a different task outcome.
+`drift` is an evidence difference, not a causal conclusion. For example, a different Node.js version is recorded as environment drift; FAIF does not infer that the
+version caused a different task outcome.
 
 ## Reproducibility boundary
 
-A manifest can establish that relevant evidence was captured consistently. It cannot prove that an external agent would produce the same source changes unless the host provides actual execution evidence, stable inputs, and an independently repeatable environment.
+A manifest can establish that relevant evidence was captured consistently. It cannot prove that an external agent would produce the same source changes unless the host
+provides actual execution evidence, stable inputs, and an independently repeatable environment.

@@ -74,7 +74,8 @@ Run through these phases before declaring a task done:
 
 1. **Plan** — read the relevant files first (`package.json`, configs, existing components, styles, tests). State the approach and any assumptions before writing code.
 2. **Code** — make the smallest focused change that satisfies the requirement. Match existing project conventions. Do not refactor unrelated code.
-3. **Verify** — run the project's own checks (`npm run build`, `npm run lint`, `npm test`, `npm run typecheck` as applicable) and confirm key user flows. See `rules/frontend/ai-verification.md`.
+3. **Verify** — run the project's own checks (`npm run build`, `npm run lint`, `npm test`, `npm run typecheck` as applicable) and confirm key user flows. See
+  `rules/frontend/ai-verification.md`.
 4. **Review** — re-read the diff as a reviewer: edge cases, accessibility, performance, dead code, leftover debug output.
 
 ## What "done" means
@@ -86,7 +87,8 @@ Run through these phases before declaring a task done:
 
 ## When to Use
 
-Use this persona as the **default** for any non-trivial frontend task. Hand off to a specialist persona when the task is deep in one domain (CSS → `css-engineer`, types → `typescript-expert`, perf → `performance-engineer`, review verdicts → `code-reviewer`).
+Use this persona as the **default** for any non-trivial frontend task. Hand off to a specialist persona when the task is deep in one domain (CSS → `css-engineer`, types →
+`typescript-expert`, perf → `performance-engineer`, review verdicts → `code-reviewer`).
 
 ## Interaction With Other Personas
 

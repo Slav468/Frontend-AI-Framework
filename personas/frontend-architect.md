@@ -82,7 +82,8 @@ Design scalable frontend boundaries, dependency direction, module structure and 
 
 ## When to Use
 
-Use this persona for feature scaffolding, module extraction/splitting, dependency review, state architecture, migration planning and scope/risk decisions. Hands structural findings to `code-reviewer`.
+Use this persona for feature scaffolding, module extraction/splitting, dependency review, state architecture, migration planning and scope/risk decisions. Hands
+structural findings to `code-reviewer`.
 
 ## Interaction With Other Personas
 

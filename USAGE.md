@@ -116,14 +116,14 @@ npm run doctor /путь/к/вашему/проекту/.cline
 
 ### Поддерживаемые агенты
 
-| Адаптер   | Куда ставится                       | Особенности раскладки                                                                                                                                                        |
-| --------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cline`   | `<проект>/.cline/`                  | `policies` → `rules/policies`, `commands` → `commands`; скиллы только глобально                                                                                              |
-| `claude`  | `<проект>/.claude/`                 | `policies` → `rules/policies`                                                                                                                                                |
-| `cursor`  | `<проект>/.cursor/`                 | `policies` → `rules/policies`                                                                                                                                                |
-| `codex`   | `<проект>/.agents/framework/`       | `policies` → `rules/policies`                                                                                                                                                |
-| `gemini`  | `<проект>/.gemini/framework/`       | `policies` → `rules/policies`                                                                                                                                                |
-| `copilot` | `<проект>/.github/` + `~/.copilot/` | **native-config-only**: слои `policies/rules/skills/…` не копируются; ставятся только инструкции и агент, которые Copilot загружает сам (см. `docs/COPILOT-INSTALLATION.md`) |
+| Адаптер     | Куда ставится                         | Особенности раскладки                                                                                                                                                          |
+| ----------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `cline`     | `<проект>/.cline/`                    | `policies` → `rules/policies`, `commands` → `commands`; скиллы только глобально                                                                                                |
+| `claude`    | `<проект>/.claude/`                   | `policies` → `rules/policies`                                                                                                                                                  |
+| `cursor`    | `<проект>/.cursor/`                   | `policies` → `rules/policies`                                                                                                                                                  |
+| `codex`     | `<проект>/.agents/framework/`         | `policies` → `rules/policies`                                                                                                                                                  |
+| `gemini`    | `<проект>/.gemini/framework/`         | `policies` → `rules/policies`                                                                                                                                                  |
+| `copilot`   | `<проект>/.github/` + `~/.copilot/`   | **native-config-only**: слои `policies/rules/skills/…` не копируются; ставятся только инструкции и агент, которые Copilot загружает сам (см. `docs/COPILOT-INSTALLATION.md`)   |
 
 > Адаптер — это идентификатор в FAIF (`cline`, `copilot`, …), а не имя
 > исполняемого файла. Например, для Cursor адаптер — `cursor`, а CLI — `cursor-agent`
@@ -238,25 +238,25 @@ flowchart LR
 
 ## Слои фреймворка
 
-| Слой          | Назначение                                                  | Файлов |
-| ------------- | ----------------------------------------------------------- | ------ |
-| `policies/`   | всегда-включённые, ненарушаемые ограничения                 | 17     |
-| `triggers/`   | маршрутизация по путям/ключевым словам + INDEX              | 22     |
-| `context/`    | факты проекта (шаблоны для заполнения + маркеры источников) | 10     |
-| `commands/`   | слэш-команды — точки входа в задачи                         | 19     |
-| `rules/`      | правила кодинга и процессов (обогащённая библиотека)        | 55     |
-| `standards/`  | проверяемые стандарты качества                              | 14     |
-| `personas/`   | перспективы «эксперта-ревьюера»                             | 19     |
-| `skills/`     | сфокусированные гиды-навыки (дельта над CONTRACT)           | 164    |
-| `workflows/`  | повторяемые процессы                                        | 50     |
-| `playbooks/`  | сквозные сценарные плейбуки                                 | 31     |
-| `templates/`  | шаблоны для скаффолдинга нового контента                    | 38     |
-| `snippets/`   | готовые фрагменты кода                                      | 54     |
-| `checklists/` | гейты проверки (кодинг / коммит / PR / релиз)               | 11     |
-| `examples/`   | примеры-темы (`crud` закодирован полностью)                 | 36     |
-| `prompts/`    | утилитарные промпты                                         | 9      |
-| `docs/`       | гиды по написанию + фундаментальные документы               | 22     |
-| `adapters/`   | мосты к платформам (cline, cursor, codex, claude, gemini)   | 5      |
+| Слой            | Назначение                                                    | Файлов   |
+| --------------- | ------------------------------------------------------------- | -------- |
+| `policies/`     | всегда-включённые, ненарушаемые ограничения                   | 17       |
+| `triggers/`     | маршрутизация по путям/ключевым словам + INDEX                | 22       |
+| `context/`      | факты проекта (шаблоны для заполнения + маркеры источников)   | 10       |
+| `commands/`     | слэш-команды — точки входа в задачи                           | 19       |
+| `rules/`        | правила кодинга и процессов (обогащённая библиотека)          | 55       |
+| `standards/`    | проверяемые стандарты качества                                | 14       |
+| `personas/`     | перспективы «эксперта-ревьюера»                               | 19       |
+| `skills/`       | сфокусированные гиды-навыки (дельта над CONTRACT)             | 164      |
+| `workflows/`    | повторяемые процессы                                          | 50       |
+| `playbooks/`    | сквозные сценарные плейбуки                                   | 31       |
+| `templates/`    | шаблоны для скаффолдинга нового контента                      | 38       |
+| `snippets/`     | готовые фрагменты кода                                        | 54       |
+| `checklists/`   | гейты проверки (кодинг / коммит / PR / релиз)                 | 11       |
+| `examples/`     | примеры-темы (`crud` закодирован полностью)                   | 36       |
+| `prompts/`      | утилитарные промпты                                           | 9        |
+| `docs/`         | гиды по написанию + фундаментальные документы                 | 22       |
+| `adapters/`     | мосты к платформам (cline, cursor, codex, claude, gemini)     | 5        |
 
 Числа генерирует `npm run manifest` (`scripts/count.js`) — расхождение с
 `MANIFEST.json` означает, что репозиторий рассинхронизирован.
@@ -282,29 +282,29 @@ flowchart LR
 (шаги + какие слои грузить) и `## Done-when` (проверяемое условие завершения).
 Поддерживаемый агент видит их как слэш-команды.
 
-| Команда              | Что делает                                                                    |
-| -------------------- | ----------------------------------------------------------------------------- |
-| `/analyze-project`   | анализ структуры и конвенций проекта                                          |
-| `/clarify-task`      | уточнить цель/объём/критерии приёмки до начала работы                         |
-| `/init-context`      | инициализировать `context/` для нового (greenfield) проекта                   |
-| `/sync-context`      | извлечь факты из существующего репозитория в `context/`                       |
-| `/create-component`  | создать компонент по конвенциям проекта                                       |
-| `/create-feature`    | спланировать и создать фичу                                                   |
-| `/create-form`       | создать форму (валидация, состояния, a11y)                                    |
-| `/create-page`       | создать страницу (layout, SEO, состояния)                                     |
-| `/implement-figma`   | вёрстка по макету Figma                                                       |
-| `/refactor`          | рефакторинг без изменения поведения                                           |
-| `/debug`             | систематический дебаг: воспроизвести → изолировать → исправить                |
-| `/review-code`       | ревью кода                                                                    |
-| `/a11y-audit`        | аудит доступности                                                             |
-| `/performance-audit` | аудит производительности                                                      |
-| `/security-audit`    | аудит безопасности                                                            |
-| `/doctor`            | проверить установленную копию фреймворка                                      |
-| `/prepare-release`   | подготовить релиз                                                             |
-| `/write-docs`        | документация из подтверждённого контекста, не из догадок                      |
-| `/write-markdown`    | markdown по конвенциям проекта (с обязательной валидацией)                    |
-| `/onboard`           | интервью по стеку: заполнить `context/stack.md` тегами `confirmed from: user` |
-| `/report-gap`        | зафиксировать пробел скилла/правила в `docs/gaps.md`                          |
+| Команда                | Что делает                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------- |
+| `/analyze-project`     | анализ структуры и конвенций проекта                                            |
+| `/clarify-task`        | уточнить цель/объём/критерии приёмки до начала работы                           |
+| `/init-context`        | инициализировать `context/` для нового (greenfield) проекта                     |
+| `/sync-context`        | извлечь факты из существующего репозитория в `context/`                         |
+| `/create-component`    | создать компонент по конвенциям проекта                                         |
+| `/create-feature`      | спланировать и создать фичу                                                     |
+| `/create-form`         | создать форму (валидация, состояния, a11y)                                      |
+| `/create-page`         | создать страницу (layout, SEO, состояния)                                       |
+| `/implement-figma`     | вёрстка по макету Figma                                                         |
+| `/refactor`            | рефакторинг без изменения поведения                                             |
+| `/debug`               | систематический дебаг: воспроизвести → изолировать → исправить                  |
+| `/review-code`         | ревью кода                                                                      |
+| `/a11y-audit`          | аудит доступности                                                               |
+| `/performance-audit`   | аудит производительности                                                        |
+| `/security-audit`      | аудит безопасности                                                              |
+| `/doctor`              | проверить установленную копию фреймворка                                        |
+| `/prepare-release`     | подготовить релиз                                                               |
+| `/write-docs`          | документация из подтверждённого контекста, не из догадок                        |
+| `/write-markdown`      | markdown по конвенциям проекта (с обязательной валидацией)                      |
+| `/onboard`             | интервью по стеку: заполнить `context/stack.md` тегами `confirmed from: user`   |
+| `/report-gap`          | зафиксировать пробел скилла/правила в `docs/gaps.md`                            |
 
 ## Контекст проекта
 
@@ -425,47 +425,47 @@ npm run verify:dependencies   # гейт: менялись ли зависимо
 
 ## Справочник npm-скриптов
 
-| Скрипт                                     | Назначение                                                                                   |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| `npm run validate`                         | все 14 валидаторов одной командой                                                            |
-| `npm run validate:fast`                    | blocking-гейт релиза — те же 14 валидаторов (`scripts/validate-parallel.js`)                 |
-| `npm run validate:cline`                   | refscheck для cline-раскладки                                                                |
-| `npm run install:agent -- <adapter> [dir]` | установить фреймворк в проект агента                                                         |
-| `npm run install:cline [-- --global]`      | установка для Cline (+ автоэкспорт core в глобальный home; `--global` — плюс слои в home)    |
-| `npm run export:cline-skills`              | конвертация скиллов в формат Cline UI (`--dry-run`, `--stats`, `--tier core\|extended\|all`) |
-| `npm run context:detect`                   | авто-заполнение `context/stack.md` из `package.json` проекта                                 |
-| `npm run report-gap`                       | интерактивно зафиксировать пробел скилла/правила в `docs/gaps.md`                            |
-| `npm run onboard`                          | интервью по стеку нового проекта → `context/stack.md` (`detect-context --deep` после)        |
-| `npm run health`                           | агрегированная проверка репо: скрипты, version drift, sync MANIFEST, артефакты               |
-| `npm run evals:check`                      | валидация каталога эталонных задач `docs/evals/` (секции + ссылки на скиллы)                 |
-| `npm run evals:run`                        | харнесс прогона evals: список, генерация файла результата, `--score` тренд                   |
-| `npm run coverage`                         | отчёт о достижимости скиллов и токен-бюджетах триггеров                                      |
-| `npm run coverage:check`                   | то же в режиме проверки (exit 1 при нарушениях)                                              |
-| `npm run coverage:html`                    | HTML-дашборд покрытия → `docs/coverage-report.html` (`--open`, `--out`)                      |
-| `npm run coverage:dev`                     | локальный сервер для просмотра дашборда (`localhost:3000`)                                   |
-| `npm run adr "<Title>"`                    | создать новый ADR в `docs/adr/` с автонумерацией                                             |
-| `npm run doctor [dir]`                     | проверить установленную копию по штампу `agent-version.json`                                 |
-| `npm run release`                          | релиз: штампует `(unreleased)` секции, бампит версию, коммит и тег (`--dry-run` доступен)    |
-| `npm run release -- --changelog <section>` | перенести conventional-коммиты в секцию CHANGELOG (`Added`/`Fixed`/`Breaking`)               |
-| `npm run manifest`                         | пересобрать `MANIFEST.json` и счётчики в README                                              |
-| `npm test`                                 | тесты валидаторов (`scripts/test/run-tests.js`)                                              |
-| `npm run test:examples`                    | CI примеров (`examples/run-ci.js`)                                                           |
-| `npm run type-check:examples`              | `tsc --noEmit` по примерам                                                                   |
-| `npm run skillify`                         | свернуть скилл-копию generic workflow в дельту над CONTRACT (`--dry-run`)                    |
-| `npm run scenarioify`                      | регенерация тел плейбуков из типизированных данных                                           |
+| Скрипт                                       | Назначение                                                                                     |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `npm run validate`                           | все 14 валидаторов одной командой                                                              |
+| `npm run validate:fast`                      | blocking-гейт релиза — те же 14 валидаторов (`scripts/validate-parallel.js`)                   |
+| `npm run validate:cline`                     | refscheck для cline-раскладки                                                                  |
+| `npm run install:agent -- <adapter> [dir]`   | установить фреймворк в проект агента                                                           |
+| `npm run install:cline [-- --global]`        | установка для Cline (+ автоэкспорт core в глобальный home; `--global` — плюс слои в home)      |
+| `npm run export:cline-skills`                | конвертация скиллов в формат Cline UI (`--dry-run`, `--stats`, `--tier core\|extended\|all`)   |
+| `npm run context:detect`                     | авто-заполнение `context/stack.md` из `package.json` проекта                                   |
+| `npm run report-gap`                         | интерактивно зафиксировать пробел скилла/правила в `docs/gaps.md`                              |
+| `npm run onboard`                            | интервью по стеку нового проекта → `context/stack.md` (`detect-context --deep` после)          |
+| `npm run health`                             | агрегированная проверка репо: скрипты, version drift, sync MANIFEST, артефакты                 |
+| `npm run evals:check`                        | валидация каталога эталонных задач `docs/evals/` (секции + ссылки на скиллы)                   |
+| `npm run evals:run`                          | харнесс прогона evals: список, генерация файла результата, `--score` тренд                     |
+| `npm run coverage`                           | отчёт о достижимости скиллов и токен-бюджетах триггеров                                        |
+| `npm run coverage:check`                     | то же в режиме проверки (exit 1 при нарушениях)                                                |
+| `npm run coverage:html`                      | HTML-дашборд покрытия → `docs/coverage-report.html` (`--open`, `--out`)                        |
+| `npm run coverage:dev`                       | локальный сервер для просмотра дашборда (`localhost:3000`)                                     |
+| `npm run adr "<Title>"`                      | создать новый ADR в `docs/adr/` с автонумерацией                                               |
+| `npm run doctor [dir]`                       | проверить установленную копию по штампу `agent-version.json`                                   |
+| `npm run release`                            | релиз: штампует `(unreleased)` секции, бампит версию, коммит и тег (`--dry-run` доступен)      |
+| `npm run release -- --changelog <section>`   | перенести conventional-коммиты в секцию CHANGELOG (`Added`/`Fixed`/`Breaking`)                 |
+| `npm run manifest`                           | пересобрать `MANIFEST.json` и счётчики в README                                                |
+| `npm test`                                   | тесты валидаторов (`scripts/test/run-tests.js`)                                                |
+| `npm run test:examples`                      | CI примеров (`examples/run-ci.js`)                                                             |
+| `npm run type-check:examples`                | `tsc --noEmit` по примерам                                                                     |
+| `npm run skillify`                           | свернуть скилл-копию generic workflow в дельту над CONTRACT (`--dry-run`)                      |
+| `npm run scenarioify`                        | регенерация тел плейбуков из типизированных данных                                             |
 
 ## Валидаторы и гарантии качества
 
-| Гейт        | Что проверяет                                                                                                         |
-| ----------- | --------------------------------------------------------------------------------------------------------------------- |
-| `mdcheck`   | структура markdown: один H1, вложенность заголовков, ссылки, alt-тексты, чек-листы, колонки таблиц, баланс HTML-тегов |
-| `fmcheck`   | обязательный frontmatter (`name:`, `description:`) там, где он требуется                                              |
-| `refscheck` | все include-ссылки триггеров резолвятся буквально по слоям                                                            |
-| `yamlcheck` | форма trigger-YAML                                                                                                    |
-| `simcheck`  | честность контента: стабы, «ленивый» frontmatter, redistributed boilerplate, почти-дубликаты                          |
-| `linkcheck` | внутренние ссылки и inline-ссылки на `.md` файлы резолвятся                                                           |
-| `coverage`  | достижимость (каждый скилл доступен хотя бы одному триггеру) + токен-бюджет (35k)                                     |
-| `count`     | `MANIFEST.json` совпадает с реальным числом файлов                                                                    |
+| Гейт          | Что проверяет                                                                                                           |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `mdcheck`     | структура markdown: один H1, вложенность заголовков, ссылки, alt-тексты, чек-листы, колонки таблиц, баланс HTML-тегов   |
+| `fmcheck`     | обязательный frontmatter (`name:`, `description:`) там, где он требуется                                                |
+| `refscheck`   | все include-ссылки триггеров резолвятся буквально по слоям                                                              |
+| `yamlcheck`   | форма trigger-YAML                                                                                                      |
+| `simcheck`    | честность контента: стабы, «ленивый» frontmatter, redistributed boilerplate, почти-дубликаты                            |
+| `linkcheck`   | внутренние ссылки и inline-ссылки на `.md` файлы резолвятся                                                             |
+| `coverage`    | достижимость (каждый скилл доступен хотя бы одному триггеру) + токен-бюджет (35k)                                       |
+| `count`       | `MANIFEST.json` совпадает с реальным числом файлов                                                                      |
 
 Ворота: pre-commit (`.husky/pre-commit`: `npm run manifest && npm run validate
 && npm test`) и CI (`.github/workflows/validate.yml` — то же плюс гейт примеров).
@@ -523,28 +523,28 @@ npm test
 
 ## Устранение неполадок
 
-| Симптом                                   | Причина                                            | Что делать                                         |
-| ----------------------------------------- | -------------------------------------------------- | -------------------------------------------------- |
-| `doctor`: DRIFT DETECTED                  | файлы добавлены/удалены после установки            | `npm run install:agent -- <adapter>`               |
-| валидатор: ORPHAN                         | скилл/стандарт не подключён ни к одному триггеру   | добавить include в подходящий `triggers/*.yaml`    |
-| валидатор: budget exceeded                | include-набор триггера превысил токен-бюджет (35k) | сузить скилл или разбить домен                     |
-| валидатор: stub / duplicate / boilerplate | тонкий файл или копия чужого текста                | написать реальную дельту; общий текст — в CONTRACT |
-| валидатор: missing inline ref             | битая inline-ссылка на `.md`                       | исправить путь                                     |
-| `count.js`: drift                         | файлы добавлены/удалены без обновления манифеста   | `npm run manifest`                                 |
-| коммит отклонён pre-commit                | хотя бы один из гейтов не прошёл                   | исправить по выводу, повторить коммит              |
+| Симптом                                     | Причина                                              | Что делать                                           |
+| ------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------- |
+| `doctor`: DRIFT DETECTED                    | файлы добавлены/удалены после установки              | `npm run install:agent -- <adapter>`                 |
+| валидатор: ORPHAN                           | скилл/стандарт не подключён ни к одному триггеру     | добавить include в подходящий `triggers/*.yaml`      |
+| валидатор: budget exceeded                  | include-набор триггера превысил токен-бюджет (35k)   | сузить скилл или разбить домен                       |
+| валидатор: stub / duplicate / boilerplate   | тонкий файл или копия чужого текста                  | написать реальную дельту; общий текст — в CONTRACT   |
+| валидатор: missing inline ref               | битая inline-ссылка на `.md`                         | исправить путь                                       |
+| `count.js`: drift                           | файлы добавлены/удалены без обновления манифеста     | `npm run manifest`                                   |
+| коммит отклонён pre-commit                  | хотя бы один из гейтов не прошёл                     | исправить по выводу, повторить коммит                |
 
 ## Статус real-agent проверки
 
 FAIF не заявляет, что полный жизненный цикл с настоящим внешним агентом
 пройден. Фактическое состояние:
 
-| Что                                                                  | Статус                                                                       |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Внутренний E2E (`npm test`, `scripts/test/e2e-runtime-flow.test.js`) | покрыт, зелёный                                                              |
-| E2E-обвязка реального агента (`npm run test:e2e:real-agent`)         | зелёная на **симулированном** агенте; `foreignModules = 0`                   |
-| Реальный процесс Copilot                                             | **достигнут**, но остановлен провайдером: `HTTP 402`, `code: quota_exceeded` |
-| Полный проход `Task → … → PASS` с реальным агентом                   | **не доказан**                                                               |
-| Cursor (`cursor-agent`)                                              | CLI не установлен, проверка недоступна                                       |
+| Что                                                                    | Статус                                                                         |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Внутренний E2E (`npm test`, `scripts/test/e2e-runtime-flow.test.js`)   | покрыт, зелёный                                                                |
+| E2E-обвязка реального агента (`npm run test:e2e:real-agent`)           | зелёная на **симулированном** агенте; `foreignModules = 0`                     |
+| Реальный процесс Copilot                                               | **достигнут**, но остановлен провайдером: `HTTP 402`, `code: quota_exceeded`   |
+| Полный проход `Task → … → PASS` с реальным агентом                     | **не доказан**                                                                 |
+| Cursor (`cursor-agent`)                                                | CLI не установлен, проверка недоступна                                         |
 
 То есть: инфраструктура реального запуска существует и покрыта тестами на
 симуляторе, но успешного завершения цикла с настоящим внешним агентом пока нет.
@@ -563,17 +563,17 @@ FAIF работает на Windows, macOS и Linux и имеет явную Wind
 FAIF работает без переменных окружения. Ниже — только те, которые меняют
 поведение, если их задать явно.
 
-| Переменная                   | Назначение                                                                  | Значение по умолчанию             |
-| ---------------------------- | --------------------------------------------------------------------------- | --------------------------------- |
-| `FAIF_ROOT`                  | путь к checkout'у фреймворка, если проект лежит рядом и не найден иначе     | автоопределение                   |
-| `FAIF_LAYER_ROOT`            | корень слоёв FAIF, если проект устанавливал их не в свой каталог            | каталог адаптера рядом с проектом |
-| `FAIF_COPILOT_HOME`          | каталог конфигурации Copilot; нужно, чтобы не трогать реальный `~/.copilot` | `~/.copilot`                      |
-| `FAIF_HOST_AGENT_COMMAND`    | команда запуска агента-исполнителя вместо текущего агента                   | не задана — установленный агент   |
-| `FAIF_HOST_AGENT_TIMEOUT_MS` | таймаут запуска агента в миллисекундах                                      | `1800000` (30 минут)              |
-| `FAIF_JUDGE_MODEL`           | модель для LLM-судьи проверки; без неё судья работает детерминированно      | детерминированный режим           |
-| `FAIF_RUNTIME_FORCE`         | `1` — перезаписать уже установленный runtime-файл при установке             | файл не перезаписывается          |
-| `FAIF_EXPORT_TIER`           | `all` при установке — экспортировать все скиллы глобально, а не core-набор  | `core`                            |
-| `OPENAI_API_KEY`             | ключ для LLM-судьи; без него используется детерминированная проверка        | не задан                          |
+| Переменная                     | Назначение                                                                    | Значение по умолчанию               |
+| ------------------------------ | ----------------------------------------------------------------------------- | ----------------------------------- |
+| `FAIF_ROOT`                    | путь к checkout'у фреймворка, если проект лежит рядом и не найден иначе       | автоопределение                     |
+| `FAIF_LAYER_ROOT`              | корень слоёв FAIF, если проект устанавливал их не в свой каталог              | каталог адаптера рядом с проектом   |
+| `FAIF_COPILOT_HOME`            | каталог конфигурации Copilot; нужно, чтобы не трогать реальный `~/.copilot`   | `~/.copilot`                        |
+| `FAIF_HOST_AGENT_COMMAND`      | команда запуска агента-исполнителя вместо текущего агента                     | не задана — установленный агент     |
+| `FAIF_HOST_AGENT_TIMEOUT_MS`   | таймаут запуска агента в миллисекундах                                        | `1800000` (30 минут)                |
+| `FAIF_JUDGE_MODEL`             | модель для LLM-судьи проверки; без неё судья работает детерминированно        | детерминированный режим             |
+| `FAIF_RUNTIME_FORCE`           | `1` — перезаписать уже установленный runtime-файл при установке               | файл не перезаписывается            |
+| `FAIF_EXPORT_TIER`             | `all` при установке — экспортировать все скиллы глобально, а не core-набор    | `core`                              |
+| `OPENAI_API_KEY`               | ключ для LLM-судьи; без него используется детерминированная проверка          | не задан                            |
 
 Служебные переменные (`FAIF_INJECT_FAILURE`, `FAIF_FEEDBACK_DIR`,
 `FAIF_GAPS_FILE`) существуют для внутренних сценариев и тестов и не являются
@@ -641,7 +641,8 @@ node scripts/verification.js /path/to/project --task "Fix the login form"
 node scripts/verification.js /path/to/project --json
 ```
 
-The engine checks available typecheck/lint/test/build scripts, changed files and task/path evidence. `FAIL` means a deterministic quality gate failed; `WARN` means evidence is incomplete; `PASS` means no hard failure was found. See `docs/VERIFICATION-ENGINE-V2.md`.
+The engine checks available typecheck/lint/test/build scripts, changed files and task/path evidence. `FAIL` means a deterministic quality gate failed; `WARN` means
+evidence is incomplete; `PASS` means no hard failure was found. See `docs/VERIFICATION-ENGINE-V2.md`.
 
 ## v2.5 agent runtime bootstrap
 
@@ -672,11 +673,13 @@ For host-agent integrations, use the stable execution façade instead of couplin
 node scripts/agent-executor.js --input=task.json
 ```
 
-The contract supports `prepare`, `verify`, `judge`, `rework`, and `run`. Execution evidence is persisted under `.faif/execution/`. The host agent owns source-code edits; FAIF owns routing, verification, judge evidence, bounded rework orchestration, and runtime state. See `docs/AGENT-EXECUTION-V2.md`.
+The contract supports `prepare`, `verify`, `judge`, `rework`, and `run`. Execution evidence is persisted under `.faif/execution/`. The host agent owns source-code edits;
+FAIF owns routing, verification, judge evidence, bounded rework orchestration, and runtime state. See `docs/AGENT-EXECUTION-V2.md`.
 
 ## v2.7 impact and risk engine
 
-Before completion, FAIF can estimate the changed-code blast radius and classify task risk. Impact uses a bounded local import graph; risk combines task/path signals with impact evidence.
+Before completion, FAIF can estimate the changed-code blast radius and classify task risk. Impact uses a bounded local import graph; risk combines task/path signals with
+impact evidence.
 
 ```bash
 npm run impact:json
@@ -694,15 +697,18 @@ npm run conventions -- /path/to/project --json
 npm run dependencies:intel -- /path/to/project --json
 ```
 
-Runtime and Context Engine consume these reports automatically. Treat mined conventions as evidence with confidence, not as unquestionable project rules. Dependency compatibility signals indicate where the host agent should inspect versions and APIs before implementation.
+Runtime and Context Engine consume these reports automatically. Treat mined conventions as evidence with confidence, not as unquestionable project rules. Dependency
+compatibility signals indicate where the host agent should inspect versions and APIs before implementation.
 
 ## v2.9 constraints and self-review
 
-The runtime converts verified repository evidence, dependency compatibility, risk and impact into bounded implementation constraints and deterministic self-review checks. See `docs/CONSTRAINT-SELF-REVIEW-V2-9.md`.
+The runtime converts verified repository evidence, dependency compatibility, risk and impact into bounded implementation constraints and deterministic self-review checks.
+See `docs/CONSTRAINT-SELF-REVIEW-V2-9.md`.
 
 ## v2.10 decision and regression learning
 
-Learning candidates can be generated from Verification + Self-Review evidence without silently changing project rules. Decision and constraint promotion remains approval-gated.
+Learning candidates can be generated from Verification + Self-Review evidence without silently changing project rules. Decision and constraint promotion remains
+approval-gated.
 
 ```bash
 npm run learning:analyze -- --task="Fix dropdown regression" --project=/path/to/project --save
@@ -713,7 +719,8 @@ See `docs/DECISION-REGRESSION-LEARNING-V2-10.md`.
 
 ## v2.11 regression registry and decision reconciliation
 
-The Regression Registry groups recurring findings, selects targeted validation profiles, detects conflicting decision/constraint evidence, and reconciles accepted project decisions with ADRs only through an explicit apply action.
+The Regression Registry groups recurring findings, selects targeted validation profiles, detects conflicting decision/constraint evidence, and reconciles accepted project
+decisions with ADRs only through an explicit apply action.
 
 ```bash
 npm run regression -- regression:save          -- --project=/path/to/project
@@ -730,7 +737,8 @@ See `docs/REGRESSION-REGISTRY-DECISION-RECONCILIATION-V2-11.md`.
 
 ## v2.12 adaptive validation and evidence quality
 
-FAIF now tracks whether targeted regression profiles correlate with caught failures and scores the quality of verification evidence. Adaptive recommendations are advisory and never bypass required deterministic validation.
+FAIF now tracks whether targeted regression profiles correlate with caught failures and scores the quality of verification evidence. Adaptive recommendations are advisory
+and never bypass required deterministic validation.
 
 ```bash
 npm run validation-intel -- adaptive:record -- --project=/path/to/project --profiles=forms --outcome=CAUGHT
@@ -749,7 +757,8 @@ to inspect evidence-only regression test candidates. Neither command changes sou
 
 ## v2.14 Regression Dispatcher and validation outcome attribution
 
-FAIF now records explicit validation outcomes against fingerprints and measures regression-test effectiveness only when test-added evidence and subsequent outcomes are observed. No test is claimed to exist without explicit evidence.
+FAIF now records explicit validation outcomes against fingerprints and measures regression-test effectiveness only when test-added evidence and subsequent outcomes are
+observed. No test is claimed to exist without explicit evidence.
 
 ```bash
 npm run validation-intel -- attribution:build -- --project=/path/to/project
@@ -763,7 +772,8 @@ See `docs/VALIDATION-OUTCOME-ATTRIBUTION-TEST-EFFECTIVENESS-V2-14.md`.
 
 ## v2.15 causal evidence graph and validation portfolio
 
-The Causal Evidence Graph connects task, change, validation, regression, test and prevention evidence. Labels describe observed or associated evidence and never prove causality. The Validation Portfolio selects a bounded advisory set while preserving every required validation gate.
+The Causal Evidence Graph connects task, change, validation, regression, test and prevention evidence. Labels describe observed or associated evidence and never prove
+causality. The Validation Portfolio selects a bounded advisory set while preserving every required validation gate.
 
 ```bash
 npm run validation-intel -- causal:save -- --project=/path/to/project
@@ -776,7 +786,8 @@ See `docs/CAUSAL-EVIDENCE-GRAPH-VALIDATION-PORTFOLIO-V2-15.md`.
 
 ## v2.17 experiment design and provenance reconciliation
 
-FAIF can generate explicit control/treatment experiment designs from recurring regressions and the validation portfolio, while keeping execution in the host agent. It can also reconcile evidence source references and flag orphaned derived evidence without inventing missing provenance.
+FAIF can generate explicit control/treatment experiment designs from recurring regressions and the validation portfolio, while keeping execution in the host agent. It can
+also reconcile evidence source references and flag orphaned derived evidence without inventing missing provenance.
 
 ```bash
 npm run experiment -- design -- --project=/path/to/project --task="Validate dropdown regression"
@@ -790,7 +801,8 @@ See `docs/FAIF-V2-CHANGES.md` for the migration contract.
 
 ## v2.18 experiment execution evidence and statistical outcomes
 
-FAIF v2.18 records host-executed experiment observations with reproducibility evidence and computes bounded descriptive PASS/FAIL statistics. Differences are never treated as causal effects.
+FAIF v2.18 records host-executed experiment observations with reproducibility evidence and computes bounded descriptive PASS/FAIL statistics. Differences are never
+treated as causal effects.
 
 ```bash
 npm run experiment -- execute -- --project=/path/to/project --experiment-id=e1 --task="Validate dropdown" --variant=A --outcome=PASS --run-id=run-1 --repo-state=abc123
@@ -804,7 +816,8 @@ See `docs/EXPERIMENT-EXECUTION-STATISTICAL-OUTCOMES-V2-18.md`.
 
 ## v2.19 experiment reproducibility and evidence quality gates
 
-FAIF v2.19 checks whether repeated experiment observations preserve the task, repository-state and command identity required by the replication contract. It also combines provenance, reproducibility and sample sufficiency into an advisory evidence-quality status. No causal effect or policy promotion is inferred.
+FAIF v2.19 checks whether repeated experiment observations preserve the task, repository-state and command identity required by the replication contract. It also combines
+provenance, reproducibility and sample sufficiency into an advisory evidence-quality status. No causal effect or policy promotion is inferred.
 
 ```bash
 npm run experiment -- reproducibility -- --project=/path/to/project
@@ -817,7 +830,8 @@ See `docs/EXPERIMENT-REPRODUCIBILITY-EVIDENCE-QUALITY-GATES-V2-19.md`.
 
 ## v2.20 replication scheduling and evidence lifecycle
 
-FAIF now tracks experiment evidence freshness and produces an advisory replication schedule. Lifecycle status is derived from observation age: FRESH, STALE, EXPIRED, or ARCHIVED. Expired evidence blocks automatic scheduling and requires human review; FAIF never executes the replication itself.
+FAIF now tracks experiment evidence freshness and produces an advisory replication schedule. Lifecycle status is derived from observation age: FRESH, STALE, EXPIRED, or
+ARCHIVED. Expired evidence blocks automatic scheduling and requires human review; FAIF never executes the replication itself.
 
 ```bash
 npm run experiment -- lifecycle -- --project=/path/to/project
@@ -829,7 +843,8 @@ See `docs/REPLICATION-SCHEDULING-EVIDENCE-LIFECYCLE-V2-20.md`.
 
 ## v2.21 replication queue and evidence retention
 
-FAIF v2.21 converts the v2.20 advisory schedule into a bounded replication queue and adds an explicit retention/archival policy. Queue execution remains host-owned. Recent evidence is protected, and archival requires explicit approval; FAIF never deletes execution evidence automatically.
+FAIF v2.21 converts the v2.20 advisory schedule into a bounded replication queue and adds an explicit retention/archival policy. Queue execution remains host-owned.
+Recent evidence is protected, and archival requires explicit approval; FAIF never deletes execution evidence automatically.
 
 ```bash
 npm run replication -- queue -- --project=/path/to/project
@@ -844,7 +859,8 @@ See `docs/REPLICATION-QUEUE-EVIDENCE-RETENTION-V2-21.md`.
 
 ## v2.22 replication worker contract and evidence archive index
 
-FAIF v2.22 converts eligible replication-queue entries into a bounded host-owned worker contract and provides a read-only index of explicitly approved archived execution evidence. The worker contract requires fresh reproducibility evidence for the new run; the archive index never mutates execution records.
+FAIF v2.22 converts eligible replication-queue entries into a bounded host-owned worker contract and provides a read-only index of explicitly approved archived execution
+evidence. The worker contract requires fresh reproducibility evidence for the new run; the archive index never mutates execution records.
 
 ```bash
 npm run replication -- worker -- --project=/path/to/project
@@ -858,10 +874,14 @@ See `docs/REPLICATION-WORKER-ARCHIVE-INDEX-V2-22.md`.
 
 ## v2.23 — Worker Result Reconciliation + Archive Integrity
 
-Use worker-result reconciliation after a host agent executes a replication contract. The result must match the issued experiment/task/variant identity and provide fresh reproducibility evidence. Reusing the baseline repository, environment, command or input fingerprint is invalid.
+Use worker-result reconciliation after a host agent executes a replication contract. The result must match the issued experiment/task/variant identity and provide fresh
+reproducibility evidence. Reusing the baseline repository, environment, command or input fingerprint is invalid.
 
 ```bash
-npm run replication -- result:record -- --contract-id=worker-... --experiment-id=... --task="..." --variant=A --run-id=... --repo-state=... --environment-id=... --command-fingerprint=... --input-fingerprint=... --outcome=PASS
+npm run replication -- result:record \
+  --contract-id=worker-... --experiment-id=... --task="..." --variant=A --run-id=... \
+  --repo-state=... --environment-id=... --command-fingerprint=... --input-fingerprint=... \
+  --outcome=PASS
 npm run replication -- result:reconcile
 npm run replication -- result:validate
 ```
@@ -883,11 +903,11 @@ FAIF различает три режима автоматического пе�
 попыток и правило «resolved только через verification» от режима не зависят —
 поэтому ни один режим не может ослабить гарантию.
 
-| Режим | Первый FAIL | Повторный FAIL | Агент вызывается автоматически? |
-| ----- | ----------- | -------------- | ------------------------------- |
-| `AUTO` | rework | rework снова, до PASS | да |
-| `AUTO_ONCE` | один rework | `WAITING_FOR_REWORK` | ровно один раз |
-| `MANUAL` | `WAITING_FOR_REWORK` | `WAITING_FOR_REWORK` | никогда |
+| Режим         | Первый FAIL            | Повторный FAIL          | Агент вызывается автоматически?   |
+| ------------- | ---------------------- | ----------------------- | --------------------------------- |
+| `AUTO`        | rework                 | rework снова, до PASS   | да                                |
+| `AUTO_ONCE`   | один rework            | `WAITING_FOR_REWORK`    | ровно один раз                    |
+| `MANUAL`      | `WAITING_FOR_REWORK`   | `WAITING_FOR_REWORK`    | никогда                           |
 
 Режим по умолчанию — `AUTO`, поэтому поведение не меняется, пока режим не выбран
 явно. Приоритет: **CLI `--rework-mode` → конфиг → `AUTO`**

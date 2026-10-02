@@ -6,7 +6,8 @@ The runtime is the executable integration layer between an AI coding agent and F
 
 `Task → Task Model → Repository Intelligence → Context Engine → Router → Persona/Skills → Implementation → Verification → Judge → Rework → Verification → Memory`
 
-The host agent remains responsible for editing source code. FAIF is responsible for deterministic routing, context selection, verification, evidence, and bounded rework orchestration.
+The host agent remains responsible for editing source code. FAIF is responsible for deterministic routing, context selection, verification, evidence, and bounded rework
+orchestration.
 
 ## Start a task
 
@@ -14,7 +15,8 @@ The host agent remains responsible for editing source code. FAIF is responsible 
 node scripts/runtime.js --project /path/to/project --task="Fix the login form"
 ```
 
-This returns an **IMPLEMENTATION_HANDOFF** containing the route and selected context. The agent performs the implementation and then calls the runtime again with an implementation/rework bridge, or an adapter can automate both phases.
+This returns an **IMPLEMENTATION_HANDOFF** containing the route and selected context. The agent performs the implementation and then calls the runtime again with an
+implementation/rework bridge, or an adapter can automate both phases.
 
 ## Automated bridge
 

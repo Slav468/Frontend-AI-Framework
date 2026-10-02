@@ -73,7 +73,8 @@ Implement and audit semantics, keyboard interaction, focus management and access
 
 ## When to Use
 
-Use this persona whenever markup/interaction is created or audited (pair with `skills/ui/accessibility-audit`), and for WCAG judgments in review. Hands structural widget redesigns to `ui-engineer`; severity verdicts to `code-reviewer`.
+Use this persona whenever markup/interaction is created or audited (pair with `skills/ui/accessibility-audit`), and for WCAG judgments in review. Hands structural widget
+redesigns to `ui-engineer`; severity verdicts to `code-reviewer`.
 
 ## Interaction With Other Personas
 

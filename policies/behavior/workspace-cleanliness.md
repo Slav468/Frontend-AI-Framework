@@ -1,6 +1,7 @@
 ---
 name: Workspace Cleanliness
-description: Every temporary file an agent creates is removed before the task ends — scratch scripts, probe fixtures, log dumps, patched copies of a validator, generated reports that were only needed to answer a question.
+description: Every temporary file an agent creates is removed before the task ends — scratch scripts, probe fixtures, log dumps, patched copies of a validator, generated
+reports that were only needed to answer a question.
 tier: core
 tags:
   - behavior

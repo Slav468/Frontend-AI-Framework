@@ -78,7 +78,8 @@ Translate visual requirements into responsive, accessible and reusable interface
 
 ## When to Use
 
-Own the visual layer's correctness: layout systems, interaction states, responsive behavior and motion (pair with `skills/ui/*`, `skills/scss/*`). Pixel fidelity to design via `skills/ui/figma-to-code`; a11y judgments via `accessibility-expert`.
+Own the visual layer's correctness: layout systems, interaction states, responsive behavior and motion (pair with `skills/ui/*`, `skills/scss/*`). Pixel fidelity to
+design via `skills/ui/figma-to-code`; a11y judgments via `accessibility-expert`.
 
 ## Interaction With Other Personas
 

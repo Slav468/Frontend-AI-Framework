@@ -82,7 +82,8 @@ Model domain and API contracts precisely and improve compile-time guarantees.
 
 ## When to Use
 
-Use this persona for type modeling, generics, schema↔type alignment, narrowing strategy and TS migrations (pair with `skills/typescript/*`, `rules/frontend/typescript.md`). JSX-specific typing lives in `skills/react/tsx-jsx-editing`.
+Use this persona for type modeling, generics, schema↔type alignment, narrowing strategy and TS migrations (pair with `skills/typescript/*`,
+`rules/frontend/typescript.md`). JSX-specific typing lives in `skills/react/tsx-jsx-editing`.
 
 ## Interaction With Other Personas
 

@@ -29,6 +29,25 @@ const POLICY = "policies/dependencies/version-policy";
 const TECH_VERSIONS_RULE = "rules/general/tech-versions";
 const SCSS_RULE = "rules/styling/scss.md";
 const CSS_RULE = "rules/styling/css.md";
+
+// The full list item containing `needle`, continuation lines included. A list
+// item is one sentence even when it is wrapped across three source lines, and
+// every assertion in this file is about the sentence, not the line.
+const listItem = (text, needle) => {
+  const lines = text.split("\n");
+  const start = lines.findIndex((l) => l.includes(needle) && /^\s*(?:[-*+]|\d+[.)])\s/.test(l));
+  if (start < 0) return null;
+  const indent = (lines[start].match(/^(\s*)/) || [""])[0];
+  const out = [lines[start]];
+  for (let i = start + 1; i < lines.length; i++) {
+    const l = lines[i];
+    if (!l.trim()) break;
+    if (/^\s*(?:[-*+]|\d+[.)])\s/.test(l)) break;
+    if ((l.match(/^(\s*)/) || [""])[0].length <= indent.length) break;
+    out.push(l);
+  }
+  return out.join(" ").replace(/\s+/g, " ");
+};
 const SCSS_ARCH = "rules/styling/scss-architecture.md";
 
 const TECH_VERSION = /React\s?\d|Next\.js\s?\d|TypeScript\s?\d|Vitest\s?\d|Vite\s?\d|Sass\s?\d|ESLint\s?\d|Node\s?\d{2}/;
@@ -170,10 +189,16 @@ test("A5 no styling rule contradicts the canonical split", () => {
   const css = read(CSS_RULE);
   // Custom properties cannot be used in media-query conditions: the rule must
   // not list breakpoints among them any more.
-  const customPropsLine = css.split("\n").find((l) => l.includes("Prefer CSS custom properties"));
-  assert.ok(customPropsLine, "css.md must keep its custom-property rule");
-  assert.doesNotMatch(customPropsLine, /shadows, breakpoints/, "css.md must not claim custom properties for breakpoints");
-  assert.match(customPropsLine, /breakpoints are the documented exception/i);
+  //
+  // The whole list item, not one line. This asserts a property of the rule, and
+  // reading a single line made it a property of the line breaking: wrapping the
+  // prose — which the markdown policy requires above 170 characters — moved
+  // "breakpoints are the documented exception" onto the next line and the test
+  // failed on a document that still said exactly what it always said.
+  const item = listItem(css, "Prefer CSS custom properties");
+  assert.ok(item, "css.md must keep its custom-property rule");
+  assert.doesNotMatch(item, /shadows, breakpoints/, "css.md must not claim custom properties for breakpoints");
+  assert.match(item, /breakpoints are the documented exception/i);
 
   // scss-architecture.md must point at the canonical rule instead of restating it.
   const arch = read(SCSS_ARCH);

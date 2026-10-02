@@ -183,18 +183,18 @@ Tabs are not permitted except in languages where a tab _is_ the indentation:
 At least three hyphens per column, and a blank line before the table or it will
 not render:
 
-| Layer | Purpose | When |
-| ----- | ------- | ---- |
-| `rules/` | always-on constraints | every task |
-| `skills/` | on-demand procedure | matching trigger |
-| `playbooks/` | guided walkthrough | complex task |
+| Layer        | Purpose               | When             |
+| ------------ | --------------------- | ---------------- |
+| `rules/`     | always-on constraints | every task       |
+| `skills/`    | on-demand procedure   | matching trigger |
+| `playbooks/` | guided walkthrough    | complex task     |
 
 Colons align the column — left, centre, right:
 
 | Left | Centre | Right |
 | :--- | :----: | ----: |
-| a | b | 1 |
-| c | d | 2 |
+| a    | b      |     1 |
+| c    | d      |     2 |
 
 Pipes at either end are optional, cells need not be the same width, and
 formatting works inside cells. Alignment is a house convention, not a Markdown
@@ -202,7 +202,7 @@ requirement — `mdcheck` checks column _count_, not padding.
 
 | Escaped pipe | Backtick |
 | ------------ | -------- |
-| a \| b | `` ` `` |
+| a \| b       | `` ` ``  |
 
 ## 11. Rules and separators
 

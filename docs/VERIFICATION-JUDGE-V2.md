@@ -27,7 +27,8 @@ The LLM Judge is an optional semantic verification layer. It must consume determ
 
 ## Provider contract
 
-A provider adapter exposes `judge(input, options) -> normalized result`. FAIF core should not depend on a vendor SDK. The OpenAI adapter uses the Responses API and `OPENAI_API_KEY`.
+A provider adapter exposes `judge(input, options) -> normalized result`. FAIF core should not depend on a vendor SDK. The OpenAI adapter uses the Responses API and
+`OPENAI_API_KEY`.
 
 ## Rules
 

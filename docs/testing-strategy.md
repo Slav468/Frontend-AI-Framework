@@ -61,15 +61,15 @@ against controlled fixtures.
 
 All tests run via Node.js built-in test runner (`node:test`).
 
-| Category | What it tests |
-|----------|---------------|
-| **Posix** | Every `.js` file in `scripts/` parses cleanly (`node --check`) |
-| **Posix** | Every validator passes on the repo (`npm run validate:fast`) |
-| **Posix** | `count.js`, `coverage.js`, `refscheck.js` exit 0 on repo |
-| **Negative** | Each validator exits 1 on a known-bad fixture |
-| **Fixture** | Each script works correctly against a controlled temp directory |
-| **Integration** | `install-agent` + `doctor` round-trip on a fake copy |
-| **Release** | `release.js` stamps changelog, bumps version, handles edge cases |
+| Category        | What it tests                                                    |
+| --------------- | ---------------------------------------------------------------- |
+| **Posix**       | Every `.js` file in `scripts/` parses cleanly (`node --check`)   |
+| **Posix**       | Every validator passes on the repo (`npm run validate:fast`)     |
+| **Posix**       | `count.js`, `coverage.js`, `refscheck.js` exit 0 on repo         |
+| **Negative**    | Each validator exits 1 on a known-bad fixture                    |
+| **Fixture**     | Each script works correctly against a controlled temp directory  |
+| **Integration** | `install-agent` + `doctor` round-trip on a fake copy             |
+| **Release**     | `release.js` stamps changelog, bumps version, handles edge cases |
 
 Run all tests:
 
@@ -117,26 +117,26 @@ node scripts/coverage.js --adapter cline
 
 ### Scripts must have
 
-| Script | Required test |
-|--------|---------------|
-| `validate-*.js` | Negative fixture (known-bad input → exit 1) |
-| `install-agent.js` | Fixture install + `doctor` round-trip |
-| `doctor.js` | Missing stamp → exit 1 |
-| `release.js` | Changelog stamp, version bump, no-git notice, edge cases |
-| `build-coverage.js` | HTML output, skill count, trigger count |
-| `detect-context.js` | Stack detection from fixture `package.json` |
-| `adr.js` | File creation, numbering, naming |
+| Script              | Required test                                            |
+| ------------------- | -------------------------------------------------------- |
+| `validate-*.js`     | Negative fixture (known-bad input → exit 1)              |
+| `install-agent.js`  | Fixture install + `doctor` round-trip                    |
+| `doctor.js`         | Missing stamp → exit 1                                   |
+| `release.js`        | Changelog stamp, version bump, no-git notice, edge cases |
+| `build-coverage.js` | HTML output, skill count, trigger count                  |
+| `detect-context.js` | Stack detection from fixture `package.json`              |
+| `adr.js`            | File creation, numbering, naming                         |
 
 ### Content must have
 
-| Layer | Required check |
-|-------|---------------|
-| `skills/` | Linked from at least one trigger (no orphans) |
-| `workflows/` | Linked from at least one trigger |
-| `standards/` | Linked from at least one trigger |
-| `rules/` | Referenced from at least one skill or standard |
-| `triggers/` | Valid YAML, all required fields present |
-| All `.md` | Passes `mdcheck`, `fmcheck`, `simcheck`, `linkcheck` |
+| Layer        | Required check                                       |
+| ------------ | ---------------------------------------------------- |
+| `skills/`    | Linked from at least one trigger (no orphans)        |
+| `workflows/` | Linked from at least one trigger                     |
+| `standards/` | Linked from at least one trigger                     |
+| `rules/`     | Referenced from at least one skill or standard       |
+| `triggers/`  | Valid YAML, all required fields present              |
+| All `.md`    | Passes `mdcheck`, `fmcheck`, `simcheck`, `linkcheck` |
 
 ### Never test
 
@@ -192,12 +192,12 @@ npm test
 
 ## Coverage Goals
 
-| Layer | Current | Target |
-|-------|---------|--------|
-| Scripts (unit + integration) | ~90% | 100% |
-| Validators (negative fixtures) | ~80% | 100% |
-| Content (orphan detection) | 100% | 100% |
-| Adapters (contract) | manual | automated |
+| Layer                          | Current | Target    |
+| ------------------------------ | ------- | --------- |
+| Scripts (unit + integration)   | ~90%    | 100%      |
+| Validators (negative fixtures) | ~80%    | 100%      |
+| Content (orphan detection)     | 100%    | 100%      |
+| Adapters (contract)            | manual  | automated |
 
 ---
 

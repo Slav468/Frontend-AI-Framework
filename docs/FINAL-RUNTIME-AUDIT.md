@@ -8,11 +8,13 @@ Run:
 npm run runtime:final-audit
 ```
 
-The audit covers the local regression suite, security audit, architecture audit, hardening audit, integration suite, resource limits, reproducibility audit, agent-readiness dry-run, and the live-lock safety invariant.
+The audit covers the local regression suite, security audit, architecture audit, hardening audit, integration suite, resource limits, reproducibility audit,
+agent-readiness dry-run, and the live-lock safety invariant.
 
 ## Concurrency semantics
 
-A live runtime owner is authoritative. A lock held by a demonstrably live process is **not** considered stale merely because its age exceeds `lockStaleMs`. This prevents a legitimate long-running execution from being stolen by another runtime process while the host is blocked in a long-running command.
+A live runtime owner is authoritative. A lock held by a demonstrably live process is **not** considered stale merely because its age exceeds `lockStaleMs`. This prevents
+a legitimate long-running execution from being stolen by another runtime process while the host is blocked in a long-running command.
 
 A lock whose owner process is no longer alive remains recoverable. Invalid lock metadata remains recoverable only after the configured stale threshold.
 

@@ -27,15 +27,15 @@ Project Memory / ADR
 
 ## Promotion policy
 
-| Candidate | Default | Promotion |
-|---|---|---|
-| history | automatic | historical evidence only |
-| known-issue | automatic candidate | project-specific evidence |
-| lesson | candidate | high-confidence or approved |
-| regression | candidate lesson | recurring or approved |
-| decision | candidate | explicit `--approve` |
-| constraint | candidate | explicit `--approve` |
-| global rule | never automatic | explicit human decision |
+| Candidate   | Default             | Promotion                   |
+| ----------- | ------------------- | --------------------------- |
+| history     | automatic           | historical evidence only    |
+| known-issue | automatic candidate | project-specific evidence   |
+| lesson      | candidate           | high-confidence or approved |
+| regression  | candidate lesson    | recurring or approved       |
+| decision    | candidate           | explicit `--approve`        |
+| constraint  | candidate           | explicit `--approve`        |
+| global rule | never automatic     | explicit human decision     |
 
 A single failure must not become a global rule. Recurrence is evidence, not
 permission: architectural decisions and project constraints still require approval.

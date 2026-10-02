@@ -8,19 +8,24 @@
 
 ## 1. Executive summary
 
-FAIF is currently a structurally healthy, deterministic framework for routing frontend coding-agent work into a large knowledge catalog and then verifying the resulting implementation.
+FAIF is currently a structurally healthy, deterministic framework for routing frontend coding-agent work into a large knowledge catalog and then verifying the resulting
+implementation.
 
 The primary architectural risk is no longer missing infrastructure. It is **system complexity and evidence imbalance**:
 
 1. The core execution path is relatively clear: repository intelligence → task routing → context selection → agent handoff → verification → judge/rework.
-2. A large advisory/research layer is also attached to the runtime: impact, risk, constraints, self-review, learning, regression, evidence, experiments, replication and validation intelligence.
-3. The advisory layer is not orphaned; existing tests and runtime imports demonstrate that it is intentionally integrated. The concern is therefore not deletion by default, but **runtime criticality and cost discipline**.
+2. A large advisory/research layer is also attached to the runtime: impact, risk, constraints, self-review, learning, regression, evidence, experiments, replication and
+  validation intelligence.
+3. The advisory layer is not orphaned; existing tests and runtime imports demonstrate that it is intentionally integrated. The concern is therefore not deletion by
+  default, but **runtime criticality and cost discipline**.
 4. The knowledge catalog is much larger than the executable example surface. This makes real-world effectiveness harder to demonstrate than structural completeness.
-5. Current deterministic gates are strong, but they do not yet measure the central product question: **does FAIF materially improve coding-agent outcomes compared with an equivalent agent without FAIF?**
+5. Current deterministic gates are strong, but they do not yet measure the central product question: **does FAIF materially improve coding-agent outcomes compared with an
+  equivalent agent without FAIF?**
 
 ### Main conclusion
 
-Do not add another intelligence subsystem before completing executable scenario coverage and end-to-end outcome measurement. The next architectural work should reduce uncertainty about value, not increase feature count.
+Do not add another intelligence subsystem before completing executable scenario coverage and end-to-end outcome measurement. The next architectural work should reduce
+uncertainty about value, not increase feature count.
 
 ---
 
@@ -61,7 +66,8 @@ node scripts/health.js
   PASS — 3 checks, 2 skipped because the archive is not a git checkout
 ```
 
-The archive is not a git working tree, so tag-at-HEAD and git-artifact health checks cannot be evaluated from this copy. This is an environment limitation, not a repository failure.
+The archive is not a git working tree, so tag-at-HEAD and git-artifact health checks cannot be evaluated from this copy. This is an environment limitation, not a
+repository failure.
 
 ---
 
@@ -106,7 +112,8 @@ evidence / experiments / regression / replication
 learning / archive / retention
 ```
 
-The second path is valuable as a project-evaluation and learning system, but it should remain conceptually separate from the minimum path required to implement and verify an ordinary frontend task.
+The second path is valuable as a project-evaluation and learning system, but it should remain conceptually separate from the minimum path required to implement and verify
+an ordinary frontend task.
 
 ---
 
@@ -169,7 +176,8 @@ This preserves agent-agnostic behavior and avoids turning FAIF into another codi
 
 ## 6. Finding B — Advisory/research layer is the main complexity hotspot
 
-The previous C1 audit identified 25 advisory-cohort modules and 796 lines, with 71 historical npm entries before dispatcher consolidation. The current repository has consolidated these into dispatchers such as:
+The previous C1 audit identified 25 advisory-cohort modules and 796 lines, with 71 historical npm entries before dispatcher consolidation. The current repository has
+consolidated these into dispatchers such as:
 
 ```text
 scripts/experiment.js
@@ -216,7 +224,8 @@ provenance
 → archive integrity
 ```
 
-This is useful for answering questions about whether a framework change actually improved outcomes. It is not inherently required to implement a single React component or fix a form bug.
+This is useful for answering questions about whether a framework change actually improved outcomes. It is not inherently required to implement a single React component or
+fix a form bug.
 
 ### Risk
 
@@ -224,7 +233,8 @@ If this chain becomes mandatory for every runtime task, the framework may optimi
 
 ### Decision
 
-**MOVE CONCEPTUALLY, NOT PHYSICALLY:** treat evidence/experiment/replication as an **Evaluation Plane** with explicit entry points from runtime, rather than assuming it is part of every task's minimum execution path.
+**MOVE CONCEPTUALLY, NOT PHYSICALLY:** treat evidence/experiment/replication as an **Evaluation Plane** with explicit entry points from runtime, rather than assuming it
+is part of every task's minimum execution path.
 
 Suggested model:
 
@@ -301,7 +311,8 @@ Compare:
 - regression rate
 ```
 
-The framework already contains evidence and experiment infrastructure that can eventually support this measurement. What is missing is a compact, repeatable benchmark suite built around real frontend tasks.
+The framework already contains evidence and experiment infrastructure that can eventually support this measurement. What is missing is a compact, repeatable benchmark
+suite built around real frontend tasks.
 
 ### Decision
 
@@ -324,7 +335,8 @@ This is a strong design choice because a human can inspect why a rule or skill w
 
 ### Risk
 
-The engine currently combines repository-derived facts with task-sensitive lexical heuristics. As the catalog grows, selection quality can degrade through false positives or overlapping domain signals.
+The engine currently combines repository-derived facts with task-sensitive lexical heuristics. As the catalog grows, selection quality can degrade through false positives
+or overlapping domain signals.
 
 ### Decision
 
@@ -342,11 +354,13 @@ The package contract declares:
 }
 ```
 
-The audit also identified older documentation/context references that describe Node 18 as the baseline. This did not break current validation because the existing gates do not treat that documentation as a version source.
+The audit also identified older documentation/context references that describe Node 18 as the baseline. This did not break current validation because the existing gates
+do not treat that documentation as a version source.
 
 ### Decision
 
-**FIX DOCUMENTATION DRIFT.** `package.json` should remain the authoritative runtime requirement, and generated or checked documentation should derive from it where practical.
+**FIX DOCUMENTATION DRIFT.** `package.json` should remain the authoritative runtime requirement, and generated or checked documentation should derive from it where
+practical.
 
 This is a small issue but a useful indicator of the broader problem: a large documentation surface creates more opportunities for stale claims.
 
@@ -354,7 +368,8 @@ This is a small issue but a useful indicator of the broader problem: a large doc
 
 ## 12. Finding H — npm surface has improved, but command architecture should remain grouped
 
-The C1 dispatcher consolidation reduced the command surface for the advisory cohort substantially. The current package exposes 67 npm scripts, including grouped commands such as:
+The C1 dispatcher consolidation reduced the command surface for the advisory cohort substantially. The current package exposes 67 npm scripts, including grouped commands
+such as:
 
 ```text
 experiment
@@ -539,7 +554,8 @@ The modes should be additive. `minimal` must remain useful and deterministic wit
 
 ## 18. Definition of success for the next phase
 
-The next phase should be considered successful only if FAIF can demonstrate, on a fixed benchmark, at least some measurable improvement in one or more of these dimensions without unacceptable regression in the others:
+The next phase should be considered successful only if FAIF can demonstrate, on a fixed benchmark, at least some measurable improvement in one or more of these dimensions
+without unacceptable regression in the others:
 
 - implementation correctness;
 - verification pass rate;
@@ -549,7 +565,8 @@ The next phase should be considered successful only if FAIF can demonstrate, on 
 - time/token cost;
 - regression frequency.
 
-The audit intentionally does **not** declare a winner between baseline and FAIF. The purpose is to establish a reproducible measurement system so future architectural decisions can be based on observed results.
+The audit intentionally does **not** declare a winner between baseline and FAIF. The purpose is to establish a reproducible measurement system so future architectural
+decisions can be based on observed results.
 
 ---
 

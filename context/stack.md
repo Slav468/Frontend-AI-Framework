@@ -6,8 +6,8 @@ Record the canonical framework, language, styling, testing, validation, package 
 
 | Area               | Value                                                  | Source                                                                                         |
 | ------------------ | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| Framework          | e.g. Next.js App Router / Vite + React / vanilla  | confirmed from: `package.json`                                                                 |
-| Language           | e.g. TypeScript (strict)                                | confirmed from: `tsconfig.json`                                                                |
+| Framework          | e.g. Next.js App Router / Vite + React / vanilla       | confirmed from: `package.json`                                                                 |
+| Language           | e.g. TypeScript (strict)                               | confirmed from: `tsconfig.json`                                                                |
 | Styling            | e.g. Tailwind / CSS Modules + SCSS                     | confirmed from: `package.json`+config                                                          |
 | Naming methodology | e.g. BEM / ITCSS / CSS Modules / utility-first         | confirmed from: class patterns in code; else ask human (`rules/styling/naming-methodology.md`) |
 | State              | e.g. TanStack Query + Zustand                          | confirmed from: `package.json`                                                                 |
