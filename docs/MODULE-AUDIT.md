@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 20 330 |
+| total lines                               | 21 041 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -48,7 +48,8 @@ coverage it does not have.
 
 ## Defects found and fixed
 
-**A truncated state file looked exactly like a run that never happened**
+### A truncated state file looked exactly like a run that never happened
+
 (`benchmark-matrix.js`). `runtimeEvidence` read the state and the event log
 inside `catch {}`, so "no file" and "unparseable file" produced identical
 evidence: `runId: null`, zero events. The matrix compares a baseline arm against
@@ -112,7 +113,25 @@ Recorded so they are not rediscovered as surprises, and so nobody "fixes" them
 by guesswork later. Two of the four found during this audit are now closed; they
 are listed under **Defects found and fixed** with their commits.
 
-**Still open — all three are real, none fires today:**
+**One still open, and it does not fire today:**
+
+- **Root documents were checked by neither gate.** `mdcheck.js` walked its `dirs`
+  and then named README and CHANGELOG by hand; `linkcheck.js` named four files.
+  That left `CONTRIBUTING`, `CODE_OF_CONDUCT`, `USAGE`, `USAGE.en`,
+  `ARCHITECTURE-FULL-AUDIT` and `FAIF-CHECKPOINT` outside both — and the
+  `CONTRIBUTING` entry below was the one this audit caught, having described a
+  narrower hole than the real one. Three of the six had real MD036 findings
+  (a bold line standing in for a heading) that nobody could have seen.
+
+  **Closed.** Both gates now derive the list from `git ls-files`, so a root
+  document cannot fall out by being added, and an untracked draft in the root
+  does not turn the gate red. `mdcheck` 597 → 603 files, `linkcheck` 607 → 611.
+  Tests `R10.1`–`R10.3` cover the derivation, the link side, and the draft.
+
+  The fixture fallout was worth reading: 38 existing tests broke at first because
+  test fixtures live outside a git repository and `git ls-files` threw. Both
+  gates now fall back to the filesystem, since a gate that dies when git is
+  absent is worse than one that occasionally checks a draft.
 
 - **`linkcheck.js` strips only backtick fences.** `mdcheck.js` handles both
   characters, `linkcheck.js` only ` ``` `. No file uses `~~~` today, so
@@ -122,17 +141,42 @@ are listed under **Defects found and fixed** with their commits.
   now carries a correct implementation (length-aware, language-checking) to
   port, but that is only worth doing with a fixture that reproduces the
   regression, not as a fresh edit.
+
+  **Closed in `b6e4d8a`'s follow-up** (`fix(linkcheck): read fenced code the way
+  CommonMark does`). The earlier revert failed for a reason this audit had not
+  identified, and it is the reason a naive fix fails again: `linkcheck.js` kept
+  **two** independent fence trackers. `stripFences` removed blocks with a regex,
+  and `collectAnchors` re-scanned the already-stripped text for markers. They
+  disagreed, so changing one moved the boundary the other was reading. There is
+  now one tracker; `collectAnchors` no longer keeps its own.
+
+  Two more defects surfaced while fixing it, both hidden by the first:
+
+  - The regex replaced a whole block with a single space, collapsing the
+    newlines, so a line-oriented reader downstream walked a mangled string.
+  - `stripInline` paired backticks across the whole document. `docs/markdown-reference.md`
+    has a table cell containing `` ` `` — an inline span holding one backtick —
+    and that odd count shifted every later pair. Three findings appeared on
+    files that had been clean, and one of them was real: a link to
+    `img/example.png` that does not exist. Both are fixed; inline spans are
+    now paired per line. Tests `L10.1`–`L10.3` pin all of it, and the odd
+    count that caused it is now in a fixture rather than only in prose.
+
 - **`mdcheck.js` treats any line containing `|` as a table row**, not only lines
   that begin with one. Three documents have such prose today — a status list, a
   pipeline example, a state machine. None sits directly under a separator row, so
   no false positive fires today; one that did would be reported as a column
   mismatch against a table it does not belong to.
-- **`mdcheck.js` covers README and CHANGELOG but not CONTRIBUTING.** `linkcheck.js`
-  lists CONTRIBUTING, so it is link-checked but not structure-checked.
+
+  Reproduced and it does not fire. A fixture with a prose line holding a `|`
+  directly under a separator row passes, so the claim above is not what is
+  happening; whatever the guard actually does, this shape does not trip it. Left
+  open because the real behaviour was not identified, not because a fixture was
+  missing.
 
 ## What a healthy state looks like here
 
-`node scripts/module-inventory.js --orphans` exits 0. `npm test` is 251/251.
+`node scripts/module-inventory.js --orphans` exits 0. `npm test` is 282/282.
 `npm run validate:fast` is 14/14. `node scripts/policy-index.js` reports no
 unregistered or missing policy. A truncated state file is distinguishable from an
 absent one. Every playbook a trigger references is checked.
@@ -207,13 +251,13 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 ### Runtime harness — ownership, long-run, integrity, audit — 5 modules, 578 lines
 
-| module                        | lines | role    | npm entry           | purpose                                                                                                                               |
-| ----------------------------- | ----- | ------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `runtime-payload.js`          | 371   | library | —                   | runtime-payload.js — reproducible runtime payload closure. An installed host must be able to \*run\* its runtime, which means shipp…  |
-| `runtime-long-run.js`         | 73    | entry   | runtime:long-run    | Deterministic long-running runtime harness. It exercises runtime ownership, timeout boundaries, and completion without invoking a…    |
-| `runtime-final-audit.js`      | 69    | entry   | runtime:final-audit | Final local runtime audit. This intentionally excludes real-agent and human gates. node scripts/runtime-final-audit.js…               |
-| `runtime-integrity.js`        | 61    | entry   | runtime:integrity   | FAIF Runtime Evidence Integrity v1 — hashes terminal runtime state and event evidence.                                                |
-| `runtime-long-run-fixture.js` | 4     | library | —                   | —                                                                                                                                     |
+| module                        | lines | role    | npm entry           | purpose                                                                                                                              |
+| ----------------------------- | ----- | ------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `runtime-payload.js`          | 371   | library | —                   | runtime-payload.js — reproducible runtime payload closure. An installed host must be able to \*run\* its runtime, which means shipp… |
+| `runtime-long-run.js`         | 73    | entry   | runtime:long-run    | Deterministic long-running runtime harness. It exercises runtime ownership, timeout boundaries, and completion without invoking a…   |
+| `runtime-final-audit.js`      | 69    | entry   | runtime:final-audit | Final local runtime audit. This intentionally excludes real-agent and human gates. node scripts/runtime-final-audit.js…              |
+| `runtime-integrity.js`        | 61    | entry   | runtime:integrity   | FAIF Runtime Evidence Integrity v1 — hashes terminal runtime state and event evidence.                                               |
+| `runtime-long-run-fixture.js` | 4     | library | —                   | —                                                                                                                                    |
 
 ### Feedback — store, lifecycle, CLI, triage — 3 modules, 1451 lines
 
@@ -225,12 +269,12 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 ### Context — engine, metrics, feedback hints — 4 modules, 461 lines
 
-| module                | lines | role    | npm entry       | purpose                                                                                                                            |
-| --------------------- | ----- | ------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `context-metrics.js`  | 169   | entry   | context:metrics | context-metrics.js — deterministic D6 quality metrics for selected FAIF context. Metrics: size, coverage, relevance, redundancy.   |
-| `context-engine.js`   | 147   | entry   | context:engine  | context-engine.js — deterministic context selector built on repo intelligence. Usage:                                              |
-| `context-quality.js`  | 115   | entry   | context:quality | Deterministic P2 Context Intelligence: thresholds, degradation detection and bounded optimization advice.                          |
-| `context-feedback.js` | 30    | library | —               | Deterministic feedback ledger: converts prior runtime outcomes into bounded context hints.                                         |
+| module                | lines | role    | npm entry       | purpose                                                                                                                          |
+| --------------------- | ----- | ------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `context-metrics.js`  | 169   | entry   | context:metrics | context-metrics.js — deterministic D6 quality metrics for selected FAIF context. Metrics: size, coverage, relevance, redundancy. |
+| `context-engine.js`   | 147   | entry   | context:engine  | context-engine.js — deterministic context selector built on repo intelligence. Usage:                                            |
+| `context-quality.js`  | 115   | entry   | context:quality | Deterministic P2 Context Intelligence: thresholds, degradation detection and bounded optimization advice.                        |
+| `context-feedback.js` | 30    | library | —               | Deterministic feedback ledger: converts prior runtime outcomes into bounded context hints.                                       |
 
 ### Eval harness and staleness — 2 modules, 276 lines
 
@@ -246,7 +290,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `benchmark-matrix.js` | 175   | entry | benchmark:matrix | benchmark-matrix.js — repeated baseline-vs-FAIF benchmark orchestration. It delegates actual coding to explicitly supplied agent…  |
 | `benchmark.js`        | 130   | entry | benchmark        | benchmark.js — reproducible baseline-vs-FAIF benchmark harness. It does not pretend to be an agent: callers provide implementatio… |
 
-### Core and validators — 94 modules, 13058 lines
+### Core and validators — 95 modules, 13769 lines
 
 | module                         | lines | role    | npm entry                 | purpose                                                                                                                               |
 | ------------------------------ | ----- | ------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -272,19 +316,20 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `gitignore-ensure.js`          | 230   | library | —                         | gitignore-ensure.js — keep a host project's .gitignore aligned with an install. WHY THIS EXISTS                                       |
 | `run-evals.js`                 | 226   | entry   | evals:run                 | run-evals.js — run harness for the eval catalog (docs/evals/). Gives the catalog a measurable loop: a checkpoint list and a recor…    |
 | `evidence.js`                  | 215   | entry   | evidence                  | FAIF evidence advisory dispatcher (C1 consolidation, group 2/5). Absorbs eight v2.12-v2.23 modules behind one CLI file:               |
-| `mdcheck.js`                   | 228   | entry   | validate                  | mdcheck — structural markdown validation, aligned with docs/markdown-basics.md (syntax reference) and docs/markdown-style.md (pro…    |
+| `mdcheck.js`                   | 661   | entry   | validate                  | mdcheck — structural markdown validation, aligned with docs/markdown-basics.md (syntax reference) and docs/markdown-style.md (pro…    |
 | `skillify-data.js`             | 197   | library | —                         | Per-category guidance embedded into collapsed skill deltas. Keys = first path segment under skills/.                                  |
 | `onboard.js`                   | 195   | entry   | onboard                   | scripts/onboard.js — interactive interview for a new project: asks about the stack the auto-detector could not determine, then ru…    |
-| `linkcheck.js`                 | 181   | entry   | validate                  | linkcheck — verify internal markdown links and inline-code .md references. refscheck verifies triggers/\*.yaml includes; this clos…   |
+| `linkcheck.js`                 | 243   | entry   | validate                  | linkcheck — verify internal markdown links and inline-code .md references. refscheck verifies triggers/\*.yaml includes; this clos…   |
 | `count.js`                     | 179   | entry   | validate                  | count.js — regenerate MANIFEST.json counts and print the layer-inventory table, and keep README's "Layer inventory" table truthfu…    |
 | `health.js`                    | 178   | entry   | health                    | health.js — aggregate health check for the framework repo itself. Usage:                                                              |
 | `repo-intel.js`                | 174   | entry   | repo-intel                | repo-intel.js — deterministic repository intelligence for FAIF v2. Usage:                                                             |
 | `policy-index.js`              | 166   | library | —                         | scripts/policy-index.js — the bridge from a reported rule id to the canonical document that defines it.                               |
 | `refscheck.js`                 | 182   | entry   | validate                  | refscheck — verify that every include ref in triggers/\*.yaml resolves against the layer directories (run alongside fmcheck/mdchec…   |
 | `rework-loop.js`               | 157   | entry   | verify:loop               | Verification -> Feedback -> Trigger -> Rework orchestration loop (standalone). This loop is the entrypoint documented for a host…     |
+| `workspace-check.js`           | 149   | entry   | validate                  | workspace-check.js — flag temporary files left in the working tree. WHY THIS EXISTS                                                   |
 | `release-readiness.js`         | 140   | entry   | release:readiness         | Release readiness is a gate report, not a benchmark or agent simulator. It was previously a list: every gate with `requiresExtern…    |
 | `config-adapter-contract.js`   | 137   | library | —                         | Config Adapter Contract v1 — translates the canonical EffectiveConfiguration (produced by config-resolver.js) into one agent's na…    |
-| `module-inventory.js`          | 273   | library | —                         | scripts/module-inventory.js — inventory of scripts/, and the facts the module audit report is derived from.                           |
+| `module-inventory.js`          | 339   | library | —                         | scripts/module-inventory.js — inventory of scripts/, and the facts the module audit report is derived from.                           |
 | `experiment.js`                | 132   | entry   | experiment                | FAIF experiment advisory dispatcher (C1 consolidation, group 1/5). Absorbs five v2.17-v2.20 modules behind one CLI file:              |
 | `lib.js`                       | 131   | library | —                         | lib.js — programmatic API over the framework tooling (roadmap v1.4). External tools (CI jobs, editors, dashboards) can require th…    |
 | `project-content.js`           | 131   | library | —                         | project-content.js — the three-state reconciliation between the canonical root and an adapter's native projection.                    |
@@ -296,7 +341,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `adapter-runtime.js`           | 106   | library | —                         | Generate the compact, agent-native FAIF runtime bootstrap for supported hosts. Adapter identity (labels, runtime roots, bootstrap…    |
 | `memory.js`                    | 106   | entry   | memory:init               | memory.js — deterministic FAIF v2 memory manager. Usage:                                                                              |
 | `learning-loop.js`             | 105   | entry   | learning:analyze          | FAIF Decision + Regression Learning Loop v2.10. Analyzes execution/review evidence into bounded candidates. It never silently         |
-| `validate-parallel.js`         | 101   | entry   | validate:fast             | scripts/validate-parallel.js — the release-gate validator set, run in two phases. SCOPE: this is the BLOCKING RELEASE GATE (confi…    |
+| `validate-parallel.js`         | 102   | entry   | validate:fast             | scripts/validate-parallel.js — the release-gate validator set, run in two phases. SCOPE: this is the BLOCKING RELEASE GATE (confi…    |
 | `knowledge-depth-metrics.js`   | 98    | library | —                         | All .md files of the repository (git-tracked + untracked, no duplicates). The .md filter is done in JS, not by piping git output…     |
 | `secure-command.js`            | 96    | library | —                         | A backslash only escapes when it precedes a quote, whitespace or another backslash. Everywhere else — notably in Windows paths su…    |
 | `replication.js`               | 93    | entry   | replication               | FAIF replication advisory dispatcher (C1 consolidation, group 3/5). Absorbs three v2.21-v2.23 modules behind one CLI file:            |

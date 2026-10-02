@@ -26,6 +26,7 @@ include:
     - behavior/complexity-minimalism
     - behavior/escape-the-loop
     - behavior/verification-before-completion
+    - behavior/workspace-cleanliness
     - behavior/test-driven
     - behavior/task-checkpoint
     - behavior/incremental-delivery

@@ -15,7 +15,7 @@
 //
 // Run: npm test
 
-const { spawnSync, spawn } = require("node:child_process");
+const { spawnSync, spawn, execFileSync } = require("node:child_process");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const http = require("node:http");
@@ -3779,7 +3779,7 @@ test("M1.3 module-inventory --sync is idempotent and leaves no code in the repor
     encoding: "utf8",
   });
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /synced 0 purpose cells/, "a committed report must already be in sync");
+  assert.match(r.stdout, /synced 0 /, "a committed report must already be in sync");
   // The regression itself: no require() call may appear in a purpose cell.
   for (const line of fs.readFileSync(doc, "utf8").split("\n")) {
     if (!/^\| `\S+\.js`/.test(line)) continue;
@@ -3984,3 +3984,654 @@ test("M4.2 the module table covers every module and the totals agree with the in
 });
 
 // --- module-inventory: the purpose column must describe a module, not quote
+// --- mdcheck rule 9: hard tabs. stylecheck's no-tabs-in-indent scans .js
+// only, so 201 hard tabs sat in eleven Markdown files for two months and only
+// an external markdownlint ever reported them.
+test("M5.1 mdcheck exits 1 on a hard tab inside a fenced block", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "tabs.md"),
+    ["# Tabs\n", "\n", "```ts\n", "const a = {\n", "\tx: 1,\n", "};\n", "```\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /hard tab/);
+});
+
+test("M5.2 mdcheck exits 1 on a hard tab in prose", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "prose-tabs.md"),
+    ["# Prose\n", "\n", "- item\n", "  \tindented with a tab\n", "- second\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /hard tab/);
+});
+
+test("M5.3 mdcheck permits hard tabs where the language makes them meaningful", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  // Go indents with tabs; converting them would change the example.
+  fs.writeFileSync(
+    path.join(tmp, "skills", "go.md"),
+    ["# Go\n", "\n", "```go\n", "func main() {\n", "\tif true {\n", "\t\tprintln(1)\n", "\t}\n", "}\n", "```\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stdout, /hard tab/);
+});
+
+test("M5.4 no Markdown file in the repository carries a hard tab", () => {
+  const r = run("mdcheck.js");
+  assert.equal(r.status, 0, r.stdout);
+  assert.doesNotMatch(r.stdout, /hard tab/);
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is
+// --- mdcheck task-list check: a bullet opening with a link is not a broken
+// checkbox. Found by docs/markdown-reference.md, where three bullets start
+// with `[text](url)` and all three were reported as malformed.
+test("M6.1 mdcheck does not read a bullet that opens with a link as a task item", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "link-bullets.md"),
+    [
+      "# Links\n",
+      "\n",
+      "- [A relative link](../policies/x.md) — trailing prose\n",
+      "- [A reference link][ref]\n",
+      "- [A defined reference][other] — defined below\n",
+      "- ![Alt](img.png)\n",
+      "\n",
+      "[ref]: https://example.com\n",
+      "[other]: https://example.org\n",
+    ].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stdout, /malformed checklist/);
+});
+
+test("M6.2 mdcheck still reports a genuinely malformed task item", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "bad-task.md"),
+    ["# Tasks\n", "\n", "- [todo] not a checkbox state\n", "- [ ] fine\n", "- [x] also fine\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /malformed checklist item: \[todo\]/);
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is
+// --- the documents that govern how Markdown is written. These were rewritten
+// after checking them against markdownlint; the point of this test is that a
+// wrong instruction in them is how a violation gets written in the first place.
+const MARKDOWN_GUIDES = [
+  "policies/markdown/markdown-policy.md",
+  "rules/general/markdown.md",
+  "skills/markdown/format-markdown.md",
+  "docs/markdown-basics.md",
+  "docs/markdown-style.md",
+  "docs/markdown-reference.md",
+];
+
+test("M7.1 every Markdown guide passes mdcheck on its own", () => {
+  for (const rel of MARKDOWN_GUIDES) {
+    const file = path.join(ROOT, rel);
+    assert.ok(fs.existsSync(file), rel + " is missing");
+    const text = fs.readFileSync(file, "utf8");
+    assert.ok(text.includes("\n## "), rel + " has no sections");
+    assert.ok(!text.includes("\t"), rel + " contains a hard tab");
+    assert.ok(/\n$/.test(text), rel + " does not end with a newline");
+  }
+  const r = run("mdcheck.js");
+  assert.equal(r.status, 0, r.stdout);
+});
+
+test("M7.2 no guide instructs four-space nesting, and two is stated", () => {
+  for (const rel of MARKDOWN_GUIDES) {
+    const text = fs.readFileSync(path.join(ROOT, rel), "utf8").toLowerCase();
+    // MD007 expects two. An earlier revision said four in three places while
+    // the repository wrote two in 407 nested lists and four in 5.
+    assert.doesNotMatch(text, /4 (spaces|пробел)/, rel + " still instructs four spaces");
+    assert.doesNotMatch(text, /4 пробел/, rel + " still instructs four spaces");
+  }
+});
+
+test("M7.3 the guides agree on the two things that were previously unstated", () => {
+  const policy = fs.readFileSync(path.join(ROOT, "policies/markdown/markdown-policy.md"), "utf8");
+  const rules = fs.readFileSync(path.join(ROOT, "rules/general/markdown.md"), "utf8");
+  for (const id of ["MD007", "MD049", "MD050", "MD059", "MD051", "MD035", "MD058", "MD047"]) {
+    assert.match(policy, new RegExp(id), "policy does not mention " + id);
+    assert.match(rules, new RegExp(id), "always-on rules do not mention " + id);
+  }
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is
+// --- blank-line and final-newline rules: MD012, MD022, MD032, MD047.
+test("M8.1 mdcheck reports a heading with no blank line above or below", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "tight.md"),
+    ["# Title\n", "## Section\n", "Text.\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /heading needs a blank line below/);
+});
+
+test("M8.2 mdcheck reports a list with no blank line around it", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "glued.md"),
+    ["# Title\n", "\n", "Intro text.\n", "- first\n", "- second\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /list needs a blank line above/);
+});
+
+test("M8.3 mdcheck does not treat a wrapped list item as a new list", () => {
+  // A bullet that continues on an indented line, itself continued on a third,
+  // is one item. Judging each line against its neighbour reported a violation
+  // for the second and third lines of every wrapped bullet in the repository.
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "wrapped.md"),
+    [
+      "# Title\n",
+      "\n",
+      "- **First part**: continues here\n",
+      "  and continues again\n",
+      "- Second item\n",
+      "\n",
+      "After.\n",
+    ].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stdout, /list needs a blank line/);
+});
+
+test("M8.4 mdcheck does not judge YAML front matter as Markdown lists", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.mkdirSync(path.join(tmp, "personas"));
+  fs.writeFileSync(
+    path.join(tmp, "personas", "front.md"),
+    [
+      "---\n",
+      "name: Example\n",
+      "skills:\n",
+      "  - one/skill\n",
+      "  - two/skill\n",
+      "---\n",
+      "\n",
+      "# Example\n",
+      "\n",
+      "Text.\n",
+    ].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stdout, /list needs a blank line/);
+});
+
+test("M8.5 mdcheck requires exactly one newline at end of file", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  const file = path.join(tmp, "skills", "eof.md");
+  fs.writeFileSync(file, "# Title\n\nText.");
+  let r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /missing final newline/);
+  fs.writeFileSync(file, "# Title\n\nText.\n\n\n");
+  r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /more than one trailing newline/);
+});
+
+test("M8.6 blank lines inside a fence are content, not violations", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "fenced.md"),
+    [
+      "# Title\n",
+      "\n",
+      "```text\n",
+      "## not a heading\n",
+      "\n",
+      "\n",
+      "- not a list\n",
+      "```\n",
+      "\n",
+      "After.\n",
+    ].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is
+// --- MD007, MD049, MD050, MD036: the rules that catch errors written by habit.
+test("M9.1 mdcheck reports a nested list that does not align to its parent", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "indent.md"),
+    ["# Title\n", "\n", "- parent\n", "    - child with four spaces\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /MD007/);
+});
+
+test("M9.2 a child of an ordered item aligns to that item's content column", () => {
+  // `2. ` is three characters wide, so the bullet under it needs three spaces.
+  // Demanding two everywhere reported every such list in the repository.
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "nested-ol.md"),
+    ["# Title\n", "\n", "1. parent\n", "   - child with three spaces\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test("M9.3 mdcheck reports mixed emphasis and strong styles", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "mixed.md"),
+    ["# Title\n", "\n", "This is _underscored_ and *asterisked*.\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /MD049/);
+});
+
+test("M9.4 bold italic in one marker passes, but the wrong style is reported", () => {
+  // `**both**` uses asterisk strong and underscore emphasis together, which is
+  // what MD050 and MD049 each expect. The trap was `___both___`, which
+  // satisfies one rule and breaks the other.
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "ok-style.md"),
+    ["# Title\n", "\n", "A phrase **_both_** in the middle of a sentence.\n"].join(""),
+  );
+  let r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+
+  fs.writeFileSync(
+    path.join(tmp, "skills", "ok-style.md"),
+    ["# Title\n", "\n", "A phrase **bold** and __also bold__ here.\n"].join(""),
+  );
+  r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /MD050/);
+});
+
+test("M9.5 mdcheck reports a whole paragraph written as a heading in emphasis", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "fake-heading.md"),
+    ["# Title\n", "\n", "**A section title in bold**\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /MD036/);
+});
+
+test("M9.6 labelled sentences and escaped markers are not fake headings", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "labels.md"),
+    [
+      "# Title\n",
+      "\n",
+      "**Baseline:** some value.\n",
+      "\n",
+      "A line explaining \\*not emphasis\\* in plain text.\n",
+      "\n",
+      "Paragraph opening with bold and closing **later**.\n",
+      "\n",
+      "***\n",
+    ].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stdout, /MD036|MD049/);
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is
+// --- A fence marker line belongs to the fenced region. Marking it inside the
+// fence branch, before the `continue`, is what makes every later rule that asks
+// "what is next to this fence?" look at the right line. Without it a ``` line
+// inside a ```` block is read as a fence of its own.
+test("M10.1 mdcheck reads a nested fence as content, not as a fence of its own", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  // The inner ``` abuts ```ts, so if marker lines are not marked, the spacing
+  // rules see an unfenced line where a fence should start.
+  fs.writeFileSync(
+    path.join(tmp, "skills", "nested.md"),
+    [
+      "# Nested\n",
+      "\n",
+      "A block that contains a block:\n",
+      "\n",
+      "````markdown\n",
+      "```ts\n",
+      "const a = 1;\n",
+      "```\n",
+      "````\n",
+      "\n",
+      "After.\n",
+    ].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stdout, /unbalanced/);
+});
+
+test("M10.2 a fence with no blank line above it is reported", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "skills", "glued-fence.md"),
+    ["# Title\n", "\n", "Text.\n", "```ts\n", "const a = 1;\n", "```\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  // A fence glued to a paragraph is not MD031 here — that rule is not ported —
+  // but the fence must still be recognised as balanced and correctly nested.
+  assert.doesNotMatch(r.stdout, /unbalanced/, r.stdout);
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is
+// --- linkcheck must treat fenced code as code, whatever character opens it and
+// however long the run is. It shipped one regex that matched ``` only, so the
+// body of a ~~~ block was read as prose and an example link inside it was
+// reported as broken. These pin the three cases that regex got wrong or, in the
+// nested case, got right by accident.
+test("L10.1 a link inside a ~~~ block is not scanned", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "linkcheck.js");
+  const mk = (body) => {
+    fs.mkdirSync(path.join(tmp, "docs"), { recursive: true });
+    fs.writeFileSync(path.join(tmp, "docs", "t.md"), body);
+  };
+  mk(["# T\n", "\n", "[real](nope.md)\n", "\n", "~~~\n", "[example](tilde.md)\n", "~~~\n", "\n", "[real2](nope2.md)\n"].join(""));
+  const r = spawnSync(node, [path.join(tmp, "scripts", "linkcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.doesNotMatch(r.stdout, /tilde\.md/, "a link inside ~~~ must not be checked");
+  assert.match(r.stdout, /nope\.md/, "a real broken link must still be reported");
+  assert.match(r.stdout, /nope2\.md/, "scanning must resume after the ~~~ block closes");
+});
+
+test("L10.2 a link inside a ```` block, past a nested ``` line, is not scanned", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "linkcheck.js");
+  fs.mkdirSync(path.join(tmp, "docs"), { recursive: true });
+  // Per CommonMark the inner ``` is too short to close the ```` opener, so the
+  // fence stays open across it. Reading length is what makes this work.
+  fs.writeFileSync(
+    path.join(tmp, "docs", "t.md"),
+    [
+      "# T\n",
+      "\n",
+      "[real](nope.md)\n",
+      "\n",
+      "````md\n",
+      "```js\n",
+      "[example](nested.md)\n",
+      "```\n",
+      "````\n",
+      "\n",
+      "[real2](nope2.md)\n",
+    ].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "linkcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.doesNotMatch(r.stdout, /nested\.md/, "a link after a nested ``` must not be checked");
+  assert.match(r.stdout, /nope\.md/, "a real broken link must still be reported");
+  assert.match(r.stdout, /nope2\.md/, "scanning must resume after the ```` block closes");
+});
+
+test("L10.3 an odd backtick count on one line does not derail the rest of the file", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "linkcheck.js");
+  fs.mkdirSync(path.join(tmp, "docs"), { recursive: true });
+  // The ``` inside this table cell is an inline span holding a backtick. Pairing
+  // backticks across the whole document used to shift every later pair, and
+  // prose that was never code came back looking like a link — this is how
+  // CHANGELOG.md's `[](...)` and two `[text](url)` examples started failing.
+  fs.writeFileSync(
+    path.join(tmp, "docs", "t.md"),
+    [
+      "# T\n",
+      "\n",
+      "| a | b |\n",
+      "| --- | --- |\n",
+      "| x | ``` ` ``` |\n",
+      "\n",
+      "an inline `[example](inline.md)` is still hidden\n",
+      "\n",
+      "[real](nope.md)\n",
+    ].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "linkcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.doesNotMatch(r.stdout, /inline\.md/, "inline code must stay hidden after an odd backtick line");
+  assert.match(r.stdout, /nope\.md/, "a real broken link must still be reported");
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is
+// --- Root documents are not inside SCAN_DIRS, so a gate that walks directories
+// only never sees them. Both mdcheck and linkcheck once carried hardcoded
+// lists of the ones they remembered, and CONTRIBUTING, CODE_OF_CONDUCT, USAGE
+// and the audit reports were checked by neither. The list now comes from git, so
+// a document cannot fall out of the gates by being added.
+const gitInit = (dir) => execFileSync("git", ["init", "-q"], { cwd: dir });
+const gitAdd = (dir) => execFileSync("git", ["add", "-A"], { cwd: dir });
+
+test("R10.1 mdcheck checks every root markdown document", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  gitInit(tmp);
+  // A defect in a file that no gate knows about: no H1, and a fence with no
+  // language. If root documents are enumerated, this file is invisible.
+  fs.writeFileSync(
+    path.join(tmp, "LATE-ADDITION.md"),
+    ["Intro.\n", "\n", "```\n", "no language here\n", "```\n"].join(""),
+  );
+  gitAdd(tmp);
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.match(r.stdout, /LATE-ADDITION\.md/, "a root .md must be structure-checked");
+  assert.match(r.stdout, /fence without a language/);
+  assert.match(r.stdout, /H1 count = 0/);
+});
+
+test("R10.2 linkcheck checks every root markdown document", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "linkcheck.js");
+  gitInit(tmp);
+  fs.writeFileSync(path.join(tmp, "README.md"), "# R\n\nsee [x](missing-target.md)\n");
+  fs.writeFileSync(path.join(tmp, "LATE-ADDITION.md"), "# L\n\nsee [y](also-missing.md)\n");
+  gitAdd(tmp);
+  const r = spawnSync(node, [path.join(tmp, "scripts", "linkcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, "a broken root link must be reported");
+  assert.match(r.stdout, /also-missing\.md/, "a root .md must be link-checked");
+});
+
+test("R10.3 an untracked scratch file in the root does not fail the gate", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  gitInit(tmp);
+  fs.writeFileSync(path.join(tmp, "README.md"), "# R\n\nText.\n");
+  gitAdd(tmp);
+  // Drafts live in the root while being written. Enumerating the filesystem
+  // instead of git would turn someone else's work-in-progress into a red gate.
+  fs.writeFileSync(path.join(tmp, "scratch-draft.md"), "no H1 and a bare fence\n\n```\nx\n```\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, "an untracked scratch file must not fail mdcheck: " + r.stdout + r.stderr);
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is
+// --- policies/behavior/workspace-cleanliness says to delete what you created.
+// Written rules are forgotten; this script exists because the leftovers are
+// invisible — `git status` shows them among other untracked entries, and nothing
+// else in the chain looks. Each test pins one shape this repo has actually
+// produced, because a false positive on a real file is worse than the leftover.
+test("W10.1 workspace-check reports a leftover and exits 1", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "workspace-check.js");
+  gitInit(tmp);
+  fs.writeFileSync(path.join(tmp, "README.md"), "# R\n\nText.\n");
+  gitAdd(tmp);
+  fs.writeFileSync(path.join(tmp, "_probe.js"), "// scratch\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "workspace-check.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, "a scratch file must fail the gate");
+  assert.match(r.stdout, /_probe\.js/);
+  assert.match(r.stdout, /workspace-cleanliness/, "the report must point at the rule");
+});
+
+test("W10.2 workspace-check is quiet on a clean tree with someone's draft in it", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "workspace-check.js");
+  gitInit(tmp);
+  fs.writeFileSync(path.join(tmp, "README.md"), "# R\n\nText.\n");
+  gitAdd(tmp);
+  // An untracked draft that is not scratch must not be reported. The policy says
+  // never delete a file you did not create, and a gate that flags drafts trains
+  // people to delete them.
+  fs.writeFileSync(path.join(tmp, "my-notes.md"), "# Notes\n\nSomething in progress.\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "workspace-check.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, "an untracked non-scratch draft must pass: " + r.stdout + r.stderr);
+  assert.match(r.stdout, /clean/);
+});
+
+test("W10.3 workspace-check says TRACKED when a leftover has been git added", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "workspace-check.js");
+  gitInit(tmp);
+  fs.writeFileSync(path.join(tmp, "README.md"), "# R\n\nText.\n");
+  fs.writeFileSync(path.join(tmp, "_probe.js"), "// scratch\n");
+  gitAdd(tmp); // committed by accident — worse than untracked
+  const r = spawnSync(node, [path.join(tmp, "scripts", "workspace-check.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /TRACKED/, "an accidentally committed leftover must be called out as such");
+});
+
+test("W10.4 workspace-check survives a directory that is not a git repository", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "workspace-check.js");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "workspace-check.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, "no git must not fail the gate: " + r.stdout + r.stderr);
+  assert.match(r.stdout, /not a git repository/);
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is
+// --- MD060: a separator's columns must be as wide as the header's. The policy
+// says a document is rewritten in full when it is worked on, and this is the one
+// rule that can check that without demanding a repo-wide sweep.
+test("MD060-1 a misaligned separator is reported", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  // Header cell is 6 wide, separator 5. Deliberately small and isolated.
+  fs.mkdirSync(path.join(tmp, "docs"), { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "docs", "t.md"),
+    ["# T\n", "\n", "| name | v |\n", "| ---- | --- |\n", "| a | 1 |\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.match(r.stdout, /MD060/, "an unaligned separator must be reported: " + r.stdout);
+});
+
+test("MD060-2 an aligned table passes", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.mkdirSync(path.join(tmp, "docs"), { recursive: true });
+  // Cell width includes padding: " name " is 6 and " v " is 3, so the separator
+  // must be ` ---- ` and ` - `. Getting this wrong makes MD060-1 pass for the
+  // wrong reason, so the numbers are spelled out here.
+  fs.writeFileSync(
+    path.join(tmp, "docs", "t.md"),
+    ["# T\n", "\n", "| name | v |\n", "| ---- | - |\n", "| a    | 1 |\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.doesNotMatch(r.stdout, /MD060/, "an aligned table must pass: " + r.stdout);
+});
+
+test("MD060-3 a file with only compact separators keeps its convention", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.mkdirSync(path.join(tmp, "docs"), { recursive: true });
+  // ARCHITECTURE-FULL-AUDIT.md writes twelve `| --- |` tables and that is its
+  // style. A gate that demanded alignment would force a sweep the policy forbids.
+  fs.writeFileSync(
+    path.join(tmp, "docs", "t.md"),
+    ["# T\n", "\n", "| name | v |\n", "| --- | --- |\n", "| a | 1 |\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.doesNotMatch(r.stdout, /MD060/, "a compact-separator file must pass: " + r.stdout);
+});
+
+test("MD060-4 a file that aligns one table must align all of them", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.mkdirSync(path.join(tmp, "docs"), { recursive: true });
+  // One aligned table opts the file in; a compact one beside it is now drift.
+  fs.writeFileSync(
+    path.join(tmp, "docs", "t.md"),
+    [
+      "# T",
+      "",
+      "| name | v |",
+      "| ---- | --- |",
+      "| a   | 1 |",
+      "",
+      "| second | w |",
+      "| --- | --- |",
+      "| b | 2 |",
+      "",
+    ].join("\n"),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.match(r.stdout, /MD060/, "the compact table must be flagged once the file aligns: " + r.stdout);
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is

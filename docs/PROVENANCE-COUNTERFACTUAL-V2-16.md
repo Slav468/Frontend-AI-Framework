@@ -9,6 +9,7 @@ v2.16 separates **where evidence came from** from what the evidence appears to s
 Every evidence record has a provenance type and claim level. Derived/inferred claims require an explicit source identifier. This prevents a summary or model output from silently becoming an unsupported fact.
 
 Supported provenance types:
+
 - `runtime-event`
 - `verification`
 - `self-review`
@@ -17,6 +18,7 @@ Supported provenance types:
 - `derived`
 
 Claim levels:
+
 - `observed`
 - `associated`
 - `inferred`
@@ -27,6 +29,7 @@ Claim levels:
 An experiment record contains an experiment id, task identity, variant, selected profiles, outcome and optional source evidence. A comparison is only considered matched when the explicit task identity matches across variants.
 
 The engine reports:
+
 - `OBSERVED_DIFFERENCE` when matched variants have different outcomes;
 - `INCONCLUSIVE` when the pair is incomplete or task matching fails;
 - `causalClaims: 0` by design.

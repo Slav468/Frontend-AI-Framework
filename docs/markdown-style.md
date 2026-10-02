@@ -25,7 +25,9 @@ Content.
 
 ## 2. Code & data in fenced blocks
 
-Always give the language. Never leave the fence un-labelled for code/YAML/JSON.
+Always give the language — for plain text too, where `text` is the label. A fence
+that contains a fence needs a longer delimiter: three backticks cannot close
+four, and misreading that desynchronises every block after it.
 
 ```ts
 export function cn(...inputs: string[]) {
@@ -39,14 +41,17 @@ match: { paths: ['**/*.tsx'] }
 ```
 
 > Note the fence language matters: GitHub/editors colour it, and it stops linters
-> autoformatting prose as code.
+> autoformatting prose as code. Use fenced blocks, never indented ones.
 
 ## 3. Lists
 
 - Bullets: `-` (or `*`) — pick one and stay consistent in a file.
 - Ordered steps: `1.` (renumber auto-handled by most editors).
 - Don't mix `-` and `1.` markers within the same list.
-- Keep list item bullets aligned; indent child items with spaces.
+- Nested items indent **two** spaces. Three and four are Markdown-legal but
+  fail MD007, and the repository writes two.
+- Task items are `- [ ]` and `- [x]`. A bullet that opens with a link is not a
+  task item.
 
 ```markdown
 Steps:
@@ -64,14 +69,22 @@ Notes:
 ## 4. Emphasis & inline
 
 - **Bold** for key terms; `code` for paths/commands/identifiers.
-- _Italic_ sparingly. Don't nest emphasis in emphasis.
-- Use `---` (horizontal rule) sparingly to separate large blocks.
+- _Italic_ sparingly. Pick one marker per type and keep it for the whole file:
+  MD049 and MD050 check emphasis and strong separately, so a lone `***word***`
+  can satisfy one and break the other. Bold italic is `**_word_**`.
+- Escape a character that would otherwise be markup with a backslash.
+- Horizontal rules: one style per file, and use it sparingly to separate large
+  blocks.
 
 ## 5. Links & references
 
-- Prefer **relative links** for framework-internal refs (`../context/stack.md`).
+- Prefer **relative links** for framework-internal refs (`../context/stack.md`),
+  and make sure the target exists.
 - Use backticks for file paths and commands, not for prose words.
+- Link text names its target — never "here" or "this link". An anchor must
+  match the heading slug exactly.
 - Anchor links only when the target file/folder is stable.
+- A bare URL goes in angle brackets.
 
 ```markdown
 See [Stack Context](../context/stack.md) and run `npm run build`.
@@ -79,8 +92,12 @@ See [Stack Context](../context/stack.md) and run `npm run build`.
 
 ## 6. Tables
 
-- Start with a header row, then a `| --- |` separator row.
-- Keep column widths aligned; Pad with spaces so pipes line up.
+- Start with a header row, then a `| --- |` separator row of at least three
+  hyphens per column.
+- One blank line before the table, or it will not render.
+- Keep column widths aligned; pad with spaces so pipes line up. **This is a
+  house convention, not a Markdown requirement** — the format does not require
+  padding, and `mdcheck` checks column count rather than alignment.
 - After editing a row, rebuild alignment.
 - Don't put multi-line content in a cell; use fences or a separate section.
 

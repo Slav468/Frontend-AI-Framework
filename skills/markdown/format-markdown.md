@@ -89,8 +89,8 @@ Report:
 - item two.
 ```
 
-- Indent child items consistently (2–4 spaces under `*`/`-`; align to first
-  character of parent marker, at least to its first space).
+- Nested items indent **two** spaces. Three and four are Markdown-legal but
+  fail markdownlint's MD007, and this repository writes two.
 - Continuation lines of an item (wrapped text, sub-lists, code) must be indented
   to be part of the item.
 
@@ -112,7 +112,11 @@ export const cn = (...xs: string[]) => xs.filter(Boolean).join(' ');
 
 ### Emphasis, quotes, escapes
 
-- `**bold**`, `_italic_`; don't nest emphasis in emphasis.
+- `**bold**`, `_italic_`; bold italic is `**_both_**`. Pick one marker per type
+  and keep it for the whole file — MD049 and MD050 check emphasis and strong
+  separately, so a lone `***word***` can satisfy one and break the other.
+- Escape `*`, `_`, `` ` ``, `<`, `[` and `|` with `\` when they must render
+  literally.
 - Quotes: `>` per level; each level separated properly:
 
 ```text
@@ -121,16 +125,22 @@ export const cn = (...xs: string[]) => xs.filter(Boolean).join(' ');
 > > Second level
 ```
 
-- Escape literal `*`, `_`, `` ` ``, `<`, `[` characters with `\` when they must
-  render literally.
-
 ### Links, images, tables
 
-- Links `[text](url)`; internal references relative (`../context/stack.md`);
-  wrap file paths in backticks when not linking.
-- Images `![alt](url)`; alt text required.
-- Tables: header row, `| --- |` separator, pipes aligned; no multi-line cell
-  content — move it out to a list or section.
+- Links `[text](url)`; internal references relative
+  (`../context/stack.md`) and the target must exist [MD057].
+- Link text names its target — never "here" or "this link" [MD059]. An anchor
+  must match the heading slug exactly [MD051]. A bare URL goes in angle
+  brackets [MD034].
+- Wrap a file path in backticks when you are not linking it.
+- Images `![alt](url)`; alt text required [MD045].
+- Tables: header row, `| --- |` separator, at least three hyphens per column
+  [MD055]; one blank line before the table or it will not render [MD058]; no
+  multi-line cell content — move it out to a list or section. Column count
+  must match the header [MD056].
+- Aligning the pipes is a house convention, not a Markdown requirement, but
+  keeping it makes the raw source readable in a diff.
+- Horizontal rules: one style per file [MD035].
 
 ```text
 | Layer   | Purpose   |

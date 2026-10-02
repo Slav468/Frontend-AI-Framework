@@ -122,7 +122,7 @@ direct     →  npm run verify:dependencies
 recorded. It reads only the manifest, never installs or repairs anything, and
 ordinary source-code changes are invisible to it.
 
-**What PASS means**
+### What PASS means
 
 | status                        | exit | meaning                                                                                 |
 | ----------------------------- | :--: | --------------------------------------------------------------------------------------- |

@@ -18,16 +18,16 @@ Patterns for writing secure, type-safe TypeScript applications.
 ```typescript
 // ✅ Good: validate before use
 function processUserData(data: unknown): User {
-	if (isUser(data)) {
-		return data;
-	}
-	throw new ValidationError('Invalid user data');
+    if (isUser(data)) {
+        return data;
+    }
+    throw new ValidationError('Invalid user data');
 }
 
 // Use proper validation library (zod, io-ts) for runtime type checking
 const UserSchema = z.object({
-	id: z.string(),
-	email: z.string().email(),
+    id: z.string(),
+    email: z.string().email(),
 });
 ```
 
@@ -39,7 +39,7 @@ const UserSchema = z.object({
 ```typescript
 // ✅ Good: explicit null check
 if (user && user.email) {
-	sendEmail(user.email);
+    sendEmail(user.email);
 }
 
 // ❌ Risky: may silently skip logic
@@ -59,12 +59,12 @@ user?.email && sendEmail(user.email);
 ```typescript
 // types/env.d.ts
 declare global {
-	namespace NodeJS {
-		interface ProcessEnv {
-			DATABASE_URL: string;
-			NEXT_PUBLIC_API_KEY: string;
-		}
-	}
+    namespace NodeJS {
+        interface ProcessEnv {
+            DATABASE_URL: string;
+            NEXT_PUBLIC_API_KEY: string;
+        }
+    }
 }
 ```
 
@@ -75,8 +75,8 @@ declare global {
 
 ```typescript
 class SafeError extends Error {
-	toJSON() {
-		return { message: this.message }; // no stack traces to client
-	}
+    toJSON() {
+        return { message: this.message }; // no stack traces to client
+    }
 }
 ```

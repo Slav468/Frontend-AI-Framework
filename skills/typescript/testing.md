@@ -18,9 +18,9 @@ Patterns for type-safe testing in TypeScript projects.
 ```typescript
 // ✅ Good: real fixture type
 const mockUser: User = {
-	id: '1',
-	name: 'Alice',
-	email: 'alice@example.com',
+    id: '1',
+    name: 'Alice',
+    email: 'alice@example.com',
 } as const;
 
 // ✅ Good: partial mock with proper typing
@@ -37,12 +37,12 @@ const mockUser = { id: 1 } as any;
 
 ```typescript
 function createMockUser(overrides: Partial<User> = {}): User {
-	return {
-		id: '1',
-		name: 'Test User',
-		email: 'test@example.com',
-		...overrides,
-	};
+    return {
+        id: '1',
+        name: 'Test User',
+        email: 'test@example.com',
+        ...overrides,
+    };
 }
 ```
 

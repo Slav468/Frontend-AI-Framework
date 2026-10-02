@@ -92,6 +92,7 @@ A1 → A2 → A3 → B2 → B1 → C2 → **C1** → D1 → D2 → P1 benchmark
 - [ ] **P1.2** — выполнить реальные baseline-vs-FAIF прогоны через подключённые coding-agent commands. До предоставления/подключения этих команд benchmark намеренно не делает никаких заявлений о превосходстве FAIF.
 
 #
+
 ## P0 — runtime hardening
 
 - [x] **P0 failure-injection matrix** — runtime failure injection now covers `routing`, `context`, `implementation`, `impact-risk`, `verification`, `verifying`, and `reworking`; each checkpoint persists deterministic failure evidence and releases the runtime lock. Added a full matrix regression plus a rework-path fixture.

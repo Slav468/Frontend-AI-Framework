@@ -42,6 +42,7 @@ If a real host coding agent is available, run the adapter smoke test and benchma
 ## 5. Security review
 
 Review:
+
 - command injection boundaries in host-agent adapters;
 - secret handling and environment inheritance;
 - path traversal in project/output arguments;
@@ -56,6 +57,7 @@ Create the release archive only after tests and validators pass. Verify the arch
 ## 7. Release candidate
 
 A release candidate should include:
+
 - source archive;
 - SHA-256;
 - test count;

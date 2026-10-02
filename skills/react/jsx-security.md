@@ -20,18 +20,18 @@ Patterns for writing secure JSX/TSX components.
 import DOMPurify from 'dompurify';
 
 function SafeHtml({ content }: { content: string }) {
-	return (
-		<div
-			dangerouslySetInnerHTML={{
-				__html: DOMPurify.sanitize(content),
-			}}
-		/>
-	);
+    return (
+        <div
+            dangerouslySetInnerHTML={{
+                __html: DOMPurify.sanitize(content),
+            }}
+        />
+    );
 }
 
 // ❌ Avoid: raw user content
 function UnsafeHtml({ content }: { content: string }) {
-	return <div dangerouslySetInnerHTML={{ __html: content }} />;
+    return <div dangerouslySetInnerHTML={{ __html: content }} />;
 }
 ```
 
@@ -43,35 +43,35 @@ function UnsafeHtml({ content }: { content: string }) {
 ```tsx
 // ✅ Good: external link with security attributes
 function ExternalLink({
-	href,
-	children,
+    href,
+    children,
 }: {
-	href: string;
-	children: ReactNode;
+    href: string;
+    children: ReactNode;
 }) {
-	const safeHref = useMemo(() => {
-		try {
-			const url = new URL(href);
-			if (['http:', 'https:'].includes(url.protocol)) {
-				return url.toString();
-			}
-		} catch {
-			return null;
-		}
-		return null;
-	}, [href]);
+    const safeHref = useMemo(() => {
+        try {
+            const url = new URL(href);
+            if (['http:', 'https:'].includes(url.protocol)) {
+                return url.toString();
+            }
+        } catch {
+            return null;
+        }
+        return null;
+    }, [href]);
 
-	if (!safeHref) return null;
+    if (!safeHref) return null;
 
-	return (
-		<a
-			href={safeHref}
-			target='_blank'
-			rel='noopener noreferrer'
-		>
-			{children}
-		</a>
-	);
+    return (
+        <a
+            href={safeHref}
+            target='_blank'
+            rel='noopener noreferrer'
+        >
+            {children}
+        </a>
+    );
 }
 ```
 
@@ -100,9 +100,9 @@ function ExternalLink({
 ```tsx
 // ✅ Good: lazy-loaded, decoded image
 <img
-	src={user.avatarUrl}
-	alt={user.name}
-	loading='lazy'
-	decoding='async'
+    src={user.avatarUrl}
+    alt={user.name}
+    loading='lazy'
+    decoding='async'
 />
 ```

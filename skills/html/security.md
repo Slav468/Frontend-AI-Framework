@@ -18,11 +18,11 @@ Patterns for writing secure HTML that resists common client-side attacks.
 ```html
 <!-- ✅ Good: safe external link -->
 <a
-	href="https://example.com"
-	target="_blank"
-	rel="noopener noreferrer"
+    href="https://example.com"
+    target="_blank"
+    rel="noopener noreferrer"
 >
-	External site
+    External site
 </a>
 ```
 

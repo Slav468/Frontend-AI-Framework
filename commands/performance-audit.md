@@ -3,6 +3,7 @@
 Measure bottlenecks, prioritize evidence-based changes, verify impact.
 
 ## Behavior
+
 1. Load **optimization context** (future `performance.yaml`): skills
    `optimization/performance-audit`, `optimization/core-web-vitals`;
    standards `standards/performance/*`.
@@ -11,11 +12,14 @@ Measure bottlenecks, prioritize evidence-based changes, verify impact.
 4. Report measured before/after, decisions, and remaining risks.
 
 ## Activated by
+
 - `/performance-audit` command; future `performance.yaml`.
 
 ## Resources
+
 - `optimization/performance-audit.md`, `optimization/core-web-vitals.md`
 - `standards/performance/*`
 
 ## Done-when
+
 - Measured baseline → targeted fix → verified improvement, summary written.

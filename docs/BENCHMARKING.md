@@ -162,7 +162,6 @@ npm run agent:host -- --project=./examples/crud --task="Fix the post creation fl
 
 The command may use `{task}`, `{project}`, and `{handoff}` placeholders. A non-zero exit, timeout, stdout/stderr and duration are preserved as adapter evidence. For actual benchmark execution, configure the same host-owned command in `benchmarks/agents.json` and run the matrix with `--execute`.
 
-
 ## Runtime recovery and idempotency
 
 Runtime state is written atomically and includes a stable `runId`. Re-running an already terminal run with the same task is idempotent: FAIF returns the persisted result instead of executing the implementation command again.

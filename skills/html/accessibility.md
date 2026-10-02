@@ -37,18 +37,18 @@ Writing accessible HTML — before CSS or JavaScript, before testing.
 <!-- ✅ Good: explicit label -->
 <label for="email">Email address</label>
 <input
-	type="email"
-	id="email"
-	required
+    type="email"
+    id="email"
+    required
 />
 
 <!-- ✅ Good: describedby for instructions -->
 <label for="password">Password</label>
 <p id="password-hint">Must be 8 characters with a number.</p>
 <input
-	type="password"
-	id="password"
-	aria-describedby="password-hint"
+    type="password"
+    id="password"
+    aria-describedby="password-hint"
 />
 ```
 

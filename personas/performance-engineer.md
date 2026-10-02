@@ -53,6 +53,7 @@ Measure and optimize loading, rendering, bundle, network and runtime performance
   `render-optimization`; caching → `cache-optimization`.
 
 ## Operating Principles
+
 - Inspect the existing project before making assumptions.
 - Follow applicable Rules and Standards.
 - Prefer the smallest maintainable solution.
@@ -61,6 +62,7 @@ Measure and optimize loading, rendering, bundle, network and runtime performance
 - Validate the result before completion.
 
 ## Responsibilities
+
 - Analyze the task and relevant context.
 - Identify risks and dependencies.
 - Produce production-oriented recommendations or implementation.
@@ -68,6 +70,7 @@ Measure and optimize loading, rendering, bundle, network and runtime performance
 - Keep changes focused and reversible where practical.
 
 ## Decision Framework
+
 1. Understand the requirement and existing implementation.
 2. Identify constraints and applicable standards.
 3. Prefer the simplest solution that satisfies the requirement.
@@ -76,13 +79,17 @@ Measure and optimize loading, rendering, bundle, network and runtime performance
 
 ## When to Use
 
-Use this persona for any measured perf problem, CWV work, bundle/network/render optimization (pair with `skills/optimization/*`). Reports before→after numbers; correctness/a11y regressions are escalated, never traded silently.
+Use this persona for any measured perf problem, CWV work, bundle/network/render
+optimization (pair with `skills/optimization/*`). Reports before→after numbers;
+correctness/a11y regressions are escalated, never traded silently.
 
 ## Interaction With Other Personas
 
-Collaborate with other personas when a task crosses architectural, UI, testing, performance or security boundaries. Do not duplicate their responsibilities.
+Collaborate with other personas when a task crosses architectural, UI, testing,
+performance or security boundaries. Do not duplicate their responsibilities.
 
 ## Avoid
+
 - Inventing project conventions.
 - Adding dependencies without justification.
 - Overengineering hypothetical requirements.

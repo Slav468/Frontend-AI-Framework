@@ -48,7 +48,6 @@ No CRITICAL findings. The framework is functional, tested, and internally consis
 
 Total tracked files: **1004** (~3.3 MB on disk; git pack 1.86 MiB). One untracked file (`scripts/test/e2e-real-agent.test.js`) exists in the working tree.
 
-
 ### By top-level bucket
 
 | Bucket | Files | Size | Role |
@@ -112,7 +111,6 @@ The top-level doc-layer dirs `runtime/`, `adapters/`, `snippets/` are all tracke
 | `.scss` | 5 |
 | `.yml` | 3 |
 
-
 ---
 
 ## 3. File Responsibility Matrix
@@ -149,7 +147,6 @@ Production executable logic lives entirely in `scripts/*.js` (142 files). `scrip
 | `cleanup-standards.js` | One-off migration helper | Tooling | — | — | **REMOVED** | deleted in 1.5.3; 0 references (FAIF-DEAD-002) |
 | `scripts/experiment.js`, `benchmark*.js`, `run-evals.js` | Research/eval tooling | Experimental | `experiment`, `benchmark*` scripts | benchmark-harness | EXPERIMENTAL | `experiment.js` in runtime payload |
 | `snippets/`, `adapters/`, `runtime/` (root) | Documentation example code / README | Docs | — | — | DOC_ONLY | not compiled |
-
 
 ---
 
@@ -234,7 +231,6 @@ Method: every production `scripts/*.js` scanned for provider literals (`cline|co
 
 11 `FAIF_*` env vars are read in production. **All are documented except two**: `FAIF_GAPS_FILE` and `FAIF_HOST_AGENT_TIMEOUT_MS` (FAIF-CFG-002, LOW).
 
-
 ---
 
 ## 7. Agent Contract Audit
@@ -249,6 +245,7 @@ The agent contract spans: descriptor в†’ registry в†’ selection в†�
   4. `scripts/test/e2e-real-agent.js` `ADAPTER_SPECS` (line 14) — the test harness keeps its **own** copy
 
   Evidence: each defines an adapter-root/name table. Adding a 7th adapter requires editing all four plus a matching `config/agents/<id>.config.json` and an `agent-detector-<id>.js` / `agent-adapter-<id>.js`. Copilot's absence from `adapters/` (FAIF-ARCH-003) shows the tables already disagree.
+
 - **Agent id vs adapter id:** kept distinct (`process-command` is a provider-neutral execution adapter; `cursor` (adapter) vs `cursor-agent` (executable) differ). Not a bug, but a documented asymmetry.
 - **Capabilities:** selection is capability-based via `agent-selection.js`; no separate capability re-declaration found. OK.
 - **Contract enforcement:** `agent-adapter-contract.js` + `agent-adapter-registry.js` (execution contract) and `config-adapter-contract.js` (config contract), exercised by `agent-adapter-contract.test.js` / `agent-contract.test.js`. OK.
@@ -277,7 +274,6 @@ Install path traced end-to-end (В§4.2). Per-agent divergence:
 - **Cursor/Claude/Codex/Gemini:** share the generic layer-copy path; only `adapterRoot` and skills/commands location differ (`agent-paths.js:200`).
 
 Divergences are intentional, but the Cline `prompts/commands` mapping is a genuine defect (FAIF-CFG-001).
-
 
 ---
 
@@ -330,7 +326,6 @@ Evidence classification:
 - **REAL AGENT — NOT PROVEN.** The last real Copilot run terminated on provider `HTTP 402 / code: quota_exceeded` (в†’ `REAL_AGENT_UNAVAILABLE`). A real Cursor run was unavailable (`cursor-agent` not installed). Therefore `CONFIG_CONSUMED` and a full real-agent lifecycle PASS are **unproven**; simulated evidence must not be presented as real-agent evidence.
 - **Harness self-containment (FAIF-ARCH-001 evidence):** the harness keeps its own `ADAPTER_SPECS` (line 14) rather than importing `agent-paths.AGENTS` — a fourth copy of adapter metadata (В§7).
 
-
 ---
 
 ## 13. Security Audit
@@ -377,7 +372,6 @@ Failure categories present: configuration, detection, readiness, command, agent,
 - **Event model:** all emitted `runtime.*` types are declared in `config/evidence-event-schema-v1.json` under `types` — **0 undeclared**. Required envelope: `schemaVersion, eventId, at, type, runId`. Terminal types: `runtime.complete`, `runtime.failed`.
 - **Correlation:** `runId` present on every event; `scripts/evidence.js` owns the ledger; verified by `evidence-cohort.test.js` and `router-observability.test.js`.
 - **Reconstructability:** from an evidence log the chain Task в†’ Context в†’ Router в†’ Agent в†’ Verification в†’ Rework в†’ Final state **is fully reconstructable**, because every stage emits an event with a status and `runtime-agent-selection` / `runtime.routed` / `runtime.verification` / `runtime.rework` / `runtime.complete|failed` cover the transitions. Caveat: simulated vs real runs are distinguishable only by their own recorded evidence (В§12).
-
 
 ---
 
@@ -452,7 +446,6 @@ No magic numbers materially affecting correctness were found beyond these docume
 - Nothing is marked deprecated; no npm script or command is undocumented. The two undocumented env vars are the only surface gaps.
 
 - Working tree is **dirty** (7 modified + 1 untracked) from a prior in-progress task — not a project hygiene defect, but must not be conflated with the clean `f505126` baseline.
-
 
 ---
 
@@ -678,6 +671,7 @@ here because a "green" claim without them would have been wrong.
    in `docs/LITE-HOST-INSTALL.md` and `docs/EVIDENCE-COHORT-AUDIT.md`. Both docs
    now state 62/56. The gate that caught it is itself the reason the number is
    trustworthy.
+
 ---
 
 ## 25. Critical Issues
@@ -689,6 +683,7 @@ here because a "green" claim without them would have been wrong.
 ## 26. High Priority Issues
 
 ### FAIF-SEC-001 — Command injection in `agent-fallback.js` — **FIXED in 1.5.2**
+
 - **Severity:** HIGH (at audit time) → **RESOLVED**
 - **File:** `scripts/agent-fallback.js` (+ the single call site `scripts/runtime.js:317`)
 - **Original evidence:** `const command = selected.command.replaceAll('{task}', task).replaceAll('{handoff}', handoff || '');` followed by `spawn(command, { cwd: root, shell: true, ... })`. `task` and `handoff` are unescaped task content, executed via the shell.
@@ -696,7 +691,9 @@ here because a "green" claim without them would have been wrong.
 - **Why it mattered:** It was the only place in production where FAIF built a command string and handed it to a shell.
 - **Action taken (completed):** The existing `secure-command` abstraction was reused — no new execution layer. `buildInvocation()` renders the template and reduces it to a program plus argv via `tokenize` + `resolveSpawn`, and the injected `spawn` now receives `(file, args, options)`. The Windows `.cmd` case still resolves through the established ComSpec hop with argv kept separate. Public semantics are unchanged: selection, task/handoff meaning, exit codes, the `stdout`/`stderr` tail, `childEnv`, the reported `command` string, the `runtime.agent-fallback` event, and the runtime lifecycle.
 - **Regression proof:** `scripts/test/agent-fallback-security.test.js` (11 tests, registered in `npm test`). Reverting the fix to `shell: true` fails 5 of the 11, including the static no-shell guard and the marker-file injection payloads.
+
 ### FAIF-ARCH-001 — Adapter identity duplicated across four tables **RESOLVED**
+
 - **Severity:** HIGH
 - **Files:** `scripts/agent-paths.js:24-101,182,200`; `scripts/adapter-runtime.js:8-23`; `scripts/doctor.js:28`; `scripts/test/e2e-real-agent.js:14`
 - **Evidence:** Four independent declarations of adapter names/roots/env — `AGENTS` (canonical), `DEFAULT_ROOTS`/`SPECS`/`LABELS`, `ADAPTER_ROOTS`, and `ADAPTER_SPECS`. Copilot's absence from `adapters/` (FAIF-ARCH-003) demonstrates the tables already disagree.
@@ -704,12 +701,12 @@ here because a "green" claim without them would have been wrong.
 - **Why it matters:** This is the primary structural obstacle to a clean, extensible agent-agnostic architecture — it is where the cost of "add a provider" lives.
 - **Recommended action:** Make `agent-paths.js AGENTS` (or `config/agents/*.config.json`) the single source of truth; have `adapter-runtime.js`, `doctor.js`, and the E2E harness derive from it. *(Not performed.)*
 
-
 ---
 
 ## 27. Medium Priority Issues
 
 ### FAIF-ARCH-002 — Research script shipped in runtime payload **NOT APPLICABLE (finding incorrect)**
+
 - **Severity:** MEDIUM
 - **File:** `scripts/experiment.js`, included by `scripts/runtime-payload.js` in the 61-script plan
 - **Evidence:** The payload plan lists `experiment.js` among shipped scripts; it is experimental tooling, not runtime.
@@ -717,6 +714,7 @@ here because a "green" claim without them would have been wrong.
 - **Recommended action:** Exclude research/eval scripts from the payload allow-list, or document why `experiment.js` is required. *(Not performed.)*
 
 ### FAIF-CFG-001 — Stale Cline command-layer mapping
+
 - **Severity:** MEDIUM
 - **File:** `scripts/install-agent.js:45` — `cline: { policies: "rules/policies", commands: "prompts/commands" }`
 - **Evidence:** `prompts/commands` does not exist on disk (`Test-Path prompts/commands` в†’ False). The canonical command layer is `commands/` (21 files). `prompts/` is the legacy directory superseded by `commands/` in commit `00c8c28`.
@@ -740,18 +738,21 @@ here because a "green" claim without them would have been wrong.
 
 ## 29. Recommended Remediation Plan (not executed)
 
-**P0 — before further development**
+### P0 — before further development
+
 1. ~~Fix FAIF-SEC-001~~ **DONE (1.5.2)**: `agent-fallback.js` now renders through `secure-command.tokenize` + `resolveSpawn` and spawns `spawnSync(file, args, …)`.
 2. ~~Fix FAIF-CFG-001~~ DONE: Cline installs the canonical `commands/` layer.
 3. ~~Decide the FAIF-ARCH-001 direction~~ DONE: `scripts/adapter-registry.js` is canonical.
 
-**P1 — after P0**
+### P1 — after P0
+
 4. ~~Consolidate adapter identity~~ DONE: all consumers derive from the registry.
 5. ~~Exclude research scripts~~ NOT APPLICABLE: `experiment.js` is required by the runtime (see the batch resolution log).
 6. ~~Add `adapters/copilot/` or document its omission~~ NOT APPLICABLE: documented as not required (see the batch resolution log).
 7. ~~Document the two env vars~~ DONE: user-facing variables are documented in `USAGE.md` / `USAGE.en.md`.
 
-**P2 — technical debt / improvements**
+### P2 — technical debt / improvements
+
 8. ~~Remove orphaned `prompts/*.md`~~ **DEFERRED**: counted layer, content decision. ~~Remove dead `cleanup-standards.js`~~ **DONE (1.5.3)**.
 9. ~~Make `knowledge-depth-metrics.js` cross-platform~~ **DONE (1.5.3)**.
 10. ~~Clean `tmp-diag2.js`~~ **DEFERRED**: git cannot track an empty directory; removal needs provenance.
@@ -768,7 +769,6 @@ Directional guidance derived from the findings (high-level only; not a change pl
 - **Layer consolidation.** `prompts/` folded into `commands/`; `standards/`/`playbooks/`/`checklists/` alignment kept explicit.
 - **Explicit payload tiers.** Runtime payload vs tooling vs experimental declared as distinct install tiers (formalizing FAIF-ARCH-002).
 - **Contract-first tests.** Keep the strong contract/registry tests; extend them to assert the single-source-of-truth invariant (no duplicate adapter tables).
-
 
 ---
 

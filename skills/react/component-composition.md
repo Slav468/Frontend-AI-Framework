@@ -21,21 +21,21 @@ Patterns for composing React/TSX components effectively.
 
 ```tsx
 function DataProvider<T>({
-	children,
+    children,
 }: {
-	children: (data: T) => ReactNode;
-	source: string;
+    children: (data: T) => ReactNode;
+    source: string;
 }) {
-	const [data, setData] = useState<T | null>(null);
-	useEffect(() => {
-		fetchData(source).then(setData);
-	}, [source]);
-	return children(data);
+    const [data, setData] = useState<T | null>(null);
+    useEffect(() => {
+        fetchData(source).then(setData);
+    }, [source]);
+    return children(data);
 }
 
 // Usage
 <DataProvider source='/api/user'>
-	{(user) => (user ? <UserProfile user={user} /> : <Loading />)}
+    {(user) => (user ? <UserProfile user={user} /> : <Loading />)}
 </DataProvider>;
 ```
 
@@ -43,29 +43,29 @@ function DataProvider<T>({
 
 ```tsx
 function Card({
-	title,
-	children,
-	footer,
+    title,
+    children,
+    footer,
 }: {
-	title: ReactNode;
-	children: ReactNode;
-	footer?: ReactNode;
+    title: ReactNode;
+    children: ReactNode;
+    footer?: ReactNode;
 }) {
-	return (
-		<div className='card'>
-			<header>{title}</header>
-			<main>{children}</main>
-			{footer && <footer>{footer}</footer>}
-		</div>
-	);
+    return (
+        <div className='card'>
+            <header>{title}</header>
+            <main>{children}</main>
+            {footer && <footer>{footer}</footer>}
+        </div>
+    );
 }
 
 // Usage
 <Card
-	title='Welcome'
-	footer={<Button>Continue</Button>}
+    title='Welcome'
+    footer={<Button>Continue</Button>}
 >
-	<p>Content goes here</p>
+    <p>Content goes here</p>
 </Card>;
 ```
 
@@ -73,44 +73,44 @@ function Card({
 
 ```tsx
 const Tabs = ({
-	children,
-	defaultValue,
+    children,
+    defaultValue,
 }: {
-	children: ReactNode;
-	defaultValue: string;
+    children: ReactNode;
+    defaultValue: string;
 }) => {
-	const [value, setValue] = useState(defaultValue);
-	return (
-		<TabsContext.Provider value={{ value, setValue }}>
-			<div className='tabs'>{children}</div>
-		</TabsContext.Provider>
-	);
+    const [value, setValue] = useState(defaultValue);
+    return (
+        <TabsContext.Provider value={{ value, setValue }}>
+            <div className='tabs'>{children}</div>
+        </TabsContext.Provider>
+    );
 };
 
 Tabs.List = function TabsList({ children }: { children: ReactNode }) {
-	return <div className='tabs-list'>{children}</div>;
+    return <div className='tabs-list'>{children}</div>;
 };
 
 Tabs.Tab = function TabsTab({
-	value,
-	children,
+    value,
+    children,
 }: {
-	value: string;
-	children: ReactNode;
+    value: string;
+    children: ReactNode;
 }) {
-	const { setValue } = useContext(TabsContext);
-	return <button onClick={() => setValue(value)}>{children}</button>;
+    const { setValue } = useContext(TabsContext);
+    return <button onClick={() => setValue(value)}>{children}</button>;
 };
 
 Tabs.Panel = function TabsPanel({
-	value,
-	children,
+    value,
+    children,
 }: {
-	value: string;
-	children: ReactNode;
+    value: string;
+    children: ReactNode;
 }) {
-	const { value: currentValue } = useContext(TabsContext);
-	return currentValue === value ? <div>{children}</div> : null;
+    const { value: currentValue } = useContext(TabsContext);
+    return currentValue === value ? <div>{children}</div> : null;
 };
 ```
 
@@ -125,17 +125,17 @@ Tabs.Panel = function TabsPanel({
 ```tsx
 // ✅ Good: destructured defaults
 function Button({
-	variant = 'primary',
-	size = 'md',
-	...props
+    variant = 'primary',
+    size = 'md',
+    ...props
 }: ButtonProps = {}) {
-	// ...
+    // ...
 }
 
 // ❌ Avoid: defaultProps (deprecated in function components)
 Button.defaultProps = {
-	variant: 'primary',
-	size: 'md',
+    variant: 'primary',
+    size: 'md',
 };
 ```
 
@@ -145,12 +145,12 @@ Button.defaultProps = {
 
 ```tsx
 const Input = forwardRef<HTMLInputElement, InputProps>(
-	({ className, ...props }, ref) => (
-		<input
-			ref={ref}
-			className={className}
-			{...props}
-		/>
-	),
+    ({ className, ...props }, ref) => (
+        <input
+            ref={ref}
+            className={className}
+            {...props}
+        />
+    ),
 );
 ```

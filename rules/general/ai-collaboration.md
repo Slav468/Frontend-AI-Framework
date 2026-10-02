@@ -18,6 +18,17 @@ How Cline should work alongside a human developer inside the editor.
 - Ask before installing new dependencies, changing build config, or modifying CI/CD.
 - Auto-approve only safe, reversible actions (reading files, running tests, linting).
 
+## Leave the Workspace as You Found It
+
+- Delete every temporary file you created — scratch scripts, probe fixtures,
+  patched copies, generated reports. Cleanup is part of the task, not a
+  follow-up, and it is not conditional on finishing cleanly.
+- Prefer not to create the file: `node -e` or the test suite's `makeTmp` /
+  `fixtureScript` helpers leave nothing behind by design.
+- Never delete a file you did not create. Someone else's untracked draft stays.
+- `git status --short` is part of the completion gate: every untracked entry is
+  either removed or named in the summary.
+
 ## Transparency
 
 - State explicitly when you're unsure or making an assumption.

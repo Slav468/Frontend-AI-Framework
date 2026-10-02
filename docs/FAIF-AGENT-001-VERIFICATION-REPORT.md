@@ -82,20 +82,22 @@ in `config/agent-installation-v1.json`. Criterion 2 is to be derived from
 satisfied in part: no agent CLI is installed in this environment, so live provider
 consumption stays unverifiable (`CONFIG_CONSUMED` BLOCKED) and is reported as such.
 
-
 ## Follow-up: test-server isolation fix (2026-09-28)
 
 ### Change
+
 - `scripts/dev.js` now accepts `PORT` from the environment (default remains `3000`).
 - Browser auto-open can be disabled with `FAIF_NO_OPEN_BROWSER=1`; normal interactive behavior is unchanged by default.
 - The HTTP smoke test now uses a process-derived high port and disables browser launch, avoiding fixed-port collisions and desktop opener side effects.
 
 ### Verification
+
 - `node --check scripts/dev.js` — PASS.
 - `node --check scripts/test/run-tests.js` — PASS.
 - Focused `dev.js starts an HTTP server` test — 1/1 PASS.
 - Full `npm test` — NOT PASS / NOT COMPLETE: timed out after test 34 output, before TAP reported the HTTP test result. The isolated test passes, so the full-suite interaction remains unresolved.
 
 ### Scope limitations
+
 - No real Cline/Copilot/Cursor process was invoked; `CONFIG_CONSUMED` remains unverified.
 - `.agent` remains a documented scaffold, not yet the single canonical source. A safe migration requires converting producers, installers, validators, and references together; duplicating existing source files was intentionally avoided.

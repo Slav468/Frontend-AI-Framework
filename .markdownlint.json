@@ -1,0 +1,47 @@
+{
+  "default": true,
+
+  "MD013": {
+    "line_length": 150,
+    "code_blocks": true,
+    "tables": true,
+    "headings": true,
+    "strict": false
+  },
+
+  "MD024": {
+    "siblings_only": true
+  },
+
+  "MD033": {
+    "allowed_elements": [
+      "a",
+      "b",
+      "br",
+      "code",
+      "details",
+      "div",
+      "em",
+      "i",
+      "img",
+      "kbd",
+      "p",
+      "span",
+      "strong",
+      "sub",
+      "summary",
+      "sup",
+      "table",
+      "tbody",
+      "td",
+      "tfoot",
+      "th",
+      "thead",
+      "tr",
+      "u"
+    ]
+  },
+
+  "MD044": false,
+  "MD043": false
+}

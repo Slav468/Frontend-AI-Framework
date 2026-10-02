@@ -40,6 +40,7 @@ const VALIDATORS = [
   { name: "simcheck",  script: "simcheck.js",   args: [] },
   { name: "linkcheck", script: "linkcheck.js",  args: [] },
   { name: "stylecheck", script: "stylecheck.js", args: [] },
+  { name: "workspace",  script: "workspace-check.js", args: [] },
   { name: "evals",     script: "evals-check.js", args: [] },
   { name: "evals-stale", script: "evals-staleness.js", args: [] },
   { name: "regression", script: "regression.js", args: ["validate"] },

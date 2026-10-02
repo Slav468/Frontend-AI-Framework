@@ -26,12 +26,12 @@ Strategies for testing JavaScript code effectively.
 ```javascript
 // ✅ Good: descriptive test name
 it('returns zero for empty input', () => {
-	expect(sum([])).toBe(0);
+    expect(sum([])).toBe(0);
 });
 
 // ❌ Avoid: vague names
 it('works', () => {
-	// ...
+    // ...
 });
 ```
 

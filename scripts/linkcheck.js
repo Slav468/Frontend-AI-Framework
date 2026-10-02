@@ -22,6 +22,7 @@
 // Usage: node scripts/linkcheck.js
 // Exit 0 = clean, 1 = broken links found.
 
+const { execFileSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 
@@ -32,16 +33,76 @@ const SCAN_DIRS = [
   "policies", "personas", "playbooks", "prompts", "rules", "skills",
   "snippets", "standards", "templates", "workflows",
 ];
-const ROOT_FILES = ["README.md", "CHANGELOG.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md"];
+// Root documents, derived from git rather than listed. See the note in
+// mdcheck.js: a hardcoded list is how CONTRIBUTING, CODE_OF_CONDUCT, USAGE and
+// the audit reports ended up unchecked — none of them are inside SCAN_DIRS.
+// The same fallback applies: this gate must work outside a git repository.
+let ROOT_FILES = [];
+try {
+  ROOT_FILES = execFileSync("git", ["ls-files", "-z", "--", "*.md"], {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: 8 << 20,
+  })
+    .split("\0")
+    .filter((f) => f && !f.includes("/"));
+} catch {
+  ROOT_FILES = ["README.md", "CHANGELOG.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md"];
+}
 const SKIP_SUBTREE = path.join("docs", "foundation");
 
 const EXTERNAL = /^[a-zA-Z][a-zA-Z0-9+.-]*:|^\/\//;
 
+// Blank out fenced code blocks, line by line, keeping the line count intact so a
+// later problem is still reported against the line the author actually wrote.
+//
+// This used to be a regex that matched ``` only, and it was wrong twice over.
+// It ignored ~~~, so the contents of a tilde fence were scanned as prose — a
+// link written as an example inside one was reported as broken. And it replaced
+// the whole block with a single space, collapsing the newlines, which left the
+// line-oriented reader in collectAnchors free-ranging over a mangled string.
+//
+// Tracked per CommonMark, the same way scripts/mdcheck.js tracks it: the closing
+// fence carries the same character as the opener and is at least as long, so ```
+// cannot close ```` and a backtick fence is never closed by a tilde one. The
+// old code compared neither, which misread every fence after the first.
 function stripFences(raw) {
-  return raw.replace(/```[\s\S]*?(?:```|$)/g, " ");
+  const lines = raw.split(/\r?\n/);
+  let fenceChar = "";
+  let fenceLen = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const fm = lines[i].trim().match(/^(`{3,}|~{3,})(.*)$/);
+    if (fm) {
+      const ch = fm[1][0];
+      const len = fm[1].length;
+      const info = fm[2].trim();
+      if (!fenceChar) {
+        fenceChar = ch;
+        fenceLen = len;
+      } else if (ch === fenceChar && len >= fenceLen && info === "") {
+        fenceChar = "";
+        fenceLen = 0;
+      }
+    }
+    // The marker is part of the fenced region, both the opening and the closing
+    // one. Leaving a closing ``` in the text changes how many backticks are left
+    // over, which re-pairs stripInline below and uncovers the code spans it was
+    // meant to hide — a real regression, found by CHANGELOG.md's `[](...)`.
+    if (fenceChar || fm) lines[i] = "";
+  }
+  return lines.join("\n");
 }
+// Inline code spans, blanked per line.
+//
+// Pairs backticks on the whole document at once and an odd count anywhere —
+// one stray backtick in a table cell like `` ` `` — shifts every later pair, and
+// prose that was never in code comes back as if it were a link. Confining the
+// pairing to a line keeps that damage local, and it is where a span is anyway.
 function stripInline(raw) {
-  return raw.replace(/`[^`]*`/g, " ");
+  return raw
+    .split(/\r?\n/)
+    .map((line) => line.replace(/`[^`]*`/g, " "))
+    .join("\n");
 }
 
 // GitHub-style heading slug: lowercase, punctuation stripped (except - and _),
@@ -61,12 +122,13 @@ function collectAnchors(file) {
   if (!fs.existsSync(file)) return anchors;
   const raw = fs.readFileSync(file, "utf8");
   const text = stripFences(raw);
-  let inFence = false;
   const counts = {};
+  // No fence toggle here: stripFences already blanked every fenced region. A
+  // second tracker is not free — when the two disagreed, headings inside a
+  // ``` block were collected as if they were real, and the anchors they
+  // produced never matched anything a reader could actually link to.
   for (const line of text.split(/\r?\n/)) {
     const t = line.trim();
-    if (/^(`{3,}|~{3,})/.test(t)) { inFence = !inFence; continue; }
-    if (inFence) continue;
     const h = t.match(/^#{1,6}\s+(.+?)\s*#*\s*$/);
     if (h) {
       const slug = headingSlug(h[1]);
