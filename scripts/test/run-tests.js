@@ -4635,3 +4635,71 @@ test("MD060-4 a file that aligns one table must align all of them", () => {
 });
 
 // --- the report's numbers must match the tree. A module grows whenever it is
+// --- "columns must be even" covers the data rows, not just the separator. A
+// table whose separator matches its header and whose body does not is the shape
+// this missed: it renders misaligned and every check above said it was fine.
+test("MD060-5 a data row wider than its column is reported", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.mkdirSync(path.join(tmp, "docs"), { recursive: true });
+  // Separator and header agree on every column; only the last row is too wide.
+  fs.writeFileSync(
+    path.join(tmp, "docs", "t.md"),
+    [
+      "# T",
+      "",
+      "| a     | b   |",
+      "| ----- | --- |",
+      "| ok    | x   |",
+      "| A MUCH LONGER ROW | x   |",
+      "",
+    ].join("\n"),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.match(r.stdout, /MD060/, "an over-wide data row must be reported: " + r.stdout);
+});
+
+test("MD060-6 a data row narrower than its column is reported", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.mkdirSync(path.join(tmp, "docs"), { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "docs", "t.md"),
+    [
+      "# T",
+      "",
+      "| a          | b   |",
+      "| ---------- | --- |",
+      "| ok         | x   |",
+      "| short | y   |",
+      "",
+    ].join("\n"),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.match(r.stdout, /MD060/, "an under-wide data row must be reported too: " + r.stdout);
+});
+
+test("MD060-7 a table whose rows all match passes", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.mkdirSync(path.join(tmp, "docs"), { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "docs", "t.md"),
+    [
+      "# T",
+      "",
+      "| a     | b   |",
+      "| ----- | --- |",
+      "| ok    | x   |",
+      "| also  | yy  |",
+      "",
+    ].join("\n"),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.doesNotMatch(r.stdout, /MD060/, "an even table must pass: " + r.stdout);
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is

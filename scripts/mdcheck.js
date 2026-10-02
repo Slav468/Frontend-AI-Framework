@@ -477,6 +477,26 @@ function check(p) {
       }
       break; // one report per separator is enough to point at the table
     }
+
+    // The data rows, which were not checked at all. A table can have a
+    // separator matching its header perfectly and still contain a row that is
+    // wider than its column — that renders misaligned and is exactly what
+    // "columns must be even" means. Measured against the separator, since
+    // that is the column's declared width.
+    for (let j = i + 1; j < textLines.length; j++) {
+      const row = textLines[j];
+      if (!isTableRow(row.text) || isSeparator(row.text)) break;
+      if (columnCount(row.text) !== cols) continue; // column mismatch, reported above
+      for (let c = 0; c < cols; c++) {
+        if (cellWidth(row, c) === cellWidth(sep, c)) continue;
+        if (!md060Baseline(p, md060Table, c)) {
+          problems.push(
+            `${p}:${row.ln} table column ${c + 1} not aligned (MD060): row ${cellWidth(row, c)} vs column ${cellWidth(sep, c)}`,
+          );
+        }
+        break; // one report per row points at the table
+      }
+    }
   }
 
   for (const [tag, n] of Object.entries(tagStack)) {
