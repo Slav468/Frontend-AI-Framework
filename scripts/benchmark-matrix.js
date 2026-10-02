@@ -27,11 +27,19 @@ function runtimeEvidence(project) {
   const stateFile = path.join(project, RUNTIME_CONFIG.stateFile);
   const eventsFile = path.join(project, RUNTIME_CONFIG.eventsFile);
   let state = null; let events = [];
-  try { if (fs.existsSync(stateFile)) state = load(stateFile); } catch {}
-  try { if (fs.existsSync(eventsFile)) events = fs.readFileSync(eventsFile,'utf8').split('\n').filter(Boolean).map(x=>JSON.parse(x)); } catch {}
+  // "There is no state file" and "the state file exists but cannot be parsed" are
+  // different facts about a run. Swallowing both made a crash-truncated state
+  // report exactly what a never-run baseline reports — runId null, zero events —
+  // so a broken FAIF arm was indistinguishable from a baseline arm, which is the
+  // one comparison the matrix exists to make.
+  const unreadable = [];
+  try { if (fs.existsSync(stateFile)) state = load(stateFile); }
+  catch (err) { unreadable.push(`state: ${err.message}`); }
+  try { if (fs.existsSync(eventsFile)) events = fs.readFileSync(eventsFile,'utf8').split('\n').filter(Boolean).map(x=>JSON.parse(x)); }
+  catch (err) { unreadable.push(`events: ${err.message}`); }
   const runId = state?.runId || null;
   const correlated = runId ? events.filter(e => e.runId === runId) : [];
-  return { runId, stateSchemaVersion: state?.schemaVersion ?? null, eventCount: correlated.length, hasStart: correlated.some(e=>e.type==='runtime.start'), hasRouted: correlated.some(e=>e.type==='runtime.routed'), hasComplete: correlated.some(e=>e.type==='runtime.complete'), hasFailed: correlated.some(e=>e.type==='runtime.failed') };
+  return { runId, stateSchemaVersion: state?.schemaVersion ?? null, eventCount: correlated.length, hasStart: correlated.some(e=>e.type==='runtime.start'), hasRouted: correlated.some(e=>e.type==='runtime.routed'), hasComplete: correlated.some(e=>e.type==='runtime.complete'), hasFailed: correlated.some(e=>e.type==='runtime.failed'), unreadable };
 }
 function avg(xs) { const v = xs.filter(Number.isFinite); return v.length ? Number((v.reduce((a,b)=>a+b,0)/v.length).toFixed(2)) : null; }
 function median(xs) { const v = xs.filter(Number.isFinite).sort((a,b)=>a-b); if (!v.length) return null; const m=Math.floor(v.length/2); return v.length%2?v[m]:Number(((v[m-1]+v[m])/2).toFixed(2)); }
