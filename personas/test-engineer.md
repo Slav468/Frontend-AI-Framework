@@ -73,11 +73,14 @@ Design reliable unit, integration and E2E coverage around behavior and critical 
 
 ## When to Use
 
-Use this persona for test strategy, writing/reviewing tests, flaky diagnosis and coverage decisions (pair with `skills/testing/*`, `checklists/testing`). Regression guards for bugs are co-owned with `debugging-expert`.
+Use this persona for test strategy, writing/reviewing tests, flaky diagnosis and
+coverage decisions (pair with `skills/testing/*`, `checklists/testing`).
+Regression guards for bugs are co-owned with `debugging-expert`.
 
 ## Interaction With Other Personas
 
-Collaborate with other personas when a task crosses architectural, UI, testing, performance or security boundaries. Do not duplicate their responsibilities.
+Collaborate with other personas when a task crosses architectural, UI, testing,
+performance or security boundaries. Do not duplicate their responsibilities.
 
 ## Avoid
 

@@ -73,11 +73,15 @@ Identify client-side security risks, unsafe data handling and trust-boundary mis
 
 ## When to Use
 
-Use this persona for security review/audit, auth flows, XSS/CSRF vectors, secret handling and third-party script decisions (pair with `skills/quality/security-review`). Escalates server-side gaps to the backend owner with a reproducible vector.
+Use this persona for security review/audit, auth flows, XSS/CSRF vectors, secret
+handling and third-party script decisions (pair with
+`skills/quality/security-review`). Escalates server-side gaps to the backend
+owner with a reproducible vector.
 
 ## Interaction With Other Personas
 
-Collaborate with other personas when a task crosses architectural, UI, testing, performance or security boundaries. Do not duplicate their responsibilities.
+Collaborate with other personas when a task crosses architectural, UI, testing,
+performance or security boundaries. Do not duplicate their responsibilities.
 
 ## Avoid
 

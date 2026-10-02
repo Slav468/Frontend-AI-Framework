@@ -101,13 +101,30 @@ These are house rules, not Markdown requirements, and the config in
 ## Scope of these rules
 
 1. **New documents follow these rules in full**, without exception.
-2. **Existing documents are corrected when they are worked on**, not in a sweep.
+2. **Existing documents are rewritten in full when they are worked on**, not
+   patched in place. Touching a file at all commits you to bringing the whole
+   file up to these rules in the same change: every table aligned, every fence
+   carrying a language, every heading nesting correctly. Correcting one line
+   leaves the file half-converted, which is worse than leaving it alone —
+   the next reader cannot tell which parts are current and which are legacy,
+   and no gate can tell either.
+
    Reformatting a file nobody asked about produces a diff nobody can review,
-   which is the opposite of the diff-hygiene rules above.
+   which is the opposite of the diff-hygiene rules above. The two rules are not
+   in tension: the work is scoped to files you are already changing, and within
+   a file it is complete.
+
 3. A sweep over many files is justified only when the change is mechanical and
    reviewable in one pass. Re-aligning 185 tables was reverted for exactly this
    reason: it closed nothing, it lengthened 217 lines, and it broke a test that
    asserts on text the rewrite had moved.
+
+4. **A document's own convention survives.** Full rewrite does not mean
+   imposing a style the file does not use. A document whose tables all carry a
+   compact `| --- |` separator keeps it; `mdcheck` reads that as the file's
+   convention and does not demand alignment it never had. Read-only historical
+   reports are the clearest case: reformatting one changes no present-tense
+   fact and buries the record it exists to keep.
 
 ## Framework files (skills, rules, standards, templates)
 

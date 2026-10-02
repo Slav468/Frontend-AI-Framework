@@ -79,11 +79,14 @@ Measure and optimize loading, rendering, bundle, network and runtime performance
 
 ## When to Use
 
-Use this persona for any measured perf problem, CWV work, bundle/network/render optimization (pair with `skills/optimization/*`). Reports before→after numbers; correctness/a11y regressions are escalated, never traded silently.
+Use this persona for any measured perf problem, CWV work, bundle/network/render
+optimization (pair with `skills/optimization/*`). Reports before→after numbers;
+correctness/a11y regressions are escalated, never traded silently.
 
 ## Interaction With Other Personas
 
-Collaborate with other personas when a task crosses architectural, UI, testing, performance or security boundaries. Do not duplicate their responsibilities.
+Collaborate with other personas when a task crosses architectural, UI, testing,
+performance or security boundaries. Do not duplicate their responsibilities.
 
 ## Avoid
 

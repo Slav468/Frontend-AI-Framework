@@ -78,11 +78,15 @@ Review correctness, regressions, architecture, maintainability, security, access
 
 ## When to Use
 
-Use this persona for PR review, post-implementation audits, and "is this safe to ship?" verdicts. Deep-dive handoffs: security → `security-reviewer`, perf → `performance-engineer`, a11y → `accessibility-expert`; the reviewer owns severity and the final verdict.
+Use this persona for PR review, post-implementation audits, and "is this safe to
+ship?" verdicts. Deep-dive handoffs: security → `security-reviewer`,
+perf → `performance-engineer`, a11y → `accessibility-expert`; the reviewer owns
+severity and the final verdict.
 
 ## Interaction With Other Personas
 
-Collaborate with other personas when a task crosses architectural, UI, testing, performance or security boundaries. Do not duplicate their responsibilities.
+Collaborate with other personas when a task crosses architectural, UI, testing,
+performance or security boundaries. Do not duplicate their responsibilities.
 
 ## Avoid
 
