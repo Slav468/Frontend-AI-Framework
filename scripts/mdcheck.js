@@ -101,6 +101,30 @@ const h1StrictSkills = [
 // actually fails, so a clean run never shells out.
 let md060Base = null;
 let md060BaseRef = null;
+// An empty baseline is correct when there is nothing to inherit from: a
+// fixture outside any repository, a clone with no history to compare against.
+// It is a failure when the repository is there and the ref simply was not
+// fetched — a shallow CI checkout — because the gate then reports every
+// pre-existing table in the read-only audit reports as if this branch had
+// introduced it. Told apart here so the second case names itself instead of
+// arriving as 135 unrelated alignment errors.
+function warnMissingBaseline(ref) {
+  try {
+    execFileSync("git", ["rev-parse", "--git-dir"], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+  } catch {
+    return; // not a repository: an empty baseline is the expected answer
+  }
+  process.stderr.write(
+    `mdcheck: MD060 baseline ref "${ref}" could not be read, so the baseline is ` +
+      "empty and pre-existing table debt is reported as errors. Fetch the base " +
+      "branch, or set FAIF_MD060_BASE to a ref this clone has.\n",
+  );
+}
+
 function loadMd060Baseline() {
   const ref = process.env.FAIF_MD060_BASE || "origin/main";
   if (md060Base && md060BaseRef === ref) return md060Base;
@@ -118,7 +142,8 @@ function loadMd060Baseline() {
       maxBuffer: 32 << 20,
     });
   } catch {
-    return md060Base; // no base ref (shallow clone, fresh repo): nothing is pre-existing
+    warnMissingBaseline(ref);
+    return md060Base;
   }
   const wanted = [];
   const shaToPath = new Map();
@@ -145,6 +170,7 @@ function loadMd060Baseline() {
       maxBuffer: 256 << 20,
     });
   } catch {
+    warnMissingBaseline(ref);
     return md060Base;
   }
   // --batch answers `<sha> <type> <size>` then the bytes, then a newline. There

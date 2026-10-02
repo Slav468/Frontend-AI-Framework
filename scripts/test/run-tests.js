@@ -4729,4 +4729,46 @@ test("MD060-7 a table whose rows all match passes", () => {
   assert.doesNotMatch(r.stdout, /MD060/, "an even table must pass: " + r.stdout);
 });
 
+// --- MD060 baseline: the gate inherits table debt from the base branch instead
+// --- of demanding a sweep the policy forbids. Nothing pinned that mechanism,
+// --- and the first CI run on a shallow checkout had no origin/main: the gate
+// --- took an empty baseline and failed on 135 violations this branch never made.
+test("MD060-baseline: debt in the base ref is grandfathered, a missing ref is named", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.writeFileSync(
+    path.join(tmp, "docs", "t.md"),
+    ["# T\n", "\n", "| name | v |\n", "| ---- | --- |\n", "| a | 1 |\n"].join(""),
+  );
+  git(["init", "-q"], { cwd: tmp });
+  git(["add", "-A"], { cwd: tmp });
+  const committed = git(
+    ["-c", "user.email=faif@example.com", "-c", "user.name=faif", "commit", "-q", "-m", "base"],
+    { cwd: tmp },
+  );
+  assert.equal(committed.status, 0, "the fixture must commit: " + committed.stderr);
+
+  const runMdcheck = (ref) =>
+    spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], {
+      cwd: tmp,
+      encoding: "utf8",
+      env: { ...process.env, FAIF_MD060_BASE: ref },
+    });
+
+  // The misalignment is committed, so the base ref carries it too: inherited
+  // debt, and a document nobody has worked on must not fail the gate.
+  const inherited = runMdcheck("HEAD");
+  assert.equal(inherited.status, 0, inherited.stdout + inherited.stderr);
+  assert.doesNotMatch(inherited.stdout, /MD060/, "debt in the base ref must be grandfathered: " + inherited.stdout);
+
+  // A ref this clone does not have empties the baseline. The debt is then
+  // reported — correct — and the gate names the ref it could not read, which is
+  // what a shallow checkout needs to see instead of 135 bare errors.
+  const missing = runMdcheck("refs/heads/no-such-base");
+  assert.equal(missing.status, 1, missing.stdout + missing.stderr);
+  assert.match(missing.stdout, /MD060/, "with no baseline the debt must be reported: " + missing.stdout);
+  assert.match(missing.stderr, /baseline ref "refs\/heads\/no-such-base" could not be read/, "the unreadable ref must be named: " + missing.stderr);
+});
+
 // --- the report's numbers must match the tree. A module grows whenever it is
