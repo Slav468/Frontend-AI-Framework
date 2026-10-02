@@ -38,13 +38,13 @@ task → trigger → context → skill → validation decision diagram.
 `npm run manifest` is the stated source of truth, but README's static
 "Layer inventory" table does not match it:
 
-| Layer | README says | Actual (manifest) | |
-|---|---|---|---|
-| triggers | 18 files | 22 files | +4 added recently |
-| rules | 51 files | 54 | |
-| skills | 154 files | 148 | −6 after recent culls + my enrichment |
-| examples | "7 scenario walkthroughs" | 13 files | claim overstated — only `examples/crud/` is fully coded (see #2) |
-| checklists | not listed | 11 files | row missing |
+| Layer      | README says               | Actual (manifest) |                                                                  |
+| ---------- | ------------------------- | ----------------- | ---------------------------------------------------------------- |
+| triggers   | 18 files                  | 22 files          | +4 added recently                                                |
+| rules      | 51 files                  | 54                |                                                                  |
+| skills     | 154 files                 | 148               | −6 after recent culls + my enrichment                            |
+| examples   | "7 scenario walkthroughs" | 13 files          | claim overstated — only `examples/crud/` is fully coded (see #2) |
+| checklists | not listed                | 11 files          | row missing                                                      |
 
 This is exactly what `policies/context/context-truthfulness.md` warns
 against: a static fact drifting from reality. README auto-updates nothing;
@@ -64,7 +64,7 @@ consumer cloning it gets 1/7.
 `context/stack.md`, `project-context.md` etc. are documented as
 "fill-in templates"; most contain the schema, not project facts
 (`stack.md` is the template verbatim, `project-context.md` is 21 lines of
-template). For a *library repo* this is mostly correct (it has no single
+template). For a _library repo_ this is mostly correct (it has no single
 host project to describe), but it means the context lifecycle (`/sync-context`)
 is untested here — the feature exists, but with no example project there is
 no evidence it runs end-to-end. Low risk, worth a note.

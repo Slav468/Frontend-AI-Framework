@@ -4561,3 +4561,77 @@ test("W10.4 workspace-check survives a directory that is not a git repository", 
 });
 
 // --- the report's numbers must match the tree. A module grows whenever it is
+// --- MD060: a separator's columns must be as wide as the header's. The policy
+// says a document is rewritten in full when it is worked on, and this is the one
+// rule that can check that without demanding a repo-wide sweep.
+test("MD060-1 a misaligned separator is reported", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  // Header cell is 6 wide, separator 5. Deliberately small and isolated.
+  fs.mkdirSync(path.join(tmp, "docs"), { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "docs", "t.md"),
+    ["# T\n", "\n", "| name | v |\n", "| ---- | --- |\n", "| a | 1 |\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.match(r.stdout, /MD060/, "an unaligned separator must be reported: " + r.stdout);
+});
+
+test("MD060-2 an aligned table passes", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.mkdirSync(path.join(tmp, "docs"), { recursive: true });
+  // Cell width includes padding: " name " is 6 and " v " is 3, so the separator
+  // must be ` ---- ` and ` - `. Getting this wrong makes MD060-1 pass for the
+  // wrong reason, so the numbers are spelled out here.
+  fs.writeFileSync(
+    path.join(tmp, "docs", "t.md"),
+    ["# T\n", "\n", "| name | v |\n", "| ---- | - |\n", "| a    | 1 |\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.doesNotMatch(r.stdout, /MD060/, "an aligned table must pass: " + r.stdout);
+});
+
+test("MD060-3 a file with only compact separators keeps its convention", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.mkdirSync(path.join(tmp, "docs"), { recursive: true });
+  // ARCHITECTURE-FULL-AUDIT.md writes twelve `| --- |` tables and that is its
+  // style. A gate that demanded alignment would force a sweep the policy forbids.
+  fs.writeFileSync(
+    path.join(tmp, "docs", "t.md"),
+    ["# T\n", "\n", "| name | v |\n", "| --- | --- |\n", "| a | 1 |\n"].join(""),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.doesNotMatch(r.stdout, /MD060/, "a compact-separator file must pass: " + r.stdout);
+});
+
+test("MD060-4 a file that aligns one table must align all of them", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  initMdFixture(tmp);
+  fs.mkdirSync(path.join(tmp, "docs"), { recursive: true });
+  // One aligned table opts the file in; a compact one beside it is now drift.
+  fs.writeFileSync(
+    path.join(tmp, "docs", "t.md"),
+    [
+      "# T",
+      "",
+      "| name | v |",
+      "| ---- | --- |",
+      "| a   | 1 |",
+      "",
+      "| second | w |",
+      "| --- | --- |",
+      "| b | 2 |",
+      "",
+    ].join("\n"),
+  );
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.match(r.stdout, /MD060/, "the compact table must be flagged once the file aligns: " + r.stdout);
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is

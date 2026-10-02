@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 20 854 |
+| total lines                               | 21 041 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -290,7 +290,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `benchmark-matrix.js` | 175   | entry | benchmark:matrix | benchmark-matrix.js — repeated baseline-vs-FAIF benchmark orchestration. It delegates actual coding to explicitly supplied agent…  |
 | `benchmark.js`        | 130   | entry | benchmark        | benchmark.js — reproducible baseline-vs-FAIF benchmark harness. It does not pretend to be an agent: callers provide implementatio… |
 
-### Core and validators — 95 modules, 13582 lines
+### Core and validators — 95 modules, 13769 lines
 
 | module                         | lines | role    | npm entry                 | purpose                                                                                                                               |
 | ------------------------------ | ----- | ------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -316,7 +316,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `gitignore-ensure.js`          | 230   | library | —                         | gitignore-ensure.js — keep a host project's .gitignore aligned with an install. WHY THIS EXISTS                                       |
 | `run-evals.js`                 | 226   | entry   | evals:run                 | run-evals.js — run harness for the eval catalog (docs/evals/). Gives the catalog a measurable loop: a checkpoint list and a recor…    |
 | `evidence.js`                  | 215   | entry   | evidence                  | FAIF evidence advisory dispatcher (C1 consolidation, group 2/5). Absorbs eight v2.12-v2.23 modules behind one CLI file:               |
-| `mdcheck.js`                   | 474   | entry   | validate                  | mdcheck — structural markdown validation, aligned with docs/markdown-basics.md (syntax reference) and docs/markdown-style.md (pro…    |
+| `mdcheck.js`                   | 661   | entry   | validate                  | mdcheck — structural markdown validation, aligned with docs/markdown-basics.md (syntax reference) and docs/markdown-style.md (pro…    |
 | `skillify-data.js`             | 197   | library | —                         | Per-category guidance embedded into collapsed skill deltas. Keys = first path segment under skills/.                                  |
 | `onboard.js`                   | 195   | entry   | onboard                   | scripts/onboard.js — interactive interview for a new project: asks about the stack the auto-detector could not determine, then ru…    |
 | `linkcheck.js`                 | 243   | entry   | validate                  | linkcheck — verify internal markdown links and inline-code .md references. refscheck verifies triggers/\*.yaml includes; this clos…   |

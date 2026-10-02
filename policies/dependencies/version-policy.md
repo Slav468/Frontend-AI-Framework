@@ -124,13 +124,13 @@ ordinary source-code changes are invisible to it.
 
 ### What PASS means
 
-|  status                        |  exit |  meaning                                                                                  |
-|  ----------------------------- |  :---: |  ---------------------------------------------------------------------------------------  |
-|  `CLEAN`                       |  0    |  no declared version changed                                                              |
-|  `ALLOWED`                     |  0    |  changed **with** explicit authorisation (`--allow` or `FAIF_ALLOW_DEPENDENCY_CHANGE=1`)  |
-|  `UNAUTHORIZED`                |  1    |  changed **without** authorisation — a violation                                          |
-|  `NO-BASELINE` / `NO-MANIFEST` |  0    |  nothing to compare; the gate does not block                                              |
-|  usage error                   |  2    |  bad invocation                                                                           |
+| status                        | exit | meaning                                                                                 |
+| ----------------------------- | :--: | --------------------------------------------------------------------------------------- |
+| `CLEAN`                       |  0   | no declared version changed                                                             |
+| `ALLOWED`                     |  0   | changed **with** explicit authorisation (`--allow` or `FAIF_ALLOW_DEPENDENCY_CHANGE=1`) |
+| `UNAUTHORIZED`                |  1   | changed **without** authorisation — a violation                                         |
+| `NO-BASELINE` / `NO-MANIFEST` |  0   | nothing to compare; the gate does not block                                             |
+| usage error                   |  2   | bad invocation                                                                          |
 
 **What FAIL means** — `exit 1` with `UNAUTHORIZED`, and each offending change is
 reported as `package: from -> to [kind, major]`. Either fix the intent (revert the

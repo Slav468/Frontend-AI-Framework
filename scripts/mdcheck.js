@@ -92,6 +92,122 @@ const h1StrictSkills = [
   "skills/ui/shadcn-blocks.md",
   "skills/ui/web-artifacts-builder.md",
 ];
+// MD060 baseline: which (file, line, column) triples were already unaligned in
+// the base branch. Read once, lazily — the gate only consults it when a table
+// actually fails, so a clean run never shells out.
+let md060Base = null;
+let md060BaseRef = null;
+function loadMd060Baseline() {
+  const ref = process.env.FAIF_MD060_BASE || "origin/main";
+  if (md060Base && md060BaseRef === ref) return md060Base;
+  md060Base = new Set();
+  md060BaseRef = ref;
+  let listing;
+  // One `git ls-tree` plus one `git cat-file --batch` rather than a `git show`
+  // per file: the first version shelled out 644 times and took 13s, which is a
+  // gate nobody runs. The batch mode takes the whole tree in a single process.
+  let objects;
+  try {
+    objects = execFileSync("git", ["ls-tree", "-r", ref], {
+      cwd: root,
+      encoding: "utf8",
+      maxBuffer: 32 << 20,
+    });
+  } catch {
+    return md060Base; // no base ref (shallow clone, fresh repo): nothing is pre-existing
+  }
+  const wanted = [];
+  const shaToPath = new Map();
+  for (const line of objects.split("\n")) {
+    if (!line) continue;
+    const tab = line.indexOf("\t");
+    const meta = line.slice(0, tab).split(/\s+/);
+    const file = line.slice(tab + 1);
+    if (!file.endsWith(".md")) continue;
+    // The SHA only: cat-file --batch takes one object spec per line and reads
+    // `sha path` as a single unknown revision, answering "missing" for every
+    // entry — which silently empties the baseline instead of failing. The path
+    // is not in the response either, so it is mapped here.
+    wanted.push(meta[2]);
+    shaToPath.set(meta[2], file);
+  }
+  if (wanted.length === 0) return md060Base;
+
+  let buf;
+  try {
+    buf = execFileSync("git", ["cat-file", "--batch"], {
+      cwd: root,
+      input: wanted.join("\n") + "\n",
+      maxBuffer: 256 << 20,
+    });
+  } catch {
+    return md060Base;
+  }
+  // --batch answers `<sha> <type> <size>` then the bytes, then a newline. There
+  // is no path in the response, so it comes from the shaToPath map.
+  //
+  // Buffer, not a string: `size` is a byte count, and this repository is full of
+  // Cyrillic, so a utf8-decoded string would desynchronise the offset after the
+  // first non-ASCII file and every later record would be garbage. The first
+  // version did exactly that and parsed one record out of 644.
+  let pos = 0;
+  let guard = 0;
+  while (pos < buf.length && guard++ < wanted.length + 1) {
+    const nl = buf.indexOf(0x0a, pos);
+    if (nl < 0) break;
+    const headerLine = buf.slice(pos, nl).toString("utf8");
+    const parts = headerLine.split(" ");
+    const size = Number(parts[parts.length - 1]);
+    if (!Number.isFinite(size)) break;
+    const start = nl + 1;
+    const file = shaToPath.get(parts[0]);
+    if (file) {
+      const contents = buf.slice(start, start + size).toString("utf8");
+      for (const key of md060Violations(contents.split(/\r?\n/))) md060Base.add(`${file}|${key}`);
+    }
+    pos = start + size + 1; // the trailing newline git appends per record
+  }
+  return md060Base;
+}
+
+// A baseline key that survives edits above the table. Keying on the line number
+  // looked natural and was wrong: an 18-line insertion at the top of a document
+  // shifts every table, and 11 pre-existing violations suddenly looked new.
+// Keying on (table ordinal, column) is stable under insertions above and still
+// identifies the same table as long as the document's tables keep their order.
+function md060Violations(lines) {
+  const out = [];
+  const isSep = (t) => /^\s*\|?[\s:|-]+\|\s*$/.test(t) && t.includes("-") && t.includes("|");
+  const cells = (t) => {
+    let s = t.trim();
+    if (s.startsWith("|")) s = s.slice(1);
+    if (s.endsWith("|") && !s.endsWith("\\|")) s = s.slice(0, -1);
+    return s.split(/(?<!\\)\|/);
+  };
+  let table = 0;
+  for (let i = 1; i < lines.length; i++) {
+    if (!isSep(lines[i].trim())) continue;
+    const header = lines[i - 1].trim();
+    if (!header.startsWith("|")) continue;
+    table++;
+    const s = cells(lines[i]);
+    const h = cells(header);
+    if (s.length !== h.length) continue;
+    for (let c = 0; c < s.length; c++) {
+      if (s[c].length !== h[c].length) {
+        out.push(`${table}|${c}`);
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+function md060Baseline(p, table, col) {
+  const rel = path.relative(root, p).replace(/\\/g, "/");
+  return loadMd060Baseline().has(`${rel}|${table}|${col}`);
+}
+
 function h1RuleApplies(p) {
   if (!p.replace(/\\/g, "/").includes("/skills/")) return true;
   const rel = path.relative(root, p).replace(/\\/g, "/");
@@ -256,7 +372,10 @@ function check(p) {
       else if (!isSelfClose) tagStack[tag] = (tagStack[tag] || 0) + 1;
     }
 
-    textLines.push({ ln, text });
+    // `raw` travels with the text: MD060 measures the cell as written, and
+    // `text` has inline code stripped, so a header cell like `` `npm test` ``
+    // measures 3 instead of 10 and every table with code in a header is flagged.
+    textLines.push({ ln, text, raw });
   }
 
   // Pipe tables: for each separator row the block above (header) and below
@@ -289,6 +408,74 @@ function check(p) {
       if (rc !== cols) {
         problems.push(`${p}:${row.ln} table column mismatch: header ${cols} vs row ${rc}`);
       }
+    }
+  }
+
+  // MD060: the separator row's columns must be as wide as the header's. The
+  // column-count checks above catch a table that renders broken; this one
+  // catches a table that renders but drifts, which is what the policy asks for
+  // and what mdcheck did not look at.
+  //
+  // Reported against a baseline rather than against zero. This repository carries
+  // 46 documents with unaligned tables; making them all red on the day the rule
+  // lands would mean nobody ever runs the gate. So the baseline is the state of
+  // each file in the base branch, and only a NEW violation is a failure — which
+  // is exactly the policy's scope rule ("existing documents are corrected when
+  // they are worked on") expressed as something a script can enforce.
+  // Width of a cell as written, padding included. Trimming here would compare a
+  // run of dashes against a word — 7 vs 41 — and report every table in the
+  // repository. MD060 is about the padded column being the same width in the
+  // separator and the header, so the padding is the measurement.
+  const cellWidth = (t, idx) => {
+    let s = (t.raw !== undefined ? t.raw : t).trim();
+    if (s.startsWith("|")) s = s.slice(1);
+    if (s.endsWith("|") && !s.endsWith("\\|")) s = s.slice(0, -1);
+    const cells = s.split(/(?<!\\)\|/);
+    return (cells[idx] || "").length;
+  };
+  // MD060 with a per-file convention. Requiring every separator to match its
+  // header width is wrong for a document that consistently writes compact
+  // separators — ARCHITECTURE-FULL-AUDIT.md has twelve `| --- |` tables and that
+  // is its style, not drift. Flagging them would demand reformatting a read-only
+  // historical report, which the scope rule below explicitly forbids.
+  //
+  // So a file opts in by having at least one aligned separator; from then on
+  // every separator in it must be aligned, and a compact one is reported. A file
+  // with no aligned separator anywhere is left alone.
+  let md060Table = 0;
+  const fileAligns = (() => {
+    for (let i = 1; i < textLines.length; i++) {
+      if (!isSeparator(textLines[i].text)) continue;
+      const header = textLines[i - 1];
+      if (!header || !isTableRow(header.text) || isSeparator(header.text)) continue;
+      if (columnCount(textLines[i].text) !== columnCount(header.text)) continue;
+      const cols = columnCount(header.text);
+      for (let c = 0; c < cols; c++) {
+        if (cellWidth(textLines[i], c) === cellWidth(header, c)) return true;
+      }
+    }
+    return false;
+  })();
+
+  for (let i = 0; i < textLines.length; i++) {
+    if (!isSeparator(textLines[i].text)) continue;
+    md060Table++; // ordinal, matching md060Violations — not the line number
+    if (!fileAligns) continue; // this file uses compact separators throughout
+    const sep = textLines[i];
+    const header = textLines[i - 1];
+    if (!header || !isTableRow(header.text) || isSeparator(header.text)) continue;
+    if (columnCount(sep.text) !== columnCount(header.text)) continue; // reported above
+    const cols = columnCount(header.text);
+    for (let c = 0; c < cols; c++) {
+      // The line objects, not their .text — cellWidth needs .raw, and passing
+      // the string silently falls back to the inline-stripped version.
+      if (cellWidth(sep, c) === cellWidth(header, c)) continue;
+      if (!md060Baseline(p, md060Table, c)) {
+        problems.push(
+          `${p}:${sep.ln} table column ${c + 1} not aligned (MD060): separator ${cellWidth(sep, c)} vs header ${cellWidth(header, c)}`,
+        );
+      }
+      break; // one report per separator is enough to point at the table
     }
   }
 
