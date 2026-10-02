@@ -176,8 +176,8 @@ are listed under **Defects found and fixed** with their commits.
 
 ## What a healthy state looks like here
 
-`node scripts/module-inventory.js --orphans` exits 0. `npm test` is 282/282.
-`npm run validate:fast` is 14/14. `node scripts/policy-index.js` reports no
+`node scripts/module-inventory.js --orphans` exits 0. `npm test` is 290/290.
+`npm run validate:fast` is 15/15. `node scripts/policy-index.js` reports no
 unregistered or missing policy. A truncated state file is distinguishable from an
 absent one. Every playbook a trigger references is checked.
 
@@ -189,6 +189,27 @@ absent one. Every playbook a trigger references is checked.
   measured runs against a real agent; `security-review` needs a person.
 - **Duplication.** Extracted where the copies were byte-identical; the general
   drift between near-identical code is not machine-checkable.
+
+### Markdown debt, measured
+
+Counted against the current tree, not quoted from an earlier run — earlier
+figures in this document were stale and this paragraph replaces them.
+
+- **MD060: 37 violations in 20 files**, unenforced until now. `mdcheck` checks
+  them against a baseline taken from `origin/main`, so a document is corrected
+  as it is worked on. None fires on this branch.
+- **MD013: 1519 lines over 150 characters in 318 files**, and the shape matters.
+  In `docs/MODULE-AUDIT.md` — the worst case at 165 — **164 of 165 are table
+  rows**, not prose. An aligned table pads every row to the width of its widest
+  cell, so a `purpose` column holding module descriptions produces long lines by
+  construction. `.markdownlint.json` sets `tables: true`, so these are formally
+  violations; the real question is whether the fix is to wrap them or to accept
+  that an aligned wide column is not wrap-able. Not decided here.
+- **`ARCHITECTURE-FULL-AUDIT.md` is deliberately not reformatted.** Read-only
+  record of an audit dated 2026-09-28, twelve compact-separator tables, 126 long
+  lines. Reformatting it changes no present-tense fact and buries the history it
+  exists to keep. This is the case `policies/markdown/markdown-policy.md`
+  §Scope rule 4 was written for.
 
 ## Regenerating
 
