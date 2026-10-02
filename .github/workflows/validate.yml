@@ -51,6 +51,20 @@ jobs:
       - name: Run validators
         run: npm run validate
 
+      # markdownlint is the external rule set the writing guides are written
+      # against, and it is not one of the gates above — mdcheck implements its
+      # own subset. It runs through npx rather than as a devDependency: the
+      # repo root is zero-dependency and dependency-guardrail rejects any
+      # package there. The version is pinned deliberately — an unpinned npx
+      # would pull a new release mid-week and fail an unrelated PR over someone
+      # else's rule change, which is the same shape of surprise as an unpinned
+      # gate. Both globs are required: `**/*.md` skips dot-directories, so
+      # without `.github/**/*.md` the templates go unchecked again — the gap
+      # this step exists to close. There is no ignore file: every tracked
+      # document passes, including the read-only audits.
+      - name: Markdown lint
+        run: npm run markdown
+
       # Fails the run when eval results are older than 30 days behind the
       # latest release (or missing) — keeps the eval suite green, not archival.
       - name: Evals staleness gate

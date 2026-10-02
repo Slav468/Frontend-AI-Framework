@@ -209,11 +209,15 @@ figures in this document were stale and this paragraph replaces them.
   `VERSION-RESOLUTION-AUDIT.md` (tables of 532 characters), `MODULE-AUDIT.md`
   (216), `context/stack.md` (176), `advisory-layer-audit.md` (172). Their cell
   content has to be rewritten; no formatting setting reaches them.
-- **`ARCHITECTURE-FULL-AUDIT.md` is deliberately not reformatted.** Read-only
-  record of an audit dated 2026-09-28, twelve compact-separator tables, 126 long
-  lines. Reformatting it changes no present-tense fact and buries the history it
-  exists to keep. This is the case `policies/markdown/markdown-policy.md`
-  §Scope rule 4 was written for.
+- **`ARCHITECTURE-FULL-AUDIT.md` is formatted, and it is still a record.** The
+  read-only audit dated 2026-09-28 keeps all twelve compact-separator tables:
+  compact is that file's convention, and the exemption is scoped to table
+  width. Its prose is wrapped to the limit, and its P0/P1/P2 backlog keeps its
+  numbers by dropping list semantics — `4. …` became `- **4.** …` — rather than
+  renumbering each block from 1, which would have deleted every ID a reader
+  cites. `docs/ARCHITECTURE-AUDIT-V3.md` got the same treatment for its 1..15
+  backlog. Both now pass markdownlint with no ignore file at all: markdownlint
+  is a CI gate, and a gate needs no exemptions to mean anything.
 
 ## Regenerating
 

@@ -468,20 +468,20 @@ If yes, define what decision the evidence enables. Do not add telemetry or evide
 
 ### P0 — executable evidence
 
-1. Finish scenario tests for `examples/crud` and `examples/authentication`.
-2. Add executable scenarios for dashboard, ecommerce and Kanban.
-3. Ensure each scenario records task → route → context → implementation → verification.
+- **1.** Finish scenario tests for `examples/crud` and `examples/authentication`.
+- **2.** Add executable scenarios for dashboard, ecommerce and Kanban.
+- **3.** Ensure each scenario records task → route → context → implementation → verification.
 
 ### P1 — comparative benchmark
 
-4. Define a small fixed frontend benchmark suite.
-5. Run baseline-agent vs FAIF-assisted-agent comparisons.
-6. Store provenance for model, agent, repository state, task and validation result.
+- **4.** Define a small fixed frontend benchmark suite.
+- **5.** Run baseline-agent vs FAIF-assisted-agent comparisons.
+- **6.** Store provenance for model, agent, repository state, task and validation result.
 
 ### P1 — runtime isolation
 
-7. Identify advisory computations that are not needed for every task.
-8. Add explicit runtime modes, for example:
+- **7.** Identify advisory computations that are not needed for every task.
+- **8.** Add explicit runtime modes, for example:
 
 ```text
 minimal
@@ -493,19 +493,19 @@ research
 
 ### P2 — documentation consistency
 
-9. Resolve Node-version documentation drift.
-10. Add a check for duplicated authoritative runtime facts where practical.
+- **9.** Resolve Node-version documentation drift.
+- **10.** Add a check for duplicated authoritative runtime facts where practical.
 
 ### P2 — coverage semantics
 
-11. Represent explicit-invocation personas as a distinct coverage category.
-12. Avoid treating intentional explicit-only components as ordinary unreachable items.
+- **11.** Represent explicit-invocation personas as a distinct coverage category.
+- **12.** Avoid treating intentional explicit-only components as ordinary unreachable items.
 
 ### Deferred
 
-13. No new evidence subsystem.
-14. No new memory subsystem.
-15. No broad knowledge-catalog expansion unless benchmark results identify a concrete gap.
+- **13.** No new evidence subsystem.
+- **14.** No new memory subsystem.
+- **15.** No broad knowledge-catalog expansion unless benchmark results identify a concrete gap.
 
 ---
 

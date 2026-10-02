@@ -122,9 +122,14 @@ These are house rules, not Markdown requirements, and the config in
 4. **A document's own convention survives.** Full rewrite does not mean
    imposing a style the file does not use. A document whose tables all carry a
    compact `| --- |` separator keeps it; `mdcheck` reads that as the file's
-   convention and does not demand alignment it never had. Read-only historical
-   reports are the clearest case: reformatting one changes no present-tense
-   fact and buries the record it exists to keep.
+   convention and does not demand alignment it never had. That exemption covers
+   table width and nothing else: line length and list numbering are not a house
+   style, and no document is exempt from them. The read-only audits are the
+   worked example. Their twelve compact tables stay compact, their prose is
+   wrapped, and their backlog keeps its identifiers by dropping list semantics
+   rather than renumbering — `4. …` became `- **4.** …` — because a number in a
+   plan is an ID, not a counter, and renumbering each block from 1 would have
+   deleted every ID a reader cites.
 5. **A GitHub issue/PR template is a body fragment, not a document.** GitHub
    pastes it under a title it renders itself, so `## …` is the correct opening
    and the one-H1 rule does not apply. `scripts/mdcheck.js` exempts `.github/`
