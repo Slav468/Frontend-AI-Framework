@@ -738,20 +738,20 @@ here because a "green" claim without them would have been wrong.
 
 ## 29. Recommended Remediation Plan (not executed)
 
-**P0 — before further development**
+### P0 — before further development
 
 1. ~~Fix FAIF-SEC-001~~ **DONE (1.5.2)**: `agent-fallback.js` now renders through `secure-command.tokenize` + `resolveSpawn` and spawns `spawnSync(file, args, …)`.
 2. ~~Fix FAIF-CFG-001~~ DONE: Cline installs the canonical `commands/` layer.
 3. ~~Decide the FAIF-ARCH-001 direction~~ DONE: `scripts/adapter-registry.js` is canonical.
 
-**P1 — after P0**
+### P1 — after P0
 
 4. ~~Consolidate adapter identity~~ DONE: all consumers derive from the registry.
 5. ~~Exclude research scripts~~ NOT APPLICABLE: `experiment.js` is required by the runtime (see the batch resolution log).
 6. ~~Add `adapters/copilot/` or document its omission~~ NOT APPLICABLE: documented as not required (see the batch resolution log).
 7. ~~Document the two env vars~~ DONE: user-facing variables are documented in `USAGE.md` / `USAGE.en.md`.
 
-**P2 — technical debt / improvements**
+### P2 — technical debt / improvements
 
 8. ~~Remove orphaned `prompts/*.md`~~ **DEFERRED**: counted layer, content decision. ~~Remove dead `cleanup-standards.js`~~ **DONE (1.5.3)**.
 9. ~~Make `knowledge-depth-metrics.js` cross-platform~~ **DONE (1.5.3)**.

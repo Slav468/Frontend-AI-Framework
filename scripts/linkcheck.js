@@ -22,6 +22,7 @@
 // Usage: node scripts/linkcheck.js
 // Exit 0 = clean, 1 = broken links found.
 
+const { execFileSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 
@@ -32,7 +33,22 @@ const SCAN_DIRS = [
   "policies", "personas", "playbooks", "prompts", "rules", "skills",
   "snippets", "standards", "templates", "workflows",
 ];
-const ROOT_FILES = ["README.md", "CHANGELOG.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md"];
+// Root documents, derived from git rather than listed. See the note in
+// mdcheck.js: a hardcoded list is how CONTRIBUTING, CODE_OF_CONDUCT, USAGE and
+// the audit reports ended up unchecked — none of them are inside SCAN_DIRS.
+// The same fallback applies: this gate must work outside a git repository.
+let ROOT_FILES = [];
+try {
+  ROOT_FILES = execFileSync("git", ["ls-files", "-z", "--", "*.md"], {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: 8 << 20,
+  })
+    .split("\0")
+    .filter((f) => f && !f.includes("/"));
+} catch {
+  ROOT_FILES = ["README.md", "CHANGELOG.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md"];
+}
 const SKIP_SUBTREE = path.join("docs", "foundation");
 
 const EXTERNAL = /^[a-zA-Z][a-zA-Z0-9+.-]*:|^\/\//;

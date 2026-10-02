@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 20 666 |
+| total lines                               | 20 704 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -113,7 +113,25 @@ Recorded so they are not rediscovered as surprises, and so nobody "fixes" them
 by guesswork later. Two of the four found during this audit are now closed; they
 are listed under **Defects found and fixed** with their commits.
 
-**Two still open, both real, neither fires today:**
+**One still open, and it does not fire today:**
+
+- **Root documents were checked by neither gate.** `mdcheck.js` walked its `dirs`
+  and then named README and CHANGELOG by hand; `linkcheck.js` named four files.
+  That left `CONTRIBUTING`, `CODE_OF_CONDUCT`, `USAGE`, `USAGE.en`,
+  `ARCHITECTURE-FULL-AUDIT` and `FAIF-CHECKPOINT` outside both — and the
+  `CONTRIBUTING` entry below was the one this audit caught, having described a
+  narrower hole than the real one. Three of the six had real MD036 findings
+  (a bold line standing in for a heading) that nobody could have seen.
+
+  **Closed.** Both gates now derive the list from `git ls-files`, so a root
+  document cannot fall out by being added, and an untracked draft in the root
+  does not turn the gate red. `mdcheck` 597 → 603 files, `linkcheck` 607 → 611.
+  Tests `R10.1`–`R10.3` cover the derivation, the link side, and the draft.
+
+  The fixture fallout was worth reading: 38 existing tests broke at first because
+  test fixtures live outside a git repository and `git ls-files` threw. Both
+  gates now fall back to the filesystem, since a gate that dies when git is
+  absent is worse than one that occasionally checks a draft.
 
 - **`linkcheck.js` strips only backtick fences.** `mdcheck.js` handles both
   characters, `linkcheck.js` only ` ``` `. No file uses `~~~` today, so
@@ -149,12 +167,16 @@ are listed under **Defects found and fixed** with their commits.
   pipeline example, a state machine. None sits directly under a separator row, so
   no false positive fires today; one that did would be reported as a column
   mismatch against a table it does not belong to.
-- **`mdcheck.js` covers README and CHANGELOG but not CONTRIBUTING.** `linkcheck.js`
-  lists CONTRIBUTING, so it is link-checked but not structure-checked.
+
+  Reproduced and it does not fire. A fixture with a prose line holding a `|`
+  directly under a separator row passes, so the claim above is not what is
+  happening; whatever the guard actually does, this shape does not trip it. Left
+  open because the real behaviour was not identified, not because a fixture was
+  missing.
 
 ## What a healthy state looks like here
 
-`node scripts/module-inventory.js --orphans` exits 0. `npm test` is 251/251.
+`node scripts/module-inventory.js --orphans` exits 0. `npm test` is 282/282.
 `npm run validate:fast` is 14/14. `node scripts/policy-index.js` reports no
 unregistered or missing policy. A truncated state file is distinguishable from an
 absent one. Every playbook a trigger references is checked.
@@ -268,7 +290,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `benchmark-matrix.js` | 175   | entry | benchmark:matrix | benchmark-matrix.js — repeated baseline-vs-FAIF benchmark orchestration. It delegates actual coding to explicitly supplied agent…  |
 | `benchmark.js`        | 130   | entry | benchmark        | benchmark.js — reproducible baseline-vs-FAIF benchmark harness. It does not pretend to be an agent: callers provide implementatio… |
 
-### Core and validators — 94 modules, 13394 lines
+### Core and validators — 94 modules, 13432 lines
 
 | module                         | lines | role    | npm entry                 | purpose                                                                                                                               |
 | ------------------------------ | ----- | ------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -294,10 +316,10 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `gitignore-ensure.js`          | 230   | library | —                         | gitignore-ensure.js — keep a host project's .gitignore aligned with an install. WHY THIS EXISTS                                       |
 | `run-evals.js`                 | 226   | entry   | evals:run                 | run-evals.js — run harness for the eval catalog (docs/evals/). Gives the catalog a measurable loop: a checkpoint list and a recor…    |
 | `evidence.js`                  | 215   | entry   | evidence                  | FAIF evidence advisory dispatcher (C1 consolidation, group 2/5). Absorbs eight v2.12-v2.23 modules behind one CLI file:               |
-| `mdcheck.js`                   | 452   | entry   | validate                  | mdcheck — structural markdown validation, aligned with docs/markdown-basics.md (syntax reference) and docs/markdown-style.md (pro…    |
+| `mdcheck.js`                   | 474   | entry   | validate                  | mdcheck — structural markdown validation, aligned with docs/markdown-basics.md (syntax reference) and docs/markdown-style.md (pro…    |
 | `skillify-data.js`             | 197   | library | —                         | Per-category guidance embedded into collapsed skill deltas. Keys = first path segment under skills/.                                  |
 | `onboard.js`                   | 195   | entry   | onboard                   | scripts/onboard.js — interactive interview for a new project: asks about the stack the auto-detector could not determine, then ru…    |
-| `linkcheck.js`                 | 227   | entry   | validate                  | linkcheck — verify internal markdown links and inline-code .md references. refscheck verifies triggers/\*.yaml includes; this clos…   |
+| `linkcheck.js`                 | 243   | entry   | validate                  | linkcheck — verify internal markdown links and inline-code .md references. refscheck verifies triggers/\*.yaml includes; this clos…   |
 | `count.js`                     | 179   | entry   | validate                  | count.js — regenerate MANIFEST.json counts and print the layer-inventory table, and keep README's "Layer inventory" table truthfu…    |
 | `health.js`                    | 178   | entry   | health                    | health.js — aggregate health check for the framework repo itself. Usage:                                                              |
 | `repo-intel.js`                | 174   | entry   | repo-intel                | repo-intel.js — deterministic repository intelligence for FAIF v2. Usage:                                                             |

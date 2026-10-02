@@ -15,7 +15,7 @@
 //
 // Run: npm test
 
-const { spawnSync, spawn } = require("node:child_process");
+const { spawnSync, spawn, execFileSync } = require("node:child_process");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const http = require("node:http");
@@ -4453,6 +4453,57 @@ test("L10.3 an odd backtick count on one line does not derail the rest of the fi
   const r = spawnSync(node, [path.join(tmp, "scripts", "linkcheck.js")], { cwd: tmp, encoding: "utf8" });
   assert.doesNotMatch(r.stdout, /inline\.md/, "inline code must stay hidden after an odd backtick line");
   assert.match(r.stdout, /nope\.md/, "a real broken link must still be reported");
+});
+
+// --- the report's numbers must match the tree. A module grows whenever it is
+// --- Root documents are not inside SCAN_DIRS, so a gate that walks directories
+// only never sees them. Both mdcheck and linkcheck once carried hardcoded
+// lists of the ones they remembered, and CONTRIBUTING, CODE_OF_CONDUCT, USAGE
+// and the audit reports were checked by neither. The list now comes from git, so
+// a document cannot fall out of the gates by being added.
+const gitInit = (dir) => execFileSync("git", ["init", "-q"], { cwd: dir });
+const gitAdd = (dir) => execFileSync("git", ["add", "-A"], { cwd: dir });
+
+test("R10.1 mdcheck checks every root markdown document", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  gitInit(tmp);
+  // A defect in a file that no gate knows about: no H1, and a fence with no
+  // language. If root documents are enumerated, this file is invisible.
+  fs.writeFileSync(
+    path.join(tmp, "LATE-ADDITION.md"),
+    ["Intro.\n", "\n", "```\n", "no language here\n", "```\n"].join(""),
+  );
+  gitAdd(tmp);
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.match(r.stdout, /LATE-ADDITION\.md/, "a root .md must be structure-checked");
+  assert.match(r.stdout, /fence without a language/);
+  assert.match(r.stdout, /H1 count = 0/);
+});
+
+test("R10.2 linkcheck checks every root markdown document", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "linkcheck.js");
+  gitInit(tmp);
+  fs.writeFileSync(path.join(tmp, "README.md"), "# R\n\nsee [x](missing-target.md)\n");
+  fs.writeFileSync(path.join(tmp, "LATE-ADDITION.md"), "# L\n\nsee [y](also-missing.md)\n");
+  gitAdd(tmp);
+  const r = spawnSync(node, [path.join(tmp, "scripts", "linkcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, "a broken root link must be reported");
+  assert.match(r.stdout, /also-missing\.md/, "a root .md must be link-checked");
+});
+
+test("R10.3 an untracked scratch file in the root does not fail the gate", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "mdcheck.js");
+  gitInit(tmp);
+  fs.writeFileSync(path.join(tmp, "README.md"), "# R\n\nText.\n");
+  gitAdd(tmp);
+  // Drafts live in the root while being written. Enumerating the filesystem
+  // instead of git would turn someone else's work-in-progress into a red gate.
+  fs.writeFileSync(path.join(tmp, "scratch-draft.md"), "no H1 and a bare fence\n\n```\nx\n```\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "mdcheck.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, "an untracked scratch file must not fail mdcheck: " + r.stdout + r.stderr);
 });
 
 // --- the report's numbers must match the tree. A module grows whenever it is

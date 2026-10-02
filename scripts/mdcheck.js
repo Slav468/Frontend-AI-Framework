@@ -16,6 +16,7 @@
 // Usage: node scripts/mdcheck.js
 // Exit 0 = clean, 1 = problems found.
 
+const { execFileSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 
@@ -56,7 +57,28 @@ function walk(dir, arr) {
 
 const files = [];
 dirs.forEach((d) => walk(path.join(root, d), files));
-files.push(path.join(root, "README.md"), path.join(root, "CHANGELOG.md"));
+
+// Root documents, derived from git rather than listed — an enumerated list is
+// how CONTRIBUTING, CODE_OF_CONDUCT, USAGE and the audit reports ended up
+// unchecked by both this gate and linkcheck, since none sit inside `dirs`.
+//
+// Only tracked files, so a draft left in the root does not turn the gate red on
+// someone's work-in-progress. If git is unavailable (a test fixture outside a
+// repository, an exported copy) fall back to the filesystem: over-checking an
+// untracked draft is a nuisance, but throwing would take the gate down entirely.
+let rootFiles = [];
+try {
+  rootFiles = execFileSync("git", ["ls-files", "-z", "--", "*.md"], {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: 8 << 20,
+  })
+    .split("\0")
+    .filter((f) => f && !f.includes("/"));
+} catch {
+  rootFiles = fs.readdirSync(root).filter((f) => f.endsWith(".md"));
+}
+for (const name of rootFiles) files.push(path.join(root, name));
 
 // Skills that came from the canonical v0.x library use a deliberate multi-H1
 // section format ("# Purpose", "# When To Use", "# Workflow"...). The H1 rule

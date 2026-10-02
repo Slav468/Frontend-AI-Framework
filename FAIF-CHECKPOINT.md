@@ -132,7 +132,7 @@ proposed twice.
 
 ---
 
-**Commit 1 — security: eliminate shell injection in the agent fallback**
+### Commit 1 — security: eliminate shell injection in the agent fallback
 
 ```text
 Purpose:  FAIF-SEC-001. The fallback built one command string and spawned it with
@@ -146,7 +146,7 @@ Depends on: nothing (secure-command.js already exports tokenize/resolveSpawn at 
 Verification: agent-fallback-security suite 11/11; full npm test 236/236
 ```
 
-**Commit 2 — test: agent-agnostic real-agent E2E harness + provider refusal**
+### Commit 2 — test: agent-agnostic real-agent E2E harness + provider refusal
 
 ```text
 Purpose:  Run the E2E lifecycle from an installed host instead of the checkout;
@@ -165,7 +165,7 @@ NOTE:      at this commit e2e-real-agent.js still holds its own ADAPTER_SPECS
            table — that is the pre-ARCH-001 state and it is correct here.
 ```
 
-**Commit 3 — refactor: one canonical adapter registry**
+### Commit 3 — refactor: one canonical adapter registry
 
 ```text
 Purpose:  FAIF-ARCH-001. Adapter identity was declared in four places and had
@@ -186,9 +186,9 @@ Verification: adapter-registry suite 7/7; e2e-real-agent 16/16;
               example-baseline-consistency 6/6 (the 61 to 62 payload counts)
 ```
 
-**Commit 4 — fix: Cline installs the canonical commands layer**
+### Commit 4 — fix: Cline installs the canonical commands layer
 
-**Commit 5 — test: record that experiment.js is a runtime dependency**
+### Commit 5 — test: record that experiment.js is a runtime dependency
 
 ```text
 Purpose:  FAIF-ARCH-002. The audit finding was wrong; lock the refutation so a
@@ -200,7 +200,7 @@ Depends on: nothing
 Verification: runtime-payload-boundary suite 5/5
 ```
 
-**Commit 6 — docs: document user-facing environment variables**
+### Commit 6 — docs: document user-facing environment variables
 
 ```text
 Purpose:  FAIF-CFG-002.
@@ -211,7 +211,7 @@ Depends on: nothing
 Verification: usage-sync-check RU 54 / EN 54; linkcheck clean
 ```
 
-**Commit 7 — docs: publish the architecture audit and its resolutions**
+### Commit 7 — docs: publish the architecture audit and its resolutions
 
 ```text
 Purpose:  Publish ARCHITECTURE-FULL-AUDIT.md with the verified status of every
