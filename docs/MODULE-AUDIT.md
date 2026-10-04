@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 374 |
+| total lines                               | 21 386 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -500,6 +500,47 @@ say so itself.
 
 Checked in both directions — reverting to the collapsing read and the fallback
 blame fails the test.
+
+### A corrupt usage record silently deleted a memory's history
+
+`memory-quality.js` reads `.faif/memory-usage.jsonl` with a JSONL reader that maps
+each line through `JSON.parse` inside a `try` and drops whatever fails. No
+counter, no warning.
+
+Dropping one line is not a cosmetic loss, because usefulness feeds staleness:
+
+```text
+usefulness = successes*0.2 + min(uses,5)*0.1 + confidenceBonus + recurrenceBonus
+stale      = active && age >= 180d && usefulness < 0.2
+```
+
+Reproduced on a fixture with `confidence: medium`:
+
+| usage journal            | uses | usefulness | stale    | unreadableUsageRecords |
+| ------------------------ | ---- | ---------- | -------- | ---------------------- |
+| absent                   | 0    | 0.1        | **true** | 0                      |
+| one good record          | 1    | 0.4        | false    | 0                      |
+| truncated mid-write      | 0    | 0.1        | **true** | 0                      |
+| one good + one truncated | 1    | 0.4        | false    | 0                      |
+
+The truncated journal is byte-for-byte indistinguishable from no journal at all,
+and it flips `stale` to true — which is what drives decay. So an interrupted
+append made a well-used memory look unused and pushed it toward invalidation, and
+the report said nothing. `unreadableUsageRecords` now counts them, the offending
+line and the parse reason travel with the report, and a corrupt line no longer
+takes a good one down with it.
+
+The boundary in the table is worth noting: with `confidence: high` the
+usefulness lands exactly on the 0.2 threshold, so `usefulness < 0.2` is false and
+nothing flips. The bug is still present there — it is just invisible. Reproducing
+it required picking a confidence that is not sitting on the threshold, which is
+the kind of detail that makes "I could not reproduce it" so easy to say and so
+easy to get wrong.
+
+The inconsistency is the clearest argument for the fix. In the same file,
+`parse()` counts invalid records and `summary.invalid` reports them, and
+`validation-intel.js` throws `VALIDATION_STATE_UNREADABLE` on the same mistake.
+The usage journal was the one reader with neither.
 
 ### What is still fixed vs still open on this front
 
@@ -1012,7 +1053,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 14048 lines
+### Core and validators — 95 modules, 14060 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1057,7 +1098,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `project-content.js`           | 131   | library | —                         |
 | `ownership.js`                 | 130   | library | —                         |
 | `simcheck.js`                  | 129   | entry   | validate                  |
-| `memory-quality.js`            | 126   | entry   | memory:quality            |
+| `memory-quality.js`            | 138   | entry   | memory:quality            |
 | `skillify.js`                  | 109   | entry   | skillify                  |
 | `impact.js`                    | 107   | entry   | impact                    |
 | `adapter-runtime.js`           | 106   | library | —                         |
