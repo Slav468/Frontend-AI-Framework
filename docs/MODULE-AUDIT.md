@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 229 |
+| total lines                               | 21 234 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -37,13 +37,15 @@ that quietly stops checking would hide.
 
 ## How much has been read
 
-**Read line by line: 7 modules.** Statically scanned: all 149, across eight
+**Read line by line: 9 modules.** Statically scanned: all 149, across eight
 defect classes. The scan found 141 hits, most of them false — `JSON.stringify`
 yields a string rather than a Buffer, `== null` is idiomatic, a nested ternary is
 a style choice. Filtering those down left swallowed exceptions, which is where
-both real defects so far were found.
+the first two real defects were found. The next two came from reading the
+release path deliberately, which is where a static scan has least to say: both
+need a specific message, a specific tag, or both.
 
-That is roughly 5% read, 100% scanned. The report says so rather than implying
+That is roughly 6% read, 100% scanned. The report says so rather than implying
 coverage it does not have.
 
 ## Defects found and fixed
@@ -77,6 +79,35 @@ UNKNOWN INCLUDE SECTION(S) (1) — these refs were NOT checked:
 
 Verified by pointing a trigger at a real but unmapped layer. The repo declares no
 such section today, so the gate is green as it stands.
+
+### The release body was the wrong version's, and nothing could tell
+
+(`changelog-excerpt.js`). The release workflow runs on a tag push and nothing
+else, so this script had no test and no gate. It printed the newest `## X.Y.Z`
+section of CHANGELOG.md whoever it belonged to: tag `v1.6.2`, while the top of
+the changelog still read `1.6.1`, and the release goes out with 1.6.1's notes —
+exit 0, green run, wrong artifact in front of users. The script now takes the
+version and refuses, and the workflow passes `${{ github.ref_name }}`. Verified
+both ways against this repository: `v1.6.1` → exit 0, 28 lines; `v1.6.2` →
+exit 1, nothing on stdout.
+
+### A commit message ending a line with `||` crashed the changelog parser
+
+(`release.js`). Records are separated by `||\n`, and a commit message that
+documents the shell operator puts that exact sequence inside the message. The
+record is cut in half, the surviving fragment has no separator left to parse, and
+it reached `categorizeCommit` as `null`:
+
+```text
+TypeError: Cannot read properties of null (reading 'breaking')
+    at categorizeCommit (release.js:94:14)
+    at Array.filter (<anonymous>)
+```
+
+`parseCommits` now drops the fragments it could not parse. Both defects above
+live on a path that never executes in CI, so neither is reachable by a static
+scan or by the suite — they are only found by driving the real script against a
+fixture, which is what the tests now do.
 
 ## Checked and found sound
 
@@ -183,8 +214,11 @@ absent one. Every playbook a trigger references is checked.
 
 ## What is still open
 
-- **144 modules unread.** One sweep found two defects in seven modules read, which
-  is a high rate and suggests more remain in the 13 058-line core group.
+- **140 modules unread.** Nine have been read line by line and four defects came
+  out of them, which is a high rate and suggests more remain in the 13 058-line
+  core group. Two of the four came from the release path alone — code that
+  publishes the repository and executes only on a tag push. That is the shape to
+  read next: not the largest modules, but the ones CI never runs.
 - **Release gates.** Five of eight pass. `long-running` and `benchmark` need
   measured runs against a real agent; `security-review` needs a person.
 - **Duplication.** Extracted where the copies were byte-identical; the general
@@ -409,7 +443,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 13957 lines
+### Core and validators — 95 modules, 13962 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -420,7 +454,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `scenarioify-data.js`          | 377   | library | —                         |
 | `report-gap.js`                | 359   | entry   | report-gap                |
 | `version-resolver.js`          | 343   | entry   | resolve:versions          |
-| `release.js`                   | 327   | entry   | release                   |
+| `release.js`                   | 332   | entry   | release                   |
 | `build-coverage.js`            | 311   | entry   | coverage:html             |
 | `doctor.js`                    | 310   | entry   | doctor                    |
 | `coverage.js`                  | 309   | entry   | validate                  |

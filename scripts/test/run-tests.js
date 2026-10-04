@@ -4825,4 +4825,39 @@ test("release excerpt fails when the changelog has no versioned section", () => 
   assert.match(r.stderr, /no '## X\.Y\.Z' section found/);
 });
 
+// --- The record separator is "||\n", and a commit message documenting the shell
+// --- operator "||" at the end of a line contains it too. The record is cut in
+// --- half, the tail fragment has no "|" left to parse, and it reached
+// --- categorizeCommit as null.
+test("release changelog survives a commit message ending a line with the shell operator", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "release.js");
+  fs.writeFileSync(
+    path.join(tmp, "CHANGELOG.md"),
+    ["# Changelog\n", "\n", "## 9.9.9 (unreleased)\n", "\n", "### Added\n", "\n", "- existing\n"].join(""),
+  );
+  const run = (...args) => git(args, { cwd: tmp });
+  run("init", "-q");
+  fs.writeFileSync(path.join(tmp, "seed.txt"), "seed\n");
+  run("add", "-A");
+  run("-c", "user.email=a@b.c", "-c", "user.name=t", "commit", "-q", "-m", "initial");
+  // A real change, or the second commit is refused and the parser never sees
+  // the record the test is about.
+  fs.writeFileSync(path.join(tmp, "helper.txt"), "helper\n");
+  run("add", "-A");
+  run(
+    "-c", "user.email=a@b.c", "-c", "user.name=t", "commit", "-q", "-m",
+    "feat: adds a helper\n\nrun it like this:\n  first ||\n  second\n",
+  );
+
+  const r = spawnSync(node, [path.join(tmp, "scripts", "release.js"), "--changelog", "Added"], {
+    cwd: tmp,
+    encoding: "utf8",
+  });
+  assert.doesNotMatch(r.stderr, /TypeError/, "a documented shell operator must not crash the parser: " + r.stderr);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const changelog = fs.readFileSync(path.join(tmp, "CHANGELOG.md"), "utf8");
+  assert.match(changelog, /adds a helper/, "the entry must still be written: " + changelog);
+  assert.match(changelog, /- existing/, "existing entries must survive: " + changelog);
+});
 // --- the report's numbers must match the tree. A module grows whenever it is
