@@ -186,6 +186,61 @@ test("feedback: repeated export is idempotent", () => {
   assert.equal(fs.readdirSync(inbox).length, 1, "inbox must not accumulate duplicates");
 });
 
+// --- Export promises idempotency by CONTENT: an inbox file with the same id and
+// --- identical content is skipped, and only different content is a conflict for
+// --- a human. Key order in a JSON object carries no meaning, so a record that
+// --- any editor or formatter re-serialised is still the same record — reporting
+// --- it as a conflict puts a routine export in front of a reviewer for nothing.
+test("feedback: a re-serialised inbox record is still the same record", () => {
+  const storeRoot = freshStore();
+  addGap(storeRoot, "key order must not decide identity");
+  const fw = tmpDir("faif-fb-fw-order-");
+  const env = { FAIF_FEEDBACK_DIR: storeRoot, FAIF_HOME: fw };
+  const first = run(COMMAND, ["export"], { env });
+  assert.equal(first.status, 0, first.stderr);
+  assert.match(first.stdout, /exported 1/);
+
+  const inbox = path.join(fw, "feedback", "inbox");
+  const file = path.join(inbox, `GAP-${today()}-001.json`);
+  const entry = JSON.parse(fs.readFileSync(file, "utf8"));
+  const reordered = {};
+  for (const key of Object.keys(entry).reverse()) reordered[key] = entry[key];
+  fs.writeFileSync(file, JSON.stringify(reordered, null, 2) + "\n", "utf8");
+
+  const second = run(COMMAND, ["export"], { env });
+  assert.equal(second.status, 0, second.stderr);
+  assert.match(second.stdout, /exported 0/, second.stdout);
+  assert.match(second.stdout, /skipped 1/, second.stdout);
+  assert.doesNotMatch(second.stdout, /conflicts 1/, second.stdout);
+  assert.equal(fs.readdirSync(inbox).length, 1, "inbox must not accumulate duplicates");
+});
+
+// --- The other half of the same rule: content that really differs is still a
+// --- conflict, and the inbox copy is never overwritten. Normalising key order
+// --- must not soften this into a silent skip.
+test("feedback: a genuinely changed inbox record stays a conflict", () => {
+  const storeRoot = freshStore();
+  addGap(storeRoot, "conflicting edit");
+  const fw = tmpDir("faif-fb-fw-conflict-");
+  const env = { FAIF_FEEDBACK_DIR: storeRoot, FAIF_HOME: fw };
+  const first = run(COMMAND, ["export"], { env });
+  assert.equal(first.status, 0, first.stderr);
+  assert.match(first.stdout, /exported 1/);
+
+  const inbox = path.join(fw, "feedback", "inbox");
+  const file = path.join(inbox, `GAP-${today()}-001.json`);
+  const entry = JSON.parse(fs.readFileSync(file, "utf8"));
+  entry.problem = "a reviewer edited this record";
+  fs.writeFileSync(file, JSON.stringify(entry, null, 2) + "\n", "utf8");
+
+  const second = run(COMMAND, ["export"], { env });
+  assert.equal(second.status, 0, second.stderr);
+  assert.match(second.stdout, /conflicts 1/, second.stdout);
+  assert.match(second.stdout, /skipped 0/, second.stdout);
+  const kept = JSON.parse(fs.readFileSync(file, "utf8"));
+  assert.equal(kept.problem, "a reviewer edited this record", "the inbox copy must never be overwritten");
+});
+
 test("feedback: corrupt records are reported and skipped, valid ones still export", () => {
   const storeRoot = freshStore();
   addGap(storeRoot, "valid record");
