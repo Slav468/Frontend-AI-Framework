@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 268 |
+| total lines                               | 21 280 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -37,20 +37,20 @@ that quietly stops checking would hide.
 
 ## How much has been read
 
-**Read line by line: 18 modules.** Statically scanned: all 149, across eight
+**Read line by line: 22 modules.** Statically scanned: all 149, across eight
 defect classes. The scan found 141 hits, most of them false — `JSON.stringify`
 yields a string rather than a Buffer, `== null` is idiomatic, a nested ternary is
 a style choice. Filtering those down left swallowed exceptions, which is where
-the first two real defects were found. The next six came from reading
+the first two real defects were found. The next seven came from reading
 deliberately where a static scan has least to say. Each one needs the same
 question answered — what does this module do when the input is not the shape it
 was written for? A message that ends in a shell operator, a tag that does not
 match the file, a JSON object whose keys are not in the order they were written,
 a phrase that appears in a body as well as in frontmatter, a record the team
-edited by hand until it stopped being valid JSON, and a frontmatter list whose
-own header line was read as an empty scalar.
+edited by hand until it stopped being valid JSON, a frontmatter list whose own
+header line was read as an empty scalar, and a numeric limit nobody can read.
 
-That is roughly 12% read, 100% scanned. The report says so rather than implying
+That is roughly 15% read, 100% scanned. The report says so rather than implying
 coverage it does not have.
 
 ## Defects found and fixed
@@ -232,6 +232,36 @@ front of the write. Its one rough edge is real but harmless: a missing template
 throws a raw `ENOENT` stack instead of the clean message its header promises —
 the exit code is 1 either way, which is what the contract specifies.
 
+### A limit nobody could read passed a module that promises fail-closed
+
+(`resource-limits.js`). The header is unambiguous: "deterministic, host-owned,
+fail-closed checks". Every numeric limit was compared the same way:
+
+```js
+if (opts.agentTimeoutMs != null && Number(opts.agentTimeoutMs) > CONFIG.maxAgentTimeoutMs)
+```
+
+`Number('abc')` is `NaN`, and every comparison against `NaN` is false. So a value
+nobody could read was indistinguishable from a value that was never set — both
+passed, both said `PASS`:
+
+| value                     | before | after                                     |
+| ------------------------- | ------ | ----------------------------------------- |
+| `"abc"`                   | PASS   | FAIL `AGENT_TIMEOUT_EXCEEDED:INVALID:abc` |
+| `"NaN"`                   | PASS   | FAIL `...:INVALID:NaN`                    |
+| `""`                      | PASS   | FAIL `...:INVALID:`                       |
+| `999999999` (real excess) | FAIL   | FAIL `...:999999999>…`                    |
+
+The last row is the control that matters: the check was never broken, it was
+blind in exactly one direction. `Number('')` is `0` rather than `NaN`, so an
+empty value slipped through by a different route and is now caught explicitly.
+
+Three numeric limits shared the flaw — `agentTimeoutMs`, `maxAttempts`,
+`maxFiles`. An unreadable limit now fails and names itself. The tests pin all
+three bad values per limit, and separately pin the two states that must not
+change: absent stays `PASS`, and a genuine excess keeps its own
+`MAX_FILES_EXCEEDED:` code rather than borrowing the new `INVALID` one.
+
 ## Checked and found sound
 
 Not every suspicious pattern was a defect, and saying otherwise would be as
@@ -280,6 +310,25 @@ misleading as missing the real ones.
   `acceptanceGate` repeats the runtime's compound condition exactly, and the
   header's promise that metrics stay advisory holds — nothing here can turn a
   hard failure into a pass.
+
+- **`package-manager.js` solves the problem it names** (34 lines). Its header is a
+  specific Windows failure — `npm` gives ENOENT because spawn ignores PATHEXT,
+  `npm.cmd` gives EINVAL because Node requires a shell for `.cmd` since the
+  CVE-2024-27980 fix, and FAIF's contract is shell-free. It resolves
+  `npm-cli.js` next to the Node binary and runs it with `node`. Verified on this
+  machine: the path exists and `resolve('npm', …)` returns
+  `[node.exe, …/npm-cli.js, …]`, not a bare `npm`. Managers with no entry fall
+  back to the bare name, which is the documented scope rather than an oversight —
+  npm is the only one Node ships.
+- **`agent-command.js` keeps positional parsing honest** (85 lines).
+  `positionalArgs` steps over the value after `--project`, so a project path is
+  never mistaken for the agent id, and `use` refuses when extra positionals
+  arrive. Worth noting: this command now surfaces `HOST_RECORD_UNREADABLE` with a
+  file path, where before the audit it would have died on a bare `SyntaxError`.
+- **`diagnostics.js` fails closed on its own inputs** (27 lines). Missing state
+  file, unparseable state file and unparseable reproducibility manifest each
+  return early with a named code instead of proceeding on a guess; `Math.max(…,
+  0)` keeps an empty diagnostic list at `PASS` rather than `-Infinity`.
 
 ## Known risks, not defects
 
@@ -357,7 +406,7 @@ absent one. Every playbook a trigger references is checked.
 
 ## What is still open
 
-- **131 modules unread.** Eighteen have been read line by line and eight defects
+- **127 modules unread.** Twenty-two have been read line by line and nine defects
   came out of them, which is a high rate and suggests more remain in the 13 058-line
   core group. Every defect so far answers one question — what does this module do
   when the input is not the shape it was written for? That is still the slice to
@@ -587,7 +636,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 13982 lines
+### Core and validators — 95 modules, 13994 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -667,7 +716,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `layer-audit.js`               | 34    | entry   | layer:audit               |
 | `package-manager.js`           | 34    | library | —                         |
 | `verification-confidence.js`   | 34    | entry   | verify:confidence         |
-| `resource-limits.js`           | 31    | entry   | resources:check           |
+| `resource-limits.js`           | 43    | entry   | resources:check           |
 | `changelog-excerpt.js`         | 44    | library | —                         |
 | `diagnostics.js`               | 27    | entry   | diagnostics               |
 | `reproducibility.js`           | 25    | entry   | repro                     |

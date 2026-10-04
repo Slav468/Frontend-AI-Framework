@@ -5030,4 +5030,39 @@ test("memory records are findable through their declared tags", () => {
   assert.equal(byBody.status, 0, byBody.stderr);
   assert.match(byBody.stdout, /PLAIN-002/, "a body match must keep working: " + byBody.stdout);
 });
+// --- The header promises deterministic, host-owned, FAIL-CLOSED checks. Every
+// --- numeric limit was compared with `Number(value) > max`, and `Number('abc')`
+// --- is NaN, against which every comparison is false — so a value nobody could
+// --- read passed exactly like one that was genuinely absent, and exactly like a
+// --- value that was never set at all.
+test("resource limits fail on a limit nobody can read", () => {
+  const limits = require(path.join(SCRIPTS, "resource-limits.js"));
+  for (const key of ["agentTimeoutMs", "maxAttempts", "maxFiles"]) {
+    for (const bad of ["abc", "NaN", "", "12x"]) {
+      const r = limits.validate({ [key]: bad });
+      assert.equal(r.status, "FAIL", `${key}=${JSON.stringify(bad)} must not pass: ` + JSON.stringify(r.problems));
+      assert.ok(
+        r.problems.some((p) => p.includes(":INVALID:")),
+        `${key}=${JSON.stringify(bad)} must be reported as unreadable: ` + JSON.stringify(r.problems),
+      );
+    }
+  }
+});
+
+// --- The three states the check has to tell apart, or "fail-closed" means
+// --- nothing: absent is absent, an exceeded limit is exceeded, and an
+// --- unreadable one is neither. The real over-limit path must keep its own code.
+test("resource limits still tell absent and exceeded apart", () => {
+  const limits = require(path.join(SCRIPTS, "resource-limits.js"));
+  assert.equal(limits.validate({}).status, "PASS");
+  assert.equal(limits.validate({ agentTimeoutMs: undefined }).status, "PASS");
+  const ok = limits.validate({ maxFiles: 1, maxAttempts: 1 });
+  assert.equal(ok.status, "PASS", JSON.stringify(ok.problems));
+  const over = limits.validate({ maxFiles: limits.CONFIG.maxFiles + 1 });
+  assert.equal(over.status, "FAIL");
+  assert.ok(
+    over.problems.some((p) => p.startsWith("MAX_FILES_EXCEEDED:") && p.includes(">")),
+    "a real excess keeps its own code: " + JSON.stringify(over.problems),
+  );
+});
 // --- the report's numbers must match the tree. A module grows whenever it is
