@@ -67,7 +67,15 @@ function record(p,x){for(const k of CONFIG.requiredFields)if(!x[k])throw new Err
 // reporting the window. Same reader, same omission, in eight places across four
 // modules — this is the fourth one fixed.
 function jsonlLineCount(f){try{return fs.readFileSync(f,'utf8').split(/\r?\n/).filter(Boolean).length;}catch{return 0;}}
-function validate(p){const rows=read(p),problems=[];const ids=new Set();for(const r of rows){if(ids.has(r.id))problems.push(`${r.id}: duplicate id`);ids.add(r.id);for(const k of CONFIG.requiredFields)if(!r[k])problems.push(`${r.id||'result'}: missing ${k}`);if(!CONFIG.allowedOutcomes.includes(r.outcome))problems.push(`${r.id}: invalid outcome`);if(r.causalClaim!=='NONE')problems.push(`${r.id}: causal claim is prohibited`);}return{status:problems.length?'FAIL':'PASS',records:rows.length,maxRecords:CONFIG.maxRecords,recordsOnDisk:jsonlLineCount(file(p)),windowed:jsonlLineCount(file(p))>rows.length,problems};}
+function validate(p){const rows=read(p),problems=[];const ids=new Set();for(const r of rows){if(ids.has(r.id))problems.push(`${r.id}: duplicate id`);ids.add(r.id);for(const k of CONFIG.requiredFields)if(!r[k])problems.push(`${r.id||'result'}: missing ${k}`);if(!CONFIG.allowedOutcomes.includes(r.outcome))problems.push(`${r.id}: invalid outcome`);if(r.causalClaim!=='NONE')problems.push(`${r.id}: causal claim is prohibited`);}const onDisk=jsonlLineCount(file(p));
+// A line inside the window that did not parse is dropped by `read`, so it never
+// reaches the loop above and never becomes a problem. Without this the validator
+// certified a results file whose every record was unreadable: records=0,
+// onDisk=1, status=PASS. Windowing legitimately drops the oldest lines beyond
+// maxRecords, so only the shortfall inside the window counts.
+const unreadable=Math.max(0,Math.min(onDisk,CONFIG.maxRecords)-rows.length);
+if(unreadable>0)problems.push(`${unreadable} of ${onDisk} result line(s) are unreadable JSON`);
+return{status:problems.length?'FAIL':'PASS',records:rows.length,maxRecords:CONFIG.maxRecords,recordsOnDisk:onDisk,unreadableRecords:unreadable,windowed:onDisk>rows.length,problems};}
 function main(a){const p=projectOf(a),get=k=>a.find(x=>x.startsWith(`--${k}=`))?.slice(k.length+3);if(a.includes('record')){console.log(JSON.stringify(record(p,{contractId:get('contract-id'),experimentId:get('experiment-id'),task:get('task'),variant:get('variant'),runId:get('run-id'),repositoryStateHash:get('repo-state'),environmentId:get('environment-id'),commandFingerprint:get('command-fingerprint'),inputFingerprint:get('input-fingerprint'),outcome:get('outcome'),notes:get('notes')}),null,2));return}if(a.includes('reconcile')){const r=reconcile(p);console.log(JSON.stringify(r,null,2));if(r.status==='FAIL')process.exit(1);return}if(a.includes('--validate')){const v=validate(p);console.log(JSON.stringify(v,null,2));if(v.status==='FAIL')process.exit(1);return}console.log(JSON.stringify(reconcile(p),null,2));}
 return {main,read,record,reconcile,validate};})();
 
