@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 345 |
+| total lines                               | 21 374 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -469,6 +469,38 @@ Checked in both directions. Reverting all three guards makes the test fail;
 restoring them makes it pass. It is one test over all three, because this is one
 defect repeated, not three defects.
 
+### The integrity checker could not tell a corrupt manifest from an absent one
+
+`runtime-integrity.js` is the module whose job is to tell a tampered run from a
+run that never happened. It collapsed four different manifest states into one
+reason.
+
+| manifest state          | reported before                | reported now                                |
+| ----------------------- | ------------------------------ | ------------------------------------------- |
+| absent                  | `INTEGRITY_MANIFEST_MISSING`   | `INTEGRITY_MANIFEST_MISSING`                |
+| truncated mid-write     | `INTEGRITY_MANIFEST_MISSING`   | `INTEGRITY_MANIFEST_UNPARSEABLE`            |
+| empty file              | `INTEGRITY_MANIFEST_MISSING`   | `INTEGRITY_MANIFEST_EMPTY`                  |
+| valid JSON, wrong shape | `state: evidence file missing` | `manifest does not describe state evidence` |
+
+The first three share a cause: `readJson` returns `null` for a missing file, an
+empty one and unparseable JSON alike, and `check` treated `null` as absence.
+
+The fourth was the worse of the two. A manifest with no `files` block sent the
+loop down a fallback to the default filename, then reported **`evidence file
+missing`** — naming files that were present and intact, and blaming them for a
+defective manifest. `manifestState` is now reported so a caller can tell the
+cases without parsing the reason string.
+
+This is the same shape as an earlier finding in this report, where a truncated
+state file looked exactly like a run that never happened. It reappeared here, in
+the module written to prevent it. The state file itself cannot be separated this
+way, because its hash lives in the manifest: the manifest is the reference, so
+when the manifest is wrong there is nothing left to compare against and it has to
+say so itself.
+
+Checked in both directions — reverting to the collapsing read and the fallback
+blame fails the test.
+
 ### What is still fixed vs still open on this front
 
 Fixed, each with a test that fails without the change and passes with it: the
@@ -898,14 +930,14 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Runtime harness — ownership, long-run, integrity, audit — 5 modules, 589 lines
+### Runtime harness — ownership, long-run, integrity, audit — 5 modules, 618 lines
 
 | module                        | lines | role    | npm entry           |
 | ----------------------------- | ----- | ------- | ------------------- |
 | `runtime-payload.js`          | 371   | library | —                   |
 | `runtime-long-run.js`         | 73    | entry   | runtime:long-run    |
 | `runtime-final-audit.js`      | 80    | entry   | runtime:final-audit |
-| `runtime-integrity.js`        | 61    | entry   | runtime:integrity   |
+| `runtime-integrity.js`        | 90    | entry   | runtime:integrity   |
 | `runtime-long-run-fixture.js` | 4     | library | —                   |
 
 <!-- purpose:start -->
