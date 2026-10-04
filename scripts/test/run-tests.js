@@ -5549,3 +5549,41 @@ test("replication validate fails when result lines exist that it cannot read", (
 
   for (const root of [absent, healthy, allUnreadable, mixed]) fs.rmSync(root, { recursive: true, force: true });
 });
+
+// A budget that was never measured is not a budget that was respected. Both
+// budget checks read `metrics.size.utilization` through `|| 0`, so absent size
+// metrics looked like 0 utilization and both reported PASS — evaluate() answered
+// HEALTHY for a run whose budget it had no data for.
+test("context quality will not report a budget as respected when it was never measured", () => {
+  const cq = require(path.join(SCRIPTS, "context-quality.js"));
+
+  const healthy = {
+    coverage: { taskTermCoverage: 1, signalCoverage: 1 },
+    relevance: { score: 1 },
+    redundancy: { score: 0 },
+    size: { utilization: 0.5 },
+  };
+  const healthyReport = cq.evaluate(healthy);
+  assert.equal(healthyReport.status, "HEALTHY", "a fully measured, good run stays healthy");
+  assert.deepEqual(healthyReport.unmeasured, [], "nothing is unmeasured when everything is reported");
+
+  const noSize = {
+    coverage: { taskTermCoverage: 1, signalCoverage: 1 },
+    relevance: { score: 1 },
+  };
+  const missing = cq.evaluate(noSize);
+  assert.notEqual(missing.status, "HEALTHY", "an unmeasured budget must not read as a respected budget");
+  assert.ok(missing.unmeasured.includes("preferred-budget"), "the unmeasured check must be named");
+  assert.ok(missing.unmeasured.includes("hard-budget"));
+  for (const c of missing.checks.filter((x) => x.id.endsWith("budget"))) {
+    assert.equal(c.status, "UNKNOWN", `an unmeasured budget is UNKNOWN, got ${c.status}`);
+    assert.equal(c.value, null, "an unmeasured budget has no value to report, not zero");
+    assert.equal(c.measured, false);
+  }
+
+  // A measured budget that is genuinely over the limit still fails, rather than
+  // being lumped in with the unmeasured case.
+  const over = cq.evaluate({ ...healthy, size: { utilization: 2 } });
+  assert.ok(over.failed.includes("hard-budget"), "a measured breach must still FAIL");
+  assert.deepEqual(over.unmeasured, [], "a measured breach is not an unmeasured metric");
+});
