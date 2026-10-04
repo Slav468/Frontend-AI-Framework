@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 234 |
+| total lines                               | 21 248 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -37,15 +37,16 @@ that quietly stops checking would hide.
 
 ## How much has been read
 
-**Read line by line: 9 modules.** Statically scanned: all 149, across eight
+**Read line by line: 12 modules.** Statically scanned: all 149, across eight
 defect classes. The scan found 141 hits, most of them false — `JSON.stringify`
 yields a string rather than a Buffer, `== null` is idiomatic, a nested ternary is
 a style choice. Filtering those down left swallowed exceptions, which is where
-the first two real defects were found. The next two came from reading the
-release path deliberately, which is where a static scan has least to say: both
-need a specific message, a specific tag, or both.
+the first two real defects were found. The next three came from reading
+deliberately where a static scan has least to say — the release path and the
+feedback loop. Two need a specific message or a specific tag to appear at all;
+the third needs a JSON object whose keys are not in the order they were written.
 
-That is roughly 6% read, 100% scanned. The report says so rather than implying
+That is roughly 8% read, 100% scanned. The report says so rather than implying
 coverage it does not have.
 
 ## Defects found and fixed
@@ -109,6 +110,28 @@ live on a path that never executes in CI, so neither is reachable by a static
 scan or by the suite — they are only found by driving the real script against a
 fixture, which is what the tests now do.
 
+### A record any formatter touched came back as a conflict for a human
+
+(`feedback-store.js`). Export is documented as idempotent by content: same id,
+same content is skipped, and only genuinely different content is a conflict a
+person resolves. It compared `JSON.stringify(existing) === JSON.stringify(entry)`
+— and key order in a JSON object carries no meaning, so any editor or formatter
+that re-serialised the file turned a routine export into a review task:
+
+```text
+WARNING: GAP-20261004-001 already in inbox with different content — not overwritten
+export: exported 0, skipped 0 (already in inbox), conflicts 1
+```
+
+The comparison normalises key order first. The archive comparison was left alone
+on purpose: `moveToArchive` is reached only from `resolveEntry`, which stamps a
+fresh `resolvedAt` before archiving, so two archived copies of one id genuinely
+differ and the byte comparison there is what the guarantee needs.
+
+Neither direction of the rule had a test — the suite asserted `conflicts 0` and
+nothing more — so a genuine edit could have stopped being a conflict with
+nothing failing. Both directions are now pinned.
+
 ## Checked and found sound
 
 Not every suspicious pattern was a defect, and saying otherwise would be as
@@ -137,6 +160,18 @@ misleading as missing the real ones.
   Both are fixed (`bd0aa76`): `mdcheck.js` now compares the length as well, and
   enforces the language that `policies/markdown/markdown-policy.md` has always
   required. Ten documents opened a fence bare, including one added by this audit.
+
+- **The whole feedback loop (1 462 lines across three modules)** —
+  `feedback-store.js`, `feedback-lifecycle.js` and `feedback-command.js`, read
+  end to end. The invariant the lifecycle exists to enforce really holds: there
+  is no public `resolve`, `reconcile` is the only place a status changes on its
+  own, and `markInProgress` / `markBlocked` both refuse a record that is not
+  unresolved. The store validates everything it writes (`FEEDBACK_BAD_STATUS`,
+  `FEEDBACK_NOTE_REQUIRED`, `FEEDBACK_ARCHIVE_CONFLICT`) and reports a corrupt
+  record instead of dropping it. One thing that looks wrong and is not:
+  `feedback-command.js` passes a second argument to `resolveFrameworkTarget(cwd)`
+  that the function does not take. It is ignored, and since both resolutions
+  start from `cwd` it cannot change an outcome — noise, not a defect.
 
 ## Known risks, not defects
 
@@ -214,11 +249,12 @@ absent one. Every playbook a trigger references is checked.
 
 ## What is still open
 
-- **140 modules unread.** Nine have been read line by line and four defects came
+- **137 modules unread.** Twelve have been read line by line and five defects came
   out of them, which is a high rate and suggests more remain in the 13 058-line
-  core group. Two of the four came from the release path alone — code that
-  publishes the repository and executes only on a tag push. That is the shape to
-  read next: not the largest modules, but the ones CI never runs.
+  core group. Both batches so far answer one question — what does this module do
+  when the input is not the shape it was written for? That is still the slice to
+  take next: not the largest modules, but the ones whose quiet failure mode is a
+  record, a number, or a report nobody questions.
 - **Release gates.** Five of eight pass. `long-running` and `benchmark` need
   measured runs against a real agent; `security-review` needs a person.
 - **Duplication.** Extracted where the copies were byte-identical; the general
@@ -381,12 +417,12 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Feedback — store, lifecycle, CLI, triage — 3 modules, 1451 lines
+### Feedback — store, lifecycle, CLI, triage — 3 modules, 1465 lines
 
 | module                  | lines | role    | npm entry |
 | ----------------------- | ----- | ------- | --------- |
 | `feedback-lifecycle.js` | 668   | library | —         |
-| `feedback-store.js`     | 525   | library | —         |
+| `feedback-store.js`     | 539   | library | —         |
 | `feedback-command.js`   | 258   | library | —         |
 
 <!-- purpose:start -->

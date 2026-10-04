@@ -446,6 +446,20 @@ function resolveFrameworkTarget(cwd) {
   return { frameworkRoot: resolved.root, inboxDir: inboxOf(resolved.root), via: resolved.via };
 }
 
+// Identity for the export's "same id, same content" rule. Key order in a JSON
+// object carries no meaning, so it must not decide whether a routine export
+// hands a human a conflict: comparing raw JSON.stringify output reports every
+// record an editor or formatter re-serialised as different content, and the
+// reviewer is asked to resolve a difference that does not exist.
+function canonical(value) {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const key of Object.keys(value).sort()) out[key] = canonical(value[key]);
+    return out;
+  }
+  return value;
+}
 // Copies records into the inbox, idempotently by id. An inbox file with the
 // same id and identical content is skipped; different content is reported as
 // a conflict and never overwritten (human review resolves it).
@@ -478,7 +492,7 @@ function exportEntries(storeRoot, inboxDir, archiveDir) {
       } catch (err) {
         existing = null;
       }
-      if (existing && JSON.stringify(existing) === JSON.stringify(entry)) {
+      if (existing && JSON.stringify(canonical(existing)) === JSON.stringify(canonical(entry))) {
         result.skipped.push(entry.id);
       } else {
         result.conflicts.push(entry.id);
