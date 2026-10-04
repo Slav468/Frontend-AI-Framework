@@ -5193,4 +5193,42 @@ test("causal evidence refuses a state file it cannot read", () => {
   assert.equal(absent.status, 0, absent.stdout + absent.stderr);
   assert.match(absent.stdout, /"status": "PASS"/, absent.stdout);
 });
+// --- The archive readers keep the last `maxRecords` entries as a deliberate
+// --- bound, but the summary reported only that window and presented it as the
+// --- total. With 1500 records on disk the report read `indexEntries: 1000`,
+// --- `executionRecords: 1000`, `checkedEntries: 1000` — and beside it
+// --- `approvedReferences: 1500`, the one number that showed the other two were
+// --- partial. Nothing said so: a reader concludes the corpus is 1000 and that
+// --- half of it was verified.
+test("archive integrity says when it only read a window", () => {
+  const project = path.join(makeTmp(), "proj");
+  const dir = path.join(project, ".faif", "experiments");
+  fs.mkdirSync(dir, { recursive: true });
+  const limit = require(path.join(ROOT, "config", "archive-integrity-v2.json")).maxRecords;
+  const n = limit + 200;
+  const index = [];
+  const exec = [];
+  const approvals = [];
+  for (let i = 0; i < n; i += 1) {
+    index.push(JSON.stringify({ indexId: `I-${i}`, executionId: `E-${i}`, causalClaim: "NONE" }));
+    exec.push(JSON.stringify({ id: `E-${i}` }));
+    approvals.push({ id: `E-${i}` });
+  }
+  fs.writeFileSync(path.join(dir, "archive-index.jsonl"), index.join("\n") + "\n");
+  fs.writeFileSync(path.join(dir, "execution.jsonl"), exec.join("\n") + "\n");
+  fs.writeFileSync(
+    path.join(dir, "retention.jsonl"),
+    JSON.stringify({ type: "ARCHIVE_APPROVAL", approved: true, items: approvals }) + "\n",
+  );
+
+  const r = spawnSync(node, [path.join(SCRIPTS, "evidence.js"), "archive:integrity", `--project=${project}`], {
+    encoding: "utf8",
+  });
+  assert.equal(r.status, 0, r.stderr);
+  const summary = JSON.parse(r.stdout).summary;
+  assert.equal(summary.checkedEntries, limit, "the bound itself must be unchanged: " + r.stdout);
+  assert.equal(summary.recordsOnDisk.index, n, "the true size must be reported: " + r.stdout);
+  assert.equal(summary.recordsOnDisk.execution, n, r.stdout);
+  assert.equal(summary.windowed, true, "a partial read must be labelled as one: " + r.stdout);
+});
 // --- the report's numbers must match the tree. A module grows whenever it is
