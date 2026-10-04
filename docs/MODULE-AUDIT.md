@@ -37,7 +37,7 @@ that quietly stops checking would hide.
 
 ## How much has been read
 
-**Read line by line: 31 modules.** Statically scanned: all 149, across eight
+**Read line by line: 33 modules.** Statically scanned: all 149, across eight
 defect classes. The scan found 141 hits, most of them false — `JSON.stringify`
 yields a string rather than a Buffer, `== null` is idiomatic, a nested ternary is
 a style choice. Filtering those down left swallowed exceptions, which is where
@@ -55,7 +55,7 @@ contract factory, which is where a **family** defect would hide rather than an
 individual one. None did — see below. They are counted as read because reading
 them was how that was established.
 
-That is roughly 21% read, 100% scanned. The report says so rather than implying
+That is roughly 22% read, 100% scanned. The report says so rather than implying
 coverage it does not have.
 
 ## Defects found and fixed
@@ -348,6 +348,26 @@ misleading as missing the real ones.
   fall back to the generic detector, so every other adapter is covered by that
   fallback whether or not its id is registered.
 
+- **The install decides what stays under version control, and the decision is
+  derived, not listed** — `gitignore-ensure.js` (229 lines) and
+  `agent-installation.js` (189). Two guarantees, both verified rather than
+  assumed. `patternsFor` builds every pattern from the adapter registry and the
+  installation manifest, with no second table to keep in sync, so a seventh
+  adapter is covered by editing nothing. And it refuses to over-reach: no adapter
+  produces a pattern touching `docs` or `config`, which is the header's third
+  "deliberately not ignored" category.
+
+  That third one had **no test at all**, while the two neighbours did (`context/`
+  in G5, `.github` in G6). It is not safe to assume: a layer destination comes
+  from `overrides[layer] || layer`, so an adapter that ever mapped a layer into
+  `docs` would drop the agent registry and the ADR index out of version control,
+  with a green install and a diff that looks right. G16 pins it now.
+
+  `agent-installation.js` is the same discipline on the write side: the agent
+  entry is validated against the Agent Contract **before** anything reaches disk,
+  merging is additive-only, and a file that is not a registry at all is reported
+  as `UNCHANGED_INVALID` and left alone rather than guessed at.
+
 ## Known risks, not defects
 
 Recorded so they are not rediscovered as surprises, and so nobody "fixes" them
@@ -424,7 +444,7 @@ absent one. Every playbook a trigger references is checked.
 
 ## What is still open
 
-- **118 modules unread.** Thirty-one have been read line by line and nine defects
+- **116 modules unread.** Thirty-three have been read line by line and nine defects
   came out of them. Nine defects from thirty-one is still a high rate, and it is
   the reason the sweep keeps going. Every defect so far answers one question —
   what does this module do when the input is not the shape it was written for?
