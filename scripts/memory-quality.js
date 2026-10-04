@@ -33,10 +33,20 @@ function parse(file) {
   for (const key of ['id','type','scope','priority','confidence','status']) if (!fm[key]) errors.push(`missing ${key}`);
   return { file, ...fm, valid: errors.length === 0, errors, body: raw.slice(end + 4).trim() };
 }
+// A corrupt line must not vanish. Dropping it silently understated the record's
+// usefulness, and in the verified case flipped `stale` from false to true — so an
+// interrupted write to the usage journal looked exactly like a memory that had
+// never been used, and drove the same decay. This file already has a first-class
+// concept of reporting invalid records (`summary.invalid`); the usage journal was
+// the one reader that had none.
 function readJsonl(root, file) {
   const p = path.join(root, file);
-  if (!fs.existsSync(p)) return [];
-  return fs.readFileSync(p, 'utf8').split('\n').filter(Boolean).map(x => { try { return JSON.parse(x); } catch { return null; } }).filter(Boolean);
+  if (!fs.existsSync(p)) return { rows: [], unreadable: [] };
+  const rows = [], unreadable = [];
+  fs.readFileSync(p, 'utf8').split('\n').filter(Boolean).forEach((x, i) => {
+    try { rows.push(JSON.parse(x)); } catch (error) { unreadable.push({ line: i + 1, reason: error.message }); }
+  });
+  return { rows, unreadable };
 }
 function append(root, file, entry) {
   fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -46,7 +56,8 @@ function hash(value) { return crypto.createHash('sha256').update(String(value)).
 function records(root) { return walk(path.join(root, 'memory')).map(parse).filter(r => r.valid && path.basename(r.file).toLowerCase() !== 'readme.md'); }
 function usageIndex(root) {
   const index = new Map();
-  for (const row of readJsonl(root, USAGE_FILE)) {
+  const { rows, unreadable } = readJsonl(root, USAGE_FILE);
+  for (const row of rows) {
     for (const id of row.memoryIds || []) {
       const current = index.get(id) || { uses: 0, successes: 0, failures: 0, lastUsedAt: null };
       current.uses += 1;
@@ -56,7 +67,7 @@ function usageIndex(root) {
       index.set(id, current);
     }
   }
-  return index;
+  return { index, unreadable };
 }
 function ageDays(record, now = Date.now()) {
   const date = record.updatedAt || record.createdAt || null;
@@ -66,10 +77,11 @@ function ageDays(record, now = Date.now()) {
 }
 function quality(root) {
   const rs = records(root), usage = usageIndex(root);
+  const usageById = usage.index;
   const recurrence = new Map();
   rs.forEach(r => { if (r.fingerprint) recurrence.set(r.fingerprint, (recurrence.get(r.fingerprint) || 0) + 1); });
   const items = rs.map(r => {
-    const u = usage.get(r.id) || { uses: 0, successes: 0, failures: 0, lastUsedAt: null };
+    const u = usageById.get(r.id) || { uses: 0, successes: 0, failures: 0, lastUsedAt: null };
     const rec = r.fingerprint ? (recurrence.get(r.fingerprint) || 1) : 1;
     const usefulness = Math.min(1, (u.successes * 0.2) + (Math.min(u.uses, 5) * 0.1) + (r.confidence === 'high' ? 0.2 : r.confidence === 'medium' ? 0.1 : 0) + (rec > 1 ? 0.2 : 0));
     const age = ageDays(r);
@@ -79,7 +91,7 @@ function quality(root) {
   });
   const active = items.filter(x => x.status === 'active');
   const averageUsefulness = items.length ? items.reduce((s, x) => s + x.usefulness, 0) / items.length : 0;
-  return { schemaVersion: 1, engine: CONFIG.engine, summary: { records: items.length, active: active.length, stale: items.filter(x => x.stale).length, invalid: items.filter(x => x.invalid).length, averageUsefulness: Number(averageUsefulness.toFixed(3)) }, items };
+  return { schemaVersion: 1, engine: CONFIG.engine, summary: { records: items.length, active: active.length, stale: items.filter(x => x.stale).length, invalid: items.filter(x => x.invalid).length, unreadableUsageRecords: usage.unreadable.length, averageUsefulness: Number(averageUsefulness.toFixed(3)) }, unreadableUsageRecords: usage.unreadable, items };
 }
 function use(root, memoryIds, outcome = 'UNKNOWN', task = '') {
   const ids = Array.from(new Set(memoryIds || [])).filter(Boolean);

@@ -5465,4 +5465,44 @@ test("integrity check distinguishes a corrupt manifest from an absent one", () =
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+// A usage record that fails to parse used to be dropped in silence. Understating
+// usefulness is not a cosmetic loss: it feeds `stale`, which drives decay, so an
+// interrupted write to the journal made a well-used memory look unused and
+// pushed it toward invalidation. Reproduced with confidence=medium, where the
+// threshold is not a boundary coincidence.
+test("a corrupt usage record is reported instead of silently dropping the memory's history", () => {
+  const mq = require(path.join(SCRIPTS, "memory-quality.js"));
+  const record = ["---", "id: MEM-01", "type: lesson", "scope: project", "priority: medium",
+    "confidence: medium", "status: active", "updatedAt: 2020-01-01T00:00:00.000Z", "---", "", "body", ""].join("\n");
+  const good = JSON.stringify({ at: "2026-01-01T00:00:00.000Z", outcome: "PASS", memoryIds: ["MEM-01"] });
+
+  const fixture = (usageLines) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "faif-usage-journal-"));
+    fs.mkdirSync(path.join(root, "memory"), { recursive: true });
+    fs.mkdirSync(path.join(root, ".faif"), { recursive: true });
+    fs.writeFileSync(path.join(root, "memory", "MEM-01.md"), record);
+    if (usageLines !== null) fs.writeFileSync(path.join(root, ".faif", "memory-usage.jsonl"), usageLines);
+    return root;
+  };
+
+  const none = fixture(null);
+  assert.equal(mq.quality(none).summary.unreadableUsageRecords, 0, "no journal is not a corrupt journal");
+
+  const truncated = fixture('{"at":"2026-01-01T00:00:00.000Z","outcome":"PA\n');
+  const t = mq.quality(truncated);
+  assert.equal(t.summary.unreadableUsageRecords, 1, "a truncated record must be counted, not dropped");
+  assert.ok(t.unreadableUsageRecords[0].line >= 1, "the offending line must be locatable");
+  assert.match(t.unreadableUsageRecords[0].reason, /\S/, "the parse failure must be carried, not swallowed");
+
+  const mixed = fixture(good + '\n{"outcome":"PA\n');
+  const m = mq.quality(mixed);
+  assert.equal(m.summary.unreadableUsageRecords, 1, "one bad line among good ones is still one bad line");
+  assert.equal(m.items[0].uses, 1, "the intact record must still count toward usefulness");
+
+  const healthy = fixture(good + "\n");
+  assert.equal(mq.quality(healthy).summary.unreadableUsageRecords, 0, "a healthy journal reports nothing unreadable");
+
+  for (const root of [none, truncated, mixed, healthy]) fs.rmSync(root, { recursive: true, force: true });
+});
 // --- the report's numbers must match the tree. A module grows whenever it is
