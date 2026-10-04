@@ -5275,4 +5275,59 @@ test("execution validation says when it only read a window", () => {
   );
   assert.equal(small.windowed, false, "a complete read must not claim a window: " + JSON.stringify(small));
 });
+// --- Second and third of the eight copies of the bounded-tail reader. The
+// --- bound is fine; the count was the window presented as the corpus. Provenance
+// --- and replication-results are covered here because they are the two that read
+// --- different files — counterfactual is deliberately left out, see the audit: its
+// --- config names the bound `maxExperiments`, so its slice never applied at all,
+// --- which is a different defect than this one.
+test("provenance and replication validation say when they only read a window", () => {
+  const project = path.join(makeTmp(), "proj");
+  const write = (rel, name, n, row) => {
+    const dir = path.join(project, rel);
+    fs.mkdirSync(dir, { recursive: true });
+    const rows = [];
+    for (let i = 0; i < n; i += 1) rows.push(JSON.stringify(row(i)));
+    fs.writeFileSync(path.join(dir, name), rows.join("\n") + "\n");
+  };
+
+  const prov = require(path.join(ROOT, "config", "evidence-provenance-v2.json"));
+  const n1 = prov.maxRecords + 20;
+  write(prov.root, prov.recordFile, n1, (i) => ({
+    id: `p${i}`, at: new Date().toISOString(), provenanceType: "manual", claimLevel: "observed", task: "t",
+  }));
+  const a = spawnSync(node, [path.join(SCRIPTS, "evidence.js"), "provenance:validate", `--project=${project}`], {
+    encoding: "utf8",
+  });
+  assert.equal(a.status, 0, a.stdout + a.stderr);
+  const first = JSON.parse(a.stdout);
+  assert.equal(first.records, prov.maxRecords, "the bound itself must be unchanged: " + a.stdout);
+  assert.equal(first.recordsOnDisk, n1, "the true size must be reported: " + a.stdout);
+  assert.equal(first.windowed, true, "a partial read must be labelled as one: " + a.stdout);
+
+  write(prov.root, prov.recordFile, 3, (i) => ({
+    id: `p${i}`, at: new Date().toISOString(), provenanceType: "manual", claimLevel: "observed", task: "t",
+  }));
+  const small = JSON.parse(
+    spawnSync(node, [path.join(SCRIPTS, "evidence.js"), "provenance:validate", `--project=${project}`], {
+      encoding: "utf8",
+    }).stdout,
+  );
+  assert.equal(small.windowed, false, "a complete read must not claim a window: " + JSON.stringify(small));
+
+  const repl = require(path.join(ROOT, "config", "worker-result-reconciliation-v2.json"));
+  const n2 = repl.maxRecords + 10;
+  write(repl.root, repl.resultFile, n2, (i) => ({
+    id: `r${i}`, at: new Date().toISOString(), contractId: "c", experimentId: "x", task: "t",
+    outcome: "PASS", causalClaim: "NONE",
+  }));
+  const b = spawnSync(node, [path.join(SCRIPTS, "replication.js"), "result:validate", `--project=${project}`], {
+    encoding: "utf8",
+  });
+  // Again no assertion on the exit code: the fixture rows are not a reconciliation
+  // against a real queue, so the verdict is not what this test is about.
+  const second = JSON.parse(b.stdout);
+  assert.equal(second.recordsOnDisk, n2, "the true size must be reported: " + b.stdout);
+  assert.equal(second.windowed, true, "a partial read must be labelled as one: " + b.stdout);
+});
 // --- the report's numbers must match the tree. A module grows whenever it is
