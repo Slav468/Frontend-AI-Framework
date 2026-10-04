@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 323 |
+| total lines                               | 21 345 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -437,6 +437,37 @@ subtle: **`slice(-undefined)` returns the whole array, not an empty one.** A bou
 named wrongly does not fail, does not truncate to nothing, and produces no
 warning — it reads everything. That is now an assertion in the test rather than a
 paragraph.
+
+### An audit gate that could not report the failure it exists to find
+
+Three gate modules read a file they had just declared required, unguarded. All
+three are supposed to run against a tree that is broken — that is the input they
+are built for — and all three died on it instead of reporting.
+
+- **`architecture-audit.js`** recorded `MISSING:scripts/runtime.js` in `problems`
+  and then read the same file on the next line. Reproduced by deleting it from a
+  fixture: ENOENT, stack trace on stderr, **stdout 0 bytes**. The one file whose
+  absence matters most produced the least information.
+- **`runtime-final-audit.js`** read `scripts/runtime.js` unguarded to check the
+  live-lock invariant. Same shape: exit 1, empty report.
+- **`security-review-preflight.js`** read
+  `docs/SECURITY-REVIEW-CHECKLIST.md` unguarded, discarding every check it had
+  already recorded upstream of that line.
+
+Why this stayed invisible for so long: an uncaught exception exits 1, and a
+failing audit exits 1. **The status code was accidentally correct**, so CI stayed
+green and the only casualty was the evidence — precisely the thing the gate
+exists to produce. `architecture-audit.js` had a second unguarded read on the same
+principle, `readdirSync` of `docs/`, which only surfaced once the first one was
+fixed and the fixture got further.
+
+The fix is a guard each: read when the path exists, otherwise record the absence
+as the finding it already is. `runtime-final-audit.js` now distinguishes the two
+ways the invariant can be false, and says which one happened.
+
+Checked in both directions. Reverting all three guards makes the test fail;
+restoring them makes it pass. It is one test over all three, because this is one
+defect repeated, not three defects.
 
 ### What is still fixed vs still open on this front
 
@@ -867,13 +898,13 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Runtime harness — ownership, long-run, integrity, audit — 5 modules, 578 lines
+### Runtime harness — ownership, long-run, integrity, audit — 5 modules, 589 lines
 
 | module                        | lines | role    | npm entry           |
 | ----------------------------- | ----- | ------- | ------------------- |
 | `runtime-payload.js`          | 371   | library | —                   |
 | `runtime-long-run.js`         | 73    | entry   | runtime:long-run    |
-| `runtime-final-audit.js`      | 69    | entry   | runtime:final-audit |
+| `runtime-final-audit.js`      | 80    | entry   | runtime:final-audit |
 | `runtime-integrity.js`        | 61    | entry   | runtime:integrity   |
 | `runtime-long-run-fixture.js` | 4     | library | —                   |
 
@@ -949,7 +980,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 14037 lines
+### Core and validators — 95 modules, 14048 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1024,7 +1055,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `security-audit.js`            | 42    | entry   | security:audit            |
 | `dependency-intel.js`          | 41    | entry   | dependencies:intel        |
 | `faif-cli.js`                  | 41    | entry   | faif                      |
-| `security-review-preflight.js` | 38    | entry   | security:review-preflight |
+| `security-review-preflight.js` | 41    | entry   | security:review-preflight |
 | `fmcheck.js`                   | 35    | entry   | validate                  |
 | `layer-audit.js`               | 34    | entry   | layer:audit               |
 | `package-manager.js`           | 34    | library | —                         |
@@ -1038,7 +1069,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `event-schema.js`              | 19    | entry   | evidence:events           |
 | `yamlcheck.js`                 | 19    | entry   | validate                  |
 | `integration-suite.js`         | 15    | entry   | integration               |
-| `architecture-audit.js`        | 14    | entry   | architecture:audit        |
+| `architecture-audit.js`        | 22    | entry   | architecture:audit        |
 | `remediation-plan.js`          | 14    | library | —                         |
 | `reproducibility-compare.js`   | 13    | entry   | repro:compare             |
 | `large-repo-smoke.js`          | 12    | entry   | large-repo:smoke          |
@@ -1136,7 +1167,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 - `event-schema.js` — FAIF Event Schema v1 — validates persisted runtime event contracts.
 - `yamlcheck.js` — —
 - `integration-suite.js` — P10 integration suite. Runs the canonical regression and fast validation gates. npm is resolved shell-free (see scripts/package-m…
-- `architecture-audit.js` — —
+- `architecture-audit.js` — runtime.js is required above, so its absence is already a recorded problem. Reading it unguarded made this gate crash with a stac…
 - `remediation-plan.js` — Deterministic remediation planner. It proposes bounded next actions; it never edits source code.
 - `reproducibility-compare.js` — FAIF Reproducibility Comparison v1 — read-only cross-run drift analysis.
 - `large-repo-smoke.js` — —

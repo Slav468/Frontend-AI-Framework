@@ -21,7 +21,10 @@ const hardening = run(['scripts/hardening-audit.js']);
 checks.push({ name: 'hardening-audit', status: hardening.exitCode === 0 ? 'PASS' : 'FAIL' });
 const validation = run(['scripts/validate-parallel.js', '--check']);
 checks.push({ name: 'validator-suite', status: validation.exitCode === 0 ? 'PASS' : 'FAIL', outputTail: validation.stdout.slice(-1000) });
-const checklist = fs.readFileSync(path.join(ROOT, 'docs', 'SECURITY-REVIEW-CHECKLIST.md'), 'utf8');
+// A missing checklist must produce failing checklist checks, not an ENOENT that
+// discards every check this preflight has already recorded.
+const checklistPath = path.join(ROOT, 'docs', 'SECURITY-REVIEW-CHECKLIST.md');
+const checklist = fs.existsSync(checklistPath) ? fs.readFileSync(checklistPath, 'utf8') : '';
 const requiredSections = ['Host command boundary', 'Filesystem and repository', 'Agent isolation', 'Deployment', 'Sign-off'];
 for (const section of requiredSections) checks.push({ name: `checklist:${section}`, status: checklist.includes(`## ${section}`) ? 'PASS' : 'FAIL' });
 const automatedPass = checks.every(x => x.status === 'PASS');
