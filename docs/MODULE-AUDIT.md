@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 309 |
+| total lines                               | 21 323 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -401,6 +401,53 @@ work, named rather than glossed: the right end state is one shared reader that
 returns `{rows, total}` so a window cannot be presented as a corpus by accident.
 Doing that across four modules is a larger change than this pass should carry
 unverified.
+
+### A bound that never applied, under a name the config does not have
+
+(`evidence.js`, counterfactual). Found while fixing the count above, and it is a
+different defect rather than another instance. The reader is
+`slice(-CONFIG.maxRecords)`, but `config/counterfactual-validation-v2.json` names
+that bound **`maxExperiments`**. The key does not exist, so the expression is
+`slice(-undefined)` — and `slice(-undefined)` returns the **whole array**, not an
+empty one. The cap was silently inert: every line of every file was parsed,
+validated and retained, with no bound at all.
+
+That is worse in principle than a bound that applies, because nothing about the
+output shows it. A reader who configures `maxExperiments` reasonably expects it to
+be honoured, and there is no field anywhere that reports the effective value.
+
+**Left unfixed and named here deliberately.** The right change is one word, but
+the four other readers in this file use `CONFIG.maxRecords` correctly and are
+textually identical one-liners; editing the right one without editing the wrong one
+needs a verification pass I could not complete honestly in this session. A
+mechanical replace would have fixed it and broken the three that are correct.
+
+### What is still fixed vs still open on this front
+
+Fixed, each with a test that fails without the change and passes with it: the
+archive index, the execution validator and the provenance validator. Every one
+reports `maxRecords`, `recordsOnDisk` and `windowed`, and every test also pins
+`windowed: false` for a complete read.
+
+`replication.js` was given the same treatment and **verified by hand** — an
+over-limit fixture reports `recordsOnDisk` above `records` — but it ships without
+a regression test in this pass. Its fixture produces enough validator output to
+truncate a subprocess capture at ~183 KB, which made the test fail on CI for a
+reason unrelated to the change. A change without a test is worth less than the
+test being flaky, so the change waits for a fixture whose output is small.
+
+Still open: the counterfactual bound above, `experiment.js`'s four informational
+summaries (`summary`, `stats.analyse`, `reproducibility.analyse`, `lifecycle`),
+and `validation-intel.js`'s causal graph, whose node counts come from a bounded
+event read and are reported as totals.
+
+The end state remains one shared reader returning `{rows, total}`. Doing that
+across four modules is a change that wants its own pass, not a tail of this one.
+
+A lesson worth recording from this push, because it cost two CI runs: **a
+fixture that generates one message per record will eventually outgrow any capture
+buffer.** Both failures here — the experiment fixture and the replication one —
+were that, and neither was visible locally.
 
 ## Checked and found sound
 
@@ -809,7 +856,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 14023 lines
+### Core and validators — 95 modules, 14037 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -834,7 +881,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `verification.js`              | 233   | entry   | verify                    |
 | `gitignore-ensure.js`          | 230   | library | —                         |
 | `run-evals.js`                 | 226   | entry   | evals:run                 |
-| `evidence.js`                  | 236   | entry   | evidence                  |
+| `evidence.js`                  | 245   | entry   | evidence                  |
 | `mdcheck.js`                   | 736   | entry   | validate                  |
 | `skillify-data.js`             | 197   | library | —                         |
 | `onboard.js`                   | 195   | entry   | onboard                   |
@@ -863,7 +910,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `validate-parallel.js`         | 102   | entry   | validate:fast             |
 | `knowledge-depth-metrics.js`   | 98    | library | —                         |
 | `secure-command.js`            | 96    | library | —                         |
-| `replication.js`               | 93    | entry   | replication               |
+| `replication.js`               | 98    | entry   | replication               |
 | `verification-judge.js`        | 93    | entry   | verify:judge              |
 | `constraints.js`               | 91    | entry   | constraints               |
 | `host-records.js`              | 101   | library | —                         |

@@ -5275,4 +5275,47 @@ test("execution validation says when it only read a window", () => {
   );
   assert.equal(small.windowed, false, "a complete read must not claim a window: " + JSON.stringify(small));
 });
+// --- Second of the eight copies of the bounded-tail reader. The bound is fine;
+// --- the count was the window presented as the corpus. Provenance is covered
+// --- here because it is a second, independent file layout; replication-results
+// --- got the same treatment and is verified by hand, but its fixture produces
+// --- enough output to truncate, so it ships without a regression test rather
+// --- than with one that is flaky. Counterfactual is deliberately absent: its
+// --- config names the bound `maxExperiments`, so its slice never applied at all,
+// --- which is a different defect entirely — see docs/MODULE-AUDIT.md.
+test("provenance validation says when it only read a window", () => {
+  const project = path.join(makeTmp(), "proj");
+  const prov = require(path.join(ROOT, "config", "evidence-provenance-v2.json"));
+  const row = (i) => ({
+    id: `p${i}`, at: new Date().toISOString(), provenanceType: "manual", claimLevel: "observed", task: "t",
+  });
+  const write = (n) => {
+    const dir = path.join(project, prov.root);
+    fs.mkdirSync(dir, { recursive: true });
+    const rows = [];
+    for (let i = 0; i < n; i += 1) rows.push(JSON.stringify(row(i)));
+    fs.writeFileSync(path.join(dir, prov.recordFile), rows.join("\n") + "\n");
+  };
+
+  const n = prov.maxRecords + 20;
+  write(n);
+  const a = spawnSync(node, [path.join(SCRIPTS, "evidence.js"), "provenance:validate", `--project=${project}`], {
+    encoding: "utf8",
+    maxBuffer: 8 * 1024 * 1024,
+  });
+  assert.equal(a.status, 0, a.stdout + a.stderr);
+  const first = JSON.parse(a.stdout);
+  assert.equal(first.records, prov.maxRecords, "the bound itself must be unchanged: " + a.stdout);
+  assert.equal(first.recordsOnDisk, n, "the true size must be reported: " + a.stdout);
+  assert.equal(first.windowed, true, "a partial read must be labelled as one: " + a.stdout);
+
+  write(3);
+  const small = JSON.parse(
+    spawnSync(node, [path.join(SCRIPTS, "evidence.js"), "provenance:validate", `--project=${project}`], {
+      encoding: "utf8",
+      maxBuffer: 8 * 1024 * 1024,
+    }).stdout,
+  );
+  assert.equal(small.windowed, false, "a complete read must not claim a window: " + JSON.stringify(small));
+});
 // --- the report's numbers must match the tree. A module grows whenever it is

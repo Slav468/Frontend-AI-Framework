@@ -31,6 +31,15 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
+// Non-blank JSONL lines actually on disk. Every reader in this file keeps the
+// last `maxRecords` entries as a bound, so a `records` count that does not carry
+// this can only be reporting the window. The reader is copied into eight places
+// across four modules; each of the four validators here needed this and none had
+// it. Module scope on purpose — the modules are IIFEs and cannot see each other.
+function jsonlLineCount(f) {
+  try { return fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(Boolean).length; } catch { return 0; }
+}
+
 // (was scripts/evidence-quality.js)
 const evidenceQuality = (() => {
 // FAIF Evidence Quality v2.12.
@@ -105,7 +114,7 @@ function record(project, input={}){
   fs.mkdirSync(path.dirname(file(project)),{recursive:true}); fs.appendFileSync(file(project),JSON.stringify(r)+'\n'); return r;
 }
 function summarize(project){const rows=read(project); return {schemaVersion:1,engine:CONFIG.engine,records:rows.length,byProvenance:Object.fromEntries(CONFIG.provenanceTypes.map(x=>[x,rows.filter(r=>r.provenanceType===x).length])),byClaim:Object.fromEntries(CONFIG.claimLevels.map(x=>[x,rows.filter(r=>r.claimLevel===x).length])),derivedWithoutSource:rows.filter(r=>r.claimLevel==='inferred'&&!r.sourceId).length};}
-function validate(project){const rows=read(project), problems=[]; for(const r of rows){if(!r.id||!r.at) problems.push('record missing id/at'); if(!CONFIG.provenanceTypes.includes(r.provenanceType)) problems.push(`unknown provenance type: ${r.provenanceType}`); if(!CONFIG.claimLevels.includes(r.claimLevel)) problems.push(`unknown claim level: ${r.claimLevel}`); if(CONFIG.requireSourceForDerived&&r.claimLevel==='inferred'&&!r.sourceId) problems.push(`${r.id}: inferred claim has no source`);} return {status:problems.length?'FAIL':'PASS',records:rows.length,problems};}
+function validate(project){const rows=read(project), problems=[]; for(const r of rows){if(!r.id||!r.at) problems.push('record missing id/at'); if(!CONFIG.provenanceTypes.includes(r.provenanceType)) problems.push(`unknown provenance type: ${r.provenanceType}`); if(!CONFIG.claimLevels.includes(r.claimLevel)) problems.push(`unknown claim level: ${r.claimLevel}`); if(CONFIG.requireSourceForDerived&&r.claimLevel==='inferred'&&!r.sourceId) problems.push(`${r.id}: inferred claim has no source`);} return {status:problems.length?'FAIL':'PASS',records:rows.length,maxRecords:CONFIG.maxRecords,recordsOnDisk:jsonlLineCount(file(project)),windowed:jsonlLineCount(file(project))>rows.length,problems};}
 function main(a){const p=projectOf(a); if(a.includes('record')){const get=k=>a.find(x=>x.startsWith(`--${k}=`))?.slice(k.length+3); const r=record(p,{provenanceType:get('provenance')||'manual',claimLevel:get('claim')||'observed',sourceId:get('source-id'),task:get('task'),eventType:get('event'),subject:get('subject'),value:get('value')}); console.log(JSON.stringify(r,null,2));return;} if(a.includes('validate')) console.log(JSON.stringify(validate(p),null,2)); else console.log(JSON.stringify(summarize(p),null,2));}
 return {main,read,record,summarize,validate};})();
 
