@@ -425,9 +425,16 @@ mechanical replace would have fixed it and broken the three that are correct.
 ### What is still fixed vs still open on this front
 
 Fixed, each with a test that fails without the change and passes with it: the
-archive index, the execution validator, the provenance validator and the
-replication-results validator. Every one reports `maxRecords`, `recordsOnDisk`
-and `windowed`, and every test also pins `windowed: false` for a complete read.
+archive index, the execution validator and the provenance validator. Every one
+reports `maxRecords`, `recordsOnDisk` and `windowed`, and every test also pins
+`windowed: false` for a complete read.
+
+`replication.js` was given the same treatment and **verified by hand** — an
+over-limit fixture reports `recordsOnDisk` above `records` — but it ships without
+a regression test in this pass. Its fixture produces enough validator output to
+truncate a subprocess capture at ~183 KB, which made the test fail on CI for a
+reason unrelated to the change. A change without a test is worth less than the
+test being flaky, so the change waits for a fixture whose output is small.
 
 Still open: the counterfactual bound above, `experiment.js`'s four informational
 summaries (`summary`, `stats.analyse`, `reproducibility.analyse`, `lifecycle`),
@@ -436,6 +443,11 @@ event read and are reported as totals.
 
 The end state remains one shared reader returning `{rows, total}`. Doing that
 across four modules is a change that wants its own pass, not a tail of this one.
+
+A lesson worth recording from this push, because it cost two CI runs: **a
+fixture that generates one message per record will eventually outgrow any capture
+buffer.** Both failures here — the experiment fixture and the replication one —
+were that, and neither was visible locally.
 
 ## Checked and found sound
 
