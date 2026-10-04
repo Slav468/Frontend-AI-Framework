@@ -87,7 +87,12 @@ function parseCommits(cwd, tag) {
       subject.includes("!") || body.includes("BREAKING CHANGE:");
 
     return { type, scope, breaking, subject: subjectRest, hash, body };
-  });
+  })
+    // A record split by a "||\n" inside a commit message leaves fragments with
+    // no separator to parse, and those map to null. Left in the array they reach
+    // categorizeCommit and take the whole run down with a TypeError — on a
+    // message that merely documents the shell operator.
+    .filter(Boolean);
 }
 
 function categorizeCommit(commit) {
