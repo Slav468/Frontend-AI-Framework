@@ -3,6 +3,18 @@
 const fs = require('fs');
 const path = require('path');
 const CONFIG = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config', 'resource-limits-v1.json'), 'utf8'));
+// A limit nobody could read is not a limit that was met. `Number('abc')` is NaN
+// and every comparison against NaN is false, so a garbage value passed a module
+// whose header promises fail-closed checks — silently, and identically to a value
+// that was genuinely absent. An unreadable limit now fails and names itself.
+function bounded(value, code, max) {
+  if (value == null) return [];
+  if (String(value).trim() === '') return [`${code}:INVALID:${String(value)}`];
+  const n = Number(value);
+  if (!Number.isFinite(n)) return [`${code}:INVALID:${String(value)}`];
+  return n > max ? [`${code}:${n}>${max}`] : [];
+}
+
 function validate(opts = {}) {
   const problems = [];
   const task = String(opts.task || '');
@@ -10,9 +22,9 @@ function validate(opts = {}) {
   const paths = Array.isArray(opts.paths) ? opts.paths : [];
   if (paths.length > CONFIG.maxPaths) problems.push(`PATH_COUNT_EXCEEDED:${paths.length}>${CONFIG.maxPaths}`);
   for (const p of paths) if (String(p).length > CONFIG.maxPathChars) problems.push(`PATH_TOO_LARGE:${String(p).length}>${CONFIG.maxPathChars}`);
-  if (opts.agentTimeoutMs != null && Number(opts.agentTimeoutMs) > CONFIG.maxAgentTimeoutMs) problems.push(`AGENT_TIMEOUT_EXCEEDED:${opts.agentTimeoutMs}>${CONFIG.maxAgentTimeoutMs}`);
-  if (opts.maxAttempts != null && Number(opts.maxAttempts) > CONFIG.maxReworkAttempts) problems.push(`REWORK_ATTEMPTS_EXCEEDED:${opts.maxAttempts}>${CONFIG.maxReworkAttempts}`);
-  if (opts.maxFiles != null && Number(opts.maxFiles) > CONFIG.maxFiles) problems.push(`MAX_FILES_EXCEEDED:${opts.maxFiles}>${CONFIG.maxFiles}`);
+  problems.push(...bounded(opts.agentTimeoutMs, 'AGENT_TIMEOUT_EXCEEDED', CONFIG.maxAgentTimeoutMs));
+  problems.push(...bounded(opts.maxAttempts, 'REWORK_ATTEMPTS_EXCEEDED', CONFIG.maxReworkAttempts));
+  problems.push(...bounded(opts.maxFiles, 'MAX_FILES_EXCEEDED', CONFIG.maxFiles));
   if (opts.implementCommand && String(opts.implementCommand).length > CONFIG.maxCommandChars) problems.push(`COMMAND_TOO_LARGE:${String(opts.implementCommand).length}>${CONFIG.maxCommandChars}`);
   if (opts.reworkCommand && String(opts.reworkCommand).length > CONFIG.maxCommandChars) problems.push(`REWORK_COMMAND_TOO_LARGE:${String(opts.reworkCommand).length}>${CONFIG.maxCommandChars}`);
   return { status: problems.length ? 'FAIL' : 'PASS', problems, config: CONFIG };
