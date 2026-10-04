@@ -144,8 +144,15 @@ function parsePersonaRefs(yaml) {
   const refs = new Set();
   let section = null;
   for (const line of yaml.split(/\r?\n/)) {
-    const s = line.match(/^\s{2}(personas?):\s*$/);
-    if (s) { section = s[1]; continue; }
+    // Any key line ends the current list. Without this the section never closed,
+    // so every `- item` after the persona key counted as a persona — 170 of them
+    // in this repository, none of which happened to be a persona name, which is
+    // the only reason the gate stayed correct.
+    const key = line.match(/^\s*([A-Za-z_][\w-]*):/);
+    if (key) {
+      section = /^personas?$/.test(key[1]) ? key[1] : null;
+      continue;
+    }
     const item = line.match(/^\s*-\s*(.+?)\s*$/);
     if (!item || !section) continue;
     refs.add(item[1].replace(/^["']|["']$/g, "").replace(/\.md$/, ""));

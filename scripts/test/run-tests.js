@@ -5103,4 +5103,70 @@ test("resource limits still tell absent and exceeded apart", () => {
     "a real excess keeps its own code: " + JSON.stringify(over.problems),
   );
 });
+// --- parsePersonaRefs never closed its section: once `persona:` was seen, every
+// --- `- item` line anywhere later in the file counted as a persona. That is 170
+// --- spurious entries in this repository, and the gate stayed correct only by
+// --- luck — no persona name happens to equal a skill name. Give it one and an
+// --- unreachable persona passes as reachable. The sibling parser twenty lines
+// --- down (the ownership one) resets correctly, which is what makes the omission
+// --- look like an oversight rather than a decision.
+test("coverage: an unreachable persona is not excused by a skill of the same name", () => {
+  const tmp = makeTmp();
+  const script = fixtureScript(tmp, "coverage.js");
+  for (const dir of ["triggers", "personas", "skills", "playbooks", "templates"]) {
+    fs.mkdirSync(path.join(tmp, dir), { recursive: true });
+  }
+  fs.writeFileSync(path.join(tmp, "skills", "code-reviewer.md"), "# a skill named like a persona\n");
+  fs.writeFileSync(path.join(tmp, "personas", "code-reviewer.md"), "# a persona nobody wires up\n");
+  fs.writeFileSync(
+    path.join(tmp, "triggers", "T.yaml"),
+    [
+      "name: t",
+      "match:",
+      "  keywords:",
+      "    - t",
+      "include:",
+      "  persona:",
+      "    - accessibility-expert",
+      "  skills:",
+      "    - code-reviewer",
+      "",
+    ].join("\n"),
+  );
+
+  const r = spawnSync(node, [script, "--check"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, "an unreachable persona must fail the gate: " + r.stdout + r.stderr);
+  assert.match(r.stderr, /unreachable persona/i, r.stderr);
+  assert.match(r.stderr, /code-reviewer/, "the persona must be named: " + r.stderr);
+});
+// --- The evidence-quality CLI evaluated `a.includes('--input') ? null : null`.
+// --- Both branches are null, so the flag was ignored and the command printed a
+// --- score computed from a fabricated PASS/PASS input: `npm run evidence -- quality`
+// --- answered score 1, level HIGH, for any project, having looked at nothing.
+// --- A number that reads like a measurement and is invented is worse than none,
+// --- so the command now refuses without input and reports what it actually read.
+test("evidence quality reports a measured score or refuses", () => {
+  const script = path.join(SCRIPTS, "evidence.js");
+
+  const bare = spawnSync(node, [script, "quality"], { encoding: "utf8" });
+  assert.notEqual(bare.status, 0, "no input must not be a success: " + bare.stdout);
+  assert.doesNotMatch(bare.stdout, /"score"/, "no score may be printed without input: " + bare.stdout);
+  assert.match(bare.stderr, /--input/, bare.stderr);
+
+  const file = path.join(makeTmp(), "in.json");
+  fs.writeFileSync(
+    file,
+    JSON.stringify({
+      verification: { status: "FAIL" },
+      selfReview: { status: "FAIL" },
+      judge: { verdict: "REWORK" },
+    }),
+  );
+  const scored = spawnSync(node, [script, "quality", `--input=${file}`], { encoding: "utf8" });
+  assert.equal(scored.status, 0, scored.stderr);
+  const result = JSON.parse(scored.stdout);
+  assert.equal(result.level, "LOW", "a FAIL/FAIL/REWORK input must not score HIGH: " + scored.stdout);
+  assert.ok(result.factors.includes("deterministic-fail"), scored.stdout);
+  assert.ok(result.factors.includes("judge-rework"), scored.stdout);
+});
 // --- the report's numbers must match the tree. A module grows whenever it is
