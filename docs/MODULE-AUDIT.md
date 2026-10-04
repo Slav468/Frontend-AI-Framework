@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 304 |
+| total lines                               | 21 308 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -356,6 +356,34 @@ Worth recording as a fact about the codebase rather than a defect: the
 sweep for `Number(x) > limit` without a guard now returns only `runtime.js` — and
 there the `Number.isInteger` check comes first, which is the order that matters.
 
+### A partial read reported as a complete one
+
+(`evidence.js`, archive integrity). The readers keep the last `maxRecords`
+entries — 1000 — as a deliberate bound, and that bound is fine. The summary was
+not: it reported the window and presented it as the total. With 1500 index
+entries and 1500 execution records on disk, all valid and all approved:
+
+```json
+"summary": {
+  "executionRecords": 1000, "indexEntries": 1000,
+  "approvedReferences": 1500, "checkedEntries": 1000
+}
+```
+
+Three numbers say 1000 and the fourth, one line below, says 1500. That single
+disagreement is the only evidence in the whole report that half the corpus was
+never opened, and nothing labels it. A reader concludes the archive holds 1000
+entries and that all of them were verified.
+
+The summary now carries `maxRecords`, `recordsOnDisk` and an explicit
+`windowed` flag. The bound is unchanged — this is about the report, not the read.
+A second control matters just as much: with an empty project the same fields
+report 0 and `windowed: false`, so "nothing to check" and "we only saw part of
+it" cannot be confused.
+
+Eight places read a bounded tail this way. This one was the worst because it is
+the only one whose output is read as a compliance statement.
+
 ## Checked and found sound
 
 Not every suspicious pattern was a defect, and saying otherwise would be as
@@ -533,7 +561,7 @@ absent one. Every playbook a trigger references is checked.
 
 ## What is still open
 
-- **112 modules unread.** Thirty-seven have been read line by line and twelve defects
+- **111 modules unread.** Thirty-eight have been read line by line and thirteen defects
   came out of them. Nine defects from thirty-one is still a high rate, and it is
   the reason the sweep keeps going. Every defect so far answers one question —
   what does this module do when the input is not the shape it was written for?
@@ -763,7 +791,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 14018 lines
+### Core and validators — 95 modules, 14022 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -788,7 +816,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `verification.js`              | 233   | entry   | verify                    |
 | `gitignore-ensure.js`          | 230   | library | —                         |
 | `run-evals.js`                 | 226   | entry   | evals:run                 |
-| `evidence.js`                  | 232   | entry   | evidence                  |
+| `evidence.js`                  | 236   | entry   | evidence                  |
 | `mdcheck.js`                   | 736   | entry   | validate                  |
 | `skillify-data.js`             | 197   | library | —                         |
 | `onboard.js`                   | 195   | entry   | onboard                   |
