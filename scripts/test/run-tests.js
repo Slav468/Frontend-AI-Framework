@@ -4932,4 +4932,41 @@ test("skillify still fixes a lazy frontmatter description", () => {
   );
   assert.match(after, /Body text that must survive untouched\./, "the body must be untouched: " + after);
 });
+// --- These records are project state the team edits by hand — the module's own
+// --- header says exactly that — so a syntax error in one is an expected input,
+// --- not an exotic one. readJson guarded existence and then handed the raw
+// --- SyntaxError upwards, so every consumer died on a message naming neither the
+// --- file nor the record: agent-registry.load() and agent-selection carry no
+// --- try/catch at all.
+test("host records name the file when a record cannot be parsed", () => {
+  const tmp = makeTmp();
+  const hostRecords = require(path.join(SCRIPTS, "host-records.js"));
+  fs.mkdirSync(path.join(tmp, ".cline", "config"), { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, ".cline", "config", "agent-registry-v1.json"),
+    '{\n  "agents": [\n}\n',
+  );
+  const expected = hostRecords.findRecordPath(tmp, "agent-registry");
+  assert.throws(
+    () => hostRecords.readJson(tmp, "agent-registry"),
+    (err) => {
+      assert.equal(err.code, "HOST_RECORD_UNREADABLE", err.message);
+      assert.ok(err.message.includes(expected), "the error must name the file it could not read: " + err.message);
+      return true;
+    },
+  );
+});
+
+// --- The other half: an absent record is still absence, not a crash, and still
+// --- reads as "nothing configured". Guarding the broken case must not invent a
+// --- missing one.
+test("host records still report an absent record as absent", () => {
+  const tmp = makeTmp();
+  const hostRecords = require(path.join(SCRIPTS, "host-records.js"));
+  assert.equal(hostRecords.readJson(tmp, "agent-registry"), null);
+  const registry = require(path.join(SCRIPTS, "agent-registry.js"));
+  const built = registry.build(tmp);
+  assert.deepEqual(built.agents, []);
+  assert.equal(built.fallbackPolicy.enabled, false);
+});
 // --- the report's numbers must match the tree. A module grows whenever it is

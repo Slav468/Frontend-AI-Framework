@@ -69,7 +69,19 @@ function exists(projectRoot, key) {
 function readJson(projectRoot, key) {
   const file = findRecordPath(projectRoot, key);
   if (!fs.existsSync(file)) return null;
-  return JSON.parse(fs.readFileSync(file, "utf8"));
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (err) {
+    // A record is project state the team edits by hand, so an unparseable one is
+    // an expected input. It still has to fail: returning null here would read a
+    // broken registry as "no agents configured", which is the confusion this
+    // module exists to prevent. What the caller cannot afford is a bare
+    // SyntaxError naming neither the file nor the record — readers like
+    // agent-registry.load() carry no try/catch, so this is what they surface.
+    const error = new Error(`HOST_RECORD_UNREADABLE: ${file} (${err.message})`);
+    error.code = "HOST_RECORD_UNREADABLE";
+    throw error;
+  }
 }
 
 // `agentRoot` is the adapter directory the record belongs to (…/.cline).

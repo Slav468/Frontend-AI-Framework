@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 248 |
+| total lines                               | 21 260 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -37,18 +37,19 @@ that quietly stops checking would hide.
 
 ## How much has been read
 
-**Read line by line: 14 modules.** Statically scanned: all 149, across eight
+**Read line by line: 16 modules.** Statically scanned: all 149, across eight
 defect classes. The scan found 141 hits, most of them false — `JSON.stringify`
 yields a string rather than a Buffer, `== null` is idiomatic, a nested ternary is
 a style choice. Filtering those down left swallowed exceptions, which is where
-the first two real defects were found. The next four came from reading
+the first two real defects were found. The next five came from reading
 deliberately where a static scan has least to say. Each one needs the same
 question answered — what does this module do when the input is not the shape it
 was written for? A message that ends in a shell operator, a tag that does not
 match the file, a JSON object whose keys are not in the order they were written,
-and a phrase that appears in a body as well as in frontmatter.
+a phrase that appears in a body as well as in frontmatter, and a record the
+team edited by hand until it stopped being valid JSON.
 
-That is roughly 9% read, 100% scanned. The report says so rather than implying
+That is roughly 11% read, 100% scanned. The report says so rather than implying
 coverage it does not have.
 
 ## Defects found and fixed
@@ -167,6 +168,35 @@ test could safely touch it. The tests copy the script into a temporary tree —
 there — which is enough to drive the real code. One test pins the fix, one pins
 the feature it might have disabled.
 
+### A hand-edited record died without saying which one
+
+(`host-records.js`). The module's own header states the reason it exists: a
+missing agent registry reads as "no agents configured", which is
+indistinguishable from a real misconfiguration. It also states that these
+records are project state, "written once and edited by the team".
+
+`readJson` guarded existence and then handed the raw result of `JSON.parse`
+upwards. A trailing comma in a hand-edited `agent-registry-v1.json` therefore
+produced:
+
+```text
+SyntaxError: Unexpected token '}', "{\n  "agents": [\n}\n"
+```
+
+No file, no record, no code — and both readers carry no `try`/`catch` at all, so
+this is exactly what a user sees. `agent-registry.load()` is three lines long and
+calls it bare.
+
+Returning `null` instead would be worse: a broken registry would read as "no
+agents configured", the exact confusion the module exists to prevent. The fix is
+to fail loudly and name the file, with `code: "HOST_RECORD_UNREADABLE"` for
+callers that want to branch on it. Nothing needed a `catch` added: the two other
+callers use `recordPath` and `existsSync`, so no branch changed.
+
+A second test pins the behaviour next to it — an absent record still returns
+`null`, and `agent-registry.build()` still reports no agents. Guarding the
+broken case must not invent a missing one.
+
 ## Checked and found sound
 
 Not every suspicious pattern was a defect, and saying otherwise would be as
@@ -207,6 +237,14 @@ misleading as missing the real ones.
   `feedback-command.js` passes a second argument to `resolveFrameworkTarget(cwd)`
   that the function does not take. It is ignored, and since both resolutions
   start from `cwd` it cannot change an outcome — noise, not a defect.
+
+- **`verification-metrics.js` computes what it claims** (56 lines). Every rate has
+  a denominator matching its own numerator: `gatePassRate` divides by gates that
+  actually ran, `gateSkipRate` by all of them, and both return `null` rather than
+  `0` when nothing ran, so "no evidence" never reads as "a perfect score".
+  `acceptanceGate` repeats the runtime's compound condition exactly, and the
+  header's promise that metrics stay advisory holds — nothing here can turn a
+  hard failure into a pass.
 
 ## Known risks, not defects
 
@@ -284,8 +322,8 @@ absent one. Every playbook a trigger references is checked.
 
 ## What is still open
 
-- **135 modules unread.** Fourteen have been read line by line and six defects came
-  out of them, which is a high rate and suggests more remain in the 13 058-line
+- **133 modules unread.** Sixteen have been read line by line and seven defects
+  came out of them, which is a high rate and suggests more remain in the 13 058-line
   core group. Every defect so far answers one question — what does this module do
   when the input is not the shape it was written for? That is still the slice to
   take next: not the largest modules, but the ones whose quiet failure mode is a
@@ -514,7 +552,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 13962 lines
+### Core and validators — 95 modules, 13974 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -571,7 +609,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `replication.js`               | 93    | entry   | replication               |
 | `verification-judge.js`        | 93    | entry   | verify:judge              |
 | `constraints.js`               | 91    | entry   | constraints               |
-| `host-records.js`              | 89    | library | —                         |
+| `host-records.js`              | 101   | library | —                         |
 | `scenarioify.js`               | 76    | entry   | scenarioify               |
 | `dev.js`                       | 74    | entry   | coverage:dev              |
 | `prune-evals-results.js`       | 69    | entry   | evals:run                 |
