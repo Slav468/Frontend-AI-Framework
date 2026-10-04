@@ -471,6 +471,37 @@ were that, and neither was visible locally.
 Not every suspicious pattern was a defect, and saying otherwise would be as
 misleading as missing the real ones.
 
+- **`emit()` then `process.exit()` in `agent-executor.js` can truncate machine-readable
+  output — measured, and it cannot happen today** — this is the standard Node
+  hazard, since stdout to a pipe is asynchronous and `process.exit()` drops
+  buffered bytes. It matters here more than usual because what is emitted is the
+  JSON execution contract that hosts parse.
+
+  Tried to reproduce it and could not, at any size. A probe writing 20 MB through
+  a `spawnSync` pipe came back whole, every time, with `exit`, `exitCode` and no
+  explicit exit alike: on this Windows host pipe stdout is synchronous. That is a
+  negative result, and the defect is **not** recorded as found, because the
+  platform CI actually runs on (`ubuntu-latest`) is not the one reproduced here.
+
+  What can be stated from this host, with numbers: the real `verify` payload is
+  **3279 bytes against a 64 KB pipe buffer** — roughly 19x headroom.
+
+  And the hazard is already covered by a guard rather than left to luck: the test
+  `agent executor exposes impact and risk in verification output` runs the script
+  through `spawnSync` and does `JSON.parse(r.stdout)`. Truncation would make that
+  throw in CI, not pass quietly. So the risk here is a loud red build, not silent
+  corruption, and the condition that would produce it is a payload growing past
+  the buffer.
+
+  Method note: this pass produced two wrong reproductions before a usable number.
+  A shell pipeline showed no truncation, because it does not model `spawnSync`,
+  which is how every entry point is actually invoked. The next attempt used a
+  script path relative to the project while running with `cwd` set to the
+  fixture, so the child failed to load at all and stdout was 0 bytes — an empty
+  result that reads exactly like "no output" and would have been easy to write up
+  as a finding. Both were caught by checking the child's stderr before believing
+  its exit status.
+
 - **`Object.freeze` on the exported adapter tables is shallow, and nothing
   exploits it** — recorded because the freeze reads as protection it does not
   give. `BUILTIN_CONFIG_ADAPTERS` in `config-adapter-registry.js` is an array of
