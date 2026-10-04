@@ -5352,4 +5352,66 @@ test("every bounded reader names a bound its config defines", () => {
   }
   assert.deepEqual(problems, [], problems.join("\n"));
 });
+
+// The architecture gate exists to report missing core files. It read
+// scripts/runtime.js unguarded immediately after recording that it was missing,
+// so the one file whose absence matters most turned a clean FAIL report into an
+// uncaught ENOENT: stack trace on stderr, empty stdout, JSON contract lost.
+test("architecture gate reports a missing runtime.js instead of crashing on it", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "architecture-audit.js");
+  assert.ok(!fs.existsSync(path.join(tmp, "scripts", "runtime.js")), "fixture must have no runtime.js");
+
+  // Run the COPY, not the repo's script: this gate resolves its root from
+  // __dirname, so running the real file with cwd=tmp would audit the real repo
+  // and pass. A test that fails for the wrong reason is worse than no test.
+  const r = spawnSync(node, [path.join(tmp, "scripts", "architecture-audit.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, `a missing required file is a FAIL, not a crash: ${r.stdout}${r.stderr}`);
+  assert.ok(!/ENOENT/.test(r.stderr), `the gate must not throw: ${r.stderr}`);
+
+  const report = JSON.parse(r.stdout);
+  assert.equal(report.status, "FAIL");
+  assert.ok(
+    report.problems.includes("MISSING:scripts/runtime.js"),
+    `the missing file must be named in the report, got: ${report.problems.join(", ")}`,
+  );
+});
+
+// A gate that exists to diagnose a broken tree must not die on the broken tree.
+// All three read a file they also require, unguarded: the ENOENT then discarded
+// the whole report, so the caller got a bare exit 1 and zero bytes of stdout.
+// Exit 1 happens to match FAIL, which is why this stayed invisible.
+test("audit gates report a missing required file instead of crashing on it", () => {
+  const cases = [
+    {
+      script: "architecture-audit.js",
+      args: [],
+      expect: (r) => r.problems.includes("MISSING:scripts/runtime.js"),
+    },
+    {
+      script: "runtime-final-audit.js",
+      args: ["--skip-tests"],
+      expect: (r) => r.gates.some((g) => g.name === "live-lock-safety"
+        && g.status === "FAIL" && /runtime\.js is missing/.test(g.evidence || "")),
+    },
+    {
+      script: "security-review-preflight.js",
+      args: [],
+      expect: (r) => r.automatedPrerequisites.filter((c) => String(c.name).startsWith("checklist:")).length === 5,
+    },
+  ];
+
+  for (const c of cases) {
+    const tmp = makeTmp();
+    fixtureScript(tmp, c.script);
+    assert.ok(!fs.existsSync(path.join(tmp, "scripts", "runtime.js")), `${c.script}: fixture must have no runtime.js`);
+
+    // Run the COPY so its __dirname root is the fixture, not the real repo.
+    const r = spawnSync(node, [path.join(tmp, "scripts", c.script), ...c.args], { cwd: tmp, encoding: "utf8" });
+    assert.ok(!/ENOENT/.test(r.stderr), `${c.script} must not throw: ${r.stderr}`);
+
+    const parsed = JSON.parse(r.stdout);
+    assert.ok(c.expect(parsed), `${c.script} must name the missing file in its report: ${r.stdout.slice(0, 300)}`);
+  }
+});
 // --- the report's numbers must match the tree. A module grows whenever it is

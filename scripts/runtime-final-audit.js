@@ -52,8 +52,19 @@ if (skipTests) {
   });
 }
 results.push(runReadiness());
-const liveLockInvariant = fs.readFileSync(path.join(ROOT, 'scripts/runtime.js'), 'utf8').includes('A live owner is authoritative');
-results.push({ name: 'live-lock-safety', status: liveLockInvariant ? 'PASS' : 'FAIL', evidence: liveLockInvariant ? 'live owner cannot be stolen by age alone' : 'lock age safety invariant missing' });
+// This audit exists to diagnose a broken runtime, so it must survive a missing
+// runtime.js. Reading it unguarded threw ENOENT and lost the whole report: exit
+// 1 by accident, zero bytes of stdout, and no evidence of what was wrong.
+const runtimePath = path.join(ROOT, 'scripts/runtime.js');
+const runtimeReadable = fs.existsSync(runtimePath);
+const liveLockInvariant = runtimeReadable && fs.readFileSync(runtimePath, 'utf8').includes('A live owner is authoritative');
+results.push({
+  name: 'live-lock-safety',
+  status: liveLockInvariant ? 'PASS' : 'FAIL',
+  evidence: liveLockInvariant ? 'live owner cannot be stolen by age alone'
+    : runtimeReadable ? 'lock age safety invariant missing'
+      : 'scripts/runtime.js is missing, so the lock age invariant cannot be read',
+});
 
 const pass = results.every(x => x.status === 'PASS' || x.status === 'SKIPPED');
 const report = {
