@@ -471,6 +471,33 @@ were that, and neither was visible locally.
 Not every suspicious pattern was a defect, and saying otherwise would be as
 misleading as missing the real ones.
 
+- **`Object.freeze` on the exported adapter tables is shallow, and nothing
+  exploits it** — recorded because the freeze reads as protection it does not
+  give. `BUILTIN_CONFIG_ADAPTERS` in `config-adapter-registry.js` is an array of
+  six object literals, and `Object.freeze` on an array freezes the array, not the
+  objects inside. Checked rather than assumed: `Object.isFrozen(table[0])` is
+  `false`, `table[0].agentId = 'HIJACKED'` succeeds silently, while `table.push()`
+  throws. So the table is half-protected, and the array is exported.
+
+  It is currently a latent hazard, not a defect, because nothing mutates it. The
+  six factories that receive these option objects — `createProcessCommandAdapter`,
+  `createExecutableDetector`, `install`, `createGenericReadinessProvider`,
+  `createGenericConfigAdapter`, `spawnOptions` — were each read to their closing
+  brace and none assigns to its argument. So there is no victim.
+
+  The cheap fix, if one is ever wanted, is a one-line freeze per element or a
+  `map(Object.freeze)`. It is not worth changing working code on its own; the
+  value of writing it down is that a future reader who adds a mutating caller
+  should learn it from here rather than from a silent cross-test failure.
+
+  Method note: the scan for this entry was wrong twice before it was right. A
+  brace counter started at the function keyword stopped 48 characters in, because
+  the default `options = {}` in the parameter list contains braces — so every
+  factory reported "no mutation" from a 48-character window that could not
+  contain one. The fix was to skip the parameter list first. The second pass was
+  self-tested with a seeded mutation and a `==` line, so that "detects nothing"
+  could be distinguished from "finds nothing".
+
 - **Three near-identical section parsers, one of them wrong** — worth recording
   because it explains why the `coverage.js` defect read as an oversight rather
   than a decision. `refscheck.js` and `route-task.js` parse YAML frontmatter and
