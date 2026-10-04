@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 308 |
+| total lines                               | 21 309 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -381,8 +381,26 @@ A second control matters just as much: with an empty project the same fields
 report 0 and `windowed: false`, so "nothing to check" and "we only saw part of
 it" cannot be confused.
 
-Eight places read a bounded tail this way. This one was the worst because it is
-the only one whose output is read as a compliance statement.
+**This is systemic, not local.** The identical one-line reader — keep the last
+`maxRecords` entries — appears **eight times**: four in `evidence.js`, two in
+`experiment.js`, one in `replication.js`, one in `validation-intel.js`. Every
+consumer that reports a count was presenting the window as the total.
+`experiment.js` does it in five places (`validate`, `summary`, `stats.analyse`,
+`reproducibility.analyse`, `lifecycle`); its `validate` was the second worth
+fixing because it is a compliance statement whose verdict sits next to the
+misleading number — a duplicate id or a missing field beyond the window is never
+seen.
+
+Fixed so far: the archive index and the execution validator. Both now report
+`maxRecords`, `recordsOnDisk` and an explicit `windowed` flag, and both tests pin
+the other direction too — a small input must report `windowed: false`, or the flag
+is noise.
+
+The remaining six consumers still report the window as the total. That is open
+work, named rather than glossed: the right end state is one shared reader that
+returns `{rows, total}` so a window cannot be presented as a corpus by accident.
+Doing that across four modules is a larger change than this pass should carry
+unverified.
 
 ## Checked and found sound
 
@@ -791,7 +809,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 14022 lines
+### Core and validators — 95 modules, 14023 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -831,7 +849,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `release-readiness.js`         | 140   | entry   | release:readiness         |
 | `config-adapter-contract.js`   | 137   | library | —                         |
 | `module-inventory.js`          | 438   | library | —                         |
-| `experiment.js`                | 132   | entry   | experiment                |
+| `experiment.js`                | 133   | entry   | experiment                |
 | `lib.js`                       | 131   | library | —                         |
 | `project-content.js`           | 131   | library | —                         |
 | `ownership.js`                 | 130   | library | —                         |

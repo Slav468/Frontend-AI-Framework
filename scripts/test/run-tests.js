@@ -5231,4 +5231,42 @@ test("archive integrity says when it only read a window", () => {
   assert.equal(summary.recordsOnDisk.execution, n, r.stdout);
   assert.equal(summary.windowed, true, "a partial read must be labelled as one: " + r.stdout);
 });
+// --- The execution reader keeps the last `maxRecords` rows, and `validate`
+// --- reported that window as `records` beside a PASS/FAIL verdict. A duplicate
+// --- id or a missing field beyond the window is never seen, and the report says
+// --- nothing about it. Second half of a finding that is systemic: eight readers
+// --- across evidence.js, experiment.js, replication.js and validation-intel.js
+// --- share this one-line reader, and each one counts the window as the total.
+test("execution validation says when it only read a window", () => {
+  const config = require(path.join(ROOT, "config", "experiment-execution-v2.json"));
+  const project = path.join(makeTmp(), "proj");
+  const dir = path.join(project, config.root);
+  fs.mkdirSync(dir, { recursive: true });
+  const n = config.maxRecords + 50;
+  const rows = [];
+  for (let i = 0; i < n; i += 1) {
+    rows.push(JSON.stringify({ id: `E-${i}`, experimentId: "X", variant: "a", task: "t", outcome: "PASS" }));
+  }
+  fs.writeFileSync(path.join(dir, config.executionFile), rows.join("\n") + "\n");
+
+  const r = spawnSync(node, [path.join(SCRIPTS, "experiment.js"), "execution:validate", `--project=${project}`], {
+    encoding: "utf8",
+  });
+  // No assertion on the exit code: the fixture is deliberately minimal, so the
+  // verdict is its own business. What is under test is how the counts are framed.
+  assert.ok(r.stdout.trim().startsWith("{"), r.stdout + r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.equal(out.records, config.maxRecords, "the bound itself must be unchanged: " + r.stdout);
+  assert.equal(out.recordsOnDisk, n, "the true size must be reported: " + r.stdout);
+  assert.equal(out.windowed, true, "a partial read must be labelled as one: " + r.stdout);
+
+  // Small input is not windowed — otherwise the flag would be noise.
+  fs.writeFileSync(path.join(dir, config.executionFile), rows.slice(0, 3).join("\n") + "\n");
+  const small = JSON.parse(
+    spawnSync(node, [path.join(SCRIPTS, "experiment.js"), "execution:validate", `--project=${project}`], {
+      encoding: "utf8",
+    }).stdout,
+  );
+  assert.equal(small.windowed, false, "a complete read must not claim a window: " + JSON.stringify(small));
+});
 // --- the report's numbers must match the tree. A module grows whenever it is
