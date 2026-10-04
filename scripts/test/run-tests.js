@@ -4771,4 +4771,58 @@ test("MD060-baseline: debt in the base ref is grandfathered, a missing ref is na
   assert.match(missing.stderr, /baseline ref "refs\/heads\/no-such-base" could not be read/, "the unreadable ref must be named: " + missing.stderr);
 });
 
+// --- The release body is the one artifact a release cannot get wrong quietly.
+// --- release.yml runs on a tag push and nothing else, so the script that fills
+// --- it had no test: it exits 0 for whatever the newest section happens to be.
+const CHANGELOG_FIXTURE = [
+  "# Changelog\n",
+  "\n",
+  "## 1.2.0 (2026-01-02)\n",
+  "\n",
+  "Second release.\n",
+  "\n",
+  "## 1.1.0 (2026-01-01)\n",
+  "\n",
+  "First release.\n",
+].join("");
+
+function excerptFixture(changelog) {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "changelog-excerpt.js");
+  const file = path.join(tmp, "CHANGELOG.md");
+  fs.writeFileSync(file, changelog);
+  return { tmp, file, script: path.join(tmp, "scripts", "changelog-excerpt.js") };
+}
+
+test("release excerpt prints the newest section and stops at the next one", () => {
+  const f = excerptFixture(CHANGELOG_FIXTURE);
+  const r = spawnSync(node, [f.script, f.file], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /## 1\.2\.0/, "the newest section is the body: " + r.stdout);
+  assert.doesNotMatch(r.stdout, /First release/, "an older section must not leak in: " + r.stdout);
+});
+
+test("release excerpt accepts a tag matching the newest section", () => {
+  const f = excerptFixture(CHANGELOG_FIXTURE);
+  const r = spawnSync(node, [f.script, f.file, "v1.2.0"], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /## 1\.2\.0/);
+});
+
+test("release excerpt refuses to publish another version's notes", () => {
+  const f = excerptFixture(CHANGELOG_FIXTURE);
+  const r = spawnSync(node, [f.script, f.file, "v1.3.0"], { encoding: "utf8" });
+  assert.equal(r.status, 1, "a tag with no notes of its own must fail: " + r.stdout + r.stderr);
+  assert.match(r.stderr, /1\.2\.0/, "the message must name the section it found: " + r.stderr);
+  assert.match(r.stderr, /1\.3\.0/, "and the tag it refused: " + r.stderr);
+  assert.equal(r.stdout, "", "nothing is printed: a failed step must not leave a stale body behind");
+});
+
+test("release excerpt fails when the changelog has no versioned section", () => {
+  const f = excerptFixture("# Changelog\n\nNo versions here yet.\n");
+  const r = spawnSync(node, [f.script, f.file], { encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /no '## X\.Y\.Z' section found/);
+});
+
 // --- the report's numbers must match the tree. A module grows whenever it is
