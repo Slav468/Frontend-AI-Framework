@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 394 |
+| total lines                               | 21 416 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -573,6 +573,36 @@ Also worth recording: `jsonlLineCount` catches every error and returns `0`, so
 an unreadable file looks like an empty one. That path is not reachable while
 `read` throws first, so it is latent rather than live.
 
+### Context quality reported a budget as respected when it was never measured
+
+`context-quality.js` evaluates six quality checks. The two budget checks read
+`metrics.size.utilization` through `|| 0`, so when the size metrics were absent
+both reported `0` and passed a `v <= threshold` test.
+
+```text
+quality reported, size metrics ABSENT
+  before:  HEALTHY   preferred-budget=0(PASS)  hard-budget=0(PASS)
+  after:   DEGRADED  preferred-budget=null(UNKNOWN)  hard-budget=null(UNKNOWN)
+```
+
+A budget check that passes when it did not run is not enforcing the budget. The
+gate answered `HEALTHY` for a run whose budget it had no data for, and the only
+reason the overall verdict was not worse is that two *other* checks happen to fail
+on absence — so the correctness of the headline was a coincidence, not a property.
+
+The fix distinguishes a third state instead of forcing absence into pass or fail:
+an unmeasured check reports `UNKNOWN` with `value: null` and `measured: false`,
+and `UNKNOWN` counts toward `DEGRADED` while staying separate from `failed`. A
+measured breach still fails exactly as before.
+
+One neighbouring case was checked and is **not** a defect: `signal-coverage`
+defaults to `?? 1`, which looks like the same mistake. But `context-metrics.js`
+defines `signalCoverage` as `1` when there are no domain signals at all, so the
+consumer is mirroring the producer's own convention rather than inventing one.
+Nearly recorded as a second instance of the family; checking the producer first
+is what stopped it. `redundancy` keeps its `|| 0` default because there a low
+number genuinely is the good direction, and the producer always reports it.
+
 ### What is still fixed vs still open on this front
 
 Fixed, each with a test that fails without the change and passes with it: the
@@ -1065,13 +1095,13 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Context — engine, metrics, feedback hints — 4 modules, 461 lines
+### Context — engine, metrics, feedback hints — 4 modules, 483 lines
 
 | module                | lines | role    | npm entry       |
 | --------------------- | ----- | ------- | --------------- |
 | `context-metrics.js`  | 169   | entry   | context:metrics |
 | `context-engine.js`   | 147   | entry   | context:engine  |
-| `context-quality.js`  | 115   | entry   | context:quality |
+| `context-quality.js`  | 137   | entry   | context:quality |
 | `context-feedback.js` | 30    | library | —               |
 
 <!-- purpose:start -->

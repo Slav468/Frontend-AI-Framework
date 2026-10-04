@@ -38,16 +38,38 @@ function loadConfig(root = ROOT) {
 
 function evaluate(metrics, config = DEFAULTS) {
   const t = config.thresholds;
+  // A budget that was never measured is not a budget that was respected. These
+  // two used `|| 0`, so absent size metrics read as 0 utilization and both budget
+  // checks reported PASS — evaluate() then returned HEALTHY for a run whose
+  // budget it had no data for. Only redundancy keeps the 0 default, where a low
+  // number really is the good direction and context-metrics.js always reports it.
+  const rawUtilization = metrics?.size?.utilization;
+  const utilization = Number(rawUtilization);
+  const budgetMeasured = rawUtilization !== undefined && rawUtilization !== null && Number.isFinite(utilization);
+  const budget = (id, limit) => ({
+    id,
+    value: budgetMeasured ? utilization : null,
+    measured: budgetMeasured,
+    threshold: limit,
+    status: !budgetMeasured ? 'UNKNOWN' : (utilization <= limit ? 'PASS' : 'FAIL'),
+  });
   const checks = [
     { id: 'task-term-coverage', value: Number(metrics?.coverage?.taskTermCoverage || 0), threshold: t.minTaskTermCoverage, pass: v => v >= t.minTaskTermCoverage },
     { id: 'signal-coverage', value: Number(metrics?.coverage?.signalCoverage ?? 1), threshold: t.minSignalCoverage, pass: v => v >= t.minSignalCoverage },
     { id: 'relevance', value: Number(metrics?.relevance?.score || 0), threshold: t.minRelevance, pass: v => v >= t.minRelevance },
     { id: 'redundancy', value: Number(metrics?.redundancy?.score || 0), threshold: t.maxRedundancy, pass: v => v <= t.maxRedundancy },
-    { id: 'preferred-budget', value: Number(metrics?.size?.utilization || 0), threshold: t.maxPreferredUtilization, pass: v => v <= t.maxPreferredUtilization },
-    { id: 'hard-budget', value: Number(metrics?.size?.utilization || 0), threshold: t.maxHardUtilization, pass: v => v <= t.maxHardUtilization },
-  ].map(x => ({ ...x, status: x.pass(x.value) ? 'PASS' : 'FAIL' }));
+    budget('preferred-budget', t.maxPreferredUtilization),
+    budget('hard-budget', t.maxHardUtilization),
+  ].map(x => (x.status ? x : { ...x, status: x.pass(x.value) ? 'PASS' : 'FAIL' }));
   const failed = checks.filter(x => x.status === 'FAIL');
-  return { schemaVersion: 1, status: failed.length ? 'DEGRADED' : 'HEALTHY', checks, failed: failed.map(x => x.id) };
+  const unmeasured = checks.filter(x => x.status === 'UNKNOWN');
+  return {
+    schemaVersion: 1,
+    status: failed.length || unmeasured.length ? 'DEGRADED' : 'HEALTHY',
+    checks,
+    failed: failed.map(x => x.id),
+    unmeasured: unmeasured.map(x => x.id),
+  };
 }
 
 function compare(current, previous, config = DEFAULTS) {
