@@ -37,16 +37,18 @@ that quietly stops checking would hide.
 
 ## How much has been read
 
-**Read line by line: 12 modules.** Statically scanned: all 149, across eight
+**Read line by line: 14 modules.** Statically scanned: all 149, across eight
 defect classes. The scan found 141 hits, most of them false — `JSON.stringify`
 yields a string rather than a Buffer, `== null` is idiomatic, a nested ternary is
 a style choice. Filtering those down left swallowed exceptions, which is where
-the first two real defects were found. The next three came from reading
-deliberately where a static scan has least to say — the release path and the
-feedback loop. Two need a specific message or a specific tag to appear at all;
-the third needs a JSON object whose keys are not in the order they were written.
+the first two real defects were found. The next four came from reading
+deliberately where a static scan has least to say. Each one needs the same
+question answered — what does this module do when the input is not the shape it
+was written for? A message that ends in a shell operator, a tag that does not
+match the file, a JSON object whose keys are not in the order they were written,
+and a phrase that appears in a body as well as in frontmatter.
 
-That is roughly 8% read, 100% scanned. The report says so rather than implying
+That is roughly 9% read, 100% scanned. The report says so rather than implying
 coverage it does not have.
 
 ## Defects found and fixed
@@ -131,6 +133,39 @@ differ and the byte comparison there is what the guarantee needs.
 Neither direction of the rule had a test — the suite asserted `conflicts 0` and
 nothing more — so a genuine edit could have stopped being a conflict with
 nothing failing. Both directions are now pinned.
+
+### A phrase in the body cost a skill its own description
+
+(`skillify.js`). The tool rewrites skill files in place and reports counts, not
+names. Its lazy-description fix exists for frontmatter that reads
+`Skill reference for:`, but the trigger also matched that phrase *anywhere in the
+file*:
+
+```js
+fm.desc.includes("Skill reference for:") || /Skill reference for:/.test(raw)
+```
+
+So a skill with a perfectly good description, whose body happened to quote an old
+release for historical reasons, had its description replaced with generic
+boilerplate and its body line deleted — in place, silently, and counted as a
+success:
+
+```text
+skillify: written
+  boilerplate skills collapsed to deltas: 0
+  lazy frontmatter descriptions fixed: 1
+```
+
+The trigger is now the frontmatter alone. The redundant body line is still
+dropped, which is correct: only a file that really had the lazy description has
+one to drop.
+
+Nothing caught this because the script resolves its root from `__dirname` and
+therefore could only ever be pointed at the repository's own `skills/`, so no
+test could safely touch it. The tests copy the script into a temporary tree —
+`fixtureScript` moves it and its dependency, and `__dirname/..` then resolves
+there — which is enough to drive the real code. One test pins the fix, one pins
+the feature it might have disabled.
 
 ## Checked and found sound
 
@@ -249,9 +284,9 @@ absent one. Every playbook a trigger references is checked.
 
 ## What is still open
 
-- **137 modules unread.** Twelve have been read line by line and five defects came
+- **135 modules unread.** Fourteen have been read line by line and six defects came
   out of them, which is a high rate and suggests more remain in the 13 058-line
-  core group. Both batches so far answer one question — what does this module do
+  core group. Every defect so far answers one question — what does this module do
   when the input is not the shape it was written for? That is still the slice to
   take next: not the largest modules, but the ones whose quiet failure mode is a
   record, a number, or a report nobody questions.
