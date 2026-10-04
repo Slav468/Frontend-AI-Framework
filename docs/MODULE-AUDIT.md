@@ -633,6 +633,33 @@ misleading as missing the real ones.
   self-tested with a seeded mutation and a `==` line, so that "detects nothing"
   could be distinguished from "finds nothing".
 
+- **`reproducibility.js` is deterministic, and `route-task.js` applies its version
+  rule correctly** — two more checked negatives, recorded because "I looked and it
+  was fine" is worth less than "here is what I ran and what it printed".
+
+  The reproducibility manifest promises a deterministic snapshot and computes
+  `snapshotHash` with `generatedAt` excluded for exactly that reason. Built twice
+  from the same unchanged state, the hash was **byte-identical**, and the only
+  field that differed anywhere in the body was `generatedAt` — which is by
+  design. The promise holds.
+
+  `route-task.js` gates version rules on `if (!v.major) continue`, which conflates
+  "no version detected" (`null`) with "major version is zero" (`0`). Verified
+  against fixtures:
+
+  ```text
+  react 18.2.0   -> ["base","frontend/react-18"]
+  react 19.0.0   -> ["base","frontend/react-19"]
+  react ^18.0.0  -> ["base","frontend/react-18"]   (ranges handled)
+  react 0.14.0   -> ["base"]                        (silently skipped)
+  no react       -> ["base"]                        (correct: not a dependency)
+  ```
+
+  So `0.14.0` would be skipped. There is no victim: `versionRules` in
+  `routing-v2.json` configures `react` alone, keyed 18 and 19, and React has no
+  0.x release. The correct guard is `v.major === null`, and it is a one-character
+  change to make before someone adds a second package.
+
 - **Three near-identical section parsers, one of them wrong** — worth recording
   because it explains why the `coverage.js` defect read as an oversight rather
   than a decision. `refscheck.js` and `route-task.js` parse YAML frontmatter and
