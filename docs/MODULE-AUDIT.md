@@ -471,6 +471,24 @@ were that, and neither was visible locally.
 Not every suspicious pattern was a defect, and saying otherwise would be as
 misleading as missing the real ones.
 
+- **Three near-identical section parsers, one of them wrong** — worth recording
+  because it explains why the `coverage.js` defect read as an oversight rather
+  than a decision. `refscheck.js` and `route-task.js` parse YAML frontmatter and
+  trigger includes with a `section` variable; so did `coverage.js`. All three were
+  read line by line and re-verified before this was written down, because this
+  report has already retracted one claim of its own.
+
+  `refscheck.js` sets `section` on **every** section header, so it closes the
+  list each time — correct. `route-task.js` handles a second case correctly: an
+  empty scalar read as the start of a list (`if (!Array.isArray(fm[section]))
+  fm[section] = []`), which is the bug `memory.js` had. `coverage.js` had a third
+  and simpler one, the section that never closes, which `refscheck.js` gets right
+  for free. So the codebase already knows both rules these parsers need; the two
+  defects were modules not applying what the others already did, not missing ideas.
+
+  The practical consequence for the next reader: a parser in one of these files
+  is not evidence about the other two, in either direction.
+
 - **`releaseLock` in `runtime.js` swallows errors** — safe. `acquireLock` already
   deletes and retries on an unparseable lock, so a corrupt lock cannot wedge the
   runtime; the catch guards cleanup only.
