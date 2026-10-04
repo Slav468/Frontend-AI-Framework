@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 260 |
+| total lines                               | 21 268 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -37,19 +37,20 @@ that quietly stops checking would hide.
 
 ## How much has been read
 
-**Read line by line: 16 modules.** Statically scanned: all 149, across eight
+**Read line by line: 18 modules.** Statically scanned: all 149, across eight
 defect classes. The scan found 141 hits, most of them false — `JSON.stringify`
 yields a string rather than a Buffer, `== null` is idiomatic, a nested ternary is
 a style choice. Filtering those down left swallowed exceptions, which is where
-the first two real defects were found. The next five came from reading
+the first two real defects were found. The next six came from reading
 deliberately where a static scan has least to say. Each one needs the same
 question answered — what does this module do when the input is not the shape it
 was written for? A message that ends in a shell operator, a tag that does not
 match the file, a JSON object whose keys are not in the order they were written,
-a phrase that appears in a body as well as in frontmatter, and a record the
-team edited by hand until it stopped being valid JSON.
+a phrase that appears in a body as well as in frontmatter, a record the team
+edited by hand until it stopped being valid JSON, and a frontmatter list whose
+own header line was read as an empty scalar.
 
-That is roughly 11% read, 100% scanned. The report says so rather than implying
+That is roughly 12% read, 100% scanned. The report says so rather than implying
 coverage it does not have.
 
 ## Defects found and fixed
@@ -197,6 +198,40 @@ A second test pins the behaviour next to it — an absent record still returns
 `null`, and `agent-registry.build()` still reports no agents. Guarding the
 broken case must not invent a missing one.
 
+### A list header read as an empty scalar made every tag invisible
+
+(`memory.js`). The frontmatter parser had a branch for list items and a branch
+for a bare `tags:` that opens the list — but the scalar pattern above them
+matches `tags:` too, as a key with an empty value, and `continue`s. The list
+branch was unreachable: `fm.tags` ended up the empty string, so `record.tags || []`
+was always `[]` and the four-point tag bonus in `score()` was dead code.
+
+Not one tag in this repository's memory had ever reached the scorer. On real
+data, `memory.js query "gates"` gave LESSON-001 a score of exactly 6 — which
+decomposes as `scope=project (+2) + confidence=high (+2) + priority=high (+2)`
+and nothing else. The record declaring the tag `gates` got no relevance at all
+from the word it was tagged with. After the fix the same query scores it 14 and
+moves it from second place to first.
+
+The consequence is not a slightly worse ranking. `minimumScore` is 4, so a
+record whose only signal is a tag scores zero and is **not returned at all** —
+which is why the regression test builds exactly that record: a low-priority,
+low-confidence, task-scoped note whose body never says the word, reachable only
+through its declared tag.
+
+`tags:` is special-cased rather than made general on purpose. Treating every
+bare `key:` as a list would set missing required fields to `[]`, and an empty
+array is truthy, so `if (!fm[key])` would stop reporting them.
+
+### `adr.js` fails the way it says it does
+
+(`adr.js`, 52 lines). A title that produces no kebab slug is refused before
+anything is written, the next number is `max + 1` rather than a count, so a gap
+in the sequence cannot produce a collision, and the existing-file check stands in
+front of the write. Its one rough edge is real but harmless: a missing template
+throws a raw `ENOENT` stack instead of the clean message its header promises —
+the exit code is 1 either way, which is what the contract specifies.
+
 ## Checked and found sound
 
 Not every suspicious pattern was a defect, and saying otherwise would be as
@@ -322,7 +357,7 @@ absent one. Every playbook a trigger references is checked.
 
 ## What is still open
 
-- **133 modules unread.** Sixteen have been read line by line and seven defects
+- **131 modules unread.** Eighteen have been read line by line and eight defects
   came out of them, which is a high rate and suggests more remain in the 13 058-line
   core group. Every defect so far answers one question — what does this module do
   when the input is not the shape it was written for? That is still the slice to
@@ -552,7 +587,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 13974 lines
+### Core and validators — 95 modules, 13982 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -601,7 +636,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `skillify.js`                  | 109   | entry   | skillify                  |
 | `impact.js`                    | 107   | entry   | impact                    |
 | `adapter-runtime.js`           | 106   | library | —                         |
-| `memory.js`                    | 106   | entry   | memory:init               |
+| `memory.js`                    | 114   | entry   | memory:init               |
 | `learning-loop.js`             | 105   | entry   | learning:analyze          |
 | `validate-parallel.js`         | 102   | entry   | validate:fast             |
 | `knowledge-depth-metrics.js`   | 98    | library | —                         |

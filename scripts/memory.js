@@ -30,6 +30,15 @@ function parseRecord(file) {
   const fm = {};
   let listKey = null;
   for (const line of text.slice(4, end).split("\n")) {
+    // A bare `tags:` opens a list. It has to be recognised before the scalar
+    // pattern below, which matches it too — as a key with an empty value — and
+    // continues. That left fm.tags as the empty string and made the list branch
+    // below dead code, so no tag in the repository ever reached the scorer.
+    if (/^tags:\s*$/.test(line)) {
+      fm.tags = [];
+      listKey = "tags";
+      continue;
+    }
     const scalar = line.match(/^(\w+):\s*(.*)$/);
     if (scalar) {
       fm[scalar[1]] = scalar[2].replace(/^['"]|['"]$/g, "");
@@ -38,7 +47,6 @@ function parseRecord(file) {
     }
     const item = line.match(/^\s+-\s*(.+)$/);
     if (item && listKey) (fm[listKey] ||= []).push(item[1].replace(/^['"]|['"]$/g, ""));
-    else if (/^tags:\s*$/.test(line)) { fm.tags = []; listKey = "tags"; }
   }
   const errors = [];
   for (const key of ["id", "type", "scope", "priority", "confidence", "status"]) if (!fm[key]) errors.push(`missing ${key}`);
