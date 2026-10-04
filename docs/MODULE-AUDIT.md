@@ -402,25 +402,41 @@ returns `{rows, total}` so a window cannot be presented as a corpus by accident.
 Doing that across four modules is a larger change than this pass should carry
 unverified.
 
-### A bound that never applied, under a name the config does not have
+### A defect this report recorded, and which does not exist
 
-(`evidence.js`, counterfactual). Found while fixing the count above, and it is a
-different defect rather than another instance. The reader is
-`slice(-CONFIG.maxRecords)`, but `config/counterfactual-validation-v2.json` names
-that bound **`maxExperiments`**. The key does not exist, so the expression is
-`slice(-undefined)` — and `slice(-undefined)` returns the **whole array**, not an
-empty one. The cap was silently inert: every line of every file was parsed,
-validated and retained, with no bound at all.
+Retracted, and kept visible because the mistake is the useful part.
 
-That is worse in principle than a bound that applies, because nothing about the
-output shows it. A reader who configures `maxExperiments` reasonably expects it to
-be honoured, and there is no field anywhere that reports the effective value.
+The entry above used to read: *"`evidence.js` counterfactual slices with
+`CONFIG.maxRecords` while its config names the bound `maxExperiments`, so
+`slice(-undefined)` read the whole file."* **That was wrong.** Counterfactual's
+reader spells it `slice(-CONFIG.maxExperiments)`, which is exactly what
+`config/counterfactual-validation-v2.json` defines. Every one of the six bounded
+readers in this file names a key its own module's config provides.
 
-**Left unfixed and named here deliberately.** The right change is one word, but
-the four other readers in this file use `CONFIG.maxRecords` correctly and are
-textually identical one-liners; editing the right one without editing the wrong one
-needs a verification pass I could not complete honestly in this session. A
-mechanical replace would have fixed it and broken the three that are correct.
+How it went wrong: a grep counted four occurrences of `slice(-CONFIG.maxRecords)`
+in `evidence.js`, I assumed the counterfactual reader was one of them, and wrote
+it up from the count without reading the line. Every other finding in this report
+was reproduced on a fixture first. This one was reasoned from a grep and never
+checked — and a grep result is not a reproduction.
+
+All six pairs, verified against their configs: `evidence-provenance-v2.json`
+1000, `counterfactual-validation-v2.json` 500, `provenance-reconciliation-v2.json`
+1000, `evidence-retention-v2.json` 100, `evidence-archive-index-v2.json` 1000,
+`archive-integrity-v2.json` 1000.
+
+What replaced the claim is better than the claim was. A test now reads every
+windowed reader in `evidence.js`, `experiment.js`, `replication.js` and
+`validation-intel.js`, splits the source per module, and fails if any
+`slice(-CONFIG.X)` names a key that none of the configs loaded by that module
+defines. It was checked in both directions: renaming counterfactual's bound to a
+misspelling makes it fail with the file, the config and the key named, and the
+real tree passes.
+
+The underlying hazard is real and worth stating on its own, because the trap is
+subtle: **`slice(-undefined)` returns the whole array, not an empty one.** A bound
+named wrongly does not fail, does not truncate to nothing, and produces no
+warning — it reads everything. That is now an assertion in the test rather than a
+paragraph.
 
 ### What is still fixed vs still open on this front
 
@@ -436,10 +452,11 @@ truncate a subprocess capture at ~183 KB, which made the test fail on CI for a
 reason unrelated to the change. A change without a test is worth less than the
 test being flaky, so the change waits for a fixture whose output is small.
 
-Still open: the counterfactual bound above, `experiment.js`'s four informational
-summaries (`summary`, `stats.analyse`, `reproducibility.analyse`, `lifecycle`),
-and `validation-intel.js`'s causal graph, whose node counts come from a bounded
-event read and are reported as totals.
+Still open: `experiment.js`'s four informational summaries (`summary`,
+`stats.analyse`, `reproducibility.analyse`, `lifecycle`), and
+`validation-intel.js`'s causal graph, whose node counts come from a bounded event
+read and are reported as totals. The counterfactual bound is **not** among them:
+it was claimed here once and was wrong, and the retraction above records why.
 
 The end state remains one shared reader returning `{rows, total}`. Doing that
 across four modules is a change that wants its own pass, not a tail of this one.

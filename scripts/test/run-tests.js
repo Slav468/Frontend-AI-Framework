@@ -5318,4 +5318,38 @@ test("provenance validation says when it only read a window", () => {
   );
   assert.equal(small.windowed, false, "a complete read must not claim a window: " + JSON.stringify(small));
 });
+// --- A bounded reader that names a bound the config does not define does not
+// --- fail. `slice(-undefined)` returns the WHOLE array, not an empty one, so the
+// --- cap is silently inert and every record is parsed with nothing in the output
+// --- to say so. This audit recorded such a defect in the audit report before
+// --- checking it, on the strength of a grep count rather than the line itself;
+// --- the bound turned out to be spelled correctly all along. This check is what
+// --- makes that mistake impossible to repeat: it reads every windowed reader and
+// --- confirms the key it names exists in a config its own module loads.
+test("every bounded reader names a bound its config defines", () => {
+  assert.equal([1, 2, 3].slice(-undefined).length, 3, "slice(-undefined) keeps everything — the trap this guards");
+
+  const problems = [];
+  for (const name of ["evidence.js", "experiment.js", "replication.js", "validation-intel.js"]) {
+    const source = fs.readFileSync(path.join(SCRIPTS, name), "utf8");
+    // One chunk per module, so a slice is checked against the configs that module
+    // loads rather than against whatever config happens to appear first.
+    const chunks = source.split(/\n(?=const [a-zA-Z]+ = \(\(\) => \{)/);
+    for (const chunk of chunks) {
+      const keys = [...chunk.matchAll(/config[/',]*\s*'([a-z0-9-]+\.json)'/g)].map((m) => m[1]);
+      const bounds = [...chunk.matchAll(/slice\(-CONFIG\.([a-zA-Z][\w]*)\)/g)].map((m) => m[1]);
+      if (bounds.length === 0) continue;
+      const configs = keys
+        .map((file) => path.join(ROOT, "config", file))
+        .filter((file) => fs.existsSync(file))
+        .map((file) => JSON.parse(fs.readFileSync(file, "utf8")));
+      for (const bound of bounds) {
+        if (configs.length > 0 && !configs.some((c) => c[bound] !== undefined)) {
+          problems.push(`${name}: slice(-CONFIG.${bound}) and none of [${keys.join(", ")}] defines ${bound}`);
+        }
+      }
+    }
+  }
+  assert.deepEqual(problems, [], problems.join("\n"));
+});
 // --- the report's numbers must match the tree. A module grows whenever it is
