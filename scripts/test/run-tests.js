@@ -5505,4 +5505,47 @@ test("a corrupt usage record is reported instead of silently dropping the memory
 
   for (const root of [none, truncated, mixed, healthy]) fs.rmSync(root, { recursive: true, force: true });
 });
-// --- the report's numbers must match the tree. A module grows whenever it is
+
+// Second instance of the silent-drop family fixed in memory-quality.js. Here it
+// was worse: `read` drops unparseable lines before validate's loop ever sees
+// them, so a results file whose every record was unreadable validated as PASS
+// with records=0 while recordsOnDisk=1. A validator certifying a file it could
+// not read is the failure mode worth naming.
+test("replication validate fails when result lines exist that it cannot read", () => {
+  const rep = require(path.join(SCRIPTS, "replication.js")).workerResultReconciliation;
+  const cfg = require(path.join(ROOT, "config", "worker-result-reconciliation-v2.json"));
+
+  const fixture = (lines) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "faif-repl-read-"));
+    fs.mkdirSync(path.join(root, cfg.root), { recursive: true });
+    if (lines !== null) fs.writeFileSync(path.join(root, cfg.root, cfg.resultFile), lines);
+    return root;
+  };
+  const good = JSON.stringify({ id: "a", contractId: "w1", experimentId: "e1", runId: "r1", outcome: "PASS",
+    task: "t", variant: "a", repositoryStateHash: "f", environmentId: "f", commandFingerprint: "f",
+    inputFingerprint: "f", causalClaim: "NONE" });
+
+  const absent = fixture(null);
+  const absentReport = rep.validate(absent);
+  assert.equal(absentReport.unreadableRecords, 0, "no results file is not an unreadable one");
+  assert.ok(absentReport.records === 0 && absentReport.recordsOnDisk === 0, "an absent file has nothing to validate");
+
+  const healthy = fixture(good + "\n");
+  const healthyReport = rep.validate(healthy);
+  assert.equal(healthyReport.status, "PASS", "a readable result file must still pass");
+  assert.equal(healthyReport.unreadableRecords, 0, "a readable result file has nothing unreadable");
+
+  const allUnreadable = fixture('{"id":"b","outcome":"P\n');
+  const bad = rep.validate(allUnreadable);
+  assert.equal(bad.status, "FAIL", "a results file with no readable record must not validate as PASS");
+  assert.equal(bad.unreadableRecords, 1);
+  assert.ok(bad.problems.some((p) => /unreadable JSON/.test(p)), `the shortfall must be named: ${JSON.stringify(bad.problems)}`);
+
+  const mixed = fixture(good + '\n{"id":"b","outcome":"P\n');
+  const mixedReport = rep.validate(mixed);
+  assert.equal(mixedReport.status, "FAIL", "one unreadable line is enough to fail the file");
+  assert.equal(mixedReport.unreadableRecords, 1);
+  assert.equal(mixedReport.records, 1, "the intact record is still counted");
+
+  for (const root of [absent, healthy, allUnreadable, mixed]) fs.rmSync(root, { recursive: true, force: true });
+});

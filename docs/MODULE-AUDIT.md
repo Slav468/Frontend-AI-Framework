@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 386 |
+| total lines                               | 21 394 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -541,6 +541,37 @@ The inconsistency is the clearest argument for the fix. In the same file,
 `parse()` counts invalid records and `summary.invalid` reports them, and
 `validation-intel.js` throws `VALIDATION_STATE_UNREADABLE` on the same mistake.
 The usage journal was the one reader with neither.
+
+### A validator that certified a results file it could not read
+
+Second instance of the family above, in `replication.js`, and the sharper of the
+two. Its `read` drops unparseable JSONL lines before `validate`'s loop ever sees
+them, so a dropped line never becomes a problem — and the report only compared
+what it parsed against nothing.
+
+Reproduced on the worker-result reconciliation scope:
+
+| results file                 | before                        | after                            |
+| ---------------------------- | ----------------------------- | -------------------------------- |
+| absent                       | PASS, records 0, onDisk 0     | unchanged                        |
+| empty                        | PASS, records 0, onDisk 0     | unchanged                        |
+| one readable record          | PASS, records 1               | unchanged                        |
+| one readable + one truncated | FAIL (unrelated reason)       | FAIL, `unreadableRecords: 1`     |
+| **only a truncated line**    | **PASS, records 0, onDisk 1** | **FAIL, `unreadableRecords: 1`** |
+
+The last row is the defect. A results file containing nothing but an unreadable
+line validated as **PASS** with `records: 0` while reporting `recordsOnDisk: 1`.
+`recordsOnDisk` was already in the output and was never used as a condition —
+the information was present and merely not acted on.
+
+The fix needs no new parsing. Windowing legitimately drops the oldest lines past
+`maxRecords`, so the shortfall inside the window is exactly
+`min(onDisk, maxRecords) - records.length`, and only a positive value is a
+problem. Nothing about windowing is newly reported; `windowed` was already there.
+
+Also worth recording: `jsonlLineCount` catches every error and returns `0`, so
+an unreadable file looks like an empty one. That path is not reachable while
+`read` throws first, so it is latent rather than live.
 
 ### What is still fixed vs still open on this front
 
@@ -1080,7 +1111,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 14060 lines
+### Core and validators — 95 modules, 14068 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1134,7 +1165,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `validate-parallel.js`         | 102   | entry   | validate:fast             |
 | `knowledge-depth-metrics.js`   | 98    | library | —                         |
 | `secure-command.js`            | 96    | library | —                         |
-| `replication.js`               | 98    | entry   | replication               |
+| `replication.js`               | 106   | entry   | replication               |
 | `verification-judge.js`        | 93    | entry   | verify:judge              |
 | `constraints.js`               | 91    | entry   | constraints               |
 | `host-records.js`              | 101   | library | —                         |
