@@ -5243,28 +5243,34 @@ test("execution validation says when it only read a window", () => {
   const dir = path.join(project, config.root);
   fs.mkdirSync(dir, { recursive: true });
   const n = config.maxRecords + 50;
+  const row = (i) => JSON.stringify({
+    id: `E-${i}`, experimentId: "X", variant: "a", task: "t", outcome: "PASS", runId: `R-${i}`,
+    repositoryStateHash: "hash", environmentId: "env", commandFingerprint: "cmd", inputFingerprint: "in",
+  });
+  // Valid rows on purpose: a fixture that fails validation produces one problem
+  // per missing field per record, and 1050 records of that is a fragile thing to
+  // feed a subprocess — the test should fail for one reason, not two.
   const rows = [];
-  for (let i = 0; i < n; i += 1) {
-    rows.push(JSON.stringify({ id: `E-${i}`, experimentId: "X", variant: "a", task: "t", outcome: "PASS" }));
-  }
+  for (let i = 0; i < n; i += 1) rows.push(row(i));
   fs.writeFileSync(path.join(dir, config.executionFile), rows.join("\n") + "\n");
 
   const r = spawnSync(node, [path.join(SCRIPTS, "experiment.js"), "execution:validate", `--project=${project}`], {
     encoding: "utf8",
+    maxBuffer: 8 * 1024 * 1024,
   });
-  // No assertion on the exit code: the fixture is deliberately minimal, so the
-  // verdict is its own business. What is under test is how the counts are framed.
-  assert.ok(r.stdout.trim().startsWith("{"), r.stdout + r.stderr);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
   const out = JSON.parse(r.stdout);
+  assert.equal(out.status, "PASS", r.stdout);
   assert.equal(out.records, config.maxRecords, "the bound itself must be unchanged: " + r.stdout);
   assert.equal(out.recordsOnDisk, n, "the true size must be reported: " + r.stdout);
   assert.equal(out.windowed, true, "a partial read must be labelled as one: " + r.stdout);
 
   // Small input is not windowed — otherwise the flag would be noise.
-  fs.writeFileSync(path.join(dir, config.executionFile), rows.slice(0, 3).join("\n") + "\n");
+  fs.writeFileSync(path.join(dir, config.executionFile), [row(0), row(1), row(2)].join("\n") + "\n");
   const small = JSON.parse(
     spawnSync(node, [path.join(SCRIPTS, "experiment.js"), "execution:validate", `--project=${project}`], {
       encoding: "utf8",
+      maxBuffer: 8 * 1024 * 1024,
     }).stdout,
   );
   assert.equal(small.windowed, false, "a complete read must not claim a window: " + JSON.stringify(small));
