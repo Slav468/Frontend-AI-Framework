@@ -4860,4 +4860,76 @@ test("release changelog survives a commit message ending a line with the shell o
   assert.match(changelog, /adds a helper/, "the entry must still be written: " + changelog);
   assert.match(changelog, /- existing/, "existing entries must survive: " + changelog);
 });
+// --- skillify rewrites skill files in place, with no undo. Its lazy-description
+// --- fix exists for frontmatter that reads "Skill reference for:", but the
+// --- trigger also matched that phrase anywhere in the body, so a skill whose
+// --- own description was perfectly good lost it to generic boilerplate and lost
+// --- a body line as well — silently, in place, counted as a success.
+test("skillify keeps a description when only the body mentions the phrase", () => {
+  const tmp = makeTmp();
+  const script = fixtureScript(tmp, "skillify.js");
+  const dir = path.join(tmp, "skills", "react");
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, "hooks.md");
+  fs.writeFileSync(
+    file,
+    [
+      "---",
+      "name: hooks",
+      "description: Custom hooks that keep state local to the component",
+      "---",
+      "",
+      "# Custom hooks",
+      "",
+      "Skill reference for: the older release of this file, kept for history.",
+      "",
+      "Body text that must survive untouched.",
+      "",
+    ].join("\n"),
+  );
+
+  const r = spawnSync(node, [script], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /lazy frontmatter descriptions fixed: 0/, r.stdout);
+// --- The other half: a genuinely lazy description is still fixed. Narrowing the
+// --- trigger must not quietly turn the feature off.
+test("skillify still fixes a lazy frontmatter description", () => {
+  const tmp = makeTmp();
+  const script = fixtureScript(tmp, "skillify.js");
+  const dir = path.join(tmp, "skills", "react");
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, "lazy.md");
+  fs.writeFileSync(
+    file,
+    [
+      "---",
+      "name: lazy",
+      "description: Skill reference for: lazy",
+      "---",
+      "",
+      "Skill reference for: lazy",
+      "",
+      "# Lazy",
+      "",
+      "Body text that must survive untouched.",
+      "",
+    ].join("\n"),
+  );
+
+  const r = spawnSync(node, [script], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /lazy frontmatter descriptions fixed: 1/, r.stdout);
+  const after = fs.readFileSync(file, "utf8");
+  assert.doesNotMatch(after, /description: Skill reference for:/, after);
+  assert.match(after, /description: lazy — hands-on reference/, after);
+  assert.match(after, /Body text that must survive untouched\./, "the real body must survive: " + after);
+});
+  const after = fs.readFileSync(file, "utf8");
+  assert.match(
+    after,
+    /description: Custom hooks that keep state local to the component/,
+    "a body mention must not cost the file its own description: " + after
+  );
+  assert.match(after, /Body text that must survive untouched\./, "the body must be untouched: " + after);
+});
 // --- the report's numbers must match the tree. A module grows whenever it is

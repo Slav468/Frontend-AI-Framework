@@ -90,7 +90,7 @@ function walk(dir, relBase) {
         const out = buildDelta(fm.name, fm.desc || fm.name, fm.tags, rel);
         if (!dryRun) fs.writeFileSync(p, out);
         collapsed++;
-      } else if (fm.desc.includes("Skill reference for:") || /Skill reference for:/.test(raw)) {
+      } else if (fm.desc.includes("Skill reference for:")) {
         const newDesc = `${label(fm.name)} — hands-on reference with concrete steps, evidence-first checks and a finish checklist.`;
         // Fix lazy description AND drop the redundant body line that repeats it.
         let out = raw.replace(/^description:\s*(.+)$/m, `description: ${newDesc}`);
