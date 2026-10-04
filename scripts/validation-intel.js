@@ -60,7 +60,7 @@ function node(id, type, label, data = {}) { return { id, type, label: String(lab
 function build(project) {
   const events = readJsonl(path.join(project, '.faif', 'runtime-events.jsonl'));
   const stateFile = path.join(project, '.faif', 'runtime-state.json');
-  let state = null; if (fs.existsSync(stateFile)) { try { state = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch {} }
+  let state = null; if (fs.existsSync(stateFile)) { try { state = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch (error) { const err = new Error(`VALIDATION_STATE_UNREADABLE: ${stateFile} (${error.message})`); err.code = 'VALIDATION_STATE_UNREADABLE'; throw err; } }
   const nodes = new Map(), edges = [];
   const addNode = n => { if (!nodes.has(n.id) && nodes.size < CONFIG.maxNodes) nodes.set(n.id, n); };
   const addEdge = (from, to, label, evidence) => { if (edges.length < CONFIG.maxEdges && nodes.has(from) && nodes.has(to)) edges.push({ from, to, label, evidence: evidence || 'observed' }); };
@@ -88,7 +88,7 @@ function build(project) {
 }
 function save(project, report) { const dir = path.join(project, CONFIG.root); fs.mkdirSync(dir, { recursive: true }); const file = path.join(dir, CONFIG.graphFile); fs.writeFileSync(file, JSON.stringify(report, null, 2) + '\n'); return file; }
 function validate(project) { const r = build(project), ids = new Set(r.nodes.map(n => n.id)), problems = []; for (const e of r.edges) { if (!ids.has(e.from) || !ids.has(e.to)) problems.push('edge references missing node'); if (!CONFIG.causalLabels.includes(e.evidence)) problems.push(`unknown evidence label: ${e.evidence}`); } return { status: problems.length ? 'FAIL' : 'PASS', nodes: r.nodes.length, edges: r.edges.length, problems }; }
-function main(args) { const project = path.resolve((args.find(a => a.startsWith('--project=')) || '').slice(10) || process.cwd()); const r = build(project); if (args.includes('--save')) console.log(`graph: ${save(project, r)}`); else console.log(JSON.stringify(r, null, 2)); if (args.includes('--validate')) { const v = validate(project); console.log(JSON.stringify(v, null, 2)); if (v.status === 'FAIL') process.exit(1); } }
+function main(args) { const project = path.resolve((args.find(a => a.startsWith('--project=')) || '').slice(10) || process.cwd()); const r = (() => { try { return build(project); } catch (error) { console.error(error.message); process.exit(1); } })(); if (args.includes('--save')) console.log(`graph: ${save(project, r)}`); else console.log(JSON.stringify(r, null, 2)); if (args.includes('--validate')) { const v = validate(project); console.log(JSON.stringify(v, null, 2)); if (v.status === 'FAIL') process.exit(1); } }
 
 return {main, build, save, validate };})();
 

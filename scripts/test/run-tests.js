@@ -5169,4 +5169,28 @@ test("evidence quality reports a measured score or refuses", () => {
   assert.ok(result.factors.includes("deterministic-fail"), scored.stdout);
   assert.ok(result.factors.includes("judge-rework"), scored.stdout);
 });
+// --- A runtime-state.json that existed but could not be parsed was read as
+// --- absent. Every derived value then came back empty and `causal:validate`
+// --- answered PASS with 0 nodes, 0 edges and no problems — a gate green because
+// --- it looked at nothing. Absent state and unreadable state are not one fact,
+// --- and conflating them is the defect this repository has already paid for once.
+test("causal evidence refuses a state file it cannot read", () => {
+  const project = path.join(makeTmp(), "proj");
+  fs.mkdirSync(path.join(project, ".faif"), { recursive: true });
+  const script = path.join(SCRIPTS, "validation-intel.js");
+  const args = ["causal:validate", `--project=${project}`];
+  const state = path.join(project, ".faif", "runtime-state.json");
+
+  fs.writeFileSync(state, "{ broken");
+  const broken = spawnSync(node, [script, ...args], { encoding: "utf8" });
+  assert.equal(broken.status, 1, broken.stdout + broken.stderr);
+  assert.match(broken.stderr, /VALIDATION_STATE_UNREADABLE/, broken.stderr);
+  assert.match(broken.stderr, /runtime-state\.json/, "the error must name the file: " + broken.stderr);
+
+  // Absent stays absent, and must stay a clean PASS. Collapsing the two is the bug.
+  fs.rmSync(state);
+  const absent = spawnSync(node, [script, ...args], { encoding: "utf8" });
+  assert.equal(absent.status, 0, absent.stdout + absent.stderr);
+  assert.match(absent.stdout, /"status": "PASS"/, absent.stdout);
+});
 // --- the report's numbers must match the tree. A module grows whenever it is

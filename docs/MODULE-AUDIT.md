@@ -37,7 +37,7 @@ that quietly stops checking would hide.
 
 ## How much has been read
 
-**Read line by line: 35 modules.** Statically scanned: all 149, across eight
+**Read line by line: 37 modules.** Statically scanned: all 149, across eight
 defect classes. The scan found 141 hits, most of them false — `JSON.stringify`
 yields a string rather than a Buffer, `== null` is idiomatic, a nested ternary is
 a style choice. Filtering those down left swallowed exceptions, which is where
@@ -55,7 +55,7 @@ contract factory, which is where a **family** defect would hide rather than an
 individual one. None did — see below. They are counted as read because reading
 them was how that was established.
 
-That is roughly 23% read, 100% scanned. The report says so rather than implying
+That is roughly 25% read, 100% scanned. The report says so rather than implying
 coverage it does not have.
 
 ## Defects found and fixed
@@ -313,6 +313,49 @@ The regression test is the collision itself — a persona named `code-reviewer` 
 a skill of the same name in one trigger — because that is the case the repository
 happens not to contain.
 
+### A corrupt runtime state validated as an empty, passing graph
+
+(`validation-intel.js`). The causal-evidence graph read the state file like
+this:
+
+```js
+let state = null; if (fs.existsSync(stateFile)) { try { state = JSON.parse(...); } catch {} }
+```
+
+A file that exists and cannot be parsed became indistinguishable from no file at
+all. Every derived value then came back empty — no task, no changed files, no
+verification attempts, no regressions — and `validate` found nothing wrong with
+it:
+
+```json
+{ "status": "PASS", "nodes": 0, "edges": 0, "problems": [] }
+```
+
+Exit 0. A gate reporting green because it looked at nothing, on a repository
+that has already paid for exactly that shape once. `runtime-final-audit.js` next
+door gets the same pattern right — an unparseable readiness report yields
+`parsed = null` and therefore `FAIL`, not a pass — so the two neighbours disagreed
+and the wrong one was in the advisory path.
+
+An unreadable state now raises `VALIDATION_STATE_UNREADABLE` naming the file, and
+the CLI exits 1. Absent is still absent and still a clean `PASS`: the two facts
+must not collapse into one, which is what the test pins on both sides.
+
+### What the sweep checked and found sound
+
+`verification-judge.js` parses an LLM answer twice — whole text, then the first
+`{…}` span — and throws a named error if neither yields JSON. Its `score` is
+clamped behind `Number.isFinite`, and an unrecognised verdict becomes
+`INSUFFICIENT_EVIDENCE`, the conservative one. `runtime-long-run.js` treats an
+unparseable result line as `null` and then asserts on it, so a broken fixture
+fails with "status missing" rather than passing.
+
+Worth recording as a fact about the codebase rather than a defect: the
+`isFinite`-guarded read exists in `verification-judge.js` and did not exist in
+`resource-limits.js`, which is the module that promised fail-closed checks. A
+sweep for `Number(x) > limit` without a guard now returns only `runtime.js` — and
+there the `Number.isInteger` check comes first, which is the order that matters.
+
 ## Checked and found sound
 
 Not every suspicious pattern was a defect, and saying otherwise would be as
@@ -490,7 +533,7 @@ absent one. Every playbook a trigger references is checked.
 
 ## What is still open
 
-- **114 modules unread.** Thirty-five have been read line by line and eleven defects
+- **112 modules unread.** Thirty-seven have been read line by line and twelve defects
   came out of them. Nine defects from thirty-one is still a high rate, and it is
   the reason the sweep keeps going. Every defect so far answers one question —
   what does this module do when the input is not the shape it was written for?
