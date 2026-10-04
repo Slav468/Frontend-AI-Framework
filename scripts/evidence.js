@@ -64,9 +64,26 @@ function scoreEvidence(input = {}) {
   return { schemaVersion: 1, engine: CONFIG.engine, score: normalized, level: level(normalized), factors };
 }
 function main(a) {
-  const input = a.includes('--input') ? null : null;
-  if (input) console.log(input);
-  else console.log(JSON.stringify(scoreEvidence({ verification: { status: 'PASS' }, selfReview: { status: 'PASS' } }), null, 2));
+  const get = k => a.find(x => x.startsWith(`--${k}=`))?.slice(k.length + 3);
+  const file = get('input');
+  if (!file) {
+    // This used to read `a.includes('--input') ? null : null` — both branches
+    // null — so the flag was ignored and the command printed a score computed
+    // from a fabricated PASS/PASS input. Any project got 1 / HIGH without a
+    // single input being looked at. A number that looks like a measurement and
+    // is invented is worse than no number.
+    console.error('evidence: quality requires --input=<file.json>');
+    console.error('  expected: { "verification": {...}, "selfReview": {...}, "judge": {...} }');
+    process.exit(1);
+  }
+  let input;
+  try {
+    input = JSON.parse(fs.readFileSync(path.resolve(file), 'utf8'));
+  } catch (error) {
+    console.error(`evidence: cannot read --input=${file}: ${error.message}`);
+    process.exit(1);
+  }
+  console.log(JSON.stringify(scoreEvidence(input), null, 2));
 }
 
 return {main, scoreEvidence, level };})();

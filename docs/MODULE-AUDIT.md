@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 280 |
+| total lines                               | 21 304 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -37,7 +37,7 @@ that quietly stops checking would hide.
 
 ## How much has been read
 
-**Read line by line: 33 modules.** Statically scanned: all 149, across eight
+**Read line by line: 35 modules.** Statically scanned: all 149, across eight
 defect classes. The scan found 141 hits, most of them false — `JSON.stringify`
 yields a string rather than a Buffer, `== null` is idiomatic, a nested ternary is
 a style choice. Filtering those down left swallowed exceptions, which is where
@@ -55,7 +55,7 @@ contract factory, which is where a **family** defect would hide rather than an
 individual one. None did — see below. They are counted as read because reading
 them was how that was established.
 
-That is roughly 22% read, 100% scanned. The report says so rather than implying
+That is roughly 23% read, 100% scanned. The report says so rather than implying
 coverage it does not have.
 
 ## Defects found and fixed
@@ -267,6 +267,52 @@ three bad values per limit, and separately pin the two states that must not
 change: absent stays `PASS`, and a genuine excess keeps its own
 `MAX_FILES_EXCEEDED:` code rather than borrowing the new `INVALID` one.
 
+### An evidence-quality command that measured nothing and reported HIGH
+
+(`evidence.js`). The `quality` subcommand opened with:
+
+```js
+const input = a.includes('--input') ? null : null;
+```
+
+Both branches are `null`. The flag was accepted and ignored, `if (input)` was
+unreachable, and the `else` printed a score computed from a literal
+`{ verification: { status: 'PASS' }, selfReview: { status: 'PASS' } }`. So
+`npm run evidence -- quality` answered, for any project, having read nothing:
+
+```json
+{ "engine": "evidence-quality-v2.12", "score": 1, "level": "HIGH",
+  "factors": ["deterministic-pass", "self-review-pass"] }
+```
+
+A perfect score, presented as a measurement of that project's evidence. This is
+the worst shape a defect can take here: it is not a wrong number someone has to
+know to distrust, it is a right-looking number nobody would question. The command
+now refuses without `--input`, and with input it reports what it read — a
+FAIL/FAIL/REWORK fixture scores 0 / LOW with the matching factors.
+
+The consolidation that produced the file moved eight modules behind one CLI and
+recorded four mechanical edits per module. The `--input` flag is the one thing a
+caller would pass, and it was the thing that stopped being read.
+
+### A persona parser that never closed its section
+
+(`coverage.js`). `parsePersonaRefs` set `section` on `persona:` and cleared it on
+nothing, so every `- item` line anywhere after that key counted as a persona —
+**170 spurious entries in this repository**, the majority of them skills and
+standards. Thirteen of the fourteen triggers have lines after their persona
+section, so this was live, not theoretical.
+
+The gate stayed correct by luck: no persona name happens to equal any of the 170.
+The module's whole purpose is catching dead weight, and an unreachable persona
+whose name matched a skill would have passed it. A key line now ends the section;
+the sibling ownership parser twenty lines below already did this, which is what
+made the omission read as an oversight rather than a decision.
+
+The regression test is the collision itself — a persona named `code-reviewer` and
+a skill of the same name in one trigger — because that is the case the repository
+happens not to contain.
+
 ## Checked and found sound
 
 Not every suspicious pattern was a defect, and saying otherwise would be as
@@ -444,7 +490,7 @@ absent one. Every playbook a trigger references is checked.
 
 ## What is still open
 
-- **116 modules unread.** Thirty-three have been read line by line and nine defects
+- **114 modules unread.** Thirty-five have been read line by line and eleven defects
   came out of them. Nine defects from thirty-one is still a high rate, and it is
   the reason the sweep keeps going. Every defect so far answers one question —
   what does this module do when the input is not the shape it was written for?
@@ -674,7 +720,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 13994 lines
+### Core and validators — 95 modules, 14018 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -688,7 +734,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `release.js`                   | 332   | entry   | release                   |
 | `build-coverage.js`            | 311   | entry   | coverage:html             |
 | `doctor.js`                    | 310   | entry   | doctor                    |
-| `coverage.js`                  | 309   | entry   | validate                  |
+| `coverage.js`                  | 316   | entry   | validate                  |
 | `regression.js`                | 286   | entry   | validate                  |
 | `stylecheck.js`                | 284   | entry   | validate                  |
 | `export-to-cline.js`           | 266   | entry   | export:cline-skills       |
@@ -699,7 +745,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `verification.js`              | 233   | entry   | verify                    |
 | `gitignore-ensure.js`          | 230   | library | —                         |
 | `run-evals.js`                 | 226   | entry   | evals:run                 |
-| `evidence.js`                  | 215   | entry   | evidence                  |
+| `evidence.js`                  | 232   | entry   | evidence                  |
 | `mdcheck.js`                   | 736   | entry   | validate                  |
 | `skillify-data.js`             | 197   | library | —                         |
 | `onboard.js`                   | 195   | entry   | onboard                   |
