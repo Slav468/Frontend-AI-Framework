@@ -37,7 +37,7 @@ that quietly stops checking would hide.
 
 ## How much has been read
 
-**Read line by line: 22 modules.** Statically scanned: all 149, across eight
+**Read line by line: 31 modules.** Statically scanned: all 149, across eight
 defect classes. The scan found 141 hits, most of them false — `JSON.stringify`
 yields a string rather than a Buffer, `== null` is idiomatic, a nested ternary is
 a style choice. Filtering those down left swallowed exceptions, which is where
@@ -50,7 +50,12 @@ a phrase that appears in a body as well as in frontmatter, a record the team
 edited by hand until it stopped being valid JSON, a frontmatter list whose own
 header line was read as an empty scalar, and a numeric limit nobody can read.
 
-That is roughly 15% read, 100% scanned. The report says so rather than implying
+Nine of the twenty-two uncovered modules were thin declarations delegating to a
+contract factory, which is where a **family** defect would hide rather than an
+individual one. None did — see below. They are counted as read because reading
+them was how that was established.
+
+That is roughly 21% read, 100% scanned. The report says so rather than implying
 coverage it does not have.
 
 ## Defects found and fixed
@@ -330,6 +335,19 @@ misleading as missing the real ones.
   return early with a named code instead of proceeding on a guess; `Math.max(…,
   0)` keeps an empty diagnostic list at `PASS` rather than `-Infinity`.
 
+- **Three composition roots keep three hand-written id arrays** —
+  `BUILTIN_DETECTOR_IDS`, `BUILTIN_ADAPTER_IDS` and `BUILTIN_READINESS_IDS`,
+  next to the registries they describe. None is derived from the registry, so
+  adding a member and forgetting the string leaves an exported, documented
+  constant that reads as the built-in list and is quietly wrong; the failure
+  surfaces far away as `DETECTOR_UNKNOWN` at detection time. All three match
+  today — verified, not assumed — so this is a guard, not a recorded defect. Two
+  tests now hold the line: every declared id must equal the registry's, no id may
+  appear twice, and every `detection.detectorId` an adapter declares must resolve.
+  `copilot-cli` is the only seam worth naming: unknown `executable:<name>` ids
+  fall back to the generic detector, so every other adapter is covered by that
+  fallback whether or not its id is registered.
+
 ## Known risks, not defects
 
 Recorded so they are not rediscovered as surprises, and so nobody "fixes" them
@@ -406,12 +424,12 @@ absent one. Every playbook a trigger references is checked.
 
 ## What is still open
 
-- **127 modules unread.** Twenty-two have been read line by line and nine defects
-  came out of them, which is a high rate and suggests more remain in the 13 058-line
-  core group. Every defect so far answers one question — what does this module do
-  when the input is not the shape it was written for? That is still the slice to
-  take next: not the largest modules, but the ones whose quiet failure mode is a
-  record, a number, or a report nobody questions.
+- **118 modules unread.** Thirty-one have been read line by line and nine defects
+  came out of them. Nine defects from thirty-one is still a high rate, and it is
+  the reason the sweep keeps going. Every defect so far answers one question —
+  what does this module do when the input is not the shape it was written for?
+  That is still the slice to take next: not the largest modules, but the ones
+  whose quiet failure mode is a record, a number, or a report nobody questions.
 - **Release gates.** Five of eight pass. `long-running` and `benchmark` need
   measured runs against a real agent; `security-review` needs a person.
 - **Duplication.** Extracted where the copies were byte-identical; the general

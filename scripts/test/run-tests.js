@@ -5030,6 +5030,44 @@ test("memory records are findable through their declared tags", () => {
   assert.equal(byBody.status, 0, byBody.stderr);
   assert.match(byBody.stdout, /PLAIN-002/, "a body match must keep working: " + byBody.stdout);
 });
+// --- The two composition roots export hand-written id arrays alongside the
+// --- registries they describe. Nothing ties them together, so adding a member
+// --- and forgetting the string leaves a constant that is exported, documented
+// --- and read as the built-in list — and is quietly wrong. Detection then fails
+// --- with DETECTOR_UNKNOWN at runtime, far from the edit that caused it.
+test("the declared built-in ids match the registries they describe", () => {
+  // Three composition roots, three hand-written id arrays, none derived from
+  // the registry it describes. All three match today — these are guards, not a
+  // record of a defect.
+  const registries = [
+    ["detector", require(path.join(SCRIPTS, "agent-detector-registry.js")), "BUILTIN_DETECTOR_IDS", "detectorId"],
+    ["adapter", require(path.join(SCRIPTS, "agent-adapter-registry.js")), "BUILTIN_ADAPTER_IDS", "adapterId"],
+    ["readiness", require(path.join(SCRIPTS, "agent-readiness-registry.js")), "BUILTIN_READINESS_IDS", "readinessId"],
+  ];
+  for (const [name, module, constant, field] of registries) {
+    const declared = module[constant];
+    const actual = module.createRegistry().list().map((entry) => entry[field]).sort();
+    assert.deepEqual([...declared].sort(), actual, `${constant} has drifted from the ${name} registry`);
+    assert.equal(new Set(declared).size, declared.length, `${constant} contains a duplicate id`);
+  }
+});
+
+// --- Every adapter that declares a detector hint must name one that actually
+// --- resolves. `executable:<name>` ids fall back to a generic detector, so only
+// --- the explicitly registered ones are a real seam — `copilot-cli` is the only
+// --- such id in the built-in catalog today.
+test("every declared detection hint resolves to a real detector", () => {
+  const adapters = require(path.join(SCRIPTS, "agent-adapter-registry.js"));
+  const detectorRegistry = require(path.join(SCRIPTS, "agent-detector-registry.js")).createRegistry();
+  for (const adapter of adapters.createRegistry().list()) {
+    const detectorId = adapter.detection && adapter.detection.detectorId;
+    if (!detectorId) continue;
+    assert.doesNotThrow(
+      () => detectorRegistry.resolve(detectorId),
+      `adapter ${adapter.adapterId} declares detector ${detectorId}, which does not resolve`
+    );
+  }
+});
 // --- The header promises deterministic, host-owned, FAIL-CLOSED checks. Every
 // --- numeric limit was compared with `Number(value) > max`, and `Number('abc')`
 // --- is NaN, against which every comparison is false — so a value nobody could
