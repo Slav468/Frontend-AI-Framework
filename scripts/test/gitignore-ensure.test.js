@@ -211,4 +211,31 @@ test("G15: an unknown adapter fails loudly instead of writing nothing silently",
   const dir = host();
   assert.throws(() => patternsFor("not-an-agent"), /GITIGNORE_ADAPTER_UNKNOWN/);
   assert.equal(fs.existsSync(path.join(dir, ".gitignore")), false, "nothing should be written");
+test("G15: an unknown adapter fails loudly instead of writing nothing silently", () => {
+  const dir = host();
+  assert.throws(() => patternsFor("not-an-agent"), /GITIGNORE_ADAPTER_UNKNOWN/);
+  assert.equal(fs.existsSync(path.join(dir, ".gitignore")), false, "nothing should be written");
+});
+
+// The module header names THREE categories as deliberately not ignored, and this
+// is the third: config/agent-registry-v1.json and the docs/ seed files. G5 pins
+// the first (project-owned context/) and G6 the Copilot case; this one had no
+// test at all.
+//
+// It is not safe to assume either. patternsFor derives layer destinations from
+// `overrides[layer] || layer` in the adapter registry, so an adapter that ever
+// mapped a layer into docs or config would drop the agent registry and the ADR
+// index out of version control with a green install and a diff that looks right.
+// That is the one outcome the header calls worse than ignoring nothing, and the
+// only way it surfaces is a teammate finding their records gone.
+test("G16: the project's own records stay tracked for every adapter", () => {
+  for (const id of registry.ADAPTER_IDS) {
+    for (const pattern of patternsFor(id)) {
+      assert.ok(
+        /(^|\/)(docs|config)\/$/.test(pattern) === false,
+        `${id}: ${pattern} would drop the project's own records from git`,
+      );
+    }
+  }
+});
 });
