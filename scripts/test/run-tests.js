@@ -4969,4 +4969,65 @@ test("host records still report an absent record as absent", () => {
   assert.deepEqual(built.agents, []);
   assert.equal(built.fallbackPolicy.enabled, false);
 });
+// --- The frontmatter parser has a list branch for `tags:` that can never run:
+// --- the scalar branch above it matches `tags:` first — a key with an empty
+// --- value — sets fm.tags to the empty string and continues. Every tag in the
+// --- repository is therefore invisible to the scorer, and its bonus is dead
+// --- code. The record below is reachable ONLY through its declared tag.
+test("memory records are findable through their declared tags", () => {
+  const tmp = makeTmp();
+  const script = fixtureScript(tmp, "memory.js");
+  fs.mkdirSync(path.join(tmp, "config"), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, "config", "memory-v2.json"), path.join(tmp, "config", "memory-v2.json"));
+  const dir = path.join(tmp, "memory", "lessons");
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(
+    path.join(dir, "TAGGED-001.md"),
+    [
+      "---",
+      "id: TAGGED-001",
+      "type: lesson",
+      "scope: task",
+      "priority: low",
+      "confidence: low",
+      "status: active",
+      "tags:",
+      "  - kubernetes",
+      "---",
+      "",
+      "# A record whose only signal is its tag",
+      "",
+      "This body never mentions the word.",
+      "",
+    ].join("\n"),
+  );
+
+  const byTag = spawnSync(node, [script, "query", "kubernetes", "--json"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(byTag.status, 0, byTag.stderr);
+  assert.match(byTag.stdout, /TAGGED-001/, "a declared tag must make a record findable: " + byTag.stdout);
+  assert.match(byTag.stdout, /"score": 8/, "the tag must contribute its own score: " + byTag.stdout);
+
+  // The body path must keep working: a plain text match still finds the record.
+  fs.writeFileSync(
+    path.join(dir, "PLAIN-002.md"),
+    [
+      "---",
+      "id: PLAIN-002",
+      "type: lesson",
+      "scope: task",
+      "priority: low",
+      "confidence: low",
+      "status: active",
+      "---",
+      "",
+      "# Plain record",
+      "",
+      "Mentions kubernetes in the body text.",
+      "",
+    ].join("\n"),
+  );
+  const byBody = spawnSync(node, [script, "query", "kubernetes", "--json"], { cwd: tmp, encoding: "utf8" });
+  assert.equal(byBody.status, 0, byBody.stderr);
+  assert.match(byBody.stdout, /PLAIN-002/, "a body match must keep working: " + byBody.stdout);
+});
 // --- the report's numbers must match the tree. A module grows whenever it is
