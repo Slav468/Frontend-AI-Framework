@@ -21,11 +21,13 @@ jobs:
         with:
           node-version: 24
 
-      # Body = newest "## X.Y.Z ..." section from CHANGELOG.md.
+      # Body = newest "## X.Y.Z ..." section from CHANGELOG.md. The tag is
+      # passed so the step fails when the newest section belongs to another
+      # version: publishing v1.6.2 with v1.6.1's notes is otherwise invisible.
       - name: Extract changelog excerpt
         id: excerpt
         run: |
-          node scripts/changelog-excerpt.js > /tmp/release-body.md
+          node scripts/changelog-excerpt.js CHANGELOG.md "${{ github.ref_name }}" > /tmp/release-body.md
           echo "BODY_FILE=/tmp/release-body.md" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
