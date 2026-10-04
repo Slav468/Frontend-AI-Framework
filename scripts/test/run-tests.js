@@ -5414,4 +5414,55 @@ test("audit gates report a missing required file instead of crashing on it", () 
     assert.ok(c.expect(parsed), `${c.script} must name the missing file in its report: ${r.stdout.slice(0, 300)}`);
   }
 });
+
+// The integrity checker exists to tell a tampered run from an absent one. It
+// collapsed four manifest states into one: absent, truncated mid-write, empty,
+// and valid-JSON-wrong-shape all reported INTEGRITY_MANIFEST_MISSING, so an
+// interrupted write claimed to be a run that never happened. The last case was
+// worse than vague — it named the evidence files as missing when they were
+// present and intact, blaming them for a bad manifest.
+test("integrity check distinguishes a corrupt manifest from an absent one", () => {
+  const integrity = require(path.join(SCRIPTS, "runtime-integrity.js"));
+  const manifestPath = (root) => path.join(root, ".faif", "runtime-integrity.json");
+
+  const fixture = () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "faif-manifest-state-"));
+    fs.mkdirSync(path.join(root, ".faif"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".faif", "runtime-state.json"), JSON.stringify({ runId: "r1", status: "COMPLETE" }));
+    fs.writeFileSync(path.join(root, ".faif", "runtime-events.jsonl"), JSON.stringify({ runId: "r1", type: "runtime.complete" }) + "\n");
+    integrity.finalize(root, "r1");
+    return root;
+  };
+
+  const absent = fixture();
+  fs.unlinkSync(manifestPath(absent));
+  assert.equal(integrity.check(absent).reason, "INTEGRITY_MANIFEST_MISSING", "an absent manifest keeps its own reason");
+
+  const truncated = fixture();
+  fs.writeFileSync(manifestPath(truncated), fs.readFileSync(manifestPath(truncated), "utf8").slice(0, 40));
+  assert.equal(integrity.check(truncated).reason, "INTEGRITY_MANIFEST_UNPARSEABLE", "a truncated manifest must not claim to be absent");
+
+  const empty = fixture();
+  fs.writeFileSync(manifestPath(empty), "");
+  assert.equal(integrity.check(empty).reason, "INTEGRITY_MANIFEST_EMPTY", "an empty manifest must not claim to be absent");
+
+  const wrongShape = fixture();
+  fs.writeFileSync(manifestPath(wrongShape), JSON.stringify({ schemaVersion: 1 }));
+  const shapeProblems = integrity.check(wrongShape).problems || [];
+  assert.ok(
+    shapeProblems.some((p) => p.includes("manifest does not describe state evidence")),
+    `a manifest that describes nothing must be named, got: ${JSON.stringify(shapeProblems)}`,
+  );
+  assert.ok(
+    !shapeProblems.includes("state: evidence file missing"),
+    "evidence files are present and must not be blamed for a malformed manifest",
+  );
+
+  const healthy = fixture();
+  assert.equal(integrity.check(healthy).status, "PASS", "the healthy fixture must still pass");
+
+  for (const root of [absent, truncated, empty, wrongShape, healthy]) {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
 // --- the report's numbers must match the tree. A module grows whenever it is

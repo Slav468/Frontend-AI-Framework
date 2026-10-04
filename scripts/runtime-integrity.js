@@ -32,18 +32,47 @@ function finalize(root, runId) {
   fs.writeFileSync(file(root, CONFIG.manifestFile), JSON.stringify(manifest, null, 2) + '\n');
   return { status: 'PASS', manifest };
 }
+// A manifest that is absent, empty, truncated mid-write, or valid JSON of the
+// wrong shape are four different failures. readJson collapsed all four into
+// null, so an interrupted write reported itself as INTEGRITY_MANIFEST_MISSING —
+// the exact "a truncated file looked like one that never existed" confusion this
+// module exists to prevent. The state file cannot be separated this way because
+// its hash is in the manifest; the manifest is the reference, so it must speak up.
+function readManifest(p) {
+  if (!fs.existsSync(p)) return { value: null, state: 'missing' };
+  let raw;
+  try { raw = fs.readFileSync(p, 'utf8'); } catch { return { value: null, state: 'unreadable' }; }
+  if (!raw.trim()) return { value: null, state: 'empty' };
+  try { return { value: JSON.parse(raw), state: 'ok' }; } catch { return { value: null, state: 'unparseable' }; }
+}
+
 function check(root) {
-  const manifest = readJson(file(root, CONFIG.manifestFile));
-  if (!manifest) return { status: 'FAIL', reason: 'INTEGRITY_MANIFEST_MISSING' };
+  const read = readManifest(file(root, CONFIG.manifestFile));
+  if (read.state !== 'ok') {
+    return {
+      schemaVersion: 1,
+      status: 'FAIL',
+      reason: read.state === 'missing' ? 'INTEGRITY_MANIFEST_MISSING' : `INTEGRITY_MANIFEST_${read.state.toUpperCase()}`,
+      manifestState: read.state,
+    };
+  }
+  const manifest = read.value;
   const state = readJson(file(root, CONFIG.stateFile));
   const problems = [];
   if (!state) problems.push('runtime state missing or invalid');
   if (state && state.runId !== manifest.runId) problems.push('runId mismatch');
   for (const key of ['state', 'events']) {
-    const expected = manifest.files?.[key]?.sha256;
-    const actual = hashFile(root, manifest.files?.[key]?.name || CONFIG[`${key}File`]);
-    if (!expected || !actual) problems.push(`${key}: evidence file missing`);
-    else if (expected !== actual) problems.push(`${key}: sha256 mismatch`);
+    const entry = manifest.files?.[key];
+    // A manifest that does not describe this evidence is a manifest defect. The
+    // old code fell back to the default filename, then reported "evidence file
+    // missing" — blaming files that were present and intact for a bad manifest.
+    if (!entry || typeof entry.sha256 !== 'string' || typeof entry.name !== 'string') {
+      problems.push(`manifest does not describe ${key} evidence`);
+      continue;
+    }
+    const actual = hashFile(root, entry.name);
+    if (!actual) problems.push(`${key}: evidence file missing`);
+    else if (entry.sha256 !== actual) problems.push(`${key}: sha256 mismatch`);
   }
   return { schemaVersion: 1, status: problems.length ? 'FAIL' : 'PASS', runId: manifest.runId, problems, checked: ['state', 'events'] };
 }
