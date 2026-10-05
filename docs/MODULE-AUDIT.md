@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 427 |
+| total lines                               | 21 442 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -630,6 +630,38 @@ This is the shape that keeps recurring: a check that could not run is reported t
 same way as a check that ran and failed. It appeared three times at gate level and
 once at the aggregator, and the exit code was the conflation every time.
 
+### A diagnostic that could not be classified was reported as harmless
+
+Second class again — a value nobody could interpret defaulting to the good one —
+in the one place where the codebase reports findings to a human.
+
+`diagnostics.js` scored each finding with `SEVERITY[d.severity] || 0`, and `0` is
+`INFO`. Anything unrecognised therefore scored as the lowest severity:
+
+```text
+severity "ERROR " (trailing space)   PASS   total=1 info=0 warn=0 error=0 blocked=0
+severity "error"                     PASS   total=1 info=0 warn=0 error=0 blocked=0
+severity "BLOCKER" for "BLOCKED"     PASS   total=1 info=0 warn=0 error=0 blocked=0
+severity missing entirely            PASS   total=1 info=0 warn=0 error=0 blocked=0
+```
+
+Every row is wrong twice over. The status says the run is clean, and the summary
+buckets sum to **zero** while `total` says 1 — a reader counting from the summary
+sees a finding that exists and belongs to no category at all. `doctor.js` prints
+exactly those buckets, so the arithmetic on screen contradicted the headline.
+
+Severity is now trimmed and upper-cased before lookup, so formatting mistakes
+resolve to the severity they meant. Anything still unrecognised — a wrong word, a
+missing field, a non-string — fails safe at `ERROR` and is counted in a new
+`unclassified` bucket, and the report names each offending id and raw value. The
+buckets now sum to `total` for every input, which is the invariant the old
+arithmetic silently violated.
+
+The general rule this keeps restating: **an input the code cannot interpret is not
+evidence that nothing is wrong.** Twice now it has defaulted to the reassuring
+answer — a budget inside its limit, a finding at INFO — and both times the fix was
+to name the uninterpretable case rather than to choose a safer-looking value.
+
 ### What is still fixed vs still open on this front
 
 Fixed, each with a test that fails without the change and passes with it: the
@@ -1168,7 +1200,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 14079 lines
+### Core and validators — 95 modules, 14094 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1250,7 +1282,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `verification-confidence.js`   | 34    | entry   | verify:confidence         |
 | `resource-limits.js`           | 43    | entry   | resources:check           |
 | `changelog-excerpt.js`         | 44    | library | —                         |
-| `diagnostics.js`               | 27    | entry   | diagnostics               |
+| `diagnostics.js`               | 42    | entry   | diagnostics               |
 | `reproducibility.js`           | 25    | entry   | repro                     |
 | `unified-trace.js`             | 24    | entry   | trace                     |
 | `usage-sync-check.js`          | 20    | entry   | validate                  |

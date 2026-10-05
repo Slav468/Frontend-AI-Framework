@@ -5622,3 +5622,40 @@ test("hardening audit separates a gate that crashed from a gate that failed", ()
 
   fs.rmSync(tmp, { recursive: true, force: true });
 });
+
+// An unclassifiable diagnostic is not a harmless one. SEVERITY[severity] || 0
+// scored anything unrecognised as 0, which is INFO, so a trailing space, the
+// wrong case, or "BLOCKER" for "BLOCKED" all reported a clean PASS — and the
+// summary buckets summed to zero while total was 1.
+test("diagnostics never report an unrecognised severity as harmless", () => {
+  const { result } = require(path.join(SCRIPTS, "diagnostics.js"));
+
+  // Known severities are unchanged.
+  assert.equal(result("/p", [{ id: "a", severity: "ERROR" }]).status, "ERROR");
+  assert.equal(result("/p", [{ id: "a", severity: "BLOCKED" }]).status, "BLOCKED");
+  assert.equal(result("/p", [{ id: "a", severity: "WARN" }]).status, "WARN");
+  assert.equal(result("/p", [{ id: "a", severity: "INFO" }]).status, "PASS");
+  assert.equal(result("/p", []).status, "PASS", "no diagnostics is still a clean run");
+
+  // Case and stray whitespace are normalised rather than discarded.
+  for (const severity of ["ERROR ", " error", "error", "  blocked  "]) {
+    const r = result("/p", [{ id: "a", severity }]);
+    assert.notEqual(r.status, "PASS", `"${severity}" must not read as a clean PASS`);
+    assert.equal(r.summary.unclassified, 0, `"${severity}" is a known severity with formatting, not an unknown one`);
+  }
+
+  // Genuinely unknown or missing fails safe at ERROR and is counted.
+  for (const severity of ["BLOCKER", undefined, null, "", 7]) {
+    const r = result("/p", [{ id: "a", severity }]);
+    assert.equal(r.status, "ERROR", `unknown severity ${JSON.stringify(severity)} must fail safe, not read as PASS`);
+    assert.equal(r.summary.unclassified, 1, "an unrecognised diagnostic must be counted, not dropped");
+    assert.equal(r.summary.info, 0, "it must not be filed as INFO");
+  }
+
+  // The summary has to account for every diagnostic it reports a total for.
+  for (const diags of [[{ id: "a", severity: "ERROR" }, { id: "b", severity: "BLOCKER" }], [{ id: "a" }], [{ id: "a", severity: "WARN" }]]) {
+    const s = result("/p", diags).summary;
+    const sum = s.info + s.warn + s.error + s.blocked + s.unclassified;
+    assert.equal(sum, s.total, `summary buckets must sum to total for ${JSON.stringify(diags.map((d) => d.severity))}`);
+  }
+});
