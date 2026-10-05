@@ -1035,10 +1035,11 @@ figures in this document were stale and this paragraph replaces them.
 Third instance of the silent-drop family, and the clearest statement of it: the
 two readers of `.faif/runtime-events.jsonl` sit in the same codebase and disagree.
 
-| reader | an unparseable line |
-|---|---|
-| `event-schema.js` | **throws** — the line cannot be missed |
-| `evidence.js` | `flatMap(... catch return [])` — **dropped, silently** |
+Two readers of `.faif/runtime-events.jsonl` sit in the same codebase and
+disagree about what an unparseable line means:
+
+- `event-schema.js` — **throws**. The line cannot be missed.
+- `evidence.js` — `flatMap(... catch return [])`. **Dropped, silently.**
 
 A dropped line's timestamp never entered the known-source set, so `reconcile`
 reported `PASS` with `knownSources: 0` and `validate` returned `PASS` too, and
