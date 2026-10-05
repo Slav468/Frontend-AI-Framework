@@ -48,12 +48,22 @@ try {
 let r;
 try { r = JSON.parse(out); } catch { process.exit(0); }
 
-const triggers = (r.route && r.route.triggers || []).map((t) => t.name);
+// r.route.triggers is candidateTriggers merged with selectedTriggers, so it
+// lists up to 8 triggers that merely scored — including ones the router did not
+// select. Printing those as "rules in play" shows a trigger with no policy, no
+// rule and no skill beneath it, which reads as a lost rule rather than an
+// unselected candidate. include is built from `selected`, so that is the only
+// set whose contents the lines below can vouch for.
+const selected = (r.route?.decisionTrace?.decisions?.selectedTriggers || []).map((t) => t.name);
+const candidates = (r.route?.candidateTriggers || []).map((t) => t.name)
+  .filter((n) => !selected.includes(n));
+
 const inc = r.include || {};
 const lines = [];
 lines.push("");
 lines.push(`  pre-commit — ${changed.length} file(s); rules in play for this change:`);
-if (triggers.length) lines.push(`    triggers : ${triggers.join(", ")}`);
+if (selected.length) lines.push(`    triggers : ${selected.join(", ")}`);
+if (candidates.length) lines.push(`    scored   : ${candidates.join(", ")} (not selected)`);
 for (const field of ["policies", "rules", "skills", "commands"]) {
   const v = inc[field];
   if (Array.isArray(v) && v.length) lines.push(`    ${(field + ":").padEnd(10)}${v.join(", ")}`);

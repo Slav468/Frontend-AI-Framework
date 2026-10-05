@@ -25,18 +25,23 @@ For a commit touching `docs/`:
 
 ```text
   pre-commit — 1 file(s); rules in play for this change:
-    triggers : review, markdown, git
-    policies: markdown/markdown-policy, policies/behavior/…
-    rules:    general/markdown
+    triggers : react, markdown, git
+    policies: markdown/markdown-policy, git/commit-policy, …
+    rules:    general/markdown, frontend/react, …
     skills:   markdown/format-markdown, …
     read      context/project, …
 ```
 
+Everything under `triggers:` is guaranteed to have contributed the lines beneath
+it. Triggers that scored but were not selected are listed separately, marked
+`scored … (not selected)`, so a trigger with no policy beneath it reads as an
+unselected candidate rather than a lost rule.
+
 The task text the hook sends matters more than it looks. For the same file:
 
-| task text | `markdown` in triggers | `markdown/markdown-policy` in output |
+| task text | `markdown` selected | `markdown/markdown-policy` in output |
 |---|---|---|
-| `review the changes in this commit` | yes | **no** |
+| `review the changes in this commit` | no | **no** |
 | `edit docs/MODULE-AUDIT.md` | yes | yes |
 
 The trigger scores identically either way, but the policy reaches the output only
@@ -44,6 +49,11 @@ for the second phrasing. So the hook names the changed paths in the task. A gene
 sentence would print fourteen policies and silently omit the one governing the file
 being committed — a list long enough to look complete, which is the part that makes
 it dangerous.
+
+Before this split the hook printed `candidateTriggers` — up to eight triggers that
+merely scored. `markdown` appeared there as a candidate while its policy was
+absent, so the omission read as a lost rule rather than an unselected trigger. The
+list and the contents disagreed, and the list looked authoritative.
 
 ## If you invoke it by hand
 
