@@ -5746,3 +5746,30 @@ test("experiment execution validate fails on lines it cannot read", () => {
 
   for (const root of [absent, healthy, allUnreadable, mixed]) fs.rmSync(root, { recursive: true, force: true });
 });
+// A broad task must surface every trigger that scored, not only the winner.
+// route-task already computes and scores the set and exposes it as
+// candidateTriggers / decisionTrace.decisions.selectedTriggers; context-engine
+// kept primaryTrigger alone, so an agent handed "debugging" for a task whose
+// second trigger was markdown at 77, and reasonably concluded the markdown
+// policy did not apply. The information existed and was dropped on the way out.
+test("context engine surfaces the whole trigger set, not just the winner", () => {
+  const broad = "audit and fix markdown policy violations in docs, then commit";
+  const r = JSON.parse(execFileSync(node, [path.join(SCRIPTS, "context-engine.js"), broad, "--project", ROOT, "--json"],
+    { encoding: "utf8", cwd: ROOT, maxBuffer: 16 << 20 }));
+
+  const triggers = r.route.triggers;
+  assert.ok(Array.isArray(triggers), "the route must carry a trigger set");
+  assert.ok(triggers.length > 1, `a multi-domain task must surface more than one trigger, got ${triggers.map((t) => t.name).join(", ")}`);
+  assert.ok(triggers.some((t) => t.name === "markdown"),
+    `markdown scored and must be visible, got: ${triggers.map((t) => t.name).join(", ")}`);
+
+  for (let i = 1; i < triggers.length; i++) {
+    assert.ok(triggers[i - 1].score >= triggers[i].score, "triggers must arrive in score order");
+  }
+  assert.equal(triggers[0].name, r.route.primaryTrigger, "the highest scorer stays primaryTrigger");
+
+  // candidateTriggers and selectedTriggers overlap by design, so the merged
+  // set must not repeat a trigger.
+  const names = triggers.map((t) => t.name);
+  assert.equal(new Set(names).size, names.length, `duplicate triggers in the set: ${names.join(", ")}`);
+});

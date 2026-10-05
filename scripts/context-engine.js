@@ -113,7 +113,26 @@ const context = {
   schemaVersion: 1,
   task,
   files: filePaths,
-  route: { taskType: route.taskType, primaryTrigger: route.primaryTrigger, personas: route.personas, memory: route.memory, decisionTrace: route.decisionTrace },
+  // route-task already computes and scores the whole applicable set, and exposes
+  // it as candidateTriggers / decisionTrace.decisions.selectedTriggers. This
+  // object kept only primaryTrigger, so for a task spanning several domains the
+  // agent saw the single highest scorer and concluded the other domains did not
+  // apply — markdown rules were present in the scoring and absent from the
+  // handoff. The whole set travels now, in score order, primaryTrigger first so
+  // a single-trigger consumer is unaffected.
+  route: {
+    taskType: route.taskType,
+    primaryTrigger: route.primaryTrigger,
+    triggers: [
+      ...(route.candidateTriggers || []),
+      ...((route.decisionTrace?.decisions?.selectedTriggers) || []),
+    ]
+      .filter((t, i, all) => all.findIndex((x) => x.name === t.name) === i)
+      .sort((a, b) => (b.score || 0) - (a.score || 0)),
+    personas: route.personas,
+    memory: route.memory,
+    decisionTrace: route.decisionTrace,
+  },
   repository: repo,
   selected: [...include],
   include: configInclude,
