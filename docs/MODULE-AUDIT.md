@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 442 |
+| total lines                               | 21 448 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1030,6 +1030,38 @@ figures in this document were stale and this paragraph replaces them.
   backlog. Both now pass markdownlint with no ignore file at all: markdownlint
   is a CI gate, and a gate needs no exemptions to mean anything.
 
+### evidence.js dropped corrupt event lines silently, next to a reader that throws
+
+Third instance of the silent-drop family, and the clearest statement of it: the
+two readers of `.faif/runtime-events.jsonl` sit in the same codebase and disagree.
+
+| reader | an unparseable line |
+|---|---|
+| `event-schema.js` | **throws** — the line cannot be missed |
+| `evidence.js` | `flatMap(... catch return [])` — **dropped, silently** |
+
+A dropped line's timestamp never entered the known-source set, so `reconcile`
+reported `PASS` with `knownSources: 0` and `validate` returned `PASS` too, and
+nothing anywhere said a line had been discarded.
+
+```text
+                              before                      after
+one readable event            PASS known=1                PASS known=1 unreadable=0
+readable + truncated          PASS known=1 unreadable=0   WARN known=1 unreadable=1  validate=FAIL
+only a truncated event        PASS known=0 unreadable=0   WARN known=0 unreadable=1  validate=FAIL
+```
+
+The shortfall is computed the same way as in `replication.js`: windowing
+legitimately discards the oldest lines past `maxRecords`, so only a positive
+remainder inside the window counts. `validate` already maps any problem to
+`FAIL`, so naming the shortfall made it fail closed without touching that mapping.
+
+Correcting my own record on the size of this change: I left it open last turn
+because `events()` is plural and I assumed a wide blast radius. It has exactly one
+consumer. I asserted the radius from the name instead of grepping for it — the
+same move as reading a grep count as a finding, and worth naming because it
+happened within a day of being written up as a lesson.
+
 ## Regenerating
 
 ```bash
@@ -1220,7 +1252,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 14094 lines
+### Core and validators — 95 modules, 14100 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1245,7 +1277,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `verification.js`              | 233   | entry   | verify                    |
 | `gitignore-ensure.js`          | 230   | library | —                         |
 | `run-evals.js`                 | 226   | entry   | evals:run                 |
-| `evidence.js`                  | 245   | entry   | evidence                  |
+| `evidence.js`                  | 251   | entry   | evidence                  |
 | `mdcheck.js`                   | 736   | entry   | validate                  |
 | `skillify-data.js`             | 197   | library | —                         |
 | `onboard.js`                   | 195   | entry   | onboard                   |
