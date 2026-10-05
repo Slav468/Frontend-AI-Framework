@@ -5702,3 +5702,47 @@ test("evidence reconcile reports runtime event lines it could not read", () => {
 
   for (const root of [absent, healthy]) fs.rmSync(root, { recursive: true, force: true });
 });
+
+// Fourth instance of the same shape: a results file whose every line failed to
+// parse validated as PASS with records 0, while recordsOnDisk said 1. The sibling
+// in replication.js was fixed earlier in this audit; this one had the identical
+// report and was left behind.
+test("experiment execution validate fails on lines it cannot read", () => {
+  const exp = require(path.join(SCRIPTS, "experiment.js"));
+  const cfg = require(path.join(ROOT, "config", "experiment-execution-v2.json"));
+
+  const fixture = (lines) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "faif-exec-lines-"));
+    fs.mkdirSync(path.join(root, cfg.root), { recursive: true });
+    if (lines !== null) fs.writeFileSync(path.join(root, cfg.root, cfg.executionFile), lines);
+    return root;
+  };
+  const good = JSON.stringify({ id: "a", experimentId: "e1", variant: "v", outcome: "PASS", task: "t",
+    runId: "r1", repositoryStateHash: "f", environmentId: "f", commandFingerprint: "f",
+    inputFingerprint: "f", profiles: [1] }) + "\n";
+  const truncated = '{"id":"b","outcome":"P\n';
+
+  const absent = fixture(null);
+  assert.equal(exp.execution.validate(absent).unreadableRecords, 0, "no results file is not an unreadable one");
+
+  const healthy = fixture(good);
+  const healthyReport = exp.execution.validate(healthy);
+  assert.equal(healthyReport.status, "PASS", "a readable execution record still validates");
+  assert.equal(healthyReport.unreadableRecords, 0);
+
+  const allUnreadable = fixture(truncated);
+  const bad = exp.execution.validate(allUnreadable);
+  assert.equal(bad.status, "FAIL", "a results file with no readable record must not validate as PASS");
+  assert.equal(bad.unreadableRecords, 1);
+  assert.equal(bad.records, 0);
+  assert.equal(bad.recordsOnDisk, 1);
+  assert.ok(bad.problems.some((p) => /unreadable JSON/.test(p)), `the shortfall must be named: ${JSON.stringify(bad.problems)}`);
+
+  const mixed = fixture(good + truncated);
+  const mixedReport = exp.execution.validate(mixed);
+  assert.equal(mixedReport.status, "FAIL", "one unreadable line is enough to fail the file");
+  assert.equal(mixedReport.unreadableRecords, 1);
+  assert.equal(mixedReport.records, 1, "the intact record is still counted");
+
+  for (const root of [absent, healthy, allUnreadable, mixed]) fs.rmSync(root, { recursive: true, force: true });
+});

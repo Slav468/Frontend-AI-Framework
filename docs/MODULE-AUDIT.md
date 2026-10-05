@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 448 |
+| total lines                               | 21 455 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1063,6 +1063,36 @@ consumer. I asserted the radius from the name instead of grepping for it — the
 same move as reading a grep count as a finding, and worth naming because it
 happened within a day of being written up as a lesson.
 
+### experiment.js: the same validator, one file over
+
+Fourth instance of the silent-drop family, and the one that proves the earlier fix
+was an instance rather than a conclusion. `experiment.js` execution scope has
+`read` with the same `flatMap(... catch return [])`, and a `validate` whose report
+is character-for-character the shape fixed in `replication.js`:
+
+```text
+                           before                      after
+no results file            PASS records=0 onDisk=0      unchanged
+one readable record        PASS records=1               unchanged
+good + truncated           FAIL records=1 onDisk=2      FAIL unreadable=1
+only a truncated line      PASS records=0 onDisk=1      FAIL unreadable=1
+```
+
+`recordsOnDisk` was present in both and used as a condition in neither.
+
+How it was found this time is worth recording too. The report has always said the
+drift between near-identical code here is "not machine-checkable". A probe that
+normalises literals and variable names and looks for five-line blocks repeated
+across files makes a slice of it checkable — 29 such blocks — and it pointed
+straight at `evidence.js + experiment.js + replication.js` sharing four of them.
+The finding was already fixed in two of the three files. **The sibling that had
+been fixed documented the shape; the sibling that had not, was the finding.**
+
+Two of the three `read` functions in `experiment.js` (design at line 36, lifecycle
+at line 94) still drop silently, but neither feeds a validator — they feed
+`summary` counts, where the loss is a lower number rather than a false PASS.
+Recorded as open rather than claimed as fixed.
+
 ## Regenerating
 
 ```bash
@@ -1253,7 +1283,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 14100 lines
+### Core and validators — 95 modules, 14107 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1293,7 +1323,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `release-readiness.js`         | 140   | entry   | release:readiness         |
 | `config-adapter-contract.js`   | 137   | library | —                         |
 | `module-inventory.js`          | 438   | library | —                         |
-| `experiment.js`                | 133   | entry   | experiment                |
+| `experiment.js`                | 140   | entry   | experiment                |
 | `lib.js`                       | 131   | library | —                         |
 | `project-content.js`           | 131   | library | —                         |
 | `ownership.js`                 | 130   | library | —                         |
