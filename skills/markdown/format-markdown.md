@@ -5,6 +5,7 @@ Markdown structure before saving.
 tags:
   - markdown
   - quality
+tier: core
 ---
 
 # Format Markdown
