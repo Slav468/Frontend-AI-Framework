@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 416 |
+| total lines                               | 21 427 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -603,6 +603,33 @@ Nearly recorded as a second instance of the family; checking the producer first
 is what stopped it. `redundancy` keeps its `|| 0` default because there a low
 number genuinely is the good direction, and the producer always reports it.
 
+### An aggregate that could not tell a crashed gate from a failed one
+
+Plan step 2: the sibling of the three gate fixes earlier in this report, one level
+up. `hardening-audit.js` runs five gates and mapped `r.status === 0 ? 'PASS' :
+'FAIL'`. A gate that crashed and a gate that ran and legitimately failed both
+exit 1, so the two were the same word in the report.
+
+Reproduced with one gate throwing at module level:
+
+```text
+before:  security FAIL  ran=<absent>      resource PASS
+after:   security ERROR ran=false          resource PASS ran=true
+         honest failure still: FAIL ran=true
+```
+
+The discriminator is available rather than invented: these gates print their
+verdict as JSON on stdout, so a stack frame in stderr means the gate did not
+finish. `r.error` and `r.signal` cover spawn failure and being killed.
+
+The aggregate stays fail-closed either way — that part was already right and is
+unchanged. What changed is that the report can name which of the two happened,
+instead of leaving a reader to decode a stack trace out of stderr.
+
+This is the shape that keeps recurring: a check that could not run is reported the
+same way as a check that ran and failed. It appeared three times at gate level and
+once at the aggregator, and the exit code was the conflation every time.
+
 ### What is still fixed vs still open on this front
 
 Fixed, each with a test that fails without the change and passes with it: the
@@ -1141,7 +1168,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 14068 lines
+### Core and validators — 95 modules, 14079 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1239,7 +1266,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `replay.js`                    | 11    | entry   | replay                    |
 | `reproducibility-audit.js`     | 11    | entry   | repro:audit               |
 | `execution-report.js`          | 9     | entry   | report                    |
-| `hardening-audit.js`           | 7     | entry   | hardening:audit           |
+| `hardening-audit.js`           | 18    | entry   | hardening:audit           |
 
 <!-- purpose:start -->
 
@@ -1337,6 +1364,6 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 - `replay.js` — Replay is evidence replay: it reconstructs and validates an existing run without re-running an agent.
 - `reproducibility-audit.js` — FAIF Reproducibility Audit v1 — validates reproducibility manifests without re-running agents.
 - `execution-report.js` — FAIF Human-readable execution report v1. Read-only projection of runtime evidence.
-- `hardening-audit.js` — —
+- `hardening-audit.js` — A gate that crashed and a gate that ran and legitimately failed both exit 1, so "status: FAIL" alone could not tell them apart —…
 
 <!-- purpose:end -->
