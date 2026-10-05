@@ -5587,3 +5587,38 @@ test("context quality will not report a budget as respected when it was never me
   assert.ok(over.failed.includes("hard-budget"), "a measured breach must still FAIL");
   assert.deepEqual(over.unmeasured, [], "a measured breach is not an unmeasured metric");
 });
+
+// An aggregate that cannot tell a crashed gate from a failed one cannot report
+// which happened. Both exit 1, so hardening-audit reported plain FAIL for a gate
+// that never finished — the only trace was a stack trace inside stderr.
+test("hardening audit separates a gate that crashed from a gate that failed", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "hardening-audit.js");
+
+  // Four healthy gates, plus one that crashes and one that fails honestly.
+  for (const gate of ["resource-limits.js", "architecture-audit.js", "large-repo-smoke.js", "integration-suite.js"]) {
+    fs.writeFileSync(path.join(tmp, "scripts", gate), 'console.log(JSON.stringify({status:"PASS"}));process.exit(0);\n');
+  }
+  fs.writeFileSync(path.join(tmp, "scripts", "security-audit.js"), 'throw new Error("module-level crash");\n');
+
+  const crashed = spawnSync(node, [path.join(tmp, "scripts", "hardening-audit.js")], { cwd: tmp, encoding: "utf8" });
+  const report = JSON.parse(crashed.stdout);
+  assert.equal(report.status, "FAIL", "a crashed gate must keep the aggregate fail-closed");
+
+  const security = report.gates.find((g) => g.name === "security");
+  assert.equal(security.status, "ERROR", `a gate that did not finish must not read as FAIL: ${security.status}`);
+  assert.equal(security.ran, false);
+  for (const gate of report.gates.filter((g) => g.name !== "security")) {
+    assert.equal(gate.status, "PASS", `an untouched gate must stay PASS, got ${gate.name}=${gate.status}`);
+    assert.equal(gate.ran, true);
+  }
+
+  // The same gate, failing honestly on purpose, is FAIL and did run.
+  fs.writeFileSync(path.join(tmp, "scripts", "security-audit.js"), 'console.error("security-audit: 3 findings");\nprocess.exit(1);\n');
+  const failed = spawnSync(node, [path.join(tmp, "scripts", "hardening-audit.js")], { cwd: tmp, encoding: "utf8" });
+  const honest = JSON.parse(failed.stdout).gates.find((g) => g.name === "security");
+  assert.equal(honest.status, "FAIL", "a gate that ran and failed must stay FAIL");
+  assert.equal(honest.ran, true, "a gate that ran must say so");
+
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
