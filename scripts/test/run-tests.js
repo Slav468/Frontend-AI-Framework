@@ -5773,3 +5773,26 @@ test("context engine surfaces the whole trigger set, not just the winner", () =>
   const names = triggers.map((t) => t.name);
   assert.equal(new Set(names).size, names.length, `duplicate triggers in the set: ${names.join(", ")}`);
 });
+// A health check that reports "all version sources in sync" for a source it never
+// read is worse than one that stays silent. checkVersions() matched the changelog
+// heading inside `if (top)` with no else, so a heading the regex missed — "## [1.6.1]"
+// and "## v1.6.1" both do — skipped the comparison entirely and the run exited 0.
+// Every other skip path in health.js pushes a note; this one reported success.
+test("health fails when the changelog heading is unrecognised rather than skipping it", () => {
+  const health = () => {
+    const tmp = makeTmp();
+    fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ name: "fixture", version: "9.9.9", scripts: {} }));
+    fs.writeFileSync(path.join(tmp, "CHANGELOG.md"), "## [1.6.1] - 2026-09-29\n\nnotes\n");
+    const r = spawnSync(node, [path.join(SCRIPTS, "health.js")], {
+      cwd: ROOT, encoding: "utf8", env: { ...process.env, FAIF_ROOT: tmp },
+    });
+    fs.rmSync(tmp, { recursive: true, force: true });
+    return r;
+  };
+
+  const r = health();
+  const out = r.stdout + r.stderr;
+  assert.match(out, /FAIL \[version-drift\]/, `a changelog that was never checked must not pass: ${out}`);
+  assert.match(out, /no parseable "## X\.Y\.Z" heading/, `the reason must name the unrecognised heading: ${out}`);
+  assert.equal(r.status, 1, "an unchecked version source is a health failure, not a clean run");
+});
