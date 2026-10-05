@@ -5659,3 +5659,46 @@ test("diagnostics never report an unrecognised severity as harmless", () => {
     assert.equal(sum, s.total, `summary buckets must sum to total for ${JSON.stringify(diags.map((d) => d.severity))}`);
   }
 });
+
+// evidence.js and event-schema.js read the same runtime-events.jsonl, and between
+// the two the correct behaviour was already written down: event-schema throws,
+// evidence dropped unparseable lines in silence. A dropped line's timestamp never
+// entered the known-source set, so reconcile reported a clean run and validate
+// passed, with nothing anywhere saying a line had been thrown away.
+test("evidence reconcile reports runtime event lines it could not read", () => {
+  const mod = require(path.join(SCRIPTS, "evidence.js")).provenanceReconciliation;
+
+  const fixture = (eventLines) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "faif-event-lines-"));
+    fs.mkdirSync(path.join(root, ".faif"), { recursive: true });
+    if (eventLines !== null) fs.writeFileSync(path.join(root, ".faif", "runtime-events.jsonl"), eventLines);
+    return root;
+  };
+  const good = JSON.stringify({ runId: "r1", at: "2026-01-01T00:00:00.000Z", type: "runtime.complete" }) + "\n";
+  const truncated = '{"runId":"r1","at":"2026-01-0\n';
+
+  const absent = fixture(null);
+  assert.equal(mod.validate(absent).status, "PASS", "no event log is not a corrupt event log");
+  assert.equal(mod.reconcile(absent).summary.unreadableEventLines, 0);
+
+  const healthy = fixture(good);
+  assert.equal(mod.validate(healthy).status, "PASS", "a readable event log still passes");
+  assert.equal(mod.reconcile(healthy).summary.unreadableEventLines, 0);
+  assert.equal(mod.reconcile(healthy).summary.knownSources, 1, "a readable event still contributes its source");
+
+  for (const [label, lines] of [["a log with one unreadable line", good + truncated], ["a log with only an unreadable line", truncated]]) {
+    const root = fixture(lines);
+    const report = mod.reconcile(root);
+    assert.equal(report.summary.unreadableEventLines, 1, `${label}: the dropped line must be counted`);
+    assert.ok(report.problems.some((p) => /runtime event line\(s\) are unreadable JSON/.test(p)),
+      `${label}: the shortfall must be named, got: ${JSON.stringify(report.problems)}`);
+    assert.equal(mod.validate(root).status, "FAIL", `${label}: validate must fail closed, not pass`);
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+
+  const mixed = fixture(good + truncated);
+  assert.equal(mod.reconcile(mixed).summary.knownSources, 1, "the intact line must still count");
+  fs.rmSync(mixed, { recursive: true, force: true });
+
+  for (const root of [absent, healthy]) fs.rmSync(root, { recursive: true, force: true });
+});
