@@ -48,22 +48,23 @@ try {
 let r;
 try { r = JSON.parse(out); } catch { process.exit(0); }
 
-// r.route.triggers is candidateTriggers merged with selectedTriggers, so it
-// lists up to 8 triggers that merely scored — including ones the router did not
-// select. Printing those as "rules in play" shows a trigger with no policy, no
-// rule and no skill beneath it, which reads as a lost rule rather than an
-// unselected candidate. include is built from `selected`, so that is the only
-// set whose contents the lines below can vouch for.
-const selected = (r.route?.decisionTrace?.decisions?.selectedTriggers || []).map((t) => t.name);
-const candidates = (r.route?.candidateTriggers || []).map((t) => t.name)
-  .filter((n) => !selected.includes(n));
+// context-engine already separates a trigger that contributed its rules from one
+// that merely scored, and explains the latter. Re-deriving that here meant two
+// places deciding what "selected" meant — and they disagreed, which is how the
+// list came to advertise a trigger whose policy was absent. Read the engine's
+// verdict rather than re-deciding it.
+const all = r.route?.triggers || [];
+const loaded = all.filter((t) => t.loaded).map((t) => t.name);
+const skipped = all.filter((t) => !t.loaded);
 
 const inc = r.include || {};
 const lines = [];
 lines.push("");
 lines.push(`  pre-commit — ${changed.length} file(s); rules in play for this change:`);
-if (selected.length) lines.push(`    triggers : ${selected.join(", ")}`);
-if (candidates.length) lines.push(`    scored   : ${candidates.join(", ")} (not selected)`);
+if (loaded.length) lines.push(`    triggers : ${loaded.join(", ")}`);
+for (const t of skipped) {
+  lines.push(`    skipped   ${t.name} — ${t.skipReason || "scored but not loaded"}`);
+}
 for (const field of ["policies", "rules", "skills", "commands"]) {
   const v = inc[field];
   if (Array.isArray(v) && v.length) lines.push(`    ${(field + ":").padEnd(10)}${v.join(", ")}`);
