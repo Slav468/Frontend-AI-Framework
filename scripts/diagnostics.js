@@ -21,6 +21,21 @@ function diagnose(project=process.cwd(), opts={}){
  if(state.agentSelection?.status==='NO_ELIGIBLE_AGENT')out.push(item('NO_ELIGIBLE_AGENT','BLOCKED','No eligible coding agent was selected',{agentSelection:state.agentSelection},['Configure an eligible host agent or provide an explicit implementation command.']));
  return result(project,out,state.runId);
 }
-function result(project,diagnostics,runId=null){const max=Math.max(...diagnostics.map(d=>SEVERITY[d.severity]||0),0);const status=max>=3?'BLOCKED':max>=2?'ERROR':max>=1?'WARN':'PASS';return{schemaVersion:1,diagnosticSchemaVersion:1,type:'FAIF_UNIFIED_DIAGNOSTICS',deterministic:true,project,runId,status,summary:{total:diagnostics.length,info:diagnostics.filter(x=>x.severity==='INFO').length,warn:diagnostics.filter(x=>x.severity==='WARN').length,error:diagnostics.filter(x=>x.severity==='ERROR').length,blocked:diagnostics.filter(x=>x.severity==='BLOCKED').length},diagnostics};}
+// A severity that does not match a known key used to score 0 — the same as INFO —
+// so a diagnostic with a trailing space, the wrong case, or the wrong word
+// ("BLOCKER" for "BLOCKED") was reported as a clean PASS, and the summary buckets
+// summed to zero while total was 1. An unclassifiable diagnostic is not harmless.
+// Normalised before lookup, and anything still unrecognised fails safe at ERROR.
+function severityOf(value) {
+  const key = String(value ?? '').trim().toUpperCase();
+  return Object.prototype.hasOwnProperty.call(SEVERITY, key) ? key : null;
+}
+function result(project,diagnostics,runId=null){
+  const classified=diagnostics.map(d=>({diagnostic:d,severity:severityOf(d.severity)}));
+  const max=Math.max(...classified.map(x=>x.severity===null?2:SEVERITY[x.severity]),0);
+  const status=max>=3?'BLOCKED':max>=2?'ERROR':max>=1?'WARN':'PASS';
+  const buckets={info:0,warn:0,error:0,blocked:0,unclassified:0};
+  for(const x of classified){buckets[x.severity===null?'unclassified':x.severity.toLowerCase()]+=1;}
+  return{schemaVersion:1,diagnosticSchemaVersion:1,type:'FAIF_UNIFIED_DIAGNOSTICS',deterministic:true,project,runId,status,summary:{total:diagnostics.length,...buckets},unclassified:classified.filter(x=>x.severity===null).map(x=>({id:x.diagnostic.id,severity:x.diagnostic.severity??null})),diagnostics};}
 function main(){const args=process.argv.slice(2);const project=args.find(a=>a.startsWith('--project='))?.slice(10)||process.cwd();const out=args.find(a=>a.startsWith('--output='))?.slice(9);const r=diagnose(project);if(out)fs.writeFileSync(path.resolve(out),JSON.stringify(r,null,2)+'\n');console.log(JSON.stringify(r,null,2));if(r.status==='BLOCKED'||r.status==='ERROR')process.exit(1);}
 if(require.main===module)main();module.exports={diagnose,result,item};
