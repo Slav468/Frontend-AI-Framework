@@ -662,6 +662,26 @@ evidence that nothing is wrong.** Twice now it has defaulted to the reassuring
 answer — a budget inside its limit, a finding at INFO — and both times the fix was
 to name the uninterpretable case rather than to choose a safer-looking value.
 
+- **`benchmark.js` solves the same problem correctly, one file away** — recorded
+  because the contrast is the useful part. `metricFromState` also defaults every
+  absent field, but to a visible `'UNKNOWN'` rather than to a good value:
+
+  ```text
+  state with verification PASS      -> verification: "PASS"
+  state with no verification at all -> verification: "UNKNOWN"
+  ```
+
+  And `'UNKNOWN'` is not counted as a pass: `baselinePass` filters on
+  `=== 'PASS'` specifically, so an unverified run is excluded from the numerator
+  instead of inflating it. Both halves matter — a marker nobody acts on would be
+  no better than a flattering default.
+
+  So the codebase contains the correct pattern for "the input is not the shape I
+  expected", written down, while `diagnostics.js` and `context-quality.js` were
+  defaulting the same situation to the reassuring answer. The lesson is not that
+  defaults are wrong; it is that **a default needs a stated meaning**, and
+  `'UNKNOWN'` is a meaning while `0` and `0` are not.
+
 ### What is still fixed vs still open on this front
 
 Fixed, each with a test that fails without the change and passes with it: the
