@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 481 |
+| total lines                               | 21 519 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1237,12 +1237,12 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Context — engine, metrics, feedback hints — 4 modules, 502 lines
+### Context — engine, metrics, feedback hints — 4 modules, 540 lines
 
 | module                | lines | role    | npm entry       |
 | --------------------- | ----- | ------- | --------------- |
 | `context-metrics.js`  | 169   | entry   | context:metrics |
-| `context-engine.js`   | 166   | entry   | context:engine  |
+| `context-engine.js`   | 204   | entry   | context:engine  |
 | `context-quality.js`  | 137   | entry   | context:quality |
 | `context-feedback.js` | 30    | library | —               |
 

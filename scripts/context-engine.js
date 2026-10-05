@@ -120,6 +120,12 @@ const context = {
   // apply — markdown rules were present in the scoring and absent from the
   // handoff. The whole set travels now, in score order, primaryTrigger first so
   // a single-trigger consumer is unaffected.
+  //
+  // Scoring and selection are different things. include is built from `selected`,
+  // so a trigger that merely scored carries no policy, no rule and no skill —
+  // listing it beside selected ones made the handoff look complete while the
+  // governing rule was missing. Each entry now says which it is, and the two
+  // sets are also exposed separately for consumers that only want one.
   route: {
     taskType: route.taskType,
     primaryTrigger: route.primaryTrigger,
@@ -128,7 +134,39 @@ const context = {
       ...((route.decisionTrace?.decisions?.selectedTriggers) || []),
     ]
       .filter((t, i, all) => all.findIndex((x) => x.name === t.name) === i)
+      .map((t) => ({
+        ...t,
+        // Two different sets are both called "selected". `selectedTriggers` is
+        // everything over the ratio threshold; `selectedForLoad` is the stricter
+        // subset that actually builds include — it additionally requires keyword
+        // evidence or a strong path (route-task.js). For "review the changes in
+        // this commit" on docs/MODULE-AUDIT.md, markdown sat in selectedTriggers
+        // with reason `path:**/*.md` and was absent from loadedTriggers, so its
+        // policy never reached include while the list claimed it applied.
+        loaded: ((route.decisionTrace?.decisions?.loadedTriggers) || [])
+          .some((s) => s.name === t.name),
+      }))
+      .map((t) => {
+        if (t.loaded || t.name === route.primaryTrigger) return t;
+        // A trigger that scored but was not loaded is not an error, but without a
+        // reason it reads as a dropped rule. The rule is a path match alone never
+        // qualifies a secondary trigger — it needs keyword evidence or a path
+        // strong enough (route-task.js, CONFIG.pathWeight >= 50).
+        const hasKeyword = (t.reasons || []).some((r) => r.startsWith("keyword:"));
+        const onlyPath = (t.reasons || []).some((r) => r.startsWith("path:"));
+        return {
+          ...t,
+          skipReason: hasKeyword
+            ? "scored below the secondary ratio"
+            : onlyPath
+              ? "path match alone does not qualify a secondary trigger; name the file in the task to load it"
+              : "no keyword or path evidence",
+        };
+      })
       .sort((a, b) => (b.score || 0) - (a.score || 0)),
+    selectedTriggers: [...((route.decisionTrace?.decisions?.selectedTriggers) || [])],
+    loadedTriggers: [...((route.decisionTrace?.decisions?.loadedTriggers) || [])],
+    candidateTriggers: [...(route.candidateTriggers || [])],
     personas: route.personas,
     memory: route.memory,
     decisionTrace: route.decisionTrace,
