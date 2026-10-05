@@ -80,6 +80,13 @@ function checkVersions() {
         problems.push(`CHANGELOG unreleased ${top[1]} is not ahead of package.json (${pkgVersion})`);
       if (!unreleased && cmp !== 0)
         problems.push(`CHANGELOG topmost released ${top[1]} != package.json (${pkgVersion})`);
+    } else {
+      // The changelog exists but its heading was not recognised, so nothing above
+      // compared it to package.json. This path used to fall through silently and
+      // the check went on to report "all version sources in sync" — a health check
+      // claiming to have verified a source it never read. A heading this regex
+      // misses is a problem, not a skip: "## [1.6.1]" and "## v1.6.1" both do.
+      problems.push(`CHANGELOG.md has no parseable "## X.Y.Z" heading — its version was not checked against package.json (${pkgVersion})`);
     }
   }
 
