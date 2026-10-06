@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 519 |
+| total lines                               | 21 534 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -895,19 +895,18 @@ misleading as missing the real ones.
   fallback whether or not its id is registered.
 
 - **The install decides what stays under version control, and the decision is
-  derived, not listed** — `gitignore-ensure.js` (229 lines) and
-  `agent-installation.js` (189). Two guarantees, both verified rather than
-  assumed. `patternsFor` builds every pattern from the adapter registry and the
-  installation manifest, with no second table to keep in sync, so a seventh
-  adapter is covered by editing nothing. And it refuses to over-reach: no adapter
-  produces a pattern touching `docs` or `config`, which is the header's third
-  "deliberately not ignored" category.
+  derived, not listed** — `gitignore-ensure.js` and `agent-installation.js`.
+  Two guarantees, both verified rather than assumed. `patternsFor` gives every
+  blanket-root adapter exactly two patterns (its root plus `.faif/`), so a new
+  layer can never drift the list; only Copilot keeps the granular derivation
+  (registry + installation contract), because its root is the project's own
+  `.github`. The cost is accepted deliberately: blanket roots cover
+  `<root>/context/` and the `<root>/config` + `<root>/docs` records too, and
+  the module header says so.
 
-  That third one had **no test at all**, while the two neighbours did (`context/`
-  in G5, `.github` in G6). It is not safe to assume: a layer destination comes
-  from `overrides[layer] || layer`, so an adapter that ever mapped a layer into
-  `docs` would drop the agent registry and the ADR index out of version control,
-  with a green install and a diff that looks right. G16 pins it now.
+  The granular half still refuses to over-reach: Copilot produces no pattern
+  touching `docs` or `config` outside its own owned paths, which G16 pins (G5
+  pins `context/` for the same adapter, G6 pins the `.github` exception).
 
   `agent-installation.js` is the same discipline on the write side: the agent
   entry is validated against the Agent Contract **before** anything reaches disk,
@@ -1283,11 +1282,11 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 14114 lines
+### Core and validators — 95 modules, 14129 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
-| `install-agent.js`             | 631   | entry   | install:cline             |
+| `install-agent.js`             | 632   | entry   | install:cline             |
 | `route-task.js`                | 548   | entry   | route-task                |
 | `runtime.js`                   | 530   | entry   | runtime                   |
 | `detect-context.js`            | 444   | entry   | context:detect            |
@@ -1306,7 +1305,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `validation-intel.js`          | 263   | entry   | validation-intel          |
 | `config-resolver.js`           | 241   | library | —                         |
 | `verification.js`              | 233   | entry   | verify                    |
-| `gitignore-ensure.js`          | 230   | library | —                         |
+| `gitignore-ensure.js`          | 243   | library | —                         |
 | `run-evals.js`                 | 226   | entry   | evals:run                 |
 | `evidence.js`                  | 251   | entry   | evidence                  |
 | `mdcheck.js`                   | 736   | entry   | validate                  |
@@ -1340,7 +1339,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `replication.js`               | 106   | entry   | replication               |
 | `verification-judge.js`        | 93    | entry   | verify:judge              |
 | `constraints.js`               | 91    | entry   | constraints               |
-| `host-records.js`              | 101   | library | —                         |
+| `host-records.js`              | 102   | library | —                         |
 | `scenarioify.js`               | 76    | entry   | scenarioify               |
 | `dev.js`                       | 74    | entry   | coverage:dev              |
 | `prune-evals-results.js`       | 69    | entry   | evals:run                 |

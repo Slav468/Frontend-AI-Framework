@@ -608,7 +608,8 @@ const preservedFiles = [];
     // The install just vendored several hundred files into this project, so
     // `.gitignore` is part of the install, not an afterthought: without it a
     // `git add .` commits the whole installed framework. Derived from the
-    // registry, additive only, and it never ignores project-owned paths.
+    // registry, additive only; blanket-root adapters ignore their root outright
+    // (Copilot excepted — its root is the project's own `.github`).
     const ignore = ensureGitignore(projectRoot, adapter);
     console.log(
       ignore.unchanged

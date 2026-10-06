@@ -8,9 +8,10 @@
 //
 // These records live inside the agent's own directory (<project>/.cline/config,
 // <project>/.cline/docs), so a project carries exactly two FAIF folders: the
-// agent's and the runtime state. They stay in version control because
-// gitignore-ensure ignores SPECIFIC layer directories under the adapter root, not
-// the root itself — `config/` and `docs/` match no pattern and remain tracked.
+// agent's and the runtime state. For the granular Copilot adapter they stay in
+// version control (its derivation skips project-owned paths and records); for
+// blanket-root adapters the root rule covers them — the accepted cost spelled
+// out in gitignore-ensure's header.
 // The installer never regenerates them: they are project state, written once and
 // edited by the team.
 const fs = require("fs");

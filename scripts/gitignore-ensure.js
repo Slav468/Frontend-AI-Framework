@@ -8,22 +8,29 @@
 // host's history becomes unreadable. The installer used to leave this entirely to
 // the user, which meant every host discovered it the same way.
 //
-// WHAT IS DELIBERATELY NOT IGNORED
-// Ignoring too much is worse than ignoring nothing, because git then silently
-// drops the user's own files. Three categories are excluded on purpose:
+// THE CONTRACT: TWO PATTERNS, EXCEPT COPILOT
+// Every adapter whose root the framework owns outright (`.cline`, `.claude`,
+// `.cursor`, `.gemini/framework`, `.agents/framework`) gets exactly two patterns:
+// the root and `.faif/`. The root rule implies the runtime payload, the layer
+// directories and the version stamps, and unlike an enumerated list it cannot
+// drift when a layer is added.
 //
-//   1. `<adapterRoot>/context/` — install-agent.js labels it "project-owned" and
-//      never overwrites it. It is the host's project context, meant to be shared.
-//   2. Bootstrap entrypoints (CLAUDE.md, AGENTS.md, GEMINI.md,
-//      .github/copilot-instructions.md) — created only when absent, so after an
-//      install they may be the user's own writing. Copilot's artifact table says
-//      this with `write: "create-if-absent"`, and that discriminator drives the
-//      rule: `create-or-update` means the framework owns the file and will
-//      overwrite it, so it is safe to ignore.
-//   3. `config/agent-registry-v1.json` and the `docs/` seed files — small,
-//      meaningful project records that belong in version control.
+// The cost of the blanket rule is deliberate and accepted: git cannot re-include
+// a file inside an excluded directory, so `<root>/context/` and the project
+// records under `<root>/config` and `<root>/docs` are no longer tracked either.
+// An enumerated list promised the opposite and was a list to keep in sync.
 //
-// WHY IT IS DERIVED, NOT LISTED
+// COPILOT IS THE EXCEPTION
+// Its adapter root is the project's own `.github`, whose workflows, issue
+// templates and instructions are the project's, not the framework's — a blanket
+// `.github/` would delete them from git. Copilot therefore keeps the granular
+// derivation: the runtime payload, non-project layer directories, the version
+// stamps, and only the native artifacts the Copilot installation contract marks
+// `create-or-update` (a `create-if-absent` artifact may be the user's own
+// writing). Bootstrap entrypoints (CLAUDE.md, AGENTS.md, GEMINI.md,
+// .github/copilot-instructions.md) are never ignored by any adapter.
+//
+// WHY THE COPILOT HALF IS DERIVED, NOT LISTED
 // Every pattern comes from the adapter registry (`runtimeRoot`, layer
 // destinations via `layersView`) or from the Copilot installation contract
 // (`artifactsFor`). There is deliberately no second table to keep in sync: a
@@ -31,7 +38,7 @@
 //
 // PATTERNS ARE PROJECT-RELATIVE
 // A .gitignore rule is resolved against the directory holding the file, so the
-// patterns below are relative ("`.cline/runtime/`"), never absolute. That also
+// patterns below are relative ("`.cline/`"), never absolute. That also
 // keeps the file portable: a host committed with this block can be cloned to any
 // path and still ignore the right things.
 //
@@ -95,41 +102,47 @@ function patternsFor(adapter) {
 
   const entries = [];
 
-  // The installation plan and the adapter's layer overrides are needed by both
-  // the canonical rules below and the adapter-side rules further down, so they are
-  // resolved once, before either.
-  const plan = getAgentPlan(adapter, ROOT);
-  const overrides = adapterRegistry.layersView(adapter);
-
-  // 1. Runtime payload — always framework-owned, and the largest chunk.
-  entries.push(dir(spec.runtimeRoot));
-
-  // 2. Layer destinations. `layersView` returns overrides only; anything absent
-  //    lands under a directory named after the layer itself. The plan comes from
-  //    the framework's own installation manifest (the second argument is the
-  //    framework root, NOT the host — a host has no config/agent-installation-v1.json).
-  for (const layer of [...plan.projectLayers].sort()) {
-    if (PROJECT_OWNED_LAYERS.has(layer)) continue;
-    if (layer === "runtime") continue; // already covered, and not a content dir
-    entries.push(dir(path.posix.join(spec.adapterRoot, overrides[layer] || layer)));
-  }
-
-  // 3. The version stamp that doctor.js reads.
-  entries.push(file(path.posix.join(spec.adapterRoot, STAMP_FILE)));
-  entries.push(file(path.posix.join(spec.adapterRoot, OWNERSHIP_FILE)));
-
-  // 4. Copilot also writes native artifacts outside the layer system. Only the
-  //    `create-or-update` ones are framework-owned (see the file header).
   if (adapter === "copilot") {
+    // The exception spelled out in the header: `.github` belongs to the project,
+    // so only what the framework itself writes may be ignored — derived from the
+    // registry and the Copilot installation contract, never from a second table.
+    const plan = getAgentPlan(adapter, ROOT);
+    const overrides = adapterRegistry.layersView(adapter);
+
+    // 1. Runtime payload — always framework-owned, and the largest chunk.
+    entries.push(dir(spec.runtimeRoot));
+
+    // 2. Layer destinations. `layersView` returns overrides only; anything absent
+    //    lands under a directory named after the layer itself. The plan comes from
+    //    the framework's own installation manifest (the second argument is the
+    //    framework root, NOT the host — a host has no config/agent-installation-v1.json).
+    for (const layer of [...plan.projectLayers].sort()) {
+      if (PROJECT_OWNED_LAYERS.has(layer)) continue;
+      if (layer === "runtime") continue; // already covered, and not a content dir
+      entries.push(dir(path.posix.join(spec.adapterRoot, overrides[layer] || layer)));
+    }
+
+    // 3. The version stamp that doctor.js reads, and the ownership manifest beside
+    //    it (fresh `installedAt` per run — committing it conflicts for everyone).
+    entries.push(file(path.posix.join(spec.adapterRoot, STAMP_FILE)));
+    entries.push(file(path.posix.join(spec.adapterRoot, OWNERSHIP_FILE)));
+
+    // 4. Copilot also writes native artifacts outside the layer system. Only the
+    //    `create-or-update` ones are framework-owned (see the file header).
     const contract = require("./agent-install-copilot");
     for (const artifact of contract.artifactsFor("project")) {
       if (artifact.write !== "create-or-update") continue;
       entries.push(file(artifact.relativePath));
     }
     entries.push(file(path.posix.join(spec.adapterRoot, contract.STAMP_FILE)));
+  } else {
+    // The blanket rule: the framework owns this adapter's root outright, so the
+    // root plus the transient state below is the whole contract. Two entries that
+    // cannot drift when a layer is added (see the file header for the cost).
+    entries.push(dir(spec.adapterRoot));
   }
 
-  // 5. Transient state, same for every adapter.
+  // Transient state, same for every adapter.
   entries.push(dir(RUNTIME_STATE_DIR));
 
   // Dedupe on the bare path, and always emit the canonical form.

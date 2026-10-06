@@ -51,13 +51,18 @@ test("G3: directories end in '/', files do not", () => {
   // git will not match a plain file under a pattern that ends in '/'.
   for (const id of registry.ADAPTER_IDS) {
     for (const pattern of patternsFor(id)) {
-      if (pattern.endsWith("agent-version.json")) {
+      if (pattern.endsWith(".json") || pattern.endsWith(".md")) {
         assert.ok(!pattern.endsWith("/"), `${id}: file pattern must not end in '/': ${pattern}`);
+      } else {
+        assert.ok(pattern.endsWith("/"), `${id}: directory pattern must end in '/': ${pattern}`);
       }
     }
   }
-  assert.ok(patternsFor("cline").includes(".cline/runtime/"));
-  assert.ok(patternsFor("cline").includes(".cline/agent-version.json"));
+  // Blanket-root adapters imply their runtime payload through the root rule;
+  // Copilot keeps the granular derivation (see the module header).
+  assert.ok(patternsFor("cline").includes(".cline/"));
+  assert.ok(patternsFor("copilot").includes(".github/runtime/"));
+  assert.ok(patternsFor("copilot").includes(".github/agent-version.json"));
 });
 
 test("G4: the transient runtime state is always ignored", () => {
@@ -69,19 +74,20 @@ test("G4: the transient runtime state is always ignored", () => {
   }
 });
 
-test("G5: project-owned context is never ignored", () => {
+test("G5: project-owned context is never ignored by the granular adapter", () => {
   // install-agent.js labels context "project-owned" and never overwrites it, so
-  // it is meant to be shared. Ignoring it would hide the project's own notes.
+  // it is meant to be shared. The granular Copilot derivation must not name it.
+  // Blanket-root adapters (cline, claude, cursor, gemini, codex) ignore their
+  // root outright — the module header accepts that cost deliberately, so this
+  // test pins only the adapter that promises granularity.
   // A "!" line is a deliberate re-include of a path the surrounding `.agent/*`
   // rule covers, so it is the one form that is allowed to name context.
-  for (const id of registry.ADAPTER_IDS) {
-    for (const pattern of patternsFor(id)) {
-      if (pattern.startsWith("!")) continue;
-      assert.ok(
-        !/(^|\/)context\/$/.test(pattern),
-        `${id}: project-owned context must stay tracked: ${pattern}`,
-      );
-    }
+  for (const pattern of patternsFor("copilot")) {
+    if (pattern.startsWith("!")) continue;
+    assert.ok(
+      !/(^|\/)context\/$/.test(pattern),
+      `copilot: project-owned context must stay tracked: ${pattern}`,
+    );
   }
 });
 
@@ -134,7 +140,8 @@ test("G9: a project without .gitignore gets one, with a marked block", () => {
   const text = fs.readFileSync(path.join(dir, ".gitignore"), "utf8");
   assert.ok(text.includes(BEGIN), "missing BEGIN marker");
   assert.ok(text.includes(END), "missing END marker");
-  assert.ok(text.includes(".cline/runtime/"), "missing runtime pattern");
+  assert.ok(text.includes(".cline/"), "missing blanket adapter-root pattern");
+  assert.ok(text.includes(".faif/"), "missing transient-state pattern");
 });
 
 test("G10: a second install adds nothing (idempotent)", () => {
@@ -160,22 +167,25 @@ test("G11: an existing .gitignore is extended, never rewritten", () => {
   for (const kept of ["node_modules/", "dist/", "*.log"]) {
     assert.ok(after.includes(kept), `lost existing entry: ${kept}`);
   }
-  assert.ok(after.includes(".cline/runtime/"), "did not add the new pattern");
+  assert.ok(after.includes(".cline/"), "did not add the blanket adapter-root pattern");
+  assert.ok(after.includes(".faif/"), "did not add the transient-state pattern");
 });
 
 test("G12: a hand-written rule is not duplicated", () => {
   const dir = host();
   const file = path.join(dir, ".gitignore");
   // No trailing slash, hand-written, and listed BEFORE the managed block.
-  fs.writeFileSync(file, ".cline/runtime\n", "utf8");
+  // The blanket root subsumes it: `.cline` and `.cline/` are the same rule,
+  // so the installer must not add a second entry inside the managed block.
+  fs.writeFileSync(file, ".cline\n", "utf8");
 
   const result = ensureGitignore(dir, "cline");
   const after = fs.readFileSync(file, "utf8");
 
-  const occurrences = after.split("\n").filter((l) => l.trim().replace(/\/$/, "") === ".cline/runtime");
+  const occurrences = after.split("\n").filter((l) => l.trim().replace(/\/$/, "") === ".cline");
   assert.equal(occurrences.length, 1, `expected one rule, got: ${occurrences.length}`);
   assert.equal(
-    result.added.includes(".cline/runtime/"),
+    result.added.includes(".cline/"),
     false,
     "an existing equivalent rule must not be re-added",
   );
@@ -204,38 +214,39 @@ test("G14: a file without a trailing newline is still extended cleanly", () => {
   ensureGitignore(dir, "cline");
   const after = fs.readFileSync(file, "utf8");
   assert.ok(after.startsWith("node_modules/\n"), "must not glue onto the last line");
-  assert.ok(after.includes(".cline/runtime/"));
+  assert.ok(after.includes(".cline/"), "missing blanket adapter-root pattern");
+  assert.ok(after.includes(".faif/"), "missing transient-state pattern");
 });
 
 test("G15: an unknown adapter fails loudly instead of writing nothing silently", () => {
   const dir = host();
   assert.throws(() => patternsFor("not-an-agent"), /GITIGNORE_ADAPTER_UNKNOWN/);
   assert.equal(fs.existsSync(path.join(dir, ".gitignore")), false, "nothing should be written");
-test("G15: an unknown adapter fails loudly instead of writing nothing silently", () => {
-  const dir = host();
-  assert.throws(() => patternsFor("not-an-agent"), /GITIGNORE_ADAPTER_UNKNOWN/);
-  assert.equal(fs.existsSync(path.join(dir, ".gitignore")), false, "nothing should be written");
 });
 
-// The module header names THREE categories as deliberately not ignored, and this
-// is the third: config/agent-registry-v1.json and the docs/ seed files. G5 pins
-// the first (project-owned context/) and G6 the Copilot case; this one had no
-// test at all.
+// The module header used to name THREE categories as deliberately not ignored,
+// but the blanket-root contract accepts the cost: `<root>/context/` and the
+// project records under `<root>/config` and `<root>/docs` are no longer tracked
+// for blanket-root adapters. G5 pins the first (project-owned context/) for the
+// granular Copilot adapter and G6 the Copilot `.github` case; this test pins
+// what the remaining granular adapter must still guarantee.
 //
-// It is not safe to assume either. patternsFor derives layer destinations from
-// `overrides[layer] || layer` in the adapter registry, so an adapter that ever
-// mapped a layer into docs or config would drop the agent registry and the ADR
-// index out of version control with a green install and a diff that looks right.
-// That is the one outcome the header calls worse than ignoring nothing, and the
-// only way it surfaces is a teammate finding their records gone.
-test("G16: the project's own records stay tracked for every adapter", () => {
-  for (const id of registry.ADAPTER_IDS) {
-    for (const pattern of patternsFor(id)) {
-      assert.ok(
-        /(^|\/)(docs|config)\/$/.test(pattern) === false,
-        `${id}: ${pattern} would drop the project's own records from git`,
-      );
-    }
+// It is not safe to assume it. patternsFor derives Copilot layer destinations
+// from `overrides[layer] || layer` in the adapter registry, so an adapter that
+// ever mapped a layer into docs or config would drop the agent registry and the
+// ADR index out of version control with a green install and a diff that looks
+// right. That is the one outcome the header calls worse than ignoring nothing,
+// and the only way it surfaces is a teammate finding their records gone.
+test("G16: the granular adapter keeps the project's own records tracked", () => {
+  for (const pattern of patternsFor("copilot")) {
+    assert.ok(
+      /(^|\/)(docs|config)\/$/.test(pattern) === false,
+      `copilot: ${pattern} would drop the project's own records from git`,
+    );
   }
-});
+  // Blanket-root adapters deliberately ignore their root outright (see the
+  // module header): their config/docs records live under that root and are
+  // covered by the blanket rule. This test documents the accepted cost rather
+  // than asserting the opposite.
+  assert.ok(patternsFor("cline").includes(".cline/"));
 });
