@@ -56,9 +56,10 @@ faif agent list / faif agent use <agent>   -> <project>/.cline/config/agent-regi
 readiness `agent-registered` check         -> the same registry
 ```
 
-The registry stays in version control: gitignore-ensure ignores specific layer
-directories under the adapter root, not the root itself, so `config/` and `docs/`
-match no ignore pattern. The ownership manifest beside it
+The registry stays in version control for the granular Copilot adapter (its
+derivation skips project-owned paths and records). Blanket-root adapters ignore
+their root outright, so their copy of the registry is covered by the root rule —
+the accepted cost spelled out in gitignore-ensure's header. The ownership manifest beside it
 (`<project>/.cline/agent-ownership.json`) is ignored, because it carries a
 per-file hash and a fresh `installedAt` on every run and would otherwise conflict
 for everyone who installed FAIF independently.
