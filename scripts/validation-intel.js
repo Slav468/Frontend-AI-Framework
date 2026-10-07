@@ -33,9 +33,25 @@ const validationOutcomeAttribution = (() => {
 const CONFIG=JSON.parse(fs.readFileSync(path.join(__dirname,'..','config','validation-outcome-attribution-v2.json'),'utf8'));
 function file(p){return path.join(p,CONFIG.root,CONFIG.historyFile)}
 function read(project){const f=file(project);if(!fs.existsSync(f))return [];return fs.readFileSync(f,'utf8').split(/\r?\n/).filter(Boolean).slice(-CONFIG.maxHistory).flatMap(x=>{try{return [JSON.parse(x)]}catch{return[]}})}
+// Non-blank JSONL lines actually on disk. The reader keeps the last
+// `maxHistory` entries as a bound, so an `observations` count without this can
+// only be reporting the window. Fifth instance of the silent-drop family
+// (evidence.js, experiment.js execution scope, replication.js result scope,
+// validation-intel.js causal readJsonl still open): a line inside the window
+// that does not parse is dropped by `read` and never reaches the loop in
+// `validate`, so without this a history file whose every record was unreadable
+// validated as PASS with observations=0.
+function jsonlLineCount(f){try{return fs.readFileSync(f,'utf8').split(/\r?\n/).filter(Boolean).length;}catch{return 0;}}
 function record(project,event){fs.mkdirSync(path.dirname(file(project)),{recursive:true});const row={at:new Date().toISOString(),schemaVersion:1,...event};fs.appendFileSync(file(project),JSON.stringify(row)+'\n');return row}
 function aggregate(project){const m=new Map();for(const e of read(project)){const k=e.fingerprint||'unknown';const r=m.get(k)||{fingerprint:k,observations:0,caught:0,missed:0,passes:0,testAdded:0,prevented:0,reoccurred:0};r.observations++;if(e.outcome==='CAUGHT')r.caught++;if(e.outcome==='MISSED')r.missed++;if(e.outcome==='PASS')r.passes++;if(e.testAdded)r.testAdded++;if(e.regressionOutcome==='PREVENTED')r.prevented++;if(e.regressionOutcome==='REOCCURRED')r.reoccurred++;m.set(k,r)}return [...m.values()].map(r=>({...r,attributionRate:Number((r.caught/Math.max(1,r.caught+r.missed)).toFixed(3)),effectivenessObservations:r.prevented+r.reoccurred,effectiveness:r.prevented+r.reoccurred?Number((r.prevented/(r.prevented+r.reoccurred)).toFixed(3)):null}))}
-function validate(project){const p=[];for(const e of read(project)){if(!e.fingerprint)p.push('attribution event missing fingerprint');if(!['CAUGHT','MISSED','PASS'].includes(e.outcome))p.push('invalid attribution outcome');if(e.regressionOutcome&&!['PREVENTED','REOCCURRED'].includes(e.regressionOutcome))p.push('invalid regression outcome');}return{status:p.length?'FAIL':'PASS',observations:read(project).length,problems:p}}
+function validate(project){const p=[];for(const e of read(project)){if(!e.fingerprint)p.push('attribution event missing fingerprint');if(!['CAUGHT','MISSED','PASS'].includes(e.outcome))p.push('invalid attribution outcome');if(e.regressionOutcome&&!['PREVENTED','REOCCURRED'].includes(e.regressionOutcome))p.push('invalid regression outcome');}const rows=read(project);const onDisk=jsonlLineCount(file(project));
+// A line inside the window that did not parse is dropped by `read`, so it
+// never reaches the loop above and never becomes a problem. Windowing
+// legitimately drops the oldest lines beyond maxHistory, so only the shortfall
+// inside the window counts.
+const unreadable=Math.max(0,Math.min(onDisk,CONFIG.maxHistory)-rows.length);
+if(unreadable>0)p.push(`${unreadable} of ${onDisk} attribution line(s) are unreadable JSON`);
+return{status:p.length?'FAIL':'PASS',observations:rows.length,maxHistory:CONFIG.maxHistory,observationsOnDisk:onDisk,unreadableRecords:unreadable,windowed:onDisk>rows.length,problems:p}}
 function main(a){const p=path.resolve((a.find(x=>x.startsWith('--project='))||'').slice(10)||process.cwd());if(a[0]==='record'){const e={fingerprint:a.find(x=>x.startsWith('--fingerprint='))?.slice(13),profiles:(a.find(x=>x.startsWith('--profiles='))?.slice(11)||'').split(',').filter(Boolean),outcome:a.find(x=>x.startsWith('--outcome='))?.slice(10)||'PASS',testAdded:a.includes('--test-added'),regressionOutcome:a.find(x=>x.startsWith('--regression-outcome='))?.slice(21)};console.log(JSON.stringify(record(p,e),null,2));return}if(a[0]==='validate'){const v=validate(p);console.log(JSON.stringify(v,null,2));if(v.status==='FAIL')process.exit(1);return}console.log(JSON.stringify({schemaVersion:1,engine:CONFIG.engine,history:read(p).length,byFingerprint:aggregate(p)},null,2))}
  return {main,record,read,aggregate,validate};})();
 
