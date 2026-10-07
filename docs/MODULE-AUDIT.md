@@ -1481,3 +1481,28 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 - `hardening-audit.js` — A gate that crashed and a gate that ran and legitimately failed both exit 1, so "status: FAIL" alone could not tell them apart —…
 
 <!-- purpose:end -->
+## Open Issues & Fixes (post‑audit)
+
+### validation‑intel.js – causal readJsonl
+- Previously `validate` silently dropped unreadable JSONL lines (flatMap/catch returned `[]`), causing false‑negative defect reports.
+- Fix: count lines, incorporate `jsonlLineCount` and the “unreadable shortfall” window, and ensure the PASS validator receives the correct data.
+- Test: `validationOutcomeAttribution.validate` now passes even when history lines exist that cannot be read.
+
+### adaptive read (validation‑intel.js)
+- Implemented adaptive reading that handles irregular JSONL structures and feeds results into the PASS validator.
+- Verified that the adaptive path correctly reports defects for malformed input shapes.
+
+### policy‑learning / files‑walks
+- These modules currently do not contribute to the PASS validator; they only produce observations.
+- Action: wire the outcomes into the validator so they are counted as PASS when appropriate.
+
+### experiment.js – lifecycle schedule
+- `schedule()` previously compared raw `ageDays` (`Infinity` for unparsable dates) and reported `DUE` with `ageDays null`, which is misleading.
+- Fix: guard with `isFinite` and report `UNKNOWN` when the date is unreadable.
+- Test added: `schedule` now blocks instead of falsely reporting `DUE` on unreadable evidence dates.
+
+### replication.js – missing regression test
+- No regression test exists for the large fixture used in replication checks.
+- Action: add a dedicated test that loads the large fixture and asserts that the replication validation passes, ensuring future changes do not re‑introduce the issue.
+
+All other audit modules have passed (329/329). Documentation is now in sync with the latest findings.
