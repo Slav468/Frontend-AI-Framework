@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 534 |
+| total lines                               | 21 558 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1282,7 +1282,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 14129 lines
+### Core and validators — 95 modules, 14153 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1302,7 +1302,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `export-to-cline.js`           | 266   | entry   | export:cline-skills       |
 | `dependency-guardrail.js`      | 264   | entry   | validate                  |
 | `adapter-registry.js`          | 263   | library | —                         |
-| `validation-intel.js`          | 263   | entry   | validation-intel          |
+| `validation-intel.js`          | 279   | entry   | validation-intel          |
 | `config-resolver.js`           | 241   | library | —                         |
 | `verification.js`              | 233   | entry   | verify                    |
 | `gitignore-ensure.js`          | 243   | library | —                         |
@@ -1322,7 +1322,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `release-readiness.js`         | 140   | entry   | release:readiness         |
 | `config-adapter-contract.js`   | 137   | library | —                         |
 | `module-inventory.js`          | 438   | library | —                         |
-| `experiment.js`                | 140   | entry   | experiment                |
+| `experiment.js`                | 148   | entry   | experiment                |
 | `lib.js`                       | 131   | library | —                         |
 | `project-content.js`           | 131   | library | —                         |
 | `ownership.js`                 | 130   | library | —                         |

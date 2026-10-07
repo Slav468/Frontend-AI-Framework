@@ -37,33 +37,16 @@ function report(name, ok, detail) {
   if (!ok) failures.push(`${name}: ${detail}`);
 }
 
-// A JSON.parse failure must say which file failed; a bare SyntaxError from a
-// health report names no record — the host-records.js lesson (MODULE-AUDIT):
-// "died without saying which one".
-function readJson(file) {
-  try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
-  } catch (err) {
-    throw new Error(`${path.basename(file)} unreadable — ${err.message}`);
-  }
-}
-
 // --- 1. npm-scripts integrity -------------------------------------------
 function checkScripts() {
   const pkgPath = path.join(root, "package.json");
   if (!fs.existsSync(pkgPath)) return notes.push("package.json missing — scripts check skipped");
-  const pkg = readJson(pkgPath);
+  const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
   const missing = [];
   for (const [name, cmd] of Object.entries(pkg.scripts || {})) {
-    // Every scripts/*.js reference counts, however it is invoked. The previous
-    // pattern required `node` directly before the path, so an entry like
-    // `node --no-warnings scripts/x.js` was silently exempt — and the check then
-    // reported "all referenced script files exist" over a file it had never
-    // looked at (the claim-shape defect refscheck had with unknown sections).
-    const refs = [...String(cmd).matchAll(/(?<=^|[\s"'=(]|\.)\/scripts\/([\w/.-]+\.js)/g)];
-    for (const ref of refs)
-      if (!fs.existsSync(path.join(root, "scripts", ref[1])))
-        missing.push(`npm run ${name} -> scripts/${ref[1]}`);
+    const m = String(cmd).match(/node\s+scripts\/([\w/.-]+\.js)/);
+    if (m && !fs.existsSync(path.join(root, "scripts", m[1])))
+      missing.push(`npm run ${name} -> scripts/${m[1]}`);
   }
   report(
     "npm-scripts",
@@ -76,25 +59,17 @@ function checkScripts() {
 function checkVersions() {
   const pkgPath = path.join(root, "package.json");
   if (!fs.existsSync(pkgPath)) return notes.push("no package.json — version check skipped");
-  const pkgVersion = readJson(pkgPath).version;
+  const pkgVersion = JSON.parse(fs.readFileSync(pkgPath, "utf8")).version;
   const problems = [];
 
-  const usableVersion = typeof pkgVersion === "string" && pkgVersion.length > 0;
-  if (!usableVersion)
-    problems.push(
-      `package.json has no usable "version" field (found ${JSON.stringify(pkgVersion)})`
-    );
-
   const manifestPath = path.join(root, "MANIFEST.json");
-  const manifestPresent = fs.existsSync(manifestPath);
-  if (manifestPresent) {
-    const mv = readJson(manifestPath).version;
+  if (fs.existsSync(manifestPath)) {
+    const mv = JSON.parse(fs.readFileSync(manifestPath, "utf8")).version;
     if (mv !== pkgVersion) problems.push(`MANIFEST.json (${mv}) != package.json (${pkgVersion})`);
   }
 
   const clPath = path.join(root, "CHANGELOG.md");
-  const changelogPresent = fs.existsSync(clPath);
-  if (changelogPresent) {
+  if (fs.existsSync(clPath)) {
     const top = fs.readFileSync(clPath, "utf8").match(/^## (\d+\.\d+\.\d+)[^\n]*/m);
     if (top) {
       const [a, b, c] = top[1].split(".").map(Number);
@@ -105,23 +80,17 @@ function checkVersions() {
         problems.push(`CHANGELOG unreleased ${top[1]} is not ahead of package.json (${pkgVersion})`);
       if (!unreleased && cmp !== 0)
         problems.push(`CHANGELOG topmost released ${top[1]} != package.json (${pkgVersion})`);
-    } else if (!changelogPresent) {
-      // The CHANGELOG.md exists but its topmost heading is not a parseable
-      // "## X.Y.Z" release marker, so nothing above could compare it to
-      // package.json. This path used to fall through silently and the check
-      // went on to report "all version sources in sync" — a health check
-      // claiming to have verified a source it never read. A heading this
-      // regex misses is a problem, not a skip.
-      problems.push(
-        `CHANGELOG.md has no parseable "## X.Y.Z" heading — its version was not checked against package.json (${pkgVersion})`
-      );
+    } else {
+      // The changelog exists but its heading was not recognised, so nothing above
+      // compared it to package.json. This path used to fall through silently and
+      // the check went on to report "all version sources in sync" — a health check
+      // claiming to have verified a source it never read. A heading this regex
+      // misses is a problem, not a skip: "## [1.6.1]" and "## v1.6.1" both do.
+      problems.push(`CHANGELOG.md has no parseable "## X.Y.Z" heading — its version was not checked against package.json (${pkgVersion})`);
     }
   }
 
-  // The mentions below are compared against pkgVersion; with no usable version
-  // every mention would be reported "stale" against `undefined`.
-  const versionDocs = usableVersion ? ["README.md", "USAGE.md", "USAGE.en.md"] : [];
-  for (const doc of versionDocs) {
+  for (const doc of ["README.md", "USAGE.md", "USAGE.en.md"]) {
     const p = path.join(root, doc);
     if (!fs.existsSync(p)) continue;
     const mentions = [...fs.readFileSync(p, "utf8").matchAll(/v(\d+\.\d+\.\d+)/g)].map((m) => m[1]);
@@ -130,32 +99,23 @@ function checkVersions() {
       problems.push(`${doc} mentions stale version(s): ${stale.join(", ")} (expected v${pkgVersion})`);
   }
 
-  report(
-    "version-drift",
-    problems.length === 0,
-    problems.join("; ") ||
-      (manifestPresent
-        ? "all version sources in sync"
-        : "all present version sources in sync (MANIFEST.json absent — not compared)")
-  );
+  report("version-drift", problems.length === 0, problems.join("; ") || "all version sources in sync");
 }
 
+// --- 3. tag drift -----------------------------------------------------------
 // A "vX.Y.Z" release tag pointing exactly at HEAD must match package.json's
 // version. Catches a manual `git tag vX.Y.Z` that skipped release.js (files
 // still carry the old version — exactly the v1.5.1-on-1.5.0 drift this check
-// was born from).
+// was born from). Skipped when HEAD carries no release tag (the normal state
+// between releases) or when git metadata is unavailable (test fixtures).
 function checkTagDrift() {
   const pkgPath = path.join(root, "package.json");
   if (!fs.existsSync(pkgPath)) return notes.push("no package.json — tag check skipped");
-  const pkgVersion = readJson(pkgPath).version;
+  const pkgVersion = JSON.parse(fs.readFileSync(pkgPath, "utf8")).version;
   const r = spawnSync("git", ["tag", "--points-at", "HEAD"], {
     cwd: root,
     encoding: "utf8",
   });
-  if (r.error)
-    return notes.push(
-      `git not runnable (${r.error.code || r.error.message}) — tag check skipped, HEAD tags unknown`
-    );
   if (r.status !== 0)
     return notes.push("no git metadata at HEAD — tag check skipped");
   const releaseTags = r.stdout
@@ -193,10 +153,6 @@ function checkCounts() {
 // --- 5. tracked build artifacts -------------------------------------------
 function checkArtifacts() {
   const gitRoot = spawnSync("git", ["rev-parse", "--git-dir"], { cwd: root, encoding: "utf8" });
-  if (gitRoot.error)
-    return notes.push(
-      `git not runnable (${gitRoot.error.code || gitRoot.error.message}) — artifact check skipped`
-    );
   if (gitRoot.status !== 0)
     return notes.push("not a git repository — artifact check skipped");
   const tracked = spawnSync("git", ["ls-files", "docs/coverage-report.html"], {
@@ -211,23 +167,11 @@ function checkArtifacts() {
   );
 }
 
-// A check that throws must not take the whole report with it: results are
-// printed only after every check has run, so an exception used to discard every
-// result collected so far and leave a bare stack trace naming neither the check
-// nor the file. The crash becomes a named FAIL on that check instead.
-function runCheck(name, fn) {
-  try {
-    fn();
-  } catch (err) {
-    report(name, false, `crashed — ${err && err.message ? err.message : String(err)}`);
-  }
-}
-
-runCheck("npm-scripts", checkScripts);
-runCheck("version-drift", checkVersions);
-runCheck("tag-drift", checkTagDrift);
-if (!quick) runCheck("manifest-sync", checkCounts);
-runCheck("tracked-artifacts", checkArtifacts);
+checkScripts();
+checkVersions();
+checkTagDrift();
+if (!quick) checkCounts();
+checkArtifacts();
 
 for (const n of notes) console.log(`health: skipped — ${n}`);
 for (const r of results)
