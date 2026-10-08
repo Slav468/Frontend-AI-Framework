@@ -2296,6 +2296,50 @@ test("validation policy learning never weakens an explicit validation set", () =
   assert.equal(validate.status, "PASS");
 });
 
+// A decision file that opens frontmatter and never closes it is not the same
+// fact as a directory with no decisions: `fm` read past `status: active` into
+// nothing, the file fell out of the active filter, and validate reported PASS
+// with 0 policies — absent and unreadable collapsed into one report, the exact
+// conflation the causal state-file test refuses. A .md that cannot be read as a
+// decision record must be counted and named, and a corpus containing one must
+// not certify as clean. A file with no frontmatter at all (the README) stays a
+// document, not a broken decision.
+test("validation policy learning fails on decision files it cannot read", () => {
+  const learner = require(path.join(SCRIPTS, "validation-intel.js")).validationPolicyLearning;
+  const fixture = (files) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "faif-policy-read-"));
+    fs.mkdirSync(path.join(root, "memory", "decisions"), { recursive: true });
+    for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(root, "memory", "decisions", name), text);
+    return root;
+  };
+  const good = "---\ntype: decision\nstatus: active\nconfidence: high\n---\n# Forms standard\nUse the existing form validation pattern everywhere.\n";
+  const broken = "---\ntype: decision\nstatus: active\nconfidence: high\n"; // never closed
+  const readme = "# Architecture Decisions\n\nStore ADR records here.\n";
+
+  const docOnly = fixture({ "README.md": readme });
+  const docReport = learner.build(docOnly);
+  assert.equal(docReport.summary.unreadableDecisionFiles, 0, "a file with no frontmatter is not an unreadable decision");
+  assert.equal(learner.validate(docOnly).status, "PASS", "a documentation-only directory stays a clean PASS");
+
+  const healthy = fixture({ "README.md": readme, "forms.md": good });
+  const healthyReport = learner.build(healthy);
+  assert.equal(healthyReport.summary.unreadableDecisionFiles, 0, "an intact decision has nothing unreadable");
+  assert.equal(healthyReport.summary.acceptedDecisions, 1, "the intact decision is accepted");
+  assert.equal(learner.validate(healthy).status, "PASS", "an intact corpus still passes: " + JSON.stringify(learner.validate(healthy)));
+
+  const corrupt = fixture({ "forms.md": good, "broken.md": broken });
+  const r = learner.build(corrupt);
+  assert.equal(r.summary.unreadableDecisionFiles, 1, "the unterminated frontmatter must be counted");
+  assert.equal(r.summary.acceptedDecisions, 1, "the intact decision is still accepted");
+  assert.ok(r.summary.unreadableFiles.some((f) => /broken\.md$/.test(f)), `the offending file must be named: ${JSON.stringify(r.summary.unreadableFiles)}`);
+  const v = learner.validate(corrupt);
+  assert.equal(v.status, "FAIL", "a corpus containing an unreadable decision must not certify as clean");
+  assert.ok(v.problems.some((p) => /broken\.md/.test(p) && /could not be read/.test(p)),
+    `the problem must name the file: ${JSON.stringify(v.problems)}`);
+
+  for (const root of [docOnly, healthy, corrupt]) fs.rmSync(root, { recursive: true, force: true });
+});
+
 test("regression test synthesis creates evidence-only candidates and makes no claim that tests exist", () => {
   const synth = require(path.join(SCRIPTS, "regression.js")).regressionTestSynthesis;
   const tmp = makeTmp();
