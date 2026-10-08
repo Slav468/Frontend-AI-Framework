@@ -131,8 +131,16 @@ function stateFile(project) { return path.join(rootDir(project), CONFIG.stateFil
 function historyFile(project) { return path.join(rootDir(project), CONFIG.historyFile); }
 function readHistory(project) {
   const f = historyFile(project); if (!fs.existsSync(f)) return [];
-  return fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(Boolean).map(x => { try { return JSON.parse(x); } catch { return null; } }).filter(Boolean).slice(-CONFIG.maxHistory);
+  // Window first, then parse — the same order as attribution.read: the bound
+  // applies to the last `maxHistory` non-blank lines on disk, so a garbage line
+  // inside the window stays counted as a shortfall instead of falling out of
+  // the parse-filter before the window is taken.
+  return fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(Boolean).slice(-CONFIG.maxHistory).map(x => { try { return JSON.parse(x); } catch { return null; } }).filter(Boolean);
 }
+// Non-blank history lines actually on disk. Seventh instance of the silent-drop
+// family: without this, validate looped only over lines it could parse and a
+// history whose every record was unreadable passed with observations 0.
+function historyLineCount(f) { try { return fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(Boolean).length; } catch { return 0; } }
 function record(project, event) {
   fs.mkdirSync(rootDir(project), { recursive: true });
   fs.appendFileSync(historyFile(project), JSON.stringify({ at: new Date().toISOString(), ...event }) + '\n');
@@ -158,10 +166,16 @@ function recommend(project, profiles = []) {
 }
 function build(project, profiles = []) { return recommend(project, profiles); }
 function validate(project) {
+  const f = historyFile(project);
   const history = readHistory(project);
   const problems = [];
   for (const h of history) if (!Array.isArray(h.profiles) || !h.outcome) problems.push('malformed adaptive validation event');
-  return { status: problems.length ? 'FAIL' : 'PASS', observations: history.length, problems };
+  // Windowing legitimately drops the oldest lines past maxHistory, so only the
+  // shortfall inside the window counts — the same rule as attribution.validate.
+  const onDisk = historyLineCount(f);
+  const unreadable = Math.max(0, Math.min(onDisk, CONFIG.maxHistory) - history.length);
+  if (unreadable > 0) problems.push(`${unreadable} of ${onDisk} history line(s) are unreadable JSON`);
+  return { status: problems.length ? 'FAIL' : 'PASS', observations: history.length, maxHistory: CONFIG.maxHistory, observationsOnDisk: onDisk, unreadableRecords: unreadable, windowed: onDisk > history.length, problems };
 }
 function main(args) {
   const projectArg = args.find(a => a.startsWith('--project='));
