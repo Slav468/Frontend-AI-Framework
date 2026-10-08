@@ -5683,6 +5683,31 @@ test("replication validate fails when result lines exist that it cannot read", (
   for (const root of [absent, healthy, allUnreadable, mixed]) fs.rmSync(root, { recursive: true, force: true });
 });
 
+// The large fixture previously shipped without a test because reproducing it
+// through the CLI produced output big enough to truncate and the assertions
+// went flaky. Loaded in-process the report is small and deterministic: 2000
+// readable records must validate PASS, keep the 1000-record bound, and admit
+// the file is windowed rather than presenting the window as the corpus.
+test("replication reconciliation validates the large fixture as a bounded window", () => {
+  const rep = require(path.join(SCRIPTS, "replication.js")).workerResultReconciliation;
+  const cfg = require(path.join(ROOT, "config", "worker-result-reconciliation-v2.json"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "faif-repl-large-"));
+  fs.mkdirSync(path.join(root, cfg.root), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, "tests", "fixtures", "large-replication.jsonl"), path.join(root, cfg.root, cfg.resultFile));
+
+  const r = rep.validate(root);
+  assert.equal(r.status, "PASS", `the fixture must validate: ${JSON.stringify(r.problems.slice(0, 3))}`);
+  assert.equal(r.unreadableRecords, 0, "a fixture written for this test has nothing unreadable");
+  assert.equal(r.records, cfg.maxRecords, "the bound itself must be applied: " + JSON.stringify({ records: r.records }));
+  assert.equal(r.recordsOnDisk, 2000, "the true size must be reported: " + JSON.stringify({ recordsOnDisk: r.recordsOnDisk }));
+  assert.equal(r.windowed, true, "a partial read must be labelled as one");
+
+  // The window is not the corpus: 1000 of 2000 records were checked.
+  assert.ok(r.records < r.recordsOnDisk, "checked records must be fewer than the file holds");
+
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
 // A budget that was never measured is not a budget that was respected. Both
 // budget checks read `metrics.size.utilization` through `|| 0`, so absent size
 // metrics looked like 0 utilization and both reported PASS — evaluate() answered
