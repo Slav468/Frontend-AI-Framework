@@ -72,6 +72,12 @@ const causalEvidenceGraph = (() => {
 const CONFIG = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config', 'causal-evidence-v2.json'), 'utf8'));
 function hash(s) { return crypto.createHash('sha256').update(String(s)).digest('hex').slice(0, 12); }
 function readJsonl(file) { if (!fs.existsSync(file)) return []; return fs.readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean).slice(-CONFIG.eventLimit).flatMap(x => { try { return [JSON.parse(x)]; } catch { return []; } }); }
+// Non-blank event lines actually on disk. Same shape as attribution/experiment/
+// replication: the reader keeps the last `eventLimit` entries as a bound, so a
+// count without this can only be the window. Sixth instance of the silent-drop
+// family — a line inside the window that does not parse never reaches validate,
+// and a log whose every record was unreadable validated as PASS with 0 nodes.
+function lineCount(file) { try { return fs.readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean).length; } catch { return 0; } }
 function node(id, type, label, data = {}) { return { id, type, label: String(label || id).slice(0, 300), data }; }
 function build(project) {
   const events = readJsonl(path.join(project, '.faif', 'runtime-events.jsonl'));
@@ -103,7 +109,12 @@ function build(project) {
   return { schemaVersion: 1, engine: CONFIG.engine, generatedAt: new Date().toISOString(), nodes: [...nodes.values()], edges, summary: { nodes: nodes.size, edges: edges.length, tasks: [...nodes.values()].filter(n => n.type === 'task').length, changes: [...nodes.values()].filter(n => n.type === 'change').length, validations: [...nodes.values()].filter(n => n.type === 'validation').length, regressions: [...nodes.values()].filter(n => n.type === 'regression').length, tests: [...nodes.values()].filter(n => n.type === 'test').length, preventions: [...nodes.values()].filter(n => n.type === 'prevention').length } };
 }
 function save(project, report) { const dir = path.join(project, CONFIG.root); fs.mkdirSync(dir, { recursive: true }); const file = path.join(dir, CONFIG.graphFile); fs.writeFileSync(file, JSON.stringify(report, null, 2) + '\n'); return file; }
-function validate(project) { const r = build(project), ids = new Set(r.nodes.map(n => n.id)), problems = []; for (const e of r.edges) { if (!ids.has(e.from) || !ids.has(e.to)) problems.push('edge references missing node'); if (!CONFIG.causalLabels.includes(e.evidence)) problems.push(`unknown evidence label: ${e.evidence}`); } return { status: problems.length ? 'FAIL' : 'PASS', nodes: r.nodes.length, edges: r.edges.length, problems }; }
+function validate(project) { const eventsFile = path.join(project, '.faif', 'runtime-events.jsonl'); const r = build(project), ids = new Set(r.nodes.map(n => n.id)), problems = []; for (const e of r.edges) { if (!ids.has(e.from) || !ids.has(e.to)) problems.push('edge references missing node'); if (!CONFIG.causalLabels.includes(e.evidence)) problems.push(`unknown evidence label: ${e.evidence}`); } const rows = readJsonl(eventsFile); const onDisk = lineCount(eventsFile);
+// Windowing legitimately drops the oldest lines past eventLimit, so only the
+// shortfall inside the window counts — the same rule as attribution.validate.
+const unreadable = Math.max(0, Math.min(onDisk, CONFIG.eventLimit) - rows.length);
+if (unreadable > 0) problems.push(`${unreadable} of ${onDisk} runtime event line(s) are unreadable JSON`);
+return { status: problems.length ? 'FAIL' : 'PASS', nodes: r.nodes.length, edges: r.edges.length, events: rows.length, eventsOnDisk: onDisk, eventLimit: CONFIG.eventLimit, unreadableRecords: unreadable, windowed: onDisk > rows.length, problems }; }
 function main(args) { const project = path.resolve((args.find(a => a.startsWith('--project=')) || '').slice(10) || process.cwd()); const r = (() => { try { return build(project); } catch (error) { console.error(error.message); process.exit(1); } })(); if (args.includes('--save')) console.log(`graph: ${save(project, r)}`); else console.log(JSON.stringify(r, null, 2)); if (args.includes('--validate')) { const v = validate(project); console.log(JSON.stringify(v, null, 2)); if (v.status === 'FAIL') process.exit(1); } }
 
 return {main, build, save, validate };})();

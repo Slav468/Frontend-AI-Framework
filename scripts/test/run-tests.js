@@ -5193,6 +5193,50 @@ test("causal evidence refuses a state file it cannot read", () => {
   assert.equal(absent.status, 0, absent.stdout + absent.stderr);
   assert.match(absent.stdout, /"status": "PASS"/, absent.stdout);
 });
+
+// Sixth instance of the silent-drop family, and the same shape as its siblings:
+// `readJsonl` flatMap/catch drops unparseable event lines before `validate`
+// reaches them, so a runtime-events file whose every line was garbage produced
+// nodes 0, edges 0 and a clean PASS — a graph validator certifying an event log
+// it could not read. Windowing legitimately drops the oldest lines past
+// `eventLimit`, so only the shortfall inside the window counts.
+test("causal evidence validate fails on event lines it cannot read", () => {
+  const graph = require(path.join(SCRIPTS, "validation-intel.js")).causalEvidenceGraph;
+  const fixture = (events) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "faif-causal-events-"));
+    fs.mkdirSync(path.join(root, ".faif"), { recursive: true });
+    if (events !== null) fs.writeFileSync(path.join(root, ".faif", "runtime-events.jsonl"), events);
+    return root;
+  };
+  const good = JSON.stringify({ type: "runtime.start", task: "fix dropdown", at: "2026-01-01T00:00:00.000Z" }) + "\n";
+  const truncated = '{ "type": "runtime.st\n';
+
+  const absent = fixture(null);
+  const absentReport = graph.validate(absent);
+  assert.equal(absentReport.unreadableRecords, 0, "no event log is not an unreadable event log");
+  assert.equal(absentReport.status, "PASS", "an absent event log stays a clean PASS");
+
+  const healthy = fixture(good);
+  const healthyReport = graph.validate(healthy);
+  assert.equal(healthyReport.status, "PASS", "a readable event log still passes: " + JSON.stringify(healthyReport));
+  assert.equal(healthyReport.unreadableRecords, 0);
+
+  const allUnreadable = fixture(truncated);
+  const bad = graph.validate(allUnreadable);
+  assert.equal(bad.status, "FAIL", "an event log with no readable line must not validate as PASS");
+  assert.equal(bad.unreadableRecords, 1);
+  assert.ok(bad.problems.some((p) => /runtime event line\(s\) are unreadable JSON/.test(p)),
+    `the shortfall must be named: ${JSON.stringify(bad.problems)}`);
+
+  const mixed = fixture(good + truncated);
+  const mixedReport = graph.validate(mixed);
+  assert.equal(mixedReport.status, "FAIL", "one unreadable line is enough to fail the log");
+  assert.equal(mixedReport.unreadableRecords, 1);
+  assert.equal(mixedReport.events, 1, "the intact event still counts");
+
+  for (const root of [absent, healthy, allUnreadable, mixed]) fs.rmSync(root, { recursive: true, force: true });
+});
+
 // --- The archive readers keep the last `maxRecords` entries as a deliberate
 // --- bound, but the summary reported only that window and presented it as the
 // --- total. With 1500 records on disk the report read `indexEntries: 1000`,
