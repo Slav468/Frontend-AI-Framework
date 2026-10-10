@@ -2281,6 +2281,43 @@ test("causal evidence graph is bounded and labels edges as evidence rather than 
   assert.equal(graph.validate(tmp).status, "PASS");
 });
 
+// The graph report was the last consumer of this family still presenting a
+// bounded read as a total: `readJsonl` keeps the last `eventLimit` events, and
+// `build`'s summary counted nodes over that window with nothing beside it.
+// `causal:validate` discloses the window since D1, but the saved graph and the
+// runtime handoff (state.causal = build().summary) never did.
+test("causal graph report says when its event read was windowed", () => {
+  const graph = require(path.join(SCRIPTS, "validation-intel.js")).causalEvidenceGraph;
+  const limit = require(path.join(ROOT, "config", "causal-evidence-v2.json")).eventLimit;
+  const events = (n) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "faif-causal-window-"));
+    fs.mkdirSync(path.join(root, ".faif"), { recursive: true });
+    fs.writeFileSync(
+      path.join(root, ".faif", "runtime-events.jsonl"),
+      Array.from({ length: n }, (_, i) =>
+        JSON.stringify({ type: "runtime.start", task: `task-${i}`, at: "2026-01-01T00:00:00.000Z" },
+        )).join("\n") + "\n",
+    );
+    return root;
+  };
+
+  const over = events(limit + 200);
+  const big = graph.build(over).summary;
+  assert.equal(big.events, limit, "the bound itself must be applied: " + JSON.stringify(big));
+  assert.equal(big.eventsOnDisk, limit + 200, "the true size must be reported: " + JSON.stringify(big));
+  assert.equal(big.eventLimit, limit, "the bound must be named: " + JSON.stringify(big));
+  assert.equal(big.windowed, true, "a partial read must be labelled as one: " + JSON.stringify(big));
+
+  const under = events(3);
+  const small = graph.build(under).summary;
+  assert.equal(small.windowed, false, "a complete read must not claim a window: " + JSON.stringify(small));
+  assert.equal(small.events, 3, JSON.stringify(small));
+  assert.equal(small.eventsOnDisk, 3, JSON.stringify(small));
+
+  fs.rmSync(over, { recursive: true, force: true });
+  fs.rmSync(under, { recursive: true, force: true });
+});
+
 test("validation portfolio never drops required gates", () => {
   const tmp = makeTmp();
   const portfolio = require(path.join(SCRIPTS, "validation-intel.js")).validationPortfolio;
@@ -2403,6 +2440,35 @@ test("counterfactual validation refuses incomplete pairs as causal evidence", ()
   const r = cf.compare(tmp);
   assert.equal(r.experiments[0].status, "INCONCLUSIVE");
   assert.equal(r.summary.causalClaims, 0);
+});
+
+// Counterfactual validate was still certifying a file it could not read: `read`
+// drops unparseable lines inside `maxExperiments`, `validate` looped over what
+// survived, and a file whose only line was garbage passed with records 0 while
+// the disk held 1. Same shape as replication/causal/execution — a validator
+// green over a log it never parsed.
+test("counterfactual validate fails on experiment lines it cannot read", () => {
+  const cf = require(path.join(SCRIPTS, "evidence.js")).counterfactualValidation;
+  const cfg = require(path.join(ROOT, "config", "counterfactual-validation-v2.json"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "faif-cf-read-"));
+  fs.mkdirSync(path.join(root, cfg.root), { recursive: true });
+  const file = path.join(root, cfg.root, cfg.experimentFile);
+
+  fs.writeFileSync(file, '{ "experimentId": "e1", "outcome": "P\n');
+  const bad = cf.validate(root);
+  assert.equal(bad.status, "FAIL", "a file with no readable record must not validate as PASS: " + JSON.stringify(bad));
+  assert.equal(bad.unreadableRecords, 1);
+  assert.equal(bad.recordsOnDisk, 1);
+  assert.equal(bad.records, 0);
+  assert.ok(bad.problems.some((p) => /unreadable JSON/.test(p)), `the shortfall must be named: ${JSON.stringify(bad.problems)}`);
+
+  fs.writeFileSync(file, JSON.stringify({ experimentId: "e1", task: "t", variant: "A", outcome: "PASS", profiles: [] }) + "\n");
+  const ok = cf.validate(root);
+  assert.equal(ok.status, "PASS", "a readable file must still pass: " + JSON.stringify(ok));
+  assert.equal(ok.unreadableRecords, 0);
+  assert.equal(ok.windowed, false, "a complete read must not claim a window: " + JSON.stringify(ok));
+
+  fs.rmSync(root, { recursive: true, force: true });
 });
 
 // ------------------------------------------------- v2.17 experiment design + provenance reconciliation
@@ -2533,6 +2599,46 @@ test("v2.20 lifecycle marks old evidence expired and blocks scheduling", () => {
   assert.equal(lifecycle.lifecycle(tmp).items[0].status, "EXPIRED");
   assert.equal(lifecycle.schedule(tmp).schedule[0].status, "BLOCKED");
   assert.equal(lifecycle.validate(tmp).status, "PASS");
+});
+
+// The analysis validators were the last of this family still certifying an
+// execution file they could not read: `execution.read` drops unparseable lines
+// inside the window, so a garbage-only file failed execution:validate (its
+// D-series fix) while stats/reproducibility/lifecycle:validate answered PASS
+// with zero rows and no mention of the file. Their verdicts are contract checks
+// over the rows read — with no readable rows they were vacuously green.
+test("experiment analysis validators fail on an execution file they cannot read", () => {
+  const ex = require(path.join(SCRIPTS, "experiment.js"));
+  const cfg = require(path.join(ROOT, "config", "experiment-execution-v2.json"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "faif-exp-read-"));
+  fs.mkdirSync(path.join(root, cfg.root), { recursive: true });
+  const file = path.join(root, cfg.root, cfg.executionFile);
+
+  fs.writeFileSync(file, '{"id":"e1","outcome":"P\n');
+  for (const name of ["stats", "reproducibility", "lifecycle"]) {
+    const r = ex[name].validate(root);
+    assert.equal(r.status, "FAIL", `${name}:validate must not certify a file it could not read: ${JSON.stringify(r)}`);
+    assert.equal(r.unreadableRecords, 1, name);
+    assert.equal(r.recordsOnDisk, 1, name);
+    assert.equal(r.records, 0, name);
+    assert.ok(r.problems.some((p) => /unreadable JSON/.test(p)), `${name}: the shortfall must be named: ${JSON.stringify(r.problems)}`);
+  }
+
+  const good = {
+    id: "e2", at: new Date(Date.now() - 2 * 86400000).toISOString(), experimentId: "e2", task: "t",
+    variant: "A", outcome: "PASS", runId: "r1", repositoryStateHash: "repo", environmentId: "env",
+    commandFingerprint: "cmd", inputFingerprint: "input", profiles: [],
+  };
+  fs.writeFileSync(file, JSON.stringify(good) + "\n");
+  for (const name of ["stats", "reproducibility", "lifecycle"]) {
+    const r = ex[name].validate(root);
+    assert.equal(r.status, "PASS", `${name}: a readable file must still pass: ${JSON.stringify(r)}`);
+    assert.equal(r.unreadableRecords, 0, name);
+    assert.equal(r.records, 1, name);
+    assert.equal(r.windowed, false, `${name}: a complete read must not claim a window: ${JSON.stringify(r)}`);
+  }
+
+  fs.rmSync(root, { recursive: true, force: true });
 });
 
 // ------------------------------------------------------------ v2.21 replication queue + evidence retention

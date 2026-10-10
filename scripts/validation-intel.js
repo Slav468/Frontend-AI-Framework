@@ -80,7 +80,9 @@ function readJsonl(file) { if (!fs.existsSync(file)) return []; return fs.readFi
 function lineCount(file) { try { return fs.readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean).length; } catch { return 0; } }
 function node(id, type, label, data = {}) { return { id, type, label: String(label || id).slice(0, 300), data }; }
 function build(project) {
-  const events = readJsonl(path.join(project, '.faif', 'runtime-events.jsonl'));
+  const eventsFile = path.join(project, '.faif', 'runtime-events.jsonl');
+  const events = readJsonl(eventsFile);
+  const eventsOnDisk = lineCount(eventsFile);
   const stateFile = path.join(project, '.faif', 'runtime-state.json');
   let state = null; if (fs.existsSync(stateFile)) { try { state = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch (error) { const err = new Error(`VALIDATION_STATE_UNREADABLE: ${stateFile} (${error.message})`); err.code = 'VALIDATION_STATE_UNREADABLE'; throw err; } }
   const nodes = new Map(), edges = [];
@@ -106,7 +108,7 @@ function build(project) {
   if (regression?.recurring) { const id = `regression:recurring:${hash(state.task || 'regression')}`; addNode(node(id, 'regression', `${regression.recurring} recurring regression finding(s)`, { recurring: regression.recurring, profiles: regression.targetedProfiles || [] })); if (taskId) addEdge(taskId, id, 'associated-regression', 'associated'); }
   const testEffectiveness = state?.testEffectiveness;
   if (testEffectiveness?.prevented > 0) { const id = `prevention:${hash(state.task || 'prevention')}`; addNode(node(id, 'prevention', 'observed regression prevention', testEffectiveness)); for (const n of nodes.values()) if (n.type === 'regression') addEdge(n.id, id, 'followed-by-prevention', 'observed'); }
-  return { schemaVersion: 1, engine: CONFIG.engine, generatedAt: new Date().toISOString(), nodes: [...nodes.values()], edges, summary: { nodes: nodes.size, edges: edges.length, tasks: [...nodes.values()].filter(n => n.type === 'task').length, changes: [...nodes.values()].filter(n => n.type === 'change').length, validations: [...nodes.values()].filter(n => n.type === 'validation').length, regressions: [...nodes.values()].filter(n => n.type === 'regression').length, tests: [...nodes.values()].filter(n => n.type === 'test').length, preventions: [...nodes.values()].filter(n => n.type === 'prevention').length } };
+  return { schemaVersion: 1, engine: CONFIG.engine, generatedAt: new Date().toISOString(), nodes: [...nodes.values()], edges, summary: { events: events.length, eventsOnDisk, eventLimit: CONFIG.eventLimit, windowed: eventsOnDisk > events.length, nodes: nodes.size, edges: edges.length, tasks: [...nodes.values()].filter(n => n.type === 'task').length, changes: [...nodes.values()].filter(n => n.type === 'change').length, validations: [...nodes.values()].filter(n => n.type === 'validation').length, regressions: [...nodes.values()].filter(n => n.type === 'regression').length, tests: [...nodes.values()].filter(n => n.type === 'test').length, preventions: [...nodes.values()].filter(n => n.type === 'prevention').length } };
 }
 function save(project, report) { const dir = path.join(project, CONFIG.root); fs.mkdirSync(dir, { recursive: true }); const file = path.join(dir, CONFIG.graphFile); fs.writeFileSync(file, JSON.stringify(report, null, 2) + '\n'); return file; }
 function validate(project) { const eventsFile = path.join(project, '.faif', 'runtime-events.jsonl'); const r = build(project), ids = new Set(r.nodes.map(n => n.id)), problems = []; for (const e of r.edges) { if (!ids.has(e.from) || !ids.has(e.to)) problems.push('edge references missing node'); if (!CONFIG.causalLabels.includes(e.evidence)) problems.push(`unknown evidence label: ${e.evidence}`); } const rows = readJsonl(eventsFile); const onDisk = lineCount(eventsFile);
