@@ -2965,6 +2965,21 @@ test("Context feedback is bounded, deterministic, and fed into the next context 
   assert.ok(context.selected.includes("feedback:reduce-redundant-context"));
 });
 
+test("A truncated feedback ledger line is counted, not thrown, and the context engine still runs", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-context-feedback-corrupt-"));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }));
+  fs.writeFileSync(path.join(tmp, "fixture.ts"), "export const value = 1;\n");
+  const feedback = require(path.join(SCRIPTS, "context-feedback.js"));
+  feedback.record(tmp, { runId: "r1", task: "Fix fixture task", outcome: "PASS", selected: ["domain:ui"], metrics: { coverage: 0.9, relevance: 0.9, redundancy: 0.1 } });
+  // Simulate a crash mid-append: the ledger's last line is a JSON fragment.
+  fs.appendFileSync(path.join(tmp, ".faif/context-feedback.jsonl"), "{\"schemaVersion\":1,\"task\":\"Fix fixture task\",\"outc\n");
+  const r = run("context-engine.js", ["Fix fixture task", "--project", tmp, "--json"]);
+  assert.equal(r.status, 0, "a corrupt advisory line must not take the context engine down: " + r.stderr);
+  const context = JSON.parse(r.stdout);
+  assert.equal(context.feedback.observations, 1, "the readable record still counts");
+  assert.equal(context.feedback.unreadable, 1, "the skipped line is reported, not silent");
+});
+
 test("agent registry exposes capabilities and deterministic health policy", () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-agent-registry-"));
   fs.mkdirSync(path.join(tmp, "config"));
