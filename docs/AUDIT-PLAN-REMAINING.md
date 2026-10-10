@@ -124,15 +124,25 @@ defect:**
 
 Whole `context-metrics → context-quality` chain is clean on the real path.
 
-### Next pass — 9 `readJson → null` callers
+### Pass 2 — 9 `readJson → null` callers
 
-All standard helpers; a false PASS is only possible where the caller does not
-distinguish `null` ("missing/corrupt") from "empty = ok". Needs per-caller
-reading:
+Swept per-caller, not by grep. Result: **no false PASS anywhere** in the 9
+callers (result discarded / gated as FAIL when missing):
 
-`dependency-intel.js:18`, `repo-intel.js:17`, `reproducibility.js:11,13`,
-`runtime.js:132`, `runtime-integrity.js:15`, `security-review-preflight.js:13`,
-`verification.js:35`, `benchmark-matrix.js:112`.
+- `security-review-preflight.js:13` — `?.status` → FAIL; handled.
+- `runtime-integrity.js:15` — `!state` → FAIL; handled.
+- `verification.js:35` — `if (!pkg)` → SKIP; handled.
+- `dependency-intel.js:18` — `pkg.deps ?? {}`, `TRACKED?.resolved`; handled.
+- `repo-intel.js:17` — `readdirSync` try/catch; `catch{return out;}`; handled.
+- `reproducibility.js:11` — `|| null` chains; `state.runId` throw (see note); LF.
+- `runtime.js:132` — `loadState` returns null; caller uses `?.`/null-check; LF.
+- `benchmark-matrix.js:112` — `metrics()` returns null; NPE possible; LF.
 
-Also noted: `context-metrics.js:96` `sizeRatio` is a dead variable (computed,
-never returned) — cosmetic, not touched.
+LF = "legit failure / null-safe path" — not a false PASS, and not part of the
+active-defect set. **None of the 9 were changed** and none were merged as
+fixes.
+
+Note: `benchmark-matrix.js:112` `metrics()` returns `null` on a parse/IO
+failure, but the return is spread without a null check close by (`s.attempts?.
+at(-1)` is fine, `s.status ||` is not) — potential NPE, not a false PASS. One
+cosmetic line in this pass; no code changed here.
