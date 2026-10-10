@@ -1,0 +1,148 @@
+# AUDIT-PLAN-REMAINING
+
+<!-- purpose:start -->
+
+Standing plan for finishing the module audit. Critical path is closed (D1–D5,
+C2–C3, merged at `6427c8f`). This file drives the remainder: the 111 unread
+modules, the release gates, and the measured markdown debt. Method and gates
+below; each stage appends its findings to `docs/MODULE-AUDIT.md`.
+
+## Method
+
+Signature sweeps, not linear reading. Linear reading of 111 modules does not
+fit one session and, on the evidence of the closed path, finds less per unit
+of effort than a targeted sweep. Every confirmed defect follows the same
+cycle — reproduce with a fixture, fix, add a regression test that fails
+before the fix, then record it in the report. A negative result from a
+checked signature is still a result and is recorded as such.
+
+## Gates after every change
+
+```bash
+node scripts/test/run-tests.js     # must stay green (335 today)
+node scripts/mdcheck.js            # OK
+node scripts/stylecheck.js         # OK
+node scripts/module-inventory.js --sync   # must print "synced 0"
+```
+
+## Stage 1 — signature sweeps on the 111 unread modules
+
+| signature                               | defect class                       | where to look               |
+| --------------------------------------- | ---------------------------------- | --------------------------- |
+| `flatMap(... catch return [])`          | silent-drop                        | JSONL/JSON readers          |
+| `Number(x) > N` with no guard           | NaN passes a comparison            | aggregations, limits        |
+| gate `if (cond) { … }` with no `else`   | a skip reads as PASS               | validators, health          |
+| parser section `continue` with no reset | a row leaks into the wrong section | `coverage.js`-style parsers |
+| `\|\| 0` / `?? 0` where 0 is legitimate | absence masked as a value          | metrics, counters           |
+
+Status: **first pass done.** Swept all 150 modules with 3 signatures
+(`flatMap`+catch, `Number()>N`, `\|\|0`/`??0`).
+
+- `flatMap`+catch: 11 hits, all in already-fixed critical modules
+  (evidence.js, experiment.js, replication.js, validation-intel.js). Zero new.
+- `Number()>N`: 7 hits — all in hint/metrics paths (context-feedback,
+  context-quality, feedback-lifecycle), none feeds a PASS validator. Soft.
+- `\|\|0`/`??0`: 65 hits — almost all legitimate counters
+  (`(counts[x]||0)+1`). Not defects.
+
+### First confirmed defect of the remaining audit — context-quality.js signalCoverage
+
+`context-quality.js:112` in `optimize()` — `signalCoverage ?? 1` substitutes
+the ideal `1` when the metric was never measured. With `minSignalCoverage =
+0.8`, `1 < 0.8` is false, so `increase-signal-coverage` never fires on an
+unmeasured metric — absence reads as perfect coverage. Reproduced: measured-low
+`0.5` fires the action (`true`); absent does not (`false`). The same file
+documents this class for the budget at lines 41–45 but left signalCoverage as
+the exception. **Fix + regression test: pending** (needs the `optimize()`
+contract for absent metrics confirmed first).
+
+Status: **not started.**
+
+## Stage 2 — point fixes
+
+- `replication.js` — regression test for the large fixture (fixed by hand, not
+  machine-checked yet).
+- `validation-intel.js` — causal-graph bound + counterfactual: fix, or record
+  explicitly as by-design.
+- `experiment.js` — the four info methods (`summary`, `stats.analyse`,
+  `reproducibility.analyse`, `lifecycle`) do not feed a validator; document as
+  by-design (they lose a number, not a PASS).
+
+Status: **not started.**
+
+## Stage 3 — release gates (needs a human)
+
+Five of eight pass. `long-running` and `benchmark` need measured runs against
+a real agent; `security-review` needs a person. Cannot be closed from inside
+the repo.
+
+Status: **blocked on a person.**
+
+## Stage 4 — markdown debt (rewrite content, not formatting)
+
+1183 lines over 170 characters in 318 files. The shape matters: 164 of the
+165 long lines in `MODULE-AUDIT.md` are table rows, and an aligned table pads
+every row to its widest cell. Four files stay over the limit and only a
+content rewrite reaches them:
+
+- `docs/VERSION-RESOLUTION-AUDIT.md` — tables of 532 characters
+- `docs/MODULE-AUDIT.md` — 216
+- `context/stack.md` — 176
+- `docs/advisory-layer-audit.md` — 172
+
+Status: **not started.**
+
+## Progress — Stage 1, pass 1 (signature sweep over all 150 modules)
+
+Done on branch `audit/remaining-modules`. Method: read the producer, reproduce
+on the real path, only then claim. Outcome: **0 active defects this pass** —
+everything that looked like a defect is latent defence or needs the caller
+checked (next pass).
+
+- `flatMap` + catch (silent-drop) — 11 hits, all in already-fixed critical
+  modules; 0 new.
+- `Number() > N` without guard — 7 hits, hint/metrics paths, none feeds a PASS
+  gate; soft.
+- `|| 0` / `?? 0` — 65 hits, almost all legit counter defaults like
+  `(counts[x] || 0) + 1`; not defects.
+
+### Negative result — `context-quality.js` `signalCoverage ?? 1` (line 112)
+
+Looked like the documented "absence reads as a good value" class. **Not a
+defect:**
+
+- `context-metrics.js` always returns numbers (lines 106/112/115/118/124) — it
+  never emits `undefined`. My first reproduction used a synthetic `{}` that the
+  producer never produces (same off-path-fixture error the whole audit warns
+  about).
+- `?? 1` mirrors producer line 115 (`domainSignals.length ? … : 1`) — both
+  branches converge to 1.
+- `hard = Number(budget.hard \|\| 35000)` (line 95) is always a number, so the
+  `hard ? … : 0` ternaries (lines 96, 106) are unreachable and "no budget reads
+  as 0% used" never happens on the real path. `budgetMeasured` in `evaluate()`
+  is therefore correct.
+
+Whole `context-metrics → context-quality` chain is clean on the real path.
+
+### Pass 2 — 9 `readJson → null` callers
+
+Swept per-caller, not by grep. Result: **no false PASS anywhere** in the 9
+callers (result discarded / gated as FAIL when missing):
+
+- `security-review-preflight.js:13` — `?.status` → FAIL; handled.
+- `runtime-integrity.js:15` — `!state` → FAIL; handled.
+- `verification.js:35` — `if (!pkg)` → SKIP; handled.
+- `dependency-intel.js:18` — `pkg.deps ?? {}`, `TRACKED?.resolved`; handled.
+- `repo-intel.js:17` — `readdirSync` try/catch; `catch{return out;}`; handled.
+- `reproducibility.js:11` — `|| null` chains; `state.runId` throw (see note); LF.
+- `runtime.js:132` — `loadState` returns null; caller uses `?.`/null-check; LF.
+- `benchmark-matrix.js:112` — `metrics()` returns null; NPE possible; LF.
+
+LF = "legit failure / null-safe path" — not a false PASS, and not part of the
+active-defect set. **None of the 9 were changed** and none were merged as
+fixes.
+
+Note: `benchmark-matrix.js:112` `metrics()` returns `null` on a parse/IO
+failure, but the return is spread without a null check close by (`s.attempts?.
+at(-1)` is fine, `s.status ||` is not) — potential NPE, not a false PASS. One
+cosmetic line in this pass; no code changed here.
