@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 619 |
+| total lines                               | 21 634 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -696,11 +696,16 @@ truncate a subprocess capture at ~183 KB, which made the test fail on CI for a
 reason unrelated to the change. A change without a test is worth less than the
 test being flaky, so the change waits for a fixture whose output is small.
 
-Still open: `experiment.js`'s four informational summaries (`summary`,
-`stats.analyse`, `reproducibility.analyse`, `lifecycle`), and
-`validation-intel.js`'s causal graph, whose node counts come from a bounded event
-read and are reported as totals. The counterfactual bound is **not** among them:
-it was claimed here once and was wrong, and the retraction above records why.
+Now closed (Stage 2 of `docs/AUDIT-PLAN-REMAINING.md`, 2026-10-10). The causal
+graph report discloses its event window, and `experiment.js`'s four informational
+summaries (`summary`, `stats.analyse`, `reproducibility.analyse`, `lifecycle`)
+are recorded **by-design**: they feed only the runtime handoff and CLI output,
+so a windowed count there loses a number, never a PASS. Verifying that claim
+found PASS at stake one level down — `stats`/`reproducibility`/
+`lifecycle:validate` certified an execution file they could not read, and
+counterfactual `validate` did the same; all fixed with the standard disclosure
+(see Open Issues below). The counterfactual bound defect claim remains
+**retracted**, as above.
 
 The end state remains one shared reader returning `{rows, total}`. Doing that
 across four modules is a change that wants its own pass, not a tail of this one.
@@ -1282,7 +1287,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 14199 lines
+### Core and validators — 95 modules, 14214 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1302,12 +1307,12 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `export-to-cline.js`           | 266   | entry   | export:cline-skills       |
 | `dependency-guardrail.js`      | 264   | entry   | validate                  |
 | `adapter-registry.js`          | 263   | library | —                         |
-| `validation-intel.js`          | 319   | entry   | validation-intel          |
+| `validation-intel.js`          | 321   | entry   | validation-intel          |
 | `config-resolver.js`           | 241   | library | —                         |
 | `verification.js`              | 233   | entry   | verify                    |
 | `gitignore-ensure.js`          | 243   | library | —                         |
 | `run-evals.js`                 | 226   | entry   | evals:run                 |
-| `evidence.js`                  | 251   | entry   | evidence                  |
+| `evidence.js`                  | 259   | entry   | evidence                  |
 | `mdcheck.js`                   | 736   | entry   | validate                  |
 | `skillify-data.js`             | 197   | library | —                         |
 | `onboard.js`                   | 195   | entry   | onboard                   |
@@ -1322,7 +1327,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `release-readiness.js`         | 140   | entry   | release:readiness         |
 | `config-adapter-contract.js`   | 137   | library | —                         |
 | `module-inventory.js`          | 438   | library | —                         |
-| `experiment.js`                | 148   | entry   | experiment                |
+| `experiment.js`                | 153   | entry   | experiment                |
 | `lib.js`                       | 131   | library | —                         |
 | `project-content.js`           | 131   | library | —                         |
 | `ownership.js`                 | 130   | library | —                         |
@@ -1516,5 +1521,39 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 - `countOnDisk` + `unreadable` shortfall check inside the window (predates this audit sweep).
 
-All 6 silent-drop family instances in validators are now fixed (evidence.js, experiment.js execution, replication.js result, validation-intel.js attribution, causal,
-adaptive, policy-learning). Test suite: 329/329 passing, mdcheck clean, stylecheck clean, inventory --sync 0.
+### counterfactual validate (evidence.js) -- certified a file it could not read [OK] FIXED (Stage 2, 2026-10-10)
+
+- Reproduced: a results file whose only line was garbage validated PASS with records 0 while recordsOnDisk was 1.
+- Fix: `countOnDisk` + shortfall inside `maxExperiments`; the verdict now reports `maxRecords`, `recordsOnDisk`, `unreadableRecords`, `windowed`.
+- Test: `counterfactual validate fails on experiment lines it cannot read` (red before the fix, green after).
+
+### experiment.js analysis validators (stats/reproducibility/lifecycle) [OK] FIXED (Stage 2, 2026-10-10)
+
+- Reproduced: all three answered PASS on an execution file whose every record was unreadable, while
+  `execution:validate` on the same file FAILed. Their verdicts are contract checks over the rows
+  read; with no readable rows they were vacuously green.
+- Fix: shared `execution.windowReport()` disclosure
+  (`records`/`maxRecords`/`recordsOnDisk`/`unreadableRecords`/`windowed` + the shortfall
+  problem) folded into each validate.
+- Test: `experiment analysis validators fail on an execution file they cannot read`.
+
+### causal graph build report presented its event window as totals [OK] FIXED (Stage 2, 2026-10-10)
+
+- `causal:validate` disclosed the window since D1, but the saved graph and the runtime handoff
+  (`state.causal = build().summary`) counted nodes over the last `eventLimit` events with no way
+  to see the read was partial.
+- Fix: the summary carries `events`, `eventsOnDisk`, `eventLimit`, `windowed`.
+- Test: `causal graph report says when its event read was windowed`.
+
+### experiment.js four informational summaries -- by-design (Stage 2, 2026-10-10)
+
+- `summary`, `stats.analyse`, `reproducibility.analyse`, `lifecycle` keep reporting windowed
+  numbers on purpose: their consumers are runtime handoff lines and CLI summaries, and no release
+  or runtime gate consumes the counts. A windowed number there loses a number, not a PASS — recorded
+  rather than changed.
+
+Every validator of the silent-drop family now certifies the file it reads:
+provenance, counterfactual, execution, stats, reproducibility, lifecycle,
+replication results, attribution, causal, adaptive, policy-learning. Test suite:
+338/338 passing after Stage 2, mdcheck clean, stylecheck clean, inventory
+`--sync` reports `synced 0`.

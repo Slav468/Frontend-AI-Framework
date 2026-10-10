@@ -19,7 +19,7 @@ checked signature is still a result and is recorded as such.
 ## Gates after every change
 
 ```bash
-node scripts/test/run-tests.js     # must stay green (335 today)
+node scripts/test/run-tests.js     # must stay green (338 today)
 node scripts/mdcheck.js            # OK
 node scripts/stylecheck.js         # OK
 node scripts/module-inventory.js --sync   # must print "synced 0"
@@ -60,15 +60,38 @@ Status: **not started.**
 
 ## Stage 2 — point fixes
 
-- `replication.js` — regression test for the large fixture (fixed by hand, not
-  machine-checked yet).
-- `validation-intel.js` — causal-graph bound + counterfactual: fix, or record
-  explicitly as by-design.
-- `experiment.js` — the four info methods (`summary`, `stats.analyse`,
-  `reproducibility.analyse`, `lifecycle`) do not feed a validator; document as
-  by-design (they lose a number, not a PASS).
+Status: **done (2026-10-10).** Every item was verified before any claim;
+findings are appended to `docs/MODULE-AUDIT.md` (Open Issues).
 
-Status: **not started.**
+- `replication.js` — regression test: **already shipped** in `2cb8f67`, before
+  this plan was written. Confirmed in the suite: `replication reconciliation
+  validates the large fixture as a bounded window` reads
+  `tests/fixtures/large-replication.jsonl` (2000 records) in-process — no
+  subprocess capture to truncate — and pins PASS, `records=1000`,
+  `recordsOnDisk=2000`, `windowed=true`. The plan note ("fixed by hand, not
+  machine-checked") was stale; no code change needed.
+- `validation-intel.js` — causal-graph bound + counterfactual: **fixed**, both
+  reproduced first:
+  - counterfactual `validate` passed on a file whose every line was unreadable
+    (records 0, recordsOnDisk 1) — the family's false-PASS. It now FAILs with
+    the shortfall named and reports `maxRecords`/`recordsOnDisk`/
+    `unreadableRecords`/`windowed`. Red first, then green.
+  - causal `validate` was already fixed in D1 (`84aa45f`); what stayed open was
+    the `build` report — the saved graph and the runtime handoff counted nodes
+    over the last `eventLimit` events with no disclosure. The summary now
+    carries `events`/`eventsOnDisk`/`eventLimit`/`windowed`.
+- `experiment.js` — four info methods: the by-design half **recorded** — their
+  numbers feed only runtime handoff lines and CLI output, no gate consumes
+  them, so a windowed count there loses a number, never a PASS. Verifying that
+  claim falsified it one level down: `stats`, `reproducibility` and
+  `lifecycle:validate` certified an execution file they could not read while
+  `execution:validate` failed it. Fixed with the shared
+  `execution.windowReport()` disclosure. `design:validate` was checked too and
+  is out of family: it validates a freshly built design and never reads the
+  stored file.
+
+Gates (2026-10-10): `run-tests` **338/338** (335 + 3 new regression tests),
+`mdcheck` OK, `stylecheck` OK, `module-inventory --sync` → `synced 0`.
 
 ## Stage 3 — release gates (needs a human)
 
