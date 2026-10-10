@@ -471,6 +471,51 @@ test("adaptive validation marks low-yield profiles for review", () => {
   assert.ok(r.review.includes("styling"));
 });
 
+// Same silent-drop family as attribution/causal, seventh instance: `readHistory`
+// maps unparseable lines to null and filters them out before `validate`'s loop
+// ever sees them, so a history file whose every record was garbage validated as
+// PASS with observations 0 — a validator certifying a file it could not read.
+// Windowing legitimately drops the oldest lines past maxHistory, so only the
+// shortfall inside the window counts.
+test("adaptive validation validate fails on history lines it cannot read", () => {
+  const adaptive = require(path.join(SCRIPTS, "validation-intel.js")).adaptiveValidation;
+  const cfg = require(path.join(ROOT, "config", "adaptive-validation-v2.json"));
+  const fixture = (lines) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "faif-adaptive-read-"));
+    fs.mkdirSync(path.join(root, cfg.root), { recursive: true });
+    if (lines !== null) fs.writeFileSync(path.join(root, cfg.root, cfg.historyFile), lines);
+    return root;
+  };
+  const good = JSON.stringify({ at: "2026-01-01T00:00:00.000Z", profiles: ["forms"], outcome: "CAUGHT" }) + "\n";
+  const truncated = '{"profiles":["forms"\n';
+
+  const absent = fixture(null);
+  const absentReport = adaptive.validate(absent);
+  assert.equal(absentReport.unreadableRecords, 0, "no history file is not an unreadable one");
+  assert.equal(absentReport.status, "PASS", "an absent history stays a clean PASS");
+
+  const healthy = fixture(good);
+  const healthyReport = adaptive.validate(healthy);
+  assert.equal(healthyReport.status, "PASS", "a readable history still passes: " + JSON.stringify(healthyReport));
+  assert.equal(healthyReport.unreadableRecords, 0);
+
+  const allUnreadable = fixture(truncated);
+  const bad = adaptive.validate(allUnreadable);
+  assert.equal(bad.status, "FAIL", "a history file with no readable record must not validate as PASS");
+  assert.equal(bad.unreadableRecords, 1);
+  assert.equal(bad.observations, 0);
+  assert.ok(bad.problems.some((p) => /history line\(s\) are unreadable JSON/.test(p)),
+    `the shortfall must be named: ${JSON.stringify(bad.problems)}`);
+
+  const mixed = fixture(good + truncated);
+  const mixedReport = adaptive.validate(mixed);
+  assert.equal(mixedReport.status, "FAIL", "one unreadable line is enough to fail the file");
+  assert.equal(mixedReport.unreadableRecords, 1);
+  assert.equal(mixedReport.observations, 1, "the intact record is still counted");
+
+  for (const root of [absent, healthy, allUnreadable, mixed]) fs.rmSync(root, { recursive: true, force: true });
+});
+
 // ------------------------------------------------- real repo stays green
 
 // ------------------------------------------------- real repo stays green
@@ -1400,6 +1445,27 @@ test("report-gap.js --resolve marks an open entry resolved", () => {
   assert.match(text, /\*\*Status\*\*: resolved/);
 });
 
+test("report-gap.js --resolve of a closed entry reports failure and never closes the next one", () => {
+  const tmp = makeTmp();
+  const gapFile = path.join(tmp, "gaps.md");
+  const env = { ...process.env, FAIF_GAPS_FILE: gapFile };
+  const first = run("report-gap.js", ["--add", "First task", "missing-one"], { cwd: ROOT, env });
+  assert.equal(first.status, 0);
+  const id = first.stdout.match(/GAP-\d{8}-\d{3}/)[0];
+  const second = run("report-gap.js", ["--add", "Second task", "missing-two"], { cwd: ROOT, env });
+  assert.equal(second.status, 0);
+  // Resolve the first entry once (success), then again. The second call must
+  // fail loudly: before the fix it searched past this entry for "Status: open",
+  // found the SECOND entry's status, closed it and reported success.
+  assert.equal(run("report-gap.js", ["--resolve", id], { cwd: ROOT, env }).status, 0);
+  const again = run("report-gap.js", ["--resolve", id], { cwd: ROOT, env });
+  assert.equal(again.status, 1, "re-resolving a closed entry must exit 1");
+  assert.match(again.stderr, /No open gap found/);
+  const text = fs.readFileSync(gapFile, "utf8");
+  const secondSection = text.slice(text.indexOf("Second task"));
+  assert.match(secondSection, /\*\*Status\*\*: open/, "the next entry must still be open");
+});
+
 test("onboard.js parses and builds a stack.md template without answers", () => {
   const tmp = makeTmp();
   const r = run("onboard.js", [tmp], { cwd: ROOT, input: "\n\n\n\n\n\n\n", encoding: "utf8" });
@@ -2251,6 +2317,50 @@ test("validation policy learning never weakens an explicit validation set", () =
   assert.equal(validate.status, "PASS");
 });
 
+// A decision file that opens frontmatter and never closes it is not the same
+// fact as a directory with no decisions: `fm` read past `status: active` into
+// nothing, the file fell out of the active filter, and validate reported PASS
+// with 0 policies — absent and unreadable collapsed into one report, the exact
+// conflation the causal state-file test refuses. A .md that cannot be read as a
+// decision record must be counted and named, and a corpus containing one must
+// not certify as clean. A file with no frontmatter at all (the README) stays a
+// document, not a broken decision.
+test("validation policy learning fails on decision files it cannot read", () => {
+  const learner = require(path.join(SCRIPTS, "validation-intel.js")).validationPolicyLearning;
+  const fixture = (files) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "faif-policy-read-"));
+    fs.mkdirSync(path.join(root, "memory", "decisions"), { recursive: true });
+    for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(root, "memory", "decisions", name), text);
+    return root;
+  };
+  const good = "---\ntype: decision\nstatus: active\nconfidence: high\n---\n# Forms standard\nUse the existing form validation pattern everywhere.\n";
+  const broken = "---\ntype: decision\nstatus: active\nconfidence: high\n"; // never closed
+  const readme = "# Architecture Decisions\n\nStore ADR records here.\n";
+
+  const docOnly = fixture({ "README.md": readme });
+  const docReport = learner.build(docOnly);
+  assert.equal(docReport.summary.unreadableDecisionFiles, 0, "a file with no frontmatter is not an unreadable decision");
+  assert.equal(learner.validate(docOnly).status, "PASS", "a documentation-only directory stays a clean PASS");
+
+  const healthy = fixture({ "README.md": readme, "forms.md": good });
+  const healthyReport = learner.build(healthy);
+  assert.equal(healthyReport.summary.unreadableDecisionFiles, 0, "an intact decision has nothing unreadable");
+  assert.equal(healthyReport.summary.acceptedDecisions, 1, "the intact decision is accepted");
+  assert.equal(learner.validate(healthy).status, "PASS", "an intact corpus still passes: " + JSON.stringify(learner.validate(healthy)));
+
+  const corrupt = fixture({ "forms.md": good, "broken.md": broken });
+  const r = learner.build(corrupt);
+  assert.equal(r.summary.unreadableDecisionFiles, 1, "the unterminated frontmatter must be counted");
+  assert.equal(r.summary.acceptedDecisions, 1, "the intact decision is still accepted");
+  assert.ok(r.summary.unreadableFiles.some((f) => /broken\.md$/.test(f)), `the offending file must be named: ${JSON.stringify(r.summary.unreadableFiles)}`);
+  const v = learner.validate(corrupt);
+  assert.equal(v.status, "FAIL", "a corpus containing an unreadable decision must not certify as clean");
+  assert.ok(v.problems.some((p) => /broken\.md/.test(p) && /could not be read/.test(p)),
+    `the problem must name the file: ${JSON.stringify(v.problems)}`);
+
+  for (const root of [docOnly, healthy, corrupt]) fs.rmSync(root, { recursive: true, force: true });
+});
+
 test("regression test synthesis creates evidence-only candidates and makes no claim that tests exist", () => {
   const synth = require(path.join(SCRIPTS, "regression.js")).regressionTestSynthesis;
   const tmp = makeTmp();
@@ -2853,6 +2963,21 @@ test("Context feedback is bounded, deterministic, and fed into the next context 
   assert.ok(context.feedback.hints.includes("feedback:prior-failures-present"));
   assert.ok(context.selected.includes("feedback:increase-task-signal-coverage"));
   assert.ok(context.selected.includes("feedback:reduce-redundant-context"));
+});
+
+test("A truncated feedback ledger line is counted, not thrown, and the context engine still runs", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faif-context-feedback-corrupt-"));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }));
+  fs.writeFileSync(path.join(tmp, "fixture.ts"), "export const value = 1;\n");
+  const feedback = require(path.join(SCRIPTS, "context-feedback.js"));
+  feedback.record(tmp, { runId: "r1", task: "Fix fixture task", outcome: "PASS", selected: ["domain:ui"], metrics: { coverage: 0.9, relevance: 0.9, redundancy: 0.1 } });
+  // Simulate a crash mid-append: the ledger's last line is a JSON fragment.
+  fs.appendFileSync(path.join(tmp, ".faif/context-feedback.jsonl"), "{\"schemaVersion\":1,\"task\":\"Fix fixture task\",\"outc\n");
+  const r = run("context-engine.js", ["Fix fixture task", "--project", tmp, "--json"]);
+  assert.equal(r.status, 0, "a corrupt advisory line must not take the context engine down: " + r.stderr);
+  const context = JSON.parse(r.stdout);
+  assert.equal(context.feedback.observations, 1, "the readable record still counts");
+  assert.equal(context.feedback.unreadable, 1, "the skipped line is reported, not silent");
 });
 
 test("agent registry exposes capabilities and deterministic health policy", () => {
@@ -5193,6 +5318,50 @@ test("causal evidence refuses a state file it cannot read", () => {
   assert.equal(absent.status, 0, absent.stdout + absent.stderr);
   assert.match(absent.stdout, /"status": "PASS"/, absent.stdout);
 });
+
+// Sixth instance of the silent-drop family, and the same shape as its siblings:
+// `readJsonl` flatMap/catch drops unparseable event lines before `validate`
+// reaches them, so a runtime-events file whose every line was garbage produced
+// nodes 0, edges 0 and a clean PASS — a graph validator certifying an event log
+// it could not read. Windowing legitimately drops the oldest lines past
+// `eventLimit`, so only the shortfall inside the window counts.
+test("causal evidence validate fails on event lines it cannot read", () => {
+  const graph = require(path.join(SCRIPTS, "validation-intel.js")).causalEvidenceGraph;
+  const fixture = (events) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "faif-causal-events-"));
+    fs.mkdirSync(path.join(root, ".faif"), { recursive: true });
+    if (events !== null) fs.writeFileSync(path.join(root, ".faif", "runtime-events.jsonl"), events);
+    return root;
+  };
+  const good = JSON.stringify({ type: "runtime.start", task: "fix dropdown", at: "2026-01-01T00:00:00.000Z" }) + "\n";
+  const truncated = '{ "type": "runtime.st\n';
+
+  const absent = fixture(null);
+  const absentReport = graph.validate(absent);
+  assert.equal(absentReport.unreadableRecords, 0, "no event log is not an unreadable event log");
+  assert.equal(absentReport.status, "PASS", "an absent event log stays a clean PASS");
+
+  const healthy = fixture(good);
+  const healthyReport = graph.validate(healthy);
+  assert.equal(healthyReport.status, "PASS", "a readable event log still passes: " + JSON.stringify(healthyReport));
+  assert.equal(healthyReport.unreadableRecords, 0);
+
+  const allUnreadable = fixture(truncated);
+  const bad = graph.validate(allUnreadable);
+  assert.equal(bad.status, "FAIL", "an event log with no readable line must not validate as PASS");
+  assert.equal(bad.unreadableRecords, 1);
+  assert.ok(bad.problems.some((p) => /runtime event line\(s\) are unreadable JSON/.test(p)),
+    `the shortfall must be named: ${JSON.stringify(bad.problems)}`);
+
+  const mixed = fixture(good + truncated);
+  const mixedReport = graph.validate(mixed);
+  assert.equal(mixedReport.status, "FAIL", "one unreadable line is enough to fail the log");
+  assert.equal(mixedReport.unreadableRecords, 1);
+  assert.equal(mixedReport.events, 1, "the intact event still counts");
+
+  for (const root of [absent, healthy, allUnreadable, mixed]) fs.rmSync(root, { recursive: true, force: true });
+});
+
 // --- The archive readers keep the last `maxRecords` entries as a deliberate
 // --- bound, but the summary reported only that window and presented it as the
 // --- total. With 1500 records on disk the report read `indexEntries: 1000`,
@@ -5548,6 +5717,31 @@ test("replication validate fails when result lines exist that it cannot read", (
   assert.equal(mixedReport.records, 1, "the intact record is still counted");
 
   for (const root of [absent, healthy, allUnreadable, mixed]) fs.rmSync(root, { recursive: true, force: true });
+});
+
+// The large fixture previously shipped without a test because reproducing it
+// through the CLI produced output big enough to truncate and the assertions
+// went flaky. Loaded in-process the report is small and deterministic: 2000
+// readable records must validate PASS, keep the 1000-record bound, and admit
+// the file is windowed rather than presenting the window as the corpus.
+test("replication reconciliation validates the large fixture as a bounded window", () => {
+  const rep = require(path.join(SCRIPTS, "replication.js")).workerResultReconciliation;
+  const cfg = require(path.join(ROOT, "config", "worker-result-reconciliation-v2.json"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "faif-repl-large-"));
+  fs.mkdirSync(path.join(root, cfg.root), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, "tests", "fixtures", "large-replication.jsonl"), path.join(root, cfg.root, cfg.resultFile));
+
+  const r = rep.validate(root);
+  assert.equal(r.status, "PASS", `the fixture must validate: ${JSON.stringify(r.problems.slice(0, 3))}`);
+  assert.equal(r.unreadableRecords, 0, "a fixture written for this test has nothing unreadable");
+  assert.equal(r.records, cfg.maxRecords, "the bound itself must be applied: " + JSON.stringify({ records: r.records }));
+  assert.equal(r.recordsOnDisk, 2000, "the true size must be reported: " + JSON.stringify({ recordsOnDisk: r.recordsOnDisk }));
+  assert.equal(r.windowed, true, "a partial read must be labelled as one");
+
+  // The window is not the corpus: 1000 of 2000 records were checked.
+  assert.ok(r.records < r.recordsOnDisk, "checked records must be fewer than the file holds");
+
+  fs.rmSync(root, { recursive: true, force: true });
 });
 
 // A budget that was never measured is not a budget that was respected. Both

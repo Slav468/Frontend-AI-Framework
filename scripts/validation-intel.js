@@ -72,6 +72,12 @@ const causalEvidenceGraph = (() => {
 const CONFIG = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config', 'causal-evidence-v2.json'), 'utf8'));
 function hash(s) { return crypto.createHash('sha256').update(String(s)).digest('hex').slice(0, 12); }
 function readJsonl(file) { if (!fs.existsSync(file)) return []; return fs.readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean).slice(-CONFIG.eventLimit).flatMap(x => { try { return [JSON.parse(x)]; } catch { return []; } }); }
+// Non-blank event lines actually on disk. Same shape as attribution/experiment/
+// replication: the reader keeps the last `eventLimit` entries as a bound, so a
+// count without this can only be the window. Sixth instance of the silent-drop
+// family — a line inside the window that does not parse never reaches validate,
+// and a log whose every record was unreadable validated as PASS with 0 nodes.
+function lineCount(file) { try { return fs.readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean).length; } catch { return 0; } }
 function node(id, type, label, data = {}) { return { id, type, label: String(label || id).slice(0, 300), data }; }
 function build(project) {
   const events = readJsonl(path.join(project, '.faif', 'runtime-events.jsonl'));
@@ -103,7 +109,12 @@ function build(project) {
   return { schemaVersion: 1, engine: CONFIG.engine, generatedAt: new Date().toISOString(), nodes: [...nodes.values()], edges, summary: { nodes: nodes.size, edges: edges.length, tasks: [...nodes.values()].filter(n => n.type === 'task').length, changes: [...nodes.values()].filter(n => n.type === 'change').length, validations: [...nodes.values()].filter(n => n.type === 'validation').length, regressions: [...nodes.values()].filter(n => n.type === 'regression').length, tests: [...nodes.values()].filter(n => n.type === 'test').length, preventions: [...nodes.values()].filter(n => n.type === 'prevention').length } };
 }
 function save(project, report) { const dir = path.join(project, CONFIG.root); fs.mkdirSync(dir, { recursive: true }); const file = path.join(dir, CONFIG.graphFile); fs.writeFileSync(file, JSON.stringify(report, null, 2) + '\n'); return file; }
-function validate(project) { const r = build(project), ids = new Set(r.nodes.map(n => n.id)), problems = []; for (const e of r.edges) { if (!ids.has(e.from) || !ids.has(e.to)) problems.push('edge references missing node'); if (!CONFIG.causalLabels.includes(e.evidence)) problems.push(`unknown evidence label: ${e.evidence}`); } return { status: problems.length ? 'FAIL' : 'PASS', nodes: r.nodes.length, edges: r.edges.length, problems }; }
+function validate(project) { const eventsFile = path.join(project, '.faif', 'runtime-events.jsonl'); const r = build(project), ids = new Set(r.nodes.map(n => n.id)), problems = []; for (const e of r.edges) { if (!ids.has(e.from) || !ids.has(e.to)) problems.push('edge references missing node'); if (!CONFIG.causalLabels.includes(e.evidence)) problems.push(`unknown evidence label: ${e.evidence}`); } const rows = readJsonl(eventsFile); const onDisk = lineCount(eventsFile);
+// Windowing legitimately drops the oldest lines past eventLimit, so only the
+// shortfall inside the window counts — the same rule as attribution.validate.
+const unreadable = Math.max(0, Math.min(onDisk, CONFIG.eventLimit) - rows.length);
+if (unreadable > 0) problems.push(`${unreadable} of ${onDisk} runtime event line(s) are unreadable JSON`);
+return { status: problems.length ? 'FAIL' : 'PASS', nodes: r.nodes.length, edges: r.edges.length, events: rows.length, eventsOnDisk: onDisk, eventLimit: CONFIG.eventLimit, unreadableRecords: unreadable, windowed: onDisk > rows.length, problems }; }
 function main(args) { const project = path.resolve((args.find(a => a.startsWith('--project=')) || '').slice(10) || process.cwd()); const r = (() => { try { return build(project); } catch (error) { console.error(error.message); process.exit(1); } })(); if (args.includes('--save')) console.log(`graph: ${save(project, r)}`); else console.log(JSON.stringify(r, null, 2)); if (args.includes('--validate')) { const v = validate(project); console.log(JSON.stringify(v, null, 2)); if (v.status === 'FAIL') process.exit(1); } }
 
 return {main, build, save, validate };})();
@@ -120,8 +131,16 @@ function stateFile(project) { return path.join(rootDir(project), CONFIG.stateFil
 function historyFile(project) { return path.join(rootDir(project), CONFIG.historyFile); }
 function readHistory(project) {
   const f = historyFile(project); if (!fs.existsSync(f)) return [];
-  return fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(Boolean).map(x => { try { return JSON.parse(x); } catch { return null; } }).filter(Boolean).slice(-CONFIG.maxHistory);
+  // Window first, then parse — the same order as attribution.read: the bound
+  // applies to the last `maxHistory` non-blank lines on disk, so a garbage line
+  // inside the window stays counted as a shortfall instead of falling out of
+  // the parse-filter before the window is taken.
+  return fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(Boolean).slice(-CONFIG.maxHistory).map(x => { try { return JSON.parse(x); } catch { return null; } }).filter(Boolean);
 }
+// Non-blank history lines actually on disk. Seventh instance of the silent-drop
+// family: without this, validate looped only over lines it could parse and a
+// history whose every record was unreadable passed with observations 0.
+function historyLineCount(f) { try { return fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(Boolean).length; } catch { return 0; } }
 function record(project, event) {
   fs.mkdirSync(rootDir(project), { recursive: true });
   fs.appendFileSync(historyFile(project), JSON.stringify({ at: new Date().toISOString(), ...event }) + '\n');
@@ -147,10 +166,16 @@ function recommend(project, profiles = []) {
 }
 function build(project, profiles = []) { return recommend(project, profiles); }
 function validate(project) {
+  const f = historyFile(project);
   const history = readHistory(project);
   const problems = [];
   for (const h of history) if (!Array.isArray(h.profiles) || !h.outcome) problems.push('malformed adaptive validation event');
-  return { status: problems.length ? 'FAIL' : 'PASS', observations: history.length, problems };
+  // Windowing legitimately drops the oldest lines past maxHistory, so only the
+  // shortfall inside the window counts — the same rule as attribution.validate.
+  const onDisk = historyLineCount(f);
+  const unreadable = Math.max(0, Math.min(onDisk, CONFIG.maxHistory) - history.length);
+  if (unreadable > 0) problems.push(`${unreadable} of ${onDisk} history line(s) are unreadable JSON`);
+  return { status: problems.length ? 'FAIL' : 'PASS', observations: history.length, maxHistory: CONFIG.maxHistory, observationsOnDisk: onDisk, unreadableRecords: unreadable, windowed: onDisk > history.length, problems };
 }
 function main(args) {
   const projectArg = args.find(a => a.startsWith('--project='));
@@ -214,12 +239,24 @@ const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'validation-
 const registry = require('./regression').regressionRegistry;
 
 function walk(dir) { if (!fs.existsSync(dir)) return []; const out=[]; for (const e of fs.readdirSync(dir,{withFileTypes:true})) { const p=path.join(dir,e.name); if(e.isDirectory()) out.push(...walk(p)); else if(e.name.endsWith('.md')) out.push(p); } return out; }
-function fm(file) { const t=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n'); const m=t.match(/^---\n([\s\S]*?)\n---\n/); const f={}; if(m) for(const line of m[1].split('\n')) { const x=line.match(/^(\w+):\s*(.*)$/); if(x) f[x[1]]=x[2].replace(/^['"]|['"]$/g,''); } return {file,text:t,title:(t.match(/^#\s+(.+)$/m)||[])[1]||path.basename(file,'.md'),frontmatter:f}; }
-function decisions(root) { return walk(path.join(root,CONFIG.memoryRoot,'decisions')).map(fm).filter(x=>x.frontmatter.status==='active'); }
+function fm(file) {
+  let t;
+  try { t = fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n'); }
+  catch (error) { return {file, text:'', title: path.basename(file,'.md'), frontmatter:{}, unreadable: true, reason: `read failed (${error.message})`}; }
+  const m = t.match(/^---\n([\s\S]*?)\n---(\n|$)/);
+  // A file that opens with `---` but never closes the block is an unreadable
+  // decision, not an absent one: the active filter drops it silently and the
+  // report reads 0 policies either way. A file without frontmatter intent
+  // (README) stays a document, not a broken decision.
+  if (/^---(\n|$)/.test(t) && !m) return {file, text: t, title: (t.match(/^#\s+(.+)$/m)||[])[1]||path.basename(file,'.md'), frontmatter:{}, unreadable: true, reason: 'frontmatter is never closed'}; const f={}; if(m) for(const line of m[1].split('\n')) { const x=line.match(/^(\w+):\s*(.*)$/); if(x) f[x[1]]=x[2].replace(/^['"]|['"]$/g,''); } return {file,text:t,title:(t.match(/^#\s+(.+)$/m)||[])[1]||path.basename(file,'.md'),frontmatter:f}; }
+function decisionRecords(root) { return walk(path.join(root,CONFIG.memoryRoot,'decisions')).map(fm); }
 function build(root) {
   const reg=registry.buildRegistry(root);
+  const records=decisionRecords(root);
+  const unreadable=records.filter(x=>x.unreadable);
+  const active=records.filter(x=>!x.unreadable && x.frontmatter.status==='active');
   const policies=[];
-  for(const d of decisions(root)) {
+  for(const d of active) {
     if(d.frontmatter.confidence && d.frontmatter.confidence !== CONFIG.minDecisionConfidence) continue;
     const profiles=registryProfiles(d).slice(0,CONFIG.maxProfilesPerPolicy);
     if(profiles.length) policies.push({id:`decision:${d.frontmatter.id||path.basename(d.file)}`,source:path.relative(root,d.file),type:'decision',profiles,reason:`Accepted decision: ${d.title}`});
@@ -229,14 +266,17 @@ function build(root) {
   }
   const merged=new Map();
   for(const p of policies) { const key=p.profiles.slice().sort().join('|'); const existing=merged.get(key); if(existing) { existing.sources=[...(Array.isArray(existing.sources)?existing.sources:[existing.sources]),...(Array.isArray(p.sources)?p.sources:[p.sources])].slice(0,10); existing.reasons=[...(existing.reasons||[existing.reason]),p.reason]; } else merged.set(key,{...p,reasons:[p.reason]}); }
-  return {schemaVersion:1,engine:CONFIG.engine,generatedAt:new Date().toISOString(),policies:[...merged.values()].slice(0,CONFIG.maxPolicies),summary:{acceptedDecisions:decisions(root).filter(d=>!d.frontmatter.confidence||d.frontmatter.confidence===CONFIG.minDecisionConfidence).length,recurringRegressions:reg.regressions.filter(x=>x.recurring).length,policies:merged.size}};
+  return {schemaVersion:1,engine:CONFIG.engine,generatedAt:new Date().toISOString(),policies:[...merged.values()].slice(0,CONFIG.maxPolicies),summary:{acceptedDecisions:active.filter(d=>!d.frontmatter.confidence||d.frontmatter.confidence===CONFIG.minDecisionConfidence).length,recurringRegressions:reg.regressions.filter(x=>x.recurring).length,policies:merged.size,unreadableDecisionFiles:unreadable.length,unreadableFiles:unreadable.map(x=>path.relative(root,x.file))}};
 }
 function registryProfiles(d) {
   const hay=`${d.title} ${d.text}`.toLowerCase(); const map={authentication:/auth|login|logout|session|permission|role|middleware/,routing:/route|router|navigation|redirect|middleware/,forms:/form|input|select|dropdown|validation/,state:/state|store|zustand|redux|context|cache/,api:/api|fetch|request|endpoint|mutation/,ui:/component|button|modal|render|accessib/,styling:/css|scss|style|tailwind|responsive|layout/};
   const p=[]; for(const [k,re] of Object.entries(map)) if(re.test(hay)) p.push(k); return p.length?p:['regression'];
 }
 function save(root, report) { const dir=path.join(root,CONFIG.stateRoot); fs.mkdirSync(dir,{recursive:true}); fs.writeFileSync(path.join(dir,CONFIG.policyFile),JSON.stringify(report,null,2)+'\n'); return path.join(dir,CONFIG.policyFile); }
-function validate(root) { const r=build(root); const problems=[]; for(const p of r.policies) if(!p.profiles.length) problems.push(`policy ${p.id} has no profiles`); return {status:problems.length?'FAIL':'PASS',policies:r.policies.length,problems}; }
+// Unreadable decision files are a failure, not a smaller corpus: absent and
+// unreadable are different facts, and PASS over a file that could not be read
+// certifies a decision that was never seen.
+function validate(root) { const r=build(root); const problems=[]; for(const p of r.policies) if(!p.profiles.length) problems.push(`policy ${p.id} has no profiles`); for(const f of r.summary.unreadableFiles) problems.push(`${f}: decision file could not be read (frontmatter is never closed)`); return {status:problems.length?'FAIL':'PASS',policies:r.policies.length,unreadableDecisionFiles:r.summary.unreadableDecisionFiles,problems}; }
 function main(args){const root=path.resolve((args.find(a=>a.startsWith('--project='))||'').slice(10)||process.cwd()); const command=args[0]||'build'; const report=build(root); if(command==='validate'){console.log(JSON.stringify(validate(root),null,2)); return;} if(args.includes('--save')) save(root,report); console.log(JSON.stringify(report,null,2));}
 
 return {main,build,save,validate,registryProfiles};})();

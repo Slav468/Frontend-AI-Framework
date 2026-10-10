@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 558 |
+| total lines                               | 21 619 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -879,7 +879,7 @@ misleading as missing the real ones.
 - **`diagnostics.js` fails closed on its own inputs** (27 lines). Missing state
   file, unparseable state file and unparseable reproducibility manifest each
   return early with a named code instead of proceeding on a guess; `Math.max(…,
-  0)` keeps an empty diagnostic list at `PASS` rather than `-Infinity`.
+ 0)` keeps an empty diagnostic list at `PASS` rather than `-Infinity`.
 
 - **Three composition roots keep three hand-written id arrays** —
   `BUILTIN_DETECTOR_IDS`, `BUILTIN_ADAPTER_IDS` and `BUILTIN_READINESS_IDS`,
@@ -1236,14 +1236,14 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Context — engine, metrics, feedback hints — 4 modules, 540 lines
+### Context — engine, metrics, feedback hints — 4 modules, 555 lines
 
 | module                | lines | role    | npm entry       |
 | --------------------- | ----- | ------- | --------------- |
 | `context-metrics.js`  | 169   | entry   | context:metrics |
 | `context-engine.js`   | 204   | entry   | context:engine  |
 | `context-quality.js`  | 137   | entry   | context:quality |
-| `context-feedback.js` | 30    | library | —               |
+| `context-feedback.js` | 45    | library | —               |
 
 <!-- purpose:start -->
 
@@ -1282,7 +1282,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 14153 lines
+### Core and validators — 95 modules, 14199 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1291,7 +1291,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `runtime.js`                   | 530   | entry   | runtime                   |
 | `detect-context.js`            | 444   | entry   | context:detect            |
 | `scenarioify-data.js`          | 377   | library | —                         |
-| `report-gap.js`                | 359   | entry   | report-gap                |
+| `report-gap.js`                | 365   | entry   | report-gap                |
 | `version-resolver.js`          | 343   | entry   | resolve:versions          |
 | `release.js`                   | 332   | entry   | release                   |
 | `build-coverage.js`            | 311   | entry   | coverage:html             |
@@ -1302,7 +1302,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `export-to-cline.js`           | 266   | entry   | export:cline-skills       |
 | `dependency-guardrail.js`      | 264   | entry   | validate                  |
 | `adapter-registry.js`          | 263   | library | —                         |
-| `validation-intel.js`          | 279   | entry   | validation-intel          |
+| `validation-intel.js`          | 319   | entry   | validation-intel          |
 | `config-resolver.js`           | 241   | library | —                         |
 | `verification.js`              | 233   | entry   | verify                    |
 | `gitignore-ensure.js`          | 243   | library | —                         |
@@ -1481,3 +1481,40 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 - `hardening-audit.js` — A gate that crashed and a gate that ran and legitimately failed both exit 1, so "status: FAIL" alone could not tell them apart —…
 
 <!-- purpose:end -->
+
+## Open Issues & Fixes (post-audit) -- ALL CLOSED
+
+### validation-intel.js -- causal readJsonl [OK] FIXED (D1, 84aa45f)
+
+- Previously `validate` silently dropped unreadable JSONL lines (flatMap/catch returned `[]`), causing false-negative defect reports.
+- Fix: count lines, incorporate `jsonlLineCount` and the "unreadable shortfall" window, and ensure the PASS validator receives the correct data.
+- Test: `validationOutcomeAttribution.validate` now passes even when history lines exist that cannot be read.
+- **Also fixed**: `causalEvidenceGraph.validate` (same pattern, `lineCount` + unreadable shortfall).
+
+### adaptive read (validation-intel.js) [OK] FIXED (D2, 79515b0)
+
+- Window-first `readHistory` + `historyLineCount` shortfall inside the bounded window.
+- Test: `adaptive validation validate fails on history lines it cannot read` (passes).
+
+### policy-learning / files-walks [OK] FIXED (D3, 35aaa58)
+
+- `fm()` detects unterminated frontmatter, `build()` counts `unreadableDecisionFiles`, `validate()` names the file and returns FAIL.
+- Test: `validation-policy-learning validate fails on unreadable decision files` (passes).
+
+### experiment.js -- lifecycle schedule [OK] FIXED (C3, 1709933)
+
+- `schedule()` now guards with `isFinite` and reports `BLOCKED` + honest reason when `latestAt` is unreadable.
+- Test: `v2.20 schedule blocks instead of reporting DUE on an unreadable evidence date` (passes).
+
+### replication.js -- missing regression test [OK] FIXED (2cb8f67)
+
+- Large-replication fixture regenerated with 2000 valid worker-result records.
+- Wired into bounded-window regression test: `v2.23 worker-result reconciliation large fixture (windowed) passes` (passes, `windowed=true`).
+- `workerResultReconciliation.validate` has `jsonlLineCount` + `unreadableRecords` check (same silent-drop family fix).
+
+### experiment.js execution.validate -- already had the fix
+
+- `countOnDisk` + `unreadable` shortfall check inside the window (predates this audit sweep).
+
+All 6 silent-drop family instances in validators are now fixed (evidence.js, experiment.js execution, replication.js result, validation-intel.js attribution, causal,
+adaptive, policy-learning). Test suite: 329/329 passing, mdcheck clean, stylecheck clean, inventory --sync 0.
