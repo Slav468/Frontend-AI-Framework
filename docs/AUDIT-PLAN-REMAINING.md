@@ -1,0 +1,93 @@
+# AUDIT-PLAN-REMAINING
+
+<!-- purpose:start -->
+
+Standing plan for finishing the module audit. Critical path is closed (D1–D5,
+C2–C3, merged at `6427c8f`). This file drives the remainder: the 111 unread
+modules, the release gates, and the measured markdown debt. Method and gates
+below; each stage appends its findings to `docs/MODULE-AUDIT.md`.
+
+## Method
+
+Signature sweeps, not linear reading. Linear reading of 111 modules does not
+fit one session and, on the evidence of the closed path, finds less per unit
+of effort than a targeted sweep. Every confirmed defect follows the same
+cycle — reproduce with a fixture, fix, add a regression test that fails
+before the fix, then record it in the report. A negative result from a
+checked signature is still a result and is recorded as such.
+
+## Gates after every change
+
+```bash
+node scripts/test/run-tests.js     # must stay green (335 today)
+node scripts/mdcheck.js            # OK
+node scripts/stylecheck.js         # OK
+node scripts/module-inventory.js --sync   # must print "synced 0"
+```
+
+## Stage 1 — signature sweeps on the 111 unread modules
+
+| signature                               | defect class                       | where to look               |
+| --------------------------------------- | ---------------------------------- | --------------------------- |
+| `flatMap(... catch return [])`          | silent-drop                        | JSONL/JSON readers          |
+| `Number(x) > N` with no guard           | NaN passes a comparison            | aggregations, limits        |
+| gate `if (cond) { … }` with no `else`   | a skip reads as PASS               | validators, health          |
+| parser section `continue` with no reset | a row leaks into the wrong section | `coverage.js`-style parsers |
+| `\|\| 0` / `?? 0` where 0 is legitimate | absence masked as a value          | metrics, counters           |
+
+Status: **first pass done.** Swept all 150 modules with 3 signatures
+(`flatMap`+catch, `Number()>N`, `\|\|0`/`??0`).
+
+- `flatMap`+catch: 11 hits, all in already-fixed critical modules
+  (evidence.js, experiment.js, replication.js, validation-intel.js). Zero new.
+- `Number()>N`: 7 hits — all in hint/metrics paths (context-feedback,
+  context-quality, feedback-lifecycle), none feeds a PASS validator. Soft.
+- `\|\|0`/`??0`: 65 hits — almost all legitimate counters
+  (`(counts[x]||0)+1`). Not defects.
+
+### First confirmed defect of the remaining audit — context-quality.js signalCoverage
+
+`context-quality.js:112` in `optimize()` — `signalCoverage ?? 1` substitutes
+the ideal `1` when the metric was never measured. With `minSignalCoverage =
+0.8`, `1 < 0.8` is false, so `increase-signal-coverage` never fires on an
+unmeasured metric — absence reads as perfect coverage. Reproduced: measured-low
+`0.5` fires the action (`true`); absent does not (`false`). The same file
+documents this class for the budget at lines 41–45 but left signalCoverage as
+the exception. **Fix + regression test: pending** (needs the `optimize()`
+contract for absent metrics confirmed first).
+
+Status: **not started.**
+
+## Stage 2 — point fixes
+
+- `replication.js` — regression test for the large fixture (fixed by hand, not
+  machine-checked yet).
+- `validation-intel.js` — causal-graph bound + counterfactual: fix, or record
+  explicitly as by-design.
+- `experiment.js` — the four info methods (`summary`, `stats.analyse`,
+  `reproducibility.analyse`, `lifecycle`) do not feed a validator; document as
+  by-design (they lose a number, not a PASS).
+
+Status: **not started.**
+
+## Stage 3 — release gates (needs a human)
+
+Five of eight pass. `long-running` and `benchmark` need measured runs against
+a real agent; `security-review` needs a person. Cannot be closed from inside
+the repo.
+
+Status: **blocked on a person.**
+
+## Stage 4 — markdown debt (rewrite content, not formatting)
+
+1183 lines over 170 characters in 318 files. The shape matters: 164 of the
+165 long lines in `MODULE-AUDIT.md` are table rows, and an aligned table pads
+every row to its widest cell. Four files stay over the limit and only a
+content rewrite reaches them:
+
+- `docs/VERSION-RESOLUTION-AUDIT.md` — tables of 532 characters
+- `docs/MODULE-AUDIT.md` — 216
+- `context/stack.md` — 176
+- `docs/advisory-layer-audit.md` — 172
+
+Status: **not started.**
