@@ -1445,6 +1445,27 @@ test("report-gap.js --resolve marks an open entry resolved", () => {
   assert.match(text, /\*\*Status\*\*: resolved/);
 });
 
+test("report-gap.js --resolve of a closed entry reports failure and never closes the next one", () => {
+  const tmp = makeTmp();
+  const gapFile = path.join(tmp, "gaps.md");
+  const env = { ...process.env, FAIF_GAPS_FILE: gapFile };
+  const first = run("report-gap.js", ["--add", "First task", "missing-one"], { cwd: ROOT, env });
+  assert.equal(first.status, 0);
+  const id = first.stdout.match(/GAP-\d{8}-\d{3}/)[0];
+  const second = run("report-gap.js", ["--add", "Second task", "missing-two"], { cwd: ROOT, env });
+  assert.equal(second.status, 0);
+  // Resolve the first entry once (success), then again. The second call must
+  // fail loudly: before the fix it searched past this entry for "Status: open",
+  // found the SECOND entry's status, closed it and reported success.
+  assert.equal(run("report-gap.js", ["--resolve", id], { cwd: ROOT, env }).status, 0);
+  const again = run("report-gap.js", ["--resolve", id], { cwd: ROOT, env });
+  assert.equal(again.status, 1, "re-resolving a closed entry must exit 1");
+  assert.match(again.stderr, /No open gap found/);
+  const text = fs.readFileSync(gapFile, "utf8");
+  const secondSection = text.slice(text.indexOf("Second task"));
+  assert.match(secondSection, /\*\*Status\*\*: open/, "the next entry must still be open");
+});
+
 test("onboard.js parses and builds a stack.md template without answers", () => {
   const tmp = makeTmp();
   const r = run("onboard.js", [tmp], { cwd: ROOT, input: "\n\n\n\n\n\n\n", encoding: "utf8" });

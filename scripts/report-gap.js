@@ -113,6 +113,11 @@ function resolveGap(id) {
   const marker = "## " + id + " —";
   const idx = text.indexOf(marker);
   if (idx === -1) return false;
+  // The status search must stop at this entry's own end. Searching to EOF meant
+  // re-resolving an already-resolved entry found the NEXT entry's "open" status
+  // and silently closed that one instead — reported success, wrong record.
+  const next = text.indexOf("\n## ", idx + marker.length);
+  const section = text.slice(idx, next === -1 ? text.length : next + 1);
   // Entries write "- **Status**: open" (markdown bold), may also be
   // plain "Status: open" if hand-edited. Support both.
   const variants = [
@@ -120,9 +125,10 @@ function resolveGap(id) {
     { find: "Status: open", replace: "Status: resolved" },
   ];
   for (const v of variants) {
-    const si = text.indexOf(v.find, idx);
+    const si = section.indexOf(v.find);
     if (si !== -1) {
-      const updated = text.slice(0, si) + v.replace + text.slice(si + v.find.length);
+      const at = idx + si;
+      const updated = text.slice(0, at) + v.replace + text.slice(at + v.find.length);
       fs.writeFileSync(file, updated, "utf8");
       return true;
     }
