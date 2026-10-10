@@ -91,3 +91,48 @@ content rewrite reaches them:
 - `docs/advisory-layer-audit.md` — 172
 
 Status: **not started.**
+
+## Progress — Stage 1, pass 1 (signature sweep over all 150 modules)
+
+Done on branch `audit/remaining-modules`. Method: read the producer, reproduce
+on the real path, only then claim. Outcome: **0 active defects this pass** —
+everything that looked like a defect is latent defence or needs the caller
+checked (next pass).
+
+- `flatMap` + catch (silent-drop) — 11 hits, all in already-fixed critical
+  modules; 0 new.
+- `Number() > N` without guard — 7 hits, hint/metrics paths, none feeds a PASS
+  gate; soft.
+- `|| 0` / `?? 0` — 65 hits, almost all legit counter defaults like
+  `(counts[x] || 0) + 1`; not defects.
+
+### Negative result — `context-quality.js` `signalCoverage ?? 1` (line 112)
+
+Looked like the documented "absence reads as a good value" class. **Not a
+defect:**
+
+- `context-metrics.js` always returns numbers (lines 106/112/115/118/124) — it
+  never emits `undefined`. My first reproduction used a synthetic `{}` that the
+  producer never produces (same off-path-fixture error the whole audit warns
+  about).
+- `?? 1` mirrors producer line 115 (`domainSignals.length ? … : 1`) — both
+  branches converge to 1.
+- `hard = Number(budget.hard \|\| 35000)` (line 95) is always a number, so the
+  `hard ? … : 0` ternaries (lines 96, 106) are unreachable and "no budget reads
+  as 0% used" never happens on the real path. `budgetMeasured` in `evaluate()`
+  is therefore correct.
+
+Whole `context-metrics → context-quality` chain is clean on the real path.
+
+### Next pass — 9 `readJson → null` callers
+
+All standard helpers; a false PASS is only possible where the caller does not
+distinguish `null` ("missing/corrupt") from "empty = ok". Needs per-caller
+reading:
+
+`dependency-intel.js:18`, `repo-intel.js:17`, `reproducibility.js:11,13`,
+`runtime.js:132`, `runtime-integrity.js:15`, `security-review-preflight.js:13`,
+`verification.js:35`, `benchmark-matrix.js:112`.
+
+Also noted: `context-metrics.js:96` `sizeRatio` is a dead variable (computed,
+never returned) — cosmetic, not touched.
