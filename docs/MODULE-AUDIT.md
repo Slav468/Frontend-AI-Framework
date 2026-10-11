@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 149    |
-| total lines                               | 21 634 |
+| total lines                               | 21 648 |
 | npm entry points                          | 87     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1287,7 +1287,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 14214 lines
+### Core and validators — 95 modules, 14228 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1324,7 +1324,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `refscheck.js`                 | 182   | entry   | validate                  |
 | `rework-loop.js`               | 157   | entry   | verify:loop               |
 | `workspace-check.js`           | 149   | entry   | validate                  |
-| `release-readiness.js`         | 140   | entry   | release:readiness         |
+| `release-readiness.js`         | 146   | entry   | release:readiness         |
 | `config-adapter-contract.js`   | 137   | library | —                         |
 | `module-inventory.js`          | 438   | library | —                         |
 | `experiment.js`                | 153   | entry   | experiment                |
@@ -1359,7 +1359,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `config-adapter-copilot.js`    | 45    | library | —                         |
 | `risk.js`                      | 44    | entry   | risk                      |
 | `config-adapter-registry.js`   | 42    | library | —                         |
-| `security-audit.js`            | 42    | entry   | security:audit            |
+| `security-audit.js`            | 50    | entry   | security:audit            |
 | `dependency-intel.js`          | 41    | entry   | dependencies:intel        |
 | `faif-cli.js`                  | 41    | entry   | faif                      |
 | `security-review-preflight.js` | 41    | entry   | security:review-preflight |

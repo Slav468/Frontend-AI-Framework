@@ -3830,6 +3830,24 @@ test('P10 security audit is offline and exposes only static findings', () => {
   assert.equal(r.findings.some(x => x.severity === 'ERROR'), false);
 });
 
+// Precision, not weakening: `shell: true` is a finding only on a code line. A
+// comment that names it (to prohibit it) or a document that explains the rule
+// is not a usage, and flagging those trained readers to ignore the WARN — which
+// is why six of seven findings were false positives. This pins both directions:
+// a real code usage is still caught, and a comment/doc naming it is not.
+test('P10 security audit flags a real shell:true in code, not a comment or a doc naming it', () => {
+  const root = makeTmp();
+  fs.writeFileSync(path.join(root, 'real.js'),
+    "const { spawnSync } = require('child_process');\nspawnSync('npm', { shell: true });\n");
+  fs.writeFileSync(path.join(root, 'commented.js'),
+    "const cp = require('child_process');\n// we never pass shell: true here\nmodule.exports = {};\n");
+  fs.writeFileSync(path.join(root, 'policy.md'),
+    '# Policy\n\nNever use `shell: true` with child_process.\n');
+  const r = securityAudit.audit(root);
+  const shell = r.findings.filter(x => x.rule === 'SHELL_TRUE_REVIEW').map(x => x.file);
+  assert.deepEqual(shell, ['real.js'], 'only the real code usage is flagged');
+});
+
 test('P10 hardening commands are wired in package scripts', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   for (const name of ['resources:check', 'security:audit', 'integration', 'hardening:audit']) {

@@ -30,7 +30,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const packageManager = require('./package-manager');
 
 const ROOT = path.resolve(__dirname, '..');
 const CONFIG_REL = path.join('config', 'release-gates-v1.json');
@@ -41,7 +41,13 @@ function loadGates() {
 }
 
 function runCommand(command) {
-  const r = spawnSync(command, { cwd: ROOT, shell: true, encoding: 'utf8', timeout: 1800000 });
+  // Gate commands are `npm <verb> [script]`. Windows cannot spawn the npm shim
+  // without a shell, and FAIF's execution contract is shell-free, so resolve the
+  // command through package-manager (node <npm-cli.js> …) exactly as the other
+  // gates do. See scripts/package-manager.js.
+  const parts = command.trim().split(/\s+/);
+  const [pm, ...args] = parts;
+  const r = packageManager.run(pm, args, { cwd: ROOT, encoding: 'utf8', timeout: 1800000 });
   if (r.error) return { ok: false, code: null, reason: r.error.message };
   return { ok: r.status === 0, code: r.status, reason: r.status === 0 ? 'exit 0' : `exit ${r.status}` };
 }
