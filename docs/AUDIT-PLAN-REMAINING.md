@@ -4,8 +4,9 @@
 
 Standing plan for finishing the module audit. Critical path is closed (D1–D5,
 C2–C3, merged at `6427c8f`). This file drives the remainder: the 111 unread
-modules, the release gates, and the measured markdown debt. Method and gates
-below; each stage appends its findings to `docs/MODULE-AUDIT.md`.
+modules and the release gates. The "markdown debt" that once stood as Stage 4
+was measured and found not to exist (see Stage 4). Method and gates below;
+each stage appends its findings to `docs/MODULE-AUDIT.md`.
 
 ## Method
 
@@ -45,18 +46,18 @@ Status: **first pass done.** Swept all 150 modules with 3 signatures
 - `\|\|0`/`??0`: 65 hits — almost all legitimate counters
   (`(counts[x]||0)+1`). Not defects.
 
-### First confirmed defect of the remaining audit — context-quality.js signalCoverage
+### First suspected defect of the remaining audit — context-quality.js signalCoverage
 
-`context-quality.js:112` in `optimize()` — `signalCoverage ?? 1` substitutes
-the ideal `1` when the metric was never measured. With `minSignalCoverage =
-0.8`, `1 < 0.8` is false, so `increase-signal-coverage` never fires on an
-unmeasured metric — absence reads as perfect coverage. Reproduced: measured-low
-`0.5` fires the action (`true`); absent does not (`false`). The same file
-documents this class for the budget at lines 41–45 but left signalCoverage as
-the exception. **Fix + regression test: pending** (needs the `optimize()`
-contract for absent metrics confirmed first).
+`context-quality.js:112` in `optimize()` — `signalCoverage ?? 1` looked like it
+substitutes the ideal `1` when the metric was never measured. With
+`minSignalCoverage = 0.8`, `1 < 0.8` is false, which would make
+`increase-signal-coverage` never fire on an unmeasured metric.
 
-Status: **not started.**
+> **Resolved: not a defect.** See *Negative result — `context-quality.js`
+> `signalCoverage ?? 1`* under Progress below. `context-metrics.js` never emits
+> `undefined` (lines 106/112/115/118/124 all return numbers), `?? 1` mirrors the
+> producer's own `domainSignals.length ? … : 1` (line 115), and the reproduction
+> that fired used a synthetic `{}` the producer never produces. No fix, no test.
 
 ## Stage 2 — point fixes
 
@@ -101,19 +102,23 @@ the repo.
 
 Status: **blocked on a person.**
 
-## Stage 4 — markdown debt (rewrite content, not formatting)
+## Stage 4 — markdown debt (measured: does not exist)
 
-1183 lines over 170 characters in 318 files. The shape matters: 164 of the
-165 long lines in `MODULE-AUDIT.md` are table rows, and an aligned table pads
-every row to its widest cell. Four files stay over the limit and only a
-content rewrite reaches them:
+Originally counted as 1183 lines over 170 characters in 318 files. The shape
+was said to matter — 164 of the 165 long lines in `MODULE-AUDIT.md` are table
+rows — with four files needing a content rewrite. That premise was checked
+against the source and is **false**:
 
-- `docs/VERSION-RESOLUTION-AUDIT.md` — tables of 532 characters
-- `docs/MODULE-AUDIT.md` — 216
-- `context/stack.md` — 176
-- `docs/advisory-layer-audit.md` — 172
+- `.markdownlint.json` already sets `MD013.tables: false`, so **every** long
+  line here is a table row and is exempt by policy. Repo-wide `markdownlint`
+  returns `MD013` count 0.
+- The project's own `mdcheck.js` is clean on all four files.
+- An attempt to "repack" two tables (`context/stack.md`,
+  `docs/advisory-layer-audit.md`) to shorten them broke `MD060` column
+  alignment (17 errors, enforced by `mdcheck.js`) and was reverted — exactly
+  the evidence that these lines are not debt but exempt table rows.
 
-Status: **not started.**
+Status: **closed as N/A — no debt exists; no work remains.**
 
 ## Progress — Stage 1, pass 1 (signature sweep over all 150 modules)
 
