@@ -54,8 +54,8 @@ function expectation(gate) {
   if (gate.id === 'benchmark') {
     return 'run the real baseline/FAIF benchmark; a harness exists under benchmarks/ but is not wired as a gate command';
   }
-  if (gate.id === 'long-running') {
-    return 'run the long-running runtime integration against a real host agent';
+  if (gate.id === 'long-running-live-soak') {
+    return 'run a multi-hour live session against a real host agent (Cline/Cursor); this cannot run in CI';
   }
   return 'no command configured';
 }

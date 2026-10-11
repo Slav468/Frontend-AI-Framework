@@ -31,7 +31,13 @@
     },
     {
       "id": "long-running",
-      "description": "Long-running runtime integration with a real host agent",
+      "command": "npm run runtime:long-run",
+      "description": "Deterministic long-running runtime-semantics harness: lock ownership, RUNTIME_BUSY contention, timeout boundary, clean completion, lock release, integrity manifest. No real coding agent is invoked.",
+      "blocking": true
+    },
+    {
+      "id": "long-running-live-soak",
+      "description": "Multi-hour live session against a real host agent (Cline/Cursor). Cannot run in CI; a human runs it before release.",
       "blocking": true,
       "requiresExternalAgent": true
     },
