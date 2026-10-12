@@ -2,10 +2,10 @@
 name: Component Testing
 description: Test React components through user behavior with React Testing Library — queries by role/name, async interactions, and resisting testing-library
 anti-patterns.
-tier: core
 tags:
   - testing
   - react
+tier: core
 ---
 
 # Component Testing

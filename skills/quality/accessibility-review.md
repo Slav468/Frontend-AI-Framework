@@ -4,6 +4,7 @@ description: Audit UI for WCAG-grade accessibility — semantics, keyboard, focu
 tags:
   - quality
   - accessibility
+tier: core
 ---
 
 # Accessibility Review

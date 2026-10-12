@@ -2,7 +2,6 @@
 name: Create Route Handler
 description: Build a Next.js route handler (route.ts) with input validation, correct status codes, auth checks and caching semantics — following
 templates/nextjs/route-handler.md.
-tier: core
 tags:
   - nextjs
 ---

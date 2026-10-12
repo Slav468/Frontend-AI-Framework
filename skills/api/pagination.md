@@ -1,7 +1,6 @@
 ---
 name: Pagination
 description: Implement list pagination end-to-end — URL-driven page state, stable sorting, correct totals/edges, and back-button behavior that shows the same page.
-tier: core
 tags:
   - api
 ---

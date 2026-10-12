@@ -3,6 +3,7 @@ name: Type Review
 description: Review TypeScript for real type safety — sound boundaries, honest types (no unsound casts), discriminated unions and generic usage that earns its complexity.
 tags:
   - typescript
+tier: core
 ---
 
 # Type Review

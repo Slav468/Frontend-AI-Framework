@@ -1,6 +1,7 @@
 ---
 name: Skill: Add Runtime Validation
 description: Add Runtime Validation — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
+
 ---
 
 # Skill: Add Runtime Validation

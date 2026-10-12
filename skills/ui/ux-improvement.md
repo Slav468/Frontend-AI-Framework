@@ -1,6 +1,7 @@
 ---
 name: Skill: Propose UX Improvements
 description: Propose UX Improvements — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
+
 ---
 
 # Skill: Propose UX Improvements

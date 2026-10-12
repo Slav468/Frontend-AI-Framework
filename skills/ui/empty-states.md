@@ -2,7 +2,6 @@
 name: Empty States
 description: Design the "nothing here" moments — no data vs no results vs first use vs error-adjacent — each with orientation and a next action, never a bare blank
 region.
-tier: core
 tags:
   - ui
 ---

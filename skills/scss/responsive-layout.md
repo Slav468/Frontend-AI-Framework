@@ -2,7 +2,6 @@
 name: Responsive Layout
 description: Implement modern adaptive layouts using CSS container queries, fluid typography, CSS Grid and mobile-first breakpoints. Improves the canonical
 `responsive-layout` skill with concrete techniques.
-tier: core
 tags:
   - scss
 ---

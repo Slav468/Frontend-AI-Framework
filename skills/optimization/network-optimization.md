@@ -1,6 +1,7 @@
 ---
 name: Network Optimization
 description: Cut request cost — batching, caching, compression, HTTP priorities, waterfalls — diagnosed from the network tab, fixed at the cause.
+tier: core
 tags:
   - optimization
 ---

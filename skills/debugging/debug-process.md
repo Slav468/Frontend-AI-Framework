@@ -1,6 +1,8 @@
 ---
 name: Skill: General Debugging Process
 description: General Debugging Process — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
+tier: core
+
 ---
 
 # Skill: General Debugging Process
