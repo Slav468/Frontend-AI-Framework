@@ -1,7 +1,6 @@
 ---
 name: Authentication
 description: Integrate an auth flow (login, session, token refresh, logout) with secure token storage, refresh races handled and every UI state covered.
-tier: core
 tags:
   - api
   - security

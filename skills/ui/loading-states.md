@@ -2,7 +2,6 @@
 name: Loading States
 description: Design loading honestly — skeletons matching layout, per-region progress, button-level pending, stale-while-revalidate — so waiting is legible and nothing
 jumps.
-tier: core
 tags:
   - ui
 ---

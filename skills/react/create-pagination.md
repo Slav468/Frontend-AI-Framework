@@ -1,6 +1,7 @@
 ---
 name: Skill: Create Pagination
 description: Create Pagination — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
+
 ---
 
 # Skill: Create Pagination

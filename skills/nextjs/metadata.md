@@ -2,7 +2,6 @@
 name: Metadata
 description: Define per-route metadata (title, description, OG/Twitter, canonical, robots) via the Metadata API — unique per page, generated from real data, verified in
 the built HTML.
-tier: core
 tags:
   - nextjs
   - seo

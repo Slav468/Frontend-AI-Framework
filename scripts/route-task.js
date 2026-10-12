@@ -272,9 +272,15 @@ function selectTaskSkills(trigger, task, alreadyLoaded, taskType) {
   const positive = scored.filter(x => x.score > 0);
   const pool = positive.length ? positive : scored;
   const core = pool.filter(x => x.tier === "core");
-  const extended = complexityForTask(task) === "high"
-    ? pool.filter(x => x.tier !== "core").slice(0, CONFIG.tiering?.maxExtendedSkillsPerTrigger || 3)
-    : [];
+  // An extended skill is pulled when the task reads as complex OR when it sits
+  // in the active skill group for this trigger. Group membership is the real
+  // specificity signal — a short but unambiguous task ("Create a React
+  // component" + src/Button.tsx) still names its domain — whereas word count is
+  // only a proxy and must not gate a grouped skill out.
+  const high = complexityForTask(task) === "high";
+  const extended = pool
+    .filter(x => x.tier !== "core" && (high || groupRefs.has(x.ref)))
+    .slice(0, CONFIG.tiering?.maxExtendedSkillsPerTrigger || 3);
   return [...core, ...extended].slice(0, 6).map(x => x.ref);
 }
 

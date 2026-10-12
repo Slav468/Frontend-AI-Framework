@@ -4,6 +4,7 @@ description: Write generics that earn their complexity — inference first, cons
 theater.
 tags:
   - typescript
+tier: core
 ---
 
 # Design Generics

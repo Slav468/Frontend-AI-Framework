@@ -27,8 +27,16 @@ function audit(root=ROOT) {
     for (const p of patterns) {
       if (p.re.test(text)) findings.push({ severity:'ERROR', rule:p.id, file:rel });
     }
-    if (/child_process/.test(text) && /shell:\s*true/.test(text) && !/runtime\.js$/.test(rel)) {
-      findings.push({ severity:'WARN', rule:'SHELL_TRUE_REVIEW', file:rel });
+    // `shell: true` is a finding only in executable code. A comment that names
+    // it (to prohibit it) or a document that explains the rule is not a usage;
+    // flagging those is a false positive that trains readers to ignore the WARN.
+    // So strip line comments and apply this rule to code files only — the same
+    // comment-stripping the repo's own guard uses in agent-fallback-security.
+    if (/\.(js|mjs|cjs)$/.test(rel) && !/runtime\.js$/.test(rel)) {
+      const code = text.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
+      if (/child_process/.test(code) && /shell:\s*true/.test(code)) {
+        findings.push({ severity:'WARN', rule:'SHELL_TRUE_REVIEW', file:rel });
+      }
     }
   }
   // Every finding names the canonical document that defines the rule it violates.

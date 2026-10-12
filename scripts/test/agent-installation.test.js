@@ -29,10 +29,10 @@ test('global Cline install exports only core skills and stamps global scope', ()
   const r = spawnSync(process.execPath, [INSTALL, 'cline', '--global'], { cwd: ROOT, env: envFor(tmp), encoding: 'utf8' });
   assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
   const skills = path.join(tmp, '.cline', 'skills');
-  const core = fs.readFileSync(path.join(ROOT, 'skills', 'api', 'authentication.md'), 'utf8');
-  assert.ok(fs.existsSync(path.join(skills, 'authentication', 'SKILL.md')));
+  const core = fs.readFileSync(path.join(ROOT, 'skills', 'markdown', 'format-markdown.md'), 'utf8');
+  assert.ok(fs.existsSync(path.join(skills, 'format-markdown', 'SKILL.md')));
   assert.match(core, /tier: core/);
-  assert.equal(fs.existsSync(path.join(skills, 'network-optimization', 'SKILL.md')), false);
+  assert.equal(fs.existsSync(path.join(skills, 'deployment-review', 'SKILL.md')), false);
   const stamp = JSON.parse(fs.readFileSync(path.join(tmp, '.cline', 'agent-version.json'), 'utf8'));
   assert.equal(stamp.installationScope, 'global');
   assert.equal(stamp.globalSkillTier, 'core');

@@ -4,6 +4,7 @@ description: Type-safe testing in TypeScript — type assertions in tests, mock 
 tags:
   - typescript
   - testing
+tier: core
 ---
 
 # Testing TypeScript

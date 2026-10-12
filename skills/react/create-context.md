@@ -1,7 +1,6 @@
 ---
 name: Create Context
 description: Build a React context that solves one ambient problem — stable value identity, typed hook, no provider-nesting sprawl — following templates/react/context.md.
-tier: core
 tags:
   - react
 ---

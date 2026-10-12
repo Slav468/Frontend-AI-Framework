@@ -1,6 +1,7 @@
 ---
 name: Dead Code Review
 description: Find and remove unreachable, unused and commented-out code with evidence — every removal backed by a search, every "maybe used" case verified, not guessed.
+tier: core
 tags:
   - quality
 ---

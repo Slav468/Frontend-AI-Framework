@@ -1,6 +1,8 @@
 ---
 name: Skill: Debug a Performance Issue
 description: Debug a Performance Issue — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
+
+tier: core
 ---
 
 # Skill: Debug a Performance Issue

@@ -2,9 +2,9 @@
 name: Analyze Project
 description: Build a verified map of an unfamiliar codebase — stack, structure, conventions, entry points, gotchas — recorded into context files so the next task starts
 warm.
-tier: core
 tags:
   - architecture
+tier: core
 ---
 
 # Analyze Project

@@ -14,6 +14,88 @@ const policyIndex = require('./policy-index');
 const contextQuality = require('./context-quality');
 const configResolver = require('./config-resolver');
 const ROOT = path.resolve(__dirname, '..');
+
+// Load agent skills configuration. Canonical file: config/agent-skills.json
+// (committed, ships with the framework); .faif/config/agent-skills.json is an
+// optional per-host override on top of it.
+function loadAgentSkillsConfig(projectRoot) {
+  const candidates = [
+    path.join(projectRoot, '.faif', 'config', 'agent-skills.json'),
+    path.join(projectRoot, 'config', 'agent-skills.json'),
+  ];
+  for (const configPath of candidates) {
+    if (!fs.existsSync(configPath)) continue;
+    try {
+      return JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    } catch (e) {
+      // Invalid file: fall through to the next candidate / default.
+    }
+  }
+  // Return default minimal config if not found
+  return { core: [], profiles: {}, compose: {}, activation: { auto: [], onDemand: [] } };
+}
+
+// Resolve skills for a given task and profile.
+// Skill names are canonical cat/name (matching route-task.skillGroups).
+// hostBuiltins + profile.host are host-agent skills (not repo files), always
+// present in the host, so they are unioned in unconditionally.
+function resolveSkills(skillsConfig, task, profile = 'react-agent', taskType = 'create') {
+  const core = skillsConfig.core || [];
+  const profileNames = skillsConfig.compose?.[profile] || [];
+  const profiles = skillsConfig.profiles || {};
+
+  let profileSkills = [];
+  let profileHost = [];
+  for (const p of profileNames) {
+    if (p === 'core') {
+      // Already included in core
+      continue;
+    }
+    const profileData = profiles[p];
+    if (profileData?.add) {
+      profileSkills = profileSkills.concat(profileData.add);
+    }
+    if (profileData?.host) {
+      profileHost = profileHost.concat(profileData.host);
+    }
+  }
+
+  // Host built-in skills are always present (not tiered/installed), so they are
+  // unioned in regardless of profile.
+  const hostSkills = [...new Set([...(skillsConfig.hostBuiltins || []), ...profileHost])];
+
+  // Add auto-activation skills
+  const autoSkills = skillsConfig.activation?.auto || [];
+
+  // Add on-demand skills that match task keywords (config key is "on-demand";
+  // "onDemand" kept as a tolerated alias). Keyword keys are canonical cat/name.
+  const onDemandSkills = skillsConfig.activation?.["on-demand"] || skillsConfig.activation?.onDemand || [];
+  const taskLower = task.toLowerCase();
+  const matchedOnDemand = onDemandSkills.filter(skill => {
+    const keywords = {
+      'optimization/performance-audit': ['performance', 'perf', 'optimize', 'slow', 'производитель', 'медлен'],
+      'optimization/core-web-vitals': ['cwv', 'lcp', 'inp', 'cls', 'web vitals', 'core web vitals'],
+      'ui/accessibility-audit': ['accessibility', 'a11y', 'aria', 'доступност', 'скринридер'],
+      'testing/e2e-playwright': ['e2e', 'playwright', 'end-to-end', 'e2e test'],
+      'react/debug-react': ['debug react', 'react devtools', 'component tree'],
+      'debugging/root-cause-analysis': ['root cause', '5 whys', 'why', 'причин', 'rca']
+    };
+    return keywords[skill]?.some(kw => taskLower.includes(kw)) ?? false;
+  });
+
+  const allSkills = [...new Set([...core, ...profileSkills, ...autoSkills, ...matchedOnDemand, ...hostSkills])];
+
+  return {
+    core,
+    profile: profileNames,
+    profileSkills,
+    auto: autoSkills,
+    onDemand: matchedOnDemand,
+    host: hostSkills,
+    resolved: allSkills,
+    count: allSkills.length
+  };
+}
 const args = process.argv.slice(2);
 const json = args.includes('--json');
 const taskParts = [];
@@ -181,6 +263,12 @@ const context = {
   // plus the rule family each technology routes to. Unknown stays unknown.
   versions: versionResolver.contextBlock(versionResolver.resolve(projectRoot)),
   configuration: { agentId, status: configuration.status, errors: configuration.errors, added: configurationAdded },
+  // Agent skills configuration
+  skills: (() => {
+    const skillsConfig = loadAgentSkillsConfig(projectRoot);
+    const profile = agentId || 'react-agent';
+    return resolveSkills(skillsConfig, task, profile, route.taskType);
+  })(),
 };
 context.metrics = calculateMetrics(context);
 const qualityConfig = contextQuality.loadConfig(projectRoot);

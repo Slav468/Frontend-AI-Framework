@@ -166,13 +166,15 @@ npm run export:cline-skills -- --stats   # разбивка по категор�
 
 **Тиры (tier).** У скилла есть необязательное поле frontmatter `tier:`
 (`core` | `extended`, по умолчанию `extended`). Экспорт в глобальный home по
-умолчанию берёт только core-тир (64 скилла), чтобы UI оставался обозримым;
-полный набор — флагом `--tier all` (или `FAIF_EXPORT_TIER=all` при установке):
+умолчанию берёт только core-тир, чтобы UI оставался обозримым; полный набор —
+флагом `--tier all` (или `FAIF_EXPORT_TIER=all` при установке). Актуальное
+число core/extended — через `--stats`, а не из этого текста:
 
 ```bash
-npm run export:cline-skills -- --global          # только core (64)
-npm run export:cline-skills -- --global --tier all  # все 161
-npm run export:cline-skills -- --tier extended   # только extended
+npm run export:cline-skills -- --stats            # разбивка по категориям и тирам
+npm run export:cline-skills -- --global           # только core
+npm run export:cline-skills -- --global --tier all  # все
+npm run export:cline-skills -- --tier extended    # только extended
 ```
 
 ### Что именно копируется

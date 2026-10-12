@@ -4,6 +4,7 @@ description: Replace ARIA-div widgets with native HTML interactive elements — 
 tags:
   - html
   - accessibility
+tier: core
 ---
 
 # Native Interactive Elements

@@ -1,7 +1,6 @@
 ---
 name: Create Layout
 description: Build a Next.js App Router layout — minimal by default, correct nesting/streaming, root-level globals only — following templates/nextjs/layout.md.
-tier: core
 tags:
   - nextjs
 ---

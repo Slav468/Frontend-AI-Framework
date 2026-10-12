@@ -4,6 +4,7 @@ description: Patterns for writing secure JavaScript — XSS prevention, CSP, inp
 tags:
   - javascript
   - security
+tier: core
 ---
 
 # Security Best Practices

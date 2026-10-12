@@ -169,11 +169,15 @@ npm run export:cline-skills -- --stats   # breakdown by category and tier
 
 **Tiers.** Each skill carries an optional frontmatter field `tier:`
 (`core` | `extended`, default `extended`). An export to the global home
-takes only the core tier by default (64 skills) to keep the UI navigable;
-the full set — with `--tier all` (or `FAIF_EXPORT_TIER=all` on install):
+takes only the core tier by default to keep the UI navigable; the full set —
+with `--tier all` (or `FAIF_EXPORT_TIER=all` on install). For the live
+core/extended counts, use `--stats` rather than a number written here:
 
 ```bash
-npm run export:cline-skills -- --global          # core only (64)
+npm run export:cline-skills -- --stats             # breakdown by category and tier
+npm run export:cline-skills -- --global            # core only
+npm run export:cline-skills -- --global --tier all # everything
+npm run export:cline-skills -- --tier extended     # extended only
 npm run export:cline-skills -- --global --tier all  # all 161
 npm run export:cline-skills -- --tier extended   # extended only
 ```

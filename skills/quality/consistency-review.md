@@ -2,6 +2,7 @@
 name: Consistency Review
 description: Review a changeset for consistency with the codebase — patterns, naming, structure, error handling — so the codebase stays one codebase, not many authors'
 styles.
+tier: core
 tags:
   - quality
 ---
