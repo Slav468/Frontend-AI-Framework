@@ -30,7 +30,7 @@ commands. Load only the relevant slice — not the whole framework.
 | `context.yaml` | — | context, understand the project, clarify, requirements | context policies, init/sync/context commands |
 | `debugging.yaml` | — | debug, bug, fix, error, не работает, ошибка, regression | `general/senior-mindset`, debugging skills (process, root-cause, debug-explainer), frontend-mentor persona |
 | `forms.yaml` | `*form*.tsx`, `**/forms/**` | form, validation, submit, zod, react-hook-form | `ui/forms`, `react/create-form`, a11y + ui standards |
-| `git.yaml` | — | commit, branch, rebase, merge, git, PR | git policies/rules, `git/git` standard, PR workflow |
+| `git.yaml` | — | commit, branch, rebase, merge, git, PR | git policies/rules, `git/git` standard + `git/git` skill, PR workflow |
 | `html.yaml` | `*.html` | HTML, semantic, markup, разметка, layout | `ui/html`, a11y rule, html/* skills (semantic layout, forms, native interactive) |
 | `javascript.yaml` | `*.js` | JavaScript, vanilla, DOM, event, делегирование, localStorage, fetch | `frontend/javascript`, js/* skills (dom-performance, vanilla-patterns, browser-apis) |
 | `markdown.yaml` | `*.md`, `*.markdown` | markdown, README, docs | markdown policy/rule, `markdown/format-markdown`, `/write-markdown` |
