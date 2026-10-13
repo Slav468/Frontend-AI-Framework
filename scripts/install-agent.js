@@ -9,8 +9,9 @@
 //      personas, workflows, playbooks, checklists, commands, triggers, context)
 //      into the adapter's layout, overwriting framework-owned paths but NEVER
 //      deleting files it does not own (user-authored rules survive an upgrade);
-//   2. for "cline": also runs export-to-cline.js to sync skills to ~/.cline/skills/
-//      (always, both --global and per-project).
+//   2. for "cline" GLOBAL installs: also runs export-to-cline.js to sync skills
+//      to ~/.cline/skills/ (project installs never touch the global catalog;
+//      project-specific skills stay in .faif and runtime context).
 //   3. writes a version stamp (<adapter-root>/agent-version.json) with the
 //      framework version, git sha and per-destination file counts — the input
 //      for `doctor.js` to detect stale or broken installs.
@@ -124,9 +125,9 @@ function gitSha() {
 
 function runExportSkills(args) {
   // Cline reads skills only from the global home (~/.cline/skills/), never
-  // per-project — so the export targets the global home on every install
-  // (matching this file's header promise). Default tier for a global export
-  // is "core"; pass FAIF_EXPORT_TIER=all to override.
+  // per-project — so a GLOBAL install exports there. Project installs never
+  // touch the global catalog (matching this file's header promise). Default
+  // tier for a global export is "core"; pass FAIF_EXPORT_TIER=all to override.
   const skillsHome = resolveAgentHome("cline", { global: true });
   const skillsDir = path.join(skillsHome, "skills");
   console.log(`exporting skills to ${skillsDir}`);
@@ -150,6 +151,19 @@ function runExportSkills(args) {
 
 function main() {
   const args = parseArgs(process.argv);
+  if (process.argv.includes('--help') || process.argv.includes('-h')) {
+    console.log(
+      `Usage: node install-agent.js <agent> [targetDir] [--global]\n` +
+      `  <agent>         one of: ${Object.keys(AGENTS).join(", ")}\n` +
+      `  [targetDir]     project directory for per-project installs (default: cwd)\n` +
+      `  --global, -g    install to agent HOME (~/.cline, ~/.claude, etc.)\n` +
+      `  --scope=global|project|both   alternative to --global / --both\n` +
+      `  --both          run the global install, then the project install\n` +
+      `  --mode=full|lite  install profile (default: full)\n` +
+      `  --cwd=<dir>     project directory (alternative to targetDir)`
+    );
+    process.exit(0);
+  }
   const wantsBoth = process.argv.includes('--both') || process.argv.includes('--scope=both');
   const scopeArg = process.argv.find(arg => arg.startsWith('--scope='));
   if (wantsBoth) {
