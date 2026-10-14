@@ -139,6 +139,8 @@ current directory.
 ```bash
 npm run install:cline                  # layers → <project>/.cline/ (isolated)
 npm run install:cline -- --global      # layers → ~/.cline/ (one copy for all projects)
+npm run install:cursor                 # layers → <project>/.cursor/ + skills → <project>/.cursor/skills/
+npm run install:cursor -- --global     # layers → $CURSOR_HOME, skills → ~/.cursor/skills/ (core)
 ```
 
 - **per-project** — rules and workflows are isolated inside the project; use
@@ -148,6 +150,11 @@ npm run install:cline -- --global      # layers → ~/.cline/ (one copy for all 
   `rules/` (with `policies` → `rules/policies`), `workflows/` and skills in
   the UI format. The remaining layers (`context`, `personas`, `standards`,
   etc.) install per-project or come from the repository.
+- **Cursor** — a per-project install additionally exports every skill in the
+  native Agent Skills format into `<project>/.cursor/skills/`; a global
+  install exports the core tier into `~/.cursor/skills/` (the root Cursor
+  scans on every platform — `CURSOR_HOME` is not used for skills: it names
+  the user-data directory, `%APPDATA%/Cursor` by default on Windows).
 
 The install path is resolved by priority: CLI flag → environment variable →
 platform default. Environment variables: `CLINE_HOME`, `CLAUDE_HOME`,
@@ -181,6 +188,25 @@ npm run export:cline-skills -- --tier extended     # extended only
 npm run export:cline-skills -- --global --tier all  # all 161
 npm run export:cline-skills -- --tier extended   # extended only
 ```
+
+### Exporting skills to Cursor
+
+Cursor reads skills in the open Agent Skills format (`agentskills.io`) from
+`<project>/.cursor/skills/<category>/<name>/SKILL.md` and `~/.cursor/skills/`,
+walking the root recursively — category folders are supported. `install:cursor`
+runs the conversion automatically: per-project → all tiers into
+`<project>/.cursor/skills/`, global → the core tier into `~/.cursor/skills/`.
+Manual run and options:
+
+```bash
+npm run export:cursor-skills               # all skills → ~/.cursor/skills/
+npm run export:cursor-skills -- --dry-run  # preview without writing
+npm run export:cursor-skills -- --global   # core tier only
+npm run export:cursor-skills -- --prune    # drop stale FAIF exports
+```
+
+`--prune` removes only directories carrying the FAIF export marker — skills
+you wrote yourself in the same root are never touched.
 
 ### What exactly gets copied
 
@@ -434,9 +460,12 @@ but not every task deserves the same model:
 | `npm run validate`                         | all 14 content + policy validators in one command                                                    |
 | `npm run validate:fast`                    | blocking release gate — the same 14 validators (`scripts/validate-parallel.js`)                      |
 | `npm run validate:cline`                   | refscheck for the cline layout                                                                       |
+| `npm run validate:cursor`                  | refscheck for the cursor layout                                                                      |
 | `npm run install:agent -- <adapter> [dir]` | install the framework into an agent's project                                                        |
 | `npm run install:cline [-- --global]`      | Cline install (+ automatic export; `--global` exports the core tier only)                            |
+| `npm run install:cursor [-- --global]`     | Cursor install (+ automatic export in the Agent Skills format; global exports the core tier)         |
 | `npm run export:cline-skills`              | convert skills to the Cline UI format (`--dry-run`, `--stats`, `--tier core\|extended\|all`)         |
+| `npm run export:cursor-skills`             | convert skills to the Agent Skills format (`--dry-run`, `--stats`, `--tier`, `--prune`)              |
 | `npm run context:detect`                   | auto-fill `context/stack.md` from the project's `package.json`                                       |
 | `npm run report-gap`                       | interactively record a skill/rule gap into `docs/gaps.md`                                            |
 | `npm run onboard`                          | stack interview for a new project → `context/stack.md` (then `detect-context --deep`)                |

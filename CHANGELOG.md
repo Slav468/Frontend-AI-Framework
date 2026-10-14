@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.7.0 (unreleased)
+
+### Added — first-class Cursor installation
+
+- **`install:cursor` / `export:cursor-skills` / `validate:cursor`** — the dedicated npm surface Cline
+  already had (`install:cline`, `export:cline-skills`, `validate:cline`), backed by a new `cursor`
+  layout in `scripts/refscheck.js` (`policies` → `rules/policies`, `commands` → `commands`).
+- **`scripts/export-to-cursor.js`** converts the canonical skills into the Agent Skills format Cursor
+  discovers: `<skills-root>/<category>/<slug>/SKILL.md`, `name` == folder, YAML-safe `description`,
+  same `--global/--tier/--dry-run/--stats/--prune` flags as the Cline exporter. Two differences are
+  deliberate: `--prune` removes only directories carrying the FAIF export marker (a user's own skills
+  in the same root survive — the Cline exporter prunes every unknown dir), and duplicate file names
+  across categories are disambiguated to `<category>-<slug>` instead of silently shadowing a skill.
+- **A Cursor install now exports skills natively.** Per-project → every tier into
+  `<project>/.cursor/skills/`; `--global` → core tier into `~/.cursor/skills/`, the root Cursor scans
+  on every platform (`CURSOR_HOME` deliberately stays out of it — on Windows it names the user-data
+  directory, not the skills root). The raw `skills/` layer is never copied for Cursor
+  (`adapter-registry.skipLayersPerProject`), mirroring the Cline contract.
+
+### Fixed — a `--global` install wrote its runtime bootstrap into the current directory
+
+For claude/codex/cursor/gemini the layers and the stamp went to the agent home while the bootstrap
+went to whatever directory the command happened to run in — one global install split across two
+trees, and a random project gaining a `.cursor/rules/` file it never asked for. The bootstrap now
+targets the destination root for every adapter, with a project-shaped spec dir flattened to `rules/`
+in the home (the treatment Cline already had).
+
 ## 1.6.1 (2026-09-29)
 
 ### Fixed → a test suite that could never fail

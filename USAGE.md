@@ -135,6 +135,8 @@ npm run doctor /путь/к/вашему/проекту/.cline
 ```bash
 npm run install:cline                  # слои → <проект>/.cline/ (изолированно)
 npm run install:cline -- --global      # слои → ~/.cline/ (одна копия на все проекты)
+npm run install:cursor                 # слои → <проект>/.cursor/ + скиллы → <проект>/.cursor/skills/
+npm run install:cursor -- --global     # слои → $CURSOR_HOME, скиллы → ~/.cursor/skills/ (core)
 ```
 
 - **per-project** — правила и workflows изолированы в проекте; подходит, когда
@@ -144,6 +146,11 @@ npm run install:cline -- --global      # слои → ~/.cline/ (одна коп
   `rules/` (вместе с `policies` → `rules/policies`), `workflows/` и скиллы
   в UI-формате. Остальные слои (`context`, `personas`, `standards` и т.д.)
   ставятся per-project или берутся из репозитория.
+- **Cursor** — per-project установка дополнительно экспортирует все скиллы в
+  нативный формат Agent Skills в `<проект>/.cursor/skills/`; глобальная —
+  core-тир в `~/.cursor/skills/` (каталог, который Cursor сканирует на всех
+  платформах; `CURSOR_HOME` для скиллов не используется — это каталог
+  user-data, на Windows по умолчанию `%APPDATA%/Cursor`).
 
 Путь установки резолвится по приоритету: CLI-флаг → ENV-переменная →
 платформенный default. ENV-переменные: `CLINE_HOME`, `CLAUDE_HOME`,
@@ -176,6 +183,25 @@ npm run export:cline-skills -- --global           # только core
 npm run export:cline-skills -- --global --tier all  # все
 npm run export:cline-skills -- --tier extended    # только extended
 ```
+
+### Экспорт скиллов в Cursor
+
+Cursor читает скиллы в открытом формате Agent Skills (`agentskills.io`) из
+`<проект>/.cursor/skills/<категория>/<имя>/SKILL.md` и `~/.cursor/skills/`,
+проходя каталог рекурсивно — категории-папки поддержаны. `install:cursor`
+запускает конвертацию автоматически: per-project — все тиры в
+`<проект>/.cursor/skills/`, global — core-тир в `~/.cursor/skills/`.
+Ручной запуск и опции:
+
+```bash
+npm run export:cursor-skills               # все скиллы → ~/.cursor/skills/
+npm run export:cursor-skills -- --dry-run  # предпросмотр без записи
+npm run export:cursor-skills -- --global   # только core
+npm run export:cursor-skills -- --prune    # убрать устаревшие экспорты FAIF
+```
+
+`--prune` удаляет только каталоги с FAIF-маркером экспорта — собственные
+скиллы пользователя в этом же каталоге не затрагиваются.
 
 ### Что именно копируется
 
@@ -432,9 +458,12 @@ npm run verify:dependencies   # гейт: менялись ли зависимо
 | `npm run validate`                           | все 14 валидаторов одной командой                                                              |
 | `npm run validate:fast`                      | blocking-гейт релиза — те же 14 валидаторов (`scripts/validate-parallel.js`)                   |
 | `npm run validate:cline`                     | refscheck для cline-раскладки                                                                  |
+| `npm run validate:cursor`                    | refscheck для cursor-раскладки                                                                 |
 | `npm run install:agent -- <adapter> [dir]`   | установить фреймворк в проект агента                                                           |
 | `npm run install:cline [-- --global]`        | установка для Cline (+ автоэкспорт core в глобальный home; `--global` — плюс слои в home)      |
+| `npm run install:cursor [-- --global]`       | установка для Cursor (+ автоэкспорт скиллов в формате Agent Skills; global — core-тир)         |
 | `npm run export:cline-skills`                | конвертация скиллов в формат Cline UI (`--dry-run`, `--stats`, `--tier core\|extended\|all`)   |
+| `npm run export:cursor-skills`               | конвертация скиллов в формат Agent Skills (`--dry-run`, `--stats`, `--tier`, `--prune`)        |
 | `npm run context:detect`                     | авто-заполнение `context/stack.md` из `package.json` проекта                                   |
 | `npm run report-gap`                         | интерактивно зафиксировать пробел скилла/правила в `docs/gaps.md`                              |
 | `npm run onboard`                            | интервью по стеку нового проекта → `context/stack.md` (`detect-context --deep` после)          |
