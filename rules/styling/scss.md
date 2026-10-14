@@ -100,6 +100,17 @@ name. (The same applies to any custom property fed from a variable or function.)
 - **Use `%` placeholder selector** for styles meant only for `@extend` — never create classes solely for extension.
 - **Create subset extendable classes** (namespace declarations) for grouped variants: `%card.blue`, `%card.red`.
 
+## Build gate: SCSS compiles only on build
+
+`lint`, `tsc` and unit tests do **not** compile SCSS. Token typos, missing
+mixins and bad `@use` paths surface only on `npm run build` — green
+lint/test means nothing for styles.
+
+- After creating or editing any `*.module.scss`, run `npm run build` as the
+  SCSS gate before declaring done.
+- See also `policies/behavior/verification-before-completion.md`: the gate
+  that compiles the change is the gate that counts.
+
 ## File Naming and Imports
 
 - **All imported SCSS file names must start with `_`** (underscore) — signals a partial that doesn't compile to standalone CSS.

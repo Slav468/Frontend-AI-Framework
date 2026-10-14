@@ -17,6 +17,30 @@ File/folder organization for larger SCSS codebases.
 - Abstracts never produce CSS output directly — only variables/mixins/functions.
 - Component partials should be usable independent of page context.
 
+## CSS Modules invariant: no global selectors inside `*.module.scss`
+
+Turbopack rejects any CSS Module that contains a pure (global) selector:
+`Selector * is not pure. Pure selectors must contain at least one local class
+or id`. A `base/reset` partial full of bare selectors (`*`, `a`, `button`,
+`img`) therefore breaks the build the moment it is `@use`d inside a module.
+
+- `base/reset` (and any partial with bare element selectors) is loaded
+  **only globally** — once, through the root layout into `global.scss`.
+  Never `@use` it inside a `*.module.scss`.
+- Inside `*.module.scss` only local classes are allowed. Shared values arrive
+  via `@use 'abstracts'` (variables/mixins/functions — no CSS output), never
+  via a partial that emits selectors.
+
+```scss
+// BROKEN — reset's `*` poisons the module, Turbopack fails with "not pure"
+@use 'base/reset';
+.card { ... }
+
+// CORRECT — module stays local, reset already applies globally
+@use 'abstracts' as *;
+.card { ... }
+```
+
 ## Variables with Fallbacks
 
 Canonical rule lives in `rules/styling/scss.md` — do not restate it here, so the
