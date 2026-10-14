@@ -54,6 +54,16 @@ skill is the hands-on sequence that applies them.
    whether the operation is additive (merge) or history-rewriting
    (rebase/amend). State what is explicitly out of scope before the first
    `git add`.
+
+   **Task-branch decomposition.** For a task with logical parts: one branch
+   for the whole task, one commit per part, PR at the end —
+   `branch-per-task + commit-per-part + PR-at-end`. Create the branch first,
+   split the task into reviewable parts, land each part as its own commit
+   (gates before the commit), push the branch only when the whole task is
+   done, then open the PR via `workflows/release/pull-request.md`.
+   Never push half a task to the default branch, never squash distinct parts
+   into one commit.
+
 6. **Implement mechanically and conservatively.**
    - Stage explicitly — paths, not a blanket `git add -A` — and re-read the
      staged diff before writing the message.

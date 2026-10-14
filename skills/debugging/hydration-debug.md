@@ -27,6 +27,24 @@ checkpoints below inside each step.
 - Confirm root cause with evidence (profiler, network trace, snapshot) before fixing.
 - Fix the smallest slice; add a regression guard (test or check).
 
+## Hydration triage order
+
+A hydration mismatch is not always a code bug. Diagnose in this order:
+
+1. **Browser extensions first.** Attributes injected into `<body>` before React
+   hydrates (`cz-shortcut-listen` from ColorZilla, `grammarly-*`, password
+   managers) produce a false mismatch on clean code. Re-check in incognito /
+   with extensions disabled before touching the code.
+2. **Non-deterministic render next.** `Date.now()`, `Math.random()`, locale or
+   timezone formatting, `typeof window` branches, invalid HTML nesting
+   (`<p>` inside `<p>`, `<div>` inside `<span>`).
+3. **Only then the component tree.** If 1–2 are excluded, the mismatch is real:
+   server/client props diverge — fix the data, not the symptom.
+
+`suppressHydrationWarning` is a last resort and belongs only on the narrow
+element that truly differs (never blanket-applied to `<body>` to hide an
+extension inject).
+
 ## Done-when
 
 - Reproduction + root cause stated; fix verified to remove the symptom; regression guard added.
