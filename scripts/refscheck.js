@@ -42,6 +42,21 @@ const layouts = {
     playbooks: ['playbooks', 'rules/playbooks'],
     commands: ['prompts/commands', 'commands'],
   },
+  cursor: {
+    // Cursor layout: policies land under rules/policies and commands under
+    // commands/ (adapter-registry `layers`), while the canonical repo dirs
+    // stay as fallbacks — so `validate:cursor` passes whether run from the
+    // repo or against an installed <project>/.cursor copy.
+    policies: ['rules/policies', 'policies'],
+    rules: ['rules'],
+    skills: ['skills'],
+    standards: ['standards'],
+    persona: ['personas'],
+    personas: ['personas'],
+    workflows: ['workflows'],
+    playbooks: ['playbooks'],
+    commands: ['commands'],
+  },
 };
 
 const target = process.argv[2] || '.';

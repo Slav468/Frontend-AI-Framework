@@ -22,9 +22,9 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
-| modules under `scripts/`                  | 149    |
-| total lines                               | 21 756 |
-| npm entry points                          | 87     |
+| modules under `scripts/`                  | 151    |
+| total lines                               | 22 266 |
+| npm entry points                          | 89     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
 | test suites                               | 36     |
@@ -1287,11 +1287,11 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 95 modules, 14248 lines
+### Core and validators — 96 modules, 14758 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
-| `install-agent.js`             | 646   | entry   | install:cline             |
+| `install-agent.js`             | 696   | entry   | install:cline             |
 | `route-task.js`                | 554   | entry   | route-task                |
 | `runtime.js`                   | 530   | entry   | runtime                   |
 | `detect-context.js`            | 444   | entry   | context:detect            |
@@ -1305,8 +1305,9 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `regression.js`                | 286   | entry   | validate                  |
 | `stylecheck.js`                | 284   | entry   | validate                  |
 | `export-to-cline.js`           | 266   | entry   | export:cline-skills       |
+| `export-to-cursor.js`          | 438   | entry   | export:cursor-skills      |
 | `dependency-guardrail.js`      | 264   | entry   | validate                  |
-| `adapter-registry.js`          | 263   | library | —                         |
+| `adapter-registry.js`          | 270   | library | —                         |
 | `validation-intel.js`          | 321   | entry   | validation-intel          |
 | `config-resolver.js`           | 241   | library | —                         |
 | `verification.js`              | 233   | entry   | verify                    |
@@ -1321,7 +1322,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `health.js`                    | 185   | entry   | health                    |
 | `repo-intel.js`                | 174   | entry   | repo-intel                |
 | `policy-index.js`              | 166   | library | —                         |
-| `refscheck.js`                 | 182   | entry   | validate                  |
+| `refscheck.js`                 | 197   | entry   | validate                  |
 | `rework-loop.js`               | 157   | entry   | verify:loop               |
 | `workspace-check.js`           | 149   | entry   | validate                  |
 | `release-readiness.js`         | 146   | entry   | release:readiness         |
@@ -1403,6 +1404,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 - `regression.js` — FAIF regression advisory dispatcher (C1 consolidation, group 5/5). Absorbs two modules behind one CLI file:
 - `stylecheck.js` — stylecheck — zero-dependency style gate for the validator scripts themselves (scripts/**/*.js, the test suite included).
 - `export-to-cline.js` — export-to-cline.js — export FAIF skills as Cline UI Skills. What it does:
+- `export-to-cursor.js` — export-to-cursor.js — export FAIF skills as Cursor Agent Skills. What it does:
 - `dependency-guardrail.js` — dependency-guardrail.js — dependency version policy gate. Detection → Policy classification → Authorisation check
 - `adapter-registry.js` — adapter-registry.js — the single canonical source of adapter identity. Why this file exists: adapter identity used to be declared…
 - `validation-intel.js` — FAIF validation-intel advisory dispatcher (C1 consolidation, group 4/5). Absorbs six v2.12-v2.15 modules behind one CLI file:

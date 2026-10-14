@@ -109,6 +109,13 @@ const ADAPTERS = {
     bootstrap: { file: '00-faif-runtime.mdc', dir: '.cursor/rules' },
     skillsSubdir: null,
     layers: { policies: 'rules/policies' },
+    // Cursor discovers skills as <skills-root>/**/<name>/SKILL.md, never as
+    // raw .md files, so copying the canonical skills layer would produce
+    // files no one reads. Skills are exported in the native Agent Skills
+    // format by export-to-cursor.js (project install → <project>/.cursor/skills,
+    // global install → ~/.cursor/skills) — the same "skip the raw layer,
+    // export natively" contract Cline has.
+    skipLayersPerProject: ['skills'],
   },
   gemini: {
     id: 'gemini',

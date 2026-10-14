@@ -5,13 +5,16 @@ Use the canonical framework through the v2.5 runtime model.
 ## Install
 
 ```bash
-npm run install:agent -- cursor /path/to/your/project
-npm run doctor /path/to/your/project/.cursor
+npm run install:cursor /path/to/your/project        # per-project: layers → <project>/.cursor/, skills → <project>/.cursor/skills/
+npm run install:cursor -- --global                  # global: layers → $CURSOR_HOME, skills → ~/.cursor/skills/ (core tier)
+npm run doctor /path/to/your/project/.cursor        # verify the install
 ```
 
 ## Mapping
 
 - **Rules** → `.cursor/rules/*` (`.mdc`), scoped + always-on essentials.
+- **Skills** → `.cursor/skills/<category>/<name>/SKILL.md` (Agent Skills standard) — auto-exported by
+  the installer; `npm run export:cursor-skills` reruns it (`--global`, `--tier`, `--prune`, `--dry-run`).
 - **Triggers** → path-aware activation (`.mdc` `globs`); `triggers/*.yaml` informs
   which files to activate per domain.
 - **Personas** → agent roles (Cursor roles / command agents).
@@ -22,9 +25,10 @@ npm run doctor /path/to/your/project/.cursor
 
 ```text
 .cursor/
-└── rules/
-    ├── 00-core.mdc          # policies + always-on
-    └── (domain).mdc         # scoped/triggered rules
+├── rules/                    # rules layer + 00-faif-runtime.mdc (alwaysApply)
+├── skills/                   # Agent Skills export: <category>/<name>/SKILL.md
+├── commands/ triggers/ …     # remaining layers, on demand
+└── agent-version.json        # install stamp for `doctor`
 ```
 
 ## v2 runtime requirement

@@ -1222,6 +1222,69 @@ test("global cline install copies only Cline-native layers (rules, workflows)", 
   assert.match(doctor2.stdout, /OK: install matches/);
 });
 
+test("install-agent installs a cursor copy with native skills, doctor passes on it", () => {
+  const tmp = makeTmp();
+  const r = run("install-agent.js", ["cursor", tmp], { env: isolatedHomeEnv(tmp) });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /installed \d+ files/);
+  assert.ok(fs.existsSync(path.join(tmp, ".cursor", "agent-version.json")), "stamp not written");
+  assert.ok(
+    fs.existsSync(path.join(tmp, ".cursor", "rules", "00-faif-runtime.mdc")),
+    "runtime bootstrap missing"
+  );
+  // Cursor never reads raw .md skills: the layer is not copied, the native
+  // Agent Skills export is (<category>/<slug>/SKILL.md with name == folder).
+  const skillFile = path.join(tmp, ".cursor", "skills", "react", "create-component", "SKILL.md");
+  assert.ok(fs.existsSync(skillFile), "native Cursor skills not exported");
+  assert.match(fs.readFileSync(skillFile, "utf8"), /^---\nname: create-component\n/);
+  assert.ok(
+    !fs.existsSync(path.join(tmp, ".cursor", "skills", "react", "create-component.md")),
+    "raw skills layer must not be copied for cursor"
+  );
+  const doctor = run("doctor.js", [path.join(tmp, ".cursor")]);
+  assert.equal(doctor.status, 0, doctor.stdout + doctor.stderr);
+  assert.match(doctor.stdout, /OK: install matches/);
+});
+
+test("install-agent global cursor install lands in CURSOR_HOME, skills in ~/.cursor/skills", () => {
+  const tmp = makeTmp();
+  const home = path.join(tmp, "home");
+  const cursorHome = path.join(tmp, "cursor-home");
+  fs.mkdirSync(home, { recursive: true });
+  fs.mkdirSync(cursorHome, { recursive: true });
+  // CURSOR_HOME isolates the layer destination; HOME/USERPROFILE isolate
+  // os.homedir() so the skills export never touches the real ~/.cursor.
+  const env = { ...process.env, CURSOR_HOME: cursorHome, HOME: home, USERPROFILE: home };
+  const r = run("install-agent.js", ["cursor", "--global"], { env });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(fs.existsSync(path.join(cursorHome, "agent-version.json")), "stamp must be in CURSOR_HOME");
+  assert.ok(fs.existsSync(path.join(cursorHome, "rules")), "rules/ not installed globally");
+  assert.ok(fs.existsSync(path.join(cursorHome, "workflows")), "workflows/ not installed globally");
+  // The bootstrap belongs to the agent home, never to the caller's cwd.
+  assert.ok(
+    fs.existsSync(path.join(cursorHome, "rules", "00-faif-runtime.mdc")),
+    "global runtime bootstrap must land in the agent home"
+  );
+  for (const absent of ["context", "triggers", "personas", "standards", "playbooks", "checklists"]) {
+    assert.ok(
+      !fs.existsSync(path.join(cursorHome, absent)),
+      `${absent}/ should not be installed globally`
+    );
+  }
+  // Skills go to Cursor's documented global root, core tier only.
+  assert.ok(
+    fs.existsSync(path.join(home, ".cursor", "skills", "api", "error-normalization", "SKILL.md")),
+    "core skill not exported to ~/.cursor/skills"
+  );
+  assert.ok(
+    !fs.existsSync(path.join(home, ".cursor", "skills", "react", "create-component")),
+    "core-tier export must filter extended skills"
+  );
+  const doctor = run("doctor.js", [cursorHome]);
+  assert.equal(doctor.status, 0, doctor.stdout + doctor.stderr);
+  assert.match(doctor.stdout, /OK: install matches/);
+});
+
 test("doctor exits 1 when an installed file is deleted after install", () => {
   const tmp = makeTmp();
   const r = run("install-agent.js", ["cline", tmp], { env: isolatedHomeEnv(tmp) });
@@ -1683,11 +1746,13 @@ test("fmcheck rejects an invalid tier value", () => {
   assert.match(r.stdout, /platinum/);
 });
 
-// Copy export-to-cline.js into a fixture, plus the module chain it needs.
+// Copy the skill exporters into a fixture, plus the module chain they need.
 // agent-paths.js reads adapter identity from adapter-registry.js, so both must
-// travel together or the fixture cannot resolve them.
+// travel together or the fixture cannot resolve them. export-to-cursor.js has
+// no script-local dependencies but travels the same way for symmetry.
 function fixtureExport(tmp) {
   fixtureScript(tmp, "export-to-cline.js");
+  fixtureScript(tmp, "export-to-cursor.js");
   for (const dep of ["agent-paths.js", "adapter-registry.js"]) {
     fs.copyFileSync(path.join(SCRIPTS, dep), path.join(tmp, "scripts", dep));
   }
@@ -1766,6 +1831,88 @@ test("export-to-cline --prune removes stale skill dirs from the target", () => {
   assert.ok(fs.existsSync(path.join(home, "skills", "keep-one", "SKILL.md")));
   assert.ok(!fs.existsSync(staleDir));
   assert.ok(fs.existsSync(path.join(home, "skills", "README.md")), "top-level files must not be pruned");
+});
+
+test("export-to-cursor writes <category>/<slug>/SKILL.md and filters by tier", () => {
+  const tmp = makeTmp();
+  fixtureExport(tmp);
+  const skillsDir = path.join(tmp, "skills", "x");
+  fs.mkdirSync(skillsDir, { recursive: true });
+  fixtureSkill(skillsDir, "Core One", "core");
+  fixtureSkill(skillsDir, "Ext One", null);
+  const target = path.join(tmp, "cursor-skills");
+  const r = spawnSync(
+    node,
+    [path.join(tmp, "scripts", "export-to-cursor.js"), "--target", target, "--tier", "core"],
+    { cwd: tmp, encoding: "utf8" }
+  );
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /written 1 Cursor skills/);
+  assert.match(r.stdout, /filtered 1 skills \(tier: core\)/);
+  const skillFile = path.join(target, "x", "core-one", "SKILL.md");
+  assert.ok(fs.existsSync(skillFile), "category/<slug>/SKILL.md layout missing");
+  const text = fs.readFileSync(skillFile, "utf8");
+  // The Agent Skills spec: `name` must equal the folder holding SKILL.md.
+  assert.match(text, /^---\nname: core-one\n/, "name must equal the folder name");
+  assert.match(text, /description: "Core One description"/, "description must be YAML-safe");
+  assert.match(text, /faif-export:/, "FAIF marker missing — prune would not own this dir");
+  assert.match(text, /# Core One/);
+  assert.ok(!fs.existsSync(path.join(target, "x", "ext-one")), "tier filter leaked an extended skill");
+});
+
+test("export-to-cursor disambiguates duplicate skill names as <category>-<slug>", () => {
+  const tmp = makeTmp();
+  fixtureExport(tmp);
+  fs.mkdirSync(path.join(tmp, "skills", "a"), { recursive: true });
+  fs.mkdirSync(path.join(tmp, "skills", "b"), { recursive: true });
+  fixtureSkill(path.join(tmp, "skills", "a"), "Shared", "core");
+  fixtureSkill(path.join(tmp, "skills", "b"), "Shared", "core");
+  const target = path.join(tmp, "cursor-skills");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "export-to-cursor.js"), "--target", target], {
+    cwd: tmp, encoding: "utf8",
+  });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /disambiguated 1 duplicate skill name/);
+  const first = path.join(target, "a", "shared", "SKILL.md");
+  const second = path.join(target, "b", "b-shared", "SKILL.md");
+  assert.ok(fs.existsSync(first), "first category must keep the plain slug");
+  assert.ok(fs.existsSync(second), "second category must be disambiguated, not dropped");
+  assert.match(fs.readFileSync(second, "utf8"), /^---\nname: b-shared\n/);
+});
+
+test("export-to-cursor --prune removes only FAIF-marked skill dirs", () => {
+  const tmp = makeTmp();
+  fixtureExport(tmp);
+  const skillsDir = path.join(tmp, "skills", "x");
+  fs.mkdirSync(skillsDir, { recursive: true });
+  fixtureSkill(skillsDir, "Keep One", "core");
+  const target = path.join(tmp, "cursor-skills");
+  // a stale dir from an earlier FAIF export — prunable
+  const staleDir = path.join(target, "x", "stale-long-ago");
+  fs.mkdirSync(staleDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(staleDir, "SKILL.md"),
+    "---\nname: stale-long-ago\ndescription: old\n---\n\n<!-- faif-export: stale -->\n\n# Stale\n"
+  );
+  // a user-authored skill in the same root — must survive a FAIF prune
+  const foreignDir = path.join(target, "my-own-skill");
+  fs.mkdirSync(foreignDir, { recursive: true });
+  fs.writeFileSync(path.join(foreignDir, "SKILL.md"), "# My own skill\n");
+  // a stray file at the top level must survive too (dirs only)
+  fs.writeFileSync(path.join(target, "README.md"), "keep me");
+
+  const r = spawnSync(
+    node,
+    [path.join(tmp, "scripts", "export-to-cursor.js"), "--target", target, "--tier", "all", "--prune"],
+    { cwd: tmp, encoding: "utf8" }
+  );
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /written 1 Cursor skills/);
+  assert.match(r.stdout, /pruned 1 stale skill dirs/);
+  assert.ok(fs.existsSync(path.join(target, "x", "keep-one", "SKILL.md")));
+  assert.ok(!fs.existsSync(staleDir), "FAIF-marked stale dir must be pruned");
+  assert.ok(fs.existsSync(path.join(foreignDir, "SKILL.md")), "user-owned skill must survive --prune");
+  assert.ok(fs.existsSync(path.join(target, "README.md")), "top-level files must not be pruned");
 });
 
 test("run-evals.js lists evals and emits a result file with the checklist", () => {

@@ -78,6 +78,10 @@ test("R2: the pre-consolidation identity of every adapter is preserved", () => {
   // Cline is the one adapter that must not copy skills per project.
   assert.deepEqual(registry.skipLayersPerProject("cline"), ["skills"]);
   assert.deepEqual(registry.skipLayersPerProject("claude"), []);
+  // Cursor reads skills only as <skills-root>/**/<name>/SKILL.md, so the raw
+  // layer is skipped the same way Cline's is — export-to-cursor.js delivers
+  // the converted form instead.
+  assert.deepEqual(registry.skipLayersPerProject("cursor"), ["skills"]);
 });
 
 test("R3: every consumer is a derived view, not a restated table", () => {
