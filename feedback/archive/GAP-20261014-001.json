@@ -11,5 +11,12 @@
   "evidence": "YoutubeClone: в tsconfig.json был только общий алиас @/* -> ./src/*; явные @/features/*, @/shared/*, @/styles/* добавлены вручную по просьбе пользователя для красоты импортов и autocomplete в IDE; в next.config.ts — includePaths для Sass (@use \"@/styles/...\"). Паттерн 'новый проект — настроить сразу / существующий — проверить и предложить' нигде не зафиксирован",
   "impact": "В новых проектах алиасы появляются поздно и хаотично; в существующих — агент не предлагает добавить при отсутствии; длинные относительные импорты (../../../) расползаются по коду",
   "proposedResolution": "ЦЕЛЕВОЙ СЛОЙ: СКИЛЛ project-scaffolding (процедура) + ЧЕКЛИСТ в core. Шаги: 1) при скаффолде нового проекта настроить tsconfig paths (@/*, @/features/*, @/shared/*, @/styles/*) + next.config sassOptions.includePaths + vitest resolve.alias сразу; 2) в существующем проекте проверить наличие paths/includePaths/alias — если нет, предложить добавить; 3) порядок: специфичные алиасы перед общим @/*. Сослаться из verification-before-completion (проверка tsc --noEmit + build после правки)",
-  "status": "open"
+  "status": "resolved",
+  "resolution": "Шаг Configure path aliases в project-init: tsconfig paths + sassOptions.includePaths + alias тест-раннера + проверка tsc/build",
+  "resolvedAt": "2026-10-14T08:48:24.515Z",
+  "resolvedBy": {
+    "files": [
+      "workflows/development/project-init.md"
+    ]
+  }
 }

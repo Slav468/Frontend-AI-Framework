@@ -11,5 +11,12 @@
   "evidence": "Turbopack падает с 'Selector * is not pure. Pure selectors must contain at least one local class or id', если reset с голыми селекторами (*, a, button, img) попадает в CSS Module; reset уже глобален через layout->global.scss — YoutubeClone P2-3: ошибочный @use styles/base/reset в page.module.scss сломал билд; убран — билд зелёный",
   "impact": "Повторяющийся баг билда: любой CSS Module с @use reset ломает Turbopack; время на диагностику 'is not pure'",
   "proposedResolution": "ЦЕЛЕВОЙ СЛОЙ: ПРАВИЛО rules/styling/scss-architecture.md (архитектурный инвариант, анти-паттерн). Зафиксировать: в *.module.scss допустимы только локальные классы; base/reset подключается только глобально (global.scss), никогда в модуле — Turbopack отвергает чистые селекторы. Опц. пример-контрпример",
-  "status": "open"
+  "status": "resolved",
+  "resolution": "Инвариант CSS Modules: base/reset только глобально, в модуле только локальные классы + пример-контрпример",
+  "resolvedAt": "2026-10-14T08:48:24.517Z",
+  "resolvedBy": {
+    "files": [
+      "rules/styling/scss-architecture.md"
+    ]
+  }
 }
