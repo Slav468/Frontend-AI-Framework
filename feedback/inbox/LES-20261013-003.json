@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "LES-20261013-003",
+  "createdAt": "2026-10-13T15:04:39.497Z",
+  "source": "mentor-session",
+  "project": "YoutubeClone",
+  "type": "lesson",
+  "severity": "medium",
+  "component": "debugging",
+  "problem": "Hydration-мисмэтч на body из-за расширения браузера",
+  "evidence": "Атрибут cz-shortcut-listen=\"true\" (ColorZilla) инжектится в <body> ДО гидратации React, вызывая ложный mismatch; layout.tsx/page.tsx чистые. Диагностика: (1) исключить инжект расширений (инкогнито/отключить), (2) затем Date.now/Math.random/locale/typeof window/невалидная вложенность — YoutubeClone: предупреждение React 19 hydration на RootLayout при запущенном ColorZilla; код корректен",
+  "impact": "Ложная тревога гидратации уводит в отладку кода, который на самом деле корректен; возможна лишняя заплатка suppressHydrationWarning",
+  "proposedResolution": "ЦЕЛЕВОЙ СЛОЙ: СКИЛЛ debugging/hydration (диагностическая процедура, не always-on ограничение). Добавить шаг triage: при mismatch сначала проверить browser-extension атрибуты (cz-, grammarly и т.п.), потом недетерминированный рендер. Опц. сноска в react-правиле про suppressHydrationWarning только на <body>",
+  "status": "open"
+}

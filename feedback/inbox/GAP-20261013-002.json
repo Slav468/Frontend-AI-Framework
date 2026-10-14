@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "GAP-20261013-002",
+  "createdAt": "2026-10-13T15:09:30.376Z",
+  "source": "mentor-session",
+  "project": "YoutubeClone",
+  "type": "gap",
+  "severity": "high",
+  "component": "behavior",
+  "problem": "Агент начинает работу, не прочитав контекст задачи",
+  "evidence": "В сессии YoutubeClone пользователь повторно просил 'почему ты не читаешь этот файл сразу?' — task-state.md и context/*.md читались не сразу и не полностью до начала работы; контекст проекта (task-state, project-context, decisions) должен читаться ДО любой имплементации, а не по факту ошибки — FAIF lifecycle декларирует Context Engine как обязательный шаг перед Implement, но это не закреплено как проверяемое поведение агента",
+  "impact": "Работа без знания конвенций и решений проекта: дублируются решения, расхождение с ADR, переделки; контекст дочитывается лишь после упрёка",
+  "proposedResolution": "ЦЕЛЕВОЙ СЛОЙ: ПОЛИТИКА behavior (core tier) — policies/behavior/read-context-before-work.md. Правило: перед имплементацией обязателен шаг чтения task-state.md + релевантных context/*.md + decisions; 'Evidence over claims' распространяется и на чтение контекста. Сослаться из verification-before-completion и lifecycle Context Engine",
+  "status": "open"
+}
