@@ -15,6 +15,11 @@
 //   3. writes a version stamp (<adapter-root>/agent-version.json) with the
 //      framework version, git sha and per-destination file counts — the input
 //      for `doctor.js` to detect stale or broken installs.
+//   4. for "cursor" installs: exports skills in the native Agent Skills
+//      format via export-to-cursor.js (project → <project>/.cursor/skills
+//      with every tier, global → ~/.cursor/skills with the core tier).
+//      Cursor reads skills only as <skills-root>/**/<name>/SKILL.md, so the
+//      raw skills layer is never copied for this adapter.
 //
 // Environment:
 //   CLINE_HOME, CLAUDE_HOME, CURSOR_HOME, GEMINI_HOME, CODEX_HOME
@@ -23,6 +28,8 @@
 // Examples:
 //   npm run install:cline                  # per-project: ./cline/ (skills → ~/.cline/skills/)
 //   npm run install:cline -- --global      # global: ~/.cline/ (skills → ~/.cline/skills/)
+//   npm run install:cursor                 # per-project: <project>/.cursor/ (skills → <project>/.cursor/skills/)
+//   npm run install:cursor -- --global     # global: $CURSOR_HOME (skills → ~/.cursor/skills/)
 //   npm run install:codex /project        # per-project codex
 
 const fs = require("fs");
@@ -146,6 +153,36 @@ function runExportSkills(args) {
 
   if (r.status !== 0) {
     console.error("warning: skill export failed, continuing anyway");
+  }
+}
+
+// Cursor reads skills as <skills-root>/**/<name>/SKILL.md (Agent Skills
+// standard), never as raw .md files — so the skills layer is not copied for
+// this adapter (adapter-registry `skipLayersPerProject`) and a converted
+// export is the only skills a Cursor install gets. Per-project → the
+// project's own .cursor/skills with every tier (that is where Cursor looks
+// for project skills); global → the documented global root ~/.cursor/skills
+// with the core tier. FAIF_EXPORT_TIER overrides both, as for Cline.
+function runExportCursorSkills(args, destRoot) {
+  const exportArgs = [path.join(__dirname, "export-to-cursor.js"), "--prune"];
+  if (args.global) {
+    exportArgs.push("--global");
+  } else {
+    exportArgs.push("--target", path.join(destRoot, "skills"));
+  }
+  const tier = process.env.FAIF_EXPORT_TIER;
+  if (tier && ["core", "extended", "all"].includes(tier)) {
+    exportArgs.push("--tier", tier);
+  }
+
+  const r = spawnSync("node", exportArgs, {
+    cwd: ROOT,
+    encoding: "utf8",
+    stdio: "inherit",
+  });
+
+  if (r.status !== 0) {
+    console.error("warning: cursor skill export failed, continuing anyway");
   }
 }
 
@@ -525,17 +562,25 @@ const preservedFiles = [];
       console.log(`note: no package.json at ${projectRoot}; run feedback with: node ${hostReportGapRel} --add ...`);
     }
   }
-  // Bootstrap target: per-project installs write <project>/.cline/rules/...;
-  // global cline installs must land in the agent home itself (~/.cline/rules/),
-  // not in the cwd — otherwise doctor reports "runtime bootstrap missing".
-  // A GLOBAL Copilot install has the same constraint: the agent home (~/.copilot)
-  // and the caller's project are different trees, and a global install must never
-  // write into a project it was not asked to configure.
-  const isGlobalCline = adapter === "cline" && args.global;
-  const bootstrapTarget = (isGlobalCline || (adapter === "copilot" && args.global)) ? destRoot : path.resolve(projectRoot);
+  // A global install configures the AGENT HOME, never the project the caller
+  // happens to be standing in: copilot and cline already targeted destRoot,
+  // while claude/codex/cursor/gemini wrote the bootstrap into <cwd> — splitting
+  // one global install across two trees (layers in the home, bootstrap in a
+  // random project) and violating the same rule the copilot branch states.
+  // dirOverride flattens the project-shaped spec.dir ('.cline/rules',
+  // '.cursor/rules') so a dir-shaped bootstrap lands beside the copied layers
+  // in the home instead of <home>/.<adapter>/rules/. A spec that declares its
+  // own globalDir (copilot) or lives at the home root (dir: '') keeps its own
+  // layout — only cline and cursor are dir-shaped without a globalDir.
+  const globalBootstrap = args.global;
+  const bootstrapSpec = adapterRegistry.specsView()[adapter];
+  const bootstrapTarget = globalBootstrap ? destRoot : path.resolve(projectRoot);
   const bootstrap = installRuntimeBootstrap(adapter, bootstrapTarget, {
     frameworkRoot: args.global ? "runtime" : undefined,
-    dirOverride: isGlobalCline ? "rules" : undefined,
+    dirOverride:
+      globalBootstrap && bootstrapSpec.dir && bootstrapSpec.globalDir === undefined
+        ? "rules"
+        : undefined,
     global: args.global,
     mode,
     frameworkInfo: { packageName: pkg.name, version: pkg.version, gitSha: sourceSha, locator: locator },
@@ -635,10 +680,15 @@ const preservedFiles = [];
   // Cline's native Skills directory is global-only. A project install must
   // never mutate the user's global skill catalog; project-specific skills stay
   // in the canonical .faif configuration/context and are selected by runtime.
+  // Cursor inverts the target, not the rule: its skills root is project-native
+  // (.cursor/skills) as well as global (~/.cursor/skills), so both scopes get
+  // the converted export and neither touches a raw layer copy.
   if (adapter === "cline" && args.global) {
     runExportSkills(args);
   } else if (adapter === "cline") {
     console.log("Cline project install: native global skills unchanged; project-specific skills remain in .faif and runtime context.");
+  } else if (adapter === "cursor") {
+    runExportCursorSkills(args, destRoot);
   }
 }
 
