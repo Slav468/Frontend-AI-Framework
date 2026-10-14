@@ -19,12 +19,22 @@ match:
     - 'milestone'
     - 'break this down'
     - 'large feature'
+    - 'ментор'
+    - 'объясни'
+    - 'пошагово'
+    - 'teach me'
+    - 'walk me through'
 include:
+  personas:
+    - frontend-mentor
+  workflows:
+    - development/teaching
   policies:
     - behavior/anti-sycophancy
     - behavior/ask-when-blocked
     - behavior/complexity-minimalism
     - behavior/escape-the-loop
+    - behavior/read-context-before-work
     - behavior/verification-before-completion
     - behavior/workspace-cleanliness
     - behavior/test-driven
@@ -33,4 +43,5 @@ include:
     - context/lessons-loop
   commands:
     - clarify-task
+    - mentor
     - report-gap

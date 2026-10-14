@@ -26,6 +26,7 @@ include:
     - architecture/reduce-coupling
     - architecture/migration-plan
     - architecture/technical-debt
+    - architecture/dependency-upgrade
     - architecture/folder-structure-review
     - architecture/scalability-review
     - architecture/shared-code-review
