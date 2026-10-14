@@ -89,13 +89,22 @@ answer in `context/stack.md` and `context/decisions.md` (ADR entries).
    - Formatting (Prettier)
    - Testing runner (Vitest/Jest + Playwright)
    - Git hooks (husky + lint-staged)
-4. **Establish folder structure** per the chosen architecture
+4. **Configure path aliases** before the first import is written:
+   - `tsconfig.json` `paths`: `@/*` plus explicit `@/features/*`,
+     `@/shared/*`, `@/styles/*` (specific aliases before the generic `@/*`);
+   - `next.config.ts` `sassOptions.includePaths` (or equivalent) so
+     `@use "@/styles/..."` resolves in SCSS as well as in TS;
+   - test-runner alias mirror (`vitest resolve.alias` / jest `moduleNameMapper`).
+   - On an existing project: check `paths` / `includePaths` / runner alias —
+     when absent, propose adding them instead of letting `../../../` spread.
+   - Verify with `tsc --noEmit` + `npm run build` after the change.
+5. **Establish folder structure** per the chosen architecture
    (`rules/architecture/folder-structure.md`).
-5. **Create initial `context/` files** with all recorded decisions:
+6. **Create initial `context/` files** with all recorded decisions:
    - `stack.md` — filled table
    - `decisions.md` — ADR entries for framework, styling, methodology, state
    - `conventions.md` — naming, exports, component patterns
-6. **Commit** the initial scaffold as a clean baseline before adding features.
+7. **Commit** the initial scaffold as a clean baseline before adding features.
 
 ## Done-when
 
