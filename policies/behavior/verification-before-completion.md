@@ -44,3 +44,5 @@ claims."
 - Applies to fix, refactor, feature, docs, and release tasks.
 - Complements `context-truthfulness` (don't state unverified facts) and
   `cli/framework` ≥ any rule: if a check fails, fix before "done".
+- Read side is `behavior/read-context-before-work`: verification proves the
+  result, read-context grounds the start — neither is skippable.

@@ -13,6 +13,8 @@ Run through before starting implementation on any non-trivial task
 ## Context
 
 - [ ] Trigger matched in `triggers/INDEX.md`; its include set actually read.
+- [ ] Task checkpoint and relevant `context/*.md` read before implementing
+      (`policies/behavior/read-context-before-work.md`); missing files stated.
 - [ ] Existing similar code found and inspected — not assumed from the name.
 - [ ] Reuse pass done: primitives, hooks, services, utils that solve part of
       the job (`skills/CONTRACT.md` step 3).
