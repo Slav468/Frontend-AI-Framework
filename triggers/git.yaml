@@ -16,6 +16,7 @@ include:
     - general/git.md
   skills:
     - git/git
+    - git/rebase
   workflows:
     - release/pull-request
   standards:

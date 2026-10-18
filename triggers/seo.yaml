@@ -18,6 +18,7 @@ include:
     - ui/seo.md
   skills:
     - seo/technical
+    - seo/content
     - nextjs/seo
     - nextjs/metadata
     - nextjs/image-optimization
