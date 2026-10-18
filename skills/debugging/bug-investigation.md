@@ -1,6 +1,6 @@
 ---
 name: Bug Investigation
-description: Investigate and resolve a focused frontend problem using evidence, root-cause analysis and regression prevention.
+description: Triage a focused frontend bug — reproduce reliably, narrow scope by bisect, and route to the right specialist debug skill.
 tier: core
 tags:
   - debugging
@@ -10,24 +10,55 @@ tags:
 
 ## Purpose
 
-Deliver the outcome for **Bug Investigation** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Triage any focused frontend bug: get a reliable reproduction,
+narrow the scope by bisect, form one hypothesis at a time,
+and route to the specialist skill that owns the cause.
 
 ## When To Use
 
-- A focused bug exists: UI misbehavior, hydration, memory leaks, perf or network issues.
-- A systematic root-cause pass is required instead of a drive-by patch.
+- The failing surface is unknown: network, render, state,
+  build, style, or production-only are all still on the table.
+- A systematic triage pass must precede specialist debugging.
+- The reproduction is flaky or environment-dependent.
 
 ## Process
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the debugging
-checkpoints below inside each step.
+Follow `skills/CONTRACT.md` — the canonical 8-step skill process
+(Inspect → Conventions → Reuse → Design → Implement → States →
+Validate → Review). Triage first, then hand off to the specialist
+skill named in the route table below.
 
-## Checkpoints (debugging)
+## Triage route
 
-- Reproduce first; isolate the smallest failing case.
-- Confirm root cause with evidence (profiler, network trace, snapshot) before fixing.
-- Fix the smallest slice; add a regression guard (test or check).
+- Reproduce reliably first: exact steps, browser and device,
+  data, and state. A bug you cannot trigger on demand cannot
+  be verified as fixed.
+- Bisect the scope: smaller input, simpler page, extensions
+  disabled, another browser, previous release. Each narrowing
+  halves the search space, which beats reading code.
+- One hypothesis, one change: state the belief, predict what
+  you would observe, then check. Changing three things at once
+  teaches nothing about the result.
+- Route by evidence, not by guess:
+  - Request fails or returns wrong data → `debugging/network-debug`.
+  - Wrong output or excessive re-renders → `debugging/render-debug`.
+  - Data correct here, stale there → `debugging/state-debug`.
+  - Memory grows over repeated actions → `debugging/memory-leak-debug`.
+  - Build, bundle, or CI-only failure → `debugging/build-debug`.
+  - Layout, overlap, or stacking looks wrong → `debugging/css-debug`.
+  - Cannot reproduce locally, prod-only → `debugging/production-debug`.
+  - Worked before, broke after a change → `debugging/regression-analysis`.
+  - Cause still unproven after narrowing → `debugging/root-cause-analysis`.
+
+## Checkpoints (triage)
+
+- Reproduction steps recorded and repeatable by a teammate.
+- Scope narrowed by bisect before any code reading.
+- Single hypothesis tested with the least invasive check
+  (breakpoint, logpoint, or minimal toggle — not a rewrite).
+- The owning specialist skill is engaged; no parallel guessing.
 
 ## Done-when
 
-- Reproduction + root cause stated; fix verified to remove the symptom; regression guard added.
+- Reliable reproduction plus narrowed scope plus the named
+  suspect surface, handed off with evidence attached.

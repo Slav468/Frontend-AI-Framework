@@ -1,28 +1,51 @@
 ---
-name: Skill: General Debugging Process
-description: General Debugging Process — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
+name: General Debugging Process
+description: Run the universal bug loop — reproduce, isolate, hypothesize,
+  fix the root cause, and lock it with a regression test.
 tier: core
-
+tags:
+  - debugging
 ---
 
-# Skill: General Debugging Process
+# General Debugging Process
 
-## When to Use
+A framework-agnostic loop for any bug: reliable reproduction, minimal
+isolation, one hypothesis at a time, verified fix.
 
-- A systematic approach to any bug, framework-agnostic.
+## Purpose
 
-## Steps
+Replace ad-hoc patching with a repeatable cycle that finds the true
+cause and proves it stays fixed.
 
-- 1. Reproduce reliably. 2. Isolate the smallest case that still reproduces it. 3. Form a hypothesis. 4. Test the hypothesis with the least invasive check possible (log,
-  breakpoint, test). 5. Fix the root cause. 6. Verify the fix and add a regression test.
-- Use the debugger/breakpoints over scattered `console.log` when the environment supports it — faster and less noisy.
-- When stuck, explain the problem in writing (rubber-duck) before adding more code.
-- If the same failure repeats 2–3 times without new evidence, stop guessing and
-  escape the loop (see `policies/behavior/escape-the-loop.md`): write the loop
-  summary (excluded → established → next strategy class), switch strategy
-  class, and if the new class fails once more — escalate to the user via
-  `policies/behavior/ask-when-blocked.md`.
+## When To Use
 
-## Checklist Before Finishing
+- Any bug needs systematic handling rather than a quick guess.
+- A failure is flaky, environment-dependent, or resists the first fix.
 
-- Fix addresses the confirmed root cause, verified by the hypothesis test.
+## Method
+
+1. **Reproduce reliably** — exact steps plus environment; on-demand
+   trigger is mandatory before any fix attempt.
+2. **Isolate minimally** — smallest input/page/config that still fails;
+   bisect halves the search faster than reading code.
+3. **One hypothesis, one test** — state the belief, predict the
+   observation, check with the least invasive probe (breakpoint,
+   logpoint, toggle).
+4. **Fix the cause** — patch the root, not the symptom; prefer the
+   debugger over scattered `console.log` noise.
+5. **Verify and guard** — confirm the fix on the reproduction, then
+   add a regression test so refactors cannot revive it.
+6. **Escape loops early** — same failure 2–3 times with no new
+   evidence → summarize (excluded → established → next strategy),
+   switch class, escalate per `ask-when-blocked`.
+
+## Checkpoints
+
+- Reproduction repeatable by a teammate from written steps.
+- Hypothesis tested before code changed; single variable per test.
+- Loop-escape triggered on repetition, not endless guessing.
+
+## Done-when
+
+- Confirmed root cause fixed, verified on reproduction, regression
+  coverage blocks its return.

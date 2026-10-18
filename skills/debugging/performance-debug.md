@@ -1,22 +1,47 @@
 ---
-name: Skill: Debug a Performance Issue
-description: Debug a Performance Issue — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
-
+name: Debug a Performance Issue
+description: Profile first, fix the measured bottleneck, re-profile —
+  prove every optimization with before/after numbers.
 tier: core
+tags:
+  - debugging
 ---
 
-# Skill: Debug a Performance Issue
+# Debug a Performance Issue
 
-## When to Use
+Never optimize on feeling: measure, fix the biggest number, prove the
+gain, repeat.
 
-- The app or a specific interaction feels slow.
+## Purpose
 
-## Steps
+Replace guesswork (`memo` everywhere) with a profile-driven loop that
+removes the actual bottleneck instead of moving it.
 
-- Profile first (browser Performance tab / React DevTools Profiler / Lighthouse) — identify the actual bottleneck before optimizing anything.
-- Distinguish load-time performance (bundle size, initial fetch) from runtime performance (re-renders, expensive computations).
-- Fix the biggest measured bottleneck first; re-profile after each fix to confirm impact before moving to the next.
+## When To Use
 
-## Checklist Before Finishing
+- Interactions feel slow: laggy input, janky scroll, heavy first paint.
+- A performance budget or user report points at a specific surface.
 
-- Improvement is confirmed with a before/after measurement, not just assumed.
+## Method
+
+1. **Profile on throttled hardware** — mid-tier mobile CPU/network;
+   dev-machine profiles lie.
+2. **Classify the cost** — load-time (bundle, initial fetch,
+   render-blocking) vs runtime (re-renders, heavy loops, thrash).
+3. **Fix the biggest bar first** — bundle, hot-path re-renders, sync
+   main-thread loops, unthrottled handlers, fetch waterfalls.
+4. **Re-profile after each fix** — one variable at a time; confirm the
+   delta before touching the next suspect.
+5. **Lock the gain** — add the measurement to CI/budget so the next
+   PR cannot silently regress it.
+
+## Checkpoints
+
+- Bottleneck named from a profile, not from intuition.
+- Each fix verified by a before/after number.
+- No speculative complexity added for unmeasured gains.
+
+## Done-when
+
+- Target interaction meets budget on throttled hardware with numbers
+  attached; guard prevents regression.

@@ -1,6 +1,6 @@
 ---
 name: Regression Analysis
-description: Investigate and resolve a focused frontend problem using evidence, root-cause analysis and regression prevention.
+description: Find the change that broke working behavior — git bisect, release diff, and the missing guard test.
 tier: core
 tags:
   - debugging
@@ -10,24 +10,42 @@ tags:
 
 ## Purpose
 
-Deliver the outcome for **Regression Analysis** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Find the change that broke working behavior: bisect to the
+commit, diff the release, and add the guard that was missing.
 
 ## When To Use
 
-- A focused bug exists: UI misbehavior, hydration, memory leaks, perf or network issues.
-- A systematic root-cause pass is required instead of a drive-by patch.
+- It worked before and broke after a change.
+- A release diff or dependency bump is suspect.
+- The failure is deterministic on new code, green on old.
+- A guard test should have caught it but did not exist.
 
 ## Process
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the debugging
-checkpoints below inside each step.
+Follow `skills/CONTRACT.md` — the canonical 8-step skill process
+(Inspect → Conventions → Reuse → Design → Implement → States →
+Validate → Review). Apply the regression checkpoints below.
 
-## Checkpoints (debugging)
+## Regression triage
 
-- Reproduce first; isolate the smallest failing case.
-- Confirm root cause with evidence (profiler, network trace, snapshot) before fixing.
-- Fix the smallest slice; add a regression guard (test or check).
+- Lock the reliable repro first: same steps, same data, same
+  environment on old and new code.
+- Bisect mechanically: `git bisect` between the last green and
+  the first red commit — no code reading until bisect names it.
+- Diff the culprit: behavior change, flag flip, dependency bump,
+  or contract shift — name which one moved.
+- Distinguish real regression from flake: rerun both ends; a
+  flake flips without code change and needs quarantine, not
+  a revert.
+
+## Checkpoints (regression)
+
+- Green-versus-red endpoints recorded with the shared repro.
+- Culprit commit or bump named by bisect evidence.
+- Flake excluded by reruns before any revert.
+- Missing guard added: fails on red, passes on green.
 
 ## Done-when
 
-- Reproduction + root cause stated; fix verified to remove the symptom; regression guard added.
+- Culprit change named with bisect proof; revert or fix chosen
+  explicitly; the guard test locks the behavior.

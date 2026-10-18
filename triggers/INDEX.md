@@ -27,6 +27,7 @@ commands. Load only the relevant slice — not the whole framework.
 | `api.yaml` | `api/**`, `route.ts`, `services/**` | API, endpoint, fetch | `frontend/api`, `frontend/security`, `api/create-api-service`, `api/api-review` |
 | `architecture.yaml` | `features/**`, `modules/**` | architecture, refactor, module, coupling, migration, technical debt | `architecture/*` rules, architecture create-feature/split-feature/extract-module/reduce-coupling/migration-plan/technical-debt/dependency-upgrade skills, frontend-architect |
 | `behavior.yaml` | — | behave, process, verify, keep it simple, test first, ментор/объясни/пошагово | behavior policies (incl. read-context-before-work), frontend-mentor persona, teaching workflow, `/clarify-task`, `/mentor` |
+| `clean-code.yaml` | — | clean code, code quality, code smell, чистый код, качество кода, читаемость, дублирование | `general/code-quality` + naming/best-practices/documentation, quality code-review skills, refactoring workflow |
 | `context.yaml` | — | context, understand the project, clarify, requirements | context policies, init/sync/context commands |
 | `debugging.yaml` | — | debug, bug, fix, error, не работает, ошибка, regression | `general/senior-mindset`, debugging skills (process, root-cause, debug-explainer), frontend-mentor persona |
 | `forms.yaml` | `*form*.tsx`, `**/forms/**` | form, validation, submit, zod, react-hook-form | `ui/forms`, `react/create-form`, a11y + ui standards |

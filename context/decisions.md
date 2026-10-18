@@ -54,6 +54,52 @@ extracted during analysis (`confirmed from: <path>`), never invented.
 - **Source:** provided by user
 ```
 
+## ADR-001 — Canonical frontend stack for the framework — 2026-08-30
+
+- **Status:** accepted
+- **Context:** Framework must maintain a canonical stack for its own examples
+  and self-bootstrapping templates so that every skill, standard, and example
+  under `examples/` is internally consistent.
+- **Decision:** React 19, TypeScript 7.x, TanStack Query 5.x, Zod 4.x,
+  Vitest 4.x, npm, zero meta-framework. No Next.js, Tailwind CSS, or Radix UI.
+- **Consequences:** Consistent examples, out-of-the-box `tsc --noEmit` and
+  `Vitest` for type-check and behavior. Examples locked to one version family.
+- **Source:** `docs/adr/001-canonical-frontend-stack.md` (ADR-001, Accepted)
+
+## ADR-002 — Examples workspace dependency vendoring — 2026-08-30
+
+- **Status:** accepted
+- **Context:** The `examples/` workspace is self-contained and dependency-vendored,
+  kept deliberately separate from the framework root (which stays zero-dependency).
+- **Decision:** `examples/` is a showcase of patterns (data fetching, forms, auth),
+  not a full application shell. It must not require a meta-framework to run or
+  type-check.
+- **Consequences:** `npm run test:examples` and `npm run type-check:examples` work
+  out of the box. No external API runtime dependencies.
+- **Source:** provided by user
+
+## ADR-003 — README table count sync — 2026-08-30
+
+- **Status:** accepted
+- **Context:** The root `README.md` contains a skills/layers summary table that
+  must stay in sync with `MANIFEST.json` and the skill layer counts.
+- **Decision:** Regenerate or manually reconcile the `skills` count (currently 186)
+  and layer summary table in `README.md` after every added/removed skill.
+- **Consequences:** README stays accurate after every content change.
+- **Source:** `README.md`, `MANIFEST.json`
+
+## ADR-004 — Validation skill test suite expansion — 2026-08-30
+
+- **Status:** accepted
+- **Context:** The `skills/behavior/test-driven.md` skill defines test-driven
+  development behavior for the framework; tests must cover all documented rules.
+- **Decision:** Expanded test coverage for the skill layer: `node scripts/mdcheck.js`
+  (structural markdown), `npm run validate` (manifest+drift guard), and the
+  skill-level test runner (`node scripts/test/run-tests.js` — 345 pass, 0 fail).
+- **Consequences:** All validation scripts exit 0; no remaining formatting or
+  alignment diffs.
+- **Source:** `scripts/mdcheck.js`, `package.json` scripts (`validate`, `manifest`, `test`)
+
 ## Referenced by
 
 - `/clarify-task`, `/sync-context` — read before proposing architecture changes.

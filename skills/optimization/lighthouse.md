@@ -1,22 +1,47 @@
 ---
-name: Skill: Improve Lighthouse Score
-description: Improve Lighthouse Score — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
+name: Improve Lighthouse Score
+description: Drive failing Lighthouse audits to green one at a time —
+  baseline, fix LCP/CLS/INP in order, prove each delta.
 tier: core
+tags:
+  - optimization
 ---
 
-# Skill: Improve Lighthouse Score
+# Improve Lighthouse Score
 
-## When to Use
+Turn a red Lighthouse report into a prioritized fix list where every
+change proves its points before the next begins.
 
-- Systematically improving a page's Lighthouse performance/accessibility/SEO scores.
+## Purpose
 
-## Steps
+Replace blind optimization with audit-driven order: baseline first,
+biggest user-pain metric first, lab gains cross-checked with field data.
 
-- Run Lighthouse first to get a baseline and identify the specific failing audits — don't optimize blind.
-- Tackle Largest Contentful Paint (LCP) first if flagged: usually image optimization or reducing render-blocking resources.
-- Tackle Cumulative Layout Shift (CLS) via explicit dimensions on images/embeds and avoiding late-injected content above existing content.
-- Re-run Lighthouse after each fix to confirm measurable improvement before moving to the next audit.
+## When To Use
 
-## Checklist Before Finishing
+- A page fails Lighthouse budgets or a CI gate blocks on scores.
+- Performance work needs a verifiable before/after per audit.
 
-- Each targeted audit shows a confirmed score improvement.
+## Method
+
+1. **Baseline on mobile throttled** — record every failing audit; that
+   list is the work queue, nothing else.
+2. **LCP first** — hero image optimized, render-blocking cut, LCP
+   resource preloaded.
+3. **CLS second** — dimensions on media, reserved ad slots, no late
+   content above existing content.
+4. **INP/TBT third** — split long tasks, defer non-critical JS,
+   code-split routes, offload heavy work.
+5. **One variable, one re-run** — confirm each delta in isolation;
+   cross-check lab wins against field data (CrUX/RUM).
+
+## Checkpoints
+
+- Work queue equals the failing audit list — no extra "while at it".
+- Mobile-throttled run is the gate; desktop is informational.
+- Field data confirms lab gains stuck for real users.
+
+## Done-when
+
+- Every targeted audit improved with numbers; mobile run meets the
+  agreed budget thresholds.

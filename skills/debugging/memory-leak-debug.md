@@ -1,6 +1,6 @@
 ---
 name: Memory Leak Debug
-description: Investigate and resolve a focused frontend problem using evidence, root-cause analysis and regression prevention.
+description: Diagnose frontend memory growth — heap snapshot comparison, detached nodes, listeners, timers, and subscriptions.
 tier: core
 tags:
   - debugging
@@ -10,24 +10,42 @@ tags:
 
 ## Purpose
 
-Deliver the outcome for **Memory Leak Debug** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Find what grows without release: detached DOM, listeners,
+timers, or subscriptions — proved by heap snapshot comparison.
 
 ## When To Use
 
-- A focused bug exists: UI misbehavior, hydration, memory leaks, perf or network issues.
-- A systematic root-cause pass is required instead of a drive-by patch.
+- Memory climbs over repeated actions without reload.
+- Tab slows down the longer it stays open.
+- Detached nodes or listener counts grow per navigation.
+- An effect subscribes but never cleans up.
 
 ## Process
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the debugging
-checkpoints below inside each step.
+Follow `skills/CONTRACT.md` — the canonical 8-step skill process
+(Inspect → Conventions → Reuse → Design → Implement → States →
+Validate → Review). Apply the memory checkpoints below.
 
-## Checkpoints (debugging)
+## Memory triage
 
-- Reproduce first; isolate the smallest failing case.
-- Confirm root cause with evidence (profiler, network trace, snapshot) before fixing.
-- Fix the smallest slice; add a regression guard (test or check).
+- Reproduce with a repeatable loop: same action N times, then
+  measure — a leak you cannot repeat cannot be verified.
+- Compare heap snapshots before and after the loop: retained
+  size growth, detached DOM trees, and listener counts.
+- Walk retainers to the owner: missing effect cleanup, global
+  listener, interval, websocket, observer, or cached reference
+  holding the whole subtree alive.
+- Fix the owner and re-run the identical loop; numbers must
+  return to baseline, not just improve.
+
+## Checkpoints (memory)
+
+- Repeatable loop defined with before and after snapshots.
+- Retainer path named down to the owning subscription.
+- Cleanup added at the owner, not a manual GC workaround.
+- Re-measured with the same loop; baseline restored.
 
 ## Done-when
 
-- Reproduction + root cause stated; fix verified to remove the symptom; regression guard added.
+- Leaking retainer named with snapshot proof; cleanup verified
+  by identical re-measurement; a guard covers dispose.

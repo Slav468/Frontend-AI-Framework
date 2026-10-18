@@ -1,21 +1,47 @@
 ---
-name: Skill: Optimize Images for Performance
-description: Optimize Images for Performance — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
+name: Optimize Images for Performance
+description: Deliver responsive modern-format images with reserved space
+  and correct priority so pages load fast without layout shift.
+tier: core
+tags:
+  - optimization
 ---
 
-# Skill: Optimize Images for Performance
+# Optimize Images for Performance
 
-## When to Use
+Make images the fastest part of the page, not the heaviest: right size,
+right format, reserved space, right load priority.
 
-- Images are a major performance cost on a page.
+## Purpose
 
-## Steps
+Cut image weight (usually the largest page cost) while eliminating
+image-driven layout shift and slow LCP caused by oversized originals.
 
-- Serve correctly sized images per viewport (`srcset`/`next/image`) instead of one large image scaled down by CSS.
-- Use modern formats (WebP/AVIF) with fallbacks where needed.
-- Compress images before shipping; avoid uncompressed source files in production assets.
-- Set explicit dimensions to avoid layout shift.
+## When To Use
 
-## Checklist Before Finishing
+- Images dominate page weight or own the LCP element.
+- Raster assets ship without responsive sizes or modern formats.
 
-- Lighthouse image-related audits pass (properly sized, next-gen formats, no CLS from images).
+## Method
+
+1. **Size per viewport** — `srcset` / `next/image` `sizes`, never one
+   large file scaled down by CSS.
+2. **Modern formats first** — AVIF, then WebP, then legacy fallback;
+   negotiate automatically where the pipeline allows.
+3. **Compress at build/CDN** — never ship camera or design-tool exports
+   as production assets.
+4. **Reserve space always** — explicit `width`/`height` or
+   `aspect-ratio` on every image so layout never jumps.
+5. **Prioritize correctly** — LCP image eager + `fetchpriority="high"`;
+   everything below the fold `loading="lazy"`.
+
+## Checkpoints
+
+- No image ships larger than its largest display size.
+- Every image has dimensions reserved before bytes arrive.
+- Remote hosts allowlisted in `remotePatterns` where applicable.
+
+## Done-when
+
+- Lighthouse image audits pass; LCP image eager, the rest lazy, zero
+  image-driven CLS.

@@ -18,5 +18,9 @@ include:
     - quality/dead-code-review
     - quality/production-review
     - quality/scss-review
+    - quality/accessibility-review
+    - quality/seo-review
+    - quality/test-review
+    - quality/security-review
   workflows:
     - review/code-review

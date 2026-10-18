@@ -1,21 +1,45 @@
 ---
-name: Skill: Propose UX Improvements
-description: Propose UX Improvements — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
-
+name: Propose UX Improvements
+description: Turn friction evidence into prioritized actionable UX fixes
+  — quick wins separated from structural redesigns.
+tags:
+  - ux
 ---
 
-# Skill: Propose UX Improvements
+# Propose UX Improvements
 
-## When to Use
+Convert observed friction into fixes worth building: evidence first,
+impact-ranked, costed, and verifiable.
 
-- Identifying and suggesting usability improvements to an existing flow.
+## Purpose
 
-## Steps
+Stop taste-driven redesign — every proposal traces to measured pain
+(drop-off, tickets, replays) with an expected gain and a price tag.
 
-- Walk through the flow as a first-time user would, noting friction points (unclear labels, missing feedback, too many steps).
-- Check against the heuristics in `rules/ui/usability.md` (status visibility, error prevention, consistency, undo).
-- Prioritize suggestions by impact vs. effort; call out quick wins separately from larger redesigns.
+## When To Use
 
-## Checklist Before Finishing
+- A funnel step shows drop-off, support tickets, or repeated errors.
+- A flow review needs concrete fixes, not vague impressions.
 
-- Suggestions are concrete and actionable, not just 'this feels off'.
+## Method
+
+1. **Walk it blind** — first-time-user pass noting friction: unclear
+   labels, missing feedback, hidden actions, excess steps, no undo.
+2. **Check heuristics** (`rules/ui/usability.md`) — status visibility,
+   error prevention, consistency, recovery paths.
+3. **Attach evidence** — analytics, replays, ticket quotes. No metric,
+   no proposal.
+4. **Rank by impact/effort** — quick wins in one list, structural work
+   in another, each with a cost estimate.
+5. **Prototype the top fix** — low fidelity first; validate before code.
+
+## Checkpoints
+
+- Each proposal names its evidence source, not a feeling.
+- Quick wins separated from redesigns with distinct costs.
+- No whole-flow rewrite proposed for a single-label problem.
+
+## Done-when
+
+- Stakeholder can pick items off a costed list where every line states
+  evidence, expected gain, and effort.

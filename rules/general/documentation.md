@@ -6,6 +6,12 @@ Write just enough documentation to make the code usable by someone else — not 
 
 - Comment the 'why', not the 'what' — the code already shows what it does.
 - Document non-obvious business rules, workarounds, and gotchas at the point they occur.
+- Worth commenting: the intent behind a non-obvious decision, a tricky pattern
+  explained once (regex, bit math, protocol quirk), and a warning naming the
+  consequence if this code is changed carelessly.
+- Not worth commenting: restating what the code already says, journal/changelog
+  notes ('added 2019', 'refactored by X') — Git history owns that — divider banners
+  and other noise.
 - Delete comments that no longer match the code instead of leaving them stale.
 
 ## Function/Component Docs

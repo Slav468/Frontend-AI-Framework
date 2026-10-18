@@ -1,6 +1,7 @@
 ---
-name: Scss Review
+name: SCSS Review
 description: Review style changes for cascade health — methodology conformance, specificity, token use, responsive consistency — before styles fossilize.
+tier: core
 tags:
   - quality
   - scss

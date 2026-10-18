@@ -41,6 +41,9 @@ include:
     - behavior/task-checkpoint
     - behavior/incremental-delivery
     - context/lessons-loop
+  skills:
+    - behavior/test-driven
+    - behavior/incremental-delivery
   commands:
     - clarify-task
     - mentor

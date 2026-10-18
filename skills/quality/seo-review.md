@@ -1,6 +1,7 @@
 ---
-name: Seo Review
+name: SEO Review
 description: Review changes for SEO impact — indexability, renderability, metadata, structured data, crawl hygiene — from the crawler's point of view.
+tier: core
 tags:
   - quality
   - seo

@@ -17,6 +17,9 @@ include:
   rules:
     - ui/forms.md
   skills:
+    - forms/patterns
+    - forms/validation
+    - forms/multi-step
     - react/create-form
     - ui/form-ux
   standards:

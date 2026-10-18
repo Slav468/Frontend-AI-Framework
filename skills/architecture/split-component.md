@@ -1,22 +1,45 @@
 ---
-name: Skill: Split an Oversized Component/Module
-description: Split an Oversized Component/Module — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
-
+name: Split an Oversized Component
+description: Split a bloated component by responsibility into focused
+  hooks and child components with zero behavior change.
+tags:
+  - architecture
 ---
 
-# Skill: Split an Oversized Component/Module
+# Split an Oversized Component
 
-## When to Use
+Turn one file that does everything into small pieces that each do one
+thing — without changing what the user sees.
 
-- A component or module has grown too large or mixes multiple responsibilities.
+## Purpose
 
-## Steps
+End merge conflicts and unreadable files: logic lives in hooks, visuals
+in child components, each piece independently testable.
 
-- Identify distinct responsibilities (rendering sub-sections, data-fetching, form logic) within the file.
-- Extract stateful/logic concerns into hooks first; extract visual sub-sections into child components second.
-- Verify behavior is unchanged after the split (tests, or manual check if none exist).
+## When To Use
 
-## Checklist Before Finishing
+- A component exceeds ~200 lines or mixes fetching, logic, and markup.
+- Parallel edits constantly conflict on the same file.
 
-- Each resulting piece has a single, clear responsibility.
-- No behavior regression introduced by the split.
+## Method
+
+1. **Map responsibilities first** — data layer, state/logic, visual
+   sections. Draw boundaries before moving code.
+2. **Hooks before components** — extract one `useX` per concern; the
+   component stays presentational.
+3. **Explicit props only** — child components receive data via props,
+   never via implicit parent state access.
+4. **Co-locate the split** — component + hooks + types in one folder;
+   public exports unchanged.
+5. **Prove zero regression** — existing tests green plus a manual pass
+   when coverage is thin.
+
+## Checkpoints
+
+- Split follows responsibility lines, not arbitrary line counts.
+- No prop-drilling chains deeper than two new layers.
+- Export surface identical to before the split.
+
+## Done-when
+
+- Every piece has one clear job; behavior identical, tests green.

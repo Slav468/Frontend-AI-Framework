@@ -1,24 +1,46 @@
 ---
-name: Skill: Add Runtime Validation
-description: Add Runtime Validation — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
-
+name: Add Runtime Validation
+description: Validate every external input at the boundary with one
+  schema-derived type so bad data fails loudly at entry, not deep inside.
+tags:
+  - typescript
 ---
 
-# Skill: Add Runtime Validation
+# Add Runtime Validation
 
-## When to Use
+TypeScript erases at runtime — schemas don't. Prove every boundary
+input before business logic ever sees it.
 
-- External input (API responses, form data, URL params, env vars) needs to be verified against its expected shape at runtime, since TypeScript types don't exist at
-  runtime.
+## Purpose
 
-## Steps
+Stop trusting the network: one schema per boundary input, one derived
+type, explicit failures that name the field and the expectation.
 
-- Use the project's schema library (Zod is the common default) to define a schema once and derive the TypeScript type from it (`z.infer<typeof schema>`), rather than
-  maintaining schema and type separately.
-- Validate at the boundary (API call return, form submit, `process.env` access) — not scattered checks deep inside business logic.
-- On validation failure, surface a clear, actionable error rather than letting bad data silently propagate.
+## When To Use
 
-## Checklist Before Finishing
+- API responses, form data, URL params, or env vars enter the app.
+- A bug traces to "the type said X but runtime sent Y".
 
-- Every external input boundary has runtime validation, not just a TS type annotation.
-- Validation errors are handled explicitly, not thrown uncaught.
+## Method
+
+1. **Schema first, type derived** — define with Zod (project default),
+   export `z.infer<typeof schema>`; never maintain both by hand.
+2. **Validate at entry only** — API return, form submit, env access,
+   route params. Narrowed values flow down; raw input never does.
+3. **Fail with specifics** — which field, what was expected, what
+   arrived. Log the detail, show the user-safe version.
+4. **Share fragments** — reuse field schemas across client/server
+   (shared package or generated types) for one contract.
+5. **Decide on unknown keys once** — strip or `.strict()`-reject per
+   policy; versioned API boundaries prefer strict.
+
+## Checkpoints
+
+- Every external-input boundary validates; none relies on annotation.
+- Hot paths validate once at entry, never `.parse` per render.
+- Shared schemas keep client and server enforcing one contract.
+
+## Done-when
+
+- Forcing bad input at each boundary (wrong type, missing field,
+  extra key) produces the mapped explicit error, never a silent pass.

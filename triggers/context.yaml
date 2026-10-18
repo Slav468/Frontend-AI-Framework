@@ -21,6 +21,9 @@ include:
     - onboard
   skills:
     - architecture/analyze-project
+    - context/project-analysis
+    - context/sync
+    - context/decision-making
   workflows:
     - analysis/init-context
     - analysis/sync-context

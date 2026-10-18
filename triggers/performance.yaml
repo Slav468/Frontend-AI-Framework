@@ -19,6 +19,8 @@ include:
   rules:
     - frontend/performance.md
   skills:
+    - performance/measurement
+    - performance/resource-optimization
     - optimization/performance-audit
     - optimization/core-web-vitals
     - optimization/cache-optimization

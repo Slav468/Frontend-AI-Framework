@@ -1,21 +1,50 @@
 ---
 name: Skill: Implement API-Layer Caching
-description: Implement API-Layer Caching — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
+description: Cache API responses with correct keys, TTLs, and
+  invalidation so repeat views are instant without serving stale data.
+tier: core
+tags:
+  - api
 ---
 
-# Skill: Implement API-Layer Caching
+# Implement API-Layer Caching
 
-## When to Use
+Serve repeat reads from cache with explicit freshness rules, so the UI
+stays instant while mutations keep every entry truthful.
 
-- Reducing redundant network requests for data that doesn't need to be refetched every time.
+## Purpose
 
-## Steps
+Cut redundant network traffic for data that does not change on every
+render, without ever showing one user's data to another or hiding a
+mutation behind a stale entry.
 
-- Use the project's data-fetching library's caching (React Query/SWR) rather than hand-rolled cache objects, when available.
-- Set cache/staleness times based on how often the underlying data actually changes.
-- Invalidate the specific cached query after a related mutation, rather than clearing the entire cache.
+## When To Use
 
-## Checklist Before Finishing
+- A list/detail view refetches the same endpoint on mount, tab switch,
+  or back-navigation.
+- Filters, pages, or locale variants collide on one key or miss caching
+  entirely.
 
-- Stale data isn't shown longer than the business need allows.
-- Mutations correctly invalidate the data they affect.
+## Method
+
+1. **Use the platform cache** — React Query / SWR / Next.js fetch cache,
+   never a hand-rolled `Map`. It owns dedupe, GC, and revalidation.
+2. **Key by every varying input** — filters, page, page size, locale,
+   user id. Two views with different params must never share an entry.
+3. **Set TTL from business tolerance** — static reference: minutes;
+   user feed: seconds; prices/permissions: shortest acceptable window.
+4. **Invalidate surgically** — after a mutation, invalidate exactly the
+   affected query keys, never `clear()` the whole cache.
+5. **Prefetch the likely next step** — hover/viewport prefetch for the
+   next page or detail view, capped to avoid request storms.
+
+## Checkpoints
+
+- Cache keys include every parameter that changes the response.
+- Identity scope is part of the key for user-specific data.
+- Each mutation maps to the query keys it invalidates.
+
+## Done-when
+
+- Repeat navigation serves cache instantly; mutations surface fresh
+  data with no full-cache clear or cross-user leak.

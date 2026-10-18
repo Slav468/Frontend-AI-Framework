@@ -16,6 +16,8 @@ include:
   rules:
     - ui/accessibility.md
   skills:
+    - accessibility/implementation
+    - accessibility/testing
     - quality/accessibility-review
   standards:
     - accessibility/accessibility.md

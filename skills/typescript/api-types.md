@@ -1,23 +1,47 @@
 ---
-name: Skill: Type API Requests/Responses
-description: Type API Requests/Responses — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
-
+name: Type API Requests and Responses
+description: Type every endpoint contract explicitly, keep DTOs separate
+  from domain models, and back static types with runtime validation.
+tags:
+  - typescript
 ---
 
-# Skill: Type API Requests/Responses
+# Type API Requests and Responses
 
-## When to Use
+Make the frontend-backend contract compiler-checked and runtime-proven,
+so drift breaks the build instead of production.
 
-- Typing the contract between frontend and a backend API.
+## Purpose
 
-## Steps
+End `any`-typed fetch responses and silent contract breaks: explicit
+per-endpoint types, validated at the boundary, mapped to domain models.
 
-- Define request and response types explicitly per endpoint, matching the actual API contract (OpenAPI spec/backend types if available — generate from it rather than
-  hand-writing when possible).
-- Model error responses as a distinct type from success responses; use a discriminated union if the client needs to branch on success/failure.
-- Never type an API response as `any` — if the shape is genuinely unknown, use `unknown` and validate/narrow it (e.g. with Zod) before use.
+## When To Use
 
-## Checklist Before Finishing
+- A new endpoint is consumed by the client.
+- Client types drift from real responses and cause runtime crashes.
 
-- Request/response types match the real API contract, verified against actual sample data.
-- Runtime validation exists for data crossing the network boundary, not just compile-time types.
+## Method
+
+1. **Generate, don't hand-copy** — derive types from OpenAPI/backend
+   specs where available; hand-write only as a last resort.
+2. **One type per endpoint direction** — request and response typed
+   separately; errors as a distinct type (discriminated union when
+   the UI branches on outcome).
+3. **Unknown in, never any** — type raw payloads `unknown`, then
+   validate with Zod (`skills/typescript/validation.md`) before use.
+4. **DTOs stay at the boundary** — map to domain/view models inside
+   the API layer so backend renames never ripple through UI code.
+5. **Migrate breaking shapes explicitly** — new required fields and
+   renames get version guards, never silent `as` casts.
+
+## Checkpoints
+
+- No `any` and no unchecked `as` on network data.
+- Error shapes route to auth/retry/user flows correctly.
+- Backend rename touches only the mapper, not UI components.
+
+## Done-when
+
+- Types match real sample payloads; boundary validation proves each
+  endpoint's success and error paths.

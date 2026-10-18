@@ -1,6 +1,6 @@
 ---
 name: Css Debug
-description: Investigate and resolve a focused frontend problem using evidence, root-cause analysis and regression prevention.
+description: Diagnose layout and visual bugs — computed styles, specificity, stacking context, and breakpoint evidence.
 tags:
   - debugging
 ---
@@ -9,24 +9,42 @@ tags:
 
 ## Purpose
 
-Deliver the outcome for **Css Debug** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Find why layout looks wrong: computed styles, specificity,
+stacking context, or breakpoints — proved in Elements panel.
 
 ## When To Use
 
-- A focused bug exists: UI misbehavior, hydration, memory leaks, perf or network issues.
-- A systematic root-cause pass is required instead of a drive-by patch.
+- Layout breaks, overlaps, or shifts at some viewport.
+- A style applies here but not there.
+- Z-index or overflow behaves unexpectedly.
+- A regression appears after a seemingly unrelated change.
 
 ## Process
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the debugging
-checkpoints below inside each step.
+Follow `skills/CONTRACT.md` — the canonical 8-step skill process
+(Inspect → Conventions → Reuse → Design → Implement → States →
+Validate → Review). Apply the style checkpoints below.
 
-## Checkpoints (debugging)
+## Style triage
 
-- Reproduce first; isolate the smallest failing case.
-- Confirm root cause with evidence (profiler, network trace, snapshot) before fixing.
-- Fix the smallest slice; add a regression guard (test or check).
+- Inspect computed styles on the broken element: which rule
+  wins, which is overridden, and which never applies.
+- Walk up the chain: specificity conflict, inheritance, cascade
+  layers, containment, and the nearest stacking context —
+  z-index never works outside its own context.
+- Reduce to the smallest case: one element, one breakpoint, no
+  unrelated utilities — then re-add until it breaks.
+- Confirm responsive cause: breakpoint, container query, or
+  font and image load shifting layout (CLS), not just CSS text.
+
+## Checkpoints (style)
+
+- Winning and losing rules named from computed styles.
+- Stacking or specificity cause stated, not assumed.
+- Minimal repro isolated before the fix.
+- Fix checked at affected breakpoints with no sibling shift.
 
 ## Done-when
 
-- Reproduction + root cause stated; fix verified to remove the symptom; regression guard added.
+- Visual cause named with computed-style proof; fix verified
+  across breakpoints; a visual guard added where due.

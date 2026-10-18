@@ -1,24 +1,47 @@
 ---
-name: Skill: Create Pagination
-description: Create Pagination — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
-
+name: Create Pagination
+description: Ship page-based or infinite navigation with URL-synced
+  state, correct boundaries, and accessible loading feedback.
+tags:
+  - react
 ---
 
-# Skill: Create Pagination
+# Create Pagination
 
-## When to Use
+Let users move through large sets without full-load pain — controls
+that disable correctly, state that survives refresh, loading that
+announces itself.
 
-- A list/table needs paginated (or infinite-scroll) navigation.
+## Purpose
 
-## Steps
+Match the app's existing navigation pattern and harden the edges:
+out-of-range pages, filter resets, scroll restore, assistive tech.
 
-- Decide page-based vs infinite-scroll based on the existing UX pattern in the app.
-- For page-based: expose current page, total pages, and next/prev controls; disable controls at the boundaries.
-- Sync the current page to the URL (query param) so it's shareable/bookmarkable, unless there's a reason not to.
-- For infinite scroll: use an intersection observer to trigger the next fetch, with a loading indicator at the bottom.
+## When To Use
 
-## Checklist Before Finishing
+- A list/table exceeds one screen of results.
+- Full-load hurts performance or buries the user.
 
-- Boundary controls (first/prev/next/last) are disabled correctly at the edges.
-- Page state survives a refresh if synced to the URL.
-- Loading state shown while fetching the next page.
+## Method
+
+1. **Follow the app pattern** — page-based vs infinite; consistency
+   beats novelty for navigation controls.
+2. **Harden page-based controls** — current/total/next/prev, disabled
+   at edges; hide for single page; design the empty state.
+3. **Sync state to the URL** — page, size, filters in the query so the
+   view is shareable and survives refresh (unless privacy forbids).
+4. **Build infinite accessibly** — IntersectionObserver + bottom loader
+   + explicit "load more" fallback; announce loading and list end.
+5. **Guard the edges** — reset to page 1 on filter/sort change; respect
+   server page-size limits; restore scroll on back-navigation.
+
+## Checkpoints
+
+- Out-of-range page after filter change never shows an empty trap.
+- Keyboard and screen-reader users can reach every page and the end.
+- Back-navigation returns to the previous scroll position.
+
+## Done-when
+
+- Boundaries disable correctly, URL state restores the view, loading
+  feedback covers every fetch.

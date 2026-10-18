@@ -19,6 +19,14 @@ include:
     - frontend/security.md
   skills:
     - quality/security-review
+    - security/secure-error-handling
+    - security/rate-limiting
+    - security/oauth-oidc
+    - security/dependency-scanning
+    - security/secure-session
+    - security/client-side-logic
+    - security/dom-and-js-hardening
+    - security/session-lifecycle
   standards:
     - security/security
   playbooks:

@@ -8,6 +8,9 @@ Standards to apply when reviewing code — your own or someone else's.
 - Security: input validation, auth checks, no secrets in code.
 - Readability: would a new team member understand this without explanation?
 - Consistency: does it follow the patterns already established in this codebase?
+- Design smells (`rules/general/code-quality.md`, `rules/general/best-practices.md`):
+  functions over three arguments, mixed abstraction levels in one body, hidden state
+  mutation, names that hide intent, dead/commented-out code.
 
 ## How to Give Feedback
 

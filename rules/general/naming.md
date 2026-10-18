@@ -5,8 +5,16 @@ Consistent naming makes the codebase self-documenting.
 ## General
 
 - Names should say what something is/does, not how it's implemented.
+- Names must be pronounceable and searchable — one clear token per concept (`customerRecord`, not `rcrdCstmr`).
 - Avoid abbreviations except very common ones (id, url, ref, props).
 - Boolean variables/functions read as a question: `isLoading`, `hasError`, `canSubmit`.
+
+## Classes and Modules
+
+- Class/component names are nouns or noun phrases (`Customer`, `WikiPage`, `Account`), not verbs.
+- Avoid empty suffixes that add no meaning: `Data`, `Info`, `Manager` — prefer the
+  precise noun (`user` over `userData`, `session` over `sessionManager`) unless the
+  suffix is established project vocabulary.
 
 ## Casing
 
@@ -24,3 +32,4 @@ Consistent naming makes the codebase self-documenting.
 
 - Generic names like `data`, `temp`, `item`, `value` when a more specific name is available.
 - Hungarian notation and type suffixes the type system already gives you (e.g. `userObj`, `arrList`).
+- Single-letter names outside short loop counters (`i`, `j` in a bounded loop); everywhere else a letter is a lost search result.

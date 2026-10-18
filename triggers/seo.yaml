@@ -17,6 +17,7 @@ include:
   rules:
     - ui/seo.md
   skills:
+    - seo/technical
     - nextjs/seo
     - nextjs/metadata
     - nextjs/image-optimization

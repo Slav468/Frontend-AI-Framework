@@ -1,6 +1,6 @@
 ---
 name: Root Cause Analysis
-description: Investigate and resolve a focused frontend problem using evidence, root-cause analysis and regression prevention.
+description: Prove the real cause behind a symptom chain — hypothesis tests, evidence ladder, and 5-whys before any fix.
 tier: core
 tags:
   - debugging
@@ -10,24 +10,43 @@ tags:
 
 ## Purpose
 
-Deliver the outcome for **Root Cause Analysis** — the smallest correct change inside the project's existing architecture, conventions and quality gates.
+Prove the real cause behind a symptom chain: one hypothesis at
+a time, evidence ladder, and 5-whys — before any fix.
 
 ## When To Use
 
-- A focused bug exists: UI misbehavior, hydration, memory leaks, perf or network issues.
-- A systematic root-cause pass is required instead of a drive-by patch.
+- Narrowing points at several competing explanations.
+- A fix is proposed but its causal link is unproven.
+- The symptom chain spans layers or time (async, race, cache).
+- The team needs the cause written down, not just patched.
 
 ## Process
 
-Follow `skills/CONTRACT.md` — the canonical 8-step skill process (Inspect → Conventions → Reuse → Design → Implement → States → Validate → Review). Apply the debugging
-checkpoints below inside each step.
+Follow `skills/CONTRACT.md` — the canonical 8-step skill process
+(Inspect → Conventions → Reuse → Design → Implement → States →
+Validate → Review). Apply the analysis checkpoints below.
 
-## Checkpoints (debugging)
+## Evidence ladder
 
-- Reproduce first; isolate the smallest failing case.
-- Confirm root cause with evidence (profiler, network trace, snapshot) before fixing.
-- Fix the smallest slice; add a regression guard (test or check).
+- Write the symptom chain: user-visible effect plus every
+  intermediate link down to the suspect root.
+- One hypothesis, one test: state the belief, predict the
+  observation, run the least invasive check — then keep or
+  discard before the next hypothesis.
+- Climb the ladder: log hint, breakpoint proof, trace proof,
+  repro-toggle proof — stop only when removing the cause
+  removes the symptom.
+- Ask why five times: each answer must cite evidence, and the
+  chain must end at a controllable cause, not at luck or timing.
+
+## Checkpoints (analysis)
+
+- Symptom chain written with links, not a single leap.
+- Each discarded hypothesis named with its disproving check.
+- Root proven by removal test, not by correlation.
+- Fix target is the root, never a middle link.
 
 ## Done-when
 
-- Reproduction + root cause stated; fix verified to remove the symptom; regression guard added.
+- Root stated with the removal proof; discarded paths logged;
+  the fix aims at the root with a guard attached.

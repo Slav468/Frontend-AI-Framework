@@ -1,26 +1,47 @@
 ---
-name: Skill: Review CSS/SCSS
-description: Review CSS/SCSS — hands-on reference with concrete steps, evidence-first checks and a finish checklist.
-
+name: Review CSS and SCSS
+description: Gate style changes on tokens, specificity, responsive
+  discipline, and variable safety before they merge.
+tags:
+  - scss
 ---
 
-# Skill: Review CSS/SCSS
+# Review CSS and SCSS
 
-## When to Use
+Keep styles token-driven, low-specificity, and mobile-first — every
+`var()` safe, every token overridable, zero dead code.
 
-- Reviewing styles for quality and consistency.
+## Purpose
 
-## Steps
+Stop hard-coded values and specificity wars: reviews enforce the token
+system, shared breakpoints, and variable fallbacks on every style PR.
 
-- Check for hard-coded values that duplicate existing design tokens.
-- Check specificity — flag `!important` and deeply nested/over-qualified selectors.
-- Check responsive behavior is mobile-first and uses shared breakpoints.
-- Check for unused/dead styles introduced or left behind.
-- **Check variables have fallbacks** — every `var(--x)` consumed in component styles must include a fallback (`var(--x, <value>)`); flag bare `var()` calls that would
-  break if the theme scope is missing.
-- **Check SCSS variables use `!default`** — token definitions must be overridable; flag `$var: value` without `!default` in token partials.
+## When To Use
 
-## Checklist Before Finishing
+- A PR touches component styles, theme tokens, or shared partials.
+- Visual drift or override chains signal token/specificity decay.
 
-- All flagged issues resolved or explicitly justified.
-- All `var()` calls have appropriate fallbacks; SCSS token variables use `!default`.
+## Method
+
+1. **Tokens over literals** — repeated colors/spacing/radii must
+   reference tokens; two near-identical values mean a missing token.
+2. **Specificity budget** — flag `!important`, nesting deeper than 3,
+   and over-qualified selectors; prefer single-class hooks.
+3. **Responsive discipline** — mobile-first, shared breakpoints only;
+   no ad-hoc pixel media queries.
+4. **Variable safety** — every `var(--x)` carries a fallback
+   (`var(--x, <value>)`); token definitions use `!default` for theme
+   overrides.
+5. **Dead-code sweep** — remove styles the change orphaned; scope every
+   rule to its component hook, never global selectors.
+
+## Checkpoints
+
+- No literals duplicating tokens; no global-selector side effects.
+- All `var()` calls have fallbacks; token vars use `!default`.
+- Responsive behavior verified at shared breakpoints.
+
+## Done-when
+
+- All flags resolved or justified; styles merge token-clean, scoped,
+  responsive, and fallback-safe.

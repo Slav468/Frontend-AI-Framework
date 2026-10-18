@@ -1,0 +1,26 @@
+name: clean-code
+match:
+  keywords:
+    - "clean code"
+    - "чистый код"
+    - "code quality"
+    - "качество кода"
+    - "code smell"
+    - "bad code"
+    - "убрать дублирование"
+    - "улучшить читаемость"
+include:
+  rules:
+    - general/code-quality
+    - general/naming
+    - general/best-practices
+    - general/documentation
+  skills:
+    - quality/code-review
+    - quality/dead-code-review
+    - quality/consistency-review
+  personas:
+    - code-reviewer
+    - refactoring-specialist
+  workflows:
+    - maintenance/refactoring
