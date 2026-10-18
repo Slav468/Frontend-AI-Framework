@@ -19,6 +19,7 @@ include:
   skills:
     - seo/technical
     - seo/content
+    - seo/migration
     - nextjs/seo
     - nextjs/metadata
     - nextjs/image-optimization

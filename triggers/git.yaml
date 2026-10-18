@@ -17,6 +17,7 @@ include:
   skills:
     - git/git
     - git/rebase
+    - git/cherry-pick
   workflows:
     - release/pull-request
   standards:

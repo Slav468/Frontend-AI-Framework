@@ -113,6 +113,30 @@ extracted during analysis (`confirmed from: <path>`), never invented.
 - When superseding: mark the old entry `superseded` and link to the new one.
 - Never rewrite history; append new entries.
 
+## ADR-007 — Third skill in five thin layers — deepening #3 — 2026-08-30
+
+- **Status:** accepted
+- **Context:** Five thin layers each had 2 skills:
+  `accessibility/` (implementation, testing), `behavior/` (incremental-delivery,
+  test-driven), `git/` (git, rebase), `performance/` (measurement,
+  resource-optimization), `seo/` (technical, content). Deepening cycle #3 adds a
+  third skill to each layer without expanding framework scope.
+- **Decision:** Add `skills/accessibility/mobile.md` (mobile touch targets,
+  orientation, text scaling, voice control), `skills/behavior/review-cycle.md`
+  (code review cycle: small PRs, checklists, actionable feedback, turnaround),
+  `skills/git/cherry-pick.md` (cherry-pick for hotfixes and backports),
+  `skills/performance/instrumentation.md` (RUM, web-vitals reporting, dashboards,
+  alerts), and `skills/seo/migration.md` (SEO migration, 301 redirects,
+  sitemap/robots updates, post-migration monitoring). Wire each into its trigger
+  yaml (`triggers/accessibility.yaml`, `triggers/behavior.yaml`,
+  `triggers/git.yaml`, `triggers/performance.yaml`, `triggers/seo.yaml`).
+  Follow `skills/CONTRACT.md` and relevant policies; no new rules, standards, or
+  personas invented.
+- **Consequences:** Skill count 189 → 194; `MANIFEST.json` and `README.md`
+  layer inventory regenerated via `npm run manifest`. `npm run validate` exits 0.
+  No behavior change to existing skills.
+- **Source:** 5 new skill files, 5 trigger yamls, `MANIFEST.json`, `README.md`
+
 ## ADR-006 — Second skill for `markdown/` thin layer — 2026-08-30
 
 - **Status:** accepted

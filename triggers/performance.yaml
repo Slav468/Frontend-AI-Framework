@@ -21,6 +21,7 @@ include:
   skills:
     - performance/measurement
     - performance/resource-optimization
+    - performance/instrumentation
     - optimization/performance-audit
     - optimization/core-web-vitals
     - optimization/cache-optimization

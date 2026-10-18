@@ -18,6 +18,7 @@ include:
   skills:
     - accessibility/implementation
     - accessibility/testing
+    - accessibility/mobile
     - quality/accessibility-review
   standards:
     - accessibility/accessibility.md

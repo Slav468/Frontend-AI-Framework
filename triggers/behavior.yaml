@@ -44,6 +44,7 @@ include:
   skills:
     - behavior/test-driven
     - behavior/incremental-delivery
+    - behavior/review-cycle
   commands:
     - clarify-task
     - mentor
