@@ -112,3 +112,22 @@ extracted during analysis (`confirmed from: <path>`), never invented.
   performance/security boundaries — not implementation trivia.
 - When superseding: mark the old entry `superseded` and link to the new one.
 - Never rewrite history; append new entries.
+
+## ADR-005 — Second skill for `seo/` and `git/` thin layers — 2026-08-30
+
+- **Status:** accepted
+- **Context:** The `seo/` and `git/` thin layers each had a single skill
+  (`seo/technical.md`, `git/git.md`). Adding content-optimization and
+  git-rebase guidance completes those layers without expanding framework scope.
+- **Decision:** Add `skills/seo/content.md` (keyword + intent, heading hierarchy,
+  E-E-A-T, freshness/maintenance, internal linking, cannibalization) and
+  `skills/git/rebase.md` (rebase onto main, squash/fixup/amend own unpushed
+  commits, conflict resolution, `--force-with-lease` safety). Wire both into
+  `triggers/seo.yaml` and `triggers/git.yaml` respectively. Follow
+  `skills/CONTRACT.md`; no new rules, standards, or personas invented.
+- **Consequences:** Skill count 186 → 188; `MANIFEST.json` and `README.md`
+  layer inventory regenerated via `npm run manifest`. No behavior change to
+  existing skills. Merged squash-merge as PR #70 into `main`.
+- **Source:** `skills/seo/content.md`, `skills/git/rebase.md`,
+  `triggers/seo.yaml`, `triggers/git.yaml`, `MANIFEST.json`, `README.md`,
+  PR #70
