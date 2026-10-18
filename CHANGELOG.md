@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.7.0 (unreleased)
+## 1.7.0 (2026-09-13)
 
 ### Added — `scan-contract`: the CONTRACT format is now a gate
 

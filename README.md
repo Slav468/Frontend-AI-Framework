@@ -1,4 +1,4 @@
-# Frontend AI Framework v1.6.1
+# Frontend AI Framework v1.7.0
 
 An **agent-agnostic engineering framework** for coding agents. It ships rules,
 skills, personas, standards and verification gates as installable layers, and a
