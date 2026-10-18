@@ -65,12 +65,12 @@ const layouts = {
   },
 };
 
-function walk(dir, arr, rootDir) {
+function walk(dir, arr, rootDir, ext = ".md") {
   if (!fs.existsSync(dir)) return;
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
-    if (e.isDirectory()) walk(p, arr, rootDir);
-    else if (e.name.endsWith(".md")) arr.push(path.relative(rootDir, p).replace(/\\/g, "/"));
+    if (e.isDirectory()) walk(p, arr, rootDir, ext);
+    else if (e.name.endsWith(ext)) arr.push(path.relative(rootDir, p).replace(/\\/g, "/"));
   }
 }
 
@@ -246,11 +246,13 @@ if (playbookOrphans.length) {
 // Templates are consumed via prose links from skills/commands (no trigger
 // section), so this stays informational: a template no file mentions is very
 // likely an unreferenced duplicate or dead scaffolding worth removing.
-const refCorpusDirs = ["skills", "playbooks", "workflows", "commands", "triggers", "personas", "rules", "standards", "docs"];
+const refCorpusDirs = ["skills", "playbooks", "workflows", "commands", "triggers", "personas", "rules", "standards", "docs", "scripts"];
 let corpusText = "";
 for (const d of refCorpusDirs) {
   const fl = [];
-  walk(path.join(root, d), fl, path.join(root, d));
+  // scripts/ is scanned as .js: the installer wires templates programmatically
+  // (path.join("templates", …, "name.md")) — prose-only scanning missed that.
+  walk(path.join(root, d), fl, path.join(root, d), d === "scripts" ? ".js" : ".md");
   for (const f of fl) corpusText += fs.readFileSync(path.join(root, d, f), "utf8") + "\n";
 }
 const templateFiles = [];
@@ -260,7 +262,9 @@ const unreferencedTemplates = templateFiles
   .map((f) => path.relative(path.join(root, "templates"), f).replace(/\\/g, "/").replace(/\.md$/, ""))
   .filter((t) => {
     const base = t.split("/").pop();
-    return !new RegExp("(templates/)?[a-z]*/" + base.replace(/[-]/g, "\\-") + "(\\.md)?").test(corpusText);
+    // The dir prefix is optional: templates are also referenced by bare
+    // basename ("project-health.md") or via path.join("templates", …) in scripts.
+    return !new RegExp("(templates/)?([a-z0-9-]+/)*" + base.replace(/[-]/g, "\\-") + "(\\.md)?\\b").test(corpusText);
   })
   .sort();
 console.log(

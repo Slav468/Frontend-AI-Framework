@@ -1125,6 +1125,13 @@ test("coverage --check reports playbook reachability for the real repo", () => {
   assert.doesNotMatch(r.stdout, /ORPHAN PLAYBOOKS/);
 });
 
+test("coverage --check does not flag installer-wired templates as unreferenced", () => {
+  const r = run("coverage.js", ["--check"]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stdout, /UNREFERENCED TEMPLATES/);
+  assert.match(r.stdout, /template references \(info\): (\d+)\/\1 templates/);
+});
+
 test("linkcheck exits 1 on a broken markdown link", () => {
   const tmp = makeTmp();
   fixtureScript(tmp, "linkcheck.js");
