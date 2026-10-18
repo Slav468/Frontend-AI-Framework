@@ -15,6 +15,7 @@ include:
     - general/markdown
   skills:
     - markdown/format-markdown
+    - markdown/structure
   commands:
     - write-markdown
   workflows:

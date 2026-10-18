@@ -113,6 +113,24 @@ extracted during analysis (`confirmed from: <path>`), never invented.
 - When superseding: mark the old entry `superseded` and link to the new one.
 - Never rewrite history; append new entries.
 
+## ADR-006 — Second skill for `markdown/` thin layer — 2026-08-30
+
+- **Status:** accepted
+- **Context:** The `markdown/` thin layer had a single skill
+  (`markdown/format-markdown.md`, surface formatting). Adding structure
+  guidance completes the layer: one H1, heading hierarchy without skips,
+  frontmatter, table of contents, internal links and anchors.
+- **Decision:** Add `skills/markdown/structure.md` (Markdown Document Structure)
+  and wire it into `triggers/markdown.yaml` alongside
+  `markdown/format-markdown`. Follow `skills/CONTRACT.md` and
+  `policies/markdown/markdown-policy.md`; no new rules, standards, or personas
+  invented.
+- **Consequences:** Skill count 188 → 189; `MANIFEST.json` and `README.md`
+  layer inventory regenerated via `npm run manifest`. `npm run validate` exits 0.
+  No behavior change to existing skills.
+- **Source:** `skills/markdown/structure.md`, `triggers/markdown.yaml`,
+  `MANIFEST.json`, `README.md`
+
 ## ADR-005 — Second skill for `seo/` and `git/` thin layers — 2026-08-30
 
 - **Status:** accepted
