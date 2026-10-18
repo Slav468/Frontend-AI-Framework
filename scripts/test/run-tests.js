@@ -562,6 +562,22 @@ test("simcheck passes on the repo", () => {
   assert.match(r.stdout, /OK: no stubs, lazy frontmatter, boilerplate or duplicates/);
 });
 
+test("scan-contract passes on the repo", () => {
+  const r = run("scan-contract.js");
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /OK: \d+ skills carry every CONTRACT section/);
+});
+
+test("scan-contract exits 1 on a skill missing CONTRACT sections", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "scan-contract.js");
+  fs.mkdirSync(path.join(tmp, "skills", "react"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "skills", "react", "thin.md"), "# Thin\n\nSome body text only.\n");
+  const r = spawnSync(node, [path.join(tmp, "scripts", "scan-contract.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout + r.stderr, /react\/thin\.md/);
+});
+
 test("count.js --check passes on the repo", () => {
   const r = run("count.js", ["--check"]);
   assert.equal(r.status, 0, r.stdout + r.stderr);

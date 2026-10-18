@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 151    |
-| total lines                               | 22 266 |
+| total lines                               | 22 304 |
 | npm entry points                          | 89     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1287,7 +1287,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 96 modules, 14758 lines
+### Core and validators — 97 modules, 14796 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1333,13 +1333,14 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `project-content.js`           | 131   | library | —                         |
 | `ownership.js`                 | 130   | library | —                         |
 | `simcheck.js`                  | 129   | entry   | validate                  |
+| `scan-contract.js`             | 37    | entry   | validate                  |
 | `memory-quality.js`            | 138   | entry   | memory:quality            |
 | `skillify.js`                  | 109   | entry   | skillify                  |
 | `impact.js`                    | 107   | entry   | impact                    |
 | `adapter-runtime.js`           | 106   | library | —                         |
 | `memory.js`                    | 114   | entry   | memory:init               |
 | `learning-loop.js`             | 105   | entry   | learning:analyze          |
-| `validate-parallel.js`         | 102   | entry   | validate:fast             |
+| `validate-parallel.js`         | 103   | entry   | validate:fast             |
 | `knowledge-depth-metrics.js`   | 98    | library | —                         |
 | `secure-command.js`            | 96    | library | —                         |
 | `replication.js`               | 106   | entry   | replication               |
@@ -1432,6 +1433,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 - `project-content.js` — project-content.js — the three-state reconciliation between the canonical root and an adapter's native projection.
 - `ownership.js` — ownership.js — who wrote a file, and has it changed since? A project install writes the same content twice: once into the canonic…
 - `simcheck.js` — simcheck — content-honesty validator. Catches what structural validators (mdcheck/fmcheck/refscheck) cannot:
+- `scan-contract.js` — CONTRACT scan: every skill must carry the sections skills/CONTRACT.md mandates. Exits 1 naming each skill that is missing one, so…
 - `memory-quality.js` — Deterministic project-memory quality, usefulness, decay and invalidation engine.
 - `skillify.js` — skillify — collapse skill files that carry the redistributed generic 8-step workflow into honest delta skills on top of skills/CO…
 - `impact.js` — FAIF Change Impact Engine v2.7. Deterministically estimates blast radius from git changes and local import graph.

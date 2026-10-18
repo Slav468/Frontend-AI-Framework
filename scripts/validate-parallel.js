@@ -38,6 +38,7 @@ const VALIDATORS = [
   { name: "fmcheck",   script: "fmcheck.js",    args: [] },
   { name: "yamlcheck", script: "yamlcheck.js",  args: [] },
   { name: "simcheck",  script: "simcheck.js",   args: [] },
+  { name: "scan-contract", script: "scan-contract.js", args: [] },
   { name: "linkcheck", script: "linkcheck.js",  args: [] },
   { name: "stylecheck", script: "stylecheck.js", args: [] },
   { name: "workspace",  script: "workspace-check.js", args: [] },
