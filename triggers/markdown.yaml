@@ -16,6 +16,7 @@ include:
   skills:
     - markdown/format-markdown
     - markdown/structure
+    - markdown/docs
   commands:
     - write-markdown
   workflows:
