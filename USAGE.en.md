@@ -489,16 +489,17 @@ but not every task deserves the same model:
 
 ## Validators and quality gates
 
-| Gate        | What it checks                                                                                                          |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `mdcheck`   | markdown structure: exactly one H1, heading nesting, links, image alt text, checklists, table columns, paired HTML tags |
-| `fmcheck`   | required frontmatter (`name:`, `description:`) where required                                                           |
-| `refscheck` | all trigger include refs resolve literally against the layers                                                           |
-| `yamlcheck` | trigger YAML shape                                                                                                      |
-| `simcheck`  | content honesty: stub files, lazy frontmatter, redistributed boilerplate, near-duplicates                               |
-| `linkcheck` | internal links and inline-code `.md` refs resolve                                                                       |
-| `coverage`  | reachability (every skill loadable by ≥ 1 trigger) + token budget (35k)                                                 |
-| `count`     | `MANIFEST.json` matches the real file counts                                                                            |
+| Gate            | What it checks                                                                                                          |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `mdcheck`       | markdown structure: exactly one H1, heading nesting, links, image alt text, checklists, table columns, paired HTML tags |
+| `fmcheck`       | required frontmatter (`name:`, `description:`) where required                                                           |
+| `refscheck`     | all trigger include refs resolve literally against the layers                                                           |
+| `yamlcheck`     | trigger YAML shape                                                                                                      |
+| `simcheck`      | content honesty: stub files, lazy frontmatter, redistributed boilerplate, near-duplicates                               |
+| `scan-contract` | CONTRACT sections per skill: When To Use, Checkpoints, Done-when                                                        |
+| `linkcheck`     | internal links and inline-code `.md` refs resolve                                                                       |
+| `coverage`      | reachability (every skill loadable by ≥ 1 trigger) + token budget (35k)                                                 |
+| `count`         | `MANIFEST.json` matches the real file counts                                                                            |
 
 The gates: pre-commit (`.husky/pre-commit`: `npm run manifest && npm run
 validate && npm test`) and CI (`.github/workflows/validate.yml` — the same plus

@@ -2,6 +2,17 @@
 
 ## 1.7.0 (unreleased)
 
+### Added — `scan-contract`: the CONTRACT format is now a gate
+
+Every skill had been hand-normalized to the sections `skills/CONTRACT.md`
+makes mandatory (When To Use / checkpoints-equivalent / Done-when), but nothing
+stopped the next skill from shipping without them — the check existed only in
+this session's audit script. `scripts/scan-contract.js` now runs in
+`npm run validate` and in the release gate (`validate-parallel.js`), names every
+skill missing a section, and exits 1. Two tests pin it: the repo stays green, and
+a fixture skill without sections fails. Usage tables (RU/EN) and
+`docs/AUTHORING.md` document it.
+
 ### Added — first-class Cursor installation
 
 - **`install:cursor` / `export:cursor-skills` / `validate:cursor`** — the dedicated npm surface Cline

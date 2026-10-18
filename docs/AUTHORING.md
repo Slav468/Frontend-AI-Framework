@@ -19,6 +19,9 @@ Everything below is enforced mechanically by `npm run validate` and `npm test`
 3. **Body** (`simcheck`): no stubs, no boilerplate sentinels, no near-duplicate
    of another skill. If you are copying 80% from an existing skill — extend
    that skill or extract shared text into `skills/CONTRACT.md` instead.
+   **Sections** (`scan-contract`): every skill must carry `## When To Use`,
+   a checkpoints-equivalent (`## Checkpoints` / `## Correctness checklist` /
+   `## Verification`) and `## Done-when`; the gate names each file missing one.
 4. **Wire it into a trigger** (`coverage.js --check`): every skill must be
    loadable by at least one `triggers/*.yaml` include section. Adding the file
    without wiring fails validation with an ORPHAN error.
