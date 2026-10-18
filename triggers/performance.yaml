@@ -22,6 +22,7 @@ include:
     - performance/measurement
     - performance/resource-optimization
     - performance/instrumentation
+    - performance/profiling
     - optimization/performance-audit
     - optimization/core-web-vitals
     - optimization/cache-optimization
