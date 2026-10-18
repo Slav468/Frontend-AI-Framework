@@ -1,63 +1,78 @@
 ---
 name: Responsive Layout
-description: Implement modern adaptive layouts using CSS container queries, fluid typography, CSS Grid and mobile-first breakpoints. Improves the canonical
-`responsive-layout` skill with concrete techniques.
+description: Modern adaptive layouts — container queries, fluid typography with clamp(), CSS Grid auto-fit, mobile-first breakpoint layering — instead of
+  fixed-width media query piles.
 tags:
   - scss
 ---
 
 # Responsive Layout
 
-## Purpose
+Responsive means content adapts to available space, not to a list of device
+pixels someone hardcoded. The senior bar: mobile-first, container-aware
+components, and no horizontal scroll at any width.
 
-Implement layouts that adapt gracefully using modern CSS: container queries,
-fluid type, Grid/Flexbox and mobile-first breakpoints — instead of piling up
-fixed-width media queries.
+## When To Use
 
-## Techniques
+- Building cards/widgets that must work in different containers or viewports.
+- Reviewing layouts with growing media-query stacks or fixed `px` widths.
 
-### Mobile-first breakpoints
+## Method
 
-- Write base styles for mobile, then layer `@media (min-width: …)` upward.
-- Empower breakpoint scale (e.g. 480 / 768 / 1024 / 1280 / 1536) from the project.
-- Prefer logical units (`rem`, `clamp()`, `%`, `fr`, flex) over fixed `px` for
-  layout-critical widths.
+1. **Mobile-first breakpoint layering**: base styles target the narrowest
+   viewport; layer `@media (min-width: …)` upward using the project's
+   breakpoint scale (e.g. 480 / 768 / 1024 / 1280 / 1536) — never invent
+   scales. Layout-critical sizes in relative units (`rem`, `%`, `fr`, flex),
+   `px` only for hairlines and truly fixed art.
+2. **Container queries for component-level adaptation**: mark the wrapper
+   with `container-type: inline-size`, then adapt with
+   `@container (min-width: …)` — the component responds to where it is placed
+   (sidebar vs full page), not the viewport. One container type per wrapper;
+   do not nest container queries. Viewport `@media` stays reserved for
+   page/frame-level structure (header, navigation, section grids).
 
-### Container queries
+```scss
+.card-wrapper {
+    container-type: inline-size;
+}
 
-- Use `container-type: inline-size` on a wrapper; then `@container (min-width: …)`
-  to adapt based on the component's container, not the viewport.
-- Ideal for reusable cards/widgets that must adapt wherever they are placed.
+.card {
+    display: grid;
 
-### Fluid typography
+    @container (min-width: 30rem) {
+        grid-template-columns: 12rem 1fr;
+    }
+}
+```
 
-- Use `clamp(min, preferred, max)` for headings so type scales smoothly:
-  `font-size: clamp(1.25rem, 1rem + 1vw, 2rem);`
-- Pair with `--fluid` tokens in design tokens for consistency.
+3. **Fluid typography with `clamp()`**: heading scale
+   `clamp(min, preferred, max)` — e.g. `clamp(1.25rem, 1rem + 1vw, 2rem)` —
+   so type interpolates instead of jumping at breakpoints. Wire the
+   boundaries to `--fluid-*` design tokens for consistency across components
+   (`skills/scss/design-tokens.md`).
+4. **Grid auto-fit for repeating collections**:
+   `grid-template-columns: repeat(auto-fit, minmax(min(100%, Npx), 1fr))`
+   adapts columns with zero JS — `min(100%, …)` prevents overflow on the
+   smallest widths. `auto-fit` collapses empty tracks (cards stretch);
+   `auto-fill` keeps them (columns hold position). `grid-template-areas` for
+   explicit page regions that rearrange at large screens. Flexbox for
+   one-dimensional rows — do not reach for Grid when alignment is linear.
+5. **Validate across the range, not two screenshots**: check narrowest
+   supported width → widest, plus text-zoom (~200%): no horizontal scroll, no
+   clipped content, no overlap. DevTools device emulation + real narrow
+   viewport; container components tested inside both a narrow and wide
+   container.
 
-### CSS Grid
+## Checkpoints
 
-- Use `grid-template-columns: repeat(auto-fit, minmax(min(100%, Npx), 1fr))` for
-  auto-adaptive columns without JS.
-- `auto-fill` keeps columns when few items; `auto-fit` collapses empty tracks.
-- Use `grid-template-areas` for explicit page regions on large screens.
+- Base styles mobile-first; breakpoint scale comes from the project.
+- Reusable components use container queries; page frame uses media queries.
+- Fluid sizes via `clamp()` + tokens; `var()` always has a fallback
+  (`var(--space-md, 1rem)`).
+- `prefers-reduced-motion` and a11y rules respected in any transition CSS.
 
-### Standard breakpoints vs container
+## Done-when
 
-- Prefer container queries for inner layout; reserve viewport `@media` for
-  page/frame-level layout.
-
-## Workflow
-
-1. Inspect existing layout + breakpoints.
-2. Choose technique: container query for in-place components, media query for frame,
-   Grid auto-fit for repeating cards, Flexbox for one-dimensional rows.
-3. Implement smallest change; rely on project design tokens/breakpoints.
-4. Validate at mobile → desktop; check no horizontal scroll.
-
-## Guardrails
-
-- Respect `prefers-reduced-motion` and accessibility rules.
-- Do not over-nest container queries; one container type per wrapper.
-- **Variables with fallbacks**: when using `var()` for spacing, breakpoints,
-  or fluid values, always include a fallback (`var(--space-md, 1rem)`).
+- The page has no horizontal scroll from the narrowest width up, components
+  reflow correctly inside differently-sized containers, and 200% zoom keeps
+  content readable and operable.

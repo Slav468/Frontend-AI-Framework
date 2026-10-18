@@ -66,6 +66,21 @@ visual distinctiveness matters.
   `prefers-reduced-motion` respected.
 - Critique as you build (screenshot if supported); iterate in thinking.
 
+## Checkpoints
+
+- Aesthetic direction, palette, type roles, layout concept and ONE signature
+  element written down before code — none read as the generic defaults.
+- Copy names user outcomes, keeps action names stable through flows, and
+  errors/empty states carry their weight.
+- Responsive, keyboard-operable, `prefers-reduced-motion` respected.
+
+## Done-when
+
+- The built page matches the written plan (every color/type/spacing derives
+  from it), one deliberate bold element carries the personality, a screenshot
+  could not be mistaken for a template, and the quality floor (mobile,
+  focus, reduced motion) holds.
+
 ## Constraints
 
 - Follow project design tokens when they exist; only deviate deliberately.

@@ -1,6 +1,7 @@
 ---
 name: React Design Tokens
-description: Integrating design tokens with React components — theme provider, type-safe token access, CSS variable fallbacks via SCSS bridge, dark mode.
+description: Integrating design tokens with React — theme provider, type-safe token access, SCSS !default → CSS variable bridge, runtime theme switching.
+tier: core
 tags:
   - react
   - scss
@@ -8,141 +9,74 @@ tags:
 
 # React Design Tokens
 
-Integrating design tokens (colors, spacing, typography) with React components.
+Tokens are the single source of visual truth: components must never hardcode
+a raw color or spacing value. The senior bar: one token source, typed access,
+and runtime theming that costs nothing per render.
 
-## Token Consumption Strategy
+## When To Use
 
-1. **Primitives** → defined in SCSS with `!default` (fallback values)
-2. **Semantic tokens** → mapped to CSS custom properties in `:root`
-3. **Components** → consume `var(--semantic-token)` with SCSS fallback
+- Building/designing components that need colors, spacing, typography.
+- Migrating hardcoded values to a token system; adding dark mode.
 
-## Theme Provider Pattern
+## Method
+
+1. **Three-layer consumption**: primitives (`$color-blue-500`, defined in
+   SCSS with `!default`) → semantic tokens (`--color-primary`, mapped in
+   `:root` per theme) → components consume semantic CSS variables only.
+   Components referencing primitives directly skip the indirection that makes
+   theming and brand swaps possible (`skills/scss/design-tokens.md`).
+2. **Theme provider as context, reads as hooks**: a `ThemeProvider` publishes
+   the theme object; components read through a `useTokens()` hook so the
+   access shape is typed and greppable. React 19 renders `<ThemeContext>`
+   directly; on React ≤ 18 use `<ThemeContext.Provider>`
+   (`rules/frontend/react-18.md`). Token reads must be pure — Strict Mode
+   double-invokes render, so never mutate shared token objects there.
 
 ```tsx
-// ThemeContext.tsx (React 19: <Context> renders the provider, no .Provider;
-// on React <=18 use <ThemeContext.Provider> — see rules/frontend/react-18.md)
-interface Theme {
-    colors: Record<string, string>;
-    spacing: Record<string, string>;
-}
-
 const ThemeContext = createContext<Theme>(null!);
 
-function ThemeProvider({
-    theme,
-    children,
-}: {
-    theme: Theme;
-    children: ReactNode;
-}) {
+function ThemeProvider({ theme, children }: { theme: Theme; children: ReactNode }) {
     return <ThemeContext value={theme}>{children}</ThemeContext>;
 }
 ```
 
-Strict Mode double-renders components in development; token/theme reads must be
-pure (no mutation of shared token objects inside render).
-
-## Type-Safe Token Access
-
-```typescript
-// tokens/types.ts
-interface DesignTokens {
-  colors: {
-    primary: string;
-    secondary: string;
-    background: string;
-  };
-  spacing: {
-    sm: string;
-    md: string;
-    lg: string;
-  };
-}
-
-// Hook for type-safe access
-function useTokens(): DesignTokens {
-  const theme = useContext(ThemeContext);
-  return {
-    colors: theme.colors,
-    spacing: theme.spacing,
-  };
-}
-
-// Usage
-const Button = () => {
-  const tokens = useTokens();
-  return <button style={{ backgroundColor: tokens.colors.primary }}>Click</button>;
-};
-```
-
-## CSS Variable Fallbacks via SCSS Bridge
-
-```scss
-// _tokens.scss
-$color-primary: #0066dd !default;
-$color-background: #ffffff !default;
-$space-md: 1rem !default;
-
-:root {
-    --color-primary: #{$color-primary};
-    --color-background: #{$color-background};
-    --space-md: #{$space-md};
-}
-```
+3. **Runtime theming through CSS variables, not JS re-render**: switch themes
+   by setting custom properties on `document.documentElement` (or a `data-*`
+   attribute selecting a variable block) — every consumer updates with zero
+   React re-renders. Looping components to set inline styles per theme is the
+   anti-pattern: O(components) work on every switch.
 
 ```tsx
-// In component
-function Card({ children }: CardProps) {
-    return <div className={styles.card}>{children}</div>;
-}
-```
-
-```scss
-.card {
-    background-color: var(--color-background, $color-background);
-    padding: var(--space-md, $space-md);
-}
-```
-
-## Theme Switching
-
-```tsx
-// Runtime theme switch via CSS custom properties
-<button
-    onClick={() => {
-        document.documentElement.style.setProperty('--color-background', '#1a1a1a');
-    }}
->
-    Toggle dark mode
-</button>
-```
-
-## Dark Mode Support
-
-```typescript
-// Conditional token loading
+// Light/dark as variable blocks selected by an attribute
 const themes = {
-    light: {
-        '--color-background': '#ffffff',
-        '--color-text': '#1a1a1a',
-    },
-    dark: {
-        '--color-background': '#1a1a1a',
-        '--color-text': '#ffffff',
-    },
+    light: { '--color-background': '#ffffff', '--color-text': '#1a1a1a' },
+    dark: { '--color-background': '#1a1a1a', '--color-text': '#ffffff' },
 };
 
-function ThemeLoader({ theme = 'light' }: { theme: 'light' | 'dark' }) {
-    useEffect(() => {
-        Object.entries(themes[theme]).forEach(([key, value]) => {
-            document.documentElement.style.setProperty(key, value);
-        });
-    }, [theme]);
-}
+// Theme switcher sets the vars once on the root element
+Object.entries(themes.dark).forEach(([key, value]) => {
+    document.documentElement.style.setProperty(key, value);
+});
 ```
 
-## Integration with SCSS Variables
+4. **SCSS bridge with fallbacks**: SCSS `!default` primitives feed `:root`
+   variables; component styles use `var(--token, $fallback)` so pre-variable
+   browsers and tests still render. Fallback values must match the token
+   source — diverged fallbacks are a second, drifting palette.
+5. **Typed access, no `string` escapes**: token maps typed as interfaces
+   (`DesignTokens`), hook returns the narrowed type; inline
+   `style={{ backgroundColor: tokens.colors.primary }}` only for genuinely
+   dynamic values — static styling belongs in classes/CSS vars.
 
-- See `skills/scss/design-tokens.md` for SCSS token architecture
-- SCSS variables provide build-time values → CSS custom properties for runtime changes
-- Always define SCSS `!default` fallbacks matching the token source system
+## Checkpoints
+
+- Components reference semantic tokens only; no raw hex/px in component
+  files.
+- Theme distributed via context + CSS variables; switching re-renders nothing.
+- SCSS `!default` fallbacks mirror the token source; token access typed.
+
+## Done-when
+
+- Toggling the theme restyles the whole running app from one root-level
+  change, a grep for raw color values in components comes back empty, and
+  `skills/scss/design-tokens.md` conventions hold for the SCSS side.

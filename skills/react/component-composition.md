@@ -1,146 +1,47 @@
 ---
 name: Component Composition
-description: Patterns for composing React/TSX components — children as render functions, slots, compound components, prop drilling prevention, ref forwarding.
+description: Patterns for composing React/TSX components — render-prop children, slots, compound components, prop-drilling decisions, ref forwarding.
+tier: core
 tags:
   - react
 ---
 
 # Component Composition
 
-Patterns for composing React/TSX components effectively.
+React has no inheritance story: capability is assembled by nesting and props.
+The senior bar: components accept slots instead of growing flag props, and
+state lives at the narrowest owner that needs it.
 
-## Composition vs Inheritance
+## When To Use
 
-- Prefer composition over inheritance (props.children, render props, slots)
-- Use the "compound component" pattern for related components that share implicit state
+- A component grows `showX`/`renderX`/`variant` booleans instead of slots.
+- State must reach grandchildren; two components must share implicit state.
+- Wrapping a DOM element that needs imperative focus/measure.
 
-## Children Patterns
+## Method
 
-### 1. Children as a Render Function
-
-```tsx
-function DataProvider<T>({
-    children,
-}: {
-    children: (data: T) => ReactNode;
-    source: string;
-}) {
-    const [data, setData] = useState<T | null>(null);
-    useEffect(() => {
-        fetchData(source).then(setData);
-    }, [source]);
-    return children(data);
-}
-
-// Usage
-<DataProvider source='/api/user'>
-    {(user) => (user ? <UserProfile user={user} /> : <Loading />)}
-</DataProvider>;
-```
-
-### 2. Slot-based Composition
-
-```tsx
-function Card({
-    title,
-    children,
-    footer,
-}: {
-    title: ReactNode;
-    children: ReactNode;
-    footer?: ReactNode;
-}) {
-    return (
-        <div className='card'>
-            <header>{title}</header>
-            <main>{children}</main>
-            {footer && <footer>{footer}</footer>}
-        </div>
-    );
-}
-
-// Usage
-<Card
-    title='Welcome'
-    footer={<Button>Continue</Button>}
->
-    <p>Content goes here</p>
-</Card>;
-```
-
-### 3. Compound Components
-
-```tsx
-const Tabs = ({
-    children,
-    defaultValue,
-}: {
-    children: ReactNode;
-    defaultValue: string;
-}) => {
-    const [value, setValue] = useState(defaultValue);
-    return (
-        <TabsContext.Provider value={{ value, setValue }}>
-            <div className='tabs'>{children}</div>
-        </TabsContext.Provider>
-    );
-};
-
-Tabs.List = function TabsList({ children }: { children: ReactNode }) {
-    return <div className='tabs-list'>{children}</div>;
-};
-
-Tabs.Tab = function TabsTab({
-    value,
-    children,
-}: {
-    value: string;
-    children: ReactNode;
-}) {
-    const { setValue } = useContext(TabsContext);
-    return <button onClick={() => setValue(value)}>{children}</button>;
-};
-
-Tabs.Panel = function TabsPanel({
-    value,
-    children,
-}: {
-    value: string;
-    children: ReactNode;
-}) {
-    const { value: currentValue } = useContext(TabsContext);
-    return currentValue === value ? <div>{children}</div> : null;
-};
-```
-
-## Prop Drilling Prevention
-
-- Use Context for state needed by many components
-- Use Composition (render props, slots) for one-off cases
-- Use `pick` and `spread` patterns for flexible prop forwarding
-
-## Default Props vs Destructured Defaults
-
-```tsx
-// ✅ Good: destructured defaults
-function Button({
-    variant = 'primary',
-    size = 'md',
-    ...props
-}: ButtonProps = {}) {
-    // ...
-}
-
-// ❌ Avoid: defaultProps (deprecated in function components)
-Button.defaultProps = {
-    variant: 'primary',
-    size: 'md',
-};
-```
-
-## Forwarding Refs
-
-- Use `React.forwardRef` when wrapping DOM elements and needing to expose refs
+1. **Composition over inheritance, slots over flags**: children accept
+   `ReactNode` slots (`title`, `footer`, `aside`) so callers own the content;
+   boolean props that toggle hardcoded UI are a smell that a slot is missing.
+   Render-prop children (`children: (data) => ReactNode`) invert control when
+   the parent owns data the child renders — no extra context needed.
+2. **Compound components for shared implicit state**: related parts (Tabs +
+   Tab + Panel, Select + Option) read one context — the parent owns state,
+   parts stay in sync without prop threading. Public API stays declarative;
+   internals (context shape) stay private.
+3. **Prop drilling: fix the owner, not the symptom**: drill ≤ 2 levels
+   freely — explicit props are the most refactor-safe wiring. When many
+   components need the same state, lift it to the nearest common ancestor or
+   move it to a store/context (`skills/react/create-context.md`). Drilling
+   through unrelated intermediates is the signal — not the number of props.
+   Do not add context to silence a linter about drilling one prop.
+4. **Default props via destructuring**: parameter defaults
+   (`function Button({ variant = 'primary' }: ButtonProps = {})`) —
+   `defaultProps` on function components is deprecated and invisible to
+   types. Optional-with-default in the type, default in the signature.
+5. **Ref forwarding for DOM wrappers**: `forwardRef` (or `ref` as a prop on
+   React 19) when wrapping inputs/scrollables so parents can focus/measure.
+   Ref as a callback for two-element cases; never store DOM nodes in state.
 
 ```tsx
 const Input = forwardRef<HTMLInputElement, InputProps>(
@@ -153,3 +54,15 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     ),
 );
 ```
+
+## Checkpoints
+
+- New `showX`/`renderX` props audited — slots chosen where callers vary.
+- Shared-implicit-state groups use one context; drilling stays ≤ 2 levels.
+- Defaults in destructuring, not `defaultProps`; DOM wrappers forward refs.
+
+## Done-when
+
+- The component API reads as slots + typed props, callers compose layout
+  without boolean matrices, and removing a feature deletes whole subtrees
+  without editing the core component.

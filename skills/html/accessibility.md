@@ -8,41 +8,38 @@ tags:
 
 # HTML Accessibility
 
-Writing accessible HTML — before CSS or JavaScript, before testing.
+Accessibility is won or lost in the markup: semantics, structure and native
+behavior carry most of the a11y burden before any ARIA or script runs. Fix the
+HTML first — code that needs ARIA to be accessible is usually the wrong HTML.
 
-## Native Semantic Elements
+## When To Use
 
-- Use semantic HTML elements (`<header>`, `<nav>`, `<main>`, `<aside>`, `<footer>`) instead of `<div>` with ARIA
-- Let HTML do the work — it has built-in keyboard navigation and accessibility semantics
+- Writing or reviewing page/section markup, forms, navigation, content tables.
+- An accessibility audit flags landmarks, headings, labels or focus order.
 
-## Landmark Structure
+## Method
 
-- Exactly one `<main>` per page (excludes repeated navigation)
-- `<nav>` for major navigation regions only (not every list of links)
-- `<header>` and `<footer>` scoped to their sectioning content
-
-## Heading Hierarchy
-
-- Headings must follow a logical order — `h1` → `h2` → `h3`
-- Never skip heading levels (no `h1` then `h3`)
-- Use `h1` once (per document) — typically the page or section title
-
-## Labels and Descriptions
-
-- Every form control must have a `<label>` — use `for` + `id`, not wrapping only
-- Use `aria-label` only when visible text isn't possible
-- Use `aria-describedby` for supplementary instructions
+1. **Native semantic elements over div+ARIA**: `header`, `nav`, `main`,
+   `aside`, `footer`, `button`, `a`, `label` ship keyboard behavior and
+   roles for free. A `<div role="button">` must then re-implement keyboard,
+   focus and semantics — and usually misses one. Reach for ARIA only to fill
+   a real gap, per the first rule of ARIA: don't use ARIA when HTML can do it.
+2. **Landmark structure**: exactly one `<main>` per page (the unique main
+   content); `nav` for major navigation regions only — not every link list;
+   `header`/`footer` scoped to their sectioning content so multiple
+   content-level headers do not collide for screen-reader users.
+3. **Heading hierarchy as the document outline**: `h1` → `h2` → `h3`, no
+   skipped levels; one `h1` per document (page/section title). Many screen
+   reader users navigate by heading — a skipped level breaks that map. Visual
+   size is CSS's job; the level is structure.
+4. **Labels and descriptions on every control**: explicit `<label for>` +
+   `id` pairs (wrapping alone is fragile with complex controls); `aria-label`
+   only when a visible label is impossible (icon buttons — and prefer
+   visible); `aria-describedby` for supplementary instructions that should
+   announce after the label.
 
 ```html
-<!-- ✅ Good: explicit label -->
-<label for="email">Email address</label>
-<input
-    type="email"
-    id="email"
-    required
-/>
-
-<!-- ✅ Good: describedby for instructions -->
+<!-- ✅ Explicit label + described-by instructions -->
 <label for="password">Password</label>
 <p id="password-hint">Must be 8 characters with a number.</p>
 <input
@@ -52,20 +49,29 @@ Writing accessible HTML — before CSS or JavaScript, before testing.
 />
 ```
 
-## Focus Management
+5. **Focus management**: prefer native focusable elements; `tabindex="0"` to
+   add to the natural order, `tabindex="-1"` for programmatic focus only;
+   `tabindex` > 0 is always a bug — it reorders tab order against the visual
+   layout. Dynamic UI (modals, route changes) moves focus explicitly and
+   restores it on close (`skills/accessibility/implementation.md`).
+6. **Images and tables carry meaning in markup**: `alt=""` (empty) marks
+   decorative images as skippable; meaningful images get descriptive `alt`;
+   `<figure>`/`<figcaption>` when the caption is the description. Tables: real
+   tabular data only, `<caption>` for the title, `<th scope="col">` /
+   `<th scope="row">` so headers associate with cells — never tables for
+   layout.
 
-- Use native focusable elements (`<button>`, `<a>`, `<input>`) unless there's a strong reason not to
-- If using `tabindex`, use `tabindex="0"` for adding to tab order and `tabindex="-1"` for programmatic focus only
-- Never use `tabindex` > 0 — it breaks natural tab order
+## Checkpoints
 
-## Images
+- Landmarks: one `main`, `nav` only for real navigation; headings ascend
+  without skips.
+- Every control has an explicit label; icon buttons have accessible names.
+- No `tabindex` > 0; dynamic UI manages and restores focus.
+- Meaningful images described, decorative ones `alt=""`; tables scoped and
+  captioned.
 
-- `alt=""` for decorative images (empty alt — tells screen readers to skip)
-- `alt` with descriptive text for meaningful images
-- `alt` with empty string on `<img>` inside `<figure>` if caption serves as alt text
+## Done-when
 
-## Tables
-
-- Use `<caption>` for table titles
-- Use `<th scope="col">` / `<th scope="row">` to associate headers with cells
-- Avoid tables for layout — only for actual tabular data
+- A keyboard-only pass reaches and operates everything in logical order, and
+  a screen-reader sweep announces sensible landmarks, headings and labels for
+  the page — with no unattributed images or orphaned table cells.

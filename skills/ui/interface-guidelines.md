@@ -13,6 +13,12 @@ The non-negotiable bar for any UI diff. Distilled from the highest-signal
 industry checklists (Vercel's Web Interface Guidelines, WAI-ARIA APG).
 Use as a review gate: every MUST violated is a blocker finding.
 
+## When To Use
+
+- Reviewing or merging any UI/UI-adjacent diff — components, pages, forms.
+- Pre-merge quality gate, PR review, or before declaring UI work done.
+- A UI bug report needs a checklist to find the violated guarantee.
+
 ## Interactions
 
 - Full keyboard support per WAI-ARIA APG patterns; focus is managed (trap,

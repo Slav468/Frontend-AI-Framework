@@ -1,68 +1,62 @@
 ---
 name: Animations (performance)
-description: Find and fix animation performance problems: layout thrashing, non-compositor properties, scroll-linked motion and blur filters. Extends the canonical
-animations skill with performance techniques.
+description: Find and fix animation performance problems — compositor-only properties, layout thrashing, scroll-linked motion, blur cost, will-change discipline,
+  reduced motion.
 tags:
   - scss
 ---
 
 # Animations (performance)
 
-## Purpose
+Smooth animation means the compositor does the work, not layout and paint.
+The senior bar: 60fps on the actual target device, verified in the profiler —
+not eyeballed once on a laptop.
 
-Keep animations smooth by causing work only on the compositor, avoiding layout
-and paint thrash, and gutting expensive filters/scroll side effects.
+## When To Use
 
-## Performance techniques
+- An animation/transition stutters, drops frames or janks on scroll.
+- Reviewing CSS that animates layout properties or runs heavy filters.
 
-### Prefer compositor-only properties
+## Method
 
-- Animate only `transform` and `opacity` — these can run on the compositor thread
-  without layout/paint.
-- Avoid animating `width`, `height`, `top/left`, `margin`, `padding`, `font-size`
-  which force layout on every frame.
+1. **Compositor-only properties**: animate `transform` and `opacity` only —
+   they run on the compositor thread without layout/paint. Animating
+   `width`/`height`/`top`/`left`/`margin`/`padding`/`font-size` forces layout
+   + paint every frame. Need a growing element? `scale`/`translate` +
+   `transform-origin`, or animate a wrapper.
+2. **No layout thrashing in JS-driven motion**: batch DOM reads before
+   writes; never interleave read → write → read in a loop (each read forces a
+   synchronous reflow). Cache measurements; do not call
+   `getBoundingClientRect` inside a per-frame loop
+   (`skills/javascript/dom-performance.md`).
+3. **Scroll-linked motion without scroll handlers**: entrance reveals via
+   `IntersectionObserver`; true scroll-linked progress via
+   `animation-timeline`/`scroll-timeline` as progressive enhancement, with an
+   IntersectionObserver fallback. Remaining `scroll`/`resize` listeners get
+   `passive: true` and rAF/observer batching — a scroll listener that mutates
+   layout each frame is the classic jank source.
+4. **Blur and filters are GPU-expensive**: `filter: blur()` /
+   `drop-shadow()` over large animating areas re-renders the subtree every
+   frame. Prefer precomputed shadow images/`box-shadow`; restrict blur to
+   small or static regions; never animate blur on a full-viewport layer.
+5. **`will-change` as a hint, not a habit**: promote few, known-hot elements
+   just before the animation; hundreds of promoted layers waste GPU memory
+   and can make things slower. Remove after the animation ends.
+6. **`prefers-reduced-motion` is mandatory**: gate cinematic motion behind
+   `@media (prefers-reduced-motion: reduce)` with a reduced (not removed)
+   experience — content must stay understandable with zero motion.
 
-### Avoid layout thrashing
+## Checkpoints
 
-- Batch reads and writes; never interleave read → write → read in a loop
-  (forces synchronous layout repeatedly).
-- Cache element measurements; do not force reflow inside `requestAnimationFrame`
-  hot loops.
+- Only `transform`/`opacity` animated; no layout properties in keyframes or
+  transitions on the hot path.
+- No scroll handler mutating layout per frame; reveals observer-driven.
+- Blur/will-change usage justified and scoped; reduced-motion media query
+  present.
 
-### Scroll-linked motion
+## Done-when
 
-- Avoid heavy `scroll` listeners that change layout each frame.
-- Prefer `IntersectionObserver` for entrance reveals; use `scroll-timeline` /
-  `animation-timeline` (progressive enhancement) or a compositor-friendly approach.
-- Throttle/debounce `resize`/`scroll` handlers; use `passive: true`.
-
-### Blur / filters
-
-- `filter: blur()` / `drop-shadow()` on large areas of animating elements is
-  expensive — they run on the GPU and re-render the subtree.
-- Use it sparingly; prefer `box-shadow`/precomputed images where possible, or keep
-  blur to small/static regions.
-
-### will-change / hinting
-
-- Use `will-change: transform`/`opacity` sparingly on few elements (to promote to
-  compositor) — overuse wastes memory.
-- Avoid promoting hundreds of elements at once.
-
-### reduced motion
-
-- Gate cinematic animation behind `@media (prefers-reduced-motion: reduce)`.
-
-## Steps
-
-1. Reproduce the jank; profile in the browser (rendering/flame graph, FPS).
-2. Identify which CSS properties are changing; replace layout/inherit-paint ones
-   with `transform`/`opacity` equivalents.
-3. Batch DOM reads/writes; throttle scroll listeners; simplify blur.
-4. Verify improved frame times with the profiler.
-
-## Guardrails
-
-- Do not add JS animation libs unless needed; prefer compositor CSS.
-- Keep effect within the vision (see `frontend-design`); perf is not an excuse to
-  strip intentional design.
+- The rendering panel (FPS meter + paint flashing) during the animation
+  shows green frames with no purple layout/paint storms, and the motion still
+  matches the design intent (`skills/ui/frontend-design.md`) under
+  `prefers-reduced-motion: reduce`.

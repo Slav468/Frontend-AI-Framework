@@ -172,6 +172,22 @@ export const cn = (...xs: string[]) => xs.filter(Boolean).join(' ');
 - Keep relative links resolvable; do not invent targets.
 - Respect frontmatter: never break the `---` delimiters or YAML validity.
 
+## Checkpoints
+
+- Every fenced block closed and labelled; heading levels ascend without skips;
+  one H1 per file.
+- Blank line present around every block (headings, lists, fences, tables).
+- Marker styles consistent per file/type; list nesting indented two spaces.
+- Relative links and anchors resolve; tables have matching column counts.
+- File ends with exactly one newline; no trailing whitespace.
+
+## Done-when
+
+- `node scripts/mdcheck.js` (or the repo's Markdown validator) passes on the
+  edited file, and a rendered preview (GitHub-flavoured) shows the document
+  exactly as intended — with prose and code content byte-identical to before
+  the formatting pass.
+
 ## Output
 
 Report:

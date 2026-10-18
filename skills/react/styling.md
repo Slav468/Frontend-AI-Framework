@@ -1,6 +1,8 @@
 ---
 name: React Styling
-description: Styling React components — CSS Modules, SCSS, className composition, dynamic styles via CSS variables, theming, animation and responsive integration.
+description: Styling React components — CSS Modules discipline, className composition, dynamic styles via CSS variables, theming hooks, animation and responsive
+  integration.
+tier: core
 tags:
   - react
   - scss
@@ -8,99 +10,68 @@ tags:
 
 # React Styling
 
-Patterns for styling React components with CSS, SCSS, and CSS-in-JS.
+Styling in React is CSS's job; components decide classes, not declare
+appearance inline. The senior bar: scoped, cacheable styles with one path for
+every dynamic value.
 
-## CSS Import Strategies
+## When To Use
 
-### CSS Modules
+- Creating or refactoring component styles; adding dynamic visuals
+  (progress, theme, position) or animation/responsive behavior.
 
-```tsx
-import styles from './Button.module.scss';
+## Method
 
-function Button({ children }: ButtonProps) {
-    return <button className={styles.root}>{children}</button>;
-}
-```
-
-### Global Styles
-
-- Import global CSS only in `_app.tsx` or `layout.tsx` (Next.js)
-- Never import `.scss` files in component files that aren't `.module.scss`
-
-### CSS-in-JS
-
-- Use Emotion or styled-components for dynamic styles that depend on props
-- Avoid CSS-in-JS for static styles — CSS Modules/SCSS is more cacheable
-
-## ClassName Composition
+1. **CSS Modules as the default**: `*.module.scss` imports give scoped,
+   cacheable class maps (`styles.root`); global CSS only in the app shell
+   (`layout.tsx` / `_app.tsx`) for resets and root variables. A plain
+   non-module `.scss` import inside a component file leaks globally — lint
+   against it. CSS-in-JS (Emotion/styled-components) only when the project
+   already runs it and styles genuinely derive from runtime props; static
+   styles in CSS-in-JS pay render-time cost for nothing.
+2. **ClassName composition through one helper**: a `cn(...classes)` utility
+   (project's `clsx`/`tailwind-merge` or local) filters `false`/`undefined`
+   and joins — no raw template literals with `.trim()` hacks in JSX. One
+   helper, used everywhere, keeps conditional-class bugs in one reviewable
+   place.
 
 ```tsx
-// ✅ Good: utility function
-function cn(...classes: (string | undefined | null)[]) {
-  return classes.filter(Boolean).join(' ');
-}
-
-// Usage
+// ✅ Filtered composition
 <div className={cn(styles.card, isActive && styles.active)} />
 
-// ❌ Avoid: inline expressions without filtering
+// ❌ Unfiltered template string
 <div className={`${styles.card} ${isActive ? styles.active : ''}`.trim()} />
 ```
 
-## Dynamic Styles with CSS Variables
-
-- Set CSS custom properties via inline styles for dynamic values
-- Define base values in SCSS as fallbacks
+3. **Dynamic values as CSS variables, not inline style objects**: pass the
+   varying number/position as a custom property via inline `style`
+   (`{ '--progress': `${progress}%` } as CSSProperties`) and let the
+   stylesheet consume `var(--progress, fallback)`. Inline style objects for
+   whole rule sets bypass the cascade, defeat media queries, and re-create
+   style objects every render.
 
 ```tsx
 function ProgressBar({ progress }: { progress: number }) {
-  return (
-    <div
-      className={styles.progress}
-      style={{ '--progress': `${progress}%` } as React.CSSProperties}
-    >
-      <div className={styles.fill} />
-    </div>
-  );
-}
-
-/* SCSS */
-.progress {
-  background: var(--color-progress-bg, #e5e7eb);
-  position: relative;
-
-  .fill {
-    width: var(--progress, 0%);
-    background: var(--color-primary, #3b82f6);
-  }
+    return (
+        <div
+            className={styles.progress}
+            style={{ '--progress': `${progress}%` } as React.CSSProperties}
+        >
+            <div className={styles.fill} />
+        </div>
+    );
 }
 ```
 
-## Theming
-
-- Pass theme context to components that need it
-- Use CSS custom properties for runtime theme switches
-- See `skills/react/design-tokens` for token-to-CSS-var mapping
-
-## Animation Integration
-
-- Define base animations in SCSS (see `skills/scss/animations`)
-- Trigger animations via className toggles, not runtime JS
-- Use `framer-motion` for complex orchestration, basic animations stay in CSS
-
-## Responsive Patterns
-
-- Use SCSS mixins for breakpoints (see `skills/scss/responsive-layout`)
-- Mobile-first approach: start with base styles, add `@include breakpoint(md)` overrides
-- Container queries for component-level responsiveness
-
-```tsx
-import styles from './Card.module.scss';
-
-function Card({ children }: CardProps) {
-    return <div className={styles.card}>{children}</div>;
-}
-```
+4. **Theming via tokens, not prop drilling**: runtime theme switches ride
+   CSS custom properties set at the root (see
+   `skills/react/design-tokens.md`); components never receive a `theme` prop
+   just to pick colors.
+5. **Animation and responsiveness stay in CSS**: enter/exit/loop animations
+   via SCSS classes and toggled state (`skills/scss/animations.md`); JS
+   orchestration (framer-motion) only for gesture/sequence work CSS cannot
+   express. Breakpoints via the project's mixin, mobile-first
+   (`skills/scss/responsive-layout.md`); container queries for components
+   whose layout depends on their container, not the viewport.
 
 ```scss
 .card {
@@ -109,9 +80,19 @@ function Card({ children }: CardProps) {
     @include breakpoint(md) {
         padding: var(--space-lg, 1rem);
     }
-
-    @include breakpoint(lg) {
-        padding: var(--space-xl, 1.5rem);
-    }
 }
 ```
+
+## Checkpoints
+
+- Component styles scoped via `*.module.scss`; no component-level global
+  imports.
+- Conditional classes via one `cn` helper; dynamic values via CSS variables,
+  not inline style objects.
+- Theming through root-level CSS variables; animation/breakpoints in CSS.
+
+## Done-when
+
+- Removing the component removes all its styles (no orphan globals), a grep
+  finds no inline color/px style objects in the diff, and theme/breakpoint
+  changes require no component edits.

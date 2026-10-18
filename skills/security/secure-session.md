@@ -13,6 +13,11 @@ tags:
 
 Browser storage is accessible to any script running on the origin. Session tokens must live in cookies with strict attributes, short lifetimes, and reliable invalidation.
 
+## When To Use
+
+- Implementing or reviewing login sessions, cookie attributes, refresh rotation, logout.
+- Hardening findings mention token storage, cookie flags, or session lifetimes.
+
 ## Rules
 
 - **Session cookies must be `HttpOnly`.** Prevents JavaScript (and thus XSS) from reading the token.
@@ -76,3 +81,7 @@ async function refresh(refreshToken: string) {
 - [ ] A new session ID is issued after login and privilege changes (fixation protection).
 - [ ] Idle and absolute session timeouts are enforced server-side.
 - [ ] Logout sends `Clear-Site-Data` and `Cache-Control: no-store`.
+
+## Done-when
+
+- DevTools shows session cookies with `HttpOnly`/`Secure`/`SameSite`/`__Host-` attributes, logout clears cookies plus server state, and refresh-token reuse revokes all of that user's sessions.

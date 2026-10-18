@@ -1,7 +1,8 @@
 ---
 name: React Performance
-description: Optimize React with the compiler in mind — measure first, let the React Compiler auto-memoize, and reach for manual memoization, virtualization and
-code-splitting only where it earns its keep.
+description: Optimize React with the compiler in mind — measure first, let the React Compiler auto-memoize, reach for manual memoization, virtualization and
+  code-splitting only where a profiler receipt proves they earn their keep.
+tier: core
 tags:
   - react
   - performance
@@ -9,120 +10,63 @@ tags:
 
 # React Performance
 
-## Rendering model in the compiler era
+The compiler era flipped the default: memoize nothing manually until the
+profiler names a hotspot. The senior bar: every optimization ships with a
+before/after measurement, and none contradicts what the compiler already does.
 
-With the React Compiler on (React 19 stable path), the framework auto-memoizes
-components and hooks based on their inputs — `useCallback`/`useMemo`/`React.memo`
-become largely redundant for your own code. The rule changes from "memoize to
-be safe" to "remove manual memo where the compiler already covers it".
+## When To Use
 
-Keep manual memoization only when the compiler can't see through the code:
+- Interaction latency or render counts measured as a problem (not suspected).
+- Reviewing PRs full of `useMemo`/`memo`, or long lists/heavy trees flagged.
 
-- Legacy/non-compiled boundaries: third-party components, code inside
-  `unstable_NoopRenderer`-style escapes, libs that rely on referential equality.
-- Profiler-proven hot spots where the compiler's output is still insufficient.
-- Global stores: context updates still re-render every consumer — stabilize
-  values you put in providers.
+## Method
 
-Before adding memo, verify the compiler is actually engaged (`babel-plugin-react-compiler`
-in the build). If it is, manual memo without a profiler receipt is likely dead
-weight and can even hinder compiler batching.
+1. **Profile before touching code**: React DevTools Profiler (record the
+   interaction) or `performance` marks; read render counts and durations.
+   Classify what the number says — *too often* (unstable inputs, over-broad
+   subscriptions), *too expensive* (heavy work in render), *too much at once*
+   (giant lists/trees). Different cause, different fix
+   (`skills/react/optimize-rendering.md` has the full method).
+2. **Let the React Compiler own memoization**: with the compiler engaged
+   (`babel-plugin-react-compiler` in the build — verify it is), components and
+   hooks are auto-memoized from their inputs; hand-written
+   `useCallback`/`useMemo`/`memo` for your own code is mostly dead weight and
+   can fight compiler batching. Keep manual memo only at non-compiled
+   boundaries (third-party components), for profiler-proven hotspots where
+   compiler output is insufficient, and for values passed into providers
+   (context updates still re-render consumers).
+   Do not memoize trivial work — `useMemo(() => a + b, [a, b])` is overhead,
+   not optimization.
+3. **Batch by default, `flushSync` rarely**: same-event `setState` calls
+   batch automatically (React 18+); `flushSync` only with a measured need for
+   synchronous DOM reads after the update.
+4. **Virtualize long lists**: hundreds+ of rows get windowed with the
+   project's library (TanStack Virtual's `useVirtualizer`, or react-window v2
+   element API — not deprecated `react-virtualized` v1). Virtualization is a
+   rendering strategy, so search/filter/scroll logic must work off the full
+   data set, not just mounted rows.
+5. **Code-split off the critical path**: `React.lazy` + `<Suspense>` for
+   heavy components not needed for first paint, with a real skeleton
+   fallback; keep above-the-fold essentials eager. Route-level splitting via
+   the framework, component-level only where the bundle report names the
+   weight (`skills/optimization/code-splitting.md`).
+6. **Stable props at boundaries**: when hand-optimizing a boundary, pass the
+   stable callback and let rows call it with an argument
+   (`onToggle(item.id)`), not per-item arrow props at the call site — the
+   latter creates a new reference every render and defeats the boundary.
+   Hydration: `suppressHydrationWarning` only for intentionally
+   server/client-different markup; prefer server components + streamed
+   `<Suspense>` for slow read-only data (`skills/nextjs/app-router-patterns.md`).
 
-## Measure before optimizing
+## Checkpoints
 
-- Profile with the React DevTools Profiler / `performance` timings; record
-  render counts and durations before touching code (`skills/react/optimize-rendering.md`
-  has the full method).
-- Fix what the number says: "too often" (stabilize inputs, narrow subscriptions)
-  vs "too expensive" (virtualize, defer, split) vs "too much at once".
+- Compiler engagement confirmed before adding manual memo.
+- Every optimization has profiler evidence attached to the change.
+- Long lists virtualized; heavy off-path components lazy with skeletons.
+- No per-item handler allocations defeating a memoized boundary.
 
-## Manual memoization (when justified)
+## Done-when
 
-```tsx
-// Compiler covers this — no manual memo needed in typical components:
-const handleClick = (id: string) => onSelect(id);
-
-// Keep memo for a non-compiled boundary / third-party component:
-const StableHandler = memo(function Row({ item, onToggle }: { item: Item; onToggle: (id: string) => void }) {
-  return <button onClick={() => onToggle(item.id)}>{item.name}</button>;
-});
-```
-
-Do not memoize primitives or trivially cheap calculations — `useMemo(() => a + b, [a, b])`
-is overhead, not optimization.
-
-## Batching updates
-
-- Multiple `setState` calls in the same event handler are batched automatically.
-- `flushSync` only when you need synchronous DOM updates (rare, measurable).
-
-## Virtualization for long lists
-
-- Lists with hundreds+ of rows: window them. Use the current library of the
-  project (TanStack Virtual) or `react-window`'s modern element API
-  (`useListVirtualizer`/`FixedSizeList` v2) — avoid the deprecated
-  `react-virtualized` v1 API.
-
-```tsx
-import { useVirtualizer } from '@tanstack/react-virtual';
-
-function ItemList({ items }: { items: Item[] }) {
-  const parentRef = useRef<HTMLDivElement>(null);
-  const rowVirtualizer = useVirtualizer({
-    count: items.length,
-    getScrollElement: () => parentRef.current,
-    estimateSize: () => 50,
-  });
-  return (
-    <div ref={parentRef}>
-      {rowVirtualizer.getVirtualItems().map((vi) => (
-        <div
-          key={vi.key}
-          data-index={vi.index}
-          ref={rowVirtualizer.measureElement}
-          style={{ transform: `translateY(${vi.start}px)` }}
-        >
-          Item {items[vi.index].name}
-        </div>
-      ))}
-    </div>
-  );
-}
-```
-
-## Code-splitting
-
-- `React.lazy` + `<Suspense>` for heavy components that aren't on the critical
-  render path.
-
-```tsx
-const HeavyChart = lazy(() => import('./HeavyChart'));
-
-function App() {
-  return (
-    <Suspense fallback={<ChartSkeleton />}>
-      <HeavyChart />
-    </Suspense>
-  );
-}
-```
-
-## Props stability without anti-patterns
-
-- A new function reference per render is fine with the compiler; when you do
-  hand-optimize a boundary, pass the stable callback and have it take the
-  id/argument — don't generate per-item handlers:
-  `onToggle(item.id)` in the row, not `onClick={() => onToggle(item.id)}` at the
-  call site (that's a new ref every render and defeats the boundary anyway).
-
-## Hydration & server rendering
-
-- Use `suppressHydrationWarning` sparingly (only for intentionally different
-  server/client markup).
-- Prefer server components for read-only data display; stream with `<Suspense>`
-  so slow queries don't block the initial paint (`skills/nextjs/app-router-patterns.md`).
-
-## Verification
-
-- Before/after Profiler recordings or `performance` marks recorded next to the
-  change; render count or interaction latency must measurably improve.
+- Before/after Profiler recordings show the target interaction's render
+  count or duration measurably improved, and no unmeasured memo/`memo`
+  noise remains in the diff.

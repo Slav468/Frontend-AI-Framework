@@ -1,6 +1,7 @@
 ---
 name: TypeScript Security
-description: Patterns for secure, type-safe TypeScript — runtime validation, safe defaults, injection prevention, credential handling, error info leakage.
+description: Secure, type-safe TypeScript — runtime validation of external data, no-any discipline, injection-safe queries, typed env credentials, sanitized
+  error serialization.
 tags:
   - typescript
   - security
@@ -8,70 +9,55 @@ tags:
 
 # TypeScript Security
 
-Patterns for writing secure, type-safe TypeScript applications.
+Types erase at runtime: they constrain developers, not attackers. The senior
+bar: every boundary crossing is validated at runtime, and nothing sensitive
+travels through types-only guarantees.
 
-## Preventing Runtime Errors with Types
+## When To Use
 
-- Use `unknown` for all external data (API responses, user input)
-- Narrow types before use — never trust external data blindly
+- Consuming external data (API, webhook, storage, query params) in TS code.
+- Reviewing security-sensitive paths: queries, env/secrets, error responses.
+
+## Method
+
+1. **External data enters as `unknown`, leaves typed**: API responses, user
+   input and persisted blobs are `unknown` at the boundary; narrow with a
+   runtime schema (zod, valibot, io-ts — the project's choice) before use.
+   `any` skips the compiler; a bare type annotation on unvalidated data is a
+   lie the runtime will eventually collect
+   (`skills/typescript/runtime-validation.md`).
 
 ```typescript
-// ✅ Good: validate before use
-function processUserData(data: unknown): User {
-    if (isUser(data)) {
-        return data;
-    }
-    throw new ValidationError('Invalid user data');
-}
-
-// Use proper validation library (zod, io-ts) for runtime type checking
 const UserSchema = z.object({
     id: z.string(),
     email: z.string().email(),
 });
-```
 
-## Safe Defaults
-
-- Never use `any` — use `unknown` for truly untyped data, or proper generics
-- Avoid optional chaining where undefined can cause silent failures
-
-```typescript
-// ✅ Good: explicit null check
-if (user && user.email) {
-    sendEmail(user.email);
-}
-
-// ❌ Risky: may silently skip logic
-user?.email && sendEmail(user.email);
-```
-
-## Injection Prevention
-
-- Never interpolate user input into SQL, shell commands, or eval-like constructs
-- Use type-safe query builders (e.g. Prisma, TypeORM) that escape automatically
-
-## Credential Handling
-
-- Never hardcode secrets in source code
-- Use environment variables typed via `declare global` or `zod-env`
-
-```typescript
-// types/env.d.ts
-declare global {
-    namespace NodeJS {
-        interface ProcessEnv {
-            DATABASE_URL: string;
-            NEXT_PUBLIC_API_KEY: string;
-        }
-    }
+function processUserData(data: unknown): User {
+    return UserSchema.parse(data); // throws ValidationError on mismatch
 }
 ```
 
-## Error Information Leakage
-
-- Never send raw error objects to clients
-- Use custom error classes with safe `toJSON()` methods
+2. **No `any` at trust boundaries**: `any` disables checks exactly where they
+   matter most; prefer `unknown` + narrowing, generics, or `Partial<T>` for
+   partial fixtures. Where `any` is unavoidable (third-party legacy), confine
+   it to one cast with a justifying comment and narrow immediately after.
+3. **Injection never reaches string-built commands**: user values never
+   interpolate into SQL, shell, NoSQL operators, or `eval`-like constructs —
+   use parameterized queries / type-safe builders (Prisma, TypeORM, knex
+   `.where` bindings) that escape by construction. The same rule for dynamic
+   `require`/import paths and regex built from input (ReDoS)
+   (`skills/typescript/api-contracts.md`).
+4. **Credentials typed but not present**: no secrets in source; env vars
+   validated once at boot — `zod-env` or a typed accessor that fails fast on
+   missing/invalid values. `declare global` `ProcessEnv` typing documents
+   shape but does not validate; pair it with runtime parsing. `NEXT_PUBLIC_`*
+   ships to the browser — treat as public.
+5. **Errors sanitized at serialization**: never serialize raw `Error`
+   objects to clients (stack traces leak paths and internals). Custom error
+   classes with an explicit safe `toJSON()`/response mapping; internal detail
+   goes to the server log keyed by an error ID the client can quote
+   (`skills/javascript/error-handling.md`).
 
 ```typescript
 class SafeError extends Error {
@@ -80,3 +66,17 @@ class SafeError extends Error {
     }
 }
 ```
+
+## Checkpoints
+
+- All external inputs `unknown` → schema-validated; no `any` on trust
+  boundaries.
+- Queries via parameterized builders; no string-built SQL/shell/import paths.
+- Env validated at boot; no secrets reachable from the client bundle.
+- Client-facing errors pass an explicit sanitizer; stacks stay server-side.
+
+## Done-when
+
+- Sending malformed payloads through each external boundary produces a
+  validation error instead of undefined behavior, and a client response
+  inspected in the network tab contains no stack, path or secret material.

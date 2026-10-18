@@ -13,6 +13,11 @@ tags:
 
 Apply rate limits at the edge (middleware, API gateway, or route handler) so attackers cannot brute-force login, password reset, 2FA, or state-changing endpoints.
 
+## When To Use
+
+- Shipping or reviewing auth, password reset, 2FA or paid/state-changing endpoints.
+- Abuse or brute-force attempts observed; a security checklist requires throttling coverage.
+
 ## Rules
 
 - **Limit auth endpoints:** login, register, password reset, magic link, 2FA verification — per IP and per identifier (email/phone).
@@ -84,3 +89,7 @@ export async function POST(req: Request) {
 - [ ] Passwords are checked against breached-credential lists on login/register.
 - [ ] Progressive delays (exponential cooldown) apply after repeated failures.
 - [ ] Bot management (CAPTCHA/Turnstile) challenges suspicious clients.
+
+## Done-when
+
+- A scripted burst against login returns 429 with `Retry-After` inside the configured window, limits hold across instances, and pulling the rate-limit store fails closed instead of open.

@@ -14,6 +14,11 @@ tags:
 
 Use the Authorization Code Flow with PKCE for browser-based clients. Never use Implicit Flow. Treat the browser as hostile: tokens must never live in `localStorage` or `sessionStorage`.
 
+## When To Use
+
+- Integrating "Login with X" or any third-party identity provider (OAuth 2.0 / OIDC).
+- Reviewing or migrating an auth flow (implicit → code+PKCE) or its token storage.
+
 ## Rules
 
 - **Always use Authorization Code Flow + PKCE.** Public clients (SPAs, mobile) cannot keep secrets, so PKCE replaces client secret.
@@ -126,3 +131,7 @@ export async function GET(req: Request) {
 - [ ] OAuth error responses do not leak internals.
 - [ ] Tokens are bound to the client device (DPoP or mTLS).
 - [ ] Provider JWKS are refreshed periodically with short cache TTL.
+
+## Done-when
+
+- The full login round-trip works with code+PKCE, tokens live only in httpOnly cookies (confirmed in DevTools), a tampered `state` rejects the callback, and logout kills the local session plus the provider session where supported.

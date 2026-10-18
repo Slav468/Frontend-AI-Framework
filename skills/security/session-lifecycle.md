@@ -13,6 +13,11 @@ tags:
 
 A session is only as strong as its identifier and its lifetime. Weak session IDs, fixation, and missing timeouts allow hijacking and prolonged unauthorized access.
 
+## When To Use
+
+- Building login/logout, session stores, or step-up reauthentication flows.
+- Reviewing session identifier strength, timeouts, rotation or fixation behavior.
+
 ## Rules
 
 - **Generate session IDs with high entropy.** At least 128 bits of randomness (e.g., `crypto.randomBytes(16)`), unpredictable, and unique per session.
@@ -74,3 +79,7 @@ async function login(userId: string, credentials: Credentials) {
 - [ ] Reauthentication required for password/email changes, new devices, and risk events.
 - [ ] Logout clears all session cookies and server-side session state.
 - [ ] Session IDs from clients are validated server-side, never trusted blindly.
+
+## Done-when
+
+- Session IDs are crypto-random with ≥128 bits of entropy, login rotates the pre-auth ID, idle/absolute timeouts end sessions server-side, and risk events force reauthentication — each verified by a scripted test.

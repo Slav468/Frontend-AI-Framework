@@ -13,6 +13,11 @@ tags:
 
 Frontend projects pull hundreds of transitive dependencies. A single vulnerable package can expose XSS, supply-chain compromise, or remote code execution. Scan continuously and block dangerous versions before they reach production.
 
+## When To Use
+
+- Adding, upgrading or auditing third-party packages; setting up CI security gates.
+- A CVE lands for anything in the dependency tree, or release hardening is due.
+
 ## Rules
 
 - **Run automated scanning in CI.** `npm audit`, `npm audit --omit=dev`, Snyk, GitHub Dependabot, or GitLab Dependency Scanning on every PR and push to main.
@@ -65,3 +70,7 @@ Frontend projects pull hundreds of transitive dependencies. A single vulnerable 
 - [ ] An SBOM (SPDX/CycloneDX) is generated and archived for every release.
 - [ ] Third-party CDN scripts carry Subresource Integrity (`integrity`) hashes.
 - [ ] New dependencies pass a reputation review (maintenance, license, advisories).
+
+## Done-when
+
+- CI fails on a seeded high-severity vulnerability (verified), the lockfile is committed with pinned direct versions, and the latest release has an archived SBOM with SRI on all CDN scripts.

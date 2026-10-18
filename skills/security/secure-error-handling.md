@@ -13,6 +13,11 @@ tags:
 
 Client-facing error messages must never reveal internals: stack traces, file paths, database schema, dependency versions, or third-party provider details. Log the full context server-side; return only what the user needs.
 
+## When To Use
+
+- Designing API error responses or a global exception boundary.
+- Reviewing responses/logs for stack traces, internal paths, or user-enumeration oracles.
+
 ## Rules
 
 - **Never return raw exceptions to the client.** Catch at the boundary and map to a generic message (`Something went wrong`, `Invalid request`, `Resource not found`).
@@ -79,3 +84,7 @@ res.status(200).json({ error: 'If an account exists, a reset link was sent' });
 - [ ] Logs exclude secrets, tokens, passwords, and PII.
 - [ ] Every async function has a `try/catch` boundary; no empty `catch {}` blocks.
 - [ ] Errors are returned as typed results, not thrown for control flow.
+
+## Done-when
+
+- Forced failures (bad input, dependency down) return generic client messages while the server log carries full context keyed by a request ID, and auth flows give no account-existence oracle.

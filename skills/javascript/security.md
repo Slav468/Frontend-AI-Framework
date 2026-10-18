@@ -1,50 +1,74 @@
 ---
 name: JavaScript Security
-description: Patterns for writing secure JavaScript — XSS prevention, CSP, input validation, credential handling, secure communication.
+description: Writing secure JavaScript — XSS sinks and safe sinks, CSP, allowlist validation, credential handling, open-redirect and CORS pitfalls in client code.
 tags:
   - javascript
   - security
 tier: core
 ---
 
-# Security Best Practices
+# JavaScript Security
 
-Patterns for writing secure JavaScript applications.
+Client code runs in the user's browser with your origin's privileges. The
+senior bar: treat every byte from outside the app as hostile at every sink,
+keep secrets out of the bundle, and assume the network is hostile.
 
-## XSS Prevention
+## When To Use
 
-- Never insert user input into `innerHTML` without sanitization
-- Use `textContent` or framework-safe bindings for dynamic content
-- Sanitize HTML if you must use `innerHTML` (DOMPurify or equivalent)
+- Writing or reviewing code that renders dynamic content, handles tokens, or
+  builds URLs from parameters.
+- A security review touches client code, or a pen-test finding names the
+  frontend.
+
+## Method
+
+1. **Know your sinks**: `innerHTML`, `outerHTML`, `insertAdjacentHTML`,
+   `document.write`, `eval`, `new Function`, `setTimeout(string)`,
+   `location = userValue`, jQuery `$()` with HTML. Anything reaching a sink
+   unescaped is XSS. Prefer safe sinks — `textContent`, `setAttribute` on
+   non-URL attrs, framework bindings that escape by default. When `innerHTML`
+   is unavoidable (icon sets, markdown render), sanitize at the boundary with
+   DOMPurify (or framework sanitizer) — not ad-hoc regex.
 
 ```javascript
 // ✅ Safe
 element.textContent = userInput;
 
-// ❌ Dangerous
+// ❌ XSS sink — user input into HTML parser
 element.innerHTML = userInput;
 ```
 
-## Content Security Policy (CSP)
+2. **CSP as a backstop, not an excuse**: strict `Content-Security-Policy`
+   with no `unsafe-inline`/`unsafe-eval`; nonces or hashes for required inline
+   scripts; `frame-ancestors` against framing. A CSP with `'unsafe-inline'`
+   everywhere documents intent but stops nothing. Report violations while
+   tightening (`report-uri`/`report-to`).
+3. **Allowlist validation on both sides**: client validation is UX, never a
+   security boundary — the server must revalidate everything. On the client,
+   validate formats (email, UUID, enum values) with allowlists before using
+   values in URLs, storage, or DOM; blocklists rot.
+4. **Credentials out of the bundle**: anything in client code — env vars,
+   constants, source maps — ships to every user. No secrets in JS. Tokens in
+   HttpOnly+Secure+SameSite cookies where the architecture allows; in memory
+   (not localStorage) when it does not. Watch for tokens in logs, error
+   reports, and URLs (`skills/security/secure-session.md`).
+5. **Navigation and fetch hygiene**: external links get
+   `rel="noopener noreferrer"` (reverse tabnabbing); redirect targets from
+   params validated against an allowlist (open redirect); cross-origin fetches
+   need explicit `credentials` decisions; verify `Origin` server-side — CORS
+   config in the browser is not enforcement.
 
-- Set strict CSP headers to prevent inline script execution
-- Use nonces or hashes for required inline scripts
-- Block inline event handlers (`onclick`, `onload`)
+## Checkpoints
 
-## Input Validation & Sanitization
+- No user-controlled data reaches an HTML/JS sink unsanitized; sanitizer
+  configs deny `<script>`, event handlers, `javascript:` URLs.
+- CSP present without `unsafe-inline`/`unsafe-eval`; violations reported.
+- No secrets/tokens in the bundle, storage or URLs; links to other origins
+  carry `noopener`.
+- Server revalidates what the client validates (confirmed, not assumed).
 
-- Validate all inputs on both client and server
-- Sanitize data before rendering or storing
-- Use allowlists, not blocklists for validation
+## Done-when
 
-## Credential Handling
-
-- Never store secrets in JS code
-- Use environment variables (injected at build time)
-- Prefer HttpOnly cookies for sessions
-
-## Secure Communication
-
-- Always use HTTPS in production
-- Validate redirect URLs (prevent open redirects)
-- Implement proper origin validation for CORS
+- Grep finds no raw sinks fed by external data, the console shows no CSP
+  violations on the main flows, and the security review checklist
+  (`skills/quality/security-review.md`) passes for the touched code.

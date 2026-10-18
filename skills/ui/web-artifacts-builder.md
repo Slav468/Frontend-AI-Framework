@@ -1,7 +1,7 @@
 ---
 name: Web Artifacts Builder
 description: Build elaborate multi-file frontend artifacts (React + Tailwind + shadcn/ui) and bundle them into a single self-contained HTML file. Use for complex
-artifacts with state, routing, or many components — not simple single-file demos.
+  artifacts with state, routing, or many components — not simple single-file demos.
 tags:
   - ui
   - react
@@ -10,10 +10,16 @@ tags:
 
 # Web Artifacts Builder
 
-## Purpose
+Assemble a rich UI artifact from multiple files on a modern stack and produce
+one self-contained `bundle.html` that can be viewed/shared as a single
+artifact.
 
-Assemble a rich UI artifact from multiple files on a modern stack and produce one
-self-contained `bundle.html` that can be viewed/shared as a single artifact.
+## When To Use
+
+- The deliverable is a standalone demo/prototype with state, routing or many
+  components — too complex for one hand-written HTML file.
+- A shareable single-file artifact is requested (review, stakeholder demo,
+  embedding).
 
 ## Stack default
 
@@ -41,6 +47,21 @@ self-contained `bundle.html` that can be viewed/shared as a single artifact.
 
 - Apply `frontend-design` first: distinct palette/type/signature; avoid purple
   gradients, centered-only layouts, uniform corners, Inter-only.
+
+## Checkpoints
+
+- Components/hooks/data split into real files during development; the bundle
+  is a build output, not the source of truth.
+- Bundle opens standalone with no runtime CDN (or CDN use explicitly
+  accepted); theme via Tailwind tokens, not copied inline colors.
+- No libraries added beyond the artifact stack without stated need.
+
+## Done-when
+
+- The single `bundle.html` renders the full artifact when opened directly
+  (no server, no network beyond expected assets), the visual direction passes
+  the anti-slop checks, and the source project still builds from a clean
+  install.
 
 ## Guardrails
 

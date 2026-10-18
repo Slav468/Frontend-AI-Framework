@@ -13,6 +13,11 @@ tags:
 
 The browser is a hostile runtime: users can inspect, modify, and replay any client-side code, storage, or network request. Security decisions must never depend on client-enforced checks.
 
+## When To Use
+
+- Designing authorization/validation flows or reviewing API trust boundaries.
+- A feature's gate exists only in UI state (disabled button, hidden route, client check).
+
 ## Rules
 
 - **Never rely on client-side validation for security.** Client-side checks are for UX only; the server must re-validate every input, authorization, and ownership claim.
@@ -72,3 +77,7 @@ return res.json({ users: [{ id: 1, name: 'Alice' }, { id: 2, name: 'Bob' }] });
 - [ ] All JSON responses wrap data in an outer object, never a bare array.
 - [ ] No secrets (API keys, signing keys) in client bundles or env exposed to the browser.
 - [ ] All API endpoints are protected as if called directly by a malicious user.
+
+## Done-when
+
+- Every mutating endpoint independently enforces auth, ownership and input validation (confirmed by direct calls bypassing the UI), and the UI only reflects server-provided capabilities.

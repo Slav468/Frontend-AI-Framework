@@ -1,6 +1,7 @@
 ---
 name: JSX Security
-description: Patterns for writing secure JSX/TSX components — XSS prevention, dangerouslySetInnerHTML sanitization, URL safety, form security, credential handling.
+description: Writing secure JSX/TSX — sanitized dangerouslySetInnerHTML, URL validation for links and images, form and credential hygiene in React apps.
+tier: core
 tags:
   - react
   - security
@@ -8,17 +9,26 @@ tags:
 
 # JSX Security
 
-Patterns for writing secure JSX/TSX components.
+JSX escapes by default — safety breaks exactly where you opt out of that
+default. The senior bar: every HTML/URL escape hatch is sanitized or
+validated at its call site, and nothing sensitive ships in the bundle.
 
-## XSS Prevention
+## When To Use
 
-- Never use `dangerouslySetInnerHTML` unless the content is sanitized (e.g., DOMPurify)
-- Avoid `any` types for content passed to `dangerouslySetInnerHTML`
+- Rendering rich HTML (markdown, editor output), external URLs, user images.
+- Reviewing components that touch tokens, env vars or form submission.
+
+## Method
+
+1. **`dangerouslySetInnerHTML` is the escape hatch**: JSX text/attributes are
+   escaped automatically; this prop is the one raw-HTML path. It must
+   sanitize at the exact call site — DOMPurify (or the project's sanitizer)
+   with scripts/handlers/event attributes stripped. Sanitizing "somewhere
+   upstream" is not a control: grep finds every `dangerouslySetInnerHTML` and
+   each one needs its own sanitize. Typed as `string`, never `any`.
 
 ```tsx
-// ✅ Good: sanitized content
-import DOMPurify from 'dompurify';
-
+// ✅ Sanitized at the call site
 function SafeHtml({ content }: { content: string }) {
     return (
         <div
@@ -29,80 +39,53 @@ function SafeHtml({ content }: { content: string }) {
     );
 }
 
-// ❌ Avoid: raw user content
+// ❌ Raw user content — stored XSS
 function UnsafeHtml({ content }: { content: string }) {
     return <div dangerouslySetInnerHTML={{ __html: content }} />;
 }
 ```
 
-## URL Safety
-
-- Validate external URLs before rendering them as link addresses
-- Use `rel="noopener noreferrer"` for all `target="_blank"` links
+2. **URL-typed props validated by scheme**: `href`, `src`, `action`,
+   `redirect` props fed by users/APIs get an allowlist check —
+   `http:`/`https:` (plus relative) via `new URL(value, origin)`; reject
+   `javascript:`, `data:` (except known-safe image data URIs), `vbaudio:`
+   schemes. Render `null` (or a safe fallback) on rejection, do not
+   "best-effort clean". External `target="_blank"` links carry
+   `rel="noopener noreferrer"`.
 
 ```tsx
-// ✅ Good: external link with security attributes
-function ExternalLink({
-    href,
-    children,
-}: {
-    href: string;
-    children: ReactNode;
-}) {
-    const safeHref = useMemo(() => {
-        try {
-            const url = new URL(href);
-            if (['http:', 'https:'].includes(url.protocol)) {
-                return url.toString();
-            }
-        } catch {
-            return null;
-        }
+const safeHref = useMemo(() => {
+    try {
+        const url = new URL(href, window.location.origin);
+        return ['http:', 'https:'].includes(url.protocol) ? url.toString() : null;
+    } catch {
         return null;
-    }, [href]);
-
-    if (!safeHref) return null;
-
-    return (
-        <a
-            href={safeHref}
-            target='_blank'
-            rel='noopener noreferrer'
-        >
-            {children}
-        </a>
-    );
-}
+    }
+}, [href]);
 ```
 
-## Form Security
+3. **Forms: UX client-side, security server-side**: client validation guides
+   the user; the server revalidates everything and enforces CSRF on
+   state-modifying endpoints. Hidden/disabled fields are editable in
+   DevTools — never the trust boundary.
+4. **No secrets in the component tree**: API keys and service credentials
+   never appear in JSX, props or context; `NEXT_PUBLIC_`-prefixed env vars
+   are public by definition — audit what gets that prefix. Tokens live in
+   HttpOnly cookies or memory, not component state persisted to storage.
+5. **Image props validated too**: dynamic `src` goes through the same URL
+   allowlist; `alt` always set (a11y + sanity); `loading="lazy"` +
+   `decoding="async"` for offscreen images (perf, not security — but lazy
+   reduces blind bulk-fetch of attacker-supplied URLs).
 
-- Always validate form data before submission — client-side validation is for UX, not security
-- Use CSRF tokens for forms that modify server state
+## Checkpoints
 
-## Credential and Secret Handling
+- Every `dangerouslySetInnerHTML` greppable and sanitized at its own site.
+- URL props scheme-validated; external links `noopener noreferrer`.
+- No `any`-typed content into HTML sinks; no secrets in bundle/props.
+- Server-side validation confirmed for what the form validates client-side.
 
-- Never expose API keys, secrets, or credentials in JSX or component props
-- Use environment variables (prefixed with `NEXT_PUBLIC_` only for truly public values)
+## Done-when
 
-## Injection Prevention
-
-- Never interpolate raw user input into JSX expressions that accept HTML or URLs
-- If using template literals for CSS-in-JS, ensure values are properly escaped
-- Always pass properly typed props to prevent type coercion attacks
-
-## Image Security
-
-- Validate `src` URLs for dynamically rendered images
-- Use `loading="lazy"` for offscreen images
-- Use `decoding="async"` for images to improve loading performance
-
-```tsx
-// ✅ Good: lazy-loaded, decoded image
-<img
-    src={user.avatarUrl}
-    alt={user.name}
-    loading='lazy'
-    decoding='async'
-/>
-```
+- Injecting `<img onerror>` / `javascript:` payloads through the data paths
+  renders inert (escaped or stripped), and the security review checklist
+  (`skills/quality/security-review.md`) passes for the touched components.

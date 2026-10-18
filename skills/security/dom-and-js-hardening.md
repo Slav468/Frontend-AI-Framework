@@ -14,6 +14,11 @@ tags:
 
 Client-side JavaScript runs in a hostile environment where any user-controlled string can become an XSS sink. Harden the DOM surface and language features to reduce the attack surface.
 
+## When To Use
+
+- Writing or reviewing code that touches HTML sinks, cross-window messaging, object merges from external data, or user-supplied regex.
+- Hardening the client bundle before a security audit or pen-test.
+
 ## Rules
 
 - **Never use `eval()`, `new Function()`, or `setTimeout(string)`.** These execute arbitrary code and are primary XSS / injection vectors.
@@ -95,3 +100,7 @@ Object.freeze(Object.prototype); // additional hardening
 - [ ] `MessageChannel` preferred over broadcast `postMessage` where possible.
 - [ ] No inline event handlers or `javascript:` URLs from user input.
 - [ ] User-uploaded SVGs are sanitized before rendering.
+
+## Done-when
+
+- Greps for `eval` / raw `innerHTML` / `postMessage(.*\*)` come back clean or sanitized at each site, the Trusted Types CSP reports no violations on main flows, and every checkpoint above passes for the touched code.
