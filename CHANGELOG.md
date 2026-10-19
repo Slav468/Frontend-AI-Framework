@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.7.1 (2026-10-19)
+
+### Added — thin-layer backfill: seo, git, markdown, performance, accessibility, behavior
+
+Six previously one-skill layers got real coverage: seo/git skills (content
+and rebase workflow, #70, ADR-005), two markdown skills (document structure,
+skill docs), deepening #3 touching accessibility/behavior/git/performance/seo,
+and a dedicated profiling skill (deepening #4) so render work starts from a
+recording, not a hunch. Inventory and triggers synced with each addition.
+
+### Added — deepening #5–#7: edge-case practice across 22 skills
+
+The thinnest skills across architecture, scss, api, nextjs, react,
+optimization, typescript and ui each gained a best-practice step and a
+checkpoint: supply-chain/AHA checkpoints for architecture skills,
+abstracts/theming guidance for scss, best-practice steps for nine short
+skills (deepening #6), and edge-case steps for ten more (deepening #7) —
+keyset cursors and deferred totals in pagination, one-seam-at-a-time
+splits, phantom/dev-dependency exposure, waterfall-safe lazy triggers,
+context identity before memo, boundary-only runtime validation.
+
+### Fixed — coverage flagged installer-wired templates as unreferenced
+
+Templates reachable only through the installer's wiring were reported as
+orphans by `scripts/coverage.js`; the resolver now follows installer
+references so the report reflects actual reachability.
+
 ## 1.7.0 (2026-09-13)
 
 ### Added — `scan-contract`: the CONTRACT format is now a gate
