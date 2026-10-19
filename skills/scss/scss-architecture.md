@@ -33,6 +33,13 @@ Follow `skills/CONTRACT.md` — the canonical 8-step skill process. Apply the sc
   `@import` is a finding — deprecated, removed in Dart Sass 3.
 - Built-in modules: `math.div()` (not `/`), `sass:color` for color math.
 - Members are namespace-scoped: no global variable soup; re-exports are deliberate (`@forward`), not accidental.
+- **Abstracts contract**: `abstracts/` holds variables, mixins and functions
+  only — it emits no CSS and imports nothing from `components/` or `pages/`.
+  A partial that only one component uses lives next to that component,
+  not in `abstracts/`.
+- **Theming via runtime tokens**: multi-theme = CSS custom properties switched
+  by `[data-theme]`, not SCSS `@if` branches that duplicate whole rulesets.
+  SCSS variables define the default theme; runtime overrides live in `themes/`.
 - **Variables with fallbacks**: SCSS token variables use `!default` (`$color-primary: #0066dd !default;`); every `var()` consumed in component styles includes a fallback
   (`var(--color-text, $color-text)`).
 

@@ -32,6 +32,14 @@ a changeset or module before it becomes load-bearing.
   otherwise trace manually.
 - **Version drift**: same library at two versions across workspaces; peer
   dep conflicts; duplicated functionality (two date libs, two state libs).
+- **Supply chain**: lockfile diff reviewed like code (new transitive deps
+  named, not just "lock updated"); `postinstall` scripts and new binaries
+  flagged; `npm audit`/manager audit run on additions. Unpinned ranges on
+  a 0.x dependency are a finding.
+- **Ghost and dead weight**: undeclared-but-imported deps break clean
+  installs (`knip` catches them); declared-but-unused deps ship audit
+  surface for nothing (`depcheck`). Both directions checked on PRs that
+  touch imports.
 
 ## Checkpoints
 

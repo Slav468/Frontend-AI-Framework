@@ -31,6 +31,14 @@ promotions into `shared/`/`lib/`/`common/` with that bar in mind.
   fetch behavior)? Shared changes need the same care as API changes.
 - **Tests**: shared code is tested directly — its consumers trust it, so a
   bug multiplies across all of them.
+- **AHA over DRY on first duplication**: the second copy is a candidate, not
+  a verdict — promote on the third use or when the two shapes stop diverging
+  (AHA: avoid hasty abstractions). A shared helper edited every time either
+  consumer changes was promoted too early.
+- **Removal path**: every promotion states how it dies — deprecated export
+  with a migration note, one-PR codemod or grep-verified call-site updates.
+  Shared APIs without an owner (`CODEOWNERS`) and without a removal story
+  accumulate into an unmaintainable `utils/` swamp.
 
 ## Checkpoints
 
