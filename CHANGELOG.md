@@ -14,6 +14,18 @@ verified in CI (api-types), determinism and flaky-test quarantine
 (test-strategy), regression bisection with identical scenarios
 (performance-debug), and Lighthouse budgets asserted in CI (lighthouse).
 
+### Added — deepening #10: edge-case steps for ten more skills
+
+Third batch of the thin-skill pass: config/migration delta vs production
+(production-review), sibling-diffed pattern comparison
+(consistency-review), async-content race guards on dialog close
+(create-modal), action reachability and truncation policy (create-table),
+controlled value and uniform multi-select removal (create-dropdown),
+premature-generics restraint (create-types), one-directional contract
+flow (api-contracts), nested unions for compound states
+(discriminated-unions), post-deploy smoke canaries (deployment-review),
+and declared runtime/duration limits (create-route-handler).
+
 ### Added — deepening #9: edge-case steps for ten more skills
 
 Second batch of the thin-skill pass: verified-and-dated context maps
