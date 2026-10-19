@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.7.2 (unreleased)
+
+### Added — deepening #8: edge-case steps for ten thin skills
+
+The shortest remaining skills each gained a method step and a checkpoint:
+permission-change re-evaluation and cache invalidation (authorization),
+app-wide upload queues that survive navigation (file-upload), expand-then-
+contract slice compatibility (split-feature), lint-frozen legacy inventory
+(migration-plan), stale-response races on fast page flips (create-pagination),
+referentially stable provider values (create-provider), schema-derived types
+verified in CI (api-types), determinism and flaky-test quarantine
+(test-strategy), regression bisection with identical scenarios
+(performance-debug), and Lighthouse budgets asserted in CI (lighthouse).
+
+### Added — manual `workflow_dispatch` trigger for the validate workflow
+
+`validate.yml` can now be run by hand — a sanity path while account-level
+Actions availability is decided outside the repository.
+
 ## 1.7.1 (2026-10-19)
 
 ### Added — thin-layer backfill: seo, git, markdown, performance, accessibility, behavior
