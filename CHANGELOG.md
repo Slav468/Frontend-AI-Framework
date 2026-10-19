@@ -14,6 +14,18 @@ verified in CI (api-types), determinism and flaky-test quarantine
 (test-strategy), regression bisection with identical scenarios
 (performance-debug), and Lighthouse budgets asserted in CI (lighthouse).
 
+### Added — deepening #9: edge-case steps for ten more skills
+
+Second batch of the thin-skill pass: verified-and-dated context maps
+(analyze-project), stated placement decisions (extract-module), source
+order as the responsive semantics (create-semantic-layout), shared fetches
+and safe not-found metadata (metadata), wired entry points for new
+features (create-feature), middleware as pre-filter with authoritative
+handler re-checks (middleware), designed states for failed chunk loads
+(code-splitting), placeholder strategy per asset type (images), interactive-
+state specificity (css-review), and forward-compatible message protocols
+(websocket-integration).
+
 ### Added — manual `workflow_dispatch` trigger for the validate workflow
 
 `validate.yml` can now be run by hand — a sanity path while account-level
