@@ -32,12 +32,19 @@ duplicates, gaps, or a memory leak of unbounded DOM.
    (retry button — not a toast and dead list).
 5. **Bound the DOM**: at thousands of items, virtualize the merged list;
    infinite append without virtualization is a guaranteed jank report.
+6. **Filter/sort changes reset the pages**: the page cache key includes
+   every query input (filters, sort, search); appending pages from the old
+   key after a change is how duplicates sneak back in.
+7. **Restore position on back**: returning to a partly-scrolled feed shows
+   the same scroll position (query cache or history restoration), not a
+   jump to the top.
 
 ## Checkpoints
 
 - Cursor/page token managed by the query layer; no manual dedup hacks.
 - Concurrent-trigger guard exists; errors are per-page recoverable.
 - Exhausted and error states designed; memory bounded for long sessions.
+- Page cache keyed by full query inputs; back-navigation keeps scroll.
 
 ## Done-when
 

@@ -33,11 +33,15 @@ which dependency, which module, why it's there.
    resolutions), two libs solving one problem.
 5. **Re-measure after each change** and record the delta. An optimization
    without a before/after number didn't happen (`rules/frontend/performance.md`).
+6. **Make the budget executable**: encode the target (first-load JS KB or
+   treemap delta) as a CI budget that fails the build — a budget that lives
+   only in a wiki regresses silently with the next feature PR.
 
 ## Checkpoints
 
 - Analysis on production build; before/after numbers recorded.
 - Each removed/updated dependency justified with size delta.
+- Budget enforced by a check, not by goodwill.
 
 ## Done-when
 

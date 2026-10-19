@@ -32,12 +32,16 @@ non-shifting images or the LCP report will name you.
    running app.
 5. **SVG discipline**: user-uploaded SVGs sanitized (script injection vector);
    decorative SVGs get `aria-hidden`, meaningful ones get accessible names.
+6. **Cache and CDN**: immutable images served with long-lived caching and
+   stable URLs — hashed assets or a CDN in front (`minimumCacheTTL` when
+   using the default loader); a per-deploy URL change throws the cache away.
 
 ## Checkpoints
 
 - Every image has explicit dimensions and correct `sizes`; no CLS from media.
 - LCP image preloaded; others lazy; no full-resolution originals served to
   mobile (`rules/frontend/performance.md`).
+- Image responses cacheable; remote hosts allowlisted in `remotePatterns`.
 
 ## Done-when
 

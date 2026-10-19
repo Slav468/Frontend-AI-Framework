@@ -33,11 +33,16 @@ waterfall shows exactly where time goes. Fix what the picture shows.
    covered by the image skill.
 5. **Measure throttled**: Fast 3G profiles, before/after timing for each
    fix. Localhost WiFi hides every problem this skill solves.
+6. **Warm the right origins**: `preconnect`/`dns-prefetch` for the few
+   third-party origins the critical path truly needs (and no more — every
+   hint opens a connection the page may never use); HTTP/2 or HTTP/3 where
+   available so one connection carries the burst.
 
 ## Checkpoints
 
 - No sequential awaits that can be parallel; N+1 patterns batched/deduped.
 - Caching layers deliberate per resource class; payloads trimmed.
+- Connection hints limited to origins the critical path uses.
 
 ## Done-when
 

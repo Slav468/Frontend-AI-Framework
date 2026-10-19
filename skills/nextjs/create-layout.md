@@ -32,12 +32,16 @@ re-render, and keep everything else out.
    hooks. Don't make the whole layout `"use client"` for one provider.
 5. **Error/loading siblings**: pair layouts with `error.tsx`/`loading.tsx`
    at the segment where failure is recoverable (`snippets/nextjs/*`).
+6. **Metadata defaults in the layout, specifics in pages**: layout exports
+   shared `metadata`/`viewport` defaults; each page overrides title and
+   description — a layout-level static title makes every page identical.
 
 ## Checkpoints
 
 - Root layout global-only; segment chrome in nested layouts.
 - Layout stays a server component unless genuinely needed client-side.
 - Nesting verified in the browser; loading/error siblings exist where needed.
+- Page metadata overrides layout defaults per route.
 
 ## Done-when
 

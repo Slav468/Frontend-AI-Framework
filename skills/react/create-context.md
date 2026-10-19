@@ -33,11 +33,16 @@ accidentally re-render the world.
    flags means every change re-renders everyone. Split by change frequency.
 5. **Document the contract**: what the provider owns, when values change,
    and that consumers must not derive state from context into local state.
+6. **Colocate and export from one module**: provider + hook + types ship as
+   a single import (`ProfileProvider`, `useProfile`); consumers importing
+   `createContext` directly or reaching for the raw Context object bypass
+   the guard and the contract.
 
 ## Checkpoints
 
 - Typed hook with out-of-provider guard; `useMemo`'d (or split) value.
 - Contexts split by concern/change frequency; setter identity stable.
+- One import site provides the context; no raw `useContext(Context)` outside.
 
 ## Done-when
 

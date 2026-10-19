@@ -32,12 +32,16 @@ at every commit.
    a migration that silently changes error handling is a behavior change.
 5. **Delete, don't strand**: after the last call site moves, delete the old
    client/helpers in the same change set. Dead endpoints outlive their owners.
+6. **Types, mocks and tests move with the call site**: shared response types,
+   MSW/handlers and contract tests updated in the same PR — green tests still
+   exercising the old surface prove nothing about the new one.
 
 ## Checkpoints
 
 - Inventory of call sites exists and the migration order is deliberate.
 - Error normalization and cancellation semantics are preserved per module.
 - Each PR is a small, revertable step; old surface fully deleted at the end.
+- Types, mocks and tests migrated alongside their call sites.
 
 ## Done-when
 

@@ -31,12 +31,19 @@ human when absent, recorded so it's never asked twice.
    documented combos only (BEM + utilities; CSS Modules + BEM-ish naming).
    Typical BEM violations to catch: elements outside their block,
    `block__el1__el2` chains, modifiers without their block.
+5. **Migrate by strangler, not big-bang**: new and changed files follow
+   the methodology; untouched legacy files migrate when a change touches
+   them anyway. Renaming everything in one PR is how migrations stall.
+6. **Enforce, don't rely on review**: express the choice in the lint gate
+   (e.g. stylelint selector-pattern rules) when the project has one —
+   methodology drift should fail a check, not a review comment.
 
 ## Checkpoints
 
 - Methodology identified/asked/recorded before writing selectors.
 - New styles fully conform; no per-line mixing of conventions.
 - Choice persisted so the next task doesn't re-ask.
+- Drift guarded by lint config where available, not by memory.
 
 ## Done-when
 

@@ -33,11 +33,16 @@ pattern, keyboard map and URL state matter more than the underline.
    state) unless memory demands otherwise — decide per tab group.
 5. **Not-tabs**: if the tabs navigate between routes, they're links —
    style them as navigation with `aria-current`, don't fake panels.
+6. **Activation mode is a choice**: automatic activation (arrow moves and
+   selects) for cheap panels; manual activation (arrows move focus,
+   Enter/Space selects) when panels are expensive to render — declare which
+   one the group uses and keep it uniform.
 
 ## Checkpoints
 
 - ARIA roles + roving tabindex + arrow keys implemented and tested.
 - URL-synced selection (if navigation-like); lazy-mount strategy explicit.
+- Activation mode (automatic/manual) deliberate and consistent per group.
 
 ## Done-when
 
