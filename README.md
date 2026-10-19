@@ -235,7 +235,7 @@ Full command reference: [USAGE.md](USAGE.md) (RU) · [USAGE.en.md](USAGE.en.md) 
 | templates/  | scaffolding templates                                 | 43 files   |
 | snippets/   | drop-in code snippets                                 | 54 files   |
 | checklists/ | verification gates (coding / commit / PR / release)   | 11 files   |
-| examples/   | example topic skeletons (crud fully coded)            | 42 files   |
+| examples/   | example topic skeletons (crud fully coded)            | 46 files |
 | prompts/    | utility prompts                                       | 9 files    |
 | docs/       | authoring guides + foundation docs                    | 155 files  |
 | adapters/   | platform bridges (cli, cursor, codex, claude, gemini) | 5 files    |

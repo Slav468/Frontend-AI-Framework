@@ -70,14 +70,16 @@ and apply the skill's deltas at each step.
 ## Reflection & responsibility boundaries
 
 A skill is a **delta** over this canonical contract — it adds only what its
-frontmatter (`name`, `description`, `tier`, `tags`) declares: *When to use*,
-category checkpoints, and *done-when*. It must not repeat the generic steps.
+frontmatter (`name`, `description`, `tier`, `tags`) declares: _When to use_,
+category checkpoints, and _done-when_. It must not repeat the generic steps.
 
 **The skill owns:**
+
 - the capability named in its frontmatter and the checkpoints/done-when it
   adds on top of the contract;
 
 **The skill does not own:**
+
 - project conventions, APIs, dependencies — taken from `triggers/*.yaml`,
   `context/*.md`, `rules/`, `standards/`;
 - adjacent domains (accessibility, SEO, performance, security) unless they are
@@ -88,7 +90,7 @@ category checkpoints, and *done-when*. It must not repeat the generic steps.
   evidence) — stop and ask instead of guessing
   (`policies/behavior/ask-when-blocked.md`).
 
-The "done" boundary is set by the skill's *done-when* plus step-8 verification,
+The "done" boundary is set by the skill's _done-when_ plus step-8 verification,
 not by intention alone.
 
 ## Edge cases
