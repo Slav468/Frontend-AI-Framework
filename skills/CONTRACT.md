@@ -67,6 +67,64 @@ and apply the skill's deltas at each step.
 - Do not silently ignore failures or skip verification.
 - Prefer sound existing abstractions over new ones.
 
+## Reflection & responsibility boundaries
+
+A skill is a **delta** over this canonical contract — it adds only what its
+frontmatter (`name`, `description`, `tier`, `tags`) declares: *When to use*,
+category checkpoints, and *done-when*. It must not repeat the generic steps.
+
+**The skill owns:**
+- the capability named in its frontmatter and the checkpoints/done-when it
+  adds on top of the contract;
+
+**The skill does not own:**
+- project conventions, APIs, dependencies — taken from `triggers/*.yaml`,
+  `context/*.md`, `rules/`, `standards/`;
+- adjacent domains (accessibility, SEO, performance, security) unless they are
+  explicitly part of the skill's description — those are handled by the
+  relevant rules and the persona lens;
+- resolving a blocking unknown mid-task (answer changes the outcome, a
+  destructive action, data you must not invent, or a request conflicts with
+  evidence) — stop and ask instead of guessing
+  (`policies/behavior/ask-when-blocked.md`).
+
+The "done" boundary is set by the skill's *done-when* plus step-8 verification,
+not by intention alone.
+
+## Edge cases
+
+Enumerate boundary scenarios in **§4 Define** before implementing — not just
+the happy path:
+
+- **Empty state** — empty list, missing result, feature disabled;
+- **Loading state** — awaiting data, skeleton/spinner, cancelling in-flight
+  requests (e.g. `AbortController`);
+- **Error state** — network failure, 401/403/422/500, field-level vs form-level
+  error mapping;
+- **Success state** — confirmation, redirect, cache invalidation, notification;
+- **Security** — XSS, CSRF, secrets in code, untrusted input;
+- **Accessibility** — keyboard navigation, ARIA, focus management, contrast;
+- **Data invariants** — `null`/`undefined`, empty strings, invalid dates,
+  race conditions.
+
+If an edge case falls outside the skill's scope, record it as a remaining risk
+in the step-8 report rather than silently dropping it.
+
+## Incremental delivery
+
+A task spanning more than one reply is tracked via a checkpoint at
+`context/task-state.md` (`policies/behavior/task-checkpoint.md`):
+
+- record intermediate state after each logical block;
+- never push half a task to the default branch;
+- one branch per task, one commit per part, PR at the end
+  (`skills/git/git.md`);
+
+For tasks large enough to span milestones, the plan in §4 is a **milestone
+plan**, not a single end-state description
+(`policies/behavior/incremental-delivery.md`). Each milestone is verified
+separately: build, lint, typecheck, tests.
+
 ## Output contract
 
 Report: changes made · important decisions · affected files · verification
