@@ -14,6 +14,19 @@ verified in CI (api-types), determinism and flaky-test quarantine
 (test-strategy), regression bisection with identical scenarios
 (performance-debug), and Lighthouse budgets asserted in CI (lighthouse).
 
+### Added — deepening #11: edge-case steps for ten more skills
+
+Fourth batch of the thin-skill pass: observability capacity as a growth
+surface (scalability-review), capped and pruned debt ledger
+(technical-debt), contract-typed fixtures surfacing API drift
+(mock-boundaries), profiler check for re-render-driven DOM work
+(dom-performance), pseudo-state and origin-source triage (css-debug),
+first-divergent-ancestor tracing for hydration mismatches
+(hydration-debug), release/CDN/deploy-fleet checks before code
+(production-debug), stale captures and write ordering (state-debug),
+per-route/template field-data segmentation (measurement), and intrinsic
+sizing in flex context (flex-layout).
+
 ### Added — deepening #10: edge-case steps for ten more skills
 
 Third batch of the thin-skill pass: config/migration delta vs production
