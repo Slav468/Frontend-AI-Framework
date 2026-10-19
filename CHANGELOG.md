@@ -14,6 +14,20 @@ verified in CI (api-types), determinism and flaky-test quarantine
 (test-strategy), regression bisection with identical scenarios
 (performance-debug), and Lighthouse budgets asserted in CI (lighthouse).
 
+### Added — deepening #12: edge-case steps for ten more skills
+
+Fifth and final batch of the thin-skill pass: multi-tab session
+consistency (authentication), immediate cache updates after mutations
+(caching), per-class retry policy in the error taxonomy
+(error-normalization), shotgun-surgery detection (architecture-review),
+progressive-enhancement floor for framework-free widgets
+(vanilla-patterns), clean-install repro before blaming dependencies
+(build-debug), a documented trail of exclusions (debug-process),
+bounded-cache vs leak distinction (memory-leak-debug), culprit test-gap
+auditing (regression-analysis), and generated files audited as config,
+not moves (folder-structure-review). With this batch every skill in the
+framework carries at least one deepening edge-case step from #5–#12.
+
 ### Added — deepening #11: edge-case steps for ten more skills
 
 Fourth batch of the thin-skill pass: observability capacity as a growth
