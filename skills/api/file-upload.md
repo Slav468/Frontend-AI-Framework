@@ -35,12 +35,19 @@ progress, cancelable, resumable-or-retryable, and validated on both ends.
    server-side work), done (link/thumbnail), failed (reason + retry). Multi-file
    uploads are a list with independent states — one global spinner is not a
    state design.
+6. **The queue is app-wide, not per-page**: uploads live in a global store /
+   query-layer queue so route navigation doesn't unmount them — a queue held
+   in page state cancels bytes mid-flight and strands partial server objects.
+   Cap concurrency (2–3 parallel); abandoned/canceled files are explicitly
+   aborted and cleaned, not left orphaned.
 
 ## Checkpoints
 
 - Client validation matches server rules; server is authoritative.
 - Progress visible, cancel works, retry exists; uploads never block the UI.
 - Server response (URL, id) is typed and validated like any other contract.
+- Navigating away mid-upload doesn't kill it; concurrency capped; aborts
+  reach the server, not just the spinner.
 
 ## Done-when
 

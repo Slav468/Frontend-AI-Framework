@@ -34,12 +34,17 @@ out-of-range pages, filter resets, scroll restore, assistive tech.
    + explicit "load more" fallback; announce loading and list end.
 5. **Guard the edges** — reset to page 1 on filter/sort change; respect
    server page-size limits; restore scroll on back-navigation.
+6. **Defeat the race** — fast prev/next sends overlapping requests whose
+   stale response can land last: abort the in-flight page fetch
+   (`AbortController`) or key the query by page so only the latest answer
+   renders; flip pages twice quickly as the proof.
 
 ## Checkpoints
 
 - Out-of-range page after filter change never shows an empty trap.
 - Keyboard and screen-reader users can reach every page and the end.
 - Back-navigation returns to the previous scroll position.
+- Rapid page flips never flash stale rows — latest request wins.
 
 ## Done-when
 

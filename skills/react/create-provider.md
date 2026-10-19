@@ -34,11 +34,17 @@ file becomes an unreadable pyramid. Compose it once, on purpose.
 5. **Keep each provider thin**: a provider that fetches its own data or
    owns business logic becomes a god object; it should provide state /
    utilities and let consumers fetch.
+6. **Value stability decides render cost**: an inline object/function in
+   `value` re-renders every consumer on each parent render — `useMemo` the
+   value, pass stable callbacks. High-frequency state (cursor, input) goes
+   to a selector-based store or split context, not into this provider.
 
 ## Checkpoints
 
 - Single composed provider at the entry; order documented for dependencies.
 - Config via props; dev-only providers env-gated.
+- Provider values are referentially stable; high-churn state lives outside
+  the context tree.
 
 ## Done-when
 

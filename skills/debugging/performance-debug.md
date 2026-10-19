@@ -34,12 +34,17 @@ removes the actual bottleneck instead of moving it.
    delta before touching the next suspect.
 5. **Lock the gain** — add the measurement to CI/budget so the next
    PR cannot silently regress it.
+6. **Attribution beats memory**: when the regression is "recent", bisect
+   commits with the same profile scenario (two builds, one measurement)
+   instead of diffing current code against intuition — the cause is often
+   a dependency bump or data change, not the rendering code you suspected.
 
 ## Checkpoints
 
 - Bottleneck named from a profile, not from intuition.
 - Each fix verified by a before/after number.
 - No speculative complexity added for unmeasured gains.
+- Recent regressions bisected with identical scenarios on both builds.
 
 ## Done-when
 

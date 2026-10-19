@@ -31,6 +31,10 @@ Choose a proportionate testing plan for a feature and keep it healthy over time.
    error, empty, loading. Every async UI needs loading/empty/error coverage.
 4. **Don't test:** library internals (React, zod, TanStack Query), trivial getters,
    or snapshots of the whole tree that fail on every cosmetic change.
+5. **Determinism is a hard rule**: no real clock, network or unseeded
+   randomness — fake timers, MSW, seeded values. A test that flakes once is
+   quarantined with an owner and a deadline, never "re-run to green":
+   red turns into noise, and noise turns into ignored red.
 
 ## Checkpoints
 
@@ -39,6 +43,8 @@ Choose a proportionate testing plan for a feature and keep it healthy over time.
 - A failing test isolates _where_ the bug is; a test that fails for unrelated
   reasons is a smell to fix immediately.
 - Tests are fast enough to be routine (`npm test` under ~30 s; E2E under ~3 min).
+- No test touches real time/network/randomness; flaky tests are fixed or
+  deleted, not tolerated.
 
 ## Done-when
 

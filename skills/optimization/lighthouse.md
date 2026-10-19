@@ -34,12 +34,16 @@ biggest user-pain metric first, lab gains cross-checked with field data.
    code-split routes, offload heavy work.
 5. **One variable, one re-run** — confirm each delta in isolation;
    cross-check lab wins against field data (CrUX/RUM).
+6. **Lock the thresholds in CI** — Lighthouse CI with score budgets on
+   key routes keeps the win after attention moves on; a one-off local
+   report is a snapshot, not a guard, and the score decays silently.
 
 ## Checkpoints
 
 - Work queue equals the failing audit list — no extra "while at it".
 - Mobile-throttled run is the gate; desktop is informational.
 - Field data confirms lab gains stuck for real users.
+- Score budgets asserted on CI; regressions fail the build, not the quarter.
 
 ## Done-when
 

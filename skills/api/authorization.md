@@ -32,6 +32,10 @@ UI to be the enforcement point.
    client routes without a server check are open doors.
 5. **Empty and error states of data follow permissions**: forbidden lists
    render an explanatory empty state, not a spinner forever.
+6. **Re-evaluate on permission change**: a downgrade mid-session must
+   invalidate cached queries and re-run route guards — a stale authorized
+   cache outlives the revoked role, and client-persisted "allowed" flags
+   (`localStorage`) must never substitute for a fresh server check.
 
 ## Checkpoints
 
@@ -39,6 +43,8 @@ UI to be the enforcement point.
   components.
 - Server-side enforcement assumed/verified for every gated action.
 - Route-level guards exist; 403 from APIs renders a designed state.
+- Role/permission changes invalidate caches and re-run guards; no persisted
+  client flag outlives its server-side truth.
 
 ## Done-when
 

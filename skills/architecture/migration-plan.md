@@ -33,12 +33,17 @@ order it moves, how each step is proven, and how to back out.
    with checkboxes; each merged step ticks one. Progress invisible = plan dead.
 6. **Rollback story**: each step is independently revertable; if a step can't
    be reverted, it must be small enough to forward-fix cheaply.
+7. **Freeze the target while you migrate**: feature work keeps adding old-style
+   call sites after step 1 — add a lint rule (or codemod check) that blocks new
+   usages of the legacy pattern, so the inventory count only shrinks. Without
+   it the migration races a moving line and never converges.
 
 ## Checkpoints
 
 - Inventory numbers exist; ordering is deliberate and stated.
 - Every step has named verification and leaves main deployable.
 - Codemods/scripts used where the change is mechanical (>20 sites).
+- Lint/guard prevents new legacy usages; inventory decreases monotonically.
 
 ## Done-when
 
