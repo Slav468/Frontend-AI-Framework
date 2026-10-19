@@ -33,12 +33,16 @@ type, explicit failures that name the field and the expectation.
    (shared package or generated types) for one contract.
 5. **Decide on unknown keys once** — strip or `.strict()`-reject per
    policy; versioned API boundaries prefer strict.
+6. **Validate once, narrow everywhere** — parse at the boundary, pass the
+   inferred type inward; a `.parse` inside a render loop or a per-row
+   list validation is the anti-pattern this skill exists to prevent.
 
 ## Checkpoints
 
 - Every external-input boundary validates; none relies on annotation.
 - Hot paths validate once at entry, never `.parse` per render.
 - Shared schemas keep client and server enforcing one contract.
+- Inferred types flow inward; no re-validation of already-narrowed data.
 
 ## Done-when
 

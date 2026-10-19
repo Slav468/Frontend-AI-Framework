@@ -33,12 +33,16 @@ in child components, each piece independently testable.
    public exports unchanged.
 5. **Prove zero regression** — existing tests green plus a manual pass
    when coverage is thin.
+6. **Split one seam per change** — extract along a single responsibility
+   axis at a time; a three-way split in one PR cannot be reviewed or
+   reverted cleanly.
 
 ## Checkpoints
 
 - Split follows responsibility lines, not arbitrary line counts.
 - No prop-drilling chains deeper than two new layers.
 - Export surface identical to before the split.
+- Each extraction is independently reviewable and revertable.
 
 ## Done-when
 

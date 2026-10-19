@@ -31,11 +31,16 @@ riskiest packages and fix them with measured swaps.
    / resolutions; align on one utility per job (one date lib, one fetch lib).
 5. **Remove the unused**: `depcheck`/`knip` output is a candidate list —
    verify with grep before deleting; remove from package.json AND lockfile.
+6. **Watch transitive and dev exposure**: `npm ls`/`depcheck` for phantom
+   deps; confirm no `devDependencies` import leaks into the runtime bundle,
+   and read the lockfile diff on every upgrade — a minor bump that grows
+   the tree 3× is how supply chain creeps in.
 
 ## Checkpoints
 
 - Each swap/remove has a recorded before/after (KB installed, KB shipped).
 - No new duplicate-purpose libraries introduced.
+- Runtime bundle free of devDependency and phantom-dependency imports.
 
 ## Done-when
 

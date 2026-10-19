@@ -33,12 +33,16 @@ the layout.
    near-certain.
 5. **Verify in the network tab**: deferred resources appear on trigger, not
    on load; nothing lazy loads during initial render.
+6. **The waterfall trap**: deferring a dependency the critical path needs
+   anyway (a modal's font, a widget's CSS chunk) adds a round trip to the
+   moment of intent — measure trigger-to-visible, not just initial load.
 
 ## Checkpoints
 
 - Each deferred item has an intent-based trigger and a layout-holding
   placeholder.
 - LCP path not deferred; network tab confirms trigger-based loading.
+- Trigger-to-visible latency measured; no added round trips on intent.
 
 ## Done-when
 

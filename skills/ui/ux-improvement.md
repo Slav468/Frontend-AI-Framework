@@ -32,12 +32,16 @@ Stop taste-driven redesign — every proposal traces to measured pain
 4. **Rank by impact/effort** — quick wins in one list, structural work
    in another, each with a cost estimate.
 5. **Prototype the top fix** — low fidelity first; validate before code.
+6. **Close the loop** — after shipping, re-measure the same metric that
+   justified the fix; a shipped change whose number never moved is a
+   lesson, not a win.
 
 ## Checkpoints
 
 - Each proposal names its evidence source, not a feeling.
 - Quick wins separated from redesigns with distinct costs.
 - No whole-flow rewrite proposed for a single-label problem.
+- Post-ship measurement planned for the top fix.
 
 ## Done-when
 

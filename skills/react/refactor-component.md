@@ -34,11 +34,15 @@ Behavior is frozen; the safety net proves it.
 5. **Don't generalize while moving**: the extracted piece takes today's
    shape, not a speculative `config` API. Abstraction is earned later
    (`rules/architecture/refactoring.md`).
+6. **Stop at legible, not perfect**: the refactor ends when the component
+   reads top-to-bottom without scroll archaeology — a component split
+   into seven 15-line files traded one problem for another.
 
 ## Checkpoints
 
 - Characterization tests pass before AND after; diff is structure-only.
 - Each extraction step independently verified; public API unchanged.
+- End state legible, not atomized; no file split for its own sake.
 
 ## Done-when
 

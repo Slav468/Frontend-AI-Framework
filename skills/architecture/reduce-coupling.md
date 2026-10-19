@@ -33,12 +33,16 @@ Make a change in module A stop breaking module B: find the actual coupling
    Context is for genuinely ambient data, not a bypass for drilling.
 5. **Verify by measuring**: after changes, the import graph for the module
    shrinks (who-imports-what diff) and its tests run without the app.
+6. **Sever one edge at a time**: each cut is its own reviewable change with
+   the before/after edge count — a multi-edge rewrite hides which cut
+   fixed the symptom and which introduced it.
 
 ## Checkpoints
 
 - Public surface of the module minimized; internals unreachable by import.
 - No new shared mutable state introduced; existing ones split or merged.
 - Behavior unchanged — the refactor is verified by the existing suite.
+- Each severed edge recorded with its before/after count.
 
 ## Done-when
 

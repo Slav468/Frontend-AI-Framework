@@ -31,11 +31,15 @@ match. Treat them as performance-critical assets with a metric strategy.
 5. **`font-display` deliberate**: `swap` for body text (fast text, brief
    FOUT), `optional` for non-critical display fonts (no shift, cached only).
    Know which you chose and why.
+6. **Limit weights and italics per family**: each face is another preload
+   or on-demand request — three weights cover most UIs; more belongs to
+   a design-system review, not a feature branch.
 
 ## Checkpoints
 
 - Fonts self-hosted, subset, first-paint fonts preloaded.
 - Fallback metrics adjusted; measured CLS contribution ~0.
+- Face count per family justified; no decorative over-ship.
 
 ## Done-when
 

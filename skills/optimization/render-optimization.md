@@ -34,11 +34,15 @@ then reach for memo.
 5. **Memo last, with proof**: `React.memo`/`useMemo` on the profiler-verified
    hot spot, then re-profile to confirm the win. Every memo is a contract
    you now maintain — unearned memo is negative value.
+6. **Committee of one for context**: a context value recreated per render
+   re-renders every consumer regardless of memo — split the context or
+   stabilize the value at the source before touching child memos.
 
 ## Checkpoints
 
 - Before/after Profiler recordings for the targeted interaction.
 - Identity fixes and state colocation applied before memoization.
+- Context values (if any) stabilized at the provider, not patched in children.
 
 ## Done-when
 

@@ -32,12 +32,19 @@ predictable, and edges (empty page, last page, stale totals) behave.
 5. **Consistency under mutation**: deleting an item mid-list shouldn't shift
    other rows' identities — stable keys from the server, not indexes.
    Prefetch the next page when the control is hovered/visible if the API is cheap.
+6. **Keyset over offset for large or live sets**: offset pagination skips or
+   repeats rows when data changes mid-scroll; a keyset cursor (last seen
+   sort key) stays stable. Offsets only for small, static, jump-to-page lists.
+7. **Don't pay for exact counts on huge tables**: a per-request COUNT is the
+   most expensive part of a paginated endpoint — estimate, cap, or compute
+   async and let the controls work from `hasNext` alone.
 
 ## Checkpoints
 
 - URL is the single source for page/sort/filter; back returns the same page.
 - Edge pages (first, last, empty, out-of-range) verified, not just page 1.
 - Server metadata drives the controls; no `items.length` heuristics.
+- Deep/large lists use keyset cursors; totals are cheap or deferred.
 
 ## Done-when
 
