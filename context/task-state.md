@@ -1,23 +1,25 @@
-# Task State (checkpoint)
+# Task State — Outcome
 
-Live checkpoint for the current task — where things stand across session
-breaks and compaction. Governed by `policies/behavior/task-checkpoint.md`.
+## Goal
 
-## Rules
+Исправить детерминированный провал верификации (count.js --check drift MANIFEST/README), выпустить v1.7.2 и зафиксировать уроки.
 
-- Exists only while a non-trivial task is in progress; replaced with the
-  outcome (or deleted) when the task completes.
-- Never a diary: goal, done, next, decisions, open questions — one or two
-  lines each, updated at milestones.
-- The checkpoint is the source of truth for *where things stand*; the code is
-  the source of truth for *how things are now*.
+## Done
 
-## Fill-in template
+- `npm run manifest` ресинк MANIFEST/README (42 → 46 примеров); `count.js --check` зелёный.
+- Все 16 валидаторов `validate:fast` проходят (16/16, 0 failed).
+- Уроки записаны в `context/lessons.md` (анализ триггеров + инцидент MANIFEST).
+- Релиз v1.7.2: changelog проштампован, package.json → 1.7.2, MANIFEST синхронизирован, версии в README/USAGE(en) обновлены, коммит `f03b497` + тэг `v1.7.2` запушены в origin.
+- Рабочее дерево чистое.
 
-```txt
-Goal: <what "done" looks like, one line>
-Done: <completed steps, newest last>
-Next: <the single next step>
-Decisions: <decision — because <reason>>
-Open questions: <question, or "blocked on: X">
-```
+## Next
+
+Создать GitHub Release из тэга `v1.7.2` вручную (Actions отключены): https://github.com/Slav468/Frontend-AI-Framework/releases/new
+
+## Decisions
+
+- `npm test` FAIL с кодом 124 — таймаут раннера на этой машине, все отдельные тесты проходят; не считается регрессией от изменений.
+
+## Open questions
+
+Нет.
