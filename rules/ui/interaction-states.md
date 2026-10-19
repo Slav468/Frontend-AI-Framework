@@ -18,5 +18,7 @@ Every interactive element ships with its full state set — a state that isn't d
 
 ## Async discipline
 
-- Prevent double submission while a mutation is in flight (disable or ignore re-clicks), and show progress on or next to the control that was pressed.
+- Prevent double submission while a mutation is in flight by guarding re-clicks
+  (in-flight flag, not `disabled` — a disabled submit blocks retry after an
+  error), and show progress on or next to the control that was pressed.
 - Keep controls enabled for validation errors so users can correct and retry; disable only when the action genuinely can't succeed.

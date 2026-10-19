@@ -15,5 +15,7 @@ Building forms that are usable and correct.
 
 ## Submission
 
-- Disable the submit button (or show a spinner) while a submission is in flight to prevent double-submits.
+- Prevent double submits with an in-flight guard: show progress on the button
+  and ignore re-clicks while the request runs — the button stays enabled so the
+  user can retry after an error (see `rules/ui/html.md`).
 - Show a clear success state/confirmation after submission.

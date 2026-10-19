@@ -118,7 +118,8 @@ try {
 
 ## Async validation UX
 
-- Show pending state on field (spinner, disabled submit).
+- Show pending state on field (spinner, in-flight submit guard — keep the
+  submit enabled, see `skills/forms/patterns.md`).
 - Debounce 300ms for async checks (email uniqueness).
 - Cancel previous request on new input (AbortController).
 - Show inline "checking…" then success/error.

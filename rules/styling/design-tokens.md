@@ -10,10 +10,10 @@ Tokens (colors, spacing, typography, radii, shadows) are the single source of tr
 
 ## Variables with Fallbacks
 
-- **Every token consumed via `var()` must include a fallback**: `var(--color-text, #1a1a1a)`, `var(--space-md, 1rem)`. The fallback is the safe default when the theme
-  scope is missing or the custom property is undefined.
-- **Fallbacks are valid values of the same type** — a color token's fallback is a real color, a spacing token's fallback is a real spacing value. Never `var(--color-text,
-  initial)` unless that is genuinely the desired behavior.
+The general rule is canonical in `rules/styling/css.md` ("Every `var()` must
+include a fallback") and the SCSS mechanics in `rules/styling/scss.md`
+(`!default`, SCSS→CSS bridge) — this section only adds what is token-specific:
+
 - **Primitive tokens define the canonical fallback values** — semantic tokens reference primitives, and the primitive's value becomes the ultimate fallback chain:
   `var(--color-primary, var(--blue-500, #0066dd))`.
 - **SCSS token variables use `!default`** so theme configs can override: `$blue-500: #0066dd !default;`. The `!default` value is the safe baseline.

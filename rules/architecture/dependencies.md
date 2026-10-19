@@ -11,7 +11,7 @@ How to handle third-party packages and internal dependencies.
 ## Internal Dependency Direction
 
 - Shared/low-level modules must never import from feature-specific/high-level modules.
-- Avoid circular imports — if two modules need each other, extract the shared part into a third module.
+- Avoid circular imports — if two modules need each other, extract the shared part into a third module (full rationale: `rules/architecture/modularity.md`).
 
 ## Version Hygiene
 

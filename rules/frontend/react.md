@@ -64,7 +64,8 @@ top of this base: `rules/frontend/react-19.md` for ^19, `rules/frontend/react-18
 
 ## Styling
 
-- Use CSS Modules (`.module.scss`) for component-scoped styles — never global `.scss` imports in component files.
+- Use CSS Modules (`.module.scss`) for component-scoped styles — never global `.scss` imports in component files — unless the project's recorded styling
+  methodology (`rules/styling/naming-methodology.md`) scopes styles differently (utility-first, etc.).
 - Prefer SCSS variables and CSS custom properties (see `skills/scss/design-tokens` and `rules/styling/design-tokens.md`) over inline styles for static values.
 - Dynamic styles that depend on props/context use CSS custom properties set via inline `style` — see `skills/react/styling` and `skills/react/design-tokens`.
 - See `skills/scss/responsive-layout` for breakpoint usage inside React components.

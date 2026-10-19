@@ -50,9 +50,12 @@ const [items, setItems] = useState<Item[]>(() => {
 
 **When NOT to use useEffect with setState:**
 
-- Initial data loading → use lazy useState
-- Deriving state from props → compute during render
-- Transforming data → use useMemo
+- Synchronously available initial data (localStorage, constants) →
+  lazy `useState` initialization.
+- Data fetched from the network → the data layer (React Query/SWR), not an
+  effect and not lazy init (`rules/frontend/api.md`, `rules/frontend/react.md`).
+- Deriving state from props → compute during render.
+- Transforming data → use `useMemo`.
 
 ## Custom Hooks
 

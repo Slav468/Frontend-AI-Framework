@@ -5,7 +5,7 @@ Baseline quality bar for any code produced or touched.
 ## Readability
 
 - Functions should do one thing; if you need 'and' to describe it, split it.
-- Keep functions short — extract when they grow past ~20 lines; if you need 'and' to describe it, split it.
+- Keep functions short — extract when they grow past ~20 lines.
 - Avoid deep nesting — prefer early returns/guard clauses over nested if/else pyramids.
 - One level of abstraction per function: don't mix orchestration/business flow with primitive manipulation (string surgery, index math) in the same body.
 - Function arguments: 0–2 is ideal, 3 needs a stated justification, 4+ means the parameters want a config/options object instead.
