@@ -1,23 +1,30 @@
 # React Compiler Rules
 
-Эти правила применяются **ТОЛЬКО если в проекте активен React Compiler**. Не применять к проектам без него.
+These rules apply **only when React Compiler is active in the project**. Do not
+apply them to projects without it.
 
-## Гатеры (проверь перед применением)
+## Gates (check before applying)
 
-Активен ли React Compiler — проверь по `package.json` и конфигу сборки:
+Check whether React Compiler is active via `package.json` and the build config:
 
-- В `package.json` (devDependencies) есть `babel-plugin-react-compiler` или `react-compiler` **И** он подключён в конфиг (например `reactCompiler: true` в
-  `@vitejs/plugin-react`, Babel-плагин, или `compiler` в vite config), **либо**
-- Проект явно декларирует использование React Compiler.
+- `babel-plugin-react-compiler` or `react-compiler` is in `devDependencies`
+  **and** wired into the config (e.g. `reactCompiler: true` in
+  `@vitejs/plugin-react`, a Babel plugin, or `compiler` in the Vite config), or
+- the project explicitly declares that it uses React Compiler.
 
-Если компилятора нет — **skip этот файл** и работай по классическим `react.md`/`hooks.md` (ручная мемоизация `useMemo`/`useCallback`/`React.memo`).
+If there is no compiler — **skip this file** and follow the classic
+`react.md`/`hooks.md` (manual memoization with `useMemo`/`useCallback`/
+`React.memo`).
 
-## Когда компилятор активен
+## When the compiler is active
 
-- Мемоизация выполняется автоматически на этапе компиляции. **Не злоупотребляй** `useMemo`/`useCallback`/`React.memo` — компилятор мемоизирует сам; не оборачивай значения
-  «на всякий случай».
-- Соблюдай Rules of React (детерминизм, чистота рендера): компилятор оптимизирует только совместимый с ними код.
-- Не выполняй побочные эффекты в теле компонента.
-- `key` для списков по-прежнему обязателен — стабильный и уникальный.
-- Ручная мемоизация **остаётся оправдана** для паттернов, которые компилятор оптимизирует плохо: мутация объекта в рендере, нестабильный identity, внешние (non-React)
-  зависимости, редкие edge-кейсы.
+- Memoization happens automatically at compile time. **Do not overuse**
+  `useMemo`/`useCallback`/`React.memo` — the compiler memoizes for you; do not
+  wrap values "just in case".
+- Obey the Rules of React (determinism, pure render): the compiler only
+  optimizes code that complies with them.
+- No side effects in the component body.
+- `key` for lists remains mandatory — stable and unique.
+- Manual memoization **remains justified** for patterns the compiler optimizes
+  poorly: object mutation during render, unstable identity, external
+  (non-React) dependencies, rare edge cases.

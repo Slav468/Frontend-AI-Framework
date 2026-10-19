@@ -33,8 +33,8 @@ skill is the hands-on sequence that applies them.
    git's `master` is renamed, never kept alongside. Detect, don't assume:
    `git symbolic-ref refs/remotes/origin/HEAD`, else `git branch -r`,
    else the local branches. If none of these resolves it (fresh repo, no
-   remote, no branches yet) — **ask once**: "Основная ветка — `main` или
-   `master`?" with `main` as the default. Record the answer so the question is
+   remote, no branches yet) — **ask once**: "Which is the default branch —
+   `main` or `master`?" with `main` as the default. Record the answer so the question is
    never asked twice; every later step cuts branches and targets PRs at the
    confirmed name.
 3. **Identify the conventions actually in force.** Read

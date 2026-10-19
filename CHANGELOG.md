@@ -2,6 +2,12 @@
 
 ## 1.7.2 (unreleased)
 
+### Fixed — rules/ editorial review batch: Russian→English translation + version decoupling
+
+- `rules/frontend/react-compiler.md` — translated from Russian to English (gates, active-compiler behavior).
+- `skills/git/git.md` — translated remaining Russian phrase in default-branch detection step to English.
+- `rules/README.md` — removed hardcoded `Version 1.3.0`; now points to `package.json`, `CHANGELOG.md` and `scripts/release.js` for the current version.
+
 ### Added — deepening #8: edge-case steps for ten thin skills
 
 The shortest remaining skills each gained a method step and a checkpoint:
