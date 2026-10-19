@@ -1,6 +1,6 @@
 # Frontend AI Framework — Usage Guide
 
-> Framework version: **v1.7.1**. This document is the single entry point: it
+> Framework version: **v1.7.2**. This document is the single entry point: it
 > explains the project to both a human and an AI agent. For a short overview
 > and "what's new" see [README.md](README.md); change history lives in
 > [CHANGELOG.md](CHANGELOG.md). Русская версия: [USAGE.md](USAGE.md).

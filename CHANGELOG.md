@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.7.2 (unreleased)
+## 1.7.2 (2026-10-19)
 
 ### Fixed — rules/ editorial review batch: Russian→English translation + version decoupling
 
