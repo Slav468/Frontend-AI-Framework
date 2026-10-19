@@ -22,3 +22,14 @@ lesson, dated, with its source. Governed by `policies/context/lessons-loop.md`.
   miss the env setup — source: `user:`
 - 2026-09-08 — `src/generated/**` is regenerated; never hand-edit — source:
   `code:`
+
+- 2026-10-19 — 23 триггера `triggers/*.yaml` проанализированы на конфликты:
+  критических нет; неблокирующие наблюдения — ключевое слово `accessibility`
+  в `ui.yaml` может перебивать приоритет одноимённого триггера; приоритеты
+  `architecture` (80) и `refactoring` (78) близки; 9 из 23 триггеров —
+  keyword-only (без путей). Маршрутизатор разрешает перекрытия через
+  `triggerPriority`, `pathWeight`, баллы за ключевые слова,
+  `maxTriggers: 3`, `secondaryTriggerRatio: 0.55`. — source: `code:`
+- 2026-10-19 — `count.js --check` падал из-за drift MANIFEST/README
+  (42 vs 46 примеров); лечится `npm run manifest` (`node scripts/count.js`),
+  после чего все 16 валидатора `validate:fast` проходят. — source: `code:`
