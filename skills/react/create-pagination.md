@@ -30,8 +30,8 @@ out-of-range pages, filter resets, scroll restore, assistive tech.
    at edges; hide for single page; design the empty state.
 3. **Sync state to the URL** — page, size, filters in the query so the
    view is shareable and survives refresh (unless privacy forbids).
-4. **Build infinite accessibly** — IntersectionObserver + bottom loader
-   + explicit "load more" fallback; announce loading and list end.
+4. **Build infinite accessibly** — IntersectionObserver + bottom loader +
+   explicit "load more" fallback; announce loading and list end.
 5. **Guard the edges** — reset to page 1 on filter/sort change; respect
    server page-size limits; restore scroll on back-navigation.
 6. **Defeat the race** — fast prev/next sends overlapping requests whose

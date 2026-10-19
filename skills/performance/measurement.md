@@ -8,7 +8,8 @@ tags:
 
 # Performance Measurement
 
-"Make it faster" without numbers is not a task. The first deliverable is a reproducible baseline: Core Web Vitals measured both in the lab (Lighthouse/DevTools) and in the field (CrUX/RUM, p75 mobile).
+"Make it faster" without numbers is not a task. The first deliverable is a reproducible baseline: Core Web Vitals measured both in the lab (Lighthouse/DevTools)
+and in the field (CrUX/RUM, p75 mobile).
 
 ## Core Web Vitals thresholds
 
