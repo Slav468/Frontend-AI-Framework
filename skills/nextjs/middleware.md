@@ -34,12 +34,17 @@ blast radius: a bug here breaks the whole app, silently.
 5. **Headers: set, don't append**: request-id, CSP, user headers via the
    documented request/response mutation patterns; verify in curl that
    headers appear exactly once.
+6. **Middleware never owns state**: sessions/DB lookups stay server-side;
+   anything it verifies is only a fast pre-filter — the page/handler
+   re-checks authoritatively, because middleware math can drift from the
+   real guard it was meant to pre-empt.
 
 ## Checkpoints
 
 - Matcher excludes static/assets; no heavy work per request.
 - Redirect matrix (in/out, each protected route) tested — no loops.
 - Middleware failures can't take down unrelated routes.
+- Handlers re-verify what middleware only pre-filtered.
 
 ## Done-when
 

@@ -32,6 +32,10 @@ found, tested and reused — with behavior provably unchanged.
    where coverage was thin, add characterization tests BEFORE moving.
 5. **Update the origin**: the original file keeps a thin delegation or loses
    the dead code entirely — no husk with 200 unused lines left behind.
+6. **Name the placement decision**: when the module stays feature-private
+   instead of moving to `shared/`, say why in the PR — "not yet needed
+   elsewhere" is a decision, silence is an accident waiting to be
+   copy-pasted.
 
 ## Checkpoints
 
@@ -39,6 +43,7 @@ found, tested and reused — with behavior provably unchanged.
   exports).
 - Move commit contains only the move; behavior verified by tests run before
   and after.
+- Placement (feature vs shared) explicitly justified in the change.
 
 ## Done-when
 

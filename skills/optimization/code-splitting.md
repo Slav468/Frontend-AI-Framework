@@ -34,12 +34,17 @@ gives you — routes first, heavy leaves second.
    Don't prefetch everything — that's the bundle again, just later.
 5. **Verify the split**: build output shows the chunk; the network tab shows
    it loading only on use. Splitting that never triggers is just indirection.
+6. **Guard the chunk boundary**: a chunk fetched while offline or raced by
+   route switching throws a dynamic-import error — handle it (retry, error
+   state; `next/dynamic` fallback), and let the bundler fail a route build
+   on a missing chunk rather than discovering it at runtime.
 
 ## Checkpoints
 
 - Route-level splitting intact; heavy libs dynamically imported with
   loading states.
 - No barrel-file imports defeating splitting (`rules/frontend/performance.md`).
+- Failed chunk loads surface a designed state, never a blank screen.
 
 ## Done-when
 

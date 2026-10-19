@@ -34,12 +34,18 @@ image-driven layout shift and slow LCP caused by oversized originals.
    `aspect-ratio` on every image so layout never jumps.
 5. **Prioritize correctly** — LCP image eager + `fetchpriority="high"`;
    everything below the fold `loading="lazy"`.
+6. **Know your generators** — placeholder blur for photos (`blurDataURL`),
+   explicit dimensions for everything else (illustrations, avatars in a
+   grid): a fake blur on a logo smears, and a missing dimension on an
+   asynchronously decoded image is a CLS the audit attributes elsewhere.
 
 ## Checkpoints
 
 - No image ships larger than its largest display size.
 - Every image has dimensions reserved before bytes arrive.
 - Remote hosts allowlisted in `remotePatterns` where applicable.
+- Placeholder strategy matches asset type; priority set per role, not
+  blanket.
 
 ## Done-when
 

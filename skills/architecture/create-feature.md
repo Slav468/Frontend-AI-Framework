@@ -34,12 +34,16 @@ the neighboring features. Scaffold the slice README from
    not discovered (`snippets/react/*-state.tsx`). Route-level: not-found.
 5. **Tests proportional to risk**: the core logic unit-tested, one
    component/flow test, no vanity coverage (`testing/test-strategy`).
+6. **Wire the entry points**: a feature nobody can reach isn't done — route
+   registered, nav/link added, permissions checked (`api/authorization`),
+   and it shows up in the route/feature inventory (next `npm run validate`).
 
 ## Checkpoints
 
 - Folder structure and naming mirror an existing feature, deviations justified.
 - Public interface defined; internals not importable from outside.
 - All data states + not-found handled; verification commands run.
+- Feature reachable through a real entry point, not just its URL.
 
 ## Done-when
 

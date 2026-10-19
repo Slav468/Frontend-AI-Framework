@@ -34,12 +34,17 @@ system, shared breakpoints, and variable fallbacks on every style PR.
    overrides.
 5. **Dead-code sweep** — remove styles the change orphaned; scope every
    rule to its component hook, never global selectors.
+6. **Cascade, not collision** — style the component in the states that
+   actually occur (hover, focus-visible, disabled, `[data-*]`): a
+   specificity win in the default state that silently loses on `:hover`
+   is a bug the screenshot review never catches.
 
 ## Checkpoints
 
 - No literals duplicating tokens; no global-selector side effects.
 - All `var()` calls have fallbacks; token vars use `!default`.
 - Responsive behavior verified at shared breakpoints.
+- Interactive states resolved at the same specificity as the base rule.
 
 ## Done-when
 

@@ -33,12 +33,17 @@ this skeleton.
    → `alt=""`); LCP image never lazy; video has captions.
 6. **Verify**: run the accessibility tree (axe or DevTools) — landmarks and
    headings match the outline from step 1; keyboard tab order is logical.
+7. **Responsive semantics decide the source order**: DOM order is the
+   reading and tab order — visual reordering (grid `order`, positioned
+   panels) must not scramble it; two landmark-free "columns" that swap
+   across breakpoints are one flow, not two.
 
 ## Checkpoints
 
 - Landmark/heading outline matches the intended page structure.
 - No clickable divs; natives before ARIA; lists are lists.
 - Media sized + alt policy; lazy-loading only below the fold.
+- Source order reads correctly at every breakpoint, not just visually.
 
 ## Done-when
 

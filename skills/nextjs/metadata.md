@@ -34,11 +34,17 @@ makes this mechanical — use it instead of hand-rolled `<head>` tags.
 5. **Verify in the build, not dev**: `curl` the deployed page and check the
    rendered `<head>` — dev overlays and missing `metadataBase` hide these
    bugs until production.
+6. **Dynamic metadata ships with dynamic routes**: `generateMetadata`
+   re-runs its fetches per request — reuse the page's cached fetch (shared
+   promise/`React.cache`) instead of doubling the data cost, and cover
+   not-found params (missing entity → metadata must not 500 the render).
 
 ## Checkpoints
 
 - Unique title + description per route; no template fallbacks leaking.
 - Canonical, OG/Twitter, robots set deliberately per route type.
+- `generateMetadata` shares the page's fetch; unknown params render
+  fallback metadata, not an error.
 
 ## Done-when
 

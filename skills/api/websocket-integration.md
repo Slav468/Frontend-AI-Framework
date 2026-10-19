@@ -35,12 +35,16 @@ and never let the UI claim "live" while the socket is closed.
    not one per component; teardown on logout/route change closes the socket
    and clears handlers — stale handler arrays are a memory leak and a
    security smell.
+6. **Version the protocol**: messages carry a schema/version, unknown types
+   are ignored by default — an old client meeting a new event must drop it
+   safely, not throw inside the dispatch table and kill the socket loop.
 
 ## Checkpoints
 
 - Reconnect + backoff + resync implemented; state machine exposed to UI.
 - Heartbeat detects dead sockets; missed-time data recovered on reconnect.
 - Connection is app-scoped; cleanup verified on unmount/logout.
+- Unknown message types ignored without crashing the event loop.
 
 ## Done-when
 

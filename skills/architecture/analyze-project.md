@@ -33,12 +33,17 @@ conventions, boundaries and known traps, saved where future tasks read first.
    requirements, build quirks. Traps unstated get rediscovered painfully.
 5. **Record**: update `context/stack.md`, `context/decisions.md`
    (`/sync-context`). The output is the context files, not a chat answer.
+6. **Date and re-check the map**: stamp each file with when it was
+   verified and what it must not outlive (major upgrade, layer removal) —
+   a stale context file that reads confident is worse than none, so the
+   next reader knows what to re-confirm first.
 
 ## Checkpoints
 
 - Stack, structure and conventions all carry `confirmed from:` provenance.
 - One vertical slice traced and described.
 - Traps/exceptions recorded separately from the happy-path conventions.
+- Context files carry a verification date and named expiry conditions.
 
 ## Done-when
 
