@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Manual trigger: a sanity path when push/tag event delivery is broken —
+  # API-dispatched runs bypass push delivery and still exercise this gate.
+  workflow_dispatch:
 
 jobs:
   validate:
