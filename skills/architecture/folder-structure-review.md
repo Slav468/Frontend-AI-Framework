@@ -32,6 +32,9 @@ nobody looks for it.
   trees for no consumer.
 - **Naming signals**: `helpers/`, `misc/`, `new/`, `old/`, `temp/` — folders
   named after the absence of a decision.
+- **Boundary of generated/virtual code**: build output, generated types
+  and vendored snippets audited separately — a "misplaced" generated file
+  is a config finding, not a move target.
 
 ## Report format
 
@@ -44,6 +47,7 @@ nobody looks for it.
 - Findings are specific (file-level), with a target location per file.
 - Proposed moves preserve behavior (imports only) and are batched into a
   mechanical, reviewable change.
+- Generated/virtual files flagged as config issues, never as move targets.
 
 ## Done-when
 

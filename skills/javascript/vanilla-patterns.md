@@ -37,12 +37,16 @@ globals, predictable teardown.
   project's framework — or Web Components for true reuse.
 - **Escape hatches**: `<template>` for repeated markup; `data-*` attributes
   as the JS↔markup contract (never parse class names).
+- **Progressive enhancement floor**: core content and the primary action
+  work without JS (real links, real form actions); the widget upgrades
+  behavior, not existence — a script error must not blank the page.
 
 ## Checkpoints
 
 - No globals/side effects at import; single init entry per widget.
 - State explicit; DOM is render output; custom events between modules.
 - Full teardown (listeners, observers, timers) verified on re-init.
+- Baseline content/action survives with JS disabled or failed.
 
 ## Done-when
 

@@ -37,6 +37,9 @@ Validate → Review). Apply the memory checkpoints below.
   holding the whole subtree alive.
 - Fix the owner and re-run the identical loop; numbers must
   return to baseline, not just improve.
+- Distinguish leak from legitimate growth: caches, memoization,
+  and pooled buffers retain by design — a retainer that is a
+  bounded cache is not the bug; unbounded growth per action is.
 
 ## Checkpoints (memory)
 
@@ -44,6 +47,7 @@ Validate → Review). Apply the memory checkpoints below.
 - Retainer path named down to the owning subscription.
 - Cleanup added at the owner, not a manual GC workaround.
 - Re-measured with the same loop; baseline restored.
+- Bounded caches ruled out before declaring a leak.
 
 ## Done-when
 

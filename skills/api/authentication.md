@@ -36,6 +36,10 @@ bundle.
 5. **Logout is server-aware**: invalidate the session server-side, clear
    client cache (query caches, stores), and redirect. Clearing only client
    state leaves a live session behind.
+6. **Multi-tab sessions stay consistent**: a logout or expiry in one tab
+   must reach the others (storage/logout event, BroadcastChannel) — two
+   tabs with different auth states is the bug users describe as "it logged
+   me back in".
 
 ## Checkpoints
 
@@ -43,6 +47,7 @@ bundle.
   (`rules/frontend/security.md`).
 - 401 → single-flight refresh + replay; 403 handled distinctly.
 - Login/refresh/logout/expired states each have a designed UI behavior.
+- Auth state changes propagate across open tabs.
 
 ## Done-when
 

@@ -37,12 +37,17 @@ switch on meaning instead of parsing `e.message`.
 5. **Test the mapping**: an MSW handler per class
    (`snippets/testing/msw-handlers.ts`) proves the mapping holds; the
    regression this prevents is "500 shows 'Invalid input'".
+6. **Class decides the retry**: each taxonomy class carries an explicit
+   retry policy (network: retry with backoff; validation: no retry, fix
+   input; business: no retry, change action; unknown: surface, no loop) —
+   a UI retrying a 422 in a loop turns a clear message into a hung spinner.
 
 ## Checkpoints
 
 - Every error path of the integration maps to exactly one taxonomy class.
 - UI code never reads `error.message` from unknown shapes.
 - 401/403 reach the auth flow, not a generic toast.
+- Retry behavior derived from the class, never applied uniformly.
 
 ## Done-when
 

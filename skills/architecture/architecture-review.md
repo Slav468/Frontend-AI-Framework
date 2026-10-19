@@ -33,6 +33,9 @@ hurt in six months?
   global stores not used as a dumping ground; no hidden write paths.
 - **Naming and placement**: a file's location matches its role — if you can't
   guess the file from its role, structure failed.
+- **Change locality**: one feature touching many unrelated modules
+  (shotgun surgery) signals a boundary that doesn't match the change's
+  actual blast radius — count the modules and ask why each was in the way.
 
 ## Report format
 
@@ -43,6 +46,8 @@ hurt in six months?
 
 - Findings name the boundary/dependency violated, not just "complex".
 - Every blocker has a minimal concrete fix; tastes are marked as notes.
+- Shotgun-surgery findings count the touched modules and explain the
+  coupling that forced them.
 
 ## Done-when
 

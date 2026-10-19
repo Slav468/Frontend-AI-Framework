@@ -38,12 +38,16 @@ cause and proves it stays fixed.
 6. **Escape loops early** — same failure 2–3 times with no new
    evidence → summarize (excluded → established → next strategy),
    switch class, escalate per `ask-when-blocked`.
+7. **Leave the trail** — write down what was excluded and why, even
+   after the fix: the next similar bug starts from your notes, and an
+   undocumented root cause gets re-discovered by the whole team.
 
 ## Checkpoints
 
 - Reproduction repeatable by a teammate from written steps.
 - Hypothesis tested before code changed; single variable per test.
 - Loop-escape triggered on repetition, not endless guessing.
+- Exclusions and root cause recorded where the team will find them.
 
 ## Done-when
 

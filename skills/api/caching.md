@@ -37,12 +37,17 @@ mutation behind a stale entry.
    affected query keys, never `clear()` the whole cache.
 5. **Prefetch the likely next step** — hover/viewport prefetch for the
    next page or detail view, capped to avoid request storms.
+6. **Update before you invalidate** — when the mutation returns the new
+   entity, write it into the affected entries (or mark them stale with a
+   refetch) instead of waiting for a full refetch cycle; the list that
+   still shows the deleted row for a second is a staleness-window bug.
 
 ## Checkpoints
 
 - Cache keys include every parameter that changes the response.
 - Identity scope is part of the key for user-specific data.
 - Each mutation maps to the query keys it invalidates.
+- Mutation results update or flag entries immediately, not on next visit.
 
 ## Done-when
 

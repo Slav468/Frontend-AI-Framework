@@ -37,6 +37,9 @@ Validate → Review). Apply the build checkpoints below.
   — `git bisect` against the reliable repro finds it fast.
 - Inspect the bundle evidence: analyzer output, chunk graph, and
   the first failing module frame — not the last loader message.
+- Check for genuinely stale layers before code: lockfile drift,
+  cached `node_modules`, CI's old cache — one clean-install run
+  separates "dependency bug" from "cache ghost" in minutes.
 
 ## Checkpoints (build)
 
@@ -44,6 +47,7 @@ Validate → Review). Apply the build checkpoints below.
 - Minimal repro scoped to one package, route, or command.
 - Culprit commit or dependency named by bisect, not by guess.
 - Gate re-run green plus a lockfile or config guard where due.
+- Clean-install repro tried before blaming a dependency.
 
 ## Done-when
 

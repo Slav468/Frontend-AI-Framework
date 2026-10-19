@@ -37,6 +37,9 @@ Validate → Review). Apply the regression checkpoints below.
 - Distinguish real regression from flake: rerun both ends; a
   flake flips without code change and needs quarantine, not
   a revert.
+- Check the change's own tests first: the commit that broke
+  behavior usually shipped without a guard for that behavior —
+  the missing-test pattern names where the next one hides.
 
 ## Checkpoints (regression)
 
@@ -44,6 +47,7 @@ Validate → Review). Apply the regression checkpoints below.
 - Culprit commit or bump named by bisect evidence.
 - Flake excluded by reruns before any revert.
 - Missing guard added: fails on red, passes on green.
+- The culprit commit's test gap noted for the next audit.
 
 ## Done-when
 
