@@ -36,12 +36,17 @@ what you must, observe instead of poll.
    virtualize lists past ~hundreds of rows.
 5. **Detachment hygiene**: remove listeners on teardown; `AbortController`
    per component scope (`signal`) aborts listeners+fetches in one call.
+6. **Measure the React boundary too**: DOM cost often enters via
+   re-render — before micro-optimizing listeners, check the profiler for
+   unnecessary component work driving the DOM updates; batching a bad
+   render loop still renders too often.
 
 ## Checkpoints
 
 - Delegation for dynamic lists; no per-row listener leaks.
 - Scroll/resize paths rAF/observer-driven; input handlers debounced.
 - Performance panel shows no long-task/layout blocks from handlers.
+- Profiler confirms DOM work isn't driven by avoidable re-renders.
 
 ## Done-when
 

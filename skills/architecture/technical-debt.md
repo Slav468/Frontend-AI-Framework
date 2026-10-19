@@ -34,12 +34,16 @@ skill turns "we know it's bad" into a managed ledger.
    the diff and hides regressions. Separate PR, referenced from the original.
 5. **Retire honestly**: closing the ledger entry states what was actually
    done. "Fixed" entries that only renamed the problem are how ledgers rot.
+6. **Cap the ledger**: a debt list longer than the team can act on is
+   decoration — keep only entries with a live trigger or a real rate, and
+   archive the rest; the ledger's value is the top three, not completeness.
 
 ## Checkpoints
 
 - Every deliberate shortcut lands with a ledger entry before merge.
 - Paydown triggered by proximity (task touches the area), scoped small,
   separate from feature diffs.
+- Ledger pruned; every open entry has a current cost and trigger.
 
 ## Done-when
 

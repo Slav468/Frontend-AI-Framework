@@ -36,6 +36,10 @@ Validate → Review). Apply the style checkpoints below.
   unrelated utilities — then re-add until it breaks.
 - Confirm responsive cause: breakpoint, container query, or
   font and image load shifting layout (CLS), not just CSS text.
+- Check pseudo-states and sources at the same time: the winning rule
+  may belong to `:hover`/`:focus-visible`/`:checked`, and an
+  `!important` or higher-layer origin (user stylesheet, extension)
+  outranks everything in the file you're reading.
 
 ## Checkpoints (style)
 
@@ -43,6 +47,7 @@ Validate → Review). Apply the style checkpoints below.
 - Stacking or specificity cause stated, not assumed.
 - Minimal repro isolated before the fix.
 - Fix checked at affected breakpoints with no sibling shift.
+- Active pseudo-state and `!important`/origin sources ruled in or out.
 
 ## Done-when
 

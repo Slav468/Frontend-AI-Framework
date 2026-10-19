@@ -29,6 +29,9 @@ Stress-test the design against growth before reality does: what breaks at
   test runtime creeping toward "nobody runs it locally".
 - **Runtime growth**: bundle size trend, route-level splitting present,
   cache strategy for the growing server data (`rules/frontend/nextjs-data-caching.md`).
+- **Observability growth**: dashboards, alerts and log volume that stay
+  usable at 2× traffic — a metrics setup that drowns in cardinality or
+  pages nobody reads fails exactly when growth makes it matter.
 
 ## Report format
 
@@ -41,6 +44,7 @@ Stress-test the design against growth before reality does: what breaks at
 - Each identified wall is tied to a concrete growth scenario, not "might
   become complex".
 - Fixes are proportionate — solve the 2× problem, not the 100× one.
+- Observability capacity itself reviewed as a growth surface.
 
 ## Done-when
 

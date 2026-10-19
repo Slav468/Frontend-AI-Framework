@@ -36,6 +36,9 @@ Validate → Review). Apply the production checkpoints below.
   live user mutation to test a hypothesis.
 - Decide rollback versus hotfix by blast radius and confidence;
   a low-confidence hotfix on a wide outage loses to rollback.
+- Check release and cache layers before the code: the bad build,
+  a stale CDN/edge cache, or a half-rolled-out deploy fleet all
+  present as "prod-only bugs" and are minutes to rule out.
 
 ## Checkpoints (production)
 
@@ -43,6 +46,7 @@ Validate → Review). Apply the production checkpoints below.
 - Prod-versus-local gap named explicitly.
 - Safe staging repro before any prod change.
 - Rollback-versus-hotfix call stated with blast radius.
+- Release/deploy state and cache layers checked before code changes.
 
 ## Done-when
 

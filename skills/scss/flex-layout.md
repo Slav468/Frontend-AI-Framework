@@ -35,6 +35,10 @@ bugs are direction confusion, forgotten wrapping, or the min-width squeeze.
    `calc()` hacks (`scss/grid-layout` for those).
 6. **Growth ratios explicit**: `flex: 1` vs `flex: 0 0 auto` chosen per
    item; the sidebar that randomly grows forgot which children may flex.
+7. **Intrinsic sizing in flex context**: `flex-basis` vs `min-content`/
+   `max-content` determine the row's floor and ceiling — when a bar's
+   final size surprises you, inspect the item's intrinsic contribution,
+   not the flex shorthand.
 
 ## Checkpoints
 
@@ -42,6 +46,8 @@ bugs are direction confusion, forgotten wrapping, or the min-width squeeze.
 - No overflow at supported widths; layout holds at content extremes
   (longest label, empty state).
 - All `var()` calls have appropriate fallbacks; SCSS token variables use `!default`.
+- Flex ratios and intrinsic sizing chosen per item, not left to shorthand
+  defaults.
 
 ## Done-when
 

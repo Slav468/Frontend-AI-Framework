@@ -33,6 +33,10 @@ Target these at the **75th percentile of mobile field data**:
 3. **Record the waterfall:** network tab showing render-blocking resources, TTFB, and asset sizes.
 4. **Re-measure identically:** same tool, same device profile, same network conditions before claiming a fix.
 5. **Log attempts:** kept and reverted optimizations alike, so a dead idea isn't re-run next sprint.
+6. **Segment before you trust the average:** a page "fine at p75" can
+   hide a route, device class or geography in the tail — slice field
+   data by route and template before declaring the baseline healthy;
+   each template gets its own budget.
 
 ## Checkpoints
 
@@ -40,6 +44,7 @@ Target these at the **75th percentile of mobile field data**:
 - [ ] Measurement is reproducible (same command, same conditions).
 - [ ] Mobile p75 is the target, not desktop average.
 - [ ] Other two vitals checked for regression when fixing one.
+- [ ] Field data sliced per route/template; budgets set per template.
 
 ## Done-when
 

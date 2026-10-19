@@ -34,6 +34,10 @@ refactors.
    schema change updates one place, not every test.
 5. **Keep mocks realistic**: simulate latency, error responses and edge shapes
    (empty array, null, HTTP 4xx/5xx) — don't only stub the happy path.
+6. **Let contract drift fail loudly**: when the real API changes, fixture
+   updates are the signal, not noise — fixtures typed against the contract
+   schema (`typescript/api-contracts`) turn a silent server change into a
+   red test instead of a green suite asserting a fiction.
 
 ## Checkpoints
 
@@ -41,6 +45,7 @@ refactors.
 - Error and empty paths are mocked and tested, not just success.
 - A service/API refactor does not require editing every test (fixtures live in one
   place).
+- Fixture change is how contract drift surfaces; fixtures are schema-typed.
 
 ## Done-when
 

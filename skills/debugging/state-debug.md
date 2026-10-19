@@ -36,6 +36,9 @@ Validate → Review). Apply the state checkpoints below.
   rollback on failure.
 - Confirm with a store or query-devtools timeline, not with a
   re-read of the code.
+- Suspect write ordering and closure capture when the timeline
+  looks right: an event handler capturing a stale state snapshot,
+  or two owners writing the same fact in one interaction.
 
 ## Checkpoints (state)
 
@@ -43,6 +46,7 @@ Validate → Review). Apply the state checkpoints below.
 - Transition timeline recorded with the missed update marked.
 - Fix syncs or invalidates the owner, not a downstream copy.
 - Regression guard asserts the transition, not just the pixels.
+- Stale captures and write ordering ruled out with evidence.
 
 ## Done-when
 

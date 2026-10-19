@@ -26,6 +26,7 @@ checkpoints below inside each step.
 - Reproduce first; isolate the smallest failing case.
 - Confirm root cause with evidence (profiler, network trace, snapshot) before fixing.
 - Fix the smallest slice; add a regression guard (test or check).
+- Mismatch traced to the first diverging ancestor, not just the reported leaf.
 
 ## Hydration triage order
 
@@ -40,6 +41,11 @@ A hydration mismatch is not always a code bug. Diagnose in this order:
    (`<p>` inside `<p>`, `<div>` inside `<span>`).
 3. **Only then the component tree.** If 1–2 are excluded, the mismatch is real:
    server/client props diverge — fix the data, not the symptom.
+4. **Conditional rendering around the hydration boundary.** Divergence
+   often lives in a parent that renders differently before client state
+   initializes (`<html data-theme>` painted from localStorage, auth-gated
+   shell). Confirm which ancestor first disagrees — patching the leaf that
+   merely reports the mismatch relocates it.
 
 `suppressHydrationWarning` is a last resort and belongs only on the narrow
 element that truly differs (never blanket-applied to `<body>` to hide an
