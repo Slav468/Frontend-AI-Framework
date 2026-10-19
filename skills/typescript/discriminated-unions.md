@@ -36,11 +36,16 @@ it's handled.
 5. **Build helpers at the edges**: constructors per state
    (`loading()`, `success(data)`, `failure(err)`) so producers can't forge
    invalid members; consumers switch, producers construct.
+6. **Nest unions for compound states**: request phase × data state compose
+   as a nested/derived union (`status: "success"; data: AsyncData<T>`), not
+   a flat product of booleans — the discriminant stays one literal per
+   member no matter how many orthogonal facts the domain carries.
 
 ## Checkpoints
 
 - Discriminant literal per member; member-only data; no optional-field soup.
 - Every consumer switch exhaustive with `assertNever` default.
+- Compound states stay unions; no boolean product smuggled into members.
 
 ## Done-when
 

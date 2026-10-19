@@ -37,11 +37,16 @@ state as discriminated unions per `templates/typescript/union-state.md`.
 5. **Precision where it bites**: `Record<OrderStatus, number>` instead of
    a loose object — exhaustiveness for free; `as const` for literal lists
    and their derived unions.
+6. **Resist premature generics**: a generic parameter that's always used
+   with one concrete type is abstraction tax — concretize until a second
+   real caller appears; constraint (`extends`) defaults exist so callers
+   don't repeat them.
 
 ## Checkpoints
 
 - Invalid states unrepresentable (unions/discriminators, not boolean soup).
 - Types derived from one source; no parallel hand-written shapes.
+- Generics have more than one concrete instantiation or are concretized.
 
 ## Done-when
 

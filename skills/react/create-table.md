@@ -36,11 +36,15 @@ scope now, build the states, and keep row identity airtight.
    (`api/pagination`). Sticky header, `overflow-x` wrapper for narrow
    viewports, and a mobile fallback (cards or column priorities) if used on
    phones.
+6. **Actions and truncation**: row actions reachable without hover
+   (focusable, announced), and long-cell overflow decided once (wrap,
+   truncate-with-title, expand row) — not per column by accident.
 
 ## Checkpoints
 
 - Columns as config; stable row identity across sort/filter/refetch.
 - All four data states + selection semantics explicit and tested.
+- Header checkbox reflects filtered-vs-all semantics and survives refetch.
 
 ## Done-when
 

@@ -36,11 +36,16 @@ holes. Walk the list before shipping.
   day is the wrong day to discover no errors are being reported.
 - **Rollback**: previous build redeployable in one command/step — verified,
   not assumed.
+- **Post-deploy smoke**: one canary request per critical path (page render,
+  API health, auth flow) after every deploy — the monitoring tells you what
+  broke, the smoke test tells you *that* it broke within minutes, not the
+  first complaint.
 
 ## Checkpoints
 
 - Env audit clean; route table's static/dynamic matches intent.
 - Monitoring + error boundaries live; rollback tested at least once.
+- Post-deploy smoke covers each critical path and runs automatically.
 
 ## Done-when
 

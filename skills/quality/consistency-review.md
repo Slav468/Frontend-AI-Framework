@@ -33,6 +33,18 @@ patterns or forks them. This review catches forks.
 - **Tests**: follow the existing test conventions (helpers, factories,
   naming), not a private style.
 
+## Method
+
+1. **Compare against siblings, not memory**: pull the nearest neighboring
+   file of each kind (page, hook, service, test) and diff the change against
+   it directly — consistency is a property of pairs, and recall of "how we
+   do it here" drifts.
+2. **Check the recorded decisions first**: `context/decisions.md` and
+   `rules/` name the patterns that were chosen — an inconsistency with a
+   recorded decision outranks one with an incidental habit.
+3. **Report in the format above**: every finding names the diverged-from
+   file; a finding you can't point at is a taste, not an inconsistency.
+
 ## Report format
 
 - `file:line` — "codebase does X (at `<path>`), this change does Y" — pick

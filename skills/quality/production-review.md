@@ -35,12 +35,18 @@ reversible in one action.
    migration; risky changes carry a kill-switch flag.
 5. **Test gate** — new logic covered including error branches; full
    suite green on the release branch before sign-off.
+6. **Config and migration delta** — diff env files, feature flags and
+   schema migrations against production: a new required env var, an
+   expired secret, or an additive-only migration rule broken by a
+   rename is discovered by the review, not the deploy.
 
 ## Checkpoints
 
 - All production checklist items pass; failures block, never defer.
 - Rollback path is trivially safe with no manual cleanup.
 - Diff scanned for dead flags, TODO-ships, and bundle bloat.
+- Config/migration delta vs production reviewed; nothing required is
+  undeclared.
 
 ## Done-when
 

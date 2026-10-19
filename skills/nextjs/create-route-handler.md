@@ -36,12 +36,17 @@ meaningful statuses, and know exactly how it's cached.
 5. **Errors never leak internals**: catch, log with context
    (`rules/frontend/logging.md`), return a safe message. Proxy timeouts to
    upstreams get explicit handling.
+6. **Method and runtime declared**: `export const runtime`/`maxDuration`
+   set deliberately — a handler accidentally running on Node-only APIs in
+   an edge bundle fails at deploy, and an unbounded proxy handler exceeds
+   the platform's duration limit under load, not in testing.
 
 ## Checkpoints
 
 - Schema-validated input; auth checked before work; truthful status codes.
 - Caching/dynamic classification deliberate and user-safe.
 - No internal errors/secrets in responses; logging covers failure paths.
+- Runtime and duration limits declared to match what the handler needs.
 
 ## Done-when
 

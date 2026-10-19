@@ -36,11 +36,15 @@ dialog primitive; if building one, get the lifecycle right.
    component); the modal doesn't self-close on route change silently —
    navigate-and-close is an explicit decision. Loading/error content inside
    the modal designed like any other container.
+6. **Async content races close**: a slow fetch resolved after Esc has a
+   guard — late results don't setState into an unmounted dialog or reopen a
+   stale one; in-flight work is cancelled or ignored on close.
 
 ## Checkpoints
 
 - Focus trapped, restored, and announced; Esc/backdrop per dismissal rules.
 - Scroll locked with no shift; stacking verified with two open dialogs.
+- Late async results cannot reopen or update a closed dialog.
 
 ## Done-when
 

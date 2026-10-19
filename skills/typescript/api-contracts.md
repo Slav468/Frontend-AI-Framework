@@ -35,6 +35,10 @@ fiction. Contracts are schema-first, derived, and checked against reality.
 5. **Version boundaries**: breaking API changes get new types
    (`InvoiceV2`), not silent edits — a type silently changing under ten
    consumers is a refactor in disguise.
+6. **One-directional flow**: contract types flow API → client only; the
+   client never exports request/response shapes back into the service
+   layer — a "shared" type that the frontend invented describes the
+   fiction, not the contract.
 
 ## Checkpoints
 
@@ -42,6 +46,7 @@ fiction. Contracts are schema-first, derived, and checked against reality.
   (`typescript/runtime-validation`).
 - Drift test/fixture covers the contract; nullability/dates verified
   against real payloads.
+- No client-invented shape masquerades as the API's contract.
 
 ## Done-when
 

@@ -36,12 +36,17 @@ whole behavior or use a headless lib.
    `overflow: hidden` is the classic regression.
 6. **Async options**: loading/empty/no-results states inside the menu, not
    a disabled trigger; debounce search (`snippets/react/use-debounce.ts`).
+7. **Controlled value**: the dropdown is a controlled component —
+   `value`/`onChange` owned by the form; multi-select selection order and
+   removal (Backspace on the search field) behave the same in mouse and
+   keyboard flows.
 
 ## Checkpoints
 
 - Full keyboard map works; ARIA roles/attrs correct; focus restored on close.
 - Outside-click, Escape, viewport-edge positioning, and empty/loading
   states verified in the browser.
+- Trigger is disabled only while the menu itself shows the failure state.
 
 ## Done-when
 
