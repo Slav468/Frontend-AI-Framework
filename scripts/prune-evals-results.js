@@ -9,6 +9,11 @@ const path = require('path');
 const ROOT = process.env.FAIF_ROOT || process.cwd();
 const RESULTS_DIR = path.join(ROOT, 'docs', 'evals', 'results');
 
+/** Results directory for a given framework root. */
+function resultsDir(root) {
+  return path.join(root, 'docs', 'evals', 'results');
+}
+
 // keep = N most recent result files per eval id (by mtime, tiebreak by name)
 function parseArgs(argv) {
   const keepIdx = argv.indexOf('--keep');
@@ -20,13 +25,21 @@ function parseArgs(argv) {
   return keep;
 }
 
-function prune(keep) {
-  if (!fs.existsSync(RESULTS_DIR)) return { deleted: [], kept: 0 };
+/**
+ * Prune old results.
+ *
+ * @param {number} keep      how many result files to keep per eval id
+ * @param {string} [root]    framework root; defaults to FAIF_ROOT or cwd
+ * @returns {{deleted: string[], kept: number}}
+ */
+function prune(keep, root = ROOT) {
+  const dir = resultsDir(root);
+  if (!fs.existsSync(dir)) return { deleted: [], kept: 0 };
   const files = fs
-    .readdirSync(RESULTS_DIR)
+    .readdirSync(dir)
     .filter((f) => /^EVAL-\d+-\d{4}-\d{2}-\d{2}\.md$/.test(f))
     .map((f) => {
-      const p = path.join(RESULTS_DIR, f);
+      const p = path.join(dir, f);
       return { file: f, path: p, mtime: fs.statSync(p).mtimeMs };
     });
 
@@ -51,18 +64,23 @@ function prune(keep) {
   return { deleted, kept };
 }
 
-function main() {
-  const keep = parseArgs(process.argv);
-  const { deleted, kept } = prune(keep);
-  if (deleted.length === 0) {
+/** Print the retention report for a prune() result. */
+function report(result, keep) {
+  if (result.deleted.length === 0) {
     console.log(`evals: retention OK (keep=${keep}, nothing to prune)`);
   } else {
-    console.log(`evals: retention keep=${keep}, pruned ${deleted.length} old result(s):`);
-    for (const f of deleted) console.log(`  - ${f}`);
+    console.log(`evals: retention keep=${keep}, pruned ${result.deleted.length} old result(s):`);
+    for (const f of result.deleted) console.log(`  - ${f}`);
   }
-  console.log(`evals: ${kept} result file(s) retained`);
+  console.log(`evals: ${result.kept} result file(s) retained`);
 }
 
-module.exports = { prune, RESULTS_DIR };
+function main() {
+  const keep = parseArgs(process.argv);
+  const result = prune(keep);
+  report(result, keep);
+}
+
+module.exports = { prune, report, resultsDir, RESULTS_DIR };
 
 if (require.main === module) main();

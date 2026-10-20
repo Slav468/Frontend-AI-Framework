@@ -30,6 +30,15 @@
 
 ### Fixed
 
+- `npm run evals:run -- EVAL-01` did not start a run. `evals:run` chained the
+  pruner behind the harness with `&&`, and npm appends user arguments to the
+  **end** of a command string — so `EVAL-01` reached the pruner and the
+  harness only printed the catalogue. The documented way to start an eval run
+  silently did nothing, and `npm run evals:run -- --score` never reached the
+  harness either. The harness now owns the whole flow (it applies the
+  keep-N retention itself), `evals:run` names exactly one command, and
+  `npm run evals:prune` still works on its own. Regression tests cover both
+  the argument delivery and the retention invariant.
 - `scripts/health.js` — the `manifest-sync` and `tracked-artifacts` checks were
   no longer called after the `docs-sync` check was added: the call sequence
   lost `checkCounts()` and `checkArtifacts()`. The script still exited 0, so

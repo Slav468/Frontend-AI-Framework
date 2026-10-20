@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 153    |
-| total lines                               | 22 623 |
+| total lines                               | 22 657 |
 | npm entry points                          | 91     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1291,7 +1291,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 14816 lines
+### Core and validators — 97 modules, 14850 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1316,7 +1316,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `config-resolver.js`           | 241   | library | —                         |
 | `verification.js`              | 233   | entry   | verify                    |
 | `gitignore-ensure.js`          | 243   | library | —                         |
-| `run-evals.js`                 | 226   | entry   | evals:run                 |
+| `run-evals.js`                 | 242   | entry   | evals:run                 |
 | `evidence.js`                  | 259   | entry   | evidence                  |
 | `mdcheck.js`                   | 736   | entry   | validate                  |
 | `skillify-data.js`             | 197   | library | —                         |
@@ -1353,7 +1353,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `host-records.js`              | 102   | library | —                         |
 | `scenarioify.js`               | 76    | entry   | scenarioify               |
 | `dev.js`                       | 74    | entry   | coverage:dev              |
-| `prune-evals-results.js`       | 69    | entry   | evals:run                 |
+| `prune-evals-results.js`       | 87    | entry   | evals:prune               |
 | `active-agent.js`              | 68    | library | —                         |
 | `sync-agent-config.js`         | 66    | library | —                         |
 | `conventions.js`               | 63    | entry   | conventions               |

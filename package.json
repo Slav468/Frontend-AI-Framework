@@ -31,7 +31,7 @@
     "evals:staleness": "node scripts/evals-staleness.js",
     "evals:ci": "node scripts/evals-ci.js",
     "docs-sync": "node scripts/docs-sync.js",
-    "evals:run": "node scripts/run-evals.js && node scripts/prune-evals-results.js",
+    "evals:run": "node scripts/run-evals.js",
     "evals:prune": "node scripts/prune-evals-results.js",
     "coverage": "node scripts/coverage.js",
     "coverage:check": "node scripts/coverage.js --check",

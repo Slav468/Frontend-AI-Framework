@@ -17,12 +17,20 @@
 // [unverified]. A result file with all boxes checked, a score and a filled
 // provenance block is the unit of "eval passed".
 //
+// Retention (keep the last N results per eval) runs as part of this harness
+// rather than as a second command chained behind it with `&&`. npm appends
+// user arguments to the END of a command string, so with the chained form
+// `npm run evals:run -- EVAL-01` delivered EVAL-01 to the pruner and the
+// harness only printed the catalogue — the documented way to start a run
+// silently did nothing. One entrypoint keeps the argument with the harness.
+//
 // Exit 0 always (listing/scores are informational); missing eval id -> 1.
 
 const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
 const { parseProvenance, parseScore } = require("./shared/eval-provenance");
+const { prune, report: reportRetention } = require("./prune-evals-results");
 
 const ROOT = path.resolve(__dirname, "..");
 const EVALS = path.join(ROOT, "docs", "evals");
@@ -193,7 +201,10 @@ function printScores() {
 
 function main() {
   const arg = process.argv[2];
-  if (process.argv.includes("--score")) return printScores();
+  if (process.argv.includes("--score")) {
+    printScores();
+    return;
+  }
 
   if (!arg) {
     console.log("eval catalog (docs/evals/):");
@@ -223,3 +234,8 @@ function main() {
 }
 
 main();
+
+// Retention runs after every harness invocation — including the listing mode,
+// so the keep-N invariant holds however the harness was reached. It is a
+// separate module so `npm run evals:prune` keeps working on its own.
+reportRetention(prune(3, ROOT), 3);

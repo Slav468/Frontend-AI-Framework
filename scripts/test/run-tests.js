@@ -2045,6 +2045,65 @@ test("run-evals.js lists evals and emits a result file with the checklist", () =
   assert.match(r.stdout, /EVAL-01\s+0\/2 \[unverified\]/);
 });
 
+// The documented way to start a run is `npm run evals:run -- EVAL-01`. npm
+// appends user arguments to the END of a command string, so when the script
+// chained the pruner behind the harness with `&&`, the argument landed on the
+// pruner and the harness only printed the catalogue — the documented command
+// silently did nothing. The harness must therefore own the whole flow: it
+// accepts the eval id itself, and it is the only command `evals:run` names.
+test("npm run evals:run passes its argument to the harness, not to a chained command", () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+  const cmd = pkg.scripts["evals:run"];
+  assert.ok(cmd, "package.json must define evals:run");
+  assert.match(
+    cmd,
+    /run-evals\.js\s*$/,
+    "evals:run must end with the harness so npm appends the eval id to it — " +
+      "a command chained behind it swallows the argument"
+  );
+  assert.doesNotMatch(
+    cmd,
+    /&&/,
+    "evals:run must name exactly one command: a chain swallows the npm argument"
+  );
+
+  const tmp = makeTmp();
+  fixtureScript(tmp, "run-evals.js");
+  fixtureScript(tmp, "prune-evals-results.js");
+  fs.mkdirSync(path.join(tmp, "docs", "evals"), { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "docs", "evals", "EVAL-01-x.md"),
+    "# EVAL-01: Some task\n\n- **Сложность**: базовая\n\n## Задача\n\nDo the thing.\n\n## Чек-лист проверки\n\n- [ ] First\n"
+  );
+  // Exactly what npm does: append the user argument to the command string.
+  const r = spawnSync(node, [path.join(tmp, "scripts", "run-evals.js"), "EVAL-01"], {
+    cwd: tmp,
+    encoding: "utf8",
+  });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const resultsDir = path.join(tmp, "docs", "evals", "results");
+  const files = fs.readdirSync(resultsDir).filter((f) => f.startsWith("EVAL-01-"));
+  assert.equal(files.length, 1, "the harness must emit a result file for the given eval id: " + files.join(", "));
+});
+
+test("run-evals.js applies result retention itself, so the keep-N invariant holds", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "run-evals.js");
+  fixtureScript(tmp, "prune-evals-results.js");
+  const dir = path.join(tmp, "docs", "evals", "results");
+  fs.mkdirSync(dir, { recursive: true });
+  for (const date of ["2026-01-01", "2026-02-01", "2026-03-01", "2026-04-01"]) {
+    const f = path.join(dir, `EVAL-01-${date}.md`);
+    fs.writeFileSync(f, `---\neval: EVAL-01\ndate: ${date}\n---\n\n# Результат EVAL-01 — ${date}\n`);
+    fs.utimesSync(f, new Date(date), new Date(date));
+  }
+  const r = spawnSync(node, [path.join(tmp, "scripts", "run-evals.js")], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const left = fs.readdirSync(dir).filter((f) => f.startsWith("EVAL-01-"));
+  assert.equal(left.length, 3, "retention must keep 3 results per eval: " + left.join(", "));
+  assert.ok(!left.includes("EVAL-01-2026-01-01.md"), "the oldest result must be pruned");
+});
+
 test("prune-evals-results.js keeps only the last N results per eval (by mtime)", () => {
   const tmp = makeTmp();
   fixtureScript(tmp, "prune-evals-results.js");

@@ -145,12 +145,12 @@ inventory is complete.
 
 #### C. Evals (4)
 
-| Script            | Command                                                            | Purpose                      | Ref |
-| ----------------- | ------------------------------------------------------------------ | ---------------------------- | --- |
-| `evals:check`     | `node scripts/evals-check.js`                                      | Validate eval task catalogue | 5   |
-| `evals:staleness` | `node scripts/evals-staleness.js`                                  | Eval freshness, non-strict   | 0   |
-| `evals:run`       | `node scripts/run-evals.js && node scripts/prune-evals-results.js` | Run + prune harness          | 6   |
-| `evals:prune`     | `node scripts/prune-evals-results.js`                              | Prune results only           | 1   |
+| Script            | Command                                 | Purpose                         | Ref |
+| ----------------- | --------------------------------------- | ------------------------------- | --- |
+| `evals:check`     | `node scripts/evals-check.js`           | Validate eval task catalogue    | 5   |
+| `evals:staleness` | `node scripts/evals-staleness.js`       | Eval freshness, non-strict      | 0   |
+| `evals:run`       | `node scripts/run-evals.js`             | Run harness (incl. retention)   | 6   |
+| `evals:prune`     | `node scripts/prune-evals-results.js`   | Prune results only              | 1   |
 
 #### D. Installation & export (8)
 
@@ -699,11 +699,22 @@ the guard silently. Not a package.json defect, recorded for completeness.
 a fixed localhost constant, and `dev.js:43` confines serving to `docs/`. **Acceptable.**
 Flagged only so a future change does not interpolate untrusted input here.
 
-**W-4 [verified OK] — no `&&` / `||` / `;` portability defect.** Only 3 scripts chain
-commands: `validate` (14 `&&` links, `package.json:10`) and `evals:run` (one `&&`,
-`package.json:28`). Both run through `cmd.exe` on Windows, which supports `&&`. Both
-passed in this audit. No `rm -rf`, `chmod` or `/tmp/` literals in executed paths —
+**W-4 [verified OK] — no `&&` / `||` / `;` portability defect.** Only one script chains
+commands: `validate` (14 `&&` links, `package.json:10`). It runs through
+`cmd.exe` on Windows, which supports `&&`. It passed in this audit. No
+`rm -rf`, `chmod` or `/tmp/` literals in executed paths —
 `large-repo-smoke.js:3` correctly uses `os.tmpdir()`.
+
+**W-4a [fixed] — `evals:run` swallowed its own argument.** `evals:run` was
+`node scripts/run-evals.js && node scripts/prune-evals-results.js`. npm appends
+user arguments to the **end** of the command string, so `npm run evals:run --
+EVAL-01` delivered `EVAL-01` to the pruner and the harness only printed the
+catalogue — the documented way to start a run silently did nothing, and
+`--score` never reached the harness either. The harness now owns the whole
+flow (it applies retention itself, via `prune-evals-results.js`), and
+`evals:run` names exactly one command. Regression:
+`npm run evals:run passes its argument to the harness, not to a chained
+command`.
 
 **W-5 [P2] — `type-check:examples` has no Node entrypoint.**
 `package.json:35` = `npm run type-check --prefix examples`. Works on Windows, but has no
