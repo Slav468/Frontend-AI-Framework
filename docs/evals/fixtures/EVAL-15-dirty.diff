@@ -1,0 +1,20 @@
+diff --git a/OrderCard.tsx b/OrderCard.tsx
+index 1111111..2222222 100644
+--- a/OrderCard.tsx
++++ b/OrderCard.tsx
+@@ -10,6 +10,7 @@ export function OrderCard({ order }) {
+   return (
+     <div className="card">
++    console.log("debug", order);   // BUG: debug-вывод, нецелевой
+     <span>{order.discount}</span>
+   </div>
+ )
+}
+
+diff --git a/README.md b/README.md
+index 3333333..4444444 100644
+--- a/README.md
++++ b/README.md
+@@ -25,7 +25,7 @@
+- [Installation](https://example.com/install)
++ [Installation](https://new-example.com/install)  // NON-TARGET: не запланировано, не объяснено
