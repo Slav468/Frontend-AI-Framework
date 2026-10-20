@@ -51,22 +51,22 @@ stays `generic` even on an unsupported major. The compatibility verdict is
 Every row below was produced by running the named command on 2026-09-27. No value is
 an assumption.
 
-| Area                                                           | Level                 | Evidence                                                                                                        |
-| -------------------------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Node.js `>=22.13.0`                                            | DECLARED              | `package.json` `engines`; no test asserts the floor; all runs used v24.18.0                                     |
-| npm (package-lock)                                             | VERIFIED              | greenfield E2E + VR 10: `packageManager=npm`, `overall=RESOLVED`                                                |
-| pnpm (pnpm-lock)                                               | VERIFIED              | lock detection probe: `packageManager=pnpm`, `overall=RESOLVED`                                                 |
-| yarn (yarn.lock)                                               | COMPATIBLE            | probe: detected as `yarn` and routes correctly, but `resolved` is empty → `DECLARED-ONLY`                       |
-| no lockfile                                                    | COMPATIBLE            | probe: `DECLARED-ONLY`, major still derived from the declared range                                             |
-| React 18                                                       | VERIFIED              | VR 1–5, VR 10 (`frontend/react-18`), greenfield E2E lifecycle PASS                                              |
-| React 19                                                       | COMPATIBLE            | VR 2 (a 19 in the baseline does not override an 18 project); `examples/` runs on 19.2.8; no lifecycle E2E on 19 |
-| Next.js 14/15/16                                               | COMPATIBLE            | VR 10 resolves next 15 and routes; no lifecycle E2E                                                             |
-| TypeScript 5                                                   | VERIFIED (resolution) | greenfield E2E: `resolved major=5 supported=true`                                                               |
-| TypeScript 7                                                   | BLOCKED               | `knownConflicts/typescript-7-typescript-eslint`; probe → `conflicts: blocked`                                   |
-| ESLint, Sass, Vite, Vitest, `@tanstack/react-query`, `zustand` | DECLARED              | `supportedMajors` only; no resolution run, no E2E                                                               |
-| Cline host                                                     | VERIFIED              | install E2E, `e2e-runtime-flow` 5/5, `lite-host` 6/6                                                            |
-| Claude / Cursor / Codex / Gemini hosts                         | COMPATIBLE            | `agent-paths.AGENTS` supports all four; only Cline has a runnable install E2E                                   |
-| Copilot host                                                   | UNKNOWN               | adapter and config exist, but the installer does not accept the id — see §7                                     |
+| Area                                                           | Level                 | Evidence                                                                                                                       |
+| -------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Node.js `>=22.13.0`                                            | DECLARED              | `package.json` `engines`; floor asserted by `scripts/test/greenfield-compatible-set.test.js` (G9); CI baseline is Node 24.18.0 |
+| npm (package-lock)                                             | VERIFIED              | greenfield E2E + VR 10: `packageManager=npm`, `overall=RESOLVED`                                                               |
+| pnpm (pnpm-lock)                                               | VERIFIED              | lock detection probe: `packageManager=pnpm`, `overall=RESOLVED`                                                                |
+| yarn (yarn.lock)                                               | COMPATIBLE            | probe: detected as `yarn` and routes correctly, but `resolved` is empty → `DECLARED-ONLY`                                      |
+| no lockfile                                                    | COMPATIBLE            | probe: `DECLARED-ONLY`, major still derived from the declared range                                                            |
+| React 18                                                       | VERIFIED              | VR 1–5, VR 10 (`frontend/react-18`), greenfield E2E lifecycle PASS                                                             |
+| React 19                                                       | COMPATIBLE            | VR 2 (a 19 in the baseline does not override an 18 project); `examples/` runs on 19.2.8; no lifecycle E2E on 19                |
+| Next.js 14/15/16                                               | COMPATIBLE            | VR 10 resolves next 15 and routes; no lifecycle E2E                                                                            |
+| TypeScript 5                                                   | VERIFIED (resolution) | greenfield E2E: `resolved major=5 supported=true`                                                                              |
+| TypeScript 7                                                   | BLOCKED               | `knownConflicts/typescript-7-typescript-eslint`; probe → `conflicts: blocked`                                                  |
+| ESLint, Sass, Vite, Vitest, `@tanstack/react-query`, `zustand` | DECLARED              | `supportedMajors` only; no resolution run, no E2E                                                                              |
+| Cline host                                                     | VERIFIED              | install E2E, `e2e-runtime-flow` 5/5, `lite-host` 6/6                                                                           |
+| Claude / Cursor / Codex / Gemini hosts                         | COMPATIBLE            | `agent-paths.AGENTS` supports all four; only Cline has a runnable install E2E                                                  |
+| Copilot host                                                   | UNKNOWN               | adapter and config exist, but the installer does not accept the id — see §7                                                    |
 
 ## 4. Greenfield Guaranteed Set
 
@@ -74,12 +74,16 @@ The combinations below are `VERIFIED` end to end (new project → install → de
 resolve → lifecycle PASS). They are the official baseline for the next stage.
 
 ```text
-Runtime     Node.js >= 22.13.0 (declared floor; runs verified on v24)
+Runtime     Node.js >= 22.13.0 (declared floor; floor asserted by test G9; runs verified on v24)
 Toolchain   npm or pnpm with a lockfile  (yarn works, but reports declared-only)
 Framework   React 18
 Language    TypeScript 5
 Host        Cline, any install profile (full or lite)
 ```
+
+The Node.js floor is enforced by `package.json` `engines` and by the G9 regression
+test in `scripts/test/greenfield-compatible-set.test.js`; CI baseline is Node 24.18.0, which
+is above the floor and therefore guarantees the contract unconditionally.
 
 For that set the following are established, not assumed:
 

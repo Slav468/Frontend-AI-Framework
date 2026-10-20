@@ -79,10 +79,11 @@ chmod +x .husky/pre-commit   # macOS/Linux only
 
 Then every commit runs `manifest → validate → test`.
 
-Beyond the local gates, CI additionally enforces `evals-staleness --strict`
-(every eval result must carry usable provenance — agent + commit),
-`npm run health`, the `examples/` type-check and tests on Node 22 and 24, and
-a MANIFEST-freshness diff.
+Beyond the local gates, CI additionally enforces `npm run evals:ci` (every
+eval result must carry usable provenance — agent + commit — be fresher than
+30 days behind the latest release, and score at or above the threshold),
+`npm run health`, the `examples/` type-check and tests on the CI Node
+version, and a MANIFEST-freshness diff.
 
 Content-authoring recipes: [docs/AUTHORING.md](docs/AUTHORING.md). Test
 pyramid: [docs/testing-strategy.md](docs/testing-strategy.md). Markdown

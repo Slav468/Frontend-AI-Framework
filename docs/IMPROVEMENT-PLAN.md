@@ -113,3 +113,84 @@ A1 → A2 → A3 → B2 → B1 → C2 → **C1** → D1 → D2 → P1 benchmark
   preflight gate for real agent command configuration. This step requires an externally available
   coding-agent command; the framework intentionally does not fabricate agent
   executions.
+
+## ПРЕДЛОЖЕННЫЕ ПЕРВИЧНЫЕ ДОРАБОТКИ (P1–P4)
+
+Добавлены в открытый чек-лим после завершения фазы C1.
+
+- P1 ✅ — реализовано в этом сеансе: `scripts/evals-ci.js` (гейт), помещён в
+  `package.json` как `evals:ci`, задокументирован в `docs/evals/README.md`,
+  подключён к CI-шагу «Evals CI gate» в `.github/workflows/validate.yml`
+  (заменил отдельный шаг `evals-staleness.js --strict` — staleness теперь
+  входит в `evals:ci` как под-гейт, дублирования subprocess больше нет).
+  JSON-вывод `--json` структурирован: `gate`/`kind`/`evals`/`threshold`
+  машиночитаемы, `stdout`/`stderr` остаются для человека.
+- P2 ✅ — реализовано в этом сеансе: `scripts/docs-sync.js` + вызов в
+  `scripts/health.js`; гейт `docs-sync` вызывается в `npm run health`.
+- P3 ✅ — реализовано в этом сеансе: Node.js `>=22.13.0` в `GREENFIELD-COMPATIBLE-SET.md`
+  — DECLARED (не VERIFIED); `package.json` `engines.node` — источник истины;
+  регрессия G9 в `scripts/test/greenfield-compatible-set.test.js` утверждает пол;
+  CI-базовая версия Node 24.18.0 (выше пола).
+- P4 ─ — контент готовится: `javascript`, `seo`, `security`, `markdown`,
+  `context-engine` и `docs/foundation/*` требуют заполнения реальными
+  расширениями (движок контекста V2, экспортные скиллы и т.д.). Гейт на стадии:
+  `docs-sync.js` (проверки C1–C4).
+
+## P1 — CI-гейт для eval-отчётов
+
+- Файл: `scripts/evals-ci.js` (`npm run evals:ci`).
+- Гейт: валидация каталога → строгость свежести и происхождения → порог счёта.
+- Падает, если отчёты старее `max-age` (30 дней) или верифицированный счёт ниже
+  порога (по умолчанию 80 %, `have/total < threshold` одним eval-отчётом).
+- CI: шаг «Evals CI gate» в `.github/workflows/validate.yml`.
+
+### Единый контракт eval-отчёта
+
+Счёт eval-отчёта (`- **Счёт**: 7/7`) раньше парсился тремя разными
+регулярками — в `run-evals.js`, `evals-staleness.js` и `evals-ci.js`. Расхождение
+между копиями означало бы, что один гейт принимает результат, а другой
+отвергает, а порог CI считается именно по этому числу. Парсинг вынесен в
+`scripts/shared/eval-provenance.js` (`parseScore`) рядом с уже существующим
+`parseProvenance`; регрессия `every eval script reads the score through the
+shared contract` запрещает появление собственной копии в любом из трёх
+скриптов.
+
+### Текущее состояние (честно)
+
+`evals:ci` на этом дереве **падает**: последние результаты прогонов датированы
+2026-09-08, последний релиз — 2026-10-19, то есть все 21 eval старше порога
+30 дней. Обновить их можно только реальным прогоном агента. Фреймворк не
+подставляет результаты за человека и не ослабляет порог ради зелёного CI —
+существующий CI-гейт staleness был красным по той же объективной причине.
+
+## P2 — Гейт синхронизации docs со скриптами
+
+- Файл: `scripts/docs-sync.js` (`npm run docs-sync`); вызывается из
+  `scripts/health.js` (пункт 6).
+- Проверки: каталог evals не пуст; `evals:ci` задокументирован в
+  `docs/evals/README.md`; Node-контракт в `GREENFIELD-COMPATIBLE-SET.md` —
+  DECLARED; `IMPROVEMENT-PLAN.md` содержит разделы P1–P4.
+
+## P3 — Node 22 как контракт зелёного поля
+
+- `docs/GREENFIELD-COMPATIBLE-SET.md` §3/§4: Node.js `>=22.13.0` = DECLARED, не VERIFIED.
+- `package.json`: `engines.node >= 22.13.0` (источник истины).
+- Регрессия: `scripts/test/greenfield-compatible-set.test.js` (G9).
+- CI: базовая версия Node 24.18.0 (проверено); появление Node 22 в CI запланировано.
+
+## P4 — Тонкие темы и `docs/foundation/`
+
+- Статус: **частично закрыт, контентный пункт остаётся открытым.**
+- Дыры: `javascript`, `seo`, `security`, `markdown`, `context-engine`,
+  `docs/foundation/*`.
+- Что сделано: `docs/foundation/` заполнен (`ARCHITECTURE.md`,
+  `DIRECTORY_STRUCTURE.md`, `INSTALLATION.md`, `NAMING_CONVENTION.md`,
+  `ROADMAP.md`, `VERSIONING.md`, `STYLE_GUIDE.md`, `library/`, `adapters/`);
+  для `context-engine` добавлен `docs/CONTEXT-ENGINE-V2.md`; контракт тем
+  зафиксирован гейтом `docs-sync.js` (проверки C1–C4) — расхождение
+  документации и кода теперь валит `npm run health`.
+- Что осталось: `javascript`, `seo`, `security`, `markdown` требуют реальных
+  расширений (движок контекста V2 в полном объёме, экспортные скиллы) и
+  собственных материалов — их нельзя заполнить правкой документации.
+  Пока реальных расширений нет, эти темы остаются `DECLARED`/непокрытыми;
+  заполнять их «для галочки» фреймворк не будет.

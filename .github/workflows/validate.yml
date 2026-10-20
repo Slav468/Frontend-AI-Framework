@@ -69,9 +69,15 @@ jobs:
         run: npm run markdown
 
       # Fails the run when eval results are older than 30 days behind the
-      # latest release (or missing) — keeps the eval suite green, not archival.
-      - name: Evals staleness gate
-        run: node scripts/evals-staleness.js --strict
+      # latest release (or missing), when a result has no verified
+      # provenance, or when a verified score falls below the threshold —
+      # keeps the eval suite green, not archival.
+      #
+      # `evals:ci` subsumes the previous standalone `evals-staleness.js
+      # --strict` step: staleness is its first sub-gate. Running both would
+      # repeat the same subprocess for no extra coverage.
+      - name: Evals CI gate
+        run: npm run evals:ci
 
       - name: Run validator test suite
         run: npm test

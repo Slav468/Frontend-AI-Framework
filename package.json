@@ -29,6 +29,8 @@
     "markdown": "npx --yes markdownlint-cli@0.49.1 \"**/*.md\" \".github/**/*.md\" --ignore \"**/node_modules/**\"",
     "evals:check": "node scripts/evals-check.js",
     "evals:staleness": "node scripts/evals-staleness.js",
+    "evals:ci": "node scripts/evals-ci.js",
+    "docs-sync": "node scripts/docs-sync.js",
     "evals:run": "node scripts/run-evals.js && node scripts/prune-evals-results.js",
     "evals:prune": "node scripts/prune-evals-results.js",
     "coverage": "node scripts/coverage.js",

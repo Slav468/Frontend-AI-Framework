@@ -1,14 +1,13 @@
-// scripts/shared/eval-provenance.js — the eval provenance contract.
+// scripts/shared/eval-provenance.js — the eval result contract.
 //
-// Extracted because `parseProvenance` was byte-identical in run-evals.js and
-// evals-staleness.js. The two scripts answer different questions — one runs the
-// catalog, the other judges whether results are stale — and a drift between their
-// copies would mean a result accepted by one and rejected by the other.
+// Two things define an eval result: its provenance block and its score. Both
+// were parsed in three scripts (run-evals.js, evals-staleness.js, evals-ci.js)
+// with three slightly different regexes. A drift between those copies means
+// a result accepted by one gate and rejected by another — the score is what
+// the CI threshold is computed from, so the copies must not diverge.
 //
-// A valid result must name the commit it was produced at, the agent and model
-// that produced it, and who validated it. The `<заполнить>` placeholder is
-// rejected explicitly: an unfilled template that passes validation is a
-// provenance record that proves nothing.
+// This module is the single place both contracts live.
+
 'use strict';
 
 /**
@@ -39,4 +38,21 @@ function parseProvenance(text) {
   return { valid: true };
 }
 
-module.exports = { parseProvenance };
+/**
+ * The score line of an eval result: `- **Счёт**: 7/7`.
+ *
+ * The line must start with the score marker; trailing text after the ratio is
+ * allowed (an annotation must not hide the score). A line that does not match
+ * is a missing score, never a guessed one.
+ *
+ * @param {string} text  raw markdown of an eval result file
+ * @returns {{have: number, total: number}|null}
+ */
+function parseScore(text) {
+  const t = text.replace(/\r\n/g, "\n");
+  const m = t.match(/^-\s*\*\*Счёт\*\*:\s*(\d+)\/(\d+)/m);
+  if (!m) return null;
+  return { have: Number(m[1]), total: Number(m[2]) };
+}
+
+module.exports = { parseProvenance, parseScore };

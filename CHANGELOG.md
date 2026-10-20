@@ -1,5 +1,58 @@
 # Changelog
 
+## 1.8.0 (unreleased)
+
+### Added
+
+- `scripts/evals-ci.js` — CI-gate over the eval reports: validates the catalog
+  (`evals-check.js`), enforces result freshness and verified provenance
+  (`evals-staleness.js --strict`), and fails when a verified score falls below
+  `--threshold` (default 0.8). `--json` emits a machine-readable report,
+  `--ignore-unverified` skips reports without agent/commit binding. Wired into
+  `package.json` as `evals:ci`.
+- `scripts/docs-sync.js` — documentation-sync gate (C1–C4): the eval catalog is
+  non-empty, `evals:ci` is documented in `docs/evals/README.md`, the Node.js
+  floor is DECLARED in `docs/GREENFIELD-COMPATIBLE-SET.md` and matches
+  `package.json` `engines.node`, and `docs/IMPROVEMENT-PLAN.md` carries the
+  P1–P4 sections. Runs as part of `npm run health` (`docs-sync` check).
+- `docs/examples-benchmarks.md` — raw-sample format and logging conventions for
+  example benchmarks and baseline/FAIF comparison. It states the data schema and
+  the run procedure; it claims no results.
+
+### Changed
+
+- `.github/workflows/validate.yml` — the standalone "Evals staleness gate" step
+  is replaced by "Evals CI gate" (`npm run evals:ci`). Staleness is the first
+  sub-gate of `evals:ci`, so both steps no longer spawn the same subprocess.
+- `scripts/health.js` — the `docs-sync` check skips when `scripts/docs-sync.js`
+  is absent, mirroring the existing `count.js` check; the header documents the
+  sixth check.
+
+### Fixed
+
+- `scripts/health.js` — the `manifest-sync` and `tracked-artifacts` checks were
+  no longer called after the `docs-sync` check was added: the call sequence
+  lost `checkCounts()` and `checkArtifacts()`. The script still exited 0, so
+  the drop was invisible — the gate silently checked less than it documented.
+  Both calls are restored, and `scripts/test/run-tests.js` now pins the whole
+  call sequence so a removed check fails the suite instead of shrinking the
+  gate unnoticed.
+- `scripts/shared/eval-provenance.js` — the eval score (`- **Счёт**: 7/7`) was
+  parsed by three different regexes in `run-evals.js`, `evals-staleness.js` and
+  `evals-ci.js`. A drift between the copies would let one gate accept a result
+  that another rejects, and the CI threshold is computed from that number. The
+  parser is now shared (`parseScore`) next to `parseProvenance`, and a
+  regression test forbids a private copy in any of the three scripts.
+- `scripts/evals-staleness.js` — the generated `docs/evals/TREND.md` no longer
+  breaks the `mdcheck` MD060 rule: the generator pads the table columns
+  (same approach as `scripts/module-inventory.js`) instead of relying on a
+  hand-aligned file, and it no longer emits trailing blank lines. The committed
+  trend report was regenerated against release 1.7.2.
+- `scripts/evals-ci.js` — the JSON report now carries the failing eval ids
+  (`gate`/`kind`/`evals`) and the effective `threshold` instead of a raw output
+  blob, and the text report no longer prints `undefined/undefined` for a
+  staleness failure.
+
 ## 1.7.2 (2026-10-19)
 
 ### Fixed — rules/ editorial review batch: Russian→English translation + version decoupling

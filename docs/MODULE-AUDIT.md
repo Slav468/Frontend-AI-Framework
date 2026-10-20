@@ -22,9 +22,9 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
-| modules under `scripts/`                  | 151    |
-| total lines                               | 22 308 |
-| npm entry points                          | 89     |
+| modules under `scripts/`                  | 153    |
+| total lines                               | 22 623 |
+| npm entry points                          | 91     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
 | test suites                               | 36     |
@@ -1259,17 +1259,21 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Eval harness and staleness — 2 modules, 276 lines
+### Eval harness and staleness — 4 modules, 575 lines
 
 | module               | lines | role  | npm entry |
 | -------------------- | ----- | ----- | --------- |
-| `evals-staleness.js` | 197   | entry | validate  |
+| `evals-staleness.js` | 223   | entry | validate  |
 | `evals-check.js`     | 79    | entry | validate  |
+| `evals-ci.js`        | 184   | entry | evals:ci  |
+| `docs-sync.js`       | 89    | entry | docs-sync |
 
 <!-- purpose:start -->
 
 - `evals-staleness.js` — evals-staleness.js — track eval-result freshness against the latest release and render a trend table (docs/evals/TREND.md).
 - `evals-check.js` — evals-check.js — validate the eval catalog in docs/evals/. Usage:
+- `evals-ci.js` — evals-ci.js — CI gate for the eval reports in docs/evals/results/. Usage:
+- `docs-sync.js` — docs-sync.js — health check: documentation stays in sync with the code and configs. Usage: node scripts/docs-sync.js [root]
 
 <!-- purpose:end -->
 
@@ -1287,7 +1291,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 14800 lines
+### Core and validators — 97 modules, 14816 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1319,7 +1323,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `onboard.js`                   | 195   | entry   | onboard                   |
 | `linkcheck.js`                 | 243   | entry   | validate                  |
 | `count.js`                     | 179   | entry   | validate                  |
-| `health.js`                    | 185   | entry   | health                    |
+| `health.js`                    | 201   | entry   | health                    |
 | `repo-intel.js`                | 174   | entry   | repo-intel                |
 | `policy-index.js`              | 166   | library | —                         |
 | `refscheck.js`                 | 197   | entry   | validate                  |

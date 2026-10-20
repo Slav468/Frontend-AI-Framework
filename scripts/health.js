@@ -14,7 +14,8 @@
 //   4. manifest/readme sync — runs count.js --check (skipped with --quick
 //      or when count.js is absent, e.g. in test fixtures);
 //   5. tracked artifacts — no gitignore'd build artifacts (e.g.
-//      docs/coverage-report.html) are tracked by git.
+//      docs/coverage-report.html) are tracked by git;
+//   6. docs sync — runs docs-sync.js (skipped when the script is absent).
 //
 // Exit 0 when healthy (skipped checks don't fail), 1 otherwise.
 // Honors FAIF_ROOT env override so tests can point it at a fixture.
@@ -172,6 +173,21 @@ checkVersions();
 checkTagDrift();
 if (!quick) checkCounts();
 checkArtifacts();
+
+// --- 6. docs sync (delegates to scripts/docs-sync.js) -----------------
+// Keeps the documented contracts (eval catalog, Node floor, improvement
+// plan sections) in sync with the code. Skipped when the script is absent
+// (e.g. in test fixtures), mirroring the count.js check above.
+function checkDocsSync() {
+  const checker = path.join(root, "scripts", "docs-sync.js");
+  if (!fs.existsSync(checker))
+    return notes.push("docs-sync.js absent — docs sync check skipped");
+  const r = spawnSync(process.execPath, [checker], {
+    cwd: root, encoding: "utf8",
+  });
+  report("docs-sync", r.status === 0, r.status === 0 ? "docs, evals and configs in sync" : (r.stdout + r.stderr).trim().split("\n").slice(-3).join(" | "));
+}
+checkDocsSync();
 
 for (const n of notes) console.log(`health: skipped — ${n}`);
 for (const r of results)

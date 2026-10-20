@@ -22,7 +22,7 @@
 const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
-const { parseProvenance } = require("./shared/eval-provenance");
+const { parseProvenance, parseScore } = require("./shared/eval-provenance");
 
 const ROOT = path.resolve(__dirname, "..");
 const EVALS = path.join(ROOT, "docs", "evals");
@@ -106,8 +106,8 @@ function latestResults(id) {
 
 function scoreFromFile(f) {
   const text = fs.readFileSync(path.join(RESULTS, f), "utf8");
-  const m = text.match(/^-\s*\*\*Счёт\*\*:\s*(\d+)\/(\d+)/m);
-  return m ? { have: +m[1], total: +m[2] } : null;
+  const s = parseScore(text);
+  return s ? { have: s.have, total: s.total } : null;
 }
 
 // Provenance gate (A3): a result verifies only when its frontmatter block

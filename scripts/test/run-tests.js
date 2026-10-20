@@ -1615,6 +1615,34 @@ test("health.js is green on the real repo", () => {
   assert.match(r.stdout, /\[version-drift\]/);
 });
 
+// Every check the header of health.js documents must actually run. The
+// "green on the real repo" test above only asserted the exit code and two
+// check names — a check dropped from the call sequence left the exit code at
+// 0 and the suite green. This test pins the call sequence itself, so a
+// removed check fails here instead of silently shrinking the gate.
+//
+// The call sequence is read from the source rather than from the report:
+// some checks legitimately skip (tag-drift has no release tag between
+// releases) and would then be absent from the output.
+test("health.js runs every check its header documents", () => {
+  const source = fs.readFileSync(path.join(SCRIPTS, "health.js"), "utf8");
+  const expected = [
+    "checkScripts",
+    "checkVersions",
+    "checkTagDrift",
+    "checkCounts",
+    "checkArtifacts",
+    "checkDocsSync",
+  ];
+  for (const fn of expected) {
+    assert.match(
+      source,
+      new RegExp(`\\b${fn}\\(\\);`, "m"),
+      `health.js must call ${fn}() — a check that is never called never runs`
+    );
+  }
+});
+
 test("health.js detects version drift in a fixture", () => {
   const tmp = makeTmp();
   fs.mkdirSync(path.join(tmp, "scripts"), { recursive: true });
@@ -1629,9 +1657,37 @@ test("health.js detects version drift in a fixture", () => {
 // --- tag-drift gate: a vX.Y.Z tag at HEAD must match package.json ---------
 function tagDriftFixture(tag) {
   const tmp = makeTmp();
+  fixtureScript(tmp, "docs-sync.js");
+  fixtureScript(tmp, "evals-check.js");
+  fixtureScript(tmp, "evals-staleness.js");
+  fixtureScript(tmp, "shared/eval-provenance.js");
   fs.writeFileSync(
     path.join(tmp, "package.json"),
-    JSON.stringify({ name: "fixture", version: "1.0.0", scripts: {} })
+    JSON.stringify({
+      name: "fixture",
+      version: "1.0.0",
+      scripts: {},
+      engines: { node: ">=22.13.0" },
+    })
+  );
+  fs.mkdirSync(path.join(tmp, "docs", "evals"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "docs", "evals", "README.md"), "# Evals\n\n`evals:ci` gate\n");
+  fs.writeFileSync(
+    path.join(tmp, "docs", "evals", "EVAL-01-temp.md"),
+    "# EVAL-01-temp: temp\n\n- **Скиллы**: `frontend/button`\n- **Сложность**: базовая\n\n## Задача\nTask.\n\n## Ожидаемый результат\nOK.\n\n## Чек-лист\n- [ ] x\n"
+  );
+  fs.mkdirSync(path.join(tmp, "skills", "frontend"), { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "skills", "frontend", "button.md"),
+    "# frontend/button\n"
+  );
+  fs.writeFileSync(
+    path.join(tmp, "docs", "GREENFIELD-COMPATIBLE-SET.md"),
+    "# Greenfield\n\n| Node.js `>=22.13.0` | DECLARED | |\n"
+  );
+  fs.writeFileSync(
+    path.join(tmp, "docs", "IMPROVEMENT-PLAN.md"),
+    "# Improvement plan\n\n## P1\n\n## P2\n\n## P3\n\n## P4\n"
   );
   git(["init", "-q"], { cwd: tmp });
   git(
@@ -1663,6 +1719,25 @@ test("health.js skips the tag check when HEAD carries no release tag", () => {
   fs.writeFileSync(
     path.join(tmp, "package.json"),
     JSON.stringify({ name: "fixture", version: "1.0.0", scripts: {} })
+  );
+  fs.mkdirSync(path.join(tmp, "docs", "evals"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "docs", "evals", "README.md"), "# Evals\n\n`evals:ci` gate\n");
+  fs.writeFileSync(
+    path.join(tmp, "docs", "evals", "EVAL-01-temp.md"),
+    "# EVAL-01-temp: temp\n\n- **Скиллы**: `frontend/button`\n- **Сложность**: базовая\n\n## Задача\nTask.\n\n## Ожидаемый результат\nOK.\n\n## Чек-лист\n- [ ] x\n"
+  );
+  fs.mkdirSync(path.join(tmp, "skills", "frontend"), { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "skills", "frontend", "button.md"),
+    "# frontend/button\n"
+  );
+  fs.writeFileSync(
+    path.join(tmp, "docs", "GREENFIELD-COMPATIBLE-SET.md"),
+    "# Greenfield\n\n| Node.js `>=22.13.0` | DECLARED | |\n"
+  );
+  fs.writeFileSync(
+    path.join(tmp, "docs", "IMPROVEMENT-PLAN.md"),
+    "# Improvement plan\n\n## P1\n\n## P2\n\n## P3\n\n## P4\n"
   );
   git(["init", "-q"], { cwd: tmp });
   git(
@@ -2088,8 +2163,28 @@ test("evals-staleness.js: missing results and --trend rendering", () => {
   assert.match(r.stderr, /EVAL-02/);
   const trend = fs.readFileSync(path.join(evalsDir, "TREND.md"), "utf8");
   assert.match(trend, /# Evals trend/);
-  assert.match(trend, /\| EVAL-01 \| 1 \|/);
-  assert.match(trend, /\| EVAL-02 \| 0 \| — \| — \| ∞ \|/);
+  // The trend report is committed to the repository and gated by mdcheck's
+  // MD060 rule, so the generator must pad its columns — a compact table
+  // fails the gate on the very next regeneration.
+  assert.match(trend, /\| EVAL-01\s+\| 1\s+\|/);
+  assert.match(trend, /\| EVAL-02\s+\| 0\s+\| —\s+\| —\s+\| ∞\s+\|/);
+  // Every data row must have the same cell widths as the separator row.
+  const lines = trend.split("\n");
+  const sepIndex = lines.findIndex((l) => /^\|\s*-+(\s*\|\s*-+)*\s*\|$/.test(l));
+  assert.ok(sepIndex > 0, "the trend table must have a separator row");
+  const width = (line) =>
+    line
+      .trim()
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split("|")
+      .map((c) => c.length);
+  const sepWidth = width(lines[sepIndex]);
+  for (let i = sepIndex - 1; i < lines.length; i++) {
+    const l = lines[i];
+    if (!l.startsWith("|")) break;
+    assert.deepEqual(width(l), sepWidth, `unaligned column in trend row: ${l}`);
+  }
 });
 
 test("evals-staleness.js: newest result without provenance fails under --strict", () => {
@@ -6295,3 +6390,367 @@ test("health fails when the changelog heading is unrecognised rather than skippi
   assert.match(out, /no parseable "## X\.Y\.Z" heading/, `the reason must name the unrecognised heading: ${out}`);
   assert.equal(r.status, 1, "an unchecked version source is a health failure, not a clean run");
 });
+
+// ---------------------------------------------------------------- evals-check
+
+test("evals-check.js passes on a valid minimal catalog", () => {
+  const tmp = makeTmp();
+  makeEvalsFixture(tmp, [
+    {
+      name: "EVAL-01-react-component.md",
+      content: [
+        "# EVAL-01: React-компонент",
+        "",
+        "- **Скиллы**: `frontend/button`",
+        "- **Сложность**: базовая",
+        "",
+        "## Задача",
+        "Сделать кнопку.",
+        "",
+        "## Ожидаемый результат",
+        "Кнопка существует.",
+        "",
+        "## Чек-лист",
+        "- [ ] Кнопка есть",
+        "- [ ] Кнопка кликабельна",
+      ].join("\n"),
+    },
+  ], [
+    { name: "frontend/button.md", content: "# frontend/button\n" },
+  ]);
+  const r = spawnSync(node, [path.join(SCRIPTS, "evals-check.js"), tmp], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test("evals-check.js fails when H1 does not start with EVAL-", () => {
+  const tmp = makeTmp();
+  makeEvalsFixture(tmp, [
+    {
+      name: "EVAL-01-wrong-h1.md",
+      content: "# Title\n\n## Задача\n\n## Ожидаемый результат\n\n## Чек-лист\n",
+    },
+  ], []);
+  const r = spawnSync(node, [path.join(SCRIPTS, "evals-check.js"), tmp], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout + r.stderr, /H1 must start with/);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test("evals-check.js fails when a required section is missing", () => {
+  const tmp = makeTmp();
+  makeEvalsFixture(tmp, [
+    {
+      name: "EVAL-02-missing-section.md",
+      content: [
+        "# EVAL-02: test",
+        "",
+        "- **Скиллы**: `frontend/button`",
+        "",
+        "## Задача",
+        "Something",
+        "",
+        "## Чек-лист",
+        "- [ ] x",
+      ].join("\n"),
+    },
+  ], [
+    { name: "frontend/button.md", content: "# frontend/button\n" },
+  ]);
+  const r = spawnSync(node, [path.join(SCRIPTS, "evals-check.js"), tmp], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout + r.stderr, /missing section/);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test("evals-check.js fails when a skill reference does not resolve", () => {
+  const tmp = makeTmp();
+  makeEvalsFixture(tmp, [
+    {
+      name: "EVAL-03-broken-skill.md",
+      content: [
+        "# EVAL-03: test",
+        "",
+        "- **Скиллы**: `missing/thing`",
+        "",
+        "## Задача",
+        "Something",
+        "",
+        "## Ожидаемый результат",
+        "OK",
+        "",
+        "## Чек-лист",
+        "- [ ] x",
+      ].join("\n"),
+    },
+  ], []);
+  const r = spawnSync(node, [path.join(SCRIPTS, "evals-check.js"), tmp], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout + r.stderr, /does not resolve/);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test("evals-check.js fails when the catalog is only a README", () => {
+  const tmp = makeTmp();
+  makeEvalsFixture(tmp, [], []);
+  const r = spawnSync(node, [path.join(SCRIPTS, "evals-check.js"), tmp], { cwd: tmp, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout + r.stderr, /catalog is empty/);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test("evals-ci.js passes on a green catalog with recent verified results", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "evals-ci.js");
+  fixtureScript(tmp, "evals-check.js");
+  fixtureScript(tmp, "evals-staleness.js");
+  fixtureScript(tmp, "shared/eval-provenance.js");
+  fs.writeFileSync(
+    path.join(tmp, "CHANGELOG.md"),
+    "# Changelog\n\n## 1.7.2 (2026-10-19)\n"
+  );
+  fs.mkdirSync(path.join(tmp, "docs", "evals", "results"), { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "docs", "evals", "README.md"),
+    "# Evals fixture\n"
+  );
+  fs.writeFileSync(
+    path.join(tmp, "docs", "evals", "EVAL-01-temp.md"),
+    "# EVAL-01-temp: temp\n\n- **Скиллы**: `frontend/button`\n- **Сложность**: базовая\n\n## Задача\nTask.\n\n## Ожидаемый результат\nOK.\n\n## Чек-лист\n- [ ] x\n"
+  );
+  fs.mkdirSync(path.join(tmp, "skills", "frontend"), { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "skills", "frontend", "button.md"),
+    "# frontend/button\n"
+  );
+  fs.writeFileSync(
+    path.join(tmp, "docs", "evals", "results", "EVAL-01-2026-10-19.md"),
+    `---
+eval: EVAL-01-temp
+date: 2026-10-19
+commit: abc12345
+agent: Cline
+model: test
+validated_by: test
+---
+# Результат EVAL-01-temp — 2026-10-19
+- **Счёт**: 3/3
+`
+  );
+  const r = spawnSync(
+    node,
+    [path.join(tmp, "scripts", "evals-ci.js"), tmp, "--json"],
+    { cwd: tmp, encoding: "utf8" }
+  );
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.equal(out.ok, true, JSON.stringify(out));
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test("evals-ci.js fails when results are missing for an eval", () => {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "evals-ci.js");
+  fixtureScript(tmp, "evals-check.js");
+  fixtureScript(tmp, "evals-staleness.js");
+  fixtureScript(tmp, "shared/eval-provenance.js");
+  fs.writeFileSync(
+    path.join(tmp, "CHANGELOG.md"),
+    "# Changelog\n\n## 1.7.2 (2026-10-19)\n"
+  );
+  fs.mkdirSync(path.join(tmp, "docs", "evals", "results"), { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "docs", "evals", "README.md"),
+    "# Evals fixture\n"
+  );
+  fs.writeFileSync(
+    path.join(tmp, "docs", "evals", "EVAL-01-temp.md"),
+    "# EVAL-01-temp: temp\n\n## Задача\nTask.\n\n## Ожидаемый результат\nOK.\n\n## Чек-лист\n- [ ] x\n"
+  );
+  const r = spawnSync(
+    node,
+    [path.join(tmp, "scripts", "evals-ci.js")],
+    { cwd: tmp, encoding: "utf8" }
+  );
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout + r.stderr, /evals-ci: FAIL/);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+// --- the eval result contract: one score parser, shared by three scripts ---
+
+test("eval-provenance.js parses the score line of a result file", () => {
+  const { parseScore } = require(path.join(SCRIPTS, "shared", "eval-provenance.js"));
+  assert.deepEqual(parseScore("- **Счёт**: 7/7\n"), { have: 7, total: 7 });
+  assert.deepEqual(parseScore("- **Счёт**: 5/6\n"), { have: 5, total: 6 });
+  // CRLF must not hide the score (same class as the CRLF frontmatter bug).
+  assert.deepEqual(parseScore("- **Счёт**: 3/3\r\n"), { have: 3, total: 3 });
+  // A missing score is null, never a guess.
+  assert.equal(parseScore("# Результат\n\nno score here\n"), null);
+  assert.equal(parseScore("- **Счёт**: unknown\n"), null);
+  // The score marker must be the line's own statement, not a substring.
+  assert.equal(parseScore("текст - **Счёт**: 7/7\n"), null);
+});
+
+test("every eval script reads the score through the shared contract", () => {
+  // The score used to be parsed by three different regexes. A drift between
+  // them means one gate accepts a result that another rejects — the threshold
+  // in evals-ci.js is computed from that number, so the copies must not
+  // diverge. The assertion is structural: no script may carry its own copy.
+  for (const f of ["run-evals.js", "evals-staleness.js", "evals-ci.js"]) {
+    const src = fs.readFileSync(path.join(SCRIPTS, f), "utf8");
+    assert.doesNotMatch(
+      src,
+      /\\\*\\\*Счёт\\\*\\\*:/,
+      `${f} must use parseScore() from shared/eval-provenance.js`
+    );
+    assert.match(
+      src,
+      /parseScore/,
+      `${f} must use parseScore() from shared/eval-provenance.js`
+    );
+  }
+});
+
+// A fixture whose single eval result is older than the 30-day window relative
+// to the release date in CHANGELOG.md.
+function staleEvalFixture() {
+  const tmp = makeTmp();
+  fixtureScript(tmp, "evals-ci.js");
+  fixtureScript(tmp, "evals-check.js");
+  fixtureScript(tmp, "evals-staleness.js");
+  fixtureScript(tmp, "shared/eval-provenance.js");
+  fs.writeFileSync(
+    path.join(tmp, "CHANGELOG.md"),
+    "# Changelog\n\n## 1.7.2 (2026-10-19)\n"
+  );
+  fs.mkdirSync(path.join(tmp, "docs", "evals", "results"), { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "docs", "evals", "README.md"),
+    "# Evals fixture\n"
+  );
+  fs.writeFileSync(
+    path.join(tmp, "docs", "evals", "EVAL-01-temp.md"),
+    "# EVAL-01-temp: temp\n\n- **Скиллы**: `frontend/button`\n- **Сложность**: базовая\n\n## Задача\nTask.\n\n## Ожидаемый результат\nOK.\n\n## Чек-лист\n- [ ] x\n"
+  );
+  fs.mkdirSync(path.join(tmp, "skills", "frontend"), { recursive: true });
+  fs.writeFileSync(
+    path.join(tmp, "skills", "frontend", "button.md"),
+    "# frontend/button\n"
+  );
+  fs.writeFileSync(
+    path.join(tmp, "docs", "evals", "results", "EVAL-01-2026-01-01.md"),
+    `---\neval: EVAL-01-temp\ndate: 2026-01-01\ncommit: abc12345\nagent: Cline\nmodel: test\nvalidated_by: test\n---\n# Результат EVAL-01-temp — 2026-01-01\n- **Счёт**: 3/3\n`
+  );
+  return tmp;
+}
+
+test("evals-ci.js reports the failing evals and the threshold in JSON", () => {
+  const tmp = staleEvalFixture();
+  const r = spawnSync(
+    node,
+    [path.join(tmp, "scripts", "evals-ci.js"), tmp, "--json"],
+    { cwd: tmp, encoding: "utf8" }
+  );
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.equal(out.ok, false);
+  assert.equal(out.threshold, 0.8);
+  const stale = out.failures.find((f) => f.gate === "staleness");
+  assert.ok(stale, JSON.stringify(out.failures));
+  assert.equal(stale.kind, "stale-or-unverified");
+  // The failing eval must be nameable without parsing the raw output.
+  assert.deepEqual(stale.evals, ["EVAL-01"]);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test("evals-ci.js names the failing eval in its text output", () => {
+  const tmp = staleEvalFixture();
+  const r = spawnSync(
+    node,
+    [path.join(tmp, "scripts", "evals-ci.js")],
+    { cwd: tmp, encoding: "utf8" }
+  );
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  // No "undefined/undefined" placeholders: every failure names its subject.
+  assert.doesNotMatch(r.stdout + r.stderr, /undefined/);
+  assert.match(r.stdout + r.stderr, /EVAL-01/);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test("docs-sync.js passes on a fixture that meets all checks", () => {
+  const tmp = makeTmp();
+  fs.writeFileSync(
+    path.join(tmp, "package.json"),
+    JSON.stringify({
+      name: "fixture",
+      version: "1.0.0",
+      engines: { node: ">=22.13.0" },
+    })
+  );
+  fs.mkdirSync(path.join(tmp, "docs", "evals"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "docs", "evals", "README.md"), "# Evals\n\n`evals:ci` gate\n");
+  fs.writeFileSync(
+    path.join(tmp, "docs", "evals", "EVAL-01-temp.md"),
+    "# EVAL-01-temp: temp\n\n- **Скиллы**: `frontend/button`\n- **Сложность**: базовая\n\n## Задача\nTask.\n\n## Ожидаемый результат\nOK.\n\n## Чек-лист\n- [ ] x\n"
+  );
+  fs.writeFileSync(
+    path.join(tmp, "docs", "GREENFIELD-COMPATIBLE-SET.md"),
+    "# Greenfield\n\n| Node.js `>=22.13.0` | DECLARED | |\n"
+  );
+  fs.writeFileSync(
+    path.join(tmp, "docs", "IMPROVEMENT-PLAN.md"),
+    "# Improvement plan\n\n## P1\n\n## P2\n\n## P3\n\n## P4\n"
+  );
+  const r = spawnSync(
+    node,
+    [path.join(SCRIPTS, "docs-sync.js"), tmp],
+    { cwd: tmp, encoding: "utf8" }
+  );
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test("docs-sync.js fails when the improvement plan lacks a section", () => {
+  const tmp = makeTmp();
+  fs.writeFileSync(
+    path.join(tmp, "package.json"),
+    JSON.stringify({
+      name: "fixture",
+      version: "1.0.0",
+      engines: { node: ">=22.13.0" },
+    })
+  );
+  fs.mkdirSync(path.join(tmp, "docs", "evals"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "docs", "evals", "README.md"), "# Evals\n");
+  fs.writeFileSync(
+    path.join(tmp, "docs", "GREENFIELD-COMPATIBLE-SET.md"),
+    "# Greenfield\n\n| Node.js `>=22.13.0` | DECLARED | |\n"
+  );
+  fs.writeFileSync(
+    path.join(tmp, "docs", "IMPROVEMENT-PLAN.md"),
+    "# Improvement plan\n\n## P1\n\n## P2\n\n## P3\n"
+  );
+  const r = spawnSync(
+    node,
+    [path.join(SCRIPTS, "docs-sync.js"), tmp],
+    { cwd: tmp, encoding: "utf8" }
+  );
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout + r.stderr, /improvement-plan-P4/);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+// ---------------------------------------------------------------- helpers
+
+/** Build a fixture root for evals-check: docs/evals/* + skills/*. */
+function makeEvalsFixture(tmp, evals, skills) {
+  fs.mkdirSync(path.join(tmp, "docs", "evals", "results"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "README.md"), "# Fixture\n");
+  fs.writeFileSync(path.join(tmp, "docs", "evals", "README.md"), "# Evals\n");
+  for (const e of evals) fs.writeFileSync(path.join(tmp, "docs", "evals", e.name), e.content);
+  for (const s of skills) {
+    fs.mkdirSync(path.dirname(path.join(tmp, "skills", s.name)), { recursive: true });
+    fs.writeFileSync(path.join(tmp, "skills", s.name), s.content);
+  }
+}

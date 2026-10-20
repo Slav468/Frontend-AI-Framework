@@ -25,7 +25,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { parseProvenance } = require("./shared/eval-provenance");
+const { parseProvenance, parseScore } = require("./shared/eval-provenance");
 
 function parseArgs(argv) {
   const args = { root: null, strict: false, trend: false, maxAgeDays: 30 };
@@ -94,8 +94,8 @@ function listResults(resultsDir) {
       const hm = text.match(/^# Результат (EVAL-\d+) — (\d{4}-\d{2}-\d{2})/m);
       if (hm) date = hm[2];
     }
-    const sm = text.match(/^- \*\*Счёт\*\*: (\d+\/\d+)\s*$/m);
-    if (sm) score = sm[1];
+    const sm = parseScore(text);
+    if (sm) score = `${sm.have}/${sm.total}`;
     if (!date) date = "unknown";
     const prov = parseProvenance(text);
     if (!byId.has(id)) byId.set(id, []);
@@ -133,24 +133,50 @@ function analyze(root) {
   return { releaseDate, rows };
 }
 
-function renderTrend(root, analysis) {
-  const lines = [
-    "# Evals trend",
-    "",
-    `> Сгенерировано \`scripts/evals-staleness.js --trend\` — последний релиз: **${analysis.releaseDate || "n/a"}**.`,
-    "",
-    "| Eval | Прогонов | Последний результат | Счёт | Возраст (дн.) |",
-    "| ---- | -------- | ------------------- | ---- | ------------- |",
+/**
+ * Render a table with a separator row, padded so the raw Markdown stays
+ * column-aligned.
+ *
+ * The trend report is written into the repository and gated by mdcheck's MD060
+ * rule, which requires every cell in a column to have the same width as the
+ * separator cell. A hand-written table drifts the moment a value changes
+ * length — so the generator pads the columns instead of leaving that to a
+ * human. Same approach as scripts/module-inventory.js.
+ */
+function padTable(header, body) {
+  const rows = [header, ...body];
+  const width = [];
+  for (const cells of rows) {
+    cells.forEach((c, i) => {
+      width[i] = Math.max(width[i] || 0, c.length);
+    });
+  }
+  const render = (cells) =>
+    "| " + cells.map((c, i) => c.padEnd(width[i])).join(" | ") + " |";
+  return [
+    render(header),
+    "| " + width.map((w) => "-".repeat(w)).join(" | ") + " |",
+    ...body.map(render),
   ];
+}
+
+function renderTrend(root, analysis) {
+  const header = ["Eval", "Прогонов", "Последний результат", "Счёт", "Возраст (дн.)"];
+  const body = [];
   for (const r of analysis.rows) {
     const count = r.results.length;
     const last = r.newest ? `${r.newest.date} (\`${r.newest.file}\`)` : "—";
     const score = r.newest && r.newest.score ? r.newest.score : "—";
     const age = r.missing ? "∞" : String(r.ageDays);
-    lines.push(`| ${r.id} | ${count} | ${last} | ${score} | ${age} |`);
+    body.push([r.id, String(count), last, score, age]);
   }
-  lines.push("");
-  return lines.join("\n");
+  return [
+    "# Evals trend",
+    "",
+    `> Сгенерировано \`scripts/evals-staleness.js --trend\` — последний релиз: **${analysis.releaseDate || "n/a"}**.`,
+    "",
+    ...padTable(header, body),
+  ].join("\n");
 }
 
 function main() {
