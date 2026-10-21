@@ -12,6 +12,13 @@ tags:
 
 Race conditions occur when the outcome of async operations depends on the unpredictable timing of multiple concurrent flows. In frontend development, these are particularly insidious because they may never reproduce in testing yet cause bugs in production.
 
+## When To Use
+
+- Search inputs or filters that trigger requests on every keystroke
+- Multiple API calls started around the same time that update shared UI state
+- Non-idempotent write operations (POST/PUT/DELETE) that may be submitted twice
+- Shared counters, caches, or in-memory state mutated by intervals or events
+
 ## Common Race Condition Patterns
 
 ### 1. Search-as-you-type
