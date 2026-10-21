@@ -12,6 +12,7 @@ const path = require("path");
 const root = path.resolve(__dirname, "..");
 const README = path.join(root, "README.md");
 const MANIFEST_PATH = path.join(root, "MANIFEST.json");
+const USAGE_PATH = path.join(root, "USAGE.md");
 
 // Generated/build artifacts that are untracked (see .gitignore) and must not be
 // counted — otherwise the count drifts between a fresh CI checkout and a local
@@ -64,6 +65,48 @@ function readmeRows(text) {
     }
   }
   return map;
+}
+
+// USAGE.md layer table uses a different shape than README:
+//   | `layer/` | description | N |   (backticked layer name, bare integer count)
+// returns Map<layer -> {count:number|null, lineIdx}>
+function usageRows(text) {
+  const lines = text.split("\n");
+  const map = new Map();
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].trim();
+    for (const layer of LAYERS) {
+      if (t.startsWith(`| \`${layer}/\``)) {
+        const parts = lines[i].split("|");
+        const count = parts.length >= 4 ? parseCount(parts[3]) : null;
+        map.set(layer, { count, lineIdx: i });
+        break;
+      }
+    }
+  }
+  return map;
+}
+
+// Rewrite the bare-integer count column for each USAGE.md inventory row,
+// preserving the surrounding padding so the right-aligned column stays aligned.
+function syncUsage(text, content) {
+  const lines = text.split("\n");
+  let changed = false;
+  for (const layer of LAYERS) {
+    for (let i = 0; i < lines.length; i++) {
+      const t = lines[i].trim();
+      if (!t.startsWith(`| \`${layer}/\``)) continue;
+      const parts = lines[i].split("|");
+      if (parts.length < 5) continue;
+      const m = parts[3].match(/\d+/);
+      if (!m) continue;
+      if (Number(m[0]) === content[layer]) continue;
+      parts[3] = parts[3].replace(/\d+/, String(content[layer]));
+      lines[i] = parts.join("|");
+      changed = true;
+    }
+  }
+  return changed ? lines.join("\n") : text;
 }
 
 // Rewrite the count column (as `${n} files`) for each inventory row.
@@ -151,12 +194,22 @@ if (isCheck) {
       drift.push(`README ${layer}: ${row.count} != ${content[layer]} on disk`);
     }
   }
+  // USAGE.md "Слои фреймворка" table must track the same inventory.
+  const usage = fs.readFileSync(USAGE_PATH, "utf8");
+  const urows = usageRows(usage);
+  for (const layer of LAYERS) {
+    const row = urows.get(layer);
+    if (!row) drift.push(`USAGE.md missing inventory row for \`${layer}/\``);
+    else if (row.count !== content[layer]) {
+      drift.push(`USAGE.md \`${layer}/\`: ${row.count} != ${content[layer]} on disk`);
+    }
+  }
   if (drift.length) {
-    console.error("README/MANIFEST drift detected:\n- " + drift.join("\n- "));
+    console.error("README/MANIFEST/USAGE.md drift detected:\n- " + drift.join("\n- "));
     console.error("Run `npm run manifest` to resync.");
     process.exit(1);
   }
-  console.log("count check: README and MANIFEST in sync with disk.");
+  console.log("count check: README, MANIFEST, and USAGE.md in sync with disk.");
   process.exit(0);
 }
 
@@ -172,6 +225,15 @@ if (!isCountOnly) {
     console.log("README: layer-inventory counts synced.");
   } else {
     console.log("README: layer-inventory already in sync.");
+  }
+
+  const usageText = fs.readFileSync(USAGE_PATH, "utf8");
+  const usynced = syncUsage(usageText, content);
+  if (usynced !== usageText) {
+    fs.writeFileSync(USAGE_PATH, usynced);
+    console.log("USAGE.md: layer-inventory counts synced.");
+  } else {
+    console.log("USAGE.md: layer-inventory already in sync.");
   }
 }
 
