@@ -29,7 +29,7 @@ Unit tests verify individual functions, utilities, and core framework primitives
 
 **Framework:**
 
-- Jest + Node test runner
+- Node's built-in `node:test` runner (zero dependencies)
 - Mock external dependencies (git, filesystem, network)
 - 100% branch coverage for validator functions
 
