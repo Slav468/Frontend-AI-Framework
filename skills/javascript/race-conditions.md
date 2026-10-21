@@ -15,72 +15,90 @@ Race conditions occur when the outcome of async operations depends on the unpred
 ## Common Race Condition Patterns
 
 ### 1. Search-as-you-type
+
 When a user types rapidly, each keystroke triggers a network request. The last request may arrive before an earlier one, but the earlier response may update UI state after the later one, causing stale data to appear.
 
-#### Prevention:
+#### Prevention
+
 - Use `AbortController` to cancel previous requests when a new one starts
 - Track request generation timestamp/sequence number
 - Ignore responses with stale sequence numbers
 
 ```javascript
 let searchSequence = 0;
-
 function search(query) {
-  searchSequence++;
-  const controller = new AbortController();
+	searchSequence++;
+	const controller = new AbortController();
 
-  fetch(`/api/search?q=${query}`, { signal: controller.signal })
-    .then(res => res.json())
-    .then(data => {
-      if (data.sequence !== searchSequence) return; // stale response
-      renderResults(data.items);
-    })
-    .catch(err => {
-      if (err.name !== 'AbortError') console.error(err);
-    });
+	fetch(`/api/search?q=${query}`, { signal: controller.signal })
+		.then((res) => res.json())
+		.then((data) => {
+			if (data.sequence !== searchSequence) return; // stale response
+			renderResults(data.items);
+		})
+		.catch((err) => {
+			if (err.name !== 'AbortError') console.error(err);
+		});
 
-  // Cancel previous request on next keystroke
-  previousController?.abort();
-  previousController = controller;
+	// Cancel previous request on next keystroke
+	previousController?.abort();
+	previousController = controller;
 }
 ```
 
 ### 2. Fetch-on-Mount with Re-mount
+
 When a component mounts, fetches data, and then remounts (e.g., route change), the new mount triggers a new fetch while the old one may still be resolving.
 
-#### Prevention:
+#### Prevention
+
 - Abort previous fetch in `useEffect` cleanup
 - Use a mounted flag to ignore stale responses
 
 ```javascript
 useEffect(() => {
-  let mounted = true;
-  let sequence = 0;
+	let mounted = true;
+	let sequence = 0;
 
-  async function loadData() {
-    sequence++;
-    const result = await fetchData(id);
-    if (mounted && sequence === result.sequence) {
-      setState(result.data);
-    }
-  }
+	async function loadData() {
+		sequence++;
+		const result = await fetchData(id);
+		if (mounted && sequence === result.sequence) {
+			setState(result.data);
+		}
+	}
 
-  loadData();
+	loadData();
 
-  return () => {
-    mounted = false;
-    abortController?.abort();
-  };
-};
+	return () => {
+		mounted = false;
+		abortController?.abort();
+	};
+}, [id]);
 ```
 
 ### 3. Parallel Requests with Interdependent Results
+
 When two fetches depend on each other's data but are started simultaneously.
 
-#### Prevention:
+#### Prevention
+
 - Use sequential `await` when there's a real ordering constraint
 - Use `Promise.allSettled` when independence is desired with partial failure handling
 - Never assume execution order in concurrent code
+
+```javascript
+useEffect(() => {
+	async function fetchDataA() {
+		const resultA = await fetch('/api/data-a');
+		const resultB = await fetch('/api/data-b', {
+			headers: { 'X-Dependency': resultA.text }
+		});
+		setResults({ a: resultA, b: resultB });
+	}
+	fetchDataA();
+}, [id]);
+```
 
 ## Recovery Strategies
 
