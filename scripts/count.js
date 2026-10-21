@@ -13,6 +13,13 @@ const root = path.resolve(__dirname, "..");
 const README = path.join(root, "README.md");
 const MANIFEST_PATH = path.join(root, "MANIFEST.json");
 const USAGE_PATH = path.join(root, "USAGE.md");
+const USAGE_EN_PATH = path.join(root, "USAGE.en.md");
+// Bilingual inventory tables (RU + EN) share the same
+// `\`| layer/ | desc | N |\`` shape, so usageRows()/syncUsage() operate on
+// both. Each entry is *optional*: absent files are skipped rather than read
+// unconditionally, so fixture repos shipping only README + MANIFEST still
+// check cleanly (see scripts/test/run-tests.js count.js fixtures).
+const USAGE_FILES = [USAGE_PATH, USAGE_EN_PATH];
 
 // Generated/build artifacts that are untracked (see .gitignore) and must not be
 // counted — otherwise the count drifts between a fresh CI checkout and a local
@@ -87,21 +94,44 @@ function usageRows(text) {
   return map;
 }
 
-// Rewrite the bare-integer count column for each USAGE.md inventory row,
-// preserving the surrounding padding so the right-aligned column stays aligned.
+// Rewrite the bare-integer count column for each USAGE.md inventory row.
+// The cell is rebuilt to the separator's declared column width so a count that
+// gains digits (e.g. 22 -> 196) stays the same width (e.g. " 196   ") instead of
+// widening the cell and breaking MD060 column alignment. mdcheck measures each
+// data-cell width against the separator cell width, so the separator is the
+// source of truth for the column's width.
 function syncUsage(text, content) {
   const lines = text.split("\n");
   let changed = false;
+  // Find the inventory table's separator row (the dashes row directly above
+  // the first `layer/` data row) and read the declared width of the Files
+  // column (cell index 3) from it. Anchoring on the first inventory data row
+  // avoids picking up the separator of an unrelated pipe table earlier in the
+  // document (e.g. the adapters table).
+  let countWidth = null;
+  const firstDataIdx = lines.findIndex((l) =>
+    LAYERS.some((layer) => l.trim().startsWith(`| \`${layer}/\``)),
+  );
+  if (firstDataIdx > 0) {
+    const sepParts = lines[firstDataIdx - 1].split("|");
+    if (sepParts.length >= 5) countWidth = sepParts[3].length;
+  }
   for (const layer of LAYERS) {
     for (let i = 0; i < lines.length; i++) {
       const t = lines[i].trim();
       if (!t.startsWith(`| \`${layer}/\``)) continue;
       const parts = lines[i].split("|");
       if (parts.length < 5) continue;
-      const m = parts[3].match(/\d+/);
-      if (!m) continue;
-      if (Number(m[0]) === content[layer]) continue;
-      parts[3] = parts[3].replace(/\d+/, String(content[layer]));
+      const count = String(content[layer]);
+      // 1 leading space + count + trailing spaces, clamped to the separator's
+      // declared width. If no separator width was discovered, fall back to the
+      // bare value (preserves the previous behavior).
+      const desired =
+        countWidth != null
+          ? " " + count + " ".repeat(Math.max(0, countWidth - 1 - count.length))
+          : " " + count;
+      if (parts[3] === desired) continue;
+      parts[3] = desired;
       lines[i] = parts.join("|");
       changed = true;
     }
@@ -194,22 +224,28 @@ if (isCheck) {
       drift.push(`README ${layer}: ${row.count} != ${content[layer]} on disk`);
     }
   }
-  // USAGE.md "Слои фреймворка" table must track the same inventory.
-  const usage = fs.readFileSync(USAGE_PATH, "utf8");
-  const urows = usageRows(usage);
-  for (const layer of LAYERS) {
-    const row = urows.get(layer);
-    if (!row) drift.push(`USAGE.md missing inventory row for \`${layer}/\``);
-    else if (row.count !== content[layer]) {
-      drift.push(`USAGE.md \`${layer}/\`: ${row.count} != ${content[layer]} on disk`);
+  // USAGE.md (RU) and USAGE.en.md (EN) layer-inventory tables must track the
+  // same counts as README/MANIFEST. Each USAGE file is optional: skip files
+  // absent from the repo root instead of throwing (keeps fixture checks clean).
+  for (const usageFile of USAGE_FILES) {
+    if (!fs.existsSync(usageFile)) continue;
+    const label = path.basename(usageFile);
+    const usage = fs.readFileSync(usageFile, "utf8");
+    const urows = usageRows(usage);
+    for (const layer of LAYERS) {
+      const row = urows.get(layer);
+      if (!row) drift.push(`${label} missing inventory row for \`${layer}/\``);
+      else if (row.count !== content[layer]) {
+        drift.push(`${label} \`${layer}/\`: ${row.count} != ${content[layer]} on disk`);
+      }
     }
   }
   if (drift.length) {
-    console.error("README/MANIFEST/USAGE.md drift detected:\n- " + drift.join("\n- "));
+    console.error("README/MANIFEST/USAGE drift detected:\n- " + drift.join("\n- "));
     console.error("Run `npm run manifest` to resync.");
     process.exit(1);
   }
-  console.log("count check: README, MANIFEST, and USAGE.md in sync with disk.");
+  console.log("count check: README, MANIFEST, USAGE.md and USAGE.en.md in sync with disk.");
   process.exit(0);
 }
 
@@ -227,13 +263,17 @@ if (!isCountOnly) {
     console.log("README: layer-inventory already in sync.");
   }
 
-  const usageText = fs.readFileSync(USAGE_PATH, "utf8");
-  const usynced = syncUsage(usageText, content);
-  if (usynced !== usageText) {
-    fs.writeFileSync(USAGE_PATH, usynced);
-    console.log("USAGE.md: layer-inventory counts synced.");
-  } else {
-    console.log("USAGE.md: layer-inventory already in sync.");
+  for (const usageFile of USAGE_FILES) {
+    if (!fs.existsSync(usageFile)) continue;
+    const label = path.basename(usageFile);
+    const usageText = fs.readFileSync(usageFile, "utf8");
+    const usynced = syncUsage(usageText, content);
+    if (usynced !== usageText) {
+      fs.writeFileSync(usageFile, usynced);
+      console.log(`${label}: layer-inventory counts synced.`);
+    } else {
+      console.log(`${label}: layer-inventory already in sync.`);
+    }
   }
 }
 
