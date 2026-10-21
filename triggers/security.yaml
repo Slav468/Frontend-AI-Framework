@@ -22,6 +22,7 @@ include:
     - security/secure-error-handling
     - security/rate-limiting
     - security/oauth-oidc
+    - security/oauth-security
     - security/dependency-scanning
     - security/secure-session
     - security/client-side-logic

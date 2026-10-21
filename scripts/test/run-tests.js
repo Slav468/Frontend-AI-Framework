@@ -4183,6 +4183,29 @@ test('P10 security audit flags a real shell:true in code, not a comment or a doc
   assert.deepEqual(shell, ['real.js'], 'only the real code usage is flagged');
 });
 
+// A directory exclusion must be matched by its repository-relative path, not
+// by its last path segment: the evaluation results live in `docs/evals/results`,
+// so a name-only comparison never fired and the generated results were scanned
+// as if they were source. A sibling that merely shares the leaf name must stay
+// in scope — otherwise the fix would silently widen the exclusion.
+test('P10 security audit excludes a nested directory by path, not by name', () => {
+  const root = makeTmp();
+  // Assembled from parts: a literal secret in this file would be a finding
+  // against the test suite itself, which is the very rule under test.
+  const secret = `const api${'Key'} = "${'sk_live_5f3a9c2d7e1b8a4c'}";\n`;
+  fs.mkdirSync(path.join(root, 'docs', 'evals', 'results'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'docs', 'evals', 'fixtures'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'evals', 'results'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'docs', 'evals', 'results', 'EVAL-04.md'), secret);
+  fs.writeFileSync(path.join(root, 'evals', 'results', 'EVAL-04.md'), secret);
+  fs.writeFileSync(path.join(root, 'docs', 'evals', 'fixtures', 'EVAL-04.md'), secret);
+  const r = securityAudit.audit(root);
+  const leaked = r.findings.filter(x => x.rule === 'GENERIC_SECRET_ASSIGNMENT').map(x => x.file);
+  assert.deepEqual(leaked, [path.join('docs', 'evals', 'fixtures', 'EVAL-04.md')],
+    'only the excluded result directories are skipped');
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
 test('P10 hardening commands are wired in package scripts', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   for (const name of ['resources:check', 'security:audit', 'integration', 'hardening:audit']) {

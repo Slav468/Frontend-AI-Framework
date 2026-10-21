@@ -4,24 +4,36 @@ const fs = require('fs');
 const path = require('path');
 const policyIndex = require('./policy-index');
 const ROOT = path.resolve(__dirname, '..');
-const SKIP = new Set(['.git', 'node_modules', 'coverage', 'evals/results']);
+// Directory names that are never scanned, whatever their depth.
+const SKIP = new Set(['.git', 'node_modules', 'coverage']);
+// Repository-relative directory paths that are never scanned. The evaluation
+// results live in `docs/evals/results`; a name-only comparison looks for a
+// top-level `evals` directory that does not exist, so the exclusion was dead
+// and the generated results were scanned like any other source. The path is
+// matched relative to the audited root, normalized to forward slashes so the
+// same entry works on Windows and POSIX.
+const SKIP_PATHS = new Set(['evals/results', 'docs/evals/results']);
 const TEXT_EXT = new Set(['.js','.json','.md','.yaml','.yml','.txt','.sh','.mjs','.cjs']);
 const patterns = [
   { id:'PRIVATE_KEY', re:/-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/ },
   { id:'AWS_ACCESS_KEY', re:/\bAKIA[0-9A-Z]{16}\b/ },
   { id:'GENERIC_SECRET_ASSIGNMENT', re:/\b(?:api[_-]?key|secret|token|password)\s*[:=]\s*["'][^"']{12,}["']/i }
 ];
-function walk(dir, out=[]) {
+function walk(root, dir, out=[]) {
   for (const name of fs.readdirSync(dir)) {
     if (SKIP.has(name)) continue;
     const p = path.join(dir,name); const st = fs.statSync(p);
-    if (st.isDirectory()) walk(p,out); else if (TEXT_EXT.has(path.extname(name))) out.push(p);
+    if (st.isDirectory()) {
+      const rel = path.relative(root, p).split(path.sep).join('/');
+      if (SKIP_PATHS.has(rel)) continue;
+      walk(root, p, out);
+    } else if (TEXT_EXT.has(path.extname(name))) out.push(p);
   }
   return out;
 }
 function audit(root=ROOT) {
   const findings=[];
-  for (const file of walk(root)) {
+  for (const file of walk(root, root)) {
     const rel=path.relative(root,file); let text;
     try { text=fs.readFileSync(file,'utf8'); } catch { continue; }
     for (const p of patterns) {

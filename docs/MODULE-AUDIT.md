@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 153    |
-| total lines                               | 22 657 |
+| total lines                               | 22 669 |
 | npm entry points                          | 91     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1291,7 +1291,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 14850 lines
+### Core and validators — 97 modules, 14862 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1365,7 +1365,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `config-adapter-copilot.js`    | 45    | library | —                         |
 | `risk.js`                      | 44    | entry   | risk                      |
 | `config-adapter-registry.js`   | 42    | library | —                         |
-| `security-audit.js`            | 50    | entry   | security:audit            |
+| `security-audit.js`            | 62    | entry   | security:audit            |
 | `dependency-intel.js`          | 41    | entry   | dependencies:intel        |
 | `faif-cli.js`                  | 41    | entry   | faif                      |
 | `security-review-preflight.js` | 41    | entry   | security:review-preflight |

@@ -27,22 +27,22 @@ When a user types rapidly, each keystroke triggers a network request. The last r
 ```javascript
 let searchSequence = 0;
 function search(query) {
-	searchSequence++;
-	const controller = new AbortController();
+  searchSequence++;
+  const controller = new AbortController();
 
-	fetch(`/api/search?q=${query}`, { signal: controller.signal })
-		.then((res) => res.json())
-		.then((data) => {
-			if (data.sequence !== searchSequence) return; // stale response
-			renderResults(data.items);
-		})
-		.catch((err) => {
-			if (err.name !== 'AbortError') console.error(err);
-		});
+  fetch(`/api/search?q=${query}`, { signal: controller.signal })
+    .then((res) => res.json())
+    .then((data) => {
+      if (data.sequence !== searchSequence) return; // stale response
+      renderResults(data.items);
+    })
+    .catch((err) => {
+      if (err.name !== 'AbortError') console.error(err);
+    });
 
-	// Cancel previous request on next keystroke
-	previousController?.abort();
-	previousController = controller;
+  // Cancel previous request on next keystroke
+  previousController?.abort();
+  previousController = controller;
 }
 ```
 
@@ -57,23 +57,23 @@ When a component mounts, fetches data, and then remounts (e.g., route change), t
 
 ```javascript
 useEffect(() => {
-	let mounted = true;
-	let sequence = 0;
+  let mounted = true;
+  let sequence = 0;
 
-	async function loadData() {
-		sequence++;
-		const result = await fetchData(id);
-		if (mounted && sequence === result.sequence) {
-			setState(result.data);
-		}
-	}
+  async function loadData() {
+    sequence++;
+    const result = await fetchData(id);
+    if (mounted && sequence === result.sequence) {
+      setState(result.data);
+    }
+  }
 
-	loadData();
+  loadData();
 
-	return () => {
-		mounted = false;
-		abortController?.abort();
-	};
+  return () => {
+    mounted = false;
+    abortController?.abort();
+  };
 }, [id]);
 ```
 
@@ -89,14 +89,14 @@ When two fetches depend on each other's data but are started simultaneously.
 
 ```javascript
 useEffect(() => {
-	async function fetchDataA() {
-		const resultA = await fetch('/api/data-a');
-		const resultB = await fetch('/api/data-b', {
-			headers: { 'X-Dependency': resultA.text }
-		});
-		setResults({ a: resultA, b: resultB });
-	}
-	fetchDataA();
+  async function fetchDataA() {
+    const resultA = await fetch('/api/data-a');
+    const resultB = await fetch('/api/data-b', {
+      headers: { 'X-Dependency': resultA.text }
+    });
+    setResults({ a: resultA, b: resultB });
+  }
+  fetchDataA();
 }, [id]);
 ```
 
