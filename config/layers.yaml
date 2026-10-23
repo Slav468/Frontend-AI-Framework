@@ -1,0 +1,14 @@
+---
+name: Skill Layers (Tiers)
+description: The tier system defines scope and priority of skills. `core` = always available, `extended` = advanced/specialized, `all` = everything.
+tiers:
+  - name: core
+    description: Always loaded for any non-trivial task in this domain. Basic building blocks and defaults.
+    includes: [design-aesthetics, color-theme-design, typography-choices, ui/design-aesthetics]
+  - name: extended
+    description: Advanced and specialized skills. Loaded when the task deepens into a domain.
+    includes: [ui/accessibility-audit, ui/ui-review, ui/responsive-review, ui/spacing-review, ui/typography-review, ui/ux-improvement, ui/loading-states]
+  - name: all
+    description: Everything. Used for full-project audits, migrations and large tasks.
+    includes: [all skills above + react/*, nextjs/*, testing/*, performance/*, security/*, quality/*, automation/*, documents/*, architecture/*, api/*, behavior/*, debugging/*, git/*, planning/*, ui/*]
+---
