@@ -5,82 +5,56 @@ tier: core
 tags:
   - accessibility
   - testing
+category: accessibility
+allowed-tools: [browser-use, cline]
+composes: [rules/*/a11y.yml]
+requires: [rules/*/keyboard.yml]
+anti-patterns:
+  - Do NOT rely on automated tools alone — axe/Lighthouse catch ~30-40% of barriers; manual testing is essential for focus traps, screen reader issues, and logical reading order
+  - Do NOT run axe and claim WCAG compliance — automated tools cannot detect logical reading order, meaningful announcements, or focus management
+  - Do NOT skip screen reader testing — some barriers are only detectable with assistive technology (NVDA, VoiceOver, TalkBack)
+  - Do NOT ignore keyboard-only testing — unplug the mouse and tab through the entire flow to verify focus management
+  - Do NOT forget reduced-motion testing — enable prefers-reduced-motion in OS settings to catch vestibular triggers
 ---
 
 # Accessibility Testing
 
-Automated tools catch ~30–40% of barriers. The rest — focus traps, meaningless announcements, logical reading order — needs a human with a keyboard and a screen reader.
+Verifies accessibility mechanically (axe/Lighthouse) and manually (keyboard-only, screen reader, zoom) — one does not substitute for the other.
 
 ## When To Use
 
-- Before merging any UI change.
-- As part of the definition of done for accessibility tickets.
+- When evaluating accessibility of existing UI components
+- Before releasing new components or features
+- During code reviews for UI changes
+- As part of Definition of Done for accessibility-focused tasks
 
-## Method
+## Procedure
 
-### 1. Automated layer (axe / Lighthouse)
-
-- Run `axe-core` (see `snippets/testing/axe-playwright.ts`) on the rendered page — catches missing labels, contrast failures, duplicate IDs, landmark issues.
-- Run Lighthouse accessibility audit for a broader scan.
-- Automated results are findings, not proof of compliance: "axe passes" does not mean accessible.
-
-### 2. Keyboard-only manual test
-
-- Unplug the mouse. Tab through the entire flow.
-- Verify: every interactive element reachable, focus visible, focus order matches visual order, no traps (custom modals close on `Esc`, focus returns on close).
-- Verify skip link works and is the first focusable item.
-
-### 3. Screen reader test
-
-- Test with at least one screen reader: NVDA (Windows), VoiceOver (macOS/iOS), or TalkBack (Android).
-- Verify: page title announces, landmarks announced, custom widgets announce role/state, dynamic updates announced via `aria-live`, alt text read for informative images.
-- Verify error announcements use `role="alert"` and are not lost.
-
-### 4. Zoom and contrast
-
-- Zoom to 200% — no content loss, no horizontal scroll, no overlap.
-- Verify contrast visually, not just with a tool (tools miss gradient backgrounds and text-over-image cases).
-
-### 5. Reduce motion
-
-- Enable `prefers-reduced-motion` in OS settings — animations pause or reduce, no vestibular triggers.
-
-## Examples
-
-### axe-playwright snippet
-
-```ts
-import { AxeBuilder } from '@axe-core/playwright';
-import { test, expect } from '@playwright/test';
-
-test('homepage meets WCAG', async ({ page }) => {
-  await page.goto('/');
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
-});
-```
-
-### Screen reader announcement (assertive for errors)
-
-```tsx
-<div role="alert" aria-live="assertive" className="sr-only">
-  {errorMessage}
-</div>
-```
-
-## Checkpoints
-
-- [ ] axe + Lighthouse run with zero violations on the changed route.
-- [ ] Full keyboard-only pass completed end-to-end.
-- [ ] Screen reader tested with at least one AT (NVDA / VoiceOver / TalkBack).
-- [ ] Zoom to 200% verified; no content loss.
-- [ ] `prefers-reduced-motion` respected.
+1. Run automated accessibility scan with axe/Lighthouse
+2. Review automated report for known issues and false positives
+3. Perform manual keyboard-only navigation (tab through entire flow)
+4. Test with screen reader (NVDA, VoiceOver, or TalkBack)
+5. Verify color contrast meets WCAG AA standards
+6. Check focus management and logical reading order
+7. Test with reduced-motion settings enabled
+8. Document findings and track resolution
 
 ## Done-when
 
-- Automated and manual testing both pass, with findings severity-rated per `skills/quality/accessibility-review.md`.
+- [ ] Automated axe scan passes with no critical violations
+- [ ] Manual keyboard navigation works without getting stuck
+- [ ] Screen reader can announce all meaningful content and interactive elements
+- [ ] Color contrast ratio meets WCAG AA for all text and UI components
+- [ ] Focus order is logical and follows DOM order
+- [ ] Reduced-motion mode gracefully degrades animations without breaking functionality
+- [ ] Findings from automated scan are addressed or explicitly accepted
 
-## See also
+## Guardrails
 
-- `skills/accessibility/implementation.md` — how to build accessible UI.
-- `skills/quality/accessibility-review.md` — review findings and severity ratings.
+- DO NOT rely on automated tools alone — they catch ~30-40% of barriers; manual testing is essential
+- DO perform screen reader testing with actual assistive technology before claiming WCAG compliance
+- DO unplug the mouse and tab through the entire flow to verify keyboard-only access
+- DO NOT run axe and claim WCAG compliance — automated tools cannot detect logical reading order, meaningful announcements, or focus management
+- DO test with OS reduced-motion settings enabled to catch vestibular triggers
+- DO NOT skip keyboard-only testing — some barriers are only detectable without a mouse
+- DO document all findings and track resolution status in your issue tracker

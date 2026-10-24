@@ -7,6 +7,8 @@ tags:
   - javascript
   - typescript
   - node
+category: security
+allowed-tools: [browser-use, cline]
 ---
 
 # Secure Error Handling

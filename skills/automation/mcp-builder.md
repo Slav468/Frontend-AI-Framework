@@ -73,66 +73,66 @@ Build Model Context Protocol (MCP) servers that expose tools, resources, and pro
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import {
-	CallToolRequestSchema,
-	ListToolsRequestSchema,
+  CallToolRequestSchema,
+  ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 
 const server = new Server(
-	{ name: 'my-mcp-server', version: '1.0.0' },
-	{ capabilities: { tools: {}, resources: {}, prompts: {} } },
+  { name: 'my-mcp-server', version: '1.0.0' },
+  { capabilities: { tools: {}, resources: {}, prompts: {} } },
 );
 
 // Tool definitions
 server.setRequestHandler(ListToolsRequestSchema, async () => ({
-	tools: [
-		{
-			name: 'get_user',
-			description: 'Retrieve user by ID',
-			inputSchema: {
-				type: 'object',
-				properties: { userId: { type: 'string', format: 'uuid' } },
-				required: ['userId'],
-			},
-		},
-		{
-			name: 'create_order',
-			description: 'Create a new order',
-			inputSchema: {
-				type: 'object',
-				properties: {
-					userId: { type: 'string' },
-					items: {
-						type: 'array',
-						items: {
-							type: 'object',
-							properties: {
-								productId: { type: 'string' },
-								qty: { type: 'number' },
-							},
-						},
-					},
-				},
-				required: ['userId', 'items'],
-			},
-		},
-	],
+  tools: [
+    {
+      name: 'get_user',
+      description: 'Retrieve user by ID',
+      inputSchema: {
+        type: 'object',
+        properties: { userId: { type: 'string', format: 'uuid' } },
+        required: ['userId'],
+      },
+    },
+    {
+      name: 'create_order',
+      description: 'Create a new order',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          userId: { type: 'string' },
+          items: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                productId: { type: 'string' },
+                qty: { type: 'number' },
+              },
+            },
+          },
+        },
+        required: ['userId', 'items'],
+      },
+    },
+  ],
 }));
 
 // Tool handlers
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
-	switch (request.params.name) {
-		case 'get_user':
-			return await handleGetUser(request.params.arguments);
-		case 'create_order':
-			return await handleCreateOrder(request.params.arguments);
-		default:
-			throw new Error(`Unknown tool: ${request.params.name}`);
-	}
+  switch (request.params.name) {
+    case 'get_user':
+      return await handleGetUser(request.params.arguments);
+    case 'create_order':
+      return await handleCreateOrder(request.params.arguments);
+    default:
+      throw new Error(`Unknown tool: ${request.params.name}`);
+  }
 });
 
 async function handleGetUser(args: { userId: string }) {
-	const user = await internalApi.getUser(args.userId);
-	return { content: [{ type: 'text', text: JSON.stringify(user, null, 2) }] };
+  const user = await internalApi.getUser(args.userId);
+  return { content: [{ type: 'text', text: JSON.stringify(user, null, 2) }] };
 }
 
 const transport = new StdioServerTransport();

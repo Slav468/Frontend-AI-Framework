@@ -1,8 +1,14 @@
 ---
 name: Api Migration
 description: Migrate an existing integration to a new client/transport/version without breaking callers — strangler order, dual-run checks, rollback plan.
+tier: core
 tags:
   - api
+category: api
+allowed-tools: [browser-use, cline]
+composes: [rules/*/api.yml]
+requires: [rules/*/general.yml]
+anti-patterns:
 ---
 
 # Api Migration

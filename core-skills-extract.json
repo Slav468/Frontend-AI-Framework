@@ -1,0 +1,1234 @@
+[
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\accessibility\\implementation.md",
+    "name": "Accessibility Implementation",
+    "description": "Build accessible UI from markup up — semantic HTML, ARIA only as patch, keyboard focus, color contrast, skip links, live regions — verified against WCAG.",
+    "tags": [
+      "accessibility"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\accessibility\\testing.md",
+    "name": "Accessibility Testing",
+    "description": "Verify accessibility mechanically (axe/Lighthouse) and manually (keyboard-only, screen reader, zoom) — one does not substitute for the other.",
+    "tags": [
+      "accessibility",
+      "testing"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\api\\caching.md",
+    "name": "Skill: Implement API-Layer Caching",
+    "description": "Cache API responses with correct keys, TTLs, and",
+    "tags": [
+      "api"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\api\\error-normalization.md",
+    "name": "Error Normalization",
+    "description": "Design the error taxonomy for an integration — transport vs validation vs business vs auth errors — and normalize them once so the UI never parses raw",
+    "tags": [
+      "api"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\api\\mcp-builder.md",
+    "name": "MCP Builder",
+    "description": "Builds Model Context Protocol (MCP) servers and clients. Defines context, prompts, and tool integration for AI agent communication and system integration.",
+    "tags": [
+      "mcp",
+      "ai-agents",
+      "backend",
+      "protocol"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\api\\supabase-postgres-best-practices.md",
+    "name": "Supabase Postgres Best Practices",
+    "description": "Follows best practices for using Supabase Postgres — Row Level Security policies, migrations, branching workflow, and connection pooling. Ensures secure and scalable database access for frontend applications.",
+    "tags": [
+      "supabase",
+      "postgres",
+      "database",
+      "best-practices"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\architecture\\analyze-project.md",
+    "name": "Analyze Project",
+    "description": "Build a verified map of an unfamiliar codebase — stack, structure, conventions, entry points, gotchas — recorded into context files so the next task starts",
+    "tags": [
+      "architecture"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\architecture\\architecture-review.md",
+    "name": "Architecture Review",
+    "description": "Review a changeset or system for structural health — layering, boundaries, dependency direction, duplication across modules — with severity-rated, actionable",
+    "tags": [
+      "architecture"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\architecture\\codebase-design.md",
+    "name": "Codebase Design",
+    "description": "Evaluates the overall architecture of a codebase — module boundaries, dependency direction, layering, and separation of concerns. Identifies architectural issues and suggests improvements for better maintainability.",
+    "tags": [
+      "architecture",
+      "design",
+      "maintainability"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\architecture\\create-feature.md",
+    "name": "Create Feature",
+    "description": "Scaffold a feature end-to-end as the project structures features — folder per convention, typed data layer, four UI states, tests — following the",
+    "tags": [
+      "architecture"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\architecture\\dependency-review.md",
+    "name": "Dependency Review",
+    "description": "Audit what the change pulls in — new packages, deep imports, version drift, dead dependencies — before they harden into architecture.",
+    "tags": [
+      "architecture"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\architecture\\dependency-upgrade.md",
+    "name": "Dependency Upgrade",
+    "description": "Upgrade dependencies in groups with peer-conflict triage — never blind latest, never force-masked resolution.",
+    "tags": [
+      "dependencies",
+      "workflow"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\architecture\\domain-modeling.md",
+    "name": "Domain Modeling",
+    "description": "Designs and validates data models and domain structures. Ensures types, relationships, and business rules are sound and represent the problem domain accurately without duplication or inconsistency.",
+    "tags": [
+      "domain-modeling",
+      "types",
+      "design"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\architecture\\folder-structure-review.md",
+    "name": "Folder Structure Review",
+    "description": "Audit where code lives vs what it does — misnamed/misplaced files, orphan files, structure drift between features — and propose the minimal re-sorting.",
+    "tags": [
+      "architecture"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\architecture\\implement.md",
+    "name": "Implement",
+    "description": "Helps translate a design or specification into working code. Provides implementation guidance, component structure, and ensures the code follows team conventions and best practices.",
+    "tags": [
+      "implementation",
+      "coding",
+      "development"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\architecture\\prototype.md",
+    "name": "Prototype",
+    "description": "Quickly scaffolds a proof-of-concept or minimum viable implementation. Helps validate ideas and approaches before committing to full implementation, with documented starting points and known limitations.",
+    "tags": [
+      "prototype",
+      "proof-of-concept",
+      "experimentation"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\architecture\\subagent-driven-development.md",
+    "name": "Sub-agent Driven Development",
+    "description": "Coordinates multiple AI agents working on the same codebase — task distribution, boundary setting, and integration patterns for sub-agent architectures.",
+    "tags": [
+      "sub-agents",
+      "distributed",
+      "architecture"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\architecture\\technical-debt.md",
+    "name": "Technical Debt",
+    "description": "Register, triage and pay down technical debt deliberately — a ledger with interest rates, not a guilt list; every debt item names its future cost and paydown",
+    "tags": [
+      "architecture"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\behavior\\brainstorming.md",
+    "name": "Brainstorming",
+    "description": "Facilitates creative thinking and idea generation for projects. Helps teams explore multiple solutions, approaches, and design directions before committing to a specific path.",
+    "tags": [
+      "brainstorming",
+      "ideation",
+      "creativity"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\behavior\\executing-plans.md",
+    "name": "Executing Plans",
+    "description": "Executes a previously created plan or task list. Tracks progress, manages state, and ensures all steps are completed as defined in the planning phase.",
+    "tags": [
+      "execution",
+      "task-management",
+      "progress-tracking"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\behavior\\grill-me.md",
+    "name": "Grill Me",
+    "description": "Asks precise questions and validates ideas for weak points. Useful before starting a project when you need to clarify goals, requirements, and risks. The skill helps you see unclear requirements, risks, and unnecessary assumptions before you waste time and money. Particularly valuable before project start: you can verify your vision upfront.",
+    "tags": [
+      "planning",
+      "validation",
+      "risk-assessment",
+      "requirements"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\behavior\\incremental-delivery.md",
+    "name": "Incremental Delivery",
+    "description": "Ship the smallest valuable slice, get feedback, iterate — never build more than the next step needs.",
+    "tags": [
+      "behavior",
+      "process"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\behavior\\test-driven.md",
+    "name": "Test-Driven Development",
+    "description": "Write the failing test first, make it pass, refactor — the cycle that keeps code correct and design clean. Emphasizes testing as a design methodology with anti-patterns checkpoints and done-when criteria.",
+    "tags": [
+      "behavior",
+      "testing",
+      "tdd"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\behavior\\writing-plans.md",
+    "name": "Writing Plans",
+    "description": "Writes structured project plans and task breakdowns for AI agent execution. Defines goals, sub-tasks, dependencies, and acceptance criteria so work can be executed systematically.",
+    "tags": [
+      "planning",
+      "organization",
+      "task-breakdown"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\context\\decision-making.md",
+    "name": "Architectural Decision Making",
+    "description": "Make and record architectural decisions with ADRs — context, options, trade-offs, and consequences explicit, never implicit.",
+    "tags": [
+      "context",
+      "architecture"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\context\\find-skills.md",
+    "name": "Find Skills",
+    "description": "Find ready-made AI skills for your task and show the installation command. First run the skill if the AI agent can't do something and you don't know the tool name. Describe the task in simple words -- the skill will suggest a suitable tool and installation command. Good for the first step when you don't know the name of the needed extension.",
+    "tags": [
+      "search",
+      "discovery",
+      "installation",
+      "tool-finding"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\context\\grill-with-docs.md",
+    "name": "Grill With Docs",
+    "description": "Verifies your plan against project documents and code. Finds contradictions and omissions before the AI agent starts work. Pass the skill your plan and project materials. The skill will show where the plan diverges from facts and what's missing in it. Particularly useful before long tasks with multiple stages.",
+    "tags": [
+      "verification",
+      "plan-review",
+      "documentation",
+      "consistency"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\context\\handoff.md",
+    "name": "Handoff",
+    "description": "Documents and manages task handoffs between AI agents or between human and AI. Ensures context, goals, and requirements are clearly transferred so work can continue seamlessly.",
+    "tags": [
+      "handoff",
+      "delegation",
+      "context-transfer"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\context\\project-analysis.md",
+    "name": "Project Analysis",
+    "description": "Rapidly understand an unknown codebase — stack, structure, conventions, dependencies, test setup, and architectural patterns.",
+    "tags": [
+      "context",
+      "analysis"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\context\\research.md",
+    "name": "Research",
+    "description": "Investigates a topic, technology, or problem and summarizes findings. Helps AI agents gather information from docs, articles, and resources to make informed decisions about implementation approach.",
+    "tags": [
+      "research",
+      "investigation",
+      "information-gathering"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\context\\sync.md",
+    "name": "Context Synchronization",
+    "description": "Keep project context (stack, decisions, conventions) current — update when stack changes, decisions are made, or conventions drift.",
+    "tags": [
+      "context"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\context\\to-spec.md",
+    "name": "To Spec",
+    "description": "Translates a task description or requirements into a formal specification. Helps clarify what needs to be built, with acceptance criteria and defined boundaries so the AI agent has a clear scope.",
+    "tags": [
+      "specification",
+      "requirements",
+      "clarification"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\context\\to-tickets.md",
+    "name": "To Tickets",
+    "description": "Translates task requirements into issue tracker entries. Creates well-formed bug reports or feature requests with clear descriptions, acceptance criteria, and labels for the project management system.",
+    "tags": [
+      "tickets",
+      "issue-management",
+      "project-planning"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\context\\wayfinder.md",
+    "name": "Wayfinder",
+    "description": "Helps navigate an unfamiliar codebase or project structure. Identifies entry points, key modules, and conventions so the AI agent can quickly understand where to make changes.",
+    "tags": [
+      "navigation",
+      "code-exploration",
+      "unfamiliar-codebase"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\debugging\\bug-investigation.md",
+    "name": "Bug Investigation",
+    "description": "Triage a focused frontend bug — reproduce reliably, narrow scope by bisect, and route to the right specialist debug skill.",
+    "tags": [
+      "debugging"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\debugging\\build-debug.md",
+    "name": "Build Debug",
+    "description": "Diagnose build, bundle, and CI-only failures — env diff, lockfile, circular imports, and bundle evidence.",
+    "tags": [
+      "debugging"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\debugging\\debug-process.md",
+    "name": "General Debugging Process",
+    "description": "Run the universal bug loop — reproduce, isolate, hypothesize,",
+    "tags": [
+      "debugging"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\debugging\\diagnosing-bugs.md",
+    "name": "Diagnosing Bugs",
+    "description": "Identifies and helps debug issues in code — uses error messages, stack traces, and logs to find the root cause and suggests fixes. Particularly useful when AI agent encounters unfamiliar error patterns.",
+    "tags": [
+      "debugging",
+      "troubleshooting",
+      "error-analysis"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\debugging\\memory-leak-debug.md",
+    "name": "Memory Leak Debug",
+    "description": "Diagnose frontend memory growth — heap snapshot comparison, detached nodes, listeners, timers, and subscriptions.",
+    "tags": [
+      "debugging"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\debugging\\network-debug.md",
+    "name": "Network Debug",
+    "description": "Diagnose failed or wrong frontend network traffic — request, response, timing, cache, and race conditions with Network-panel evidence.",
+    "tags": [
+      "debugging"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\debugging\\performance-debug.md",
+    "name": "Debug a Performance Issue",
+    "description": "Profile first, fix the measured bottleneck, re-profile —",
+    "tags": [
+      "debugging"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\debugging\\regression-analysis.md",
+    "name": "Regression Analysis",
+    "description": "Find the change that broke working behavior — git bisect, release diff, and the missing guard test.",
+    "tags": [
+      "debugging"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\debugging\\render-debug.md",
+    "name": "Render Debug",
+    "description": "Diagnose wrong output or excessive React re-renders — profiler evidence, memoization, keys, and effect dependencies.",
+    "tags": [
+      "debugging"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\debugging\\root-cause-analysis.md",
+    "name": "Root Cause Analysis",
+    "description": "Prove the real cause behind a symptom chain — hypothesis tests, evidence ladder, and 5-whys before any fix.",
+    "tags": [
+      "debugging"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\debugging\\systematic-debugging.md",
+    "name": "Systematic Debugging",
+    "description": "Uses a structured, 4-phase approach to debug — hypothesizes causes, validates with tests, methodically eliminates possibilities, and verifies the fix. Documented debugging process with severity ratings and checklists.",
+    "tags": [
+      "debugging",
+      "methodology",
+      "systematic"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\design\\brandkit.md",
+    "name": "Brand Kit",
+    "description": "Defines and maintains a brand's visual identity — logo, color palette, typography, and visual assets. Ensures consistency across all touchpoints and materials.",
+    "tags": [
+      "brand",
+      "design",
+      "identity",
+      "visual-assets"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\design\\design-taste-frontend.md",
+    "name": "Design Taste Frontend",
+    "description": "Evaluates frontend design quality — visual hierarchy, spacing, typography, color usage, and component consistency. Helps develop design intuition and ensures UI decisions earn their complexity.",
+    "tags": [
+      "design",
+      "ui",
+      "typography",
+      "visual"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\design\\frontend-design.md",
+    "name": "Frontend Design",
+    "description": "Creates websites and interfaces with thoughtful visual design. Selects colors, fonts, and block layout, then writes ready code. The skill is not limited to markup. It selects colors, fonts, grid, and writes ready page code. Suitable for landing pages, cabinets, forms, and other product screens.",
+    "tags": [
+      "design",
+      "ui",
+      "visual",
+      "colors",
+      "typography",
+      "layout"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\design\\image-to-code.md",
+    "name": "Image to Code",
+    "description": "Converts design files (Figma, Sketch, etc.) to HTML/CSS/JSX code. Extracts measurements, colors, typography, and generates responsive code from design files.",
+    "tags": [
+      "design",
+      "figma",
+      "code-generation",
+      "handoff"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\design\\shadcn.md",
+    "name": "Shadcn",
+    "description": "Uses shadcn-ui components to build beautiful, accessible React applications. Leverages Radix UI primitives with Tailwind CSS for modern, responsive design patterns.",
+    "tags": [
+      "shadcn-ui",
+      "react",
+      "design",
+      "components"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\design\\ui-ux-pro-max.md",
+    "name": "UI UX Pro Max",
+    "description": "Creates professional UI/UX designs with advanced patterns and best practices. Covers complex layouts, interaction design, accessibility, and visual polish for premium product experiences.",
+    "tags": [
+      "ui",
+      "ux",
+      "design",
+      "professional"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\design\\web-design-guidelines.md",
+    "name": "Web Design Guidelines",
+    "description": "Provides a set of concrete design guidelines for the web — spacing systems, color palettes, typography scales, and component patterns. Helps maintain design consistency across pages and products.",
+    "tags": [
+      "design",
+      "guidelines",
+      "visual-design",
+      "consistency"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\forms\\multi-step.md",
+    "name": "Multi-Step Forms",
+    "description": "Build wizards and steppers — progress, per-step validation, state persistence, back navigation, completion — without losing user data.",
+    "tags": [
+      "forms",
+      "ui"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\forms\\patterns.md",
+    "name": "Form Patterns",
+    "description": "Reusable, accessible form patterns — native-first validation, error handling, keyboard flow, multi-step, autocomplete — beyond any single framework.",
+    "tags": [
+      "forms",
+      "html",
+      "accessibility"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\forms\\validation.md",
+    "name": "Form Validation",
+    "description": "Layered validation architecture — native attributes, constraint validation API, schema (zod/valibot), async rules, cross-field, server sync — each layer with single responsibility.",
+    "tags": [
+      "forms",
+      "validation"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\git\\git.md",
+    "name": "Git Workflow",
+    "description": "Hands-on git workflow — inspect repo state, follow commit/branch conventions, commit/rebase/merge/PR mechanics, pre-commit and pre-PR validation, diff review and report.",
+    "tags": [
+      "git",
+      "workflow"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\git\\rebase.md",
+    "name": "Git Rebase & History Hygiene",
+    "description": "Rebase, squash, fixup, amend and conflict resolution — safely rewriting your own unpushed history and merging without data loss.",
+    "tags": [
+      "git",
+      "rebase",
+      "merge",
+      "history"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\html\\accessibility.md",
+    "name": "HTML Accessibility",
+    "description": "Writing accessible HTML — semantic elements, landmark structure, heading hierarchy, labels, focus management, images and tables — before CSS or JavaScript.",
+    "tags": [
+      "html"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\html\\create-semantic-layout.md",
+    "name": "Create Semantic Layout",
+    "description": "Build page/section markup with correct semantic landmarks, heading hierarchy and media handling — no div-soup, verified by outline and keyboard.",
+    "tags": [
+      "html",
+      "ui"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\html\\forms-and-validation.md",
+    "name": "Forms And Validation",
+    "description": "Build HTML forms with labels, semantic types, native-then-JS validation, accessible errors and safe submit lifecycle.",
+    "tags": [
+      "html",
+      "forms"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\html\\native-interactive.md",
+    "name": "Native Interactive Elements",
+    "description": "Replace ARIA-div widgets with native HTML interactive elements — dialog, details, datalist, popover — getting keyboard, focus and semantics for free.",
+    "tags": [
+      "html",
+      "accessibility"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\javascript\\async-best-practices.md",
+    "name": "Async Best Practices",
+    "description": "Patterns for predictable, cancellable async code — AbortController scoping, throttling vs debouncing, parallel vs sequential execution, race-free state updates.",
+    "tags": [
+      "javascript"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\javascript\\browser-apis.md",
+    "name": "Browser Apis",
+    "description": "Use browser APIs deliberately — storage, observers, visibility, clipboard, geolocation — with permission checks, fallbacks and privacy in mind.",
+    "tags": [
+      "javascript"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\javascript\\browser-use.md",
+    "name": "Browser Use",
+    "description": "Uses the browser-use library to control a browser and perform actions like clicking, filling forms, and navigating. Enables AI agents to interact with web applications for testing, scraping, or automation.",
+    "tags": [
+      "browser",
+      "automation",
+      "javascript",
+      "testing"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\javascript\\dom-performance.md",
+    "name": "Dom Performance",
+    "description": "Keep DOM work cheap — event delegation, rAF batching, no layout thrashing, observers over polling — verified in the performance panel.",
+    "tags": [
+      "javascript",
+      "optimization"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\javascript\\error-handling.md",
+    "name": "Error Handling",
+    "description": "Strategies for robust error handling in JavaScript — expected vs unexpected errors, try/catch discipline, typed custom errors, unhandled-rejection and global handlers.",
+    "tags": [
+      "javascript"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\javascript\\security.md",
+    "name": "JavaScript Security",
+    "description": "Writing secure JavaScript — XSS sinks and safe sinks, CSP, allowlist validation, credential handling, open-redirect and CORS pitfalls in client code.",
+    "tags": [
+      "javascript",
+      "security"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\javascript\\testing.md",
+    "name": "JavaScript Testing",
+    "description": "Strategies for testing JavaScript — pyramid shape, behavior-named units, mocking only boundaries, isolation discipline, when snapshots help and when they hide bugs.",
+    "tags": [
+      "javascript",
+      "testing"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\javascript\\vanilla-patterns.md",
+    "name": "Vanilla Patterns",
+    "description": "Structure framework-free JS with modules, state and lifecycle patterns — event-driven code that stays testable and dependency-free.",
+    "tags": [
+      "javascript"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\markdown\\format-markdown.md",
+    "name": "Format Markdown",
+    "description": "Create and edit Markdown files so they render correctly everywhere — correct block spacing, headings, fences, lists, tables, links; find and fix broken",
+    "tags": [
+      "markdown",
+      "quality"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\optimization\\bundle-analysis.md",
+    "name": "Bundle Analysis",
+    "description": "Diagnose what the JS bundle actually contains and why — before cutting anything, measure; after cutting, re-measure.",
+    "tags": [
+      "optimization"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\optimization\\code-splitting.md",
+    "name": "Code Splitting",
+    "description": "Split the bundle along real usage boundaries — route-level first, heavy widgets second, dynamic imports with designed loading states — not random React.lazy",
+    "tags": [
+      "optimization"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\optimization\\images.md",
+    "name": "Optimize Images for Performance",
+    "description": "Deliver responsive modern-format images with reserved space",
+    "tags": [
+      "optimization"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\optimization\\lighthouse.md",
+    "name": "Improve Lighthouse Score",
+    "description": "Drive failing Lighthouse audits to green one at a time —",
+    "tags": [
+      "optimization"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\optimization\\network-optimization.md",
+    "name": "Network Optimization",
+    "description": "Cut request cost — batching, caching, compression, HTTP priorities, waterfalls — diagnosed from the network tab, fixed at the cause.",
+    "tags": [
+      "optimization"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\optimization\\performance-audit.md",
+    "name": "Performance Audit",
+    "description": "Audit performance measurement-first — profile, isolate the dominant bottleneck (bundle, network, render, images, fonts), fix it and prove the delta with",
+    "tags": [
+      "optimization"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\performance\\measurement.md",
+    "name": "Performance Measurement",
+    "description": "Establish a performance baseline — Core Web Vitals thresholds, lab + field measurement, and reproducible metrics before any optimization.",
+    "tags": [
+      "performance"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\performance\\profiling.md",
+    "name": "Performance Profiling",
+    "description": "Local profiling workflows for diagnosing slowness — Chrome DevTools Performance panel, Node.js --inspect, memory snapshots, and Lighthouse CI in local dev. Use before and after optimization to find the bottleneck.",
+    "tags": [
+      "performance",
+      "profiling",
+      "debugging"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\performance\\resource-optimization.md",
+    "name": "Resource Optimization",
+    "description": "Reduce payload and render-blocking cost — modern image formats, font loading strategy, CSS/JS delivery, third-party scripts — measured before and after.",
+    "tags": [
+      "performance"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\quality\\accessibility-review.md",
+    "name": "Accessibility Review",
+    "description": "Audit UI for WCAG-grade accessibility — semantics, keyboard, focus management, contrast, ARIA correctness, motion — with severity-rated findings and fixes.",
+    "tags": [
+      "quality",
+      "accessibility"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\quality\\code-review.md",
+    "name": "Code Review",
+    "description": "Reviews code changes for quality, readability, maintainability, and adherence to team conventions. Checks for best practices, potential bugs, and suggests improvements before merge.",
+    "tags": [
+      "code-quality",
+      "review",
+      "best-practices"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\quality\\consistency-review.md",
+    "name": "Consistency Review",
+    "description": "Review a changeset for consistency with the codebase — patterns, naming, structure, error handling — so the codebase stays one codebase, not many authors'",
+    "tags": [
+      "quality"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\quality\\dead-code-review.md",
+    "name": "Dead Code Review",
+    "description": "Find and remove unreachable, unused and commented-out code with evidence — every removal backed by a search, every \"maybe used\" case verified, not guessed.",
+    "tags": [
+      "quality"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\quality\\impeccable.md",
+    "name": "Impeccable",
+    "description": "Ensures code quality and adherence to conventions — linting, formatting, and style checks that go beyond basic validation to catch subtle issues and maintain high code standards.",
+    "tags": [
+      "quality",
+      "linting",
+      "formatting",
+      "standards"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\quality\\nextjs-review.md",
+    "name": "Next.js Review",
+    "description": "Review Next.js changes for framework correctness — server/client boundaries, caching semantics, metadata, route handlers — the bugs dev mode hides.",
+    "tags": [
+      "quality",
+      "nextjs"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\quality\\production-review.md",
+    "name": "Production-Readiness Review",
+    "description": "Gate a change before it ships — errors handled, secrets",
+    "tags": [
+      "quality"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\quality\\react-review.md",
+    "name": "React Review",
+    "description": "Review React changes for correctness bugs hooks/rules/state — the class of issues that compiles fine and breaks in the browser.",
+    "tags": [
+      "quality",
+      "react"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\quality\\scss-review.md",
+    "name": "SCSS Review",
+    "description": "Review style changes for cascade health — methodology conformance, specificity, token use, responsive consistency — before styles fossilize.",
+    "tags": [
+      "quality",
+      "scss"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\quality\\security-review.md",
+    "name": "Security Review",
+    "description": "Audit a changeset for web security defects — XSS vectors, exposed secrets, broken authz, unsafe data flows — with severity-rated, evidence-backed findings.",
+    "tags": [
+      "quality",
+      "security"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\quality\\seo-review.md",
+    "name": "SEO Review",
+    "description": "Review changes for SEO impact — indexability, renderability, metadata, structured data, crawl hygiene — from the crawler's point of view.",
+    "tags": [
+      "quality",
+      "seo"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\quality\\test-review.md",
+    "name": "Test Review",
+    "description": "Review tests for what actually protects the product — behavior coverage, resilient selectors, meaningful assertions, no false confidence from mocks.",
+    "tags": [
+      "quality",
+      "testing"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\quality\\triage.md",
+    "name": "Triage",
+    "description": "Evaluates and prioritizes tasks, bugs, or feature requests based on severity, impact, and effort. Helps triage incoming work and decide what to address first, what to defer, and what to discard.",
+    "tags": [
+      "triage",
+      "prioritization",
+      "workflow"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\quality\\typescript-review.md",
+    "name": "TypeScript Review",
+    "description": "Review type changes for honesty — no escapes, no lying types, boundaries validated, generics justified — types that match runtime reality.",
+    "tags": [
+      "quality",
+      "typescript"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\quality\\verification-before-completion.md",
+    "name": "Verification Before Completion",
+    "description": "Verifies work is complete before marking tasks done — checks all acceptance criteria, tests pass, and no loose ends remain. Quality gate before task completion.",
+    "tags": [
+      "verification",
+      "quality-gate",
+      "completion-check"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\react\\component-composition.md",
+    "name": "Component Composition",
+    "description": "Patterns for composing React/TSX components — render-prop children, slots, compound components, prop-drilling decisions, ref forwarding.",
+    "tags": [
+      "react"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\react\\design-tokens.md",
+    "name": "React Design Tokens",
+    "description": "Integrating design tokens with React — theme provider, type-safe token access, SCSS !default → CSS variable bridge, runtime theme switching.",
+    "tags": [
+      "react",
+      "scss"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\react\\jsx-security.md",
+    "name": "JSX Security",
+    "description": "Writing secure JSX/TSX — sanitized dangerouslySetInnerHTML, URL validation for links and images, form and credential hygiene in React apps.",
+    "tags": [
+      "react",
+      "security"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\react\\performance.md",
+    "name": "React Performance",
+    "description": "Optimize React with the compiler in mind — measure first, let the React Compiler auto-memoize, reach for manual memoization, virtualization and",
+    "tags": [
+      "react",
+      "performance"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\react\\styling.md",
+    "name": "React Styling",
+    "description": "Styling React components — CSS Modules discipline, className composition, dynamic styles via CSS variables, theming hooks, animation and responsive",
+    "tags": [
+      "react",
+      "scss"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\security\\client-side-logic.md",
+    "name": "Client-Side Logic Boundaries",
+    "description": "Never trust the browser — business rules, authorization, and security decisions run server-side; the client is a hostile runtime.",
+    "tags": [
+      "security",
+      "javascript",
+      "typescript",
+      "frontend"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\security\\dependency-scanning.md",
+    "name": "Dependency Vulnerability Scanning",
+    "description": "Continuously scan third-party dependencies for known vulnerabilities and block high/critical issues before merge.",
+    "tags": [
+      "security",
+      "supply-chain",
+      "dependencies",
+      "npm"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\security\\dom-and-js-hardening.md",
+    "name": "DOM and JavaScript Hardening",
+    "description": "Harden client-side code against XSS, prototype pollution, ReDoS, unsafe eval, and cross-origin messaging attacks.",
+    "tags": [
+      "security",
+      "javascript",
+      "typescript",
+      "frontend",
+      "dom"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\security\\oauth-oidc.md",
+    "name": "OAuth 2.0 / OIDC Integration",
+    "description": "Implement secure third-party authentication flows — authorization code with PKCE, state parameter, token handling, and logout.",
+    "tags": [
+      "security",
+      "auth",
+      "oauth",
+      "oidc",
+      "nextjs"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\security\\rate-limiting.md",
+    "name": "Rate Limiting",
+    "description": "Protect authentication, password reset, and mutation endpoints from brute-force and abuse with per-client and per-user limits.",
+    "tags": [
+      "security",
+      "api",
+      "nextjs",
+      "node"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\security\\secure-error-handling.md",
+    "name": "Secure Error Handling",
+    "description": "Prevent information leakage through error messages, stack traces, and unhandled exceptions; fail safely without exposing internals.",
+    "tags": [
+      "security",
+      "javascript",
+      "typescript",
+      "node"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\security\\secure-session.md",
+    "name": "Secure Session Management",
+    "description": "Harden cookie-based sessions — HttpOnly, Secure, SameSite, __Host- prefixes, short lifetimes, rotation, and invalidation.",
+    "tags": [
+      "security",
+      "session",
+      "cookies",
+      "auth"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\security\\session-lifecycle.md",
+    "name": "Session Lifecycle Management",
+    "description": "Secure session ID generation, entropy, fixation protection, timeouts, reauthentication, and session termination.",
+    "tags": [
+      "security",
+      "session",
+      "auth",
+      "cookies"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\seo\\content.md",
+    "name": "SEO Content Optimization",
+    "description": "Optimize page content for search engines and users — keyword targeting, content structure, E-E-A-T signals, freshness, internal linking, and content audits.",
+    "tags": [
+      "seo",
+      "content"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\seo\\copywriting.md",
+    "name": "Copywriting",
+    "description": "Creates compelling marketing copy and text content for web pages, ads, emails, and campaigns. Focuses on persuasion, clarity, engagement, and conversion with target audiences. Incorporates SEO best practices, audience analysis, and brand voice consistency. Draws from established copywriting frameworks and conversion-centered design principles.",
+    "tags": [
+      "copywriting",
+      "content",
+      "marketing",
+      "persuasion",
+      "seo"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\seo\\seo-audit.md",
+    "name": "SEO Audit",
+    "description": "Audits a website or page for SEO best practices — meta tags, headings, structure, readability, and technical factors. Identifies improvement opportunities to boost search engine rankings.",
+    "tags": [
+      "seo",
+      "audit",
+      "optimization",
+      "marketing"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\seo\\technical.md",
+    "name": "Technical SEO",
+    "description": "Make pages crawlable, renderable, and understandable by search engines — metadata, structured data, sitemap/robots, canonicals, mobile-friendly, JavaScript SEO.",
+    "tags": [
+      "seo"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\ui\\web-artifacts-builder.md",
+    "name": "Web Artifacts Builder",
+    "description": "Build elaborate multi-file frontend artifacts (React + Tailwind + shadcn/ui) and bundle them into a single self-contained HTML file. Use for complex artifacts with state, routing, or many components — not simple single-file demos.",
+    "tags": [
+      "ui",
+      "artifacts",
+      "meta-tags",
+      "optimization"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\testing\\component-testing.md",
+    "name": "Component Testing",
+    "description": "Test React components through user behavior with React Testing Library — queries by role/name, async interactions, and resisting testing-library",
+    "tags": [
+      "testing",
+      "react"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\testing\\mock-boundaries.md",
+    "name": "Mock Boundaries",
+    "description": "Mock only at the network/service boundary — with MSW or fetch mocks — and never mock what you're actually asserting. Keep mocks valid across refactors.",
+    "tags": [
+      "testing",
+      "api"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\testing\\test-strategy.md",
+    "name": "Test Strategy",
+    "description": "Decide what to test for a feature and in which layer — the right testing pyramid shape, coverage targets, and what not to test. Pair with",
+    "tags": [
+      "testing"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\testing\\webapp-testing.md",
+    "name": "Web App Testing",
+    "description": "Tests web applications — end-to-end testing, component testing, and UI verification. Uses Playwright, Cypress, or similar frameworks to validate functionality and user experience.",
+    "tags": [
+      "testing",
+      "end-to-end",
+      "e2e",
+      "quality"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\typescript\\create-types.md",
+    "name": "Create Types",
+    "description": "Design types for a domain — unions over booleans, derived over duplicated, minimal exports — types that make invalid states unrepresentable.",
+    "tags": [
+      "typescript"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\typescript\\design-generics.md",
+    "name": "Design Generics",
+    "description": "Write generics that earn their complexity — inference first, constraints where structure is relied on, defaults where sensible — and no single-use type",
+    "tags": [
+      "typescript"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\typescript\\docx.md",
+    "name": "DOCX",
+    "description": "Works with Microsoft Word documents (DOCX format) — creates, reads, and manipulates text documents. Useful for generating reports, letters, or documents from templates.",
+    "tags": [
+      "docx",
+      "word",
+      "documents",
+      "reports"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\typescript\\pdf.md",
+    "name": "PDF",
+    "description": "Works with PDF files — creates, reads, and manipulates PDF documents. Useful for generating reports, invoices, or documents from templates.",
+    "tags": [
+      "pdf",
+      "documents",
+      "reports",
+      "export"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\typescript\\ponytail.md",
+    "name": "Ponytail",
+    "description": "A utility or technique for managing JavaScript state or side effects. Name derived from the pattern of keeping related code together and manageable.",
+    "tags": [
+      "ponytail",
+      "javascript",
+      "state-management"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\typescript\\pptx.md",
+    "name": "PPTX",
+    "description": "Works with PowerPoint files (PPTX format) — creates, reads, and manipulates presentations. Useful for generating slide decks from data or templates.",
+    "tags": [
+      "pptx",
+      "powerpoint",
+      "presentations",
+      "documents"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\typescript\\remove-any.md",
+    "name": "Remove Any",
+    "description": "Eliminate `any` from real code — trace the true shape, use unknown + narrowing, or justify the remainder — without breaking the runtime the types pretend to",
+    "tags": [
+      "typescript"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\typescript\\runtime-validation.md",
+    "name": "Runtime Validation",
+    "description": "Validate external data at the boundary with a schema — API responses, URL params, storage, postMessage — and derive types from the schema so validation and",
+    "tags": [
+      "typescript"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\typescript\\skill-creator.md",
+    "name": "Skill Creator",
+    "description": "Generates boilerplate code for new skills or components. Provides project structure, template files, and initialization commands so new capabilities can be added quickly and consistently.",
+    "tags": [
+      "generator",
+      "boilerplate",
+      "scaffolding"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\typescript\\testing.md",
+    "name": "TypeScript Testing",
+    "description": "Type-safe testing in TypeScript — typed fixtures and mock factories, type-level tests with Expect/IsExact, async rejection assertions,",
+    "tags": [
+      "typescript",
+      "testing"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\typescript\\type-narrowing.md",
+    "name": "Type Narrowing",
+    "description": "Narrow TypeScript types soundly — type guards, exhaustiveness checks and discriminated unions — replacing assertions with proofs the compiler can verify.",
+    "tags": [
+      "typescript"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\typescript\\type-review.md",
+    "name": "Type Review",
+    "description": "Review TypeScript for real type safety — sound boundaries, honest types (no unsound casts), discriminated unions and generic usage that earns its complexity.",
+    "tags": [
+      "typescript"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\typescript\\type-safe-errors.md",
+    "name": "Type Safe Errors",
+    "description": "Type errors across the app — typed error classes, discriminated results, unknown catches — so error handling is checkable instead of string-matching",
+    "tags": [
+      "typescript"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\typescript\\typescript-debug.md",
+    "name": "Typescript Debug",
+    "description": "Debug type-level failures — unhelpful compiler errors, mystery inference, generic mismatches — by interrogating the types with the tools instead of casting",
+    "tags": [
+      "typescript",
+      "debugging"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\typescript\\utility-types.md",
+    "name": "Utility Types",
+    "description": "Use and compose built-in utility types (Pick, Omit, Partial, ReturnType, infer) to derive types instead of duplicating them — with the traps each one hides.",
+    "tags": [
+      "typescript"
+    ]
+  },
+  {
+    "file": "e:\\PROJECTS\\Frontend-AI-Framework\\skills\\typescript\\xlsx.md",
+    "name": "XLSX",
+    "description": "Works with Excel files (XLSX format) — creates, reads, and manipulates spreadsheets. Useful for generating reports, data analysis, or from templates.",
+    "tags": [
+      "xlsx",
+      "excel",
+      "spreadsheets",
+      "data"
+    ]
+  }
+]

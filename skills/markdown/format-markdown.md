@@ -76,10 +76,11 @@ Text.
 - Separate a list from the preceding paragraph with a blank line; otherwise
   items become part of that paragraph.
 
-```text
+```markdown
 Wrong (list glued to paragraph):
 
 Report:
+
 - item one;
 - item two.
 

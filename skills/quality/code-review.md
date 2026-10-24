@@ -1,59 +1,52 @@
 ---
 name: Code Review
-description: Conduct a structured code review — findings with severity and evidence, correctness/a11y/perf/security dimensions, no preference-driven nits and no edits.
+description: Reviews code changes for quality, readability, maintainability, and adherence to team conventions. Checks for best practices, potential bugs, and suggests improvements before merge.
 tier: core
 tags:
-  - quality
+  - code-quality
+  - review
+  - best-practices
+category: quality
+allowed-tools: [browser-use, cline]
 ---
 
 # Code Review
 
-Produce a review a senior engineer would sign: every finding is actionable,
-evidenced and prioritized; style preferences don't masquerade as issues.
+Reviews code changes for quality, readability, maintainability, and adherence to team conventions. Checks for best practices, potential bugs, and suggests improvements before merge.
 
 ## When To Use
 
-- Reviewing a diff/PR/changeset before merge.
-- Auditing an existing module for correctness and maintainability.
+- When submitting a pull request for team review
+- When evaluating a teammate's code changes
+- When onboarding a new team member to code quality standards
 
-## Method
+## Procedure
 
-1. Read the **task/goal first**, then the diff — judge changes against intent,
-   not against how you'd have written it.
-2. Skim structure → read hot paths line-by-line. Focus budget on: state
-   management, error handling, boundary (auth/validation) code, tests.
-3. Run the project's checks (`lint`, `typecheck`, tests) — anything they
-   catch is context, not a substitute for reading.
-
-## Finding categories (ordered by weight)
-
-- **Correctness**: unhandled states (loading/error/empty), race conditions,
-  stale closures, wrong dependency arrays, missing cleanup, off-by-one and
-  falsy traps (`0`, `""` treated as missing).
-- **Security/a11y** (see dedicated review skills): trust boundaries, focus
-  management, contrast, keyboard reachability.
-- **Design**: hidden coupling, duplicated logic that already exists elsewhere,
-  components doing three jobs, props that will sprout boolean flags.
-- **Tests**: do they assert *behavior* or implementation? Is the regression
-  this change could cause covered at all?
-- **Nits** (naming, order, formatting): batch at the end, mark explicitly as
-  optional. Never block a PR on them.
-
-## Report format
-
-- Per finding: `file:line` — severity (blocker / major / minor / nit) —
-  what breaks and when — concrete suggested fix.
-- Lead with what's good and why it's correct; reviews that only list faults
-  teach nothing about what to keep.
-- Do not edit code during a review task unless explicitly asked.
-
-## Checkpoints
-
-- Every finding has severity + evidence + remediation; nits separated.
-- Correctness, security, a11y, performance, test dimensions all visited.
-- Findings reference intent: would this code fail its actual requirement?
+1. Read the entire diff of the pull request
+2. Check for adherence to team coding conventions
+3. Look for potential bugs, edge cases, or security issues
+4. Verify that types are correct and complete
+5. Check for proper error handling and edge case coverage
+6. Ensure comments and documentation are updated
+7. Add constructive feedback and suggestions
 
 ## Done-when
 
-- The review gives a clear verdict (approve / request changes) where the
-  blockers, if fixed, are sufficient for merge.
+- [ ] All code follows team's coding conventions and style guide
+- [ ] Types are correct and complete (no new `any` types)
+- [ ] Error handling is thorough and covers edge cases
+- [ ] Performance impact is considered (no obvious regressions)
+- [ ] Accessibility basics are verified if UI changes are involved
+- [ ] Tests are updated or added if logic changes
+- [ ] Documentation is updated if API or public surface changes
+- [ ] No secret keys, tokens, or passwords are hardcoded
+
+## Guardrails
+
+- Do NOT approve a PR with unresolved nitpicks or minor issues
+- DO raise concerns about security-sensitive changes even if they seem minor
+- DO request changes if the implementation doesn't match the design specs
+- DO NOT request changes on style issues that can be auto-fixed by linters
+- DO add specific, actionable feedback rather than vague comments
+- DO NOT skip the review process — even urgent PRs deserve basic quality checks
+- DO maintain a respectful and constructive tone in all feedback

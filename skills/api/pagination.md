@@ -1,8 +1,14 @@
 ---
 name: Pagination
 description: Implement list pagination end-to-end — URL-driven page state, stable sorting, correct totals/edges, and back-button behavior that shows the same page.
+tier: core
 tags:
   - api
+category: api
+allowed-tools: [browser-use, cline]
+composes: [rules/*/api.yml]
+requires: [rules/*/react-query.yml]
+anti-patterns:
 ---
 
 # Pagination

@@ -5,6 +5,11 @@ exceptions.
 tier: core
 tags:
   - api
+category: api
+allowed-tools: [browser-use, cline]
+composes: [rules/*/api.yml]
+requires: [rules/*/general.yml]
+anti-patterns:
 ---
 
 # Error Normalization

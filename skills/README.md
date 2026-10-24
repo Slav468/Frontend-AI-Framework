@@ -18,6 +18,7 @@ This release contains 186 focused skills across 19 layers:
 - **optimization** (8) — Code-splitting, core-web-vitals, font-optimization, images, lighthouse, performance-audit, render-optimization
 - **performance** (2) — Measurement, resource-optimization
 - **quality** (12) — Code-review, consistency-review, dead-code-review, accessibility-review, nextjs-review, production-review, react-review, scss-review, security-review, seo-review, test-review, typescript-review
+- **anthropic** (6) — Claude API, Web Artifacts Builder, Skill Creator, Prompt Engineering, Streaming, API Integration
 - **react** (8) — Create-component, create-form, create-pagination, data-fetching, hooks, hmr, tsx-jsx-editing, testing
 - **scss** (7) — Css-review, flex-layout, grid-layout, modern-css, naming-methodology, responsive, variables
 - **security** (8) — Client-side-logic, dependency-scanning, dom-and-js-hardening, oauth-oidc, rate-limiting, secure-error-handling, secure-session, session-lifecycle
