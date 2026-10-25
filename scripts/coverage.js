@@ -37,7 +37,120 @@ const BUDGET_WARNING_RATIO = 0.80;
 
 // skill (relative, no ext) -> why it may stay unreachable by triggers
 const ORPHAN_ALLOWLIST = new Map([
-  // filled after the first report run — no silent exceptions
+  // skills available for explicit agent invocation (command, handoff, direct
+  // reference) but not trigger-routed — each entry has a reason.
+  // ---- anthropic ----
+  ['anthropic/anthropic-prompt-engineering', 'explicit invocation only — Claude prompt engineering patterns'],
+  ['anthropic/anthropic-streaming', 'explicit invocation only — Claude streaming response patterns'],
+
+  // ---- api ----
+  ['api/mcp-builder', 'explicit invocation only — MCP server tooling and scaffolding'],
+  ['api/supabase-postgres-best-practices', 'explicit invocation only — Supabase/Postgres security and schema patterns'],
+
+  // ---- architecture ----
+  ['architecture/codebase-design', 'explicit invocation only — codebase architecture evaluation'],
+  ['architecture/domain-modeling', 'explicit invocation only — domain modeling and bounded contexts'],
+  ['architecture/implement', 'explicit invocation only — implementation planning from design specs'],
+  ['architecture/improve-codebase-architecture', 'explicit invocation only — architecture refactoring guidance'],
+
+  // ---- automation ----
+  ['automation/agent-browser', 'explicit invocation only — agent-driven browser automation'],
+  ['automation/browser-use-qa', 'explicit invocation only — browser-use QA and testing workflows'],
+  ['automation/dispatching-parallel-agents', 'explicit invocation only — parallel agent dispatch orchestration'],
+  ['automation/executing-plans', 'explicit invocation only — plan-to-execution workflows'],
+  ['automation/find-skills', 'explicit invocation only — skill discovery automation'],
+  ['automation/lazy-dev-mode', 'explicit invocation only — lean development with minimal new code'],
+  ['automation/mcp-builder', 'explicit invocation only — MCP builder utilities and templates'],
+  ['automation/ponytail', 'explicit invocation only — CSS-in-JS styling tool (ponytail)'],
+  ['automation/prototype', 'explicit invocation only — rapid prototyping workflows'],
+  ['automation/remote-browser', 'explicit invocation only — remote cloud browser control'],
+  ['automation/skill-creator', 'explicit invocation only — custom skill creation tooling'],
+  ['automation/subagent-driven-development', 'explicit invocation only — subagent-driven development patterns'],
+
+  // ---- behavior ----
+  ['behavior/grill-me', 'explicit invocation only — interactive skill practice'],
+  ['behavior/tdd', 'explicit invocation only — test-driven development coaching'],
+  ['behavior/teach', 'explicit invocation only — concept explanation coaching'],
+
+  // ---- context ----
+  ['context/find-skills', 'explicit invocation only — skill discovery from task context'],
+  ['context/grill-with-docs', 'explicit invocation only — docs-based plan verification'],
+  ['context/handoff', 'explicit invocation only — context handoff between agents'],
+  ['context/research', 'explicit invocation only — research synthesis workflows'],
+  ['context/to-spec', 'explicit invocation only — requirements-to-spec conversion'],
+  ['context/to-tickets', 'explicit invocation only — spec-to-ticket breakdown'],
+  ['context/wayfinder', 'explicit invocation only — codebase navigation guidance'],
+
+  // ---- debugging ----
+  ['debugging/diagnosing-bugs', 'explicit invocation only — bug diagnosis methodology'],
+  ['debugging/diagnosing-superpowers', 'explicit invocation only — debugging capability assessment'],
+  ['debugging/systematic-debugging', 'explicit invocation only — systematic debugging process'],
+
+  // ---- design ----
+  ['design/brandkit', 'explicit invocation only — brand kit extraction and application'],
+  ['design/design-taste-frontend', 'explicit invocation only — frontend design evaluation'],
+  ['design/frontend-design', 'explicit invocation only — visual design guidance and principles'],
+  ['design/image-to-code', 'explicit invocation only — design image/screenshot to code conversion'],
+  ['design/shadcn', 'explicit invocation only — shadcn/ui component usage guidance'],
+  ['design/ui-ux-pro-max', 'explicit invocation only — advanced UI/UX design patterns'],
+  ['design/web-design-guidelines', 'explicit invocation only — web design standards and conventions'],
+
+  // ---- documents ----
+  ['documents/doc-coauthoring', 'explicit invocation only — document coauthoring workflows'],
+  ['documents/docx', 'explicit invocation only — DOCX generation and editing'],
+  ['documents/pdf', 'explicit invocation only — PDF processing and optimization'],
+  ['documents/pptx', 'explicit invocation only — PPTX presentation generation'],
+  ['documents/xlsx', 'explicit invocation only — XLSX spreadsheet generation'],
+
+  // ---- git ----
+  ['git/resolving-merge-conflicts', 'explicit invocation only — merge conflict resolution'],
+  ['git/using-git-worktrees', 'explicit invocation only — git worktree workflows'],
+
+  // ---- image ----
+  ['image/optimization', 'explicit invocation only — image optimization and delivery'],
+
+  // ---- javascript ----
+  ['javascript/algorithmic-art', 'explicit invocation only — generative art patterns'],
+
+  // ---- marketing ----
+  ['marketing/ab-testing', 'explicit invocation only — A/B testing analysis and setup'],
+  ['marketing/analytics', 'explicit invocation only — marketing analytics interpretation'],
+  ['marketing/copywriting', 'explicit invocation only — conversion-focused copywriting'],
+  ['marketing/cro', 'explicit invocation only — conversion rate optimization'],
+
+  // ---- planning ----
+  ['planning/finishing-a-development-branch', 'explicit invocation only — branch completion checklist'],
+  ['planning/wayfinder', 'explicit invocation only — project navigation and orientation'],
+  ['planning/writing-plans', 'explicit invocation only — development plan authoring'],
+
+  // ---- popups ----
+  ['popups/modals', 'explicit invocation only — modal and overlay UI patterns'],
+
+  // ---- quality ----
+  ['quality/verification-before-completion', 'explicit invocation only — pre-completion quality gates'],
+
+  // ---- seo ----
+  ['seo/ai-seo', 'explicit invocation only — AI-driven SEO strategies'],
+  ['seo/copywriting', 'explicit invocation only — SEO-optimized content copywriting'],
+  ['seo/link-building', 'explicit invocation only — link building strategies'],
+  ['seo/programmatic-seo', 'explicit invocation only — programmatic SEO tactics'],
+  ['seo/schema', 'explicit invocation only — structured data and schema markup'],
+  ['seo/seo-audit', 'explicit invocation only — comprehensive SEO auditing'],
+  ['seo/site-architecture', 'explicit invocation only — site architecture optimization'],
+
+  // ---- social ----
+  ['social/social', 'explicit invocation only — social media content creation'],
+
+  // ---- testing ----
+  ['testing/verification-before-completion', 'explicit invocation only — testing verification gates'],
+  ['testing/webapp-testing', 'explicit invocation only — web application testing methodology'],
+
+  // ---- ui ----
+  ['ui/brand-guidelines', 'explicit invocation only — brand guideline adherence'],
+  ['ui/image-to-code', 'explicit invocation only — screenshot/image to code conversion'],
+  ['ui/impeccable', 'explicit invocation only — impeccable UI component patterns'],
+  ['ui/shadcn-migrate-radix-to-base', 'explicit invocation only — Radix to shadcn/ui migration'],
+  ['ui/theme-factory', 'explicit invocation only — theme token and CSS variable generation'],
 ]);
 
 const layouts = {
