@@ -138,5 +138,4 @@ const whenStreamEnds = (fullResponse: string) => {
 ## See also
 
 - `skills/anthropic/anthropic-prompt-engineering.md` — Prompt engineering
-- `skills/anthropic/anthropic-api-integration.md` — API integration
 - `skills/api/create-api-service.md` — Typed API service

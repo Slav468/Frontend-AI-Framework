@@ -28,6 +28,15 @@ Verifies accessibility mechanically (axe/Lighthouse) and manually (keyboard-only
 - During code reviews for UI changes
 - As part of Definition of Done for accessibility-focused tasks
 
+## Checkpoints
+
+- [ ] Automated axe scan passes with no critical violations
+- [ ] Manual keyboard-only navigation works without getting stuck
+- [ ] Screen reader can announce all meaningful content and interactive elements
+- [ ] Color contrast ratio meets WCAG AA for all text and UI components
+- [ ] Focus order is logical and follows DOM order
+- [ ] Reduced-motion mode gracefully degrades animations
+
 ## Procedure
 
 1. Run automated accessibility scan with axe/Lighthouse

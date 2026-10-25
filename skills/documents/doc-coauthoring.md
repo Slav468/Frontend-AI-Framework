@@ -23,7 +23,8 @@ examples:
 
 ## Purpose
 
-Collaboratively create high-quality documents with AI assistance while maintaining human authorship and control. AI helps with structure, drafting, editing, and refinement — the human provides intent, expertise, and final approval.
+Collaboratively create high-quality documents with AI assistance while maintaining human authorship and control.
+AI helps with structure, drafting, editing, and refinement — the human provides intent, expertise, and final approval.
 
 ## When To Use
 
@@ -105,6 +106,21 @@ Should we adjust any section?"
 - Do NOT accept suggestions that change the intended meaning
 - Do NOT use AI for fact-checking without verification
 - Do NOT lose your voice — AI should amplify, not replace
+
+## Checkpoints
+
+- [ ] Document purpose and audience are clarified before writing
+- [ ] Outline is reviewed and approved by human collaborator
+- [ ] Each section is drafted and reviewed before moving to the next
+- [ ] Clarity, completeness, and consistency passes are applied
+- [ ] Cross-references are verified to work
+- [ ] Executive summary matches the detailed content
+
+## Done-when
+
+- Document passes all review passes (clarity, completeness, consistency, actionability)
+- Human collaborator approves the final version
+- Document is formatted consistently and ready for the intended audience
 
 ## Combines With
 

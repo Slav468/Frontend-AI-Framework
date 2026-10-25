@@ -23,7 +23,8 @@ examples:
 
 ## Purpose
 
-Elevate UI implementation from "functional" to "impeccable" — obsessive attention to detail that distinguishes professional craft from amateur work. Every pixel, transition, and state is intentional.
+Elevate UI implementation from "functional" to "impeccable" — obsessive attention to detail that distinguishes
+professional craft from amateur work. Every pixel, transition, and state is intentional.
 
 ## When To Use
 
@@ -109,6 +110,22 @@ npm run size:components
 - Do NOT use arbitrary values — everything derives from design tokens
 - Do NOT animate layout properties (width, height, top, left) — use transform
 - Do NOT forget loading/skeleton states for async content
+
+## Checkpoints
+
+- [ ] All interactive states are implemented (hover, focus, active, disabled)
+- [ ] Spacing uses design tokens, not hardcoded magic numbers
+- [ ] Transitions respect `prefers-reduced-motion`
+- [ ] Color contrast meets WCAG 2.1 AA minimum
+- [ ] Keyboard navigation is complete and correct
+- [ ] Dark mode and RTL layouts are tested
+
+## Done-when
+
+- Component passes visual regression tests
+- WCAG 2.1 AA compliance verified
+- Works in all supported browsers
+- Dark mode and RTL variants are ready
 
 ## Combines With
 

@@ -23,7 +23,8 @@ examples:
 
 ## Purpose
 
-Build functional prototypes quickly to validate ideas, test assumptions, and gather user feedback before investing in full production implementation. Prototypes are disposable learning tools, not production code.
+Build functional prototypes quickly to validate ideas, test assumptions, and gather user feedback before investing in full
+production implementation. Prototypes are disposable learning tools, not production code.
 
 ## When To Use
 
@@ -56,6 +57,22 @@ Build functional prototypes quickly to validate ideas, test assumptions, and gat
 - Do NOT skip validation — the goal is learning, not just building
 - Do NOT let prototype scope creep — time-box and define success criteria
 - Do NOT polish — if it looks finished, stakeholders think it IS finished
+
+## Checkpoints
+
+- [ ] Hypothesis is clearly stated and testable
+- [ ] Scope is ruthlessly minimal — only what's needed to test the hypothesis
+- [ ] Timebox is set and followed (hours to 1–2 days)
+- [ ] Users observe the prototype, not just read about it
+- [ ] Fidelity level matches the learning objective
+- [ ] Prototype is clearly disposable — not mistaken for production
+
+## Done-when
+
+- Prototype directly tests the stated hypothesis
+- User feedback is collected and recorded
+- Decision is made: pivot, persevere, or kill — with rationale
+- Learnings are documented for the production implementation
 
 ## Combines With
 

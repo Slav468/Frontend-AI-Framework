@@ -23,7 +23,8 @@ examples:
 
 ## Purpose
 
-Before undertaking significant refactoring or new feature development, analyze the existing codebase structure to identify architectural problems: tight coupling, fragile modules, circular dependencies, and areas that resist change.
+Before undertaking significant refactoring or new feature development, analyze the existing codebase structure
+to identify architectural problems: tight coupling, fragile modules, circular dependencies, and areas that resist change.
 
 ## When To Use
 
@@ -52,6 +53,22 @@ Before undertaking significant refactoring or new feature development, analyze t
 - Do NOT refactor without first understanding the current architecture and dependencies
 - Do NOT make sweeping changes without a migration plan and rollback strategy
 - Do NOT ignore test coverage when modifying core architectural components
+
+## Checkpoints
+
+- [ ] Current architecture is mapped (components, modules, data flow)
+- [ ] Coupling hotspots are detected (circular deps, shared globals)
+- [ ] Impact of each refactor is assessed (blast radius)
+- [ ] Fixes are prioritized by effort vs. improvement
+- [ ] Migration plan is incremental — no big-bang refactors
+- [ ] Quality metrics (lint, cyclomatic complexity, coverage) are baselined
+
+## Done-when
+
+- Refactoring plan is defined with clear, ordered steps
+- Migration path supports incremental rollout
+- Quality metrics show measurable improvement over baseline
+- Technical debt items are documented
 
 ## Combines With
 

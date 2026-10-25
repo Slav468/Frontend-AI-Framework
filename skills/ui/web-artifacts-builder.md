@@ -1,8 +1,8 @@
---- 
-name: Web Artifacts Builder 
-description: Build elaborate multi-file frontend artifacts (React + Tailwind + shadcn/ui) and bundle them into a single self-contained HTML file. Use for complex artifacts with state, routing, or many components — not simple single-file demos. 
-tier: core,
-tags: 
+---
+name: Web Artifacts Builder
+description: Build elaborate multi-file frontend artifacts (React + Tailwind + shadcn/ui) and bundle them into a single self-contained HTML file. Use for complex artifacts with state, routing, or many components — not simple single-file demos.
+tier: core
+tags:
   - ui
   - react
   - nextjs
@@ -54,57 +54,69 @@ interface BundleState {
   error?: Error;
 }
 
+const INITIAL_STATE: BundleState = {
+  status: 'idle',
+  progress: 0,
+  message: 'Ready to build',
+};
+
 function useBundleBuilder(config: ArtifactConfig) {
-  const [state, setState] = React.useState<BundleState>({
-status: 'idle',
-progress: 0,
-message: 'Ready to build',
+  const [state, setState] = useState<BundleState>(INITIAL_STATE);
 
-  });
-
-  const triggerBuild = async () => {
-    setState({ status: 'building', progress: 0, message: 'Initializing build...' })
+  const triggerBuild = useCallback(async () => {
+    setState({
+      status: 'building',
+      progress: 0,
+      message: 'Initializing build...',
+    });
 
     try {
       // Step 1: Initialize project
-
-      setState({ ...state, progress: 20, message: 'Setting up project...' })
-      await initializeProject(config.stack)
+      setState(prev => ({
+        ...prev,
+        progress: 20,
+        message: 'Setting up project...',
+      }));
+      await initializeProject(config.stack);
 
       // Step 2: Develop artifacts
-      setState({ ...state, progress: 50, message: 'Developing artifacts...' })
-      await developArtifacts(config)
+      setState(prev => ({
+        ...prev,
+        progress: 50,
+        message: 'Developing artifacts...',
+      }));
+      await developArtifacts(config);
 
       // Step 3: Bundle
-      setState({ ...state, progress: 80, message: 'Bundling...' })
-      const bundle = await bundleArtifact(config)
+      setState(prev => ({
+        ...prev,
+        progress: 80,
+        message: 'Bundling...',
+      }));
+      const bundle = await bundleArtifact(config);
 
       // Step 4: Finalize
       setState({
-100,
-complete',
-      })
+        status: 'complete',
+        progress: 100,
+        message: 'Build complete',
+      });
 
-      return bundle
+      return bundle;
     } catch (error) {
-      setState({
-state.progress,
-failed',
-as Error,
-      })
-      throw error
+      setState(prev => ({
+        status: 'error',
+        progress: prev.progress,
+        message: 'Build failed',
+        error: error as Error,
+      }));
+      throw error;
     }
-  }
+  }, [config]);
 
-  const reset = () => {
-    setState({
-      status: 'idle',
-      progress: 0,
-      message: 'Ready to build',
-    })
-  }
+  const reset = useCallback(() => setState(INITIAL_STATE), []);
 
-  return { state, triggerBuild, reset }
+  return { state, triggerBuild, reset };
 }
 ```
 

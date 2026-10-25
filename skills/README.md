@@ -25,6 +25,6 @@ This release contains 186 focused skills across 19 layers:
 - **seo** (1) — Technical
 - **testing** (5) — Test-strategy, component-testing, e2e-playwright, a11y-testing, mock-boundaries
 - **typescript** (10) — Api-types, create-type, design-generics, narrow-types, remove-any, type-narrowing, type-review, type-safe-errors, utility-types, validation
-- **ui** (7) — Frontend-design, ux-improvement, figma*, color-contrast, focus-management, responsive, touch-targets
+- **ui** (7) — Frontend-design, ux-improvement, figma*, accessibility-audit, focus-management, responsive, touch-targets
 
 Skills are task-oriented capabilities. They reuse Rules and Standards rather than duplicating the entire framework.

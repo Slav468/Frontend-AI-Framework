@@ -9,6 +9,8 @@ include:
     - code-reviewer
   skills:
     - quality/code-review
+    - quality/receiving-code-review
+    - quality/requesting-code-review
     - quality/consistency-review
     - quality/react-review
     - quality/typescript-review

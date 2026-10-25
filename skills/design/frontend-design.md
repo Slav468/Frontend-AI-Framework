@@ -75,4 +75,4 @@ Create websites and interfaces with thoughtful visual design — from aesthetic 
 - `skills/design/design-taste-frontend.md` — Design evaluation
 - `skills/design/web-design-guidelines.md` — Design guidelines
 - `skills/ui/frontend-design.md` — UI frontend design
-- `skills/ui/tailwind-theme-builder.md` — Token-driven theming
+- `skills/scss/tailwind-theme-builder.md` — Token-driven theming

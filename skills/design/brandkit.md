@@ -73,5 +73,5 @@ Define and maintain a brand's visual identity — logo, color palette, typograph
 
 - `skills/design/web-design-guidelines.md` — Web design guidelines
 - `skills/design/design-taste-frontend.md` — Design evaluation
-- `skills/ui/tailwind-theme-builder.md` — Token-driven theming
+- `skills/scss/tailwind-theme-builder.md` — Token-driven theming
 - `skills/ui/frontend-design.md` — Frontend design

@@ -23,7 +23,8 @@ examples:
 
 ## Purpose
 
-Programmatically create, modify, and extract content from Microsoft Word (.docx) files. Generate documents from templates, perform mail merge, apply consistent formatting, and convert between formats.
+Programmatically create, modify, and extract content from Microsoft Word (.docx) files. Generate documents from templates,
+perform mail merge, apply consistent formatting, and convert between formats.
 
 ## When To Use
 
@@ -51,20 +52,20 @@ Programmatically create, modify, and extract content from Microsoft Word (.docx)
 import { Document, Packer, Paragraph, TextRun, HeadingLevel } from 'docx';
 
 const doc = new Document({
-	sections: [
-		{
-			properties: {},
-			children: [
-				new Paragraph({ text: 'Report Title', heading: HeadingLevel.TITLE }),
-				new Paragraph({
-					text: 'Executive Summary',
-					heading: HeadingLevel.HEADING_1,
-				}),
-				new Paragraph({ children: [new TextRun('This report covers...')] }),
-				new Paragraph({ text: 'Metrics', heading: HeadingLevel.HEADING_2 }),
-			],
-		},
-	],
+    sections: [
+        {
+            properties: {},
+            children: [
+                new Paragraph({ text: 'Report Title', heading: HeadingLevel.TITLE }),
+                new Paragraph({
+                    text: 'Executive Summary',
+                    heading: HeadingLevel.HEADING_1,
+                }),
+                new Paragraph({ children: [new TextRun('This report covers...')] }),
+                new Paragraph({ text: 'Metrics', heading: HeadingLevel.HEADING_2 }),
+            ],
+        },
+    ],
 });
 
 const buffer = await Packer.toBuffer(doc);
@@ -77,27 +78,27 @@ fs.writeFileSync('report.docx', buffer);
 import { Table, TableRow, TableCell, WidthType } from 'docx';
 
 const rows = data.map(
-	(item) =>
-		new TableRow({
-			children: [
-				new TableCell({ children: [new Paragraph(item.name)] }),
-				new TableCell({ children: [new Paragraph(item.value)] }),
-				new TableCell({ children: [new Paragraph(item.change)] }),
-			],
-		}),
+    (item) =>
+        new TableRow({
+            children: [
+                new TableCell({ children: [new Paragraph(item.name)] }),
+                new TableCell({ children: [new Paragraph(item.value)] }),
+                new TableCell({ children: [new Paragraph(item.change)] }),
+            ],
+        }),
 );
 
 const table = new Table({
-	rows: [
-		new TableRow({
-			children: ['Metric', 'Value', 'Change'].map(
-				(h) =>
-					new TableCell({ children: [new Paragraph({ text: h, bold: true })] }),
-			),
-		}),
-		...rows,
-	],
-	width: { size: 100, type: WidthType.PERCENTAGE },
+    rows: [
+        new TableRow({
+            children: ['Metric', 'Value', 'Change'].map(
+                (h) =>
+                    new TableCell({ children: [new Paragraph({ text: h, bold: true })] }),
+            ),
+        }),
+        ...rows,
+    ],
+    width: { size: 100, type: WidthType.PERCENTAGE },
 });
 ```
 
@@ -112,13 +113,13 @@ const zip = new PizZip(content);
 const doc = new Docxtemplater(zip, { paragraphLoop: true, linebreaks: true });
 
 doc.render({
-	company: 'Acme Corp',
-	date: new Date().toLocaleDateString(),
-	items: [
-		{ name: 'Service A', price: 1000 },
-		{ name: 'Service B', price: 2000 },
-	],
-	total: 3000,
+    company: 'Acme Corp',
+    date: new Date().toLocaleDateString(),
+    items: [
+        { name: 'Service A', price: 1000 },
+        { name: 'Service B', price: 2000 },
+    ],
+    total: 3000,
 });
 
 const buf = doc.getZip().generate({ type: 'nodebuffer' });
@@ -144,13 +145,13 @@ import { Document } from 'docx';
 
 const doc = new Document(fs.readFileSync('input.docx'));
 doc.paragraphs.forEach((p) => {
-	console.log(p.text); // Paragraph text
+    console.log(p.text); // Paragraph text
 });
 
 doc.tables.forEach((table) => {
-	table.rows.forEach((row) => {
-		console.log(row.cells.map((c) => c.text).join(' | '));
-	});
+    table.rows.forEach((row) => {
+        console.log(row.cells.map((c) => c.text).join(' | '));
+    });
 });
 ```
 
@@ -164,7 +165,7 @@ new Paragraph({ text: 'Heading', style: 'Heading1' });
 
 // ❌ Bad — direct formatting
 new Paragraph({
-	children: [new TextRun({ text: 'Heading', bold: true, size: 32 })],
+    children: [new TextRun({ text: 'Heading', bold: true, size: 32 })],
 });
 ```
 
@@ -188,6 +189,22 @@ new Paragraph({
 - Do NOT ignore pagination — test page breaks in generated output
 - Do NOT skip accessibility — heading styles, alt text, table headers
 - Do NOT mix template logic with data — keep templates clean
+
+## Checkpoints
+
+- [ ] Document structure uses semantic heading levels (Heading 1-6)
+- [ ] Styles are referenced by name, not direct formatting
+- [ ] Alt text is set on all images
+- [ ] Table headers are marked with tableHeader: true
+- [ ] Pagination and page breaks are tested
+- [ ] Document language is set
+
+## Done-when
+
+- Generated .docx opens without corruption
+- All styles, formatting, and structure render correctly
+- Document is accessible (screen-reader friendly, proper reading order)
+- No manual edits needed after generation
 
 ## Combines With
 

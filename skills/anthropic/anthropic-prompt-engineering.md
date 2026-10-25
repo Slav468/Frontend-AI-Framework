@@ -98,5 +98,4 @@ Use JSON schemas or explicit format instructions for reliable parsing.
 ## See also
 
 - `skills/anthropic/anthropic-streaming.md` — Streaming responses
-- `skills/anthropic/anthropic-api-integration.md` — API integration
 - `skills/api/create-api-service.md` — Typed API service

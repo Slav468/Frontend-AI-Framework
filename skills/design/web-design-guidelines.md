@@ -75,4 +75,4 @@ Establish and maintain concrete web design guidelines: spacing systems, color pa
 - `skills/design/brandkit.md` — Brand identity
 - `skills/design/design-taste-frontend.md` — Design evaluation
 - `skills/design/frontend-design.md` — Frontend design creation
-- `skills/ui/tailwind-theme-builder.md` — Token-driven theming
+- `skills/scss/tailwind-theme-builder.md` — Token-driven theming

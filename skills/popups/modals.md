@@ -21,9 +21,10 @@ anti-patterns:
 
 ## Overview
 
-Build accessible popup, modal, and overlay components for frontend applications. This skill covers keyboard navigation, focus trapping, ARIA patterns, and responsive behavior to ensure modals are usable by all users including those using assistive technology.
+Build accessible popup, modal, and overlay components for frontend applications. This skill covers keyboard navigation,
+focus trapping, ARIA patterns, and responsive behavior to ensure modals are usable by all users including those using assistive technology.
 
-## When to Use
+## When To Use
 
 - Adding a new modal or popup to a frontend project
 - Auditing existing modal accessibility

@@ -23,7 +23,8 @@ examples:
 
 ## Purpose
 
-Enforce a disciplined development cycle where tests drive implementation. Write a failing test first, make it pass with minimal code, then refactor. This ensures 100% test coverage for new code and often leads to better API design.
+Enforce a disciplined development cycle where tests drive implementation. Write a failing test first, make it pass with minimal code,
+then refactor. This ensures 100% test coverage for new code and often leads to better API design.
 
 ## When To Use
 
@@ -66,6 +67,22 @@ Enforce a disciplined development cycle where tests drive implementation. Write 
 - Do NOT skip the refactor step — it's where design improvements happen
 - Do NOT test implementation details — test behavior and outcomes
 - Do NOT write tests for trivial getters/setters — test logic
+
+## Checkpoints
+
+- [ ] Test is written first and fails for the right reason (Red)
+- [ ] Implementation is minimal — just enough to pass the test (Green)
+- [ ] Code is refactored while keeping tests green
+- [ ] Test names are descriptive of behavior, not implementation
+- [ ] Edge cases and error paths are covered
+- [ ] Tests are fast and isolated (no external dependencies)
+
+## Done-when
+
+- New code has 100% test coverage
+- All existing tests still pass
+- API design was driven by tests
+- No implementation logic exists without a corresponding test
 
 ## Combines With
 

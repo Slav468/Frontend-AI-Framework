@@ -12,13 +12,29 @@ category: git
 
 # Finishing a Development Branch
 
-## Overview
+## Purpose
 
 **Core principle:** Verify tests → Detect environment → Present options → Execute choice → Clean up.
 
 **Announce at start:** "I'm using the finishing-a-development-branch skill to complete this work."
 
-## Step 1: Verify Tests
+## When To Use
+
+- A feature branch or worktree has been fully developed and is ready to complete
+- All implementation work on the branch is finished and committed
+- Merging changes back to the base branch after review
+- Cleaning up worktrees and deleting merged branches
+- The user has asked to finish or discard work on a development branch
+
+## When NOT To Use
+
+- Active development is still in progress — keep working in the branch
+- Tests are still failing — fix before completing
+- Only a small fix is needed — the full completion flow may be overkill
+
+## Method
+
+### Step 1: Verify Tests
 
 Run the project's full test suite (`npm test` / `cargo test` / `pytest` / `go test ./...`).
 
@@ -32,7 +48,7 @@ Tests failing (<N> failures). Must fix before completing:
 
 **If tests pass:** continue to Step 2.
 
-## Step 2: Detect Environment
+### Step 2: Detect Environment
 
 ```bash
 GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
@@ -48,11 +64,11 @@ This determines which menu to show and how cleanup works:
 - **GIT_DIR != GIT_COMMON, named branch**: Standard 3 options — Provenance-based (see Step 6)
 - **GIT_DIR != GIT_COMMON, detached HEAD**: Reduced 2 options (no merge) — Externally managed — leave in place
 
-## Step 3: Determine Base Branch
+### Step 3: Determine Base Branch
 
 The base branch is whatever this work forked from — usually named in the plan, the conversation, or the branch's upstream. If it is not already known, ask: "This branch split from <your best guess> - is that correct?" Confirm before merging: merging into the wrong base is expensive to undo.
 
-## Step 6: Cleanup Workspace
+### Step 6: Cleanup Workspace
 
 **Runs for Option 1 and confirmed discards.** Options 2 and 3 always preserve the worktree. Both callers have already changed directory to the main repo root — worktree removal must run from outside the worktree — and use the `GIT_DIR`/`GIT_COMMON`/`WORKTREE_PATH` values captured in Step 2, from before that directory change.
 
@@ -65,7 +81,8 @@ git worktree remove "$WORKTREE_PATH"
 git worktree prune  # Self-healing: clean up any stale registrations
 ```
 
-**If removal is refused** (`contains modified or untracked files`): the worktree holds files that exist nowhere else — uncommitted plans, notes, or scratch work. Never `--force` on your own initiative. Show your human partner what is at stake and ask:
+**If removal is refused** (`contains modified or untracked files`): the worktree holds files that exist
+nowhere else — uncommitted plans, notes, or scratch work. Never `--force` on your own initiative. Show your human partner what is at stake and ask:
 
 ```bash
 git -C "$WORKTREE_PATH" status --porcelain -uall
@@ -85,7 +102,7 @@ Carry out the choice, then remove the worktree.
 
 **Otherwise:** The host environment owns this workspace — leave it in place. If your platform provides a workspace-exit tool, use it.
 
-## If your human partner asks to discard the work
+### If your human partner asks to discard the work
 
 This path exists only as a response to an explicit request to throw the work away. Confirm first:
 
@@ -113,8 +130,6 @@ git branch -D <feature-branch>
 
 Otherwise: The host environment owns this workspace — leave it in place. If your platform provides a workspace-exit tool, use it.
 
-## Step 6: Cleanup Workspace
-
 ### Option 1: Merge Locally
 
 ```bash
@@ -138,3 +153,26 @@ Once the merged result is green: clean up the worktree (Step 6), then delete the
 ```bash
 git branch -d <feature-branch>
 ```
+
+## Checkpoints
+
+- [ ] Full test suite passes before any merge or cleanup
+- [ ] Base branch is identified and confirmed with the user
+- [ ] Merge executed from the main repo root (CWD safety verified)
+- [ ] Tests pass on the merged result before worktree removal
+- [ ] Worktree cleaned up (removed + pruned) when owned by this session
+- [ ] Branch deleted after successful merge — no dangling references
+- [ ] Discard path only triggered on explicit user confirmation
+
+## Done-when
+
+- Branch changes are merged into the correct base branch (or discarded on explicit request)
+- Full test suite passes on the merged result
+- Worktree is cleaned up (removed and pruned) if one was used
+- Feature branch is deleted (unless it needs further work)
+- User is briefed on what was merged, the branch state, and any remaining worktrees
+
+## See also
+
+- `git/using-git-worktrees.md` — setting up and using git worktrees for isolation
+- `skills/CONTRACT.md` — the canonical shared process this skill builds on

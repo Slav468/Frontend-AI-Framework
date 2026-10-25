@@ -12,13 +12,24 @@ allowed-tools: [browser-use, cline]
 
 # Code Review
 
-Reviews code changes for quality, readability, maintainability, and adherence to team conventions. Checks for best practices, potential bugs, and suggests improvements before merge.
+Reviews code changes for quality, readability, maintainability, and adherence to team conventions.
+Checks for best practices, potential bugs, and suggests improvements before merge.
 
 ## When To Use
 
 - When submitting a pull request for team review
 - When evaluating a teammate's code changes
 - When onboarding a new team member to code quality standards
+
+## Checkpoints
+
+- [ ] Diff is reviewed end-to-end, not just changed lines
+- [ ] Coding conventions and style guide are followed
+- [ ] Types are correct and complete (no new `any` types)
+- [ ] Error handling covers edge cases
+- [ ] Performance implications are considered
+- [ ] No secrets, tokens, or credentials in code
+- [ ] Documentation is updated for API/public surface changes
 
 ## Procedure
 

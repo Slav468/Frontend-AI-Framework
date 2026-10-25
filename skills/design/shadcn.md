@@ -71,5 +71,5 @@ Build React applications using shadcn/ui components — accessible, customizable
 
 - `skills/ui/shadcn-blocks.md` — Reusable shadcn blocks
 - `skills/ui/shadcn-migrate-radix-to-base.md` — Migration to Base UI
-- `skills/ui/tailwind-theme-builder.md` — Token-driven theming
+- `skills/scss/tailwind-theme-builder.md` — Token-driven theming
 - `skills/ui/frontend-design.md` — Frontend design

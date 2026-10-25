@@ -56,11 +56,11 @@ const browser = await puppeteer.launch();
 const page = await browser.newPage();
 await page.setContent(htmlTemplate, { waitUntil: 'networkidle0' });
 await page.pdf({
-	path: 'output.pdf',
-	format: 'A4',
-	printBackground: true,
-	margin: { top: '20mm', right: '15mm', bottom: '20mm', left: '15mm' },
-	preferCSSPageSize: true,
+    path: 'output.pdf',
+    format: 'A4',
+    printBackground: true,
+    margin: { top: '20mm', right: '15mm', bottom: '20mm', left: '15mm' },
+    preferCSSPageSize: true,
 });
 await browser.close();
 ```
@@ -76,16 +76,16 @@ const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
 
 page.drawText('Invoice #12345', { x: 50, y: 750, size: 24, font });
 page.drawText(`Date: ${new Date().toLocaleDateString()}`, {
-	x: 50,
-	y: 720,
-	size: 12,
-	font,
+    x: 50,
+    y: 720,
+    size: 12,
+    font,
 });
 
 // Add table
 const tableData = [
-	['Item', 'Qty', 'Price'],
-	['Widget A', '2', '$10.00'],
+    ['Item', 'Qty', 'Price'],
+    ['Widget A', '2', '$10.00'],
 ];
 // ... draw table rows
 
@@ -108,9 +108,9 @@ form.updateFieldAppearances(); // Required for visibility
 ```javascript
 const mergedPdf = await PDFDocument.create();
 for (const file of pdfFiles) {
-	const srcPdf = await PDFDocument.load(fs.readFileSync(file));
-	const pages = await mergedPdf.copyPages(srcPdf, srcPdf.getPageIndices());
-	pages.forEach((page) => mergedPdf.addPage(page));
+    const srcPdf = await PDFDocument.load(fs.readFileSync(file));
+    const pages = await mergedPdf.copyPages(srcPdf, srcPdf.getPageIndices());
+    pages.forEach((page) => mergedPdf.addPage(page));
 }
 ```
 
@@ -156,6 +156,22 @@ console.log(data.info); // Metadata
 - Do NOT skip accessibility — tagged PDF, alt text, reading order
 - Do NOT use PDF for web content — HTML is better for screen reading
 - Do NOT assume extraction preserves structure — PDF is lossy
+
+## Checkpoints
+
+- [ ] HTML renders faithfully in headless browser (puppeteer/playwright)
+- [ ] Fonts are embedded (subsetted) to reduce file size
+- [ ] Print margins and page size are correct
+- [ ] Accessibility tags are present (structure tree, alt text, language)
+- [ ] PDF/A compliance checks pass (if archival)
+- [ ] Form fields are interactive (if fillable forms)
+
+## Done-when
+
+- Output PDF is valid and verifiable with a PDF reader
+- All embedded fonts display correctly
+- Accessibility requirements are met (tagged PDF where required)
+- File size is reasonable and optimized
 
 ## Combines With
 

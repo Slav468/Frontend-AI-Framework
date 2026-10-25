@@ -95,4 +95,3 @@ Solve the whole problem with the least new code. Be lazy about the solution, nev
 - `skills/architecture/reduce-coupling.md` — Reducing unnecessary coupling
 - `skills/architecture/split-feature.md` — Splitting features into minimal units
 - `skills/automation/skill-creator.md` — Creating reusable AI skills
-- `rules/behavior/complexity-minimalism.md` — Complexity minimalism policy

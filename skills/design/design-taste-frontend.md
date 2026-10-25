@@ -29,7 +29,8 @@ examples:
 
 ## Purpose
 
-Evaluate frontend design quality using measurable criteria: visual hierarchy, spacing, typography, color usage, and component consistency. Develops design intuition and ensures UI decisions earn their complexity.
+Evaluate frontend design quality using measurable criteria: visual hierarchy, spacing, typography, color usage, and component consistency.
+Develops design intuition and ensures UI decisions earn their complexity.
 
 ## When To Use
 
@@ -79,4 +80,4 @@ Evaluate frontend design quality using measurable criteria: visual hierarchy, sp
 - `skills/design/web-design-guidelines.md` — Design guidelines
 - `skills/design/frontend-design.md` — Frontend design creation
 - `skills/ui/typography-review.md` — Typography review
-- `skills/ui/color-contrast.md` — Color contrast
+- `skills/ui/accessibility-audit.md` — Color contrast and accessibility audit

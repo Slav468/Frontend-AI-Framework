@@ -23,7 +23,8 @@ examples:
 
 ## Purpose
 
-Transform design artifacts (screenshots, Figma exports, design files) into production-ready, accessible, maintainable code. Bridge the design-development gap with automated extraction and intelligent code generation.
+Transform design artifacts (screenshots, Figma exports, design files) into production-ready, accessible, maintainable code.
+Bridge the design-development gap with automated extraction and intelligent code generation.
 
 ## When To Use
 
@@ -46,11 +47,11 @@ Transform design artifacts (screenshots, Figma exports, design files) into produ
 ```javascript
 // Colors
 const colors = {
-	primary: '#2563eb',
-	primaryHover: '#1d4ed8',
-	background: '#ffffff',
-	text: '#1f2937',
-	// Map to tokens: color-primary-600, etc.
+    primary: '#2563eb',
+    primaryHover: '#1d4ed8',
+    background: '#ffffff',
+    text: '#1f2937',
+    // Map to tokens: color-primary-600, etc.
 };
 
 // Spacing
@@ -58,8 +59,8 @@ const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
 
 // Typography
 const typography = {
-	h1: { size: 48, weight: 700, lineHeight: 1.1 },
-	body: { size: 16, weight: 400, lineHeight: 1.5 },
+    h1: { size: 48, weight: 700, lineHeight: 1.1 },
+    body: { size: 16, weight: 400, lineHeight: 1.5 },
 };
 ```
 
@@ -119,6 +120,22 @@ const typography = {
 - Do NOT skip accessibility — semantic HTML, alt text, focus order
 - Do NOT generate class names like `.hero-title-text` — use utility classes or CSS modules
 - Do NOT hardcode colors — use CSS variables / design tokens
+
+## Checkpoints
+
+- [ ] Design tokens are extracted (colors, spacing, typography)
+- [ ] Semantic HTML structure is generated (not divs everywhere)
+- [ ] Accessibility (a11y) attributes are included (aria, alt, roles)
+- [ ] Responsive breakpoints are defined and tested
+- [ ] Component is styled via tokens, not hardcoded values
+- [ ] No inline styles that bypass the design system
+
+## Done-when
+
+- Generated code passes HTML validation
+- Component is accessible (WCAG 2.1 AA minimum)
+- Responsive behavior matches design mock across breakpoints
+- Code is production-ready (no TODOs, no placeholder logic)
 
 ## Combines With
 

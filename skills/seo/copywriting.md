@@ -85,5 +85,4 @@ Create compelling marketing copy and text content for web pages, ads, emails, an
 
 - `skills/seo/seo-audit.md` — SEO audit
 - `skills/seo/content.md` — SEO content optimization
-- `skills/marketing/landing-page.md` — Landing page creation
 - `skills/design/frontend-design.md` — Frontend design

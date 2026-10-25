@@ -23,7 +23,8 @@ examples:
 
 ## Purpose
 
-Ponytail is a lightweight, zero-runtime CSS-in-JS library that generates unique scoped class names at build time. It extracts critical CSS during compilation, eliminating runtime overhead while providing full TypeScript support and a familiar CSS syntax.
+Ponytail is a lightweight, zero-runtime CSS-in-JS library that generates unique scoped class names at build time.
+It extracts critical CSS during compilation, eliminating runtime overhead while providing full TypeScript support and a familiar CSS syntax.
 
 ## When To Use
 
@@ -46,7 +47,7 @@ import { defineConfig } from 'vite';
 import ponytail from 'ponytail/vite';
 
 export default defineConfig({
-	plugins: [ponytail()],
+    plugins: [ponytail()],
 });
 ```
 
@@ -58,37 +59,37 @@ export default defineConfig({
 import { css } from 'ponytail';
 
 const buttonStyles = css`
-	padding: 8px 16px;
-	border-radius: 4px;
-	background: var(--color-primary);
-	color: white;
-	border: none;
-	cursor: pointer;
-	transition: background 150ms ease;
+    padding: 8px 16px;
+    border-radius: 4px;
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background 150ms ease;
 
-	&:hover {
-		background: var(--color-primary-hover);
-	}
+    &:hover {
+        background: var(--color-primary-hover);
+    }
 
-	&:active {
-		background: var(--color-primary-active);
-	}
+    &:active {
+        background: var(--color-primary-active);
+    }
 
-	&:focus-visible {
-		outline: 2px solid var(--color-focus);
-		outline-offset: 2px;
-	}
+    &:focus-visible {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 2px;
+    }
 `;
 
 export function Button({ children, ...props }) {
-	return (
-		<button
-			className={buttonStyles}
-			{...props}
-		>
-			{children}
-		</button>
-	);
+    return (
+        <button
+            className={buttonStyles}
+            {...props}
+        >
+            {children}
+        </button>
+    );
 }
 ```
 
@@ -99,14 +100,14 @@ import { css } from 'ponytail';
 import { theme } from '@/theme';
 
 const cardStyles = css`
-	padding: ${theme.space[4]};
-	background: ${theme.colors.surface};
-	border-radius: ${theme.radii.md};
-	box-shadow: ${theme.shadows.sm};
+    padding: ${theme.space[4]};
+    background: ${theme.colors.surface};
+    border-radius: ${theme.radii.md};
+    box-shadow: ${theme.shadows.sm};
 
-	@media (min-width: ${theme.breakpoints.md}) {
-		padding: ${theme.space[6]};
-	}
+    @media (min-width: ${theme.breakpoints.md}) {
+        padding: ${theme.space[6]};
+    }
 `;
 ```
 
@@ -116,33 +117,33 @@ const cardStyles = css`
 import { css, cx } from 'ponytail';
 
 const base = css`
-	font-weight: 500;
-	border-radius: 4px;
-	padding: 8px 16px;
+    font-weight: 500;
+    border-radius: 4px;
+    padding: 8px 16px;
 `;
 
 const variants = {
-	primary: css`
-		background: var(--color-primary);
-		color: white;
-	`,
-	secondary: css`
-		background: var(--color-secondary);
-		color: white;
-	`,
-	ghost: css`
-		background: transparent;
-		color: var(--color-text);
-	`,
+    primary: css`
+        background: var(--color-primary);
+        color: white;
+    `,
+    secondary: css`
+        background: var(--color-secondary);
+        color: white;
+    `,
+    ghost: css`
+        background: transparent;
+        color: var(--color-text);
+    `,
 };
 
 function Button({ variant = 'primary', ...props }) {
-	return (
-		<button
-			className={cx(base, variants[variant])}
-			{...props}
-		/>
-	);
+    return (
+        <button
+            className={cx(base, variants[variant])}
+            {...props}
+        />
+    );
 }
 ```
 
@@ -178,12 +179,12 @@ const Button = styled.button`...`;
 import { css } from 'ponytail';
 const buttonStyles = css`...`;
 const Button = ({ children, ...props }) => (
-	<button
-		className={buttonStyles}
-		{...props}
-	>
-		{children}
-	</button>
+    <button
+        className={buttonStyles}
+        {...props}
+    >
+        {children}
+    </button>
 );
 ```
 
@@ -193,6 +194,23 @@ const Button = ({ children, ...props }) => (
 - Do NOT skip the build step — runtime extraction defeats the purpose
 - Do NOT mix with other CSS-in-JS solutions — pick one approach
 - Do NOT use for dynamic styles that require runtime computation — use CSS variables instead
+
+## Checkpoints
+
+- [ ] CSS is extracted at build time with zero runtime overhead
+- [ ] Scoped class names are unique — no collisions across components
+- [ ] TypeScript types are available for theme tokens and generated classes
+- [ ] Media queries compile correctly inside template literals
+- [ ] Critical CSS is extracted for above-the-fold content
+- [ ] Bundle size impact is within budget
+
+## Done-when
+
+- All component styles produce unique scoped classes at build time
+- No runtime CSS-in-JS engine in the browser bundle
+- Theme tokens are type-safe and swappable
+- Critical CSS is inlined for first render
+- Component compiles without errors
 
 ## Combines With
 

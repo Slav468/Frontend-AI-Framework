@@ -66,6 +66,6 @@ Apply consistent, professional styling to artifacts using curated themes. Each t
 ## See also
 
 - `skills/ui/frontend-design.md` — Choosing a distinctive aesthetic direction
-- `skills/ui/tailwind-theme-builder.md` — Token-driven Tailwind theming
+- `skills/scss/tailwind-theme-builder.md` — Token-driven Tailwind theming
 - `skills/scss/design-tokens.md` — Design token system
 - `rules/styling/design-tokens.md` — Design token rules

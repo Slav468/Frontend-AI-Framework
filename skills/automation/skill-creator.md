@@ -23,7 +23,8 @@ examples:
 
 ## Purpose
 
-Build custom AI skills that capture repeatable patterns, encode best practices, and extend the agent's capabilities. Skills are reusable, versioned, and shareable across projects and teams.
+Build custom AI skills that capture repeatable patterns, encode best practices, and extend the agent's capabilities.
+Skills are reusable, versioned, and shareable across projects and teams.
 
 ## When To Use
 
@@ -118,6 +119,22 @@ npx skills add https://github.com/your-org/skills --skill your-skill
 - Do NOT skip testing — validate skill behavior across edge cases
 - Do NOT omit anti-patterns — they're the most valuable part
 - Do NOT make skills too broad — narrow, composable skills work best
+
+## Checkpoints
+
+- [ ] Skill metadata (name, description, tier, tags) is accurate and complete
+- [ ] At least 2 examples provided (happy path + edge case)
+- [ ] 3+ anti-patterns from real experience are documented
+- [ ] Skill is tested with at least 3 different inputs
+- [ ] Combines-with relationships are documented
+- [ ] Prompt is specific — not vague or open-ended
+
+## Done-when
+
+- Skill is installable via `npx skills add` without errors
+- Skill produces consistent, correct results across test inputs
+- Quality checklist items are all satisfied
+- Skill passes scan-contract validation
 
 ## Combines With
 

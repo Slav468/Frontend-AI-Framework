@@ -223,13 +223,13 @@ Full command reference: [USAGE.md](USAGE.md) (RU) · [USAGE.en.md](USAGE.en.md) 
 | Layer       | Purpose                                               | Count      |
 | ----------- | ----------------------------------------------------- | ---------- |
 | policies/   | always-on, non-negotiable                             | 27 files   |
-| triggers/   | topic routing (paths/keywords) + INDEX                | 24 files   |
+| triggers/   | topic routing (paths/keywords) + INDEX                | 25 files |
 | context/    | project facts (fill-in templates + sourcing)          | 13 files   |
 | commands/   | `/`-style task entry points                           | 23 files   |
 | rules/      | coding & process rules (enriched library)             | 56 files   |
 | standards/  | verifiable quality standards                          | 14 files   |
-| personas/   | expert-reviewer perspectives                          | 19 files   |
-| skills/     | focused capability guides (delta over CONTRACT)       | 198 files  |
+| personas/   | expert-reviewer perspectives                          | 20 files |
+| skills/     | focused capability guides (delta over CONTRACT)       | 273 files  |
 | workflows/  | repeatable processes                                  | 51 files   |
 | playbooks/  | end-to-end scenario playbooks (scenario-specific)     | 31 files   |
 | templates/  | scaffolding templates                                 | 43 files   |

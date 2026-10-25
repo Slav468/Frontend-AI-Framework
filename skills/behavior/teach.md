@@ -23,7 +23,8 @@ examples:
 
 ## Purpose
 
-Effectively transfer knowledge to others — whether onboarding new team members, creating documentation, mentoring junior developers, or explaining technical concepts to stakeholders. Good teaching accelerates team capability and reduces knowledge silos.
+Effectively transfer knowledge to others — whether onboarding new team members, creating documentation, mentoring junior developers,
+or explaining technical concepts to stakeholders. Good teaching accelerates team capability and reduces knowledge silos.
 
 ## When To Use
 
@@ -75,6 +76,22 @@ Effectively transfer knowledge to others — whether onboarding new team members
 - Do NOT overwhelm with detail — layer information progressively
 - Do NOT skip the 'why' — context enables transfer to new situations
 - Do NOT lecture without interaction — passive consumption ≠ learning
+
+## Checkpoints
+
+- [ ] Audience knowledge and goals are assessed before teaching
+- [ ] Content is scaffolded: concrete → abstract, simple → complex
+- [ ] Thinking process is made visible (narrate reasoning, show dead ends)
+- [ ] Understanding is checked with predictive questions
+- [ ] Practice exercises include feedback
+- [ ] 'Why' is explained, not just 'what' and 'how'
+
+## Done-when
+
+- Learner can explain concepts independently
+- Knowledge transfer is documented (docs, ADRs, notes)
+- Feedback is collected and incorporated for next iteration
+- Transfer is measured (not just satisfaction)
 
 ## Combines With
 

@@ -11,7 +11,7 @@ category: git
 
 # Using Git Worktrees
 
-## Overview
+## Purpose
 
 Ensure work happens in an isolated workspace. Prefer your platform's native worktree tools. Fall back to manual git worktrees only when no native tool is available.
 
@@ -19,7 +19,23 @@ Ensure work happens in an isolated workspace. Prefer your platform's native work
 
 **Announce at start:** "I'm using the using-git-worktrees skill to set up an isolated workspace."
 
-## Step 0: Detect Existing Isolation
+## When To Use
+
+- Need to work on a feature branch without affecting the current working branch
+- Multiple branches require active development in parallel
+- Working on the same repository with independent local changes
+- The platform does not provide native workspace isolation — fall back to git worktrees
+- Testing changes without committing or stashing current work
+
+## When NOT To Use
+
+- Single, simple change on a clean branch — no isolation needed
+- The platform already provides native workspace isolation — use that instead
+- Quick edits where the overhead of worktree management exceeds the benefit
+
+## Method
+
+### Step 0: Detect Existing Isolation
 
 **Before creating anything, check if you are already in an isolated workspace.**
 
@@ -50,3 +66,23 @@ Has the user already indicated their worktree preference in your instructions? I
 > "Would you like me to set up an isolated worktree? It protects your current branch from changes."
 
 Honor any existing declared preference without asking. If the user declines consent, work in place and skip to Step 2.
+
+## Checkpoints
+
+- [ ] Existing isolation detected — verified `GIT_DIR` vs `GIT_COMMON` and confirmed not in a submodule
+- [ ] User consent obtained (if no pre-existing preference) before creating a worktree
+- [ ] Branch state reported (branch name or detached HEAD)
+- [ ] Worktree (or native equivalent) is active and isolated from the main working tree
+
+## Done-when
+
+- Work is being performed in an isolated workspace (worktree or native equivalent)
+- The main branch's working tree is unaffected by changes in the worktree
+- Branch state is reported to the user
+- A cleanup plan is documented for `planning/finishing-a-development-branch.md`
+
+## See also
+
+- `git/resolving-merge-conflicts.md` — resolving conflicts when merging branches
+- `planning/finishing-a-development-branch.md` — completing and cleaning up a development branch
+- `skills/CONTRACT.md` — the canonical shared process this skill builds on

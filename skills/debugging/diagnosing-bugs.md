@@ -23,7 +23,8 @@ examples:
 
 ## Purpose
 
-Apply a systematic, scientific approach to bug diagnosis. Move beyond guesswork by forming hypotheses, designing experiments to test them, and verifying root causes before implementing fixes.
+Apply a systematic, scientific approach to bug diagnosis. Move beyond guesswork by forming hypotheses, designing experiments to test them,
+and verifying root causes before implementing fixes.
 
 ## When To Use
 
@@ -87,6 +88,22 @@ Apply a systematic, scientific approach to bug diagnosis. Move beyond guesswork 
 - Do NOT fix symptoms — find and fix the root cause
 - Do NOT debug in production without safety nets (feature flags, rollback)
 - Do NOT skip the reproduction step — you can't fix what you can't see
+
+## Checkpoints
+
+- [ ] Bug is reproduced with a minimal, reliable test case
+- [ ] Exact steps and environment are documented
+- [ ] Evidence is gathered (stack traces, logs, network, metrics)
+- [ ] Multiple plausible hypotheses are listed and prioritized
+- [ ] Each hypothesis is tested with one-variable experiments
+- [ ] Root cause is verified — fix targets the actual cause
+
+## Done-when
+
+- Bug no longer reproduces in the original scenario
+- Regression test is added to prevent recurrence
+- Root cause is documented (what, why, how it slipped through)
+- Prevention practice is identified (what would catch this class of bug)
 
 ## Combines With
 

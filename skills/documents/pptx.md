@@ -23,7 +23,8 @@ examples:
 
 ## Purpose
 
-Programmatically create, modify, and extract content from Microsoft PowerPoint (.pptx) files. Generate presentations from data, apply templates, batch-update existing decks, or convert between formats.
+Programmatically create, modify, and extract content from Microsoft PowerPoint (.pptx) files.
+Generate presentations from data, apply templates, batch-update existing decks, or convert between formats.
 
 ## When To Use
 
@@ -51,12 +52,12 @@ import { Presentation } from 'pptxgenjs';
 
 const pptx = new Presentation();
 pptx.defineSlideMaster({
-	title: 'MY_TEMPLATE',
-	background: { color: 'FFFFFF' },
-	objects: [
-		{ placeholder: { options: { name: 'title', type: 'title' } } },
-		{ placeholder: { options: { name: 'body', type: 'body' } } },
-	],
+    title: 'MY_TEMPLATE',
+    background: { color: 'FFFFFF' },
+    objects: [
+        { placeholder: { options: { name: 'title', type: 'title' } } },
+        { placeholder: { options: { name: 'body', type: 'body' } } },
+    ],
 });
 
 const slide = pptx.addSlide('MY_TEMPLATE');
@@ -70,12 +71,12 @@ await pptx.writeFile({ fileName: 'report.pptx' });
 
 ```javascript
 slide.addChart(
-	'bar',
-	[
-		{ name: 'Revenue', labels: ['Jan', 'Feb', 'Mar'], values: [100, 120, 140] },
-		{ name: 'Expenses', labels: ['Jan', 'Feb', 'Mar'], values: [80, 85, 90] },
-	],
-	{ chartArea: { fill: 'F2F2F2' } },
+    'bar',
+    [
+        { name: 'Revenue', labels: ['Jan', 'Feb', 'Mar'], values: [100, 120, 140] },
+        { name: 'Expenses', labels: ['Jan', 'Feb', 'Mar'], values: [80, 85, 90] },
+    ],
+    { chartArea: { fill: 'F2F2F2' } },
 );
 ```
 
@@ -97,18 +98,18 @@ await pptx.writeFile({ fileName: 'updated.pptx' });
 ```javascript
 // Extract all text
 pptx.slides.forEach((slide, i) => {
-	slide.objects.forEach((obj) => {
-		if (obj.text) console.log(`Slide ${i}: ${obj.text}`);
-	});
+    slide.objects.forEach((obj) => {
+        if (obj.text) console.log(`Slide ${i}: ${obj.text}`);
+    });
 });
 
 // Extract images
 pptx.slides.forEach((slide) => {
-	slide.objects
-		.filter((o) => o.image)
-		.forEach((img) => {
-			fs.writeFileSync(`slide-${slide.slideNumber}-${img.name}.png`, img.data);
-		});
+    slide.objects
+        .filter((o) => o.image)
+        .forEach((img) => {
+            fs.writeFileSync(`slide-${slide.slideNumber}-${img.name}.png`, img.data);
+        });
 });
 ```
 
@@ -140,6 +141,22 @@ pptx.slides.forEach((slide) => {
 - Do NOT ignore font embedding — specify fallback fonts
 - Do NOT create huge files — optimize images and limit slide count
 - Do NOT manually edit generated PPTX — regenerate from template
+
+## Checkpoints
+
+- [ ] Slide master layouts match the desired template
+- [ ] Charts and tables render data correctly
+- [ ] Images are high-resolution (300dpi for print)
+- [ ] Speaker notes are set (if needed)
+- [ ] Animation effects are appropriate, not distracting
+- [ ] Accessibility: alt text, readable contrast, no color-only indicators
+
+## Done-when
+
+- Generated .pptx opens without corruption in PowerPoint/LibreOffice
+- All slides render correctly with proper layout and content
+- Document is accessible (alt text on all images, valid heading structure)
+- No manual cleanup needed after generation
 
 ## Combines With
 

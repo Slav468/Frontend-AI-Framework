@@ -30,7 +30,8 @@ allowed-tools: [browser-use, cline]
 
 ## Purpose
 
-Establish and enforce mandatory verification gates that must pass before any task, PR, or feature is considered "done." Prevents premature completion declarations and catches regressions at the source.
+Establish and enforce mandatory verification gates that must pass before any task, PR, or feature is considered "done."
+Prevents premature completion declarations and catches regressions at the source.
 
 ## When To Use
 
@@ -131,6 +132,15 @@ npm run verify:all
 # Or with FAIF
 npx faif verify
 ```
+
+## Done-when
+
+- All defined verification gates pass (or non-blocking warnings are explicitly accepted)
+- No blocking gate has been skipped
+- CI status checks are green
+- Bundle size threshold is met (if applicable)
+- Code coverage threshold is met (if applicable)
+- Security audit returns no critical or high severity issues
 
 ## Gate Results Handling
 

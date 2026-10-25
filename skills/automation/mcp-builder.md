@@ -33,7 +33,8 @@ examples:
 
 ## Purpose
 
-Build Model Context Protocol (MCP) servers that expose tools, resources, and prompts to AI agents. Enable agents to interact with your systems, data, and services through a standardized, secure interface.
+Build Model Context Protocol (MCP) servers that expose tools, resources, and prompts to AI agents.
+Enable agents to interact with your systems, data, and services through a standardized, secure interface.
 
 ## When To Use
 
@@ -162,6 +163,22 @@ npx @modelcontextprotocol/inspector node dist/index.js
 - Do NOT omit tool descriptions — they're the agent's documentation
 - Do NOT create tools with side effects without confirmation prompts
 - Do NOT version MCP servers loosely — pin in agent config
+
+## Checkpoints
+
+- [ ] MCP server starts without errors in stdio transport
+- [ ] Tool input schemas validate incoming agent requests
+- [ ] Resource URIs are consistent and documented
+- [ ] Prompt templates are parameterized and testable
+- [ ] No raw database or filesystem access exposed without business-logic wrapper
+- [ ] Input validation (Zod/Joi) rejects malformed requests
+
+## Done-when
+
+- Server responds to MCP Inspector with available tools/resources/prompts
+- All tools are callable with valid and invalid inputs (graceful rejection)
+- Security best practices are applied (auth, rate limiting, audit logging)
+- No secrets or credentials are hardcoded in the server
 
 ## Combines With
 

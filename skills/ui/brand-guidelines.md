@@ -66,5 +66,5 @@ Apply official brand identity — colors, typography, and visual style — to ar
 
 - `skills/ui/frontend-design.md` — Choosing a distinctive aesthetic direction
 - `skills/ui/theme-factory.md` — Applying preset themes to artifacts
-- `skills/ui/tailwind-theme-builder.md` — Token-driven Tailwind theming
+- `skills/scss/tailwind-theme-builder.md` — Token-driven Tailwind theming
 - `skills/ui/typography-review.md` — Typography review

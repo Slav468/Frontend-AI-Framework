@@ -23,7 +23,8 @@ examples:
 
 ## Purpose
 
-Navigate complex strategic initiatives by breaking down high-level goals into actionable, sequenced paths. Identify key decision points, dependencies, and pivot triggers so the plan adapts as reality unfolds.
+Navigate complex strategic initiatives by breaking down high-level goals into actionable, sequenced paths.
+Identify key decision points, dependencies, and pivot triggers so the plan adapts as reality unfolds.
 
 ## When To Use
 
@@ -106,6 +107,22 @@ Navigate complex strategic initiatives by breaking down high-level goals into ac
 - Do NOT plan in isolation — involve stakeholders early and often
 - Do NOT ignore risk — identify, assess, and mitigate explicitly
 - Do NOT confuse output (features shipped) with outcome (value delivered)
+
+## Checkpoints
+
+- [ ] Outcome and definition of success are clearly stated
+- [ ] Current state is assessed (strengths, gaps, constraints)
+- [ ] Alternative paths are identified with tradeoffs (effort, risk, impact)
+- [ ] Decision points and exit criteria are explicitly marked
+- [ ] First 3 sprints are sequenced with deliverables
+- [ ] Dependencies and unknowns are surfaced
+
+## Done-when
+
+- Wayfinder document is complete and reviewed
+- Phases are sequenced from MVP to future state
+- Risks are mitigated with specific countermeasures
+- Stakeholders approve the direction
 
 ## Combines With
 

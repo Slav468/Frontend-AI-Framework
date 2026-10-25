@@ -23,9 +23,9 @@ Enrich the FAIF skills library by importing relevant skills from 6 external repo
 
 | File                                            | Action     | Reason                                                                                                                |
 | ----------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
-| `skills/typescript/ponytail.md`                 | ❌ Deleted | Wrong description (JS state mgmt), missing convention fields, no body, duplicated `automation/ponytail.md`            |
-| `skills/typescript/xlsx.md`                     | ❌ Deleted | Minimal stub, no body, missing convention fields                                                                      |
-| `skills/anthropic/anthropic-api-integration.md` | ❌ Deleted | Incomplete frontmatter (missing categories, composes, requires, globs, alwaysApply, anti-patterns, examples), no body |
+| skills/typescript/ponytail.md                   | ❌ Deleted  | Wrong description (JS state mgmt), missing convention fields, no body, duplicated automation/ponytail.md              |
+| skills/typescript/xlsx.md                       | ❌ Deleted  | Minimal stub, no body, missing convention fields                                                                      |
+| skills/anthropic/anthropic-api-integration.md   | ❌ Deleted  | Incomplete frontmatter (missing categories, composes, requires, globs, alwaysApply, anti-patterns, examples), no body |
 
 ---
 
@@ -41,12 +41,12 @@ Enrich the FAIF skills library by importing relevant skills from 6 external repo
 
 | New Skill                                   | Source                                 | Convention Status                                                       |
 | ------------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------- |
-| `skills/ui/theme-factory.md`                | anthropics/skills/theme-factory        | ✅ Full convention                                                      |
-| `skills/ui/brand-guidelines.md`             | anthropics/skills/brand-guidelines     | ✅ Full convention                                                      |
-| `skills/automation/browser-use-qa.md`       | browser-use/browser-use/qa             | ✅ Full convention                                                      |
-| `skills/automation/remote-browser.md`       | browser-use/browser-use/remote-browser | ✅ Full convention                                                      |
-| `skills/ui/shadcn-migrate-radix-to-base.md` | shadcn-ui/ui/migrate-radix-to-base     | ✅ Full convention                                                      |
-| `skills/automation/lazy-dev-mode.md`        | dietrichgebert/ponytail/ponytail       | ✅ Full convention (renamed to avoid collision with CSS-in-JS ponytail) |
+| `skills/ui/theme-factory.md`                | anthropics/skills/theme-factory        | ✅ Full convention                                                       |
+| `skills/ui/brand-guidelines.md`             | anthropics/skills/brand-guidelines     | ✅ Full convention                                                       |
+| `skills/automation/browser-use-qa.md`       | browser-use/browser-use/qa             | ✅ Full convention                                                       |
+| `skills/automation/remote-browser.md`       | browser-use/browser-use/remote-browser | ✅ Full convention                                                       |
+| `skills/ui/shadcn-migrate-radix-to-base.md` | shadcn-ui/ui/migrate-radix-to-base     | ✅ Full convention                                                       |
+| `skills/automation/lazy-dev-mode.md`        | dietrichgebert/ponytail/ponytail       | ✅ Full convention (renamed to avoid collision with CSS-in-JS ponytail)  |
 
 ---
 
@@ -99,7 +99,7 @@ All new and modified skills now follow the canonical convention from `templates/
 
 ## Validation Result
 
-```
+```txt
 CLEAN: no issues in fixed files
 ```
 
@@ -111,12 +111,12 @@ All 6 new skills + 1 rewritten + 10 fixed files pass `npm run validate` with zer
 
 | Skill                          | Our Version                                        | External Version        | Decision                                              |
 | ------------------------------ | -------------------------------------------------- | ----------------------- | ----------------------------------------------------- |
-| Web Artifacts Builder          | `skills/ui/web-artifacts-builder.md`               | anthropics/skills       | ✅ Ours more detailed                                 |
-| Web App Testing                | `skills/testing/webapp-testing.md`                 | anthropics/skills       | ✅ Rewritten to full convention                       |
-| Verification Before Completion | `skills/testing/verification-before-completion.md` | obra/superpowers        | ✅ Ours more detailed                                 |
-| Shadcn Blocks                  | `skills/ui/shadcn-blocks.md`                       | shadcn-ui/ui/shadcn     | ✅ Different scope                                    |
-| Agent Browser                  | `skills/automation/agent-browser.md`               | browser-use/browser-use | ✅ Different focus                                    |
-| Ponytail (CSS-in-JS)           | `skills/automation/ponytail.md`                    | dietrichgebert/ponytail | ✅ Different concept (lazy-dev-mode added separately) |
+| Web Artifacts Builder          | `skills/ui/web-artifacts-builder.md`               | anthropics/skills       | ✅ Ours more detailed                                  |
+| Web App Testing                | `skills/testing/webapp-testing.md`                 | anthropics/skills       | ✅ Rewritten to full convention                        |
+| Verification Before Completion | `skills/testing/verification-before-completion.md` | obra/superpowers        | ✅ Ours more detailed                                  |
+| Shadcn Blocks                  | `skills/ui/shadcn-blocks.md`                       | shadcn-ui/ui/shadcn     | ✅ Different scope                                     |
+| Agent Browser                  | `skills/automation/agent-browser.md`               | browser-use/browser-use | ✅ Different focus                                     |
+| Ponytail (CSS-in-JS)           | `skills/automation/ponytail.md`                    | dietrichgebert/ponytail | ✅ Different concept (lazy-dev-mode added separately)  |
 
 ---
 

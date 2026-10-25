@@ -20,9 +20,10 @@ anti-patterns:
 
 ## Overview
 
-Optimize images for the web to reduce page weight, improve load times, and enhance Core Web Vitals (especially LCP). This skill covers format selection, sizing, responsive images, and delivery strategies.
+Optimize images for the web to reduce page weight, improve load times, and enhance Core Web Vitals (especially LCP).
+This skill covers format selection, sizing, responsive images, and delivery strategies.
 
-## When to Use
+## When To Use
 
 - Adding images to a new frontend project
 - Auditing existing image implementation
@@ -32,7 +33,7 @@ Optimize images for the web to reduce page weight, improve load times, and enhan
 
 ## Image Formats
 
-### Choose the right format:
+### Choose the right format
 
 - **WebP** — General use. Modern, great compression, supports transparency. Not supported in older Safari versions.
 - **AVIF** — High-quality needs. Best compression, modern. Very new, limited browser support.
@@ -42,13 +43,13 @@ Optimize images for the web to reduce page weight, improve load times, and enhan
 
 ## Responsive Images
 
-### Use srcset and sizes:
+### Use srcset and sizes
 
 ```html
 <img srcset="photo-320.webp 320w, photo-640.webp 640w, photo-1024.webp 1024w" sizes="(max-width: 799px) 100vw, (max-width: 1199px) 50vw, 33vw" src="photo-640.webp" alt="Description">
 ```
 
-### Use loading="lazy" for below-the-fold images:
+### Use loading="lazy" for below-the-fold images
 
 ```html
 <img src="image.webp" loading="lazy" alt="Description" width="800" height="600">

@@ -22,7 +22,8 @@ examples:
 
 ## Purpose
 
-When you don't know the exact skill name but have a task in mind, use this skill to discover ready-made AI skills from the ecosystem. It searches available skills and provides the exact installation command.
+When you don't know the exact skill name but have a task in mind, use this skill to discover ready-made AI skills from the ecosystem.
+It searches available skills and provides the exact installation command.
 
 ## When To Use
 
@@ -42,6 +43,21 @@ When you don't know the exact skill name but have a task in mind, use this skill
 - Do NOT guess skill names — always search first when uncertain
 - Do NOT install skills without verifying their source and maintenance status
 - Do NOT skip the discovery step when entering unfamiliar domains
+
+## Checkpoints
+
+- [ ] Search query is specific enough to return relevant results
+- [ ] Returned skill name matches the intended task
+- [ ] Installation command is verified and copy-pasteable
+- [ ] Skill source is verified (trusted repository, recent activity)
+- [ ] Skill metadata (tier, tags, globs) is reviewed for fit
+
+## Done-when
+
+- The discovered skill is installed and importable
+- The exact `npx skills add` command works without errors
+- Skill applies to the user's file types (globs match)
+- No duplicate or more specific skill was missed
 
 ## Combines With
 
