@@ -35,5 +35,6 @@ include:
     - architecture/architecture
   persona:
     - frontend-architect
+    - planner
   playbooks:
     - feature-flags
