@@ -8,6 +8,7 @@ match:
 include:
   persona:
     - refactoring-specialist
+    - planner
   skills:
     - react/refactor-component
     - scss/css-refactor
