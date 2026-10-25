@@ -47,6 +47,8 @@ commands. Load only the relevant slice — not the whole framework.
 | `typescript.yaml` | `*.ts/*.tsx` | TypeScript, type, interface | `frontend/typescript`, `typescript/type-review`, `type-narrowing` |
 | `ui.yaml` | — | Figma, UI, UX, responsive | `ui/*` rules, ui/figma/frontend-design skills |
 
+| `planning.yaml` | `--` | plan, architecture, scaffold, dependency, wayfinder | `planning/*` rules, planning skills (wayfinder, writing-plans), `planner` persona |
+
 ## Guards
 
 - Do not load more than ~3 triggers' includes per task; the framework is
