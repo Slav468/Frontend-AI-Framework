@@ -101,6 +101,11 @@ for (const t of fs.readdirSync(path.join(target, 'triggers'))) {
     }
     const ref = item[1].replace(/^["']|["']$/g, '');
     total++;
+    if (section === 'rules' && ref.endsWith('/*')) {
+      const dir = path.join(target, sectionDirs[section][0], ref.slice(0, -2));
+      if (!fs.existsSync(dir)) unresolved.push(`${t} [${section}] ${ref} (no such ${section} subdir)`);
+      continue;
+    }
     const hit = existsAny(ref, sectionDirs[section]);
     if (!hit) unresolved.push(`${t} [${section}] ${ref}`);
   }

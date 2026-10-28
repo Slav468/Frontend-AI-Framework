@@ -1,11 +1,11 @@
 name: planning
 match:
   keywords:
-    - "plan"
-    - "architecture"
-    - "scaffold"
-    - "dependency"
-    - "wayfinder"
+    - 'plan'
+    - 'architecture'
+    - 'scaffold'
+    - 'dependency'
+    - 'wayfinder'
 include:
   persona:
     - planner
@@ -13,5 +13,5 @@ include:
     - planning/wayfinder
     - planning/writing-plans
     - planning/finishing-a-development-branch
-rules:
-  - planning/*
+  rules:
+    - planning/*

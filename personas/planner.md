@@ -8,12 +8,10 @@ skills:
 adjacent:
   - architecture/analyze-project
   - architecture/codebase-design
-  - frontend-architect
-  - frontend-mentor
+  - architecture/dependency-review
 rules:
   - general/best-practices
-  - architecture/dependency-review
-  - scss/naming-methodology
+  - styling/naming-methodology
 ---
 
 # Planner

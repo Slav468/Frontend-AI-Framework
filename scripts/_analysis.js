@@ -283,5 +283,3 @@ if (orphanedSkills.length) {
     log(`  ${c.padEnd(16)} ${arr.length}`);
   }
 }
-
-
