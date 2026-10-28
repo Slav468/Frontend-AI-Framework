@@ -48,9 +48,15 @@ _(пусто — первые записи появятся после выпо�
 
 ## GAP-20261028-001 — Настройка TypeScript path aliases в Next.js 16 + ESLint flat config
 
-- **Missing**: Скилл/правило для автоматической прописки TypeScript path aliases (`@components/*, @features/*, @lib/*, @data/*, @styles/*`) в tsconfig.json, next.config.ts и eslint.config.js при инициализации проекта
-- **Context**: Портфолио на Next.js 16, React 19, SCSS, ESLint 10 flat config. При запуске агента для портфолио не был найден готовый скилл для синхронизации алиасов во все три файла.
-- **Expected**: Готовый скилл/триггер, который при инициализации проекта автоматически прописывает path aliases во все три файла (tsconfig.json, next.config.ts, eslint.config.js) с проверкой через npm run build и npm run lint.
+- **Missing**: Скилл/правило для автоматической прописки TypeScript path aliases
+  (`@components/*, @features/*, @lib/*, @data/*, @styles/*`) в tsconfig.json,
+  next.config.ts и eslint.config.js при инициализации проекта
+- **Context**: Портфолио на Next.js 16, React 19, SCSS, ESLint 10 flat config.
+  При запуске агента для портфолио не был найден готовый скилл для синхронизации
+  алиасов во все три файла.
+- **Expected**: Готовый скилл/триггер, который при инициализации проекта
+  автоматически прописывает path aliases во все три файла (tsconfig.json,
+  next.config.ts, eslint.config.js) с проверкой через npm run build и npm run lint.
 - **Status**: resolved
 - **Reported**: 2026-10-28
 - **Resolved**: Добавлен skill `skills/typescript/configure-path-aliases`
