@@ -43,14 +43,14 @@ const mockUser: User = {
 const mockUser = { id: 1 } as any;
 ```
 
-2. **Typed mock factories, one per domain object**: a
+1. **Typed mock factories, one per domain object**: a
    `createMockUser(overrides?: Partial<User>): User` factory gives every test
    valid defaults and typed overrides — when the interface changes, the
    factory fails to compile and every consumer is pointed at the fix. A
    scattered object literal per test drifts silently. For module mocks, type
    the mock as the module's interface (`jest.fn<User['getUser']>()` /
    `vi.fn`).
-3. **Type-level code gets type-level tests**: utility types, mapped types
+2. **Type-level code gets type-level tests**: utility types, mapped types
    and conditional types are tested with the `Expect`/`IsExact` pattern (or
    `expect-type`/`tsd` if the project has them) so an accidental loosening
    fails `tsc`, not production.
@@ -64,12 +64,12 @@ type Cases = [
 ];
 ```
 
-4. **Async rejections asserted, not swallowed**:
+1. **Async rejections asserted, not swallowed**:
    `await expect(fn()).rejects.toThrow(SpecificError)` — asserts type and
    occurrence; a bare `try/catch` with no assertion can pass while nothing
    threw. Assert the error identity (class or `code`), not just message
    substrings that i18n/refactors break.
-5. **Negative type cases with `@ts-expect-error`**: mark a line that must
+2. **Negative type cases with `@ts-expect-error`**: mark a line that must
    fail type-checking; if the line stops failing (types loosened), the
    directive itself errors — the test flips from green to red with zero
    runtime cost. Pair each with a comment saying what invariant it pins.

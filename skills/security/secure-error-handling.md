@@ -13,7 +13,8 @@ allowed-tools: [browser-use, cline]
 
 # Secure Error Handling
 
-Client-facing error messages must never reveal internals: stack traces, file paths, database schema, dependency versions, or third-party provider details. Log the full context server-side; return only what the user needs.
+Client-facing error messages must never reveal internals: stack traces, file paths, database schema, dependency versions, or third-party provider details. Log the full
+context server-side; return only what the user needs.
 
 ## When To Use
 
@@ -89,4 +90,5 @@ res.status(200).json({ error: 'If an account exists, a reset link was sent' });
 
 ## Done-when
 
-- Forced failures (bad input, dependency down) return generic client messages while the server log carries full context keyed by a request ID, and auth flows give no account-existence oracle.
+- Forced failures (bad input, dependency down) return generic client messages while the server log carries full context keyed by a request ID, and auth flows give no
+  account-existence oracle.

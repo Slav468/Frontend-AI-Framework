@@ -9,7 +9,8 @@ tags:
 
 # SEO Content Optimization
 
-Technical SEO gets a page crawled; content SEO gets it ranked. A page must target the right keyword, satisfy search intent, demonstrate E-E-A-T (Experience, Expertise, Authoritativeness, Trustworthiness), and stay fresh — otherwise it won't hold position no matter how perfect the markup.
+Technical SEO gets a page crawled; content SEO gets it ranked. A page must target the right keyword, satisfy search intent, demonstrate E-E-A-T (Experience, Expertise,
+Authoritativeness, Trustworthiness), and stay fresh — otherwise it won't hold position no matter how perfect the markup.
 
 ## When To Use
 
@@ -23,7 +24,8 @@ Technical SEO gets a page crawled; content SEO gets it ranked. A page must targe
 ### Keyword and intent
 
 - **One primary keyword per page** — the page's title, H1, URL slug, and first paragraph all align on it. Secondary keywords support, never compete.
-- **Match search intent:** informational → guide/how-to; commercial → comparison/review; transactional → product/category; navigational → brand page. Don't force a product page to answer a "how to" query.
+- **Match search intent:** informational → guide/how-to; commercial → comparison/review; transactional → product/category; navigational → brand page. Don't force a
+  product page to answer a "how to" query.
 - **Keyword in the right places:** title tag (`<title>`), H1, first 100 words, at least one H2, URL slug, image alt where natural. Never stuff — readability first.
 
 ### Content structure

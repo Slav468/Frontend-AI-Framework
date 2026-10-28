@@ -1,6 +1,7 @@
 ---
 name: A/B Testing
-description: Design, execute, and interpret A/B (and multivariate) tests with correct sample sizes, statistical methodology, and guardrail analysis — then ship winning variants safely.
+description: Design, execute, and interpret A/B (and multivariate) tests with correct sample sizes, statistical methodology, and guardrail analysis — then ship winning
+variants safely.
 tier: core
 tags:
   - marketing
@@ -21,12 +22,14 @@ anti-patterns:
 examples:
   - label: 'High-exit checkout flow test'
     input: '20% of users abandon at the billing page — test reducing form fields'
-    output: 'Two-variant test: original 9-field form vs. 5-field form. Sample size: 8,400 visitors per variant at 80% power. Guardrails: error rate, form-completion time. Result: variant B wins (p<0.05), shipped after 2 weeks.'
+    output: 'Two-variant test: original 9-field form vs. 5-field form. Sample size: 8,400 visitors per variant at 80% power. Guardrails: error rate, form-completion time.
+    Result: variant B wins (p<0.05), shipped after 2 weeks.'
 ---
 
 # A/B Testing
 
-Experiments are how you learn what actually moves a metric — not opinions, not HiPPOs. The discipline is in the setup: correct sample size, single-variable changes, and clear stopping criteria. Without it, you're just guessing with a fancier name.
+Experiments are how you learn what actually moves a metric — not opinions, not HiPPOs. The discipline is in the setup: correct sample size, single-variable changes, and
+clear stopping criteria. Without it, you're just guessing with a fancier name.
 
 ## When To Use
 
@@ -44,10 +47,13 @@ Experiments are how you learn what actually moves a metric — not opinions, not
 
 ## Method
 
-1. **State the hypothesis with direction and minimum detectable effect (MDE).** "Changing the CTA from 'Submit' to 'Get Started' will increase sign-ups by at least 5%." The MDE drives the sample size.
-2. **Calculate sample size.** Use the baseline conversion rate, MDE, desired statistical power (80% minimum), and significance threshold (α = 0.05). See the reference table below.
+1. **State the hypothesis with direction and minimum detectable effect (MDE).** "Changing the CTA from 'Submit' to 'Get Started' will increase sign-ups by at least 5%."
+   The MDE drives the sample size.
+2. **Calculate sample size.** Use the baseline conversion rate, MDE, desired statistical power (80% minimum), and significance threshold (α = 0.05). See the reference
+   table below.
 3. **Run only one variable change per test.** Multivariate or interaction effects require a different statistical model and larger sample sizes.
-4. **Define primary and guardrail metrics before launch.** Primary: the metric the hypothesis targets. Guardrails: bounce rate, page load time, error rate, revenue per visitor — anything that could regress while the primary metric improves.
+4. **Define primary and guardrail metrics before launch.** Primary: the metric the hypothesis targets. Guardrails: bounce rate, page load time, error rate, revenue per
+   visitor — anything that could regress while the primary metric improves.
 5. **Do not peek.** Commit to a fixed runtime. Optional stopping inflates Type I error.
 6. **Analyze and act.** If significant and effect > MDE, ship the variant. If not significant, either run longer (if under-powered) or ship nothing and learn.
 

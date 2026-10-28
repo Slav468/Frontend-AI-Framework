@@ -1,6 +1,7 @@
 ---
 name: Conversion Rate Optimization (CRO)
-description: Systematically improve conversion rates through heuristic evaluation, friction mapping, hypothesis prioritization, and structured experimentation — without sacrificing SEO or accessibility.
+description: Systematically improve conversion rates through heuristic evaluation, friction mapping, hypothesis prioritization, and structured experimentation — without
+sacrificing SEO or accessibility.
 tier: core
 tags:
   - marketing
@@ -22,12 +23,15 @@ anti-patterns:
 examples:
   - label: 'Improve e-commerce checkout conversion'
     input: 'Checkout conversion rate is 2.3%, industry benchmark is 3.2%'
-    output: 'Heuristic audit identifies 5 friction points: guest checkout hidden, redundant form fields, unclear shipping costs, missing trust signals, mobile keyboard issues. Prioritized backlog with 1.26x potential lift.'
+    output: 'Heuristic audit identifies 5 friction points: guest checkout hidden, redundant form fields, unclear shipping costs, missing trust signals, mobile keyboard
+    issues. Prioritized backlog with 1.26x potential lift.'
 ---
 
 # Conversion Rate Optimization (CRO)
 
-CRO is the systematic process of removing friction and clarifying value so that more visitors complete a desired action. It combines qualitative insight (heatmaps, user testing, support tickets) with quantitative data (analytics, funnel analysis, A/B tests) to build and validate hypotheses — always with both conversion and user experience in mind.
+CRO is the systematic process of removing friction and clarifying value so that more visitors complete a desired action. It combines qualitative insight (heatmaps, user
+testing, support tickets) with quantitative data (analytics, funnel analysis, A/B tests) to build and validate hypotheses — always with both conversion and user
+experience in mind.
 
 ## When To Use
 
@@ -45,12 +49,18 @@ CRO is the systematic process of removing friction and clarifying value so that 
 
 ## Method
 
-1. **Heuristic evaluation.** Audit the page or funnel against established CRO principles: clarity of value proposition, visual hierarchy, form length, trust signals, mobile friction, and loading performance. Use checklists like the ones from Baymard Institute or Nielsen Norman Group.
-2. **Friction mapping.** Walk the conversion path from a first-time visitor's perspective. Identify every point where the user hesitates, abandons, or is asked for information that doesn't serve them. Use heatmaps (Hotjar, FullStory), session recordings, and exit-intent data to validate hypotheses.
-3. **Data-driven prioritization.** For each friction point, estimate the impact: (traffic % × conversion rate uplift × value per conversion). Use an ICE or RICE scoring model to rank. Focus first on high-traffic, high-impact, low-effort opportunities.
-4. **Hypothesis generation.** Frame each change as an if-then statement tied to a specific metric: "If we reduce the checkout form from 9 to 5 fields, then form completion will increase by at least 8%."
-5. **Experimentation.** Run A/B tests (use `skills/marketing/ab-testing.md`) on the highest-priority hypotheses. For low-traffic pages, consider sequential testing or qualitative-only changes.
-6. **Implement and monitor.** Ship winning variants, but continue monitoring the page for regressions in other metrics. Conversion gains can be temporary due to external factors (seasonality, competition).
+1. **Heuristic evaluation.** Audit the page or funnel against established CRO principles: clarity of value proposition, visual hierarchy, form length, trust signals,
+   mobile friction, and loading performance. Use checklists like the ones from Baymard Institute or Nielsen Norman Group.
+2. **Friction mapping.** Walk the conversion path from a first-time visitor's perspective. Identify every point where the user hesitates, abandons, or is asked for
+   information that doesn't serve them. Use heatmaps (Hotjar, FullStory), session recordings, and exit-intent data to validate hypotheses.
+3. **Data-driven prioritization.** For each friction point, estimate the impact: (traffic % × conversion rate uplift × value per conversion). Use an ICE or RICE scoring
+   model to rank. Focus first on high-traffic, high-impact, low-effort opportunities.
+4. **Hypothesis generation.** Frame each change as an if-then statement tied to a specific metric: "If we reduce the checkout form from 9 to 5 fields, then form
+   completion will increase by at least 8%."
+5. **Experimentation.** Run A/B tests (use `skills/marketing/ab-testing.md`) on the highest-priority hypotheses. For low-traffic pages, consider sequential testing or
+   qualitative-only changes.
+6. **Implement and monitor.** Ship winning variants, but continue monitoring the page for regressions in other metrics. Conversion gains can be temporary due to external
+   factors (seasonality, competition).
 
 ### CRO checklist
 

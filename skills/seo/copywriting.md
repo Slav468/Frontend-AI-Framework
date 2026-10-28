@@ -1,6 +1,7 @@
 ---
 name: Copywriting
-description: Creates compelling marketing copy and text content for web pages, ads, emails, and campaigns. Focuses on persuasion, clarity, engagement, and conversion with target audiences. Incorporates SEO best practices, audience analysis, and brand voice consistency.
+description: Creates compelling marketing copy and text content for web pages, ads, emails, and campaigns. Focuses on persuasion, clarity, engagement, and conversion with
+target audiences. Incorporates SEO best practices, audience analysis, and brand voice consistency.
 tier: core
 tags:
   - copywriting
@@ -23,7 +24,8 @@ anti-patterns:
 examples:
   - label: 'Landing page hero section'
     input: 'SaaS product that helps teams collaborate more effectively'
-    output: '# Effective Collaboration\nWe help distributed teams work together seamlessly. From chat to file sharing, everything in one place. Start your free trial today.'
+    output: '# Effective Collaboration\nWe help distributed teams work together seamlessly. From chat to file sharing, everything in one place. Start your free trial
+    today.'
   - label: 'Cold email subject line'
     input: 'Reaching out to potential B2B clients'
     output: 'Quick question about [Company Name] growth challenges'
@@ -36,7 +38,8 @@ examples:
 
 ## Purpose
 
-Create compelling marketing copy and text content for web pages, ads, emails, and campaigns. Focus on persuasion, clarity, engagement, and conversion with target audiences while incorporating SEO best practices and brand voice consistency.
+Create compelling marketing copy and text content for web pages, ads, emails, and campaigns. Focus on persuasion, clarity, engagement, and conversion with target
+audiences while incorporating SEO best practices and brand voice consistency.
 
 ## When To Use
 

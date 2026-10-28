@@ -27,7 +27,8 @@ Payload and render-blocking resources are the dominant LCP and CLS causes. Fix w
 
 ### Fonts
 
-- **Self-host:** `next/font` (or equivalent) subsets, self-hosts, and preloads automatically. Manual `<link>` to Google Fonts is a render-blocking third-party request — a finding.
+- **Self-host:** `next/font` (or equivalent) subsets, self-hosts, and preloads automatically. Manual `<link>` to Google Fonts is a render-blocking third-party request — a
+  finding.
 - **Preload first-paint fonts only:** usually one or two weights. Preloading a 5-weight family is the classic over-ship.
 - **Subset to used script:** latin-only pages don't ship Cyrillic+Greek+Latin-ext. `next/font` subsets; manual setups use `unicode-range` splits.
 - **Fallback metrics:** `size-adjust`/`ascent-override` so fallback metrics match the web font — prevents layout shift on swap.

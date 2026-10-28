@@ -176,9 +176,12 @@ extracted during analysis (`confirmed from: <path>`), never invented.
 ## ADR-008 — Profiling skill for `performance/` thin layer — deepening #4 — 2026-10-18
 
 - **Status:** accepted
-- **Context:** The `performance/` thin layer had 3 skills: measurement, resource-optimization, instrumentation. Deepening cycle #4 adds a fourth skill covering local profiling workflows that complement the measurement and instrumentation skills.
-- **Decision:** Add `skills/performance/profiling.md` (local profiling: Chrome DevTools Performance panel, browser extension Profiler, Node.js --inspect, memory snapshots, Lighthouse CI local). Wire into `triggers/performance.yaml`.
-- **Consequences:** Skill count 195 → 196; `MANIFEST.json` and `README.md` layer inventory regenerated via `npm run manifest`. `npm run validate` exits 0. No behavior change to existing skills.
+- **Context:** The `performance/` thin layer had 3 skills: measurement, resource-optimization, instrumentation. Deepening cycle #4 adds a fourth skill covering local
+  profiling workflows that complement the measurement and instrumentation skills.
+- **Decision:** Add `skills/performance/profiling.md` (local profiling: Chrome DevTools Performance panel, browser extension Profiler, Node.js --inspect, memory
+  snapshots, Lighthouse CI local). Wire into `triggers/performance.yaml`.
+- **Consequences:** Skill count 195 → 196; `MANIFEST.json` and `README.md` layer inventory regenerated via `npm run manifest`. `npm run validate` exits 0. No behavior
+  change to existing skills.
 - **Source:** planned from: `skills/performance/profiling.md`, `triggers/performance.yaml`
 
   PR #70

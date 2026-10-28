@@ -45,7 +45,7 @@ function UnsafeHtml({ content }: { content: string }) {
 }
 ```
 
-2. **URL-typed props validated by scheme**: `href`, `src`, `action`,
+1. **URL-typed props validated by scheme**: `href`, `src`, `action`,
    `redirect` props fed by users/APIs get an allowlist check —
    `http:`/`https:` (plus relative) via `new URL(value, origin)`; reject
    `javascript:`, `data:` (except known-safe image data URIs), `vbaudio:`
@@ -64,15 +64,15 @@ const safeHref = useMemo(() => {
 }, [href]);
 ```
 
-3. **Forms: UX client-side, security server-side**: client validation guides
+1. **Forms: UX client-side, security server-side**: client validation guides
    the user; the server revalidates everything and enforces CSRF on
    state-modifying endpoints. Hidden/disabled fields are editable in
    DevTools — never the trust boundary.
-4. **No secrets in the component tree**: API keys and service credentials
+2. **No secrets in the component tree**: API keys and service credentials
    never appear in JSX, props or context; `NEXT_PUBLIC_`-prefixed env vars
    are public by definition — audit what gets that prefix. Tokens live in
    HttpOnly cookies or memory, not component state persisted to storage.
-5. **Image props validated too**: dynamic `src` goes through the same URL
+3. **Image props validated too**: dynamic `src` goes through the same URL
    allowlist; `alt` always set (a11y + sanity); `loading="lazy"` +
    `decoding="async"` for offscreen images (perf, not security — but lazy
    reduces blind bulk-fetch of attacker-supplied URLs).

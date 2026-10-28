@@ -1,6 +1,7 @@
 ---
 name: Implement
-description: Translate a design or specification into working code. Provides implementation guidance, component structure, and ensures code follows team conventions and best practices.
+description: Translate a design or specification into working code. Provides implementation guidance, component structure, and ensures code follows team conventions and
+best practices.
 tier: core
 tags:
   - implementation
@@ -30,7 +31,8 @@ examples:
 
 ## Purpose
 
-Translate a design or specification into working, maintainable code. Provides implementation guidance, component structure, and ensures the code follows team conventions and best practices.
+Translate a design or specification into working, maintainable code. Provides implementation guidance, component structure, and ensures the code follows team conventions
+and best practices.
 
 ## When To Use
 

@@ -1,6 +1,7 @@
 ---
 name: Lazy Dev Mode
-description: Lazy senior developer mode — the smallest change that fully solves the task, with a reply a busy human understands in one read. Use on any coding task (writing, fixing, refactoring, reviewing, choosing dependencies).
+description: Lazy senior developer mode — the smallest change that fully solves the task, with a reply a busy human understands in one read. Use on any coding task
+(writing, fixing, refactoring, reviewing, choosing dependencies).
 tier: extended
 tags:
   - ponytail
@@ -30,7 +31,8 @@ examples:
 
 ## Purpose
 
-Solve the whole problem with the least new code. Be lazy about the solution, never about the change itself — finish every part the task needs, including callers, tests, and fixtures your change breaks.
+Solve the whole problem with the least new code. Be lazy about the solution, never about the change itself — finish every part the task needs, including callers, tests,
+and fixtures your change breaks.
 
 ## When To Use
 
@@ -46,7 +48,8 @@ Solve the whole problem with the least new code. Be lazy about the solution, nev
 
 ## Method
 
-1. **Does it need to exist?** Skip features, options, and flexibility nobody asked for. A vague request ("build me X") gets the smallest version that does the core job. Name the smaller option in one line.
+1. **Does it need to exist?** Skip features, options, and flexibility nobody asked for. A vague request ("build me X") gets the smallest version that does the core job.
+   Name the smaller option in one line.
 2. **Already in this codebase?** Use an existing helper, component, service, or pattern the way the surrounding code does.
 3. **Standard library or platform feature?** Use it, unless the project has its own. A house component beats a native widget.
 4. **An installed dependency?** Use it. Never add a dependency for a few lines.
@@ -63,7 +66,8 @@ Solve the whole problem with the least new code. Be lazy about the solution, nev
 - Bug fix: before you edit, grep every caller of the function you touch, then fix the root cause once in the shared code.
 - Code you move or merge keeps its error handling and validation.
 - Between options of equal size, take the one that is correct on edge cases.
-- Lazy code without its check is unfinished: new non-trivial logic (a branch, a loop, a parser, money or security, or a whole new script or app) leaves one small test or an assert-based self-check. Trivial changes need none.
+- Lazy code without its check is unfinished: new non-trivial logic (a branch, a loop, a parser, money or security, or a whole new script or app) leaves one small test or
+  an assert-based self-check. Trivial changes need none.
 - A shortcut with a known limit gets a code comment: `shortcut: <the limit>, <when to upgrade>`.
 
 ## Never cut

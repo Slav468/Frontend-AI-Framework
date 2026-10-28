@@ -11,7 +11,8 @@ tags:
 
 # Dependency Vulnerability Scanning
 
-Frontend projects pull hundreds of transitive dependencies. A single vulnerable package can expose XSS, supply-chain compromise, or remote code execution. Scan continuously and block dangerous versions before they reach production.
+Frontend projects pull hundreds of transitive dependencies. A single vulnerable package can expose XSS, supply-chain compromise, or remote code execution. Scan
+continuously and block dangerous versions before they reach production.
 
 ## When To Use
 
@@ -73,4 +74,5 @@ Frontend projects pull hundreds of transitive dependencies. A single vulnerable 
 
 ## Done-when
 
-- CI fails on a seeded high-severity vulnerability (verified), the lockfile is committed with pinned direct versions, and the latest release has an archived SBOM with SRI on all CDN scripts.
+- CI fails on a seeded high-severity vulnerability (verified), the lockfile is committed with pinned direct versions, and the latest release has an archived SBOM with SRI
+  on all CDN scripts.

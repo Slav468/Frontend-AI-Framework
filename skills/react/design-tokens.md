@@ -40,7 +40,7 @@ function ThemeProvider({ theme, children }: { theme: Theme; children: ReactNode 
 }
 ```
 
-3. **Runtime theming through CSS variables, not JS re-render**: switch themes
+1. **Runtime theming through CSS variables, not JS re-render**: switch themes
    by setting custom properties on `document.documentElement` (or a `data-*`
    attribute selecting a variable block) — every consumer updates with zero
    React re-renders. Looping components to set inline styles per theme is the
@@ -59,11 +59,11 @@ Object.entries(themes.dark).forEach(([key, value]) => {
 });
 ```
 
-4. **SCSS bridge with fallbacks**: SCSS `!default` primitives feed `:root`
+1. **SCSS bridge with fallbacks**: SCSS `!default` primitives feed `:root`
    variables; component styles use `var(--token, $fallback)` so pre-variable
    browsers and tests still render. Fallback values must match the token
    source — diverged fallbacks are a second, drifting palette.
-5. **Typed access, no `string` escapes**: token maps typed as interfaces
+2. **Typed access, no `string` escapes**: token maps typed as interfaces
    (`DesignTokens`), hook returns the narrowed type; inline
    `style={{ backgroundColor: tokens.colors.primary }}` only for genuinely
    dynamic values — static styling belongs in classes/CSS vars.

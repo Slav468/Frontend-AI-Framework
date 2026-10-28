@@ -1,6 +1,7 @@
 ---
 name: Performance Profiling
-description: Local profiling workflows for diagnosing slowness — Chrome DevTools Performance panel, Node.js --inspect, memory snapshots, and Lighthouse CI in local dev. Use before and after optimization to find the bottleneck.
+description: Local profiling workflows for diagnosing slowness — Chrome DevTools Performance panel, Node.js --inspect, memory snapshots, and Lighthouse CI in local dev.
+Use before and after optimization to find the bottleneck.
 tier: core
 tags:
   - performance
@@ -10,7 +11,8 @@ tags:
 
 # Performance Profiling
 
-Lab baselines (`skills/performance/measurement.md`) and production instrumentation (`skills/performance/instrumentation.md`) tell you *that* something is slow. Profiling tells you *where* — which function, which component, which asset, and why. Use it to turn "slow" into a specific, fixable root cause.
+Lab baselines (`skills/performance/measurement.md`) and production instrumentation (`skills/performance/instrumentation.md`) tell you *that* something is slow. Profiling
+tells you *where* — which function, which component, which asset, and why. Use it to turn "slow" into a specific, fixable root cause.
 
 ## When To Use
 

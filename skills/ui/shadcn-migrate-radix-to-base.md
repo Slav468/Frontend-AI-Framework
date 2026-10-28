@@ -1,6 +1,7 @@
 ---
 name: Shadcn Migrate Radix to Base
-description: Migrate React projects and components from Radix UI to Base UI. Use when asked to migrate from radix, move to base-ui, convert radix primitives, or switch a shadcn project's base library. Handles single components and whole projects.
+description: Migrate React projects and components from Radix UI to Base UI. Use when asked to migrate from radix, move to base-ui, convert radix primitives, or switch a
+shadcn project's base library. Handles single components and whole projects.
 tier: extended
 tags:
   - migration
@@ -30,7 +31,8 @@ examples:
 
 ## Purpose
 
-Migrate shadcn wrappers, hand-rolled Radix compositions, and their consumers to `@base-ui/react`, keeping the project buildable at every step. Handles single components ("migrate accordion") and whole projects.
+Migrate shadcn wrappers, hand-rolled Radix compositions, and their consumers to `@base-ui/react`, keeping the project buildable at every step. Handles single components
+("migrate accordion") and whole projects.
 
 ## When To Use
 
@@ -41,7 +43,8 @@ Migrate shadcn wrappers, hand-rolled Radix compositions, and their consumers to 
 
 ## Preflight (always)
 
-1. Run `npx shadcn@latest info --json` (or the project's package runner) — gives current base, style, Tailwind version, aliases, installed components, and package manager. Trust it over inference.
+1. Run `npx shadcn@latest info --json` (or the project's package runner) — gives current base, style, Tailwind version, aliases, installed components, and package
+   manager. Trust it over inference.
 2. Detect the package manager (from `packageManager` field or lockfile) and use it for every install. Never leave a stale lockfile.
 3. Require a clean git tree; work on a branch; one commit per component.
 4. Run a baseline typecheck/build BEFORE touching dependencies so pre-existing failures are never attributed to you.
@@ -58,12 +61,14 @@ Migrate shadcn wrappers, hand-rolled Radix compositions, and their consumers to 
 5. **Customized wrappers**: fetch the base variant and replay the user's diff onto it (their customizations must survive).
 6. **Mandatory leftover sweep** on every file: `grep -n "radix-ui\|@radix-ui\|IconPlaceholder"`. A clean merge is NOT proof of a clean file.
 
-**Consumer/app code:** hand-migrate against the reference prop mappings. Write the migrated version to `<component>-base.tsx` (original untouched), typecheck, repoint consumers one at a time, typecheck each. When no consumer imports the original: delete it, rename `-base` → original, flip imports back, final check, commit.
+**Consumer/app code:** hand-migrate against the reference prop mappings. Write the migrated version to `<component>-base.tsx` (original untouched), typecheck, repoint
+consumers one at a time, typecheck each. When no consumer imports the original: delete it, rename `-base` → original, flip imports back, final check, commit.
 
 **Hard rules:**
 
 - Never touch non-Radix libraries or their wrappers (cmdk, vaul, sonner, input-otp, react-day-picker, recharts). Report them as intentionally untouched.
-- No Base UI counterpart: AspectRatio → CSS `aspect-ratio` div; Label → native `<label>`; VisuallyHidden → `sr-only`; Direction → Direction Provider (`direction` prop, not `dir`).
+- No Base UI counterpart: AspectRatio → CSS `aspect-ratio` div; Label → native `<label>`; VisuallyHidden → `sr-only`; Direction → Direction Provider (`direction` prop,
+  not `dir`).
 - `button.tsx` migrates to the real `@base-ui/react/button` primitive, never a hand-rolled `useRender` wrapper.
 - Behavior deltas are FLAGGED, never silently patched (tabs manual activation, menu items not closing on click, nav-menu 50ms delay).
 - Honest reporting: skipped/reverted files are listed as flagged, never as migrated.

@@ -54,17 +54,17 @@ try {
 }
 ```
 
-3. **Typed errors for domain failures**: extend `Error` with stable `code`
+1. **Typed errors for domain failures**: extend `Error` with stable `code`
    and context (request ID, affected entity) instead of string-matching
    messages; `instanceof`/`code` checks survive minification and i18n
    (`skills/typescript/type-safe-errors.md`). Serialize only what is safe for
    logs — never tokens or PII.
-4. **Close the async gaps**: every promise chain gets `.catch` or an `await`
+2. **Close the async gaps**: every promise chain gets `.catch` or an `await`
    inside try/catch — floating rejections are dropped by default until they
    crash the page in a later browser. `Promise.allSettled` when partial
    success must not abort siblings. In libraries, return
    `Promise<Result>`-style or rethrow; in apps, decide UX at the boundary.
-5. **Global handlers as the safety net, not the strategy**: `error` event +
+3. **Global handlers as the safety net, not the strategy**: `error` event +
    `unhandledrejection` on `window` feed the error reporter (Sentry or
    equivalent) with stack, release, and user context. These fire *because*
    something escaped local handling — investigate each, do not just alert.

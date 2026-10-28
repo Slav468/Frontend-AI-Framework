@@ -12,7 +12,8 @@ tags:
 
 # OAuth 2.0 / OIDC Integration
 
-Use the Authorization Code Flow with PKCE for browser-based clients. Never use Implicit Flow. Treat the browser as hostile: tokens must never live in `localStorage` or `sessionStorage`.
+Use the Authorization Code Flow with PKCE for browser-based clients. Never use Implicit Flow. Treat the browser as hostile: tokens must never live in `localStorage` or
+`sessionStorage`.
 
 ## When To Use
 
@@ -24,7 +25,8 @@ Use the Authorization Code Flow with PKCE for browser-based clients. Never use I
 - **Always use Authorization Code Flow + PKCE.** Public clients (SPAs, mobile) cannot keep secrets, so PKCE replaces client secret.
 - **Use the `state` parameter.** Bind it to the user's session and verify it on callback to prevent CSRF on the OAuth flow.
 - **Use `code_verifier` with high entropy.** Generate with `crypto.randomBytes(32)` and store in the session until callback.
-- **Validate ID tokens.** Check `iss` (issuer), `aud` (audience), `exp`, and signature. Do not trust the payload without verifying the JWT signature against the provider's JWKS.
+- **Validate ID tokens.** Check `iss` (issuer), `aud` (audience), `exp`, and signature. Do not trust the payload without verifying the JWT signature against the
+  provider's JWKS.
 - **Store tokens in httpOnly cookies.** Access and refresh tokens must never be accessible to JavaScript (`localStorage` = XSS theft vector).
 - **Rotate refresh tokens.** Issue a new refresh token on each use; invalidate the previous one. Detect reuse as potential token theft.
 - **Implement logout properly.** Clear cookies server-side and, where supported, redirect to the provider's end-session endpoint.
@@ -134,4 +136,5 @@ export async function GET(req: Request) {
 
 ## Done-when
 
-- The full login round-trip works with code+PKCE, tokens live only in httpOnly cookies (confirmed in DevTools), a tampered `state` rejects the callback, and logout kills the local session plus the provider session where supported.
+- The full login round-trip works with code+PKCE, tokens live only in httpOnly cookies (confirmed in DevTools), a tampered `state` rejects the callback, and logout kills
+  the local session plus the provider session where supported.

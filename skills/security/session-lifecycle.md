@@ -21,9 +21,12 @@ A session is only as strong as its identifier and its lifetime. Weak session IDs
 ## Rules
 
 - **Generate session IDs with high entropy.** At least 128 bits of randomness (e.g., `crypto.randomBytes(16)`), unpredictable, and unique per session.
-- **Session ID name and content.** Use a non-descriptive cookie name (not `sessionid`, `php sessid`, etc.); the ID value must contain no user data or predictable structure.
-- **Protect against session fixation.** Issue a new session ID after login, after privilege escalation, and after any authentication state change; never reuse a pre-authentication ID.
-- **Enforce idle and absolute timeouts.** Idle timeout ends the session after inactivity; absolute timeout forces re-authentication regardless of activity (e.g., 8–24 hours).
+- **Session ID name and content.** Use a non-descriptive cookie name (not `sessionid`, `php sessid`, etc.); the ID value must contain no user data or predictable
+  structure.
+- **Protect against session fixation.** Issue a new session ID after login, after privilege escalation, and after any authentication state change; never reuse a
+  pre-authentication ID.
+- **Enforce idle and absolute timeouts.** Idle timeout ends the session after inactivity; absolute timeout forces re-authentication regardless of activity (e.g., 8–24
+  hours).
 - **Reauthenticate after risk events.** Require password or MFA re-entry on password change, email change, new device/IP, account recovery, or suspicious activity.
 - **Terminate sessions explicitly.** Logout clears all cookies and server-side session state; send `Clear-Site-Data` and `Cache-Control: no-store`.
 - **Session ID treated as user input.** Never trust a session ID from the client without server-side validation; regenerate on any anomaly.
@@ -82,4 +85,5 @@ async function login(userId: string, credentials: Credentials) {
 
 ## Done-when
 
-- Session IDs are crypto-random with ≥128 bits of entropy, login rotates the pre-auth ID, idle/absolute timeouts end sessions server-side, and risk events force reauthentication — each verified by a scripted test.
+- Session IDs are crypto-random with ≥128 bits of entropy, login rotates the pre-auth ID, idle/absolute timeouts end sessions server-side, and risk events force
+  reauthentication — each verified by a scripted test.

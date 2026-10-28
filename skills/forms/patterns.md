@@ -25,13 +25,15 @@ Forms are a conversation with constraints. Build them with semantic HTML first, 
 - **`<fieldset>/<legend>` for groups** — radio sets, checkbox groups, related fields.
 - **Every control has a visible label** — `<label for=...>`; placeholders are not labels (they vanish on input).
 - **Semantic input types** — `email`, `tel`, `url`, `date`, `number`, `password` — they trigger native keyboards and validation.
-- **Autocomplete tokens** — `name`, `email`, `username`, `current-password`, `new-password`, `one-time-code`, `street-address`, `postal-code`, `cc-number`, `cc-exp` — browsers and password managers depend on them.
+- **Autocomplete tokens** — `name`, `email`, `username`, `current-password`, `new-password`, `one-time-code`, `street-address`, `postal-code`, `cc-number`, `cc-exp` —
+  browsers and password managers depend on them.
 
 ### 2. Validation order (progressive enhancement)
 
 1. **Native attributes** — `required`, `type`, `min`, `max`, `minlength`, `maxlength`, `pattern`, `step`.
 2. **Constraint Validation API** — `checkValidity()`, `reportValidity()`, `ValidityState` (custom message via `setCustomValidity()`).
-3. **Schema/JS only for cross-field & async rules** — zod/valibot per project; e.g., `password === confirmPassword`, async uniqueness checks. Never rebuild what HTML gives free.
+3. **Schema/JS only for cross-field & async rules** — zod/valibot per project; e.g., `password === confirmPassword`, async uniqueness checks. Never rebuild what HTML
+   gives free.
 
 ### 3. Error handling (accessible)
 
@@ -43,7 +45,8 @@ Forms are a conversation with constraints. Build them with semantic HTML first, 
 
 ### 4. Submit lifecycle
 
-- **In-flight state** — button shows progress, stays enabled but guarded (double-submit prevention via flag/AbortController, not `disabled` which blocks resubmission after error).
+- **In-flight state** — button shows progress, stays enabled but guarded (double-submit prevention via flag/AbortController, not `disabled` which blocks resubmission
+  after error).
 - **Preserve user input** on validation failure — never clear fields.
 - **Success & failure announced** — `role="status"` for success, `role="alert"` for errors; both are screen-reader friendly.
 

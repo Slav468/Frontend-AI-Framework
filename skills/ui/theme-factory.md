@@ -1,6 +1,7 @@
 ---
 name: Theme Factory
-description: Apply consistent, professional color and font themes to artifacts (slides, docs, reports, landing pages). Choose from preset themes or generate a custom theme on-the-fly.
+description: Apply consistent, professional color and font themes to artifacts (slides, docs, reports, landing pages). Choose from preset themes or generate a custom
+theme on-the-fly.
 tier: extended
 tags:
   - theme
@@ -30,7 +31,8 @@ examples:
 
 ## Purpose
 
-Apply consistent, professional styling to artifacts using curated themes. Each theme includes a cohesive color palette, complementary font pairings, and a distinct visual identity suitable for different contexts and audiences.
+Apply consistent, professional styling to artifacts using curated themes. Each theme includes a cohesive color palette, complementary font pairings, and a distinct visual
+identity suitable for different contexts and audiences.
 
 ## When To Use
 

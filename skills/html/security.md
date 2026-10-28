@@ -43,21 +43,21 @@ context, and forms assume the client is hostile.
 </a>
 ```
 
-3. **Forms are not a security boundary**: client-side validation improves UX
+1. **Forms are not a security boundary**: client-side validation improves UX
    only — the server revalidates everything, always. State-modifying
    submissions use `POST` (+ CSRF token where the backend requires it), never
    state changes via GET. `autocomplete="off"` (or better, correct autocomplete
    tokens) on sensitive fields like OTP; never trust hidden fields, disabled
    inputs or client-only checks as protection — all are editable in DevTools.
-4. **CSP-compatible markup**: no inline `style=`/`script=` blocks or inline
+2. **CSP-compatible markup**: no inline `style=`/`script=` blocks or inline
    event handlers when a strict CSP is (or will be) enforced — they trip
    `unsafe-inline` requirements. Move behaviors to external scripts/listeners,
    styles to stylesheets or CSS-in-JS with nonces.
-5. **Clickjacking and framing**: pages that must not be embedded get
+3. **Clickjacking and framing**: pages that must not be embedded get
    `frame-ancestors 'none'` (CSP) / `X-Frame-Options: DENY` server-side;
    third-party embeds use `<iframe sandbox>` with the minimal token set —
    `sandbox` without `allow-scripts` neutralizes scripted content.
-6. **Constrain inputs in markup**: correct `type` (`email`, `tel`, `url`,
+4. **Constrain inputs in markup**: correct `type` (`email`, `tel`, `url`,
    `number`) for both mobile keyboards and native validation;
    `maxlength`/`minlength`/`pattern` for shape constraints; `required` where
    truly mandatory. Placeholders are not labels and are not instructions

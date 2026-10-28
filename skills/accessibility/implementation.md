@@ -18,7 +18,8 @@ anti-patterns:
 
 # Accessibility Implementation
 
-Accessibility is built into the markup, not bolted on with ARIA. Native HTML elements carry semantics and keyboard behavior for free; ARIA patches what HTML cannot express.
+Accessibility is built into the markup, not bolted on with ARIA. Native HTML elements carry semantics and keyboard behavior for free; ARIA patches what HTML cannot
+express.
 
 ## When To Use
 
@@ -29,8 +30,10 @@ Accessibility is built into the markup, not bolted on with ARIA. Native HTML ele
 
 ### Semantic HTML first
 
-- **Interactive things are native elements:** `<button>`, `<a href>`, `<input>`, `<select>` — never `<div onClick>` or `<span onClick>`. Native elements give focus, keyboard activation, and screen-reader role for free.
-- **Landmarks present and unique:** one `<main>`, `<nav>` for primary navigation, `<header>`, `<footer>`, `<aside>` where appropriate. Avoid multiple `<main>` or landmark-less pages.
+- **Interactive things are native elements:** `<button>`, `<a href>`, `<input>`, `<select>` — never `<div onClick>` or `<span onClick>`. Native elements give focus,
+  keyboard activation, and screen-reader role for free.
+- **Landmarks present and unique:** one `<main>`, `<nav>` for primary navigation, `<header>`, `<footer>`, `<aside>` where appropriate. Avoid multiple `<main>` or
+  landmark-less pages.
 - **Heading hierarchy is an outline:** `<h1>` once per page, then `<h2>`…`<h6>` in logical order. Never skip levels for styling (`<h1>` → `<h4>` is a finding).
 - **Lists are lists:** `<ul>`/`<ol>`/`<dl>`, not `<div>` with bullets.
 
@@ -47,7 +50,8 @@ Accessibility is built into the markup, not bolted on with ARIA. Native HTML ele
 
 - **Every input has a programmatic label:** `<label for=...>`, `aria-label`, or `aria-labelledby`. Placeholder is not a label.
 - **Icon-only buttons have `aria-label`.**
-- **Async results announced:** use `role="status"` (polite) for non-urgent updates, `role="alert"` (assertive) for errors. Dynamic toasts must be announced, not just shown.
+- **Async results announced:** use `role="status"` (polite) for non-urgent updates, `role="alert"` (assertive) for errors. Dynamic toasts must be announced, not just
+  shown.
 - **No color-only information:** errors, states, and required fields need an icon, text, or pattern in addition to color.
 
 ### Contrast and media

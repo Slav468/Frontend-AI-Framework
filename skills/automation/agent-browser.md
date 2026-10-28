@@ -28,7 +28,8 @@ examples:
 
 ## Purpose
 
-Browser automation using agents — deterministic browser control for repetitive tasks, data extraction, and workflow execution. Ensures reliable, repeatable browser interactions with proper error handling and resource cleanup.
+Browser automation using agents — deterministic browser control for repetitive tasks, data extraction, and workflow execution. Ensures reliable, repeatable browser
+interactions with proper error handling and resource cleanup.
 
 ## When To Use
 

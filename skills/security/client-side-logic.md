@@ -11,7 +11,8 @@ tags:
 
 # Client-Side Logic Boundaries
 
-The browser is a hostile runtime: users can inspect, modify, and replay any client-side code, storage, or network request. Security decisions must never depend on client-enforced checks.
+The browser is a hostile runtime: users can inspect, modify, and replay any client-side code, storage, or network request. Security decisions must never depend on
+client-enforced checks.
 
 ## When To Use
 
@@ -21,9 +22,12 @@ The browser is a hostile runtime: users can inspect, modify, and replay any clie
 ## Rules
 
 - **Never rely on client-side validation for security.** Client-side checks are for UX only; the server must re-validate every input, authorization, and ownership claim.
-- **Never trust the client for business logic.** Pricing, discounts, inventory, permissions, and access control are computed server-side; the UI only reflects what the server allows.
-- **Never hand-build serialization.** Do not build JSON or XML by string concatenation; use `JSON.stringify` / `JSON.parse` or a schema-validated library to avoid injection.
-- **Always return JSON with an object on the outside.** Wrap responses in an object (`{ "result": [...] }`) — never return a bare array (`[...]`) to prevent JSON hijacking in older browsers.
+- **Never trust the client for business logic.** Pricing, discounts, inventory, permissions, and access control are computed server-side; the UI only reflects what the
+  server allows.
+- **Never hand-build serialization.** Do not build JSON or XML by string concatenation; use `JSON.stringify` / `JSON.parse` or a schema-validated library to avoid
+  injection.
+- **Always return JSON with an object on the outside.** Wrap responses in an object (`{ "result": [...] }`) — never return a bare array (`[...]`) to prevent JSON
+  hijacking in older browsers.
 - **Treat all services as directly callable.** Assume a user can call any endpoint directly, not just through your UI; validate inputs and auth on every request.
 - **Never send secrets to the client.** API keys, signing keys, and credentials never ship in the browser bundle, `NEXT_PUBLIC_*`, or localStorage.
 - **Assume the client is bypassable.** If a security decision is ambiguous, make it server-side; the client is a presentation layer, not a trust boundary.
@@ -80,4 +84,5 @@ return res.json({ users: [{ id: 1, name: 'Alice' }, { id: 2, name: 'Bob' }] });
 
 ## Done-when
 
-- Every mutating endpoint independently enforces auth, ownership and input validation (confirmed by direct calls bypassing the UI), and the UI only reflects server-provided capabilities.
+- Every mutating endpoint independently enforces auth, ownership and input validation (confirmed by direct calls bypassing the UI), and the UI only reflects
+  server-provided capabilities.

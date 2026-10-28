@@ -1,6 +1,7 @@
 ---
 name: Technical SEO
-description: Make pages crawlable, renderable, and understandable by search engines — metadata, structured data, sitemap/robots, canonicals, mobile-friendly, JavaScript SEO.
+description: Make pages crawlable, renderable, and understandable by search engines — metadata, structured data, sitemap/robots, canonicals, mobile-friendly, JavaScript
+SEO.
 tier: core
 tags:
   - seo
@@ -8,7 +9,8 @@ tags:
 
 # Technical SEO
 
-Search engines are headless users: they fetch HTML, follow links, and parse structured data. If a crawler can't reach, render, or understand a page, it won't rank — no matter how good the content.
+Search engines are headless users: they fetch HTML, follow links, and parse structured data. If a crawler can't reach, render, or understand a page, it won't rank — no
+matter how good the content.
 
 ## When To Use
 
@@ -23,11 +25,13 @@ Search engines are headless users: they fetch HTML, follow links, and parse stru
 - **robots.txt exists and is correct:** blocks staging/preview environments; does not accidentally block public pages or critical assets (CSS/JS needed for rendering).
 - **Sitemap.xml lists public URLs only:** no noindex pages, no duplicates, no param variants unless canonicalized.
 - **Noindex is intentional:** staging, search-result pages, and parametric duplicates carry `noindex`; public ranking pages do not.
-- **Canonical tags self-referential:** every page has `rel="canonical"` pointing to itself (or the preferred version); paginated lists (`/blog?page=2`) keep their own canonical, not all pointing to page 1.
+- **Canonical tags self-referential:** every page has `rel="canonical"` pointing to itself (or the preferred version); paginated lists (`/blog?page=2`) keep their own
+  canonical, not all pointing to page 1.
 
 ### Renderability (JavaScript SEO)
 
-- **SEO-critical content in server-rendered HTML:** curl the page and see the text. Content behind `'use client'` + client-side fetch is invisible to crawlers that don't execute JS — a defect. Keep it in server components.
+- **SEO-critical content in server-rendered HTML:** curl the page and see the text. Content behind `'use client'` + client-side fetch is invisible to crawlers that don't
+  execute JS — a defect. Keep it in server components.
 - **No JS-only redirects:** use 301/302 server redirects, not `location.href`.
 - **Internal links are real `<a href>`:** crawlers follow anchor links, not click handlers or `onClick` navigation.
 - **Lazy-loaded content is still reachable:** images and content behind intersection observers must be in the DOM or server-rendered, not purely client-injected.

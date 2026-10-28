@@ -42,9 +42,9 @@ every dynamic value.
 <div className={`${styles.card} ${isActive ? styles.active : ''}`.trim()} />
 ```
 
-3. **Dynamic values as CSS variables, not inline style objects**: pass the
+1. **Dynamic values as CSS variables, not inline style objects**: pass the
    varying number/position as a custom property via inline `style`
-   (`{ '--progress': `${progress}%` } as CSSProperties`) and let the
+   (`{ '--progress':`${progress}%`} as CSSProperties`) and let the
    stylesheet consume `var(--progress, fallback)`. Inline style objects for
    whole rule sets bypass the cascade, defeat media queries, and re-create
    style objects every render.
@@ -62,11 +62,11 @@ function ProgressBar({ progress }: { progress: number }) {
 }
 ```
 
-4. **Theming via tokens, not prop drilling**: runtime theme switches ride
+1. **Theming via tokens, not prop drilling**: runtime theme switches ride
    CSS custom properties set at the root (see
    `skills/react/design-tokens.md`); components never receive a `theme` prop
    just to pick colors.
-5. **Animation and responsiveness stay in CSS**: enter/exit/loop animations
+2. **Animation and responsiveness stay in CSS**: enter/exit/loop animations
    via SCSS classes and toggled state (`skills/scss/animations.md`); JS
    orchestration (framer-motion) only for gesture/sequence work CSS cannot
    express. Breakpoints via the project's mixin, mobile-first

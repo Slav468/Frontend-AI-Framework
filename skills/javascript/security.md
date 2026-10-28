@@ -38,21 +38,21 @@ element.textContent = userInput;
 element.innerHTML = userInput;
 ```
 
-2. **CSP as a backstop, not an excuse**: strict `Content-Security-Policy`
+1. **CSP as a backstop, not an excuse**: strict `Content-Security-Policy`
    with no `unsafe-inline`/`unsafe-eval`; nonces or hashes for required inline
    scripts; `frame-ancestors` against framing. A CSP with `'unsafe-inline'`
    everywhere documents intent but stops nothing. Report violations while
    tightening (`report-uri`/`report-to`).
-3. **Allowlist validation on both sides**: client validation is UX, never a
+2. **Allowlist validation on both sides**: client validation is UX, never a
    security boundary — the server must revalidate everything. On the client,
    validate formats (email, UUID, enum values) with allowlists before using
    values in URLs, storage, or DOM; blocklists rot.
-4. **Credentials out of the bundle**: anything in client code — env vars,
+3. **Credentials out of the bundle**: anything in client code — env vars,
    constants, source maps — ships to every user. No secrets in JS. Tokens in
    HttpOnly+Secure+SameSite cookies where the architecture allows; in memory
    (not localStorage) when it does not. Watch for tokens in logs, error
    reports, and URLs (`skills/security/secure-session.md`).
-5. **Navigation and fetch hygiene**: external links get
+4. **Navigation and fetch hygiene**: external links get
    `rel="noopener noreferrer"` (reverse tabnabbing); redirect targets from
    params validated against an allowlist (open redirect); cross-origin fetches
    need explicit `credentials` decisions; verify `Origin` server-side — CORS

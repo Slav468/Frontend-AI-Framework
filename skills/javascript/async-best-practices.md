@@ -39,13 +39,13 @@ fetch('/api/data', { signal: controller.signal })
 // Teardown: controller.abort() — kills request + listeners wired to the signal
 ```
 
-2. **Throttle vs debounce by signal shape, not habit**: throttle (once per
+1. **Throttle vs debounce by signal shape, not habit**: throttle (once per
    interval) for continuous streams — scroll, mousemove, resize; debounce
    (quiet period) for discrete intent — search input, autosave. Live UI
    feedback belongs on `requestAnimationFrame` instead of either
    (`skills/javascript/dom-performance.md`). Verify with the performance panel:
    handler firing per event = wrong choice.
-3. **Parallel by default, sequential by evidence**: `Promise.all` for
+2. **Parallel by default, sequential by evidence**: `Promise.all` for
    independent requests (halves wall time on cold connections); sequential
    `await` only when there is a real ordering constraint — server rate limit,
    output of one call feeding the next, or non-idempotent writes. Use
@@ -61,11 +61,11 @@ const user = await fetchUser(id);
 const posts = await fetchPosts(id);
 ```
 
-4. **Race-free updates**: when a newer request can supersede an older one
+1. **Race-free updates**: when a newer request can supersede an older one
    (search-as-you-type), either cancel the previous (abort) or ignore the
    stale result (sequence number / `AbortSignal.any`). Dropping responses by
    "last write wins" without either mechanism is a race.
-5. **No floating promises**: every chain gets `.catch` or is awaited inside
+2. **No floating promises**: every chain gets `.catch` or is awaited inside
    try/catch; top-level fire-and-forgets get an explicit `void` plus handler
    (`skills/javascript/error-handling.md`). Rejection without handler = silent
    production failure.

@@ -1,6 +1,7 @@
 ---
 name: Social Content
-description: Create, schedule, and optimize social media content across platforms (LinkedIn, Twitter/X, Instagram, TikTok, Facebook), including short-form video, engagement strategies, and social listening.
+description: Create, schedule, and optimize social media content across platforms (LinkedIn, Twitter/X, Instagram, TikTok, Facebook), including short-form video,
+engagement strategies, and social listening.
 tier: core
 tags:
   - social
@@ -26,7 +27,8 @@ examples:
 
 # Social Content
 
-Whatever the platform — LinkedIn, Twitter/X, Instagram, TikTok, or Facebook — storytelling and connecting with your audience come first. Platform tactics and algorithm mechanics amplify a good story; they never replace one. Keep this at the center of every recommendation.
+Whatever the platform — LinkedIn, Twitter/X, Instagram, TikTok, or Facebook — storytelling and connecting with your audience come first. Platform tactics and algorithm
+mechanics amplify a good story; they never replace one. Keep this at the center of every recommendation.
 
 ## When To Use
 
@@ -44,10 +46,13 @@ Whatever the platform — LinkedIn, Twitter/X, Instagram, TikTok, or Facebook �
 ## Method
 
 1. **Gather context** — determine goals (awareness, leads, traffic, community), target audience, brand voice/tone, and available resources.
-2. **Consult the platform quick reference** — match platform to goal: LinkedIn for B2B/thought leadership, TikTok for brand awareness, X for real-time community, Instagram for visual brands, Facebook for communities.
-3. **For short-form video**, apply the 3-second rule: **visual hook + verbal hook + text overlay** all hitting in the first second. Use Problem-Solution, List, or Tutorial structure.
+2. **Consult the platform quick reference** — match platform to goal: LinkedIn for B2B/thought leadership, TikTok for brand awareness, X for real-time community,
+   Instagram for visual brands, Facebook for communities.
+3. **For short-form video**, apply the 3-second rule: **visual hook + verbal hook + text overlay** all hitting in the first second. Use Problem-Solution, List, or
+   Tutorial structure.
 4. **For text posts and carousels**, lead with value, use scannable formatting (short lines, one idea per slide), and close with a clear CTA.
-5. **Reverse-engineer viral content** when stuck: find 10–20 high-engagement creators, collect 500+ posts, analyze hooks/formats/CTAs, codify a playbook, then layer your voice.
+5. **Reverse-engineer viral content** when stuck: find 10–20 high-engagement creators, collect 500+ posts, analyze hooks/formats/CTAs, codify a playbook, then layer your
+   voice.
 6. **Schedule and close the loop** — track post-level stats, pull them next session, and feed real engagement data back into the timing step instead of guessing.
 
 ### Platform specs

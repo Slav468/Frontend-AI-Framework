@@ -1,6 +1,7 @@
 ---
 name: Brand Guidelines
-description: Apply official brand colors and typography to artifacts. Use when brand colors, style guidelines, visual formatting, or company design standards must be followed.
+description: Apply official brand colors and typography to artifacts. Use when brand colors, style guidelines, visual formatting, or company design standards must be
+followed.
 tier: extended
 tags:
   - brand
@@ -30,7 +31,8 @@ examples:
 
 ## Purpose
 
-Apply official brand identity — colors, typography, and visual style — to artifacts so they match company or project design standards. Ensures consistency and brand fidelity across all outputs.
+Apply official brand identity — colors, typography, and visual style — to artifacts so they match company or project design standards. Ensures consistency and brand
+fidelity across all outputs.
 
 ## When To Use
 

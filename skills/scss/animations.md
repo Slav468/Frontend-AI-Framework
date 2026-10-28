@@ -22,7 +22,7 @@ not eyeballed once on a laptop.
 1. **Compositor-only properties**: animate `transform` and `opacity` only —
    they run on the compositor thread without layout/paint. Animating
    `width`/`height`/`top`/`left`/`margin`/`padding`/`font-size` forces layout
-   + paint every frame. Need a growing element? `scale`/`translate` +
+   - paint every frame. Need a growing element? `scale`/`translate` +
    `transform-origin`, or animate a wrapper.
 2. **No layout thrashing in JS-driven motion**: batch DOM reads before
    writes; never interleave read → write → read in a loop (each read forces a

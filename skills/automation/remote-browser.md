@@ -1,6 +1,7 @@
 ---
 name: Remote Browser
-description: Controls an isolated Browser Use Cloud browser from a sandboxed machine. Use when local Chrome is unavailable and an isolated browser is needed for automation, scraping, or testing.
+description: Controls an isolated Browser Use Cloud browser from a sandboxed machine. Use when local Chrome is unavailable and an isolated browser is needed for
+automation, scraping, or testing.
 tier: extended
 tags:
   - browser
@@ -29,7 +30,8 @@ examples:
 
 ## Purpose
 
-Control an isolated Browser Use Cloud browser from a sandboxed machine that lacks a usable local Chrome. Enables browser automation, scraping, and testing in environments where local Chrome is not available.
+Control an isolated Browser Use Cloud browser from a sandboxed machine that lacks a usable local Chrome. Enables browser automation, scraping, and testing in environments
+where local Chrome is not available.
 
 ## When To Use
 
@@ -43,7 +45,8 @@ Control an isolated Browser Use Cloud browser from a sandboxed machine that lack
 2. **Authenticate once** — `browser-use auth login`.
 3. **Start an isolated browser** — `start_remote_daemon("<name>")` with a short unique name.
 4. **Use the same name** for every command in this browser session (`BU_NAME=<name>`).
-5. **Inspect and interact** — use helpers: `new_tab(url)`, `goto_url(url)`, `wait_for_load()`, `page_info()`, `js(code)`, `fill_input(selector, text)`, `click_at_xy(x, y)`, `capture_screenshot()`, etc.
+5. **Inspect and interact** — use helpers: `new_tab(url)`, `goto_url(url)`, `wait_for_load()`, `page_info()`, `js(code)`, `fill_input(selector, text)`, `click_at_xy(x,
+   y)`, `capture_screenshot()`, etc.
 6. **Stop the browser** when done — `stop_remote_daemon("<name>")`.
 
 ## Checkpoints

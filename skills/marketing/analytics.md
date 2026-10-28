@@ -1,6 +1,7 @@
 ---
 name: Marketing Analytics
-description: Instrument, query, and interpret marketing performance data across SEO, content, social, email, and paid — producing dashboards, growth insights, and experiment-ready metrics.
+description: Instrument, query, and interpret marketing performance data across SEO, content, social, email, and paid — producing dashboards, growth insights, and
+experiment-ready metrics.
 tier: core
 tags:
   - marketing
@@ -26,7 +27,8 @@ examples:
 
 # Marketing Analytics
 
-Data without direction is noise. Analytics is a tool for making better product and marketing decisions — not for producing reports nobody reads. Start with the business question, trace it to measurable signals, validate the data, then iterate.
+Data without direction is noise. Analytics is a tool for making better product and marketing decisions — not for producing reports nobody reads. Start with the business
+question, trace it to measurable signals, validate the data, then iterate.
 
 ## When To Use
 
@@ -47,10 +49,14 @@ Data without direction is noise. Analytics is a tool for making better product a
 
 ## Method
 
-1. **Define the North Star and guardrail metrics.** What single metric captures progress toward the business goal (e.g. sign-ups, revenue)? What guardrail protects against regressions (e.g. bounce rate, churn)?
-2. **Trace the data path.** For each metric: source system → collection method → processing → visualization. Document UTM conventions, event taxonomy, and attribution window.
-3. **Query with validation.** Write the query, then sanity-check it: does the total match the platform UI? Are there obvious outliers or data-gaps (e.g. sampling in GA4, ad-blocked sessions)?
-4. **Segment before you conclude.** Break down by device, channel, geography, and user cohort. Flat aggregate metrics hide device-specific or channel-specific regressions.
+1. **Define the North Star and guardrail metrics.** What single metric captures progress toward the business goal (e.g. sign-ups, revenue)? What guardrail protects
+   against regressions (e.g. bounce rate, churn)?
+2. **Trace the data path.** For each metric: source system → collection method → processing → visualization. Document UTM conventions, event taxonomy, and attribution
+   window.
+3. **Query with validation.** Write the query, then sanity-check it: does the total match the platform UI? Are there obvious outliers or data-gaps (e.g. sampling in GA4,
+   ad-blocked sessions)?
+4. **Segment before you conclude.** Break down by device, channel, geography, and user cohort. Flat aggregate metrics hide device-specific or channel-specific
+   regressions.
 5. **Build a focused dashboard.** Include only the 3–5 metrics that directly measure the North Star and guardrails. Add drill-down views for each segment.
 6. **Translate to action.** Each metric that misses its target should map to a hypothesis and an owner. Analytics without actionability is just reporting.
 7. **Set up alerts for anomalies** so the next drop is caught in hours, not weeks.

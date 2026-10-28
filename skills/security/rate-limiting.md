@@ -22,14 +22,16 @@ Apply rate limits at the edge (middleware, API gateway, or route handler) so att
 
 - **Limit auth endpoints:** login, register, password reset, magic link, 2FA verification — per IP and per identifier (email/phone).
 - **Limit mutations:** POST/PUT/DELETE on user data, payments, exports, invitations — per authenticated user and per IP.
-- **Use two keys, not just IP.** Behind a proxy/NAT, IP alone blocks legitimate users and fails to stop attackers sharing an egress IP. Combine `X-Forwarded-For` (trusted proxy only) with `userId` or `sessionId` when available.
+- **Use two keys, not just IP.** Behind a proxy/NAT, IP alone blocks legitimate users and fails to stop attackers sharing an egress IP. Combine `X-Forwarded-For` (trusted
+  proxy only) with `userId` or `sessionId` when available.
 - **Return 429 with `Retry-After`.** Tell the client when they can retry, but do not reveal the exact limit or remaining count in a way that aids probing.
 - **Different limits per endpoint.** Login: 5–10 attempts per 15 min per IP + per email. Password reset: 3 per hour per email. General API: 100–300 req/min per user.
 - **Use a shared store.** Redis or equivalent so limits apply across instances; in-memory is acceptable only for single-instance dev.
 - **Fail closed.** If the rate-limit store is unreachable, reject requests rather than letting them through unthrottled.
 - **Do not reveal which factor triggered the limit.** Generic `Too many requests` message for all 429 responses.
 - **Detect credential stuffing.** Check passwords against known breached lists (e.g., HaveIBeenPwned Pwned Passwords API) on login and registration; force reset on match.
-- **Apply progressive delays.** After N failed attempts, increase the cooldown exponentially instead of a hard block, slowing brute-force without locking out legitimate users.
+- **Apply progressive delays.** After N failed attempts, increase the cooldown exponentially instead of a hard block, slowing brute-force without locking out legitimate
+  users.
 - **Add bot management.** Deploy CAPTCHA / Turnstile / reCAPTCHA after suspicious behavior patterns; challenge before allowing further mutation attempts.
 
 ## Examples
@@ -92,4 +94,5 @@ export async function POST(req: Request) {
 
 ## Done-when
 
-- A scripted burst against login returns 429 with `Retry-After` inside the configured window, limits hold across instances, and pulling the rate-limit store fails closed instead of open.
+- A scripted burst against login returns 429 with `Retry-After` inside the configured window, limits hold across instances, and pulling the rate-limit store fails closed
+  instead of open.

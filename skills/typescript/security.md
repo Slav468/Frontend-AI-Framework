@@ -38,22 +38,22 @@ function processUserData(data: unknown): User {
 }
 ```
 
-2. **No `any` at trust boundaries**: `any` disables checks exactly where they
+1. **No `any` at trust boundaries**: `any` disables checks exactly where they
    matter most; prefer `unknown` + narrowing, generics, or `Partial<T>` for
    partial fixtures. Where `any` is unavoidable (third-party legacy), confine
    it to one cast with a justifying comment and narrow immediately after.
-3. **Injection never reaches string-built commands**: user values never
+2. **Injection never reaches string-built commands**: user values never
    interpolate into SQL, shell, NoSQL operators, or `eval`-like constructs —
    use parameterized queries / type-safe builders (Prisma, TypeORM, knex
    `.where` bindings) that escape by construction. The same rule for dynamic
    `require`/import paths and regex built from input (ReDoS)
    (`skills/typescript/api-contracts.md`).
-4. **Credentials typed but not present**: no secrets in source; env vars
+3. **Credentials typed but not present**: no secrets in source; env vars
    validated once at boot — `zod-env` or a typed accessor that fails fast on
    missing/invalid values. `declare global` `ProcessEnv` typing documents
    shape but does not validate; pair it with runtime parsing. `NEXT_PUBLIC_`*
    ships to the browser — treat as public.
-5. **Errors sanitized at serialization**: never serialize raw `Error`
+4. **Errors sanitized at serialization**: never serialize raw `Error`
    objects to clients (stack traces leak paths and internals). Custom error
    classes with an explicit safe `toJSON()`/response mapping; internal detail
    goes to the server log keyed by an error ID the client can quote

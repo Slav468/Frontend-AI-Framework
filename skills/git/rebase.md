@@ -11,7 +11,8 @@ tags:
 
 # Git Rebase & History Hygiene
 
-Applies on top of `skills/git/git.md` when the task touches history: rebasing onto `main`, squashing noise, fixing up commits, amending messages, or resolving merge conflicts. The golden rules come from `standards/git/git.md` and `rules/general/git.md` — this skill is the hands-on sequence.
+Applies on top of `skills/git/git.md` when the task touches history: rebasing onto `main`, squashing noise, fixing up commits, amending messages, or resolving merge
+conflicts. The golden rules come from `standards/git/git.md` and `rules/general/git.md` — this skill is the hands-on sequence.
 
 ## When To Use
 
@@ -47,7 +48,8 @@ Interactive rebase over your own unpushed commits:
 git rebase -i main
 ```
 
-In the editor, mark all but the first commit as `fixup` (absorb into the previous, drop its message) or `squash` (keep and edit the combined message). Reorder only to group related changes; never reorder commits that touch the same lines in a way that changes semantics.
+In the editor, mark all but the first commit as `fixup` (absorb into the previous, drop its message) or `squash` (keep and edit the combined message). Reorder only to
+group related changes; never reorder commits that touch the same lines in a way that changes semantics.
 
 ### 3. Fix up the last commit
 
@@ -76,7 +78,8 @@ After conflicts are resolved and the rebase completes, run the project's checks 
 
 ### 5. Safety boundaries
 
-- Rebase/amend/fixup **only your own, unpushed commits**. Pushed-to-shared history is rewritten only with explicit instruction and `--force-with-lease` on your own branch.
+- Rebase/amend/fixup **only your own, unpushed commits**. Pushed-to-shared history is rewritten only with explicit instruction and `--force-with-lease` on your own
+  branch.
 - Never force-push to `main` or any shared branch.
 - Before rewriting, confirm no one else has based work on your branch (`git branch --contains <commit>`).
 - Secrets in history are a credential leak: rotate the secret, then rewrite history — do not merely delete the file (`standards/git/git.md` req. 5).
@@ -116,7 +119,8 @@ git push --force-with-lease origin feat/add-validation
 
 ## Done-when
 
-- History on your branch is linear and conventional, conflicts are resolved, the suite is green, and the branch is pushed with `--force-with-lease` (or merged via `workflows/release/pull-request.md`).
+- History on your branch is linear and conventional, conflicts are resolved, the suite is green, and the branch is pushed with `--force-with-lease` (or merged via
+  `workflows/release/pull-request.md`).
 
 ## See also
 

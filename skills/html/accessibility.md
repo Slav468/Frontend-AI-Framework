@@ -49,12 +49,12 @@ HTML first — code that needs ARIA to be accessible is usually the wrong HTML.
 />
 ```
 
-5. **Focus management**: prefer native focusable elements; `tabindex="0"` to
+1. **Focus management**: prefer native focusable elements; `tabindex="0"` to
    add to the natural order, `tabindex="-1"` for programmatic focus only;
    `tabindex` > 0 is always a bug — it reorders tab order against the visual
    layout. Dynamic UI (modals, route changes) moves focus explicitly and
    restores it on close (`skills/accessibility/implementation.md`).
-6. **Images and tables carry meaning in markup**: `alt=""` (empty) marks
+2. **Images and tables carry meaning in markup**: `alt=""` (empty) marks
    decorative images as skippable; meaningful images get descriptive `alt`;
    `<figure>`/`<figcaption>` when the caption is the description. Tables: real
    tabular data only, `<caption>` for the title, `<th scope="col">` /

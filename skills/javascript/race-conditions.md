@@ -10,7 +10,8 @@ tags:
 
 # Race Conditions in Async Operations
 
-Race conditions occur when the outcome of async operations depends on the unpredictable timing of multiple concurrent flows. In frontend development, these are particularly insidious because they may never reproduce in testing yet cause bugs in production.
+Race conditions occur when the outcome of async operations depends on the unpredictable timing of multiple concurrent flows. In frontend development, these are
+particularly insidious because they may never reproduce in testing yet cause bugs in production.
 
 ## When To Use
 
@@ -23,7 +24,8 @@ Race conditions occur when the outcome of async operations depends on the unpred
 
 ### 1. Search-as-you-type
 
-When a user types rapidly, each keystroke triggers a network request. The last request may arrive before an earlier one, but the earlier response may update UI state after the later one, causing stale data to appear.
+When a user types rapidly, each keystroke triggers a network request. The last request may arrive before an earlier one, but the earlier response may update UI state
+after the later one, causing stale data to appear.
 
 #### Prevention
 

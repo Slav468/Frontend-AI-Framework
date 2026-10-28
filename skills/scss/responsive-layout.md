@@ -45,19 +45,19 @@ components, and no horizontal scroll at any width.
 }
 ```
 
-3. **Fluid typography with `clamp()`**: heading scale
+1. **Fluid typography with `clamp()`**: heading scale
    `clamp(min, preferred, max)` — e.g. `clamp(1.25rem, 1rem + 1vw, 2rem)` —
    so type interpolates instead of jumping at breakpoints. Wire the
    boundaries to `--fluid-*` design tokens for consistency across components
    (`skills/scss/design-tokens.md`).
-4. **Grid auto-fit for repeating collections**:
+2. **Grid auto-fit for repeating collections**:
    `grid-template-columns: repeat(auto-fit, minmax(min(100%, Npx), 1fr))`
    adapts columns with zero JS — `min(100%, …)` prevents overflow on the
    smallest widths. `auto-fit` collapses empty tracks (cards stretch);
    `auto-fill` keeps them (columns hold position). `grid-template-areas` for
    explicit page regions that rearrange at large screens. Flexbox for
    one-dimensional rows — do not reach for Grid when alignment is linear.
-5. **Validate across the range, not two screenshots**: check narrowest
+3. **Validate across the range, not two screenshots**: check narrowest
    supported width → widest, plus text-zoom (~200%): no horizontal scroll, no
    clipped content, no overlap. DevTools device emulation + real narrow
    viewport; container components tested inside both a narrow and wide

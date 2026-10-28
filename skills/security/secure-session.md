@@ -84,4 +84,5 @@ async function refresh(refreshToken: string) {
 
 ## Done-when
 
-- DevTools shows session cookies with `HttpOnly`/`Secure`/`SameSite`/`__Host-` attributes, logout clears cookies plus server state, and refresh-token reuse revokes all of that user's sessions.
+- DevTools shows session cookies with `HttpOnly`/`Secure`/`SameSite`/`__Host-` attributes, logout clears cookies plus server state, and refresh-token reuse revokes all of
+  that user's sessions.

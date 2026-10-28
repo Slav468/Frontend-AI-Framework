@@ -30,7 +30,8 @@ examples:
 
 ## Purpose
 
-Drive a real browser to test a website or web application, judge how well it performs the requested task, and return a quality score from 1 (broken) to 5 (excellent) with evidence. The deliverable is a verdict, not a screenshot dump.
+Drive a real browser to test a website or web application, judge how well it performs the requested task, and return a quality score from 1 (broken) to 5 (excellent) with
+evidence. The deliverable is a verdict, not a screenshot dump.
 
 ## When To Use
 

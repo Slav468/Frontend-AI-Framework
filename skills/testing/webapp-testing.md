@@ -1,6 +1,7 @@
 ---
 name: Web App Testing
-description: Tests web applications — end-to-end testing, component testing, and UI verification. Uses Playwright, Cypress, or similar frameworks to validate functionality and user experience.
+description: Tests web applications — end-to-end testing, component testing, and UI verification. Uses Playwright, Cypress, or similar frameworks to validate
+functionality and user experience.
 tier: core
 tags:
   - testing
@@ -28,7 +29,8 @@ examples:
 
 ## Purpose
 
-Validate web application behavior end-to-end and at the component level using Playwright, Cypress, or similar tools. Covers critical user flows, accessibility, responsive breakpoints, and visual regression.
+Validate web application behavior end-to-end and at the component level using Playwright, Cypress, or similar tools. Covers critical user flows, accessibility, responsive
+breakpoints, and visual regression.
 
 ## When To Use
 

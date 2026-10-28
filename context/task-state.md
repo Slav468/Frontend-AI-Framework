@@ -14,7 +14,7 @@
 
 ## Next
 
-Создать GitHub Release из тэга `v1.7.2` вручную (Actions отключены): https://github.com/Slav468/Frontend-AI-Framework/releases/new
+Создать GitHub Release из тэга `v1.7.2` вручную (Actions отключены): <https://github.com/Slav468/Frontend-AI-Framework/releases/new>
 
 ## Decisions
 
