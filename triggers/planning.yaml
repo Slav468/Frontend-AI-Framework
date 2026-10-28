@@ -13,5 +13,3 @@ include:
     - planning/wayfinder
     - planning/writing-plans
     - planning/finishing-a-development-branch
-  rules:
-    - planning/*
