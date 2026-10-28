@@ -280,7 +280,7 @@ flowchart LR
 | `rules/`      | coding & process rules (enriched library)               | 56    |
 | `standards/`  | verifiable quality standards                            | 14    |
 | `personas/`   | expert-reviewer perspectives                            | 20    |
-| `skills/`     | focused capability guides (delta over CONTRACT)         | 273   |
+| `skills/`     | focused capability guides (delta over CONTRACT)         | 274   |
 | `workflows/`  | repeatable processes                                    | 51    |
 | `playbooks/`  | end-to-end scenario playbooks                           | 31    |
 | `templates/`  | scaffolding templates for new content                   | 43    |

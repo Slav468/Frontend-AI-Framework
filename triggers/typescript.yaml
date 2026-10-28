@@ -28,3 +28,4 @@ include:
     - typescript/validation
     - typescript/testing
     - typescript/security
+    - typescript/configure-path-aliases

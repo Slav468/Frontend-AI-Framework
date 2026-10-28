@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 153    |
-| total lines                               | 22 771 |
+| total lines                               | 22 884 |
 | npm entry points                          | 91     |
 | libraries (used via `require`, no entry)  | 62     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1291,7 +1291,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 14964 lines
+### Core and validators — 97 modules, 15077 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1305,7 +1305,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `release.js`                   | 332   | entry   | release                   |
 | `build-coverage.js`            | 311   | entry   | coverage:html             |
 | `doctor.js`                    | 310   | entry   | doctor                    |
-| `coverage.js`                  | 320   | entry   | validate                  |
+| `coverage.js`                  | 433   | entry   | validate                  |
 | `regression.js`                | 286   | entry   | validate                  |
 | `stylecheck.js`                | 284   | entry   | validate                  |
 | `export-to-cline.js`           | 266   | entry   | export:cline-skills       |

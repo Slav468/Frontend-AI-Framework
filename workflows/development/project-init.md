@@ -97,7 +97,11 @@ answer in `context/stack.md` and `context/decisions.md` (ADR entries).
    - test-runner alias mirror (`vitest resolve.alias` / jest `moduleNameMapper`).
    - On an existing project: check `paths` / `includePaths` / runner alias —
      when absent, propose adding them instead of letting `../../../` spread.
-   - Verify with `tsc --noEmit` + `npm run build` after the change.
+   - Verify with `tsc --noEmit` + `npm run build` + `npm run lint` after the change.
+   - See `skills/typescript/configure-path-aliases` for the full procedure —
+     it synchronizes `@components/*, @features/*, @lib/*, @data/*, @styles/*`
+     across `tsconfig.json`, `next.config.ts` and `eslint.config.js` (flat
+     config).
 5. **Establish folder structure** per the chosen architecture
    (`rules/architecture/folder-structure.md`).
 6. **Create initial `context/` files** with all recorded decisions:

@@ -29,6 +29,7 @@ include:
     - nextjs/middleware
     - nextjs/deployment-review
     - nextjs/app-router-patterns
+    - typescript/configure-path-aliases
   standards:
     - nextjs/nextjs.md
   playbooks:
