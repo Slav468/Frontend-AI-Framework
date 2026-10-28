@@ -553,7 +553,7 @@ test("refscheck cline layout resolves on the repo root", () => {
 test("refscheck validates persona bindings on the real repo", () => {
   const r = run("refscheck.js", [".", "root"]);
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /persona bindings checked: 18/);
+  assert.match(r.stdout, /persona bindings checked: 19/);
 });
 
 test("simcheck passes on the repo", () => {
@@ -612,7 +612,7 @@ test("build-coverage.js generates an HTML dashboard", () => {
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /coverage dashboard written/);
   assert.match(r.stdout, /skills: \d+/);
-  assert.match(r.stdout, /triggers: 23/);
+  assert.match(r.stdout, /triggers: 24/);
   assert.match(r.stdout, /0 orphans/);
   const outPath = path.join(ROOT, "docs", "coverage-report.html");
   assert.ok(fs.existsSync(outPath), "dashboard HTML not written");

@@ -27,6 +27,7 @@
     "health": "node scripts/health.js",
     "stylecheck": "node scripts/stylecheck.js",
     "markdown": "npx --yes markdownlint-cli@0.49.1 \"**/*.md\" \".github/**/*.md\" --ignore \"**/node_modules/**\"",
+    "md-wrap:lines": "node scripts/wrap-md-lines.js",
     "evals:check": "node scripts/evals-check.js",
     "evals:staleness": "node scripts/evals-staleness.js",
     "evals:ci": "node scripts/evals-ci.js",

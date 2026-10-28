@@ -22,10 +22,10 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
-| modules under `scripts/`                  | 153    |
-| total lines                               | 22 884 |
-| npm entry points                          | 91     |
-| libraries (used via `require`, no entry)  | 62     |
+| modules under `scripts/`                  | 156    |
+| total lines                               | 23 318 |
+| npm entry points                          | 93     |
+| libraries (used via `require`, no entry)  | 63     |
 | orphans (no entry, referenced by nothing) | 0      |
 | test suites                               | 36     |
 
@@ -1291,7 +1291,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 15077 lines
+### Core and validators — 99 modules, 15511 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1326,7 +1326,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `health.js`                    | 201   | entry   | health                    |
 | `repo-intel.js`                | 174   | entry   | repo-intel                |
 | `policy-index.js`              | 166   | library | —                         |
-| `refscheck.js`                 | 197   | entry   | validate                  |
+| `refscheck.js`                 | 202   | entry   | validate                  |
 | `rework-loop.js`               | 157   | entry   | verify:loop               |
 | `workspace-check.js`           | 149   | entry   | validate                  |
 | `release-readiness.js`         | 146   | entry   | release:readiness         |
@@ -1392,6 +1392,8 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `reproducibility-audit.js`     | 11    | entry   | repro:audit               |
 | `execution-report.js`          | 9     | entry   | report                    |
 | `hardening-audit.js`           | 18    | entry   | hardening:audit           |
+| `_analysis.js`                 | 286   | library | —                         |
+| `wrap-md-lines.js`             | 143   | entry   | md-wrap:lines             |
 
 <!-- purpose:start -->
 
@@ -1492,6 +1494,8 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 - `reproducibility-audit.js` — FAIF Reproducibility Audit v1 — validates reproducibility manifests without re-running agents.
 - `execution-report.js` — FAIF Human-readable execution report v1. Read-only projection of runtime evidence.
 - `hardening-audit.js` — A gate that crashed and a gate that ran and legitimately failed both exit 1, so "status: FAIL" alone could not tell them apart —…
+- `_analysis.js` — _analysis.js — coverage analysis: skill categories, persona reachability, primary/adjacent skill kits per persona, orphan breakdo…
+- `wrap-md-lines.js` — wrap-md-lines.js — wrap markdown lines exceeding MD013 limit (170 chars) Tracks fenced code blocks + YAML front-matter, skips tab…
 
 <!-- purpose:end -->
 
