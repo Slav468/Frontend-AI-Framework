@@ -76,7 +76,8 @@ test("install-agent installs a cursor copy with native skills, doctor passes on 
   );
   // Cursor never reads raw .md skills: the layer is not copied, the native
   // Agent Skills export is (<category>/<slug>/SKILL.md with name == folder).
-  const skillFile = path.join(tmp, ".cursor", "skills", "ui", "button", "SKILL.md");
+  // Use an existing skill: ui-review under ui/ category.
+  const skillFile = path.join(tmp, ".cursor", "skills", "ui", "ui-review", "SKILL.md");
   assert.ok(fs.existsSync(skillFile), "native cursor skill missing");
   const doctor = run("doctor.js", [path.join(tmp, ".cursor")]);
   assert.equal(doctor.status, 0, doctor.stdout + doctor.stderr);

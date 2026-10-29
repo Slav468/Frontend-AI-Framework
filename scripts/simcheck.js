@@ -68,8 +68,27 @@ function contentLineCount(raw) {
   return count;
 }
 
-const dirs = process.argv.slice(2).length ? process.argv.slice(2) : DEFAULT_DIRS;
-const root = path.resolve(__dirname, "..");
+// Parse CLI arguments: --dir/-d <dir> scans the specified directory
+// Usage: node scripts/simcheck.js [--dir <dir> | -d <dir>]
+// If --dir/-d is provided, only that directory is scanned.
+// If omitted, scans the framework's default directories.
+const dirArgument = process.argv.find(
+  (arg) => arg === "--dir" || arg === "-d"
+);
+let dirs;
+let root;
+
+if (dirArgument && process.argv[process.argv.indexOf(dirArgument) + 1]) {
+  // --dir/-d was provided - scan only the specified directory
+  const dirValue = process.argv[process.argv.indexOf(dirArgument) + 1];
+  root = path.resolve(dirValue);
+  // Walk the root directory and its subdirectories for .md files
+  dirs = [path.basename(root)]; // Use dir name as the directory identifier
+} else {
+  // No --dir/-d provided, use DEFAULT_DIRS from framework root
+  dirs = DEFAULT_DIRS;
+  root = path.resolve(__dirname, "..");
+}
 const problems = [];
 const bodies = new Map();
 let filesTotal = 0;

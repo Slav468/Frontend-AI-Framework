@@ -130,7 +130,7 @@ test("simcheck exits 1 on stub and duplicate content", () => {
   fs.mkdirSync(path.join(tmp, "skills"), { recursive: true });
   fs.writeFileSync(path.join(tmp, "skills", "a.md"), "# A\n\nStub content.\n");
   fs.writeFileSync(path.join(tmp, "skills", "b.md"), "# B\n\nStub content.\n");
-  const r = run("simcheck.js", { cwd: tmp });
+  const r = run("simcheck.js", ["--dir", tmp], { cwd: tmp });
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout + r.stderr, /duplicate/);
 });
@@ -150,7 +150,7 @@ test("yamlcheck exits 1 on a trigger missing required fields", () => {
   fixtureScript(tmp, "yamlcheck.js");
   fs.mkdirSync(path.join(tmp, "triggers"), { recursive: true });
   fs.writeFileSync(path.join(tmp, "triggers", "bad.yaml"), "name: bad\n");
-  const r = run("yamlcheck.js", { cwd: tmp });
+  const r = run("yamlcheck.js", [], { cwd: tmp });
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout + r.stderr, /missing required/);
 });
@@ -158,6 +158,7 @@ test("yamlcheck exits 1 on a trigger missing required fields", () => {
 test("refscheck exits 1 on an unknown layout", () => {
   const tmp = makeTmp();
   fixtureScript(tmp, "refscheck.js");
+  fs.mkdirSync(path.join(tmp, "config"), { recursive: true });
   fs.writeFileSync(path.join(tmp, "config", "layouts.yaml"), "unknown: {}\n");
   const r = run("refscheck.js", ["config"], { cwd: tmp });
   assert.equal(r.status, 1, r.stdout + r.stderr);
@@ -167,8 +168,9 @@ test("refscheck exits 1 on an unknown layout", () => {
 test("refscheck exits 1 on an unresolved include", () => {
   const tmp = makeTmp();
   fixtureScript(tmp, "refscheck.js");
-  fs.writeFileSync(path.join(tmp, "include.md"), "include: missing.md\n");
-  const r = run("refscheck.js", ["config"], { cwd: tmp });
+  fs.mkdirSync(path.join(tmp, "triggers"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "triggers", "test.yaml"), "include: missing.md\n");
+  const r = run("refscheck.js", ["."], { cwd: tmp });
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout + r.stderr, /unresolved include/);
 });

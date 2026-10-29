@@ -77,7 +77,29 @@ function saveCandidates(root, report) {
   return files;
 }
 function capture(root, file, opts={}) {
-  const raw = fs.readFileSync(file, 'utf8');
+  // Resolve file path: if absolute, use as-is; if relative, try root/first, then root/candidates/
+  let filePath;
+  if (path.isAbsolute(file)) {
+    filePath = file;
+  } else {
+    // Try root/<file>, root/<file>.md, root/candidates/<file>, root/candidates/<file>.md
+    const candidates = [
+      path.join(root, file),
+      path.join(root, file + '.md'),
+      path.join(root, 'candidates', file),
+      path.join(root, 'candidates', file + '.md'),
+    ];
+    for (const p of candidates) {
+      if (fs.existsSync(p)) {
+        filePath = p;
+        break;
+      }
+    }
+    if (!filePath) {
+      filePath = candidates[0]; // Will throw ENOENT
+    }
+  }
+  const raw = fs.readFileSync(filePath, 'utf8');
   const type = (raw.match(/^type:\s*(.+)$/m)||[])[1];
   if (!TYPES.has(type)) throw new Error(`unsupported candidate type: ${type}`);
   if (['decision','constraint'].includes(type) && !opts.approve) throw new Error(`${type} capture requires --approve`);

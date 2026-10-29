@@ -97,7 +97,7 @@ test("learning loop never promotes decisions without explicit approval", () => {
   const learning = require(path.join(SCRIPTS, "learning-loop.js"));
   const tmp = makeTmp();
   fs.mkdirSync(path.join(tmp, "candidates"), { recursive: true });
-  fs.writeFileSync(path.join(tmp, "candidates", "candidate.md"), "---\nid: C1\nstatus: draft\n---\nCandidate\n");
+  fs.writeFileSync(path.join(tmp, "candidates", "candidate.md"), "---\ntype: decision\nid: C1\nstatus: candidate\n---\nCandidate\n");
   assert.throws(() => learning.capture(tmp, "candidate", { approve: false }), /requires --approve/);
   const dest = learning.capture(tmp, "candidate", { approve: true });
   assert.ok(fs.existsSync(dest));
