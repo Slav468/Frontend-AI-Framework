@@ -13,7 +13,7 @@ tags:
 
 # Test the tool, not a proxy signal for it
 
-The GitHub MCP server was available, authenticated as `Slav468`, and worked the
+The GitHub MCP server was available, authenticated as `[authenticated user]`, and worked the
 whole time. It was reported as unavailable after two other checks came back
 negative: `gh --version` said command not found, and an unauthenticated request
 to `api.github.com` returned HTTP 404.
