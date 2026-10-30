@@ -20,7 +20,19 @@ function git(args, opts = {}) {
 }
 
 function run(script, args = [], opts = {}) {
-  return spawnSync(node, [path.join(SCRIPTS, script), ...args], {
+  // Normalize: allow passing opts object as second arg without args array
+  if (args && !Array.isArray(args)) {
+    opts = args;
+    args = [];
+  }
+  const argsArray = Array.isArray(args) ? args : [];
+  // Use fixture copy from tmp when cwd is set, so __dirname inside the script
+  // resolves to the fixture root instead of the real repo scripts/ directory.
+  let scriptPath = path.join(SCRIPTS, script);
+  if (opts.cwd && fs.existsSync(path.join(opts.cwd, "scripts", script))) {
+    scriptPath = path.join(opts.cwd, "scripts", script);
+  }
+  return spawnSync(node, [scriptPath, ...argsArray], {
     cwd: opts.cwd || ROOT,
     encoding: "utf8",
     input: opts.input,

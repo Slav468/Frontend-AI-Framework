@@ -82,8 +82,8 @@ if (dirArgument && process.argv[process.argv.indexOf(dirArgument) + 1]) {
   // --dir/-d was provided - scan only the specified directory
   const dirValue = process.argv[process.argv.indexOf(dirArgument) + 1];
   root = path.resolve(dirValue);
-  // Walk the root directory and its subdirectories for .md files
-  dirs = [path.basename(root)]; // Use dir name as the directory identifier
+  // Scan the root directory directly
+  dirs = [""]; // Empty string marker: scan root directory directly
 } else {
   // No --dir/-d provided, use DEFAULT_DIRS from framework root
   dirs = DEFAULT_DIRS;
@@ -95,7 +95,8 @@ let filesTotal = 0;
 
 for (const d of dirs) {
   const files = [];
-  walk(path.join(root, d), files, path.join(root, d));
+  const scanDir = d === "" ? root : path.join(root, d);
+  walk(scanDir, files, path.join(root, d));
   for (const { p, rel } of files) {
     filesTotal++;
     const raw = fs.readFileSync(p, "utf8");
