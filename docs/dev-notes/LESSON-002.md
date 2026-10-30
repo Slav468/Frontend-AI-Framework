@@ -1,12 +1,13 @@
 ---
 id: LESSON-002
 type: lesson
-scope: project
+scope: framework-dev
 priority: medium
 confidence: high
 status: active
 tags:
   - lesson
+  - dev-notes
   - tooling
 ---
 
