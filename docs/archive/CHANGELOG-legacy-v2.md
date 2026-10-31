@@ -1,3 +1,5 @@
+# Legacy Changelog (v2.x)
+
 ## v2.5 — Runtime Platform Layer
 
 - Added `scripts/adapter-runtime.js` for native FAIF bootstraps across Cline, Cursor,
@@ -85,4 +87,3 @@
 - Required refreshed repository, environment, command and input fingerprints for replicated results.
 - Added read-only archive integrity checks for approvals, execution references and conflicting index entries.
 - Preserved the no-causality and host-execution ownership policies.
-
