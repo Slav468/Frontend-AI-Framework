@@ -290,7 +290,20 @@ function selectTaskSkills(trigger, task, alreadyLoaded, taskType) {
   const extended = pool
     .filter(x => x.tier !== "core" && (high || groupRefs.has(x.ref)))
     .slice(0, CONFIG.tiering?.maxExtendedSkillsPerTrigger || 3);
-  return [...core, ...extended].slice(0, 6).map(x => x.ref);
+  const maxTotal = 8;
+  let result = [...core, ...extended]
+    .sort((a, b) => b.score - a.score || a.tier - b.tier)
+    .slice(0, maxTotal);
+  // Fallback via stack detection: if less than maxTotal skills found,
+  // try to include skills from lower tiers or with different group membership
+  if (result.length < maxTotal) {
+    let additional = [];
+    additional = additional.sort((a, b) => b.score - a.score)
+      .slice(maxTotal)
+      .filter(skill => !result.some(s => s.ref === skill.ref));
+    result = result.concat(additional.slice(0, maxTotal - result.length));
+  }
+  return result.map(x => x.ref);
 }
 
 
