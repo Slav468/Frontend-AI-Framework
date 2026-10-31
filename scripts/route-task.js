@@ -206,7 +206,16 @@ function parseFrontmatterFile(p) {
   let section = null;
   for (const line of text.slice(4, end).split("\n")) {
     const m = line.match(/^(\w+):\s*(.*)$/);
-    if (m) { fm[m[1]] = m[2].trim().replace(/^["']|["']$/g, ""); section = m[1]; continue; }
+    if (m) {
+      let val = m[2].trim().replace(/^["']|["']$/g, "");
+      // Handle inline YAML array: tags: [tag1, tag2, tag3]
+      if (val.startsWith('[') && val.endsWith(']')) {
+        val = val.slice(1, -1).split(',').map(s => s.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
+      }
+      fm[m[1]] = val;
+      section = m[1];
+      continue;
+    }
     const item = line.match(/^\s+-\s+(.+?)\s*$/);
     if (item && section) { fm[section] ||= []; if (!Array.isArray(fm[section])) fm[section] = []; fm[section].push(item[1].replace(/^["']|["']$/g, "")); }
   }
