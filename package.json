@@ -131,5 +131,29 @@
   },
   "engines": {
     "node": ">=22.13.0"
-  }
+  },
+  "license": "MIT",
+  "files": [
+    "scripts/",
+    "skills/",
+    "policies/",
+    "triggers/",
+    "config/",
+    "rules/",
+    "standards/",
+    "personas/",
+    "workflows/",
+    "playbooks/",
+    "templates/",
+    "snippets/",
+    "checklists/",
+    "examples/",
+    "prompts/",
+    "docs/",
+    "adapters/",
+    "MANIFEST.json",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ]
 }
