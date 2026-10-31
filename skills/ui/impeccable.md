@@ -2,6 +2,9 @@
 name: impeccable
 description: Impeccable UI craft — obsessive attention to detail: pixel-perfect alignment, micro-interaction polish, consistent spacing, and zero visual regressions.
 tier: extended
+source: unknown
+license: unknown - verify
+modified: 2026-10-31
 tags: [ui, craft, polish, detail, quality, perfectionism]
 categories: [ui, design, quality]
 composes: [rules/design-tokens.yml]

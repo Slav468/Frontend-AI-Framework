@@ -2,6 +2,9 @@
 name: resolving-merge-conflicts
 description: Resolve Git merge conflicts confidently — understand conflict types, use tools effectively, and apply strategies that preserve intent from both branches.
 tier: extended
+source: unknown
+license: unknown - verify
+modified: 2026-10-31
 tags: [git, merge-conflicts, version-control, collaboration, rebasing]
 categories: [git, development]
 composes: [rules/design-tokens.yml]

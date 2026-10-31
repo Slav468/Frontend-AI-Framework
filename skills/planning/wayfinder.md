@@ -2,6 +2,9 @@
 name: wayfinder
 description: Strategic planning navigation — break down complex goals into actionable paths, identify decision points, and create adaptive roadmaps that handle uncertainty.
 tier: extended
+source: unknown
+license: unknown - verify
+modified: 2026-10-31
 tags: [planning, strategy, roadmap, decision-making, navigation]
 categories: [planning, strategy]
 composes: [rules/design-tokens.yml]

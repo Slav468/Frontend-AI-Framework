@@ -2,6 +2,9 @@
 name: xlsx
 description: Excel automation — create, read, modify, and analyze .xlsx files. Generate reports, process data, apply formulas, charts, and formatting programmatically.
 tier: extended
+source: anthropics/skills
+license: source-available - verify
+modified: 2026-10-31
 tags: [xlsx, excel, spreadsheets, automation, data, reports, formulas, charts]
 categories: [documents, automation, data]
 composes: [rules/design-tokens.yml]

@@ -2,6 +2,9 @@
 name: tdd
 description: Test-Driven Development workflow — write a failing test first, then implement the minimal code to pass, then refactor. Ensures test coverage and design quality from the start.
 tier: extended
+source: obra/superpowers
+license: unknown - verify
+modified: 2026-10-31
 tags: [tdd, testing, development, workflow, bdd]
 categories: [behavior, testing, development]
 composes: [rules/design-tokens.yml]

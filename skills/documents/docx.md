@@ -2,6 +2,9 @@
 name: docx
 description: Word document automation — create, modify, and extract content from .docx files. Generate reports, apply templates, mail merge, and convert between formats.
 tier: extended
+source: anthropics/skills
+license: source-available - verify
+modified: 2026-10-31
 tags: [docx, word, documents, automation, reports, templates, office]
 categories: [documents, automation]
 composes: [rules/design-tokens.yml]

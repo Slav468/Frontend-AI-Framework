@@ -2,6 +2,9 @@
 name: subagent-driven-development
 description: Sub-agent orchestration — decompose complex tasks into independent sub-tasks, delegate to specialized agents, coordinate execution, and aggregate results with quality gates.
 tier: extended
+source: unknown
+license: unknown - verify
+modified: 2026-10-31
 tags:
   [subagents, orchestration, delegation, multi-agent, workflow, parallelization]
 categories: [automation, agent-work, workflow]

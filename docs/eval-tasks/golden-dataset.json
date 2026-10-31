@@ -1,0 +1,54 @@
+[
+  {
+    "language": "RU",
+    "task": "Создать REST API для онлайн-магазина",
+    "primary": "commerce",
+    "mustInclude": [
+      "товар",
+      "заказ"
+    ],
+    "mustNotInclude": [
+      "блог"
+    ],
+    "maxTokens": 8000
+  },
+  {
+    "language": "RU",
+    "task": "Настроить маршрутизацию для админки с IP-ограничением",
+    "primary": "security",
+    "mustInclude": [
+      "админка",
+      "IP"
+    ],
+    "mustNotInclude": [
+      "публичный доступ"
+    ],
+    "maxTokens": 6000
+  },
+  {
+    "language": "EN",
+    "task": "Create a REST API for an online store",
+    "primary": "commerce",
+    "mustInclude": [
+      "product",
+      "order"
+    ],
+    "mustNotInclude": [
+      "blog"
+    ],
+    "maxTokens": 8000
+  },
+  {
+    "language": "EN",
+    "task": "Set up IP-restricted admin panel routing",
+    "primary": "security",
+    "mustInclude": [
+      "admin panel",
+      "IP restriction"
+    ],
+    "mustNotInclude": [
+      "public access"
+    ],
+    "maxTokens": 6000
+  }
+]

@@ -2,6 +2,9 @@
 name: pptx
 description: PowerPoint automation — create, modify, and extract content from .pptx files programmatically. Generate presentations from data, templates, or markdown.
 tier: extended
+source: anthropics/skills
+license: source-available - verify
+modified: 2026-10-31
 tags: [pptx, powerpoint, presentations, automation, documents, office]
 categories: [documents, automation]
 composes: [rules/design-tokens.yml]

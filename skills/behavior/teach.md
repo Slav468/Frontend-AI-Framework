@@ -2,6 +2,9 @@
 name: teach
 description: Teaching and knowledge transfer — structure explanations, create learning materials, and guide others through concepts with appropriate scaffolding and pacing.
 tier: extended
+source: unknown
+license: unknown - verify
+modified: 2026-10-31
 tags: [teaching, mentoring, documentation, knowledge-transfer, onboarding]
 categories: [behavior, learning]
 composes: [rules/design-tokens.yml]

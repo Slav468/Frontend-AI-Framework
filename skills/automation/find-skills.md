@@ -2,6 +2,9 @@
 name: find-skills
 description: Discover and install ready-made AI skills for your task — find the right tool and installation command without knowing the exact skill name upfront.
 tier: extended
+source: obra/superpowers
+license: unknown - verify
+modified: 2026-10-31
 tags: [automation, discovery, skills, installation]
 categories: [automation, workflow]
 composes: [rules/design-tokens.yml]

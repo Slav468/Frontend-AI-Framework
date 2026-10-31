@@ -2,6 +2,9 @@
 name: doc-coauthoring
 description: Collaborative document authoring — structure, draft, review, and refine documents with AI assistance while maintaining human control over content and intent.
 tier: extended
+source: anthropics/skills
+license: source-available - verify
+modified: 2026-10-31
 tags: [documents, collaboration, writing, editing, coauthoring, review]
 categories: [documents, writing, collaboration]
 composes: [rules/design-tokens.yml]

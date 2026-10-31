@@ -2,6 +2,9 @@
 name: image-to-code
 description: Convert design images to production-ready code — extract layout, colors, typography, and components from screenshots/Figma exports and generate clean, accessible markup.
 tier: extended
+source: unknown
+license: unknown - verify
+modified: 2026-10-31
 tags: [image-to-code, design-to-code, figma, automation, frontend]
 categories: [ui, automation, development]
 composes: [rules/design-tokens.yml]

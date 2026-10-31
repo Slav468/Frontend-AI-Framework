@@ -2,6 +2,9 @@
 name: ponytail
 description: Ponytail — a lightweight, zero-dependency CSS-in-JS solution for scoped, performant styling. Generate unique class names, handle media queries, and extract critical CSS at build time.
 tier: extended
+source: dietrichgebert/ponytail
+license: unknown - verify
+modified: 2026-10-31
 tags: [css-in-js, styling, ponytail, scoped-css, build-time, zero-dependency]
 categories: [automation, frontend, styling, build]
 composes: [rules/design-tokens.yml]

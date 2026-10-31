@@ -3,6 +3,9 @@ name: Web App Testing
 description: Tests web applications — end-to-end testing, component testing, and UI verification. Uses Playwright, Cypress, or similar frameworks to validate
 functionality and user experience.
 tier: core
+source: anthropics/skills
+license: source-available - verify
+modified: 2026-10-31
 tags:
   - testing
   - end-to-end

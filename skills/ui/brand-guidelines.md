@@ -3,6 +3,9 @@ name: Brand Guidelines
 description: Apply official brand colors and typography to artifacts. Use when brand colors, style guidelines, visual formatting, or company design standards must be
 followed.
 tier: extended
+source: anthropics/skills
+license: source-available - verify
+modified: 2026-10-31
 tags:
   - brand
   - branding

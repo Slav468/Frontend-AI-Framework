@@ -2,6 +2,9 @@
 name: Verification Before Completion
 description: Mandatory verification gates — define and enforce pre-completion checks (tests, lint, type-check, build, visual regression) that must pass before marking any task done.
 tier: extended
+source: obra/superpowers
+license: unknown - verify
+modified: 2026-10-31
 tags:
   - verification
   - quality-gates

@@ -2,6 +2,9 @@
 name: mcp-builder
 description: Model Context Protocol builder — create MCP servers that expose tools, resources, and prompts to AI agents. Define schemas, implement handlers, and publish for agent consumption.
 tier: extended
+source: unknown
+license: unknown - verify
+modified: 2026-10-31
 tags:
   [
     mcp,

@@ -2,6 +2,9 @@
 name: diagnosing-bugs
 description: Systematic bug diagnosis — reproduce, isolate, hypothesize, and verify root causes using scientific debugging methodology rather than guesswork.
 tier: extended
+source: unknown
+license: unknown - verify
+modified: 2026-10-31
 tags: [debugging, diagnosis, root-cause, troubleshooting, methodology]
 categories: [debugging, development]
 composes: [rules/design-tokens.yml]

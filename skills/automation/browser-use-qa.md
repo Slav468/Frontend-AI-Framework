@@ -2,6 +2,9 @@
 name: Browser Use QA
 description: QA-test a website or web app and return a 1–5 quality score with evidence. Drives a real browser to test user flows, local dev servers, and production sites.
 tier: extended
+source: browser-use/browser-use
+license: unknown - verify
+modified: 2026-10-31
 tags:
   - qa
   - testing

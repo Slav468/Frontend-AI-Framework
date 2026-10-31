@@ -3,6 +3,9 @@ name: Shadcn Migrate Radix to Base
 description: Migrate React projects and components from Radix UI to Base UI. Use when asked to migrate from radix, move to base-ui, convert radix primitives, or switch a
 shadcn project's base library. Handles single components and whole projects.
 tier: extended
+source: shadcn-ui/ui
+license: unknown - verify
+modified: 2026-10-31
 tags:
   - migration
   - shadcn

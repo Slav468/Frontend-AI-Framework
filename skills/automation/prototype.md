@@ -2,6 +2,9 @@
 name: prototype
 description: Rapid prototyping for validating ideas — build functional prototypes quickly to test concepts, gather feedback, and iterate before committing to production implementation.
 tier: extended
+source: unknown
+license: unknown - verify
+modified: 2026-10-31
 tags: [prototyping, rapid-development, validation, experimentation]
 categories: [automation, development]
 composes: [rules/design-tokens.yml]

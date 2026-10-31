@@ -2,6 +2,9 @@
 name: skill-creator
 description: Create custom AI skills — define skill metadata, write effective prompts, structure workflows, and package skills for reuse and sharing.
 tier: extended
+source: unknown
+license: unknown - verify
+modified: 2026-10-31
 tags: [skill-creation, ai, automation, prompt-engineering, packaging]
 categories: [automation, agent-work]
 composes: [rules/design-tokens.yml]

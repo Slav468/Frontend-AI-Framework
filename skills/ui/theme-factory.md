@@ -3,6 +3,9 @@ name: Theme Factory
 description: Apply consistent, professional color and font themes to artifacts (slides, docs, reports, landing pages). Choose from preset themes or generate a custom
 theme on-the-fly.
 tier: extended
+source: anthropics/skills
+license: source-available - verify
+modified: 2026-10-31
 tags:
   - theme
   - styling

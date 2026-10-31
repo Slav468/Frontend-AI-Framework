@@ -2,6 +2,9 @@
 name: pdf
 description: PDF automation — create, read, modify, and extract content from PDF files. Generate reports, fill forms, merge/split documents, and convert between formats.
 tier: extended
+source: anthropics/skills
+license: source-available - verify
+modified: 2026-10-31
 tags: [pdf, documents, automation, reports, forms, generation, extraction]
 categories: [documents, automation]
 composes: [rules/design-tokens.yml]
