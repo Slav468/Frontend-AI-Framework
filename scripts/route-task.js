@@ -19,6 +19,11 @@ const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, "config", "routing-v2.
 const TRIGGER_DIR = path.join(LAYER_ROOT, "triggers");
 const MEMORY_ROOT = path.join(LAYER_ROOT, "memory");
 const MEMORY_CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, "config", "memory-v2.json"), "utf8"));
+// Skill limits from config v2
+const MAX_SKILLS_PER_TRIGGER = CONFIG.tiering.maxSkillsPerTrigger;
+const MAX_SKILLS_TOTAL = CONFIG.tiering.maxSkillsTotal;
+// Real fallback: when 0 triggers fire, max 2 basic skills selected by detect-context
+const FALLBACK_ON_NO_TRIGGERS = 2;
 
 function walkMemory(dir) {
   if (!fs.existsSync(dir)) return [];

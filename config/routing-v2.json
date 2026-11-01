@@ -136,7 +136,8 @@
   "secondaryTriggerRatio": 0.55,
   "tiering": {
     "defaultMissingTier": "extended",
-    "maxExtendedSkillsPerTrigger": 3,
+    "maxSkillsPerTrigger": 4,
+    "maxSkillsTotal": 8,
     "complexityKeywords": [
       "complex",
       "large",

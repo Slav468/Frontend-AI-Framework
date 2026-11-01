@@ -1,3 +1,14 @@
+// For Cline: never copy skills per-project (Cline reads only ~/.cline/skills/).)
+// Skills with pack: in frontmatter are only installed with --pack <flag>
+function hasPackSkill(frontmatter) {
+  return frontmatter && /^pack:/m.test(frontmatter);
+}
+
+function isPackSkillInstalled(args, skillFrontmatter) {
+  if (!hasPackSkill(skillFrontmatter)) return true; // non-pack skills always install
+  return args.pack && args.pack.some(p => skillFrontmatter.includes(p));
+}
+// Sk
 // install-agent.js — install the framework into an agent adapter layout.
 //
 // Usage: node scripts/install-agent.js <cline|cursor|codex|claude|gemini|copilot> [targetDir] [flags]

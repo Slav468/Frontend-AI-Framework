@@ -23,7 +23,7 @@
     "debugging/debug-process",
     "debugging/network-debug",
     "debugging/regression-analysis",
-    "design/frontend-design",
+    "ui/frontend-design",
     "design/web-design-guidelines",
     "forms/patterns",
     "forms/validation",
@@ -284,7 +284,6 @@
     "testing/verification-before-completion": "quality/verification-before-completion",
     "typescript/validation": "typescript/runtime-validation",
     "ui/accessibility-audit": "quality/accessibility-review",
-    "ui/frontend-design": "design/frontend-design",
     "ui/image-to-code": "design/image-to-code"
   },
   "verify": [

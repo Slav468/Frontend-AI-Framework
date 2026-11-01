@@ -4,6 +4,7 @@ description: Create deliberate, distinctive visual design that does not read as 
 element before writing code. Useful when building new UI or reshaping an existing page.
 tags:
   - ui
+tier: core
 ---
 
 # Frontend Design
