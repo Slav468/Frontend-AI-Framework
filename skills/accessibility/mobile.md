@@ -1,10 +1,9 @@
 ---
-
 tier: extended
 description: A skill for mobile.
 name: Mobile
 ---
--
+
 # Mobile Accessibility
 
 Mobile users navigate by touch and rely on platform screen readers (VoiceOver,

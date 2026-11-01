@@ -1,10 +1,9 @@
 ---
-
 tier: extended
 description: A skill for structure.
 name: Structure
 ---
--
+
 # Markdown Document Structure
 
 ## Purpose

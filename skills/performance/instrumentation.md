@@ -1,14 +1,13 @@
 ---
-
 tier: extended
 description: A skill for instrumentation.
 name: Instrumentation
 ---
--
+
 # Production Performance Instrumentation
 
-Lab measurements (Lighthouse, DevTools) prove a change *can* be fast; field
-measurement proves it *is* fast for real users. Without production
+Lab measurements (Lighthouse, DevTools) prove a change _can_ be fast; field
+measurement proves it _is_ fast for real users. Without production
 instrumentation, regressions ship silently and are discovered only by support
 tickets or churn.
 
@@ -59,7 +58,7 @@ and fix it (`skills/performance/resource-optimization.md`).
 import { onLCP, onINP, onCLS } from 'web-vitals';
 
 function sendToAnalytics(metric: { name: string; value: number }) {
-  fetch('/__perf__', { method: 'POST', body: JSON.stringify(metric) });
+fetch('/__perf__', { method: 'POST', body: JSON.stringify(metric) });
 }
 
 onLCP(sendToAnalytics);
