@@ -115,7 +115,7 @@ function provisionProjectAgent(projectRoot, agentId) {
   // slashes on every platform: the message is read and copied by humans and by
   // tests on Linux, and `path.relative` would otherwise emit `\` on Windows and
   // make the same output platform-dependent.
-  const relative = path.relative(projectRoot, file).split(path.sep).join("/");
+  const relative = path.relative(projectRoot, file).split(path.sep).join('/');
   if (!fs.existsSync(file)) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify({ version: 1, agents: [entry], fallbackPolicy: { enabled: false } }, null, 2) + '\n');

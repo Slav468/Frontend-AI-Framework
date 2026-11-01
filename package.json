@@ -149,7 +149,15 @@
     "security:review-preflight": "node scripts/security-review-preflight.js",
     "install:global": "node scripts/install-agent.js --global",
     "install:project": "node scripts/install-agent.js",
-    "install:both": "node scripts/install-agent.js --both"
+    "install:both": "node scripts/install-agent.js --both",
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "*.{json,md}": [
+      "prettier --write"
+    ]
   },
   "engines": {
     "node": ">=22.13.0"

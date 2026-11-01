@@ -40,8 +40,8 @@ async function main() {
     eventsFileExists: fs.existsSync(eventsFile),
     completeEvent: fs.existsSync(eventsFile)
       ? fs.readFileSync(eventsFile, 'utf8').split('\n').filter(Boolean).some(line => {
-          try { return JSON.parse(line).type === 'runtime.complete'; } catch { return false; }
-        })
+        try { return JSON.parse(line).type === 'runtime.complete'; } catch { return false; }
+      })
       : false,
   };
 

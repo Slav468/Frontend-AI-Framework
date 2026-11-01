@@ -6,24 +6,24 @@
 // using the next available zero-padded number.
 // Exits 0 on success, 1 if no title or template missing.
 
-const fs = require("fs");
-const path = require("path");
+const fs = require('fs');
+const path = require('path');
 
-const ROOT = path.resolve(__dirname, "..");
-const ADR_DIR = path.join(ROOT, "docs", "adr");
-const TEMPLATE = path.join(ADR_DIR, "template.md");
+const ROOT = path.resolve(__dirname, '..');
+const ADR_DIR = path.join(ROOT, 'docs', 'adr');
+const TEMPLATE = path.join(ADR_DIR, 'template.md');
 
 function main() {
-  const title = process.argv.slice(2).join(" ").trim();
+  const title = process.argv.slice(2).join(' ').trim();
   if (!title) {
-    console.error("usage: node scripts/adr.js \"ADR title here\"");
+    console.error('usage: node scripts/adr.js "ADR title here"');
     process.exit(1);
   }
 
-  const tmpl = fs.readFileSync(TEMPLATE, "utf8");
-  const kebab = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const tmpl = fs.readFileSync(TEMPLATE, 'utf8');
+  const kebab = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   if (!kebab) {
-    console.error("error: title does not produce a valid kebab-case slug");
+    console.error('error: title does not produce a valid kebab-case slug');
     process.exit(1);
   }
 
@@ -33,7 +33,7 @@ function main() {
   const nextNum = existing.length
     ? Math.max(...existing.map((f) => Number(f.slice(0, 3)))) + 1
     : 1;
-  const numStr = String(nextNum).padStart(3, "0");
+  const numStr = String(nextNum).padStart(3, '0');
   const filename = `${numStr}-${kebab}.md`;
   const dest = path.join(ADR_DIR, filename);
 
