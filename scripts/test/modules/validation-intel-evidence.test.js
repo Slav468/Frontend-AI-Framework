@@ -3,16 +3,7 @@
 //  - adaptive validation + evidence quality v2.12
 // Zero-dependency, built on Node's built-in `node:test`.
 
-const {
-	assert,
-	fs,
-	path,
-	test,
-	ROOT,
-	SCRIPTS,
-	makeTmp,
-	os,
-} = require('./helpers.js');
+const { assert, fs, path, test, ROOT, SCRIPTS, makeTmp, os } = require('./helpers.js');
 
 // ------------------------------------------------- adaptive validation + evidence quality v2.12
 
@@ -31,9 +22,7 @@ test('evidence quality scores strong deterministic evidence as high', () => {
 });
 
 test('adaptive validation recommends profiles with repeated catches', () => {
-	const adaptive = require(
-		path.join(SCRIPTS, 'validation-intel.js'),
-	).adaptiveValidation;
+	const adaptive = require(path.join(SCRIPTS, 'validation-intel.js')).adaptiveValidation;
 	const tmp = makeTmp();
 	adaptive.record(tmp, {
 		profiles: ['forms'],
@@ -51,9 +40,7 @@ test('adaptive validation recommends profiles with repeated catches', () => {
 });
 
 test('adaptive validation marks low-yield profiles for review', () => {
-	const adaptive = require(
-		path.join(SCRIPTS, 'validation-intel.js'),
-	).adaptiveValidation;
+	const adaptive = require(path.join(SCRIPTS, 'validation-intel.js')).adaptiveValidation;
 	const tmp = makeTmp();
 	adaptive.record(tmp, { profiles: ['styling'], outcome: 'MISSED' });
 	adaptive.record(tmp, { profiles: ['styling'], outcome: 'MISSED' });
@@ -68,15 +55,12 @@ test('adaptive validation marks low-yield profiles for review', () => {
 // Windowing legitimately drops the oldest lines past maxHistory, so only the
 // shortfall inside the window counts.
 test('adaptive validation validate fails on history lines it cannot read', () => {
-	const adaptive = require(
-		path.join(SCRIPTS, 'validation-intel.js'),
-	).adaptiveValidation;
+	const adaptive = require(path.join(SCRIPTS, 'validation-intel.js')).adaptiveValidation;
 	const cfg = require(path.join(ROOT, 'config', 'adaptive-validation-v2.json'));
 	const fixture = (lines) => {
 		const root = fs.mkdtempSync(path.join(os.tmpdir(), 'faif-adaptive-read-'));
 		fs.mkdirSync(path.join(root, cfg.root), { recursive: true });
-		if (lines !== null)
-			fs.writeFileSync(path.join(root, cfg.root, cfg.historyFile), lines);
+		if (lines !== null) fs.writeFileSync(path.join(root, cfg.root, cfg.historyFile), lines);
 		return root;
 	};
 	const good =
@@ -89,16 +73,8 @@ test('adaptive validation validate fails on history lines it cannot read', () =>
 
 	const absent = fixture(null);
 	const absentReport = adaptive.validate(absent);
-	assert.equal(
-		absentReport.unreadableRecords,
-		0,
-		'no history file is not an unreadable one',
-	);
-	assert.equal(
-		absentReport.status,
-		'PASS',
-		'an absent history stays a clean PASS',
-	);
+	assert.equal(absentReport.unreadableRecords, 0, 'no history file is not an unreadable one');
+	assert.equal(absentReport.status, 'PASS', 'an absent history stays a clean PASS');
 
 	const healthy = fixture(good);
 	const healthyReport = adaptive.validate(healthy);
@@ -125,17 +101,9 @@ test('adaptive validation validate fails on history lines it cannot read', () =>
 
 	const mixed = fixture(good + truncated);
 	const mixedReport = adaptive.validate(mixed);
-	assert.equal(
-		mixedReport.status,
-		'FAIL',
-		'one unreadable line is enough to fail the file',
-	);
+	assert.equal(mixedReport.status, 'FAIL', 'one unreadable line is enough to fail the file');
 	assert.equal(mixedReport.unreadableRecords, 1);
-	assert.equal(
-		mixedReport.observations,
-		1,
-		'the intact record is still counted',
-	);
+	assert.equal(mixedReport.observations, 1, 'the intact record is still counted');
 
 	for (const root of [absent, healthy, allUnreadable, mixed])
 		fs.rmSync(root, { recursive: true, force: true });
