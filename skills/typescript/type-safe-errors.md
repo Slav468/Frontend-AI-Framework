@@ -1,10 +1,11 @@
 ---
-
-tier: extended
-description: A skill for type safe errors.
 name: Type Safe Errors
+description: Type errors across the app — typed error classes, discriminated results, unknown catches — so error handling is checkable instead of string-matching
+folklore.
+tier: extended
+tags:
+  - typescript
 ---
--
 
 # Type Safe Errors
 

@@ -1,10 +1,10 @@
 ---
-
-tier: core
-description: A skill for dependency review.
 name: Dependency Review
+description: Audit what the change pulls in — new packages, deep imports, version drift, dead dependencies — before they harden into architecture.
+tier: core
+tags:
+  - architecture
 ---
--
 
 # Dependency Review
 

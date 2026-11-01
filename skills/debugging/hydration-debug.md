@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for hydration debug.
 name: Hydration Debug
+description: Investigate and resolve a focused frontend problem using evidence, root-cause analysis and regression prevention.
+tags:
+  - debugging
+tier: extended
 ---
--
 
 # Hydration Debug
 

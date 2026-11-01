@@ -1,10 +1,13 @@
 ---
-
+name: Performance Profiling
+description: Local profiling workflows for diagnosing slowness — Chrome DevTools Performance panel, Node.js --inspect, memory snapshots, and Lighthouse CI in local dev.
+Use before and after optimization to find the bottleneck.
 tier: core
-description: A skill for profiling.
-name: Profiling
+tags:
+  - performance
+  - profiling
+  - debugging
 ---
--
 
 # Performance Profiling
 

@@ -1,10 +1,14 @@
 ---
-
+name: OAuth 2.0 / OIDC Integration
+description: Implement secure third-party authentication flows — authorization code with PKCE, state parameter, token handling, and logout.
 tier: extended
-description: A skill for oauth oidc.
-name: Oauth Oidc
+tags:
+  - security
+  - auth
+  - oauth
+  - oidc
+  - nextjs
 ---
--
 
 # OAuth 2.0 / OIDC Integration
 

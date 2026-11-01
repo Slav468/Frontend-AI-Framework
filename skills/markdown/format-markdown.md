@@ -1,10 +1,12 @@
 ---
-
-tier: extended
-description: A skill for format markdown.
 name: Format Markdown
+description: Create and edit Markdown files so they render correctly everywhere — correct block spacing, headings, fences, lists, tables, links; find and fix broken
+Markdown structure before saving.
+tags:
+  - markdown
+  - quality
+tier: extended
 ---
--
 
 # Format Markdown
 

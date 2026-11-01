@@ -1,10 +1,10 @@
 ---
-
-tier: core
-description: A skill for build debug.
 name: Build Debug
+description: Diagnose build, bundle, and CI-only failures — env diff, lockfile, circular imports, and bundle evidence.
+tags:
+  - debugging
+tier: core
 ---
--
 
 # Build Debug
 

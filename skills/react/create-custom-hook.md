@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for create custom hook.
 name: Create Custom Hook
+description: Extract a reusable custom hook with a typed, minimal API — correct cleanup, referentially stable returns and no hidden state duplication.
+tags:
+  - react
+tier: extended
 ---
--
 
 # Create Custom Hook
 

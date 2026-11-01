@@ -1,10 +1,11 @@
 ---
-
-tier: core
-description: A skill for incremental delivery.
 name: Incremental Delivery
+description: Ship the smallest valuable slice, get feedback, iterate — never build more than the next step needs.
+tier: core
+tags:
+  - behavior
+  - process
 ---
--
 
 # Incremental Delivery
 

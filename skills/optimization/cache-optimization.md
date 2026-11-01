@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for cache optimization.
 name: Cache Optimization
+description: Make caching correct and deliberate — HTTP cache headers, CDN/static assets, app-level data caching and revalidation — balancing freshness against speed.
+tags:
+  - optimization
+tier: extended
 ---
--
 
 # Cache Optimization
 

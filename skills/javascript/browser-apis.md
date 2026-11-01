@@ -1,10 +1,10 @@
 ---
-
-tier: core
-description: A skill for browser apis.
 name: Browser Apis
+description: Use browser APIs deliberately — storage, observers, visibility, clipboard, geolocation — with permission checks, fallbacks and privacy in mind.
+tier: core
+tags:
+  - javascript
 ---
--
 
 # Browser Apis
 

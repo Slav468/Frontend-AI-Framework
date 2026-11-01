@@ -1,10 +1,27 @@
 ---
-
-tier: core
-description: A skill for research.
 name: Research
+description: Investigates a topic, technology, or problem and summarizes findings. Helps AI agents gather information from docs, articles, and resources to make informed decisions about implementation approach.
+tier: core
+tags:
+  - research
+  - investigation
+  - information-gathering
+category: context
+allowed-tools: [browser-use, cline]
+composes: [rules/*/general.yml]
+requires: [rules/*/markdown.yml]
+globs:
+  - '**/*.{md,txt}'
+alwaysApply: false
+anti-patterns:
+  - 'Do NOT rely on single source — cross-reference multiple authoritative sources.'
+  - 'Do NOT skip comparison — evaluating alternatives prevents tunnel vision.'
+  - 'Do NOT present opinions as facts — cite sources for every claim.'
+examples:
+  - label: 'State management in React'
+    input: 'Compare Context API, Redux, Zustand'
+    output: 'Summary: Context (simple, built-in) vs Redux (robust, ecosystem) vs Zustand (lightweight, hooks-based)'
 ---
--
 
 # Research
 

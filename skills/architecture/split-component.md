@@ -1,10 +1,11 @@
 ---
-
+name: Split an Oversized Component
+description: Split a bloated component by responsibility into focused
+  hooks and child components with zero behavior change.
+tags:
+  - architecture
 tier: extended
-description: A skill for split component.
-name: Split Component
 ---
--
 
 # Split an Oversized Component
 

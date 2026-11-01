@@ -1,10 +1,11 @@
 ---
-
+name: Git Workflow
+description: Hands-on git workflow — inspect repo state, follow commit/branch conventions, commit/rebase/merge/PR mechanics, pre-commit and pre-PR validation, diff review and report.
 tier: core
-description: A skill for git.
-name: Git
+tags:
+  - git
+  - workflow
 ---
--
 
 # Git Workflow
 

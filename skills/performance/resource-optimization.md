@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for resource optimization.
 name: Resource Optimization
+description: Reduce payload and render-blocking cost — modern image formats, font loading strategy, CSS/JS delivery, third-party scripts — measured before and after.
+tier: extended
+tags:
+  - performance
 ---
--
 
 # Resource Optimization
 

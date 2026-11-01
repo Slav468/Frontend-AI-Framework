@@ -1,10 +1,11 @@
 ---
-
+name: React Design Tokens
+description: Integrating design tokens with React — theme provider, type-safe token access, SCSS !default → CSS variable bridge, runtime theme switching.
 tier: extended
-description: A skill for design tokens.
-name: Design Tokens
+tags:
+  - react
+  - scss
 ---
--
 
 # React Design Tokens
 

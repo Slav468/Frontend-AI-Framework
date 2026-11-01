@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for form ux.
 name: Form Ux
+description: Design forms that people finish — logical grouping, inline validation timing, error placement, keyboard flow, progress clarity — beyond the input markup.
+tags:
+  - ui
+tier: extended
 ---
--
 
 # Form Ux
 

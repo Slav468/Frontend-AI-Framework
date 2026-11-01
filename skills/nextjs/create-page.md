@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for create page.
 name: Create Page
+description: Build a Next.js route (page/layout) with deliberate rendering model, correct data fetching, streaming boundaries and route-level error/SEO handling.
+tags:
+  - nextjs
+tier: extended
 ---
--
 
 # Create Page
 

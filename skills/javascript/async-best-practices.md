@@ -1,10 +1,10 @@
 ---
-
-tier: core
-description: A skill for async best practices.
 name: Async Best Practices
+description: Patterns for predictable, cancellable async code — AbortController scoping, throttling vs debouncing, parallel vs sequential execution, race-free state updates.
+tier: core
+tags:
+  - javascript
 ---
--
 
 # Async Best Practices
 

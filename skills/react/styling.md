@@ -1,10 +1,12 @@
 ---
-
+name: React Styling
+description: Styling React components — CSS Modules discipline, className composition, dynamic styles via CSS variables, theming hooks, animation and responsive
+  integration.
 tier: extended
-description: A skill for styling.
-name: Styling
+tags:
+  - react
+  - scss
 ---
--
 
 # React Styling
 

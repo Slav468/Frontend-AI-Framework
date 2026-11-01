@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for dead code review.
 name: Dead Code Review
+description: Find and remove unreachable, unused and commented-out code with evidence — every removal backed by a search, every "maybe used" case verified, not guessed.
+tier: extended
+tags:
+  - quality
 ---
--
 
 # Dead Code Review
 

@@ -1,10 +1,10 @@
 ---
-
-tier: core
-description: A skill for vanilla patterns.
 name: Vanilla Patterns
+description: Structure framework-free JS with modules, state and lifecycle patterns — event-driven code that stays testable and dependency-free.
+tier: core
+tags:
+  - javascript
 ---
--
 
 # Vanilla Patterns
 

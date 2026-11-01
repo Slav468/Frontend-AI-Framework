@@ -1,10 +1,14 @@
 ---
-
+name: Finishing a Development Branch
+description: Verify tests → Detect environment → Present options → Execute choice → Clean up. Complete a development branch with proper verification and cleanup.
 tier: extended
-description: A skill for finishing a development branch.
-name: Finishing A Development Branch
+tags:
+  - git
+  - branch
+  - workflow
+  - completion
+category: git
 ---
--
 
 # Finishing a Development Branch
 

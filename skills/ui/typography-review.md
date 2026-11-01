@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for typography review.
 name: Typography Review
+description: Audit text presentation — type scale conformance, line length and height, hierarchy, truncation — so text is readable and hierarchy legible at every size.
+tags:
+  - ui
+tier: extended
 ---
--
 
 # Typography Review
 

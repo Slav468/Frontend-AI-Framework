@@ -1,10 +1,14 @@
 ---
-
+name: DOM and JavaScript Hardening
+description: Harden client-side code against XSS, prototype pollution, ReDoS, unsafe eval, and cross-origin messaging attacks.
 tier: core
-description: A skill for dom and js hardening.
-name: Dom And Js Hardening
+tags:
+  - security
+  - javascript
+  - typescript
+  - frontend
+  - dom
 ---
--
 
 # DOM and JavaScript Hardening
 

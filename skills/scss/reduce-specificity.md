@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for reduce specificity.
 name: Reduce Specificity
+description: Flatten selector specificity with @layer, :where() and naming methodology — no !important wars, styles stay overridable and predictable.
+tags:
+  - scss
+tier: extended
 ---
--
 
 # Reduce Specificity
 

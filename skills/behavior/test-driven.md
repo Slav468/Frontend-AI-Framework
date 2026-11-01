@@ -1,10 +1,11 @@
 ---
-
+name: Test-Driven Development
+description: Write the failing test first, make it pass, refactor — the cycle that keeps code correct and design clean.
 tier: core
-description: A skill for test driven.
-name: Test Driven
+tags:
+  - behavior
+  - testing
 ---
--
 
 # Test-Driven Development
 

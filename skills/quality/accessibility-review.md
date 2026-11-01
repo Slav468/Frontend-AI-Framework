@@ -1,10 +1,11 @@
 ---
-
-tier: core
-description: A skill for accessibility review.
 name: Accessibility Review
+description: Audit UI for WCAG-grade accessibility — semantics, keyboard, focus management, contrast, ARIA correctness, motion — with severity-rated findings and fixes.
+tags:
+  - quality
+  - accessibility
+tier: core
 ---
--
 
 # Accessibility Review
 

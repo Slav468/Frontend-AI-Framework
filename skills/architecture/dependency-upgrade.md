@@ -1,10 +1,11 @@
 ---
-
-tier: core
-description: A skill for dependency upgrade.
 name: Dependency Upgrade
+description: Upgrade dependencies in groups with peer-conflict triage — never blind latest, never force-masked resolution.
+tier: core
+tags:
+  - dependencies
+  - workflow
 ---
--
 
 # Dependency Upgrade
 

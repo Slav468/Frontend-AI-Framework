@@ -1,10 +1,30 @@
 ---
-
-tier: core
-description: A skill for frontend design.
 name: Frontend Design
+description: Creates websites and interfaces with thoughtful visual design. Selects colors, fonts, grid system, and writes ready code. Suitable for landing pages, cabinets, forms, and product screens.
+tier: core
+tags:
+  - design
+  - ui
+  - visual
+  - colors
+  - typography
+  - layout
+category: design
+allowed-tools: [browser-use, cline]
+composes: [rules/design-tokens.yml]
+requires: [rules/*/a11y.yml]
+globs:
+  - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
+alwaysApply: false
+anti-patterns:
+  - 'Do NOT use generic "AI slop" aesthetics — purple gradients, centered-only layouts, uniform rounded corners, Inter-only typography.'
+  - 'Do NOT skip design tokens — hardcoded colors/fonts cause drift.'
+  - 'Do NOT ignore responsive behavior — design must work at all breakpoints.'
+examples:
+  - label: 'Landing page for coffee shop'
+    input: 'Warm palette, readable typography, grid layout'
+    output: 'Complete landing page: header, hero, features, testimonials, footer with CSS variables and responsive grid'
 ---
--
 
 # Frontend Design
 

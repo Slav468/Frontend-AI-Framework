@@ -1,10 +1,12 @@
 ---
-
-tier: extended
-description: A skill for interface guidelines.
 name: Interface Guidelines
+description: Hard MUST/SHOULD/NEVER checklist for interface quality — keyboard, targets, forms, state in URL, feedback, animation, a11y, performance and hydration — the
+pre-merge gate distilled from the best industry guidelines (vercel-labs/web-interface-guidelines, WAI-ARIA APG).
+tags:
+  - ui
+  - accessibility
+tier: extended
 ---
--
 
 # Interface Guidelines
 

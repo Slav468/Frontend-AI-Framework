@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for type narrowing.
 name: Type Narrowing
+description: Narrow TypeScript types soundly — type guards, exhaustiveness checks and discriminated unions — replacing assertions with proofs the compiler can verify.
+tier: extended
+tags:
+  - typescript
 ---
--
 
 # Type Narrowing
 

@@ -1,10 +1,12 @@
 ---
-
-tier: extended
-description: A skill for typescript debug.
 name: Typescript Debug
+description: Debug type-level failures — unhelpful compiler errors, mystery inference, generic mismatches — by interrogating the types with the tools instead of casting
+your way out.
+tier: extended
+tags:
+  - typescript
+  - debugging
 ---
--
 
 # Typescript Debug
 

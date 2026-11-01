@@ -1,10 +1,16 @@
 ---
-
+name: Skill: Implement API-Layer Caching
+description: Cache API responses with correct keys, TTLs, and
+  invalidation so repeat views are instant without serving stale data.
 tier: extended
-description: A skill for caching.
-name: Caching
+tags:
+  - api
+category: api
+allowed-tools: [browser-use, cline]
+composes: [rules/*/api.yml]
+requires: [rules/*/general.yml]
+anti-patterns:
 ---
--
 
 # Implement API-Layer Caching
 

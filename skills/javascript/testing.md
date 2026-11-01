@@ -1,10 +1,11 @@
 ---
-
+name: JavaScript Testing
+description: Strategies for testing JavaScript — pyramid shape, behavior-named units, mocking only boundaries, isolation discipline, when snapshots help and when they hide bugs.
 tier: extended
-description: A skill for testing.
-name: Testing
+tags:
+  - javascript
+  - testing
 ---
--
 
 # JavaScript Testing
 

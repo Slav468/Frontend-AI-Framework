@@ -1,10 +1,11 @@
 ---
-
+name: Animations (performance)
+description: Find and fix animation performance problems — compositor-only properties, layout thrashing, scroll-linked motion, blur cost, will-change discipline,
+  reduced motion.
+tags:
+  - scss
 tier: extended
-description: A skill for animations.
-name: Animations
 ---
--
 
 # Animations (performance)
 

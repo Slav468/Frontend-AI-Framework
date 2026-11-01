@@ -1,10 +1,12 @@
 ---
-
+name: Modern CSS
+description: Modern CSS capabilities done right — OKLCH color, anchor positioning, Popover API, scroll-driven animations, color-mix, :has() — with progressive enhancement
+and fallbacks.
+tags:
+  - scss
+  - css
 tier: extended
-description: A skill for modern css.
-name: Modern Css
 ---
--
 
 # Modern CSS
 

@@ -1,10 +1,29 @@
 ---
-
+name: UI UX Pro Max
+description: Creates professional UI/UX designs with advanced patterns and best practices. Covers complex layouts, interaction design, accessibility, and visual polish for premium product experiences.
 tier: extended
-description: A skill for ui ux pro max.
-name: Ui Ux Pro Max
+tags:
+  - ui
+  - ux
+  - design
+  - professional
+  - accessibility
+category: design
+allowed-tools: [browser-use, cline]
+composes: [rules/design-tokens.yml]
+requires: [rules/*/a11y.yml]
+globs:
+  - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
+alwaysApply: false
+anti-patterns:
+  - 'Do NOT skip accessibility — premium design must be inclusive by default.'
+  - 'Do NOT over-animate — motion must serve purpose, not decoration.'
+  - 'Do NOT ignore design tokens — hardcoded values prevent system scaling.'
+examples:
+  - label: 'SaaS dashboard redesign'
+    input: '4 screens: overview, analytics, user management, settings'
+    output: 'Pro design system: WCAG AA, micro-interactions, contrast ratios, type scale, component library'
 ---
--
 
 # UI UX Pro Max
 

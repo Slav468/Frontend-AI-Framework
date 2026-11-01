@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for create context.
 name: Create Context
+description: Build a React context that solves one ambient problem — stable value identity, typed hook, no provider-nesting sprawl — following templates/react/context.md.
+tags:
+  - react
+tier: extended
 ---
--
 
 # Create Context
 

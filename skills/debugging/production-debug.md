@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for production debug.
 name: Production Debug
+description: Diagnose prod-only frontend failures — source maps, error monitoring, flags, and data-shape diffs without guessing.
+tags:
+  - debugging
+tier: extended
 ---
--
 
 # Production Debug
 

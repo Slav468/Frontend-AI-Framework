@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for component composition.
 name: Component Composition
+description: Patterns for composing React/TSX components — render-prop children, slots, compound components, prop-drilling decisions, ref forwarding.
+tier: extended
+tags:
+  - react
 ---
--
 
 # Component Composition
 

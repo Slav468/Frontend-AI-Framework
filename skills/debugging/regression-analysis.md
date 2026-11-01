@@ -1,10 +1,10 @@
 ---
-
-tier: core
-description: A skill for regression analysis.
 name: Regression Analysis
+description: Find the change that broke working behavior — git bisect, release diff, and the missing guard test.
+tier: core
+tags:
+  - debugging
 ---
--
 
 # Regression Analysis
 

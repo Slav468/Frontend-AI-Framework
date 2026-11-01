@@ -1,10 +1,13 @@
 ---
-
+name: Client-Side Logic Boundaries
+description: Never trust the browser — business rules, authorization, and security decisions run server-side; the client is a hostile runtime.
 tier: core
-description: A skill for client side logic.
-name: Client Side Logic
+tags:
+  - security
+  - javascript
+  - typescript
+  - frontend
 ---
--
 
 # Client-Side Logic Boundaries
 

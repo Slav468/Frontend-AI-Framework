@@ -1,10 +1,13 @@
 ---
-
+name: Git Rebase & History Hygiene
+description: Rebase, squash, fixup, amend and conflict resolution — safely rewriting your own unpushed history and merging without data loss.
 tier: core
-description: A skill for rebase.
-name: Rebase
+tags:
+  - git
+  - rebase
+  - merge
+  - history
 ---
--
 
 # Git Rebase & History Hygiene
 

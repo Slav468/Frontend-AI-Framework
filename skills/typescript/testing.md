@@ -1,10 +1,12 @@
 ---
-
+name: TypeScript Testing
+description: Type-safe testing in TypeScript — typed fixtures and mock factories, type-level tests with Expect/IsExact, async rejection assertions,
+  ts-expect-error negative cases.
+tags:
+  - typescript
+  - testing
 tier: extended
-description: A skill for testing.
-name: Testing
 ---
--
 
 # TypeScript Testing
 

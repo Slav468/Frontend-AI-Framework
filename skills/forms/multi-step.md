@@ -1,10 +1,11 @@
 ---
-
+name: Multi-Step Forms
+description: Build wizards and steppers — progress, per-step validation, state persistence, back navigation, completion — without losing user data.
 tier: extended
-description: A skill for multi step.
-name: Multi Step
+tags:
+  - forms
+  - ui
 ---
--
 
 # Multi-Step Forms
 

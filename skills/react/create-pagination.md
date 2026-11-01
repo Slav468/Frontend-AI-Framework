@@ -1,10 +1,11 @@
 ---
-
-tier: extended
-description: A skill for create pagination.
 name: Create Pagination
+description: Ship page-based or infinite navigation with URL-synced
+  state, correct boundaries, and accessible loading feedback.
+tags:
+  - react
+tier: extended
 ---
--
 
 # Create Pagination
 

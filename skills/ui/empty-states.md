@@ -1,10 +1,11 @@
 ---
-
-tier: extended
-description: A skill for empty states.
 name: Empty States
+description: Design the "nothing here" moments — no data vs no results vs first use vs error-adjacent — each with orientation and a next action, never a bare blank
+region.
+tags:
+  - ui
+tier: extended
 ---
--
 
 # Empty States
 

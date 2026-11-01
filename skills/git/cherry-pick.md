@@ -1,9 +1,14 @@
 ---
+name: Cherry-pick & Hotfix Branches
+description: >-
+  Safely move individual commits between branches — cherry-pick for hotfixes,
+  backports, and rescuing work from abandoned branches — without rewriting shared history.
+tags:
+  - git
+  - cherry-pick
+  - hotfix
 tier: extended
-description: A skill for cherry pick.
-name: Cherry Pick
 ---
-
 # Cherry-pick & Hotfix Branches
 
 Sometimes a commit belongs on a different branch than where it landed: a fix on

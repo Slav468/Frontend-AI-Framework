@@ -1,10 +1,12 @@
 ---
-
+name: Form Patterns
+description: Reusable, accessible form patterns — native-first validation, error handling, keyboard flow, multi-step, autocomplete — beyond any single framework.
 tier: core
-description: A skill for patterns.
-name: Patterns
+tags:
+  - forms
+  - html
+  - accessibility
 ---
--
 
 # Form Patterns
 

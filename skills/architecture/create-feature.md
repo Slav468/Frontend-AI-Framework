@@ -1,10 +1,11 @@
 ---
-
-tier: core
-description: A skill for create feature.
 name: Create Feature
+description: Scaffold a feature end-to-end as the project structures features — folder per convention, typed data layer, four UI states, tests — following the
+feature-development workflow.
+tier: core
+tags:
+  - architecture
 ---
--
 
 # Create Feature
 

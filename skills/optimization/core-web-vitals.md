@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for core web vitals.
 name: Core Web Vitals
+description: Diagnose and fix Core Web Vitals — LCP, CLS, INP — with metric-specific causes and fixes, verified by lab and field measurement against thresholds.
+tags:
+  - optimization
+tier: extended
 ---
--
 
 # Core Web Vitals
 

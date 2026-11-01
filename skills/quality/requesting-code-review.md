@@ -1,10 +1,13 @@
 ---
-
-tier: extended
-description: A skill for requesting code review.
 name: Requesting Code Review
+description: Request a focused code review at the right moment with a bounded scope and prepared context, so feedback reaches integration before it is too late.
+tier: extended
+tags:
+  - review
+  - code-review
+  - workflow
+category: quality
 ---
--
 
 # Requesting Code Review
 

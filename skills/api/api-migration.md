@@ -1,10 +1,15 @@
 ---
-
-tier: extended
-description: A skill for api migration.
 name: Api Migration
+description: Migrate an existing integration to a new client/transport/version without breaking callers — strangler order, dual-run checks, rollback plan.
+tier: extended
+tags:
+  - api
+category: api
+allowed-tools: [browser-use, cline]
+composes: [rules/*/api.yml]
+requires: [rules/*/general.yml]
+anti-patterns:
 ---
--
 
 # Api Migration
 
