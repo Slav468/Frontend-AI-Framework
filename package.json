@@ -41,6 +41,7 @@
     "onboard": "node scripts/onboard.js",
     "runtime": "node scripts/runtime.js",
     "runtime:json": "node scripts/runtime.js --json",
+    "runtime:final-audit": "node scripts/runtime-final-audit.js",
     "agent:prepare": "node scripts/agent-adapter-process-command.js prepare",
     "agent:run": "node scripts/agent-executor.js --input=task.json",
     "agent:verify": "node scripts/verification.js",
