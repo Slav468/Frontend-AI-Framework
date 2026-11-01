@@ -1,11 +1,33 @@
 {
   "name": "frontend-ai-framework",
   "version": "1.7.2",
-  "private": true,
   "bin": {
     "faif": "./scripts/faif-cli.js"
   },
   "description": "Canonical frontend engineering rules, standards, skills and workflows for AI coding agents (agent-agnostic).",
+"repository": {
+    "type": "git",
+    "url": "git+https://github.com/Slav468/Frontend-AI-Framework.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Slav468/Frontend-AI-Framework/issues"
+  },
+  "keywords": [
+    "frontend",
+    "ai framework",
+    "coding agent",
+    "cline",
+    "cursor",
+    "codex",
+    "gemini",
+    "claud",
+    "rules",
+    "skills",
+    "standards",
+    "personas",
+    "triggers",
+    "workflows"
+  ],
   "scripts": {
     "validate": "node scripts/mdcheck.js && node scripts/fmcheck.js && node scripts/refscheck.js . root && node scripts/yamlcheck.js && node scripts/simcheck.js && node scripts/scan-contract.js && node scripts/linkcheck.js && node scripts/stylecheck.js && node scripts/workspace-check.js && node scripts/coverage.js --check && node scripts/count.js --check && node scripts/usage-sync-check.js && node scripts/evals-check.js && node scripts/evals-staleness.js && node scripts/regression.js validate && node scripts/dependency-guardrail.js",
     "validate:fast": "node scripts/validate-parallel.js --check",
