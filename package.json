@@ -8,7 +8,8 @@
     "validate:cline": "node scripts/refscheck.js . cline",
     "manifest": "node scripts/count.js",
     "skillify": "node scripts/skillify.js",
-    "scenarioify": "node scripts/scenarioify.js"
+    "scenarioify": "node scripts/scenarioify.js",
+    "markdown": "npx --yes markdownlint-cli@0.49.1 **/*.md .github/**/*.md --ignore **/node_modules/"
   },
   "engines": {
     "node": ">=18"
