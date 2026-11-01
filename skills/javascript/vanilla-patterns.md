@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for vanilla patterns.
+name: Vanilla Patterns
 ---
+-
 
 # Vanilla Patterns
 

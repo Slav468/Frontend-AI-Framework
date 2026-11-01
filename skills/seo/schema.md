@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for schema.
+name: Schema
 ---
+-
 
 # Schema Markup (Structured Data)
 

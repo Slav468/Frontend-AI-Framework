@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for nextjs review.
+name: Nextjs Review
 ---
+-
 
 # Nextjs Review
 

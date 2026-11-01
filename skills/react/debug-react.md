@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for debug react.
+name: Debug React
 ---
+-
 
 # Debug React
 

@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for hydration debug.
+name: Hydration Debug
 ---
+-
 
 # Hydration Debug
 

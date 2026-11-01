@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for lighthouse.
+name: Lighthouse
 ---
+-
 
 # Improve Lighthouse Score
 

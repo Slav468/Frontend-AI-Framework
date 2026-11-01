@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for split feature.
+name: Split Feature
 ---
+-
 
 # Split Feature
 

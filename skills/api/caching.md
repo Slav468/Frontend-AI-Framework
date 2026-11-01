@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for caching.
+name: Caching
 ---
+-
 
 # Implement API-Layer Caching
 

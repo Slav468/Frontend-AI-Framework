@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for cache optimization.
+name: Cache Optimization
 ---
+-
 
 # Cache Optimization
 

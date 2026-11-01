@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for test review.
+name: Test Review
 ---
+-
 
 # Test Review
 

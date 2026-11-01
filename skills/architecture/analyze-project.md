@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for analyze project.
+name: Analyze Project
 ---
+-
 
 # Analyze Project
 

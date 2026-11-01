@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for design taste frontend.
+name: Design Taste Frontend
 ---
+-
 
 # Design Taste Frontend
 

@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for frontend design.
+name: Frontend Design
 ---
+-
 
 # Frontend Design
 

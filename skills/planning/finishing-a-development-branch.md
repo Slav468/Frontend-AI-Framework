@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for finishing a development branch.
+name: Finishing A Development Branch
 ---
+-
 
 # Finishing a Development Branch
 

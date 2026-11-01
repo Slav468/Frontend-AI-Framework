@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for design tokens.
+name: Design Tokens
 ---
+-
 
 # Design Tokens
 

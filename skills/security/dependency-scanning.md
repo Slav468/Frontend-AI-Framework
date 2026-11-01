@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for dependency scanning.
+name: Dependency Scanning
 ---
+-
 
 # Dependency Vulnerability Scanning
 

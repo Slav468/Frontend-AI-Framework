@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for dependency optimization.
+name: Dependency Optimization
 ---
+-
 
 # Dependency Optimization
 

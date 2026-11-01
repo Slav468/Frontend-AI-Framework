@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for animations.
+name: Animations
 ---
+-
 
 # Animations (performance)
 

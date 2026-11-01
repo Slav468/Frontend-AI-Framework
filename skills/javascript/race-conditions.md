@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for race conditions.
+name: Race Conditions
 ---
+-
 
 # Race Conditions in Async Operations
 

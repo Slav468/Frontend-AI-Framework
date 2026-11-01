@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for api migration.
+name: Api Migration
 ---
+-
 
 # Api Migration
 

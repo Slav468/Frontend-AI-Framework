@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for test strategy.
+name: Test Strategy
 ---
+-
 
 # Test Strategy
 

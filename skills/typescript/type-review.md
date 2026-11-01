@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for type review.
+name: Type Review
 ---
+-
 
 # Type Review
 

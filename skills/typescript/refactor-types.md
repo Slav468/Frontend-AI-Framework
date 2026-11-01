@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for refactor types.
+name: Refactor Types
 ---
+-
 
 # Refactor Types
 

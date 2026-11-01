@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for tsx jsx editing.
+name: Tsx Jsx Editing
 ---
+-
 
 # Tsx Jsx Editing
 

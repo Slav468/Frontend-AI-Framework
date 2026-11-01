@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for theme system.
+name: Theme System
 ---
+-
 
 # Theme System
 

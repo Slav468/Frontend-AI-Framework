@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for shared code review.
+name: Shared Code Review
 ---
+-
 
 # Shared Code Review
 

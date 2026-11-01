@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for oauth oidc.
+name: Oauth Oidc
 ---
+-
 
 # OAuth 2.0 / OIDC Integration
 

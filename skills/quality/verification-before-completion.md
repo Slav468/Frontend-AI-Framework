@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for verification before completion.
+name: Verification Before Completion
 ---
+-
 
 # Verification Before Completion
 

@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for testing.
+name: Testing
 ---
+-
 
 # Accessibility Testing
 

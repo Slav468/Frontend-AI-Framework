@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for debug process.
+name: Debug Process
 ---
+-
 
 # General Debugging Process
 

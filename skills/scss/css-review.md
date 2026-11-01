@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for css review.
+name: Css Review
 ---
+-
 
 # Review CSS and SCSS
 

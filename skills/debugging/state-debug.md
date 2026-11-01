@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for state debug.
+name: State Debug
 ---
+-
 
 # State Debug
 

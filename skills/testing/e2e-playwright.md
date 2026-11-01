@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for e2e playwright.
+name: E2E Playwright
 ---
+-
 
 # E2E Playwright
 

@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for reduce coupling.
+name: Reduce Coupling
 ---
+-
 
 # Reduce Coupling
 

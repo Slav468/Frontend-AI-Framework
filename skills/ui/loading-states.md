@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for loading states.
+name: Loading States
 ---
+-
 
 # Loading States
 

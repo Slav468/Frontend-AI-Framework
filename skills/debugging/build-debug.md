@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for build debug.
+name: Build Debug
 ---
+-
 
 # Build Debug
 

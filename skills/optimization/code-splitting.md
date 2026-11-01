@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for code splitting.
+name: Code Splitting
 ---
+-
 
 # Code Splitting
 

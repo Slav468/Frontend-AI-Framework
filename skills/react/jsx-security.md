@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for jsx security.
+name: Jsx Security
 ---
+-
 
 # JSX Security
 

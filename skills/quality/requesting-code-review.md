@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for requesting code review.
+name: Requesting Code Review
 ---
+-
 
 # Requesting Code Review
 

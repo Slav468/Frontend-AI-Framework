@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for decision making.
+name: Decision Making
 ---
+-
 
 # Architectural Decision Making
 

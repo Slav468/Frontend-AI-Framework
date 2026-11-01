@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for regression analysis.
+name: Regression Analysis
 ---
+-
 
 # Regression Analysis
 

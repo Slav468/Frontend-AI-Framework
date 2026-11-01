@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for native interactive.
+name: Native Interactive
 ---
+-
 
 # Native Interactive Elements
 

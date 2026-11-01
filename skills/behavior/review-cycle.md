@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for review cycle.
+name: Review Cycle
 ---
+-
 # Code Review Cycle
 
 A code review is a design conversation, not a fault-finding mission. The goal

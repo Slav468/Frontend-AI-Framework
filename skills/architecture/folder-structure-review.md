@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for folder structure review.
+name: Folder Structure Review
 ---
+-
 
 # Folder Structure Review
 

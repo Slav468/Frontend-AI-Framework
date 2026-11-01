@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for typography review.
+name: Typography Review
 ---
+-
 
 # Typography Review
 

@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for session lifecycle.
+name: Session Lifecycle
 ---
+-
 
 # Session Lifecycle Management
 

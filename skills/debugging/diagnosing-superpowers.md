@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for diagnosing superpowers.
+name: Diagnosing Superpowers
 ---
+-
 
 # Diagnosing Superpowers
 

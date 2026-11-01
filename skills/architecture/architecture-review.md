@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for architecture review.
+name: Architecture Review
 ---
+-
 
 # Architecture Review
 

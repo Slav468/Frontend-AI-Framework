@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for sync.
+name: Sync
 ---
+-
 
 # Context Synchronization
 

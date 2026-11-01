@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for ponytail.
+name: Ponytail
 ---
+-
 
 # Ponytail (CSS-in-JS)
 

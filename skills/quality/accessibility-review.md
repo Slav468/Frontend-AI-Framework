@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for accessibility review.
+name: Accessibility Review
 ---
+-
 
 # Accessibility Review
 

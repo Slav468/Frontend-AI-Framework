@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for browser apis.
+name: Browser Apis
 ---
+-
 
 # Browser Apis
 

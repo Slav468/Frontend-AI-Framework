@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for figma to code.
+name: Figma To Code
 ---
+-
 
 # Figma To Code
 

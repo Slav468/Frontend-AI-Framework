@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for modern css.
+name: Modern Css
 ---
+-
 
 # Modern CSS
 

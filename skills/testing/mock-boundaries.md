@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for mock boundaries.
+name: Mock Boundaries
 ---
+-
 
 # Mock Boundaries
 

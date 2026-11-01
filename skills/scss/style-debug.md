@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for style debug.
+name: Style Debug
 ---
+-
 
 # Style Debug
 

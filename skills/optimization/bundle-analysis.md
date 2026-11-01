@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for bundle analysis.
+name: Bundle Analysis
 ---
+-
 
 # Bundle Analysis
 

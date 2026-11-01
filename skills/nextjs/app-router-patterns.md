@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for app router patterns.
+name: App Router Patterns
 ---
+-
 
 # App Router Patterns
 

@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for test driven.
+name: Test Driven
 ---
+-
 
 # Test-Driven Development
 

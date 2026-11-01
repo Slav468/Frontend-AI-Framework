@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for performance audit.
+name: Performance Audit
 ---
+-
 
 # Performance Audit
 

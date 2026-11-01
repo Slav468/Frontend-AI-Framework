@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for cherry pick.
+name: Cherry Pick
 ---
+-
 # Cherry-pick & Hotfix Branches
 
 Sometimes a commit belongs on a different branch than where it landed: a fix on

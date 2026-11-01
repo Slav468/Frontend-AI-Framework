@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for migration plan.
+name: Migration Plan
 ---
+-
 
 # Migration Plan
 

@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for webapp testing.
+name: Webapp Testing
 ---
+-
 
 # Web App Testing
 

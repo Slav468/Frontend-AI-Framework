@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for type safe errors.
+name: Type Safe Errors
 ---
+-
 
 # Type Safe Errors
 

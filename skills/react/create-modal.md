@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for create modal.
+name: Create Modal
 ---
+-
 
 # Create Modal
 

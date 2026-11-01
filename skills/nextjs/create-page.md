@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for create page.
+name: Create Page
 ---
+-
 
 # Create Page
 

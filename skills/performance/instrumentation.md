@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for instrumentation.
+name: Instrumentation
 ---
+-
 # Production Performance Instrumentation
 
 Lab measurements (Lighthouse, DevTools) prove a change *can* be fast; field

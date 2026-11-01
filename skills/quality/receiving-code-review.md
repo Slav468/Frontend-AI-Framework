@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for receiving code review.
+name: Receiving Code Review
 ---
+-
 
 # Receiving Code Review
 

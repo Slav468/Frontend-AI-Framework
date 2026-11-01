@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for render debug.
+name: Render Debug
 ---
+-
 
 # Render Debug
 

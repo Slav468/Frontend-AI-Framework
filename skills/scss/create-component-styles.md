@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for create component styles.
+name: Create Component Styles
 ---
+-
 
 # Create Component Styles
 

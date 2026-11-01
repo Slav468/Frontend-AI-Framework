@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for configure path aliases.
+name: Configure Path Aliases
 ---
+-
 
 # Configure Path Aliases
 

@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for spacing review.
+name: Spacing Review
 ---
+-
 
 # Spacing Review
 

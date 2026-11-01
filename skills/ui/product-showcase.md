@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for product showcase.
+name: Product Showcase
 ---
+-
 
 # Product Showcase
 

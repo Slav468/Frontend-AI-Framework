@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for code review.
+name: Code Review
 ---
+-
 
 # Code Review
 

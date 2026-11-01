@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for dead code review.
+name: Dead Code Review
 ---
+-
 
 # Dead Code Review
 

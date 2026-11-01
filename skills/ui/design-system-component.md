@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for design system component.
+name: Design System Component
 ---
+-
 
 # Design System Component
 

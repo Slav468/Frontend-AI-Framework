@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for shadcn migrate radix to base.
+name: Shadcn Migrate Radix To Base
 ---
+-
 
 # Shadcn Migrate Radix to Base
 

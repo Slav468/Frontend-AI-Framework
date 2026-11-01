@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for responsive layout.
+name: Responsive Layout
 ---
+-
 
 # Responsive Layout
 

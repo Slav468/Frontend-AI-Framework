@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for web design guidelines.
+name: Web Design Guidelines
 ---
+-
 
 # Web Design Guidelines
 

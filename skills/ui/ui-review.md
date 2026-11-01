@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for ui review.
+name: Ui Review
 ---
+-
 
 # Ui Review
 

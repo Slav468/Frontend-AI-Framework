@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for format markdown.
+name: Format Markdown
 ---
+-
 
 # Format Markdown
 

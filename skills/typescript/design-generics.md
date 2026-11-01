@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for design generics.
+name: Design Generics
 ---
+-
 
 # Design Generics
 

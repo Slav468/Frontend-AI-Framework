@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for async best practices.
+name: Async Best Practices
 ---
+-
 
 # Async Best Practices
 

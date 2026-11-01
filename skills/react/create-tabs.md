@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for create tabs.
+name: Create Tabs
 ---
+-
 
 # Create Tabs
 

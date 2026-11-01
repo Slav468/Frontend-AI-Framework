@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for tailwind theme builder.
+name: Tailwind Theme Builder
 ---
+-
 
 # Tailwind Theme Builder
 

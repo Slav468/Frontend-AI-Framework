@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for seo audit.
+name: Seo Audit
 ---
+-
 
 # SEO Audit
 

@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for create api service.
+name: Create Api Service
 ---
+-
 
 # Create Api Service
 

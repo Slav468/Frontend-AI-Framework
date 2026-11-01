@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for error handling.
+name: Error Handling
 ---
+-
 
 # Error Handling
 

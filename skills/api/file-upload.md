@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for file upload.
+name: File Upload
 ---
+-
 
 # File Upload
 

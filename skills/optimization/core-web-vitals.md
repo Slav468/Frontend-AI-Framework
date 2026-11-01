@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for core web vitals.
+name: Core Web Vitals
 ---
+-
 
 # Core Web Vitals
 

@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for extract module.
+name: Extract Module
 ---
+-
 
 # Extract Module
 

@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for runtime validation.
+name: Runtime Validation
 ---
+-
 
 # Runtime Validation
 

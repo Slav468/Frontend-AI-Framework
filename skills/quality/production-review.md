@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for production review.
+name: Production Review
 ---
+-
 
 # Production-Readiness Review
 

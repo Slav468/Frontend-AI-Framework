@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for create types.
+name: Create Types
 ---
+-
 
 # Create Types
 

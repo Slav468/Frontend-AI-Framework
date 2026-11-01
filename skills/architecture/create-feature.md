@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for create feature.
+name: Create Feature
 ---
+-
 
 # Create Feature
 

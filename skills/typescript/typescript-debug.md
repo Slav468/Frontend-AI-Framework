@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for typescript debug.
+name: Typescript Debug
 ---
+-
 
 # Typescript Debug
 

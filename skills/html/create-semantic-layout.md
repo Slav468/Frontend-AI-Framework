@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for create semantic layout.
+name: Create Semantic Layout
 ---
+-
 
 # Create Semantic Layout
 

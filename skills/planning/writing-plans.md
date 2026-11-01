@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for writing plans.
+name: Writing Plans
 ---
+-
 
 # Writing Plans
 

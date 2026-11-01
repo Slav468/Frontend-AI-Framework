@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for create server component.
+name: Create Server Component
 ---
+-
 
 # Create Server Component
 

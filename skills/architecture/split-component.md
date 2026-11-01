@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for split component.
+name: Split Component
 ---
+-
 
 # Split an Oversized Component
 

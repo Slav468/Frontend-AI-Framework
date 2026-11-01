@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for rate limiting.
+name: Rate Limiting
 ---
+-
 
 # Rate Limiting
 

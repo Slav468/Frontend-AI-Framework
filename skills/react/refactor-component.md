@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for refactor component.
+name: Refactor Component
 ---
+-
 
 # Refactor Component
 

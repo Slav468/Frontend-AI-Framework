@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for secure session.
+name: Secure Session
 ---
+-
 
 # Secure Session Management
 

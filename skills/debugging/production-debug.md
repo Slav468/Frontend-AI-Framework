@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for production debug.
+name: Production Debug
 ---
+-
 
 # Production Debug
 

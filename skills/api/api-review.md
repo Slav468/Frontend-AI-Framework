@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for api review.
+name: Api Review
 ---
+-
 
 # Api Review
 

@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for supabase postgres best practices.
+name: Supabase Postgres Best Practices
 ---
+-
 
 # Supabase Postgres Best Practices
 

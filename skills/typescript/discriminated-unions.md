@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for discriminated unions.
+name: Discriminated Unions
 ---
+-
 
 # Discriminated Unions
 

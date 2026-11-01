@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for ux improvement.
+name: Ux Improvement
 ---
+-
 
 # Propose UX Improvements
 

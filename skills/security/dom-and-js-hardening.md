@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for dom and js hardening.
+name: Dom And Js Hardening
 ---
+-
 
 # DOM and JavaScript Hardening
 

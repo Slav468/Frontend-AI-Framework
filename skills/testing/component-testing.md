@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for component testing.
+name: Component Testing
 ---
+-
 
 # Component Testing
 

@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for pixel perfect.
+name: Pixel Perfect
 ---
+-
 
 # Pixel Perfect
 

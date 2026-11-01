@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for ui ux pro max.
+name: Ui Ux Pro Max
 ---
+-
 
 # UI UX Pro Max
 

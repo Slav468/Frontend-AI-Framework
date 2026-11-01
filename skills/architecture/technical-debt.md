@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for technical debt.
+name: Technical Debt
 ---
+-
 
 # Technical Debt
 

@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for create route handler.
+name: Create Route Handler
 ---
+-
 
 # Create Route Handler
 

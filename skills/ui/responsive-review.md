@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for responsive review.
+name: Responsive Review
 ---
+-
 
 # Responsive Review
 

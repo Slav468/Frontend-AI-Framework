@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for dom performance.
+name: Dom Performance
 ---
+-
 
 # Dom Performance
 

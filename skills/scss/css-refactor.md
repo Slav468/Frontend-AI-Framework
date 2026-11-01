@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for css refactor.
+name: Css Refactor
 ---
+-
 
 # Css Refactor
 

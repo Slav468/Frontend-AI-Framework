@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for client side logic.
+name: Client Side Logic
 ---
+-
 
 # Client-Side Logic Boundaries
 

@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for shadcn blocks.
+name: Shadcn Blocks
 ---
+-
 
 # Shadcn Blocks
 

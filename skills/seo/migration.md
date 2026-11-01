@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for migration.
+name: Migration
 ---
+-
 # SEO Migration & Redesign
 
 Technical SEO gets a page crawled; a migration done wrong gets it de-indexed.

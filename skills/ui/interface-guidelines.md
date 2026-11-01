@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for interface guidelines.
+name: Interface Guidelines
 ---
+-
 
 # Interface Guidelines
 

@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for dependency upgrade.
+name: Dependency Upgrade
 ---
+-
 
 # Dependency Upgrade
 

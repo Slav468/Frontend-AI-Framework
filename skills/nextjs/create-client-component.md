@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for create client component.
+name: Create Client Component
 ---
+-
 
 # Create Client Component
 

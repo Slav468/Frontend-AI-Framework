@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for incremental delivery.
+name: Incremental Delivery
 ---
+-
 
 # Incremental Delivery
 

@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for create layout.
+name: Create Layout
 ---
+-
 
 # Create Layout
 

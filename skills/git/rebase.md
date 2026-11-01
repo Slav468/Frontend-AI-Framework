@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for rebase.
+name: Rebase
 ---
+-
 
 # Git Rebase & History Hygiene
 

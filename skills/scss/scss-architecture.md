@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for scss architecture.
+name: Scss Architecture
 ---
+-
 
 # Scss Architecture
 

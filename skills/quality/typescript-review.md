@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for typescript review.
+name: Typescript Review
 ---
+-
 
 # Typescript Review
 

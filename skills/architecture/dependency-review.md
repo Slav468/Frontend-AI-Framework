@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for dependency review.
+name: Dependency Review
 ---
+-
 
 # Dependency Review
 

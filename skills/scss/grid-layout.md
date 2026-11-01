@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for grid layout.
+name: Grid Layout
 ---
+-
 
 # Grid Layout
 

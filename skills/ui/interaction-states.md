@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for interaction states.
+name: Interaction States
 ---
+-
 
 # Interaction States
 

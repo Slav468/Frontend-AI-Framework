@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for infinite query.
+name: Infinite Query
 ---
+-
 
 # Infinite Query
 

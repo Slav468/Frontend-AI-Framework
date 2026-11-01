@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for reduce specificity.
+name: Reduce Specificity
 ---
+-
 
 # Reduce Specificity
 

@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for lazy loading.
+name: Lazy Loading
 ---
+-
 
 # Lazy Loading
 

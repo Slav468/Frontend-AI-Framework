@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for memory leak debug.
+name: Memory Leak Debug
 ---
+-
 
 # Memory Leak Debug
 

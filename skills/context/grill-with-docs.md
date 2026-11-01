@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for grill with docs.
+name: Grill With Docs
 ---
+-
 
 # Grill With Docs
 

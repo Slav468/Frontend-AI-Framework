@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for resolving merge conflicts.
+name: Resolving Merge Conflicts
 ---
+-
 
 # Resolving Merge Conflicts
 

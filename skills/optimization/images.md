@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for images.
+name: Images
 ---
+-
 
 # Optimize Images for Performance
 

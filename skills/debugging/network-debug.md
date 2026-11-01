@@ -1,6 +1,10 @@
 ---
-tier: "core"
+
+tier: core
+description: A skill for network debug.
+name: Network Debug
 ---
+-
 
 # Network Debug
 

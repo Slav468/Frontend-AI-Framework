@@ -1,6 +1,10 @@
 ---
-tier: "extended"
+
+tier: extended
+description: A skill for create custom hook.
+name: Create Custom Hook
 ---
+-
 
 # Create Custom Hook
 
