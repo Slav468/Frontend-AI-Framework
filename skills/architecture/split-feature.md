@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for split feature.
 name: Split Feature
+description: Divide an oversized feature into deployable slices — vertical cuts that each ship value, not horizontal layers that ship nothing.
+tags:
+  - architecture
+tier: extended
 ---
--
 
 # Split Feature
 

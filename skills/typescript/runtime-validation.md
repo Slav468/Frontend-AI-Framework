@@ -1,10 +1,11 @@
 ---
-
-tier: extended
-description: A skill for runtime validation.
 name: Runtime Validation
+description: Validate external data at the boundary with a schema — API responses, URL params, storage, postMessage — and derive types from the schema so validation and
+types can't diverge.
+tier: extended
+tags:
+  - typescript
 ---
--
 
 # Runtime Validation
 

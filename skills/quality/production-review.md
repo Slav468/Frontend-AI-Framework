@@ -1,10 +1,11 @@
 ---
-
+name: Production-Readiness Review
+description: Gate a change before it ships — errors handled, secrets
+  safe, observable, tested, and rollback-ready.
 tier: core
-description: A skill for production review.
-name: Production Review
+tags:
+  - quality
 ---
--
 
 # Production-Readiness Review
 

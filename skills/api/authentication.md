@@ -1,10 +1,21 @@
 ---
-
-tier: extended
-description: A skill for authentication.
 name: Authentication
+description: Integrate an auth flow (login, session, token refresh, logout) with secure token storage, refresh races handled and every UI state covered.
+tier: extended
+tags:
+  - api
+  - security
+category: api
+allowed-tools: [browser-use, cline]
+composes: [rules/*/security.yml]
+requires: [rules/*/api.yml]
+anti-patterns:
+  - Do NOT store OAuth tokens in localStorage — XSS vulnerability; use httpOnly cookies or in-memory state only
+  - Do NOT handle 401 without single-flight refresh — multiple concurrent refreshes cause logout loops
+  - Do NOT clear auth state on logout without server-side invalidation — client-only clearing leaves live sessions
+  - Do NOT ignore multi-tab session consistency — a logout in one tab must propagate to all tabs
+  - Do NOT use bearer tokens in URL parameters — they appear in server logs and browser history
 ---
--
 
 # Authentication
 

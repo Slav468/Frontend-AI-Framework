@@ -1,10 +1,11 @@
 ---
-
-tier: extended
-description: A skill for e2e playwright.
 name: E2E Playwright
+description: Write reliable end-to-end tests with Playwright for the few critical user journeys — resilient selectors, web-first assertions, retries, and CI friendliness.
+tags:
+  - testing
+  - e2e
+tier: extended
 ---
--
 
 # E2E Playwright
 

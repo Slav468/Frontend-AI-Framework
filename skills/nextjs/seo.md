@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for seo.
 name: Seo
+description: Implement Next.js SEO — metadata API, structured data, canonicals, sitemap/robots and social previews — with content-driven, index-safe rendering.
+tags:
+  - nextjs
+tier: extended
 ---
--
 
 # Seo
 

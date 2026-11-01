@@ -1,10 +1,12 @@
 ---
-
+name: React Performance
+description: Optimize React with the compiler in mind — measure first, let the React Compiler auto-memoize, reach for manual memoization, virtualization and
+  code-splitting only where a profiler receipt proves they earn their keep.
 tier: extended
-description: A skill for performance.
-name: Performance
+tags:
+  - react
+  - performance
 ---
--
 
 # React Performance
 

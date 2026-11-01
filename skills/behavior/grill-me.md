@@ -1,10 +1,29 @@
 ---
-
-tier: core
-description: A skill for grill me.
 name: Grill Me
+description: Asks precise questions and validates ideas for weak points. Useful before starting a project when you need to clarify goals, requirements, and risks. Helps
+surface unclear requirements, risks, and unnecessary assumptions before investing time and money.
+tier: core
+tags:
+  - planning
+  - validation
+  - risk-assessment
+  - requirements
+category: behavior
+allowed-tools: [browser-use, cline]
+composes: [rules/*/general.yml]
+requires: [rules/*/markdown.yml]
+globs:
+  - '**/*.{md,txt}'
+alwaysApply: false
+anti-patterns:
+  - 'Do NOT accept vague answers — push for specifics on goals, constraints, and success criteria.'
+  - 'Do NOT skip risk identification — hidden assumptions cause project failure.'
+  - 'Do NOT grill without documenting — capture answers for future reference.'
+examples:
+  - label: 'Validate a real-time chat app idea'
+    input: 'Build a real-time chat application'
+    output: 'Clarified: WebSocket vs polling, scalability for concurrent users, auth integration, message persistence'
 ---
--
 
 # Grill Me
 

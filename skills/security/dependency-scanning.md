@@ -1,10 +1,13 @@
 ---
-
+name: Dependency Vulnerability Scanning
+description: Continuously scan third-party dependencies for known vulnerabilities and block high/critical issues before merge.
 tier: core
-description: A skill for dependency scanning.
-name: Dependency Scanning
+tags:
+  - security
+  - supply-chain
+  - dependencies
+  - npm
 ---
--
 
 # Dependency Vulnerability Scanning
 

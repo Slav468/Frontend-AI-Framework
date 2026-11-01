@@ -1,10 +1,11 @@
 ---
-
-tier: core
-description: A skill for architecture review.
 name: Architecture Review
+description: Review a changeset or system for structural health — layering, boundaries, dependency direction, duplication across modules — with severity-rated, actionable
+findings.
+tier: core
+tags:
+  - architecture
 ---
--
 
 # Architecture Review
 

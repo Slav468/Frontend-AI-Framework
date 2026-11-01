@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for memory leak debug.
 name: Memory Leak Debug
+description: Diagnose frontend memory growth — heap snapshot comparison, detached nodes, listeners, timers, and subscriptions.
+tier: extended
+tags:
+  - debugging
 ---
--
 
 # Memory Leak Debug
 

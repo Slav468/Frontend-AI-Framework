@@ -1,10 +1,10 @@
 ---
-
+name: Performance Measurement
+description: Establish a performance baseline — Core Web Vitals thresholds, lab + field measurement, and reproducible metrics before any optimization.
 tier: core
-description: A skill for measurement.
-name: Measurement
+tags:
+  - performance
 ---
--
 
 # Performance Measurement
 

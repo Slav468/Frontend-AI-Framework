@@ -1,10 +1,11 @@
 ---
-
-tier: core
-description: A skill for create semantic layout.
 name: Create Semantic Layout
+description: Build page/section markup with correct semantic landmarks, heading hierarchy and media handling — no div-soup, verified by outline and keyboard.
+tier: core
+tags:
+  - html
+  - ui
 ---
--
 
 # Create Semantic Layout
 

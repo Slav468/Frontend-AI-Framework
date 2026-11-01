@@ -1,10 +1,11 @@
 ---
-
-tier: extended
-description: A skill for image optimization.
 name: Image Optimization
+description: Serve images that cost what they should — next/image sizing, priority hints, correct formats, no layout shift — instead of raw <img> with vibes.
+tags:
+  - nextjs
+  - optimization
+tier: extended
 ---
--
 
 # Image Optimization
 

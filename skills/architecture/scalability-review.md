@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for scalability review.
 name: Scalability Review
+description: Assess whether the codebase/feature survives growth — more code, more data, more people — and identify the first walls it hits, with proportionate fixes.
+tags:
+  - architecture
+tier: extended
 ---
--
 
 # Scalability Review
 

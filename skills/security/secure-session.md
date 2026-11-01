@@ -1,10 +1,13 @@
 ---
-
+name: Secure Session Management
+description: Harden cookie-based sessions — HttpOnly, Secure, SameSite, __Host- prefixes, short lifetimes, rotation, and invalidation.
 tier: extended
-description: A skill for secure session.
-name: Secure Session
+tags:
+  - security
+  - session
+  - cookies
+  - auth
 ---
--
 
 # Secure Session Management
 

@@ -1,10 +1,27 @@
 ---
-
-tier: core
-description: A skill for to spec.
 name: To Spec
+description: Translates a task description or requirements into a formal specification. Helps clarify what needs to be built, with acceptance criteria and defined boundaries so the AI agent has a clear scope.
+tier: core
+tags:
+  - specification
+  - requirements
+  - clarification
+category: context
+allowed-tools: [browser-use, cline]
+composes: [rules/*/general.yml]
+requires: [rules/*/markdown.yml]
+globs:
+  - '**/*.{md,txt}'
+alwaysApply: false
+anti-patterns:
+  - 'Do NOT leave scope ambiguous — undefined boundaries cause scope creep.'
+  - 'Do NOT skip acceptance criteria — untestable requirements cannot be verified.'
+  - 'Do NOT omit out-of-scope items — explicit exclusions prevent ambiguity.'
+examples:
+  - label: 'User authentication spec'
+    input: 'Add user authentication to the app'
+    output: 'Spec: OAuth2 + JWT, out of scope (password reset UI, social login), acceptance criteria defined'
 ---
--
 
 # To Spec
 

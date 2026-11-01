@@ -1,10 +1,12 @@
 ---
-
+name: TypeScript Security
+description: Secure, type-safe TypeScript — runtime validation of external data, no-any discipline, injection-safe queries, typed env credentials, sanitized
+  error serialization.
+tags:
+  - typescript
+  - security
 tier: extended
-description: A skill for security.
-name: Security
 ---
--
 
 # TypeScript Security
 

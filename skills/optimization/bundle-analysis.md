@@ -1,10 +1,10 @@
 ---
-
-tier: core
-description: A skill for bundle analysis.
 name: Bundle Analysis
+description: Diagnose what the JS bundle actually contains and why — before cutting anything, measure; after cutting, re-measure.
+tier: core
+tags:
+  - optimization
 ---
--
 
 # Bundle Analysis
 

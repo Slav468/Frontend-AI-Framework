@@ -1,10 +1,11 @@
 ---
-
+name: Technical SEO
+description: Make pages crawlable, renderable, and understandable by search engines — metadata, structured data, sitemap/robots, canonicals, mobile-friendly, JavaScript
+SEO.
 tier: extended
-description: A skill for technical.
-name: Technical
+tags:
+  - seo
 ---
--
 
 # Technical SEO
 

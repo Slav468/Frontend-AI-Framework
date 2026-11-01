@@ -1,10 +1,12 @@
 ---
-
-tier: extended
-description: A skill for debug explainer.
 name: Debug Explainer
+description: Mentor-style debugging report — symptom → proven root cause → why it happened → what changed and why it works → how to recognize it next time. A silently
+fixed bug is an unfinished task.
+tags:
+  - debugging
+  - mentoring
+tier: extended
 ---
--
 
 # Debug Explainer
 

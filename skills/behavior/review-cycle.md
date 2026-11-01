@@ -1,9 +1,13 @@
 ---
+name: Code Review Cycle
+description: >-
+  Run and receive code reviews effectively — small PRs, clear checklists,
+  constructive feedback, and fast turnaround — so review never becomes a bottleneck.
+tags:
+  - behavior
+  - review
 tier: extended
-description: A skill for review cycle.
-name: Review Cycle
 ---
-
 # Code Review Cycle
 
 A code review is a design conversation, not a fault-finding mission. The goal

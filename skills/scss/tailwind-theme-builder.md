@@ -1,10 +1,12 @@
 ---
-
-tier: extended
-description: A skill for tailwind theme builder.
 name: Tailwind Theme Builder
+description: Build and customize a Tailwind CSS theme (v4/v3) from design tokens — colors, spacing, typography, radius, dark mode — for consistent, token-driven
+  utility styling.
+tags:
+  - scss
+  - styling
+tier: extended
 ---
--
 
 # Tailwind Theme Builder
 

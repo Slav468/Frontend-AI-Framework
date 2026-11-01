@@ -1,10 +1,11 @@
 ---
-
-tier: extended
-description: A skill for app router patterns.
 name: App Router Patterns
+description: Advanced Next.js App Router patterns — streaming, parallel routes, intercepting routes, advanced data fetching, HTML streaming with async wrappers —
+production-grade architecture.
+tags:
+  - nextjs
+tier: extended
 ---
--
 
 # App Router Patterns
 

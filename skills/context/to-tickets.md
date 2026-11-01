@@ -1,10 +1,27 @@
 ---
-
-tier: extended
-description: A skill for to tickets.
 name: To Tickets
+description: Translates task requirements into issue tracker entries. Creates well-formed bug reports or feature requests with clear descriptions, acceptance criteria, and labels for the project management system.
+tier: extended
+tags:
+  - tickets
+  - issue-management
+  - project-planning
+category: context
+allowed-tools: [browser-use, cline]
+composes: [rules/*/general.yml]
+requires: [rules/*/markdown.yml]
+globs:
+  - '**/*.{md,txt}'
+alwaysApply: false
+anti-patterns:
+  - 'Do NOT create vague tickets — every ticket must be actionable on its own.'
+  - 'Do NOT skip acceptance criteria — untestable tickets cannot be verified.'
+  - 'Do NOT omit labels — proper categorization enables filtering and tracking.'
+examples:
+  - label: 'Dark mode feature ticket'
+    input: 'Add dark mode to the application'
+    output: 'Issue: description, acceptance criteria (toggles, system preference, no regressions), labels (feature, ui, priority-high)'
 ---
--
 
 # To Tickets
 

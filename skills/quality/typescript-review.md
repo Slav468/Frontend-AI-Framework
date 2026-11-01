@@ -1,10 +1,11 @@
 ---
-
+name: TypeScript Review
+description: Review type changes for honesty — no escapes, no lying types, boundaries validated, generics justified — types that match runtime reality.
 tier: extended
-description: A skill for typescript review.
-name: Typescript Review
+tags:
+  - quality
+  - typescript
 ---
--
 
 # Typescript Review
 

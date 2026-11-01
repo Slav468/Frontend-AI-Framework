@@ -1,10 +1,11 @@
 ---
-
+name: Optimize Images for Performance
+description: Deliver responsive modern-format images with reserved space
+  and correct priority so pages load fast without layout shift.
 tier: extended
-description: A skill for images.
-name: Images
+tags:
+  - optimization
 ---
--
 
 # Optimize Images for Performance
 

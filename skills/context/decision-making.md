@@ -1,10 +1,11 @@
 ---
-
+name: Architectural Decision Making
+description: Make and record architectural decisions with ADRs — context, options, trade-offs, and consequences explicit, never implicit.
 tier: core
-description: A skill for decision making.
-name: Decision Making
+tags:
+  - context
+  - architecture
 ---
--
 
 # Architectural Decision Making
 

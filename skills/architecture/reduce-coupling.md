@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for reduce coupling.
 name: Reduce Coupling
+description: Cut hidden dependencies between modules — prop drilling, shared mutable stores, leaked internals — by introducing the minimal interface that separates them.
+tags:
+  - architecture
+tier: extended
 ---
--
 
 # Reduce Coupling
 

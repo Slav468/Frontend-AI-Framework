@@ -1,10 +1,11 @@
 ---
-
-tier: extended
-description: A skill for create table.
 name: Create Table
+description: Build a data table that handles real data — sorting, selection, empty/loading/error, sticky headers, row identity — per templates/react/table.md, without a
+spreadsheet library's weight.
+tags:
+  - react
+tier: extended
 ---
--
 
 # Create Table
 

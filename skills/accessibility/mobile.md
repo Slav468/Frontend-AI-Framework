@@ -1,9 +1,24 @@
 ---
+name: Mobile Accessibility
+description: >-
+  Make touch interfaces accessible on mobile devices — touch target size, spacing,
+  orientation, text scaling, voice control, and reduced motion — verified on real
+  devices and emulators.
 tier: extended
-description: A skill for mobile.
-name: Mobile
+tags:
+  - accessibility
+  - mobile
+category: accessibility
+allowed-tools: [browser-use, cline]
+composes: [rules/*/a11y.yml]
+requires: [rules/*/touch.yml]
+anti-patterns:
+  - Do NOT use touch targets smaller than 44×44 CSS pixels without a compelling reason — WCAG 2.1 2.5.5 requires this minimum
+  - Do NOT lock orientation unless absolutely essential — users should be able to rotate their device
+  - Do NOT rely on px units for font sizes — use rem/em to respect system scaling up to 200%
+  - Do NOT provide visible labels that don't match accessible names for voice control — "Tap Submit" must read "Submit"
+  - Do NOT skip testing on real devices — desktop emulators cannot fully substitute for mobile screen reader verification
 ---
-
 # Mobile Accessibility
 
 Mobile users navigate by touch and rely on platform screen readers (VoiceOver,

@@ -1,10 +1,11 @@
 ---
-
+name: Type API Requests and Responses
+description: Type every endpoint contract explicitly, keep DTOs separate
+  from domain models, and back static types with runtime validation.
+tags:
+  - typescript
 tier: extended
-description: A skill for api types.
-name: Api Types
 ---
--
 
 # Type API Requests and Responses
 

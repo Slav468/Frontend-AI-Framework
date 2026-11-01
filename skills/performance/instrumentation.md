@@ -1,9 +1,13 @@
 ---
+name: Production Performance Instrumentation
+description: >-
+  Measure performance in production — RUM, web-vitals reporting, dashboards, and
+  alerts — so regressions are detected in the field, not only in the lab.
+tags:
+  - performance
+  - monitoring
 tier: extended
-description: A skill for instrumentation.
-name: Instrumentation
 ---
-
 # Production Performance Instrumentation
 
 Lab measurements (Lighthouse, DevTools) prove a change _can_ be fast; field
@@ -58,7 +62,7 @@ and fix it (`skills/performance/resource-optimization.md`).
 import { onLCP, onINP, onCLS } from 'web-vitals';
 
 function sendToAnalytics(metric: { name: string; value: number }) {
-fetch('/__perf__', { method: 'POST', body: JSON.stringify(metric) });
+  fetch('/__perf__', { method: 'POST', body: JSON.stringify(metric) });
 }
 
 onLCP(sendToAnalytics);

@@ -1,10 +1,28 @@
 ---
-
-tier: extended
-description: A skill for shadcn.
 name: Shadcn
+description: Uses shadcn/ui components to build beautiful, accessible React applications. Leverages Radix UI primitives with Tailwind CSS for modern, responsive design patterns.
+tier: extended
+tags:
+  - shadcn-ui
+  - react
+  - design
+  - components
+category: design
+allowed-tools: [browser-use, cline]
+composes: [rules/design-tokens.yml]
+requires: [rules/*/a11y.yml]
+globs:
+  - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
+alwaysApply: false
+anti-patterns:
+  - 'Do NOT override component colors with inline styles — use Tailwind theme tokens.'
+  - 'Do NOT skip accessibility — Radix primitives provide it, but you must use them correctly.'
+  - 'Do NOT install all components — add only what you need to minimize bundle size.'
+examples:
+  - label: 'Button with primary/secondary variants'
+    input: 'Need button component for React app'
+    output: 'npx shadcn-ui@latest add button → component with variants, Tailwind classes, Radix accessibility'
 ---
--
 
 # Shadcn
 

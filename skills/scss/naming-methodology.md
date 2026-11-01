@@ -1,10 +1,11 @@
 ---
-
-tier: extended
-description: A skill for naming methodology.
 name: Naming Methodology
+description: Pick and apply the project's CSS naming methodology (BEM/ITCSS/SMACSS/CUBE/utility/CSS Modules) via detect → ask → record → apply-consistently.
+tags:
+  - scss
+  - css
+tier: extended
 ---
--
 
 # Naming Methodology
 

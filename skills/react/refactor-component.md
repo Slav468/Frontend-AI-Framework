@@ -1,10 +1,11 @@
 ---
-
-tier: extended
-description: A skill for refactor component.
 name: Refactor Component
+description: Restructure an existing component without changing behavior — extract hooks/subcomponents, untangle props and state — with a characterization safety net
+first.
+tags:
+  - react
+tier: extended
 ---
--
 
 # Refactor Component
 

@@ -1,10 +1,11 @@
 ---
-
-tier: core
-description: A skill for performance audit.
 name: Performance Audit
+description: Audit performance measurement-first — profile, isolate the dominant bottleneck (bundle, network, render, images, fonts), fix it and prove the delta with
+numbers.
+tier: core
+tags:
+  - optimization
 ---
--
 
 # Performance Audit
 

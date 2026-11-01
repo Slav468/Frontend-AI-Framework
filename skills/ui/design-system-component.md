@@ -1,10 +1,12 @@
 ---
-
-tier: extended
-description: A skill for design system component.
 name: Design System Component
+description: Build or evolve a design-system component — tokenized, variant-modeled, accessible, documented with do/don't — built to outlive the feature that requested
+it.
+tags:
+  - ui
+  - design-system
+tier: extended
 ---
--
 
 # Design System Component
 

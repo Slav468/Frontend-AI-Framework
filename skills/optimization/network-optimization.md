@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for network optimization.
 name: Network Optimization
+description: Cut request cost — batching, caching, compression, HTTP priorities, waterfalls — diagnosed from the network tab, fixed at the cause.
+tier: extended
+tags:
+  - optimization
 ---
--
 
 # Network Optimization
 

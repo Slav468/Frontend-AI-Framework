@@ -1,10 +1,13 @@
 ---
-
-tier: extended
-description: A skill for rate limiting.
 name: Rate Limiting
+description: Protect authentication, password reset, and mutation endpoints from brute-force and abuse with per-client and per-user limits.
+tier: extended
+tags:
+  - security
+  - api
+  - nextjs
+  - node
 ---
--
 
 # Rate Limiting
 

@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for font optimization.
 name: Font Optimization
+description: Ship webfonts without layout shift or blocked text — subset, preload what renders first, declare fallback metrics, avoid FOIT/FOUT surprises.
+tags:
+  - optimization
+tier: extended
 ---
--
 
 # Font Optimization
 

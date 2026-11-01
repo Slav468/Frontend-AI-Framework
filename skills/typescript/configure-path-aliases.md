@@ -1,10 +1,11 @@
 ---
-
-tier: extended
-description: A skill for configure path aliases.
 name: Configure Path Aliases
+description: Synchronize TypeScript path aliases (`@components/*, @features/*, @lib/*, @data/*, @styles/*`) across tsconfig.json, next.config.ts and eslint.config.js (flat config) so imports resolve in the compiler, the bundler and the linter — then validate with tsc, build and lint.
+tier: extended
+tags:
+  - typescript
+  - nextjs
 ---
--
 
 # Configure Path Aliases
 

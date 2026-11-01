@@ -1,10 +1,11 @@
 ---
-
-tier: extended
-description: A skill for deployment review.
 name: Deployment Review
+description: Pre-ship audit of a Next.js app — env vars, build output, headers, ISR/cache correctness, error monitoring, runtime config — before the deploy happens, not
+after.
+tags:
+  - nextjs
+tier: extended
 ---
--
 
 # Deployment Review
 

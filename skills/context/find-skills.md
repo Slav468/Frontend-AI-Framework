@@ -1,10 +1,27 @@
 ---
-
-tier: extended
-description: A skill for find skills.
 name: Find Skills
+description: Find ready-made AI skills for your task and show the installation command. First run the skill if the AI agent can't do something and you don't know the tool name. Describe the task in simple words — the skill will suggest a suitable tool and installation command.
+tier: extended
+tags:
+  - search
+  - discovery
+  - installation
+  - tool-finding
+category: context
+allowed-tools: [browser-use, cline]
+composes: [rules/*/general.yml]
+requires: [rules/*/markdown.yml]
+globs:
+  - '**/*.{md,txt}'
+alwaysApply: false
+anti-patterns:
+  - 'Do NOT guess skill names — search the catalog first.'
+  - 'Do NOT skip installation verification — confirm the skill works after adding.'
+examples:
+  - label: 'Add authentication to React app'
+    input: 'Need authentication for React app'
+    output: 'Suggests: npx skills add auth-oidc'
 ---
--
 
 # Find Skills
 

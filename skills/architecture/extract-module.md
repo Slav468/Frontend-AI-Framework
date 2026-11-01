@@ -1,10 +1,10 @@
 ---
-
-tier: extended
-description: A skill for extract module.
 name: Extract Module
+description: Pull a cohesive piece of logic out of a bloated file/feature into a properly placed, well-interfaced module — without changing behavior.
+tags:
+  - architecture
+tier: extended
 ---
--
 
 # Extract Module
 

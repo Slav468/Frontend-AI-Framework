@@ -1,10 +1,11 @@
 ---
-
+name: JSX Security
+description: Writing secure JSX/TSX — sanitized dangerouslySetInnerHTML, URL validation for links and images, form and credential hygiene in React apps.
 tier: extended
-description: A skill for jsx security.
-name: Jsx Security
+tags:
+  - react
+  - security
 ---
--
 
 # JSX Security
 

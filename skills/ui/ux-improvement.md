@@ -1,10 +1,11 @@
 ---
-
+name: Propose UX Improvements
+description: Turn friction evidence into prioritized actionable UX fixes
+  — quick wins separated from structural redesigns.
+tags:
+  - ux
 tier: extended
-description: A skill for ux improvement.
-name: Ux Improvement
 ---
--
 
 # Propose UX Improvements
 

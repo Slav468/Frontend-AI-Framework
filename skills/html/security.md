@@ -1,10 +1,10 @@
 ---
-
+name: HTML Security
+description: Patterns for writing secure HTML — XSS prevention at the markup layer, form security, CSP compatibility, clickjacking, input constraints.
+tags:
+  - html
 tier: extended
-description: A skill for security.
-name: Security
 ---
--
 
 # HTML Security
 

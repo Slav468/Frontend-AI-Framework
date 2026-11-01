@@ -1,10 +1,11 @@
 ---
-
+name: Native Interactive Elements
+description: Replace ARIA-div widgets with native HTML interactive elements — dialog, details, datalist, popover — getting keyboard, focus and semantics for free.
+tags:
+  - html
+  - accessibility
 tier: core
-description: A skill for native interactive.
-name: Native Interactive
 ---
--
 
 # Native Interactive Elements
 
