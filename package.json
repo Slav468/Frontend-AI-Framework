@@ -12,7 +12,8 @@
     "markdown": "npx --yes markdownlint-cli@0.49.1 **/*.md .github/**/*.md --ignore **/node_modules/",
     "evals:ci": "node scripts/evals-ci.js",
   "health": "node scripts/health.js",
-  "test": "node scripts/test/run-tests.js"
+    "security:audit": "node scripts/security-audit.js",
+    "test": "node scripts/test/run-tests.js"
 },
   "engines": {
     "node": ">=22.13.0"
