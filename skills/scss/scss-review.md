@@ -1,8 +1,5 @@
 ---
-name: Scss Review
-description: Focused review of SCSS-specific risks — @use structure, mixins/placeholders, nesting depth, variable scope — complementing general style review.
-tags:
-  - scss
+tier: "extended"
 ---
 
 # Scss Review

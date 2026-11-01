@@ -1,14 +1,5 @@
 ---
-name: Infinite Query
-description: Implement infinite scroll / load-more data — cursor pages, sentinel triggering, dedup, back/forward cache correctness and scroll restoration.
-tier: core
-tags:
-  - api
-category: api
-allowed-tools: [browser-use, cline]
-composes: [rules/*/api.yml]
-requires: [rules/*/react-query.yml]
-anti-patterns:
+tier: "extended"
 ---
 
 # Infinite Query

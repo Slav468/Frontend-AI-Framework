@@ -1,15 +1,5 @@
 ---
-name: Markdown Document Structure
-description: >-
-  Organize a Markdown document so it stays navigable as it grows: one H1 title,
-  a clean H2/H3 heading hierarchy without skipped levels, YAML frontmatter for
-  standalone pages, a table of contents for long documents, and internal links
-  whose anchors match heading slugs exactly. Pairs with
-  skills/markdown/format-markdown (formatting) — this skill handles structure,
-  not surface syntax.
-tags:
-  - markdown
-  - structure
+tier: "extended"
 ---
 # Markdown Document Structure
 

@@ -1,9 +1,5 @@
 ---
-name: Interaction States
-description: Cover every interactive element's full state matrix — hover, focus-visible, active, disabled, loading, selected — deliberately per element, keyboard
-included.
-tags:
-  - ui
+tier: "extended"
 ---
 
 # Interaction States

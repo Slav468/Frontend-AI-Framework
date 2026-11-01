@@ -1,10 +1,5 @@
 ---
-name: Test-Driven Development
-description: Write the failing test first, make it pass, refactor — the cycle that keeps code correct and design clean.
-tier: core
-tags:
-  - behavior
-  - testing
+tier: "core"
 ---
 
 # Test-Driven Development

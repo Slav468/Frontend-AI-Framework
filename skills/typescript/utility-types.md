@@ -1,9 +1,5 @@
 ---
-name: Utility Types
-description: Use and compose built-in utility types (Pick, Omit, Partial, ReturnType, infer) to derive types instead of duplicating them — with the traps each one hides.
-tags:
-  - typescript
-tier: core
+tier: "extended"
 ---
 
 # Utility Types

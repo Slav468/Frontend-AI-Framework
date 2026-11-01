@@ -1,9 +1,5 @@
 ---
-name: Spacing Review
-description: Audit vertical rhythm and spacing consistency against the token scale — one-off margins, magic numbers, mixed gaps — before the layout drifts into
-archaeology.
-tags:
-  - ui
+tier: "extended"
 ---
 
 # Spacing Review

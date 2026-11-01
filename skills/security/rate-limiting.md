@@ -1,12 +1,5 @@
 ---
-name: Rate Limiting
-description: Protect authentication, password reset, and mutation endpoints from brute-force and abuse with per-client and per-user limits.
-tier: core
-tags:
-  - security
-  - api
-  - nextjs
-  - node
+tier: "extended"
 ---
 
 # Rate Limiting

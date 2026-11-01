@@ -1,10 +1,5 @@
 ---
-name: Form Validation
-description: Layered validation architecture — native attributes, constraint validation API, schema (zod/valibot), async rules, cross-field, server sync — each layer with single responsibility.
-tier: core
-tags:
-  - forms
-  - validation
+tier: "core"
 ---
 
 # Form Validation

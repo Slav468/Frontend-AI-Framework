@@ -1,27 +1,5 @@
 ---
-name: Image to Code
-description: Converts design files (Figma, Sketch, etc.) to HTML/CSS/JSX code. Extracts measurements, colors, typography, and generates responsive code from design files.
-tier: core
-tags:
-  - design
-  - figma
-  - code-generation
-  - handoff
-category: design
-allowed-tools: [browser-use, cline]
-composes: [rules/design-tokens.yml]
-requires: [rules/*/a11y.yml]
-globs:
-  - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
-alwaysApply: false
-anti-patterns:
-  - 'Do NOT guess measurements — extract exact values from design files.'
-  - 'Do NOT hardcode design tokens — use CSS variables for colors/spacing.'
-  - 'Do NOT ignore responsive behavior — design must adapt across breakpoints.'
-examples:
-  - label: 'Landing page from Figma'
-    input: 'Figma file https://figma.com/file/abc123'
-    output: 'HTML/CSS for hero: 40px padding, 320px button, #1976d2 primary, Roboto 16px/24px'
+tier: "extended"
 ---
 
 # Image to Code

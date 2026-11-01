@@ -1,20 +1,5 @@
 ---
-name: Popups & Modals
-description: Building accessible popup, modal, and overlay components for frontend applications. Covers keyboard navigation, focus trapping, ARIA patterns, and responsive behavior.
-tier: core
-tags:
-  - popup
-  - modal
-  - overlay
-  - accessibility
-  - a11y
-category: interaction
-composes: [rules/*/a11y.yml]
-requires: [rules/*/keyboard.yml]
-anti-patterns:
-  - 'Do NOT trap focus without a way to escape (ESC key).'
-  - 'Do NOT modals without proper ARIA roles and labels.'
-  - 'Do NOT open multiple modals simultaneously without clear dismissal.'
+tier: "extended"
 ---
 
 # Popups & Modals

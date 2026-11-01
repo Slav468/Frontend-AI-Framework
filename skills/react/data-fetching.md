@@ -1,10 +1,5 @@
 ---
-name: Data Fetching
-description: Choose the right data-fetching layer per use case — RSC-first, TanStack Query for client state, server actions for mutations — with cancellation, dedup and
-cache keys.
-tags:
-  - react
-  - api
+tier: "extended"
 ---
 
 # Data Fetching

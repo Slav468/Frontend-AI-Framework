@@ -1,9 +1,5 @@
 ---
-name: Component Composition
-description: Patterns for composing React/TSX components — render-prop children, slots, compound components, prop-drilling decisions, ref forwarding.
-tier: core
-tags:
-  - react
+tier: "extended"
 ---
 
 # Component Composition

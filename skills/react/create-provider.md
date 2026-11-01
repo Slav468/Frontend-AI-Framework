@@ -1,8 +1,5 @@
 ---
-name: Create Provider
-description: Compose app providers deliberately — one composed component, typed props, env-gated dev-only providers — not a JSX pyramid of twenty nested wrappers.
-tags:
-  - react
+tier: "extended"
 ---
 
 # Create Provider

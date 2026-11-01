@@ -1,14 +1,5 @@
 ---
-name: Secure Error Handling
-description: Prevent information leakage through error messages, stack traces, and unhandled exceptions; fail safely without exposing internals.
-tier: core
-tags:
-  - security
-  - javascript
-  - typescript
-  - node
-category: security
-allowed-tools: [browser-use, cline]
+tier: "core"
 ---
 
 # Secure Error Handling

@@ -1,9 +1,5 @@
 ---
-name: Create Tabs
-description: Build accessible tabs — proper ARIA tablist semantics, keyboard navigation, URL-synced selection and lazy content — not styled buttons pretending to be tabs.
-tags:
-  - react
-  - a11y
+tier: "extended"
 ---
 
 # Create Tabs

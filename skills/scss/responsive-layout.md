@@ -1,9 +1,5 @@
 ---
-name: Responsive Layout
-description: Modern adaptive layouts — container queries, fluid typography with clamp(), CSS Grid auto-fit, mobile-first breakpoint layering — instead of
-  fixed-width media query piles.
-tags:
-  - scss
+tier: "extended"
 ---
 
 # Responsive Layout

@@ -1,10 +1,5 @@
 ---
-name: Configure Path Aliases
-description: Synchronize TypeScript path aliases (`@components/*, @features/*, @lib/*, @data/*, @styles/*`) across tsconfig.json, next.config.ts and eslint.config.js (flat config) so imports resolve in the compiler, the bundler and the linter — then validate with tsc, build and lint.
-tier: core
-tags:
-  - typescript
-  - nextjs
+tier: "extended"
 ---
 
 # Configure Path Aliases

@@ -1,9 +1,5 @@
 ---
-name: Shadcn Blocks
-description: Reuse battle-tested, accessible UI sections/blocks (buttons, dialogs, dropdowns, data tables, complex forms) from shadcn/ui-style component libraries,
-  choosing over building from scratch.
-tags:
-  - ui
+tier: "extended"
 ---
 
 # Shadcn Blocks

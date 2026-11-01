@@ -1,10 +1,5 @@
 ---
-name: Dependency Upgrade
-description: Upgrade dependencies in groups with peer-conflict triage — never blind latest, never force-masked resolution.
-tier: core
-tags:
-  - dependencies
-  - workflow
+tier: "core"
 ---
 
 # Dependency Upgrade

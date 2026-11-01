@@ -1,9 +1,5 @@
 ---
-name: Product Showcase
-description: Structure a page/screen that presents a product (landing, dashboard intro, pricing, feature highlight) with clear hierarchy, a distinctive hero, and
-  conversion/review states. Works with frontend-design for visual distinctiveness.
-tags:
-  - ui
+tier: "extended"
 ---
 
 # Product Showcase

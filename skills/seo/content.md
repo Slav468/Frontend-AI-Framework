@@ -1,10 +1,5 @@
 ---
-name: SEO Content Optimization
-description: Optimize page content for search engines and users — keyword targeting, content structure, E-E-A-T signals, freshness, internal linking, and content audits.
-tier: core
-tags:
-  - seo
-  - content
+tier: "extended"
 ---
 
 # SEO Content Optimization

@@ -1,10 +1,5 @@
 ---
-name: Tsx Jsx Editing
-description: Edit/refactor existing .tsx/.jsx files safely — JSX-specific typing (events, refs, children, generics), rendering idioms, hook-order and memo-boundary
-discipline.
-tags:
-  - react
-  - typescript
+tier: "extended"
 ---
 
 # Tsx Jsx Editing

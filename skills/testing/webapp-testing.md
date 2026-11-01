@@ -1,31 +1,5 @@
 ---
-name: Web App Testing
-description: Tests web applications — end-to-end testing, component testing, and UI verification. Uses Playwright, Cypress, or similar frameworks to validate
-functionality and user experience.
-tier: core
-source: anthropics/skills
-license: source-available - verify
-modified: 2026-10-31
-tags:
-  - testing
-  - end-to-end
-  - e2e
-  - quality
-category: testing
-allowed-tools: [browser-use, cline]
-composes: [rules/*/testing.yml]
-requires: [rules/*/general.yml]
-globs:
-  - '**/*.{ts,tsx,test.ts,test.tsx,e2e.ts,e2e.tsx}'
-alwaysApply: false
-anti-patterns:
-  - 'Do NOT assert on implementation details — assert on user-visible behavior.'
-  - 'Do NOT skip waiting for networkidle before inspecting dynamic pages.'
-  - 'Do NOT leave browser instances open after tests finish.'
-examples:
-  - label: 'E2E checkout flow'
-    input: 'User completes a purchase: add to cart → checkout → payment → confirmation'
-    output: 'Playwright test that navigates the full flow and asserts the confirmation page'
+tier: "extended"
 ---
 
 # Web App Testing

@@ -1,9 +1,5 @@
 ---
-name: Ui Review
-description: General UI review of a changeset — visual correctness, states, a11y basics, consistency with the system — the pass every UI diff gets before a specialist
-review.
-tags:
-  - ui
+tier: "extended"
 ---
 
 # Ui Review

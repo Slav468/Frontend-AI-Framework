@@ -1,15 +1,5 @@
 ---
-name: Create Api Service
-description: Build a typed service module for a backend domain — single request core, runtime-validated contracts, normalized errors, cancellation — not per-component
-fetch calls.
-tier: core
-tags:
-  - api
-category: api
-allowed-tools: [browser-use, cline]
-composes: [rules/*/api.yml]
-requires: [rules/*/general.yml]
-anti-patterns:
+tier: "extended"
 ---
 
 # Create Api Service

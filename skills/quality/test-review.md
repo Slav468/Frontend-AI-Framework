@@ -1,10 +1,5 @@
 ---
-name: Test Review
-description: Review tests for what actually protects the product — behavior coverage, resilient selectors, meaningful assertions, no false confidence from mocks.
-tier: core
-tags:
-  - quality
-  - testing
+tier: "core"
 ---
 
 # Test Review

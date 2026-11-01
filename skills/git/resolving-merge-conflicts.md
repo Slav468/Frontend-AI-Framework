@@ -1,25 +1,5 @@
 ---
-name: resolving-merge-conflicts
-description: Resolve Git merge conflicts confidently — understand conflict types, use tools effectively, and apply strategies that preserve intent from both branches.
-tier: extended
-source: unknown
-license: unknown - verify
-modified: 2026-10-31
-tags: [git, merge-conflicts, version-control, collaboration, rebasing]
-categories: [git, development]
-composes: [rules/design-tokens.yml]
-requires: [rules/*/a11y.yml]
-globs:
-  - '**/*.{ts,tsx,jsx,js,css,scss,json,md}'
-alwaysApply: false
-anti-patterns:
-  - 'Do NOT rush through conflicts — understand both sides before resolving.'
-  - 'Do NOT discard changes without verifying intent with the author.'
-  - 'Do NOT leave conflict markers — they break builds and confuse reviewers.'
-examples:
-  - label: 'Resolve conflicting changes to the same function'
-    input: 'Branch A refactored function signature; Branch B added new parameter'
-    output: "1. git merge --no-commit to see conflicts\n2. Use 'git diff --ours/--theirs' to understand both\n3. Combine: new signature + new parameter\n4. Run tests, commit with clear message"
+tier: "extended"
 ---
 
 # Resolving Merge Conflicts

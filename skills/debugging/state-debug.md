@@ -1,8 +1,5 @@
 ---
-name: State Debug
-description: Diagnose distributed frontend state bugs — store, server cache, URL, and local state transitions traced over time.
-tags:
-  - debugging
+tier: "extended"
 ---
 
 # State Debug

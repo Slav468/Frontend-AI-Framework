@@ -1,10 +1,5 @@
 ---
-name: Improve Lighthouse Score
-description: Drive failing Lighthouse audits to green one at a time —
-  baseline, fix LCP/CLS/INP in order, prove each delta.
-tier: core
-tags:
-  - optimization
+tier: "core"
 ---
 
 # Improve Lighthouse Score

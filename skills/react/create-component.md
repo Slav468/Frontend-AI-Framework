@@ -1,8 +1,5 @@
 ---
-name: Create Component
-description: Build a React component that follows project conventions — typed props, colocated state, accessible markup and designed loading/empty/error states.
-tags:
-  - react
+tier: "extended"
 ---
 
 # Create Component

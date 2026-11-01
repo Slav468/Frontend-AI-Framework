@@ -1,11 +1,5 @@
 ---
-name: Production Performance Instrumentation
-description: >-
-  Measure performance in production — RUM, web-vitals reporting, dashboards, and
-  alerts — so regressions are detected in the field, not only in the lab.
-tags:
-  - performance
-  - monitoring
+tier: "extended"
 ---
 # Production Performance Instrumentation
 

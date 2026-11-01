@@ -1,10 +1,5 @@
 ---
-name: Optimize Images for Performance
-description: Deliver responsive modern-format images with reserved space
-  and correct priority so pages load fast without layout shift.
-tier: core
-tags:
-  - optimization
+tier: "extended"
 ---
 
 # Optimize Images for Performance

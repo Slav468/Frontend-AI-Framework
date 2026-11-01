@@ -1,9 +1,5 @@
 ---
-name: Regression Analysis
-description: Find the change that broke working behavior — git bisect, release diff, and the missing guard test.
-tier: core
-tags:
-  - debugging
+tier: "core"
 ---
 
 # Regression Analysis

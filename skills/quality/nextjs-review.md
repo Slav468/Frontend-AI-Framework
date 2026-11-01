@@ -1,10 +1,5 @@
 ---
-name: Next.js Review
-description: Review Next.js changes for framework correctness — server/client boundaries, caching semantics, metadata, route handlers — the bugs dev mode hides.
-tier: core
-tags:
-  - quality
-  - nextjs
+tier: "extended"
 ---
 
 # Nextjs Review

@@ -1,15 +1,5 @@
 ---
-name: Error Normalization
-description: Design the error taxonomy for an integration — transport vs validation vs business vs auth errors — and normalize them once so the UI never parses raw
-exceptions.
-tier: core
-tags:
-  - api
-category: api
-allowed-tools: [browser-use, cline]
-composes: [rules/*/api.yml]
-requires: [rules/*/general.yml]
-anti-patterns:
+tier: "extended"
 ---
 
 # Error Normalization

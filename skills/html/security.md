@@ -1,8 +1,5 @@
 ---
-name: HTML Security
-description: Patterns for writing secure HTML — XSS prevention at the markup layer, form security, CSP compatibility, clickjacking, input constraints.
-tags:
-  - html
+tier: "extended"
 ---
 
 # HTML Security

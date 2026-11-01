@@ -1,13 +1,5 @@
 ---
-name: Markdown Documentation
-description: >-
-  Write useful technical documentation — user guides, tutorials, API references,
-  and READMEs — with clear audience, purpose, examples, prerequisites, and next
-  steps. Pairs with skills/markdown/format-markdown.md (syntax) and
-  skills/markdown/structure.md (document structure).
-tags:
-  - markdown
-  - documentation
+tier: "extended"
 ---
 
 # Markdown Documentation

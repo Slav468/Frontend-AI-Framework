@@ -1,12 +1,5 @@
 ---
-name: Requesting Code Review
-description: Request a focused code review at the right moment with a bounded scope and prepared context, so feedback reaches integration before it is too late.
-tier: core
-tags:
-  - review
-  - code-review
-  - workflow
-category: quality
+tier: "extended"
 ---
 
 # Requesting Code Review

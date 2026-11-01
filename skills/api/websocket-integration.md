@@ -1,19 +1,5 @@
 ---
-name: Websocket Integration
-description: Integrate realtime messaging (WebSocket/SSE) with reconnect/backoff, heartbeats, outbox ordering and a UI that degrades gracefully when the socket dies.
-tier: core
-tags:
-  - api
-category: api
-allowed-tools: [browser-use, cline]
-composes: [rules/*/api.yml]
-requires: [rules/*/security.yml]
-anti-patterns:
-  - Do NOT rely on browser `close` event for socket death on mobile — networks switch silently; always use heartbeats
-  - Do NOT reconnect without backoff + jitter — rapid reconnect loops crash servers and drain battery
-  - Do NOT version-less protocol — unknown message types must be ignored safely, not crash the dispatch
-  - Do NOT have per-component sockets — one app-scoped connection avoids leaks and state inconsistency
-  - Do NOT forget to clean up on unmount — stale handler arrays cause memory leaks and security smells
+tier: "extended"
 ---
 
 # Websocket Integration

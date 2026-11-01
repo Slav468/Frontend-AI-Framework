@@ -1,10 +1,5 @@
 ---
-name: Remove Any
-description: Eliminate `any` from real code — trace the true shape, use unknown + narrowing, or justify the remainder — without breaking the runtime the types pretend to
-describe.
-tier: core
-tags:
-  - typescript
+tier: "extended"
 ---
 
 # Remove Any

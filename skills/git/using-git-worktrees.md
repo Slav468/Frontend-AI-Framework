@@ -1,12 +1,5 @@
 ---
-name: Using Git Worktrees
-description: Ensure work happens in an isolated workspace. Prefer your platform's native worktree tools. Fall back to manual git worktrees only when no native tool is available.
-tier: extended
-tags:
-  - git
-  - worktree
-  - isolation
-category: git
+tier: "extended"
 ---
 
 # Using Git Worktrees

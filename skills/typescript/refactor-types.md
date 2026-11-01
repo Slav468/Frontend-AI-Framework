@@ -1,8 +1,5 @@
 ---
-name: Refactor Types
-description: Restructure a type layer without runtime change — dedupe parallel shapes, derive from sources, re-home misplaced types — with the compiler as the safety net.
-tags:
-  - typescript
+tier: "extended"
 ---
 
 # Refactor Types

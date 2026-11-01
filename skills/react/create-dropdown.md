@@ -1,9 +1,5 @@
 ---
-name: Create Dropdown
-description: Build a select/combobox/menu that behaves — keyboard, focus, outside clicks, screen-reader semantics — instead of a div that opens a div.
-tags:
-  - react
-  - a11y
+tier: "extended"
 ---
 
 # Create Dropdown

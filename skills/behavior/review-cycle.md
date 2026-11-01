@@ -1,11 +1,5 @@
 ---
-name: Code Review Cycle
-description: >-
-  Run and receive code reviews effectively — small PRs, clear checklists,
-  constructive feedback, and fast turnaround — so review never becomes a bottleneck.
-tags:
-  - behavior
-  - review
+tier: "extended"
 ---
 # Code Review Cycle
 

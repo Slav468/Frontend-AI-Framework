@@ -1,9 +1,5 @@
 ---
-name: Migration Plan
-description: Plan a large refactor or upgrade as a sequence of small, safe, verifiable steps — with an inventory, ordering by risk, per-step verification and a rollback
-story.
-tags:
-  - architecture
+tier: "extended"
 ---
 
 # Migration Plan

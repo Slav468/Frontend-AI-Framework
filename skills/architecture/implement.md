@@ -1,30 +1,5 @@
 ---
-name: Implement
-description: Translate a design or specification into working code. Provides implementation guidance, component structure, and ensures code follows team conventions and
-best practices.
-tier: core
-tags:
-  - implementation
-  - coding
-  - development
-  - typescript
-  - react
-category: architecture
-allowed-tools: [browser-use, cline]
-composes: [rules/*/general.yml]
-requires: [rules/*/a11y.yml]
-globs:
-  - '**/*.{ts,tsx,jsx,js,css,scss,md}'
-alwaysApply: false
-anti-patterns:
-  - 'Do NOT implement business logic in presentation components.'
-  - 'Do NOT skip the test-writing step — tests verify the implementation.'
-  - 'Do NOT add console.log statements in production code.'
-  - 'Do NOT skip linting and type checking before committing.'
-examples:
-  - label: 'Implement a React component from Figma design'
-    input: 'Figma design for a card component with title, description, and action button'
-    output: 'Typed React component with proper props interface, accessibility attributes, and unit tests'
+tier: "extended"
 ---
 
 # Implement

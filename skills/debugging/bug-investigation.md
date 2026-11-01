@@ -1,9 +1,5 @@
 ---
-name: Bug Investigation
-description: Triage a focused frontend bug — reproduce reliably, narrow scope by bisect, and route to the right specialist debug skill.
-tier: core
-tags:
-  - debugging
+tier: "core"
 ---
 
 # Bug Investigation

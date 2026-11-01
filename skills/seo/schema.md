@@ -1,29 +1,5 @@
 ---
-name: schema
-description: Implement structured data (schema.org JSON-LD) for rich results — articles, products, FAQs, how-tos, local business, events, and more. Never report missing schema from static fetches.
-tier: extended
-tags:
-  - seo
-  - schema
-  - structured-data
-  - json-ld
-  - rich-results
-category: seo
-allowed-tools: [browser-use, cline]
-composes: [rules/*/general.yml]
-requires: [rules/*/markdown.yml]
-globs:
-  - '**/*.{ts,tsx,jsx,js,html,json}'
-alwaysApply: false
-anti-patterns:
-  - "Do NOT report 'no schema found' based on web_fetch or curl — JS-injected JSON-LD is invisible."
-  - "Do NOT use schema that doesn't match visible content — misleading markup."
-  - 'Do NOT ignore validation — invalid schema is ignored by search engines.'
-  - 'Do NOT use multiple conflicting schemas on one page.'
-examples:
-  - label: 'Product schema'
-    input: 'Add structured data to product pages'
-    output: 'Implemented Product schema with name, price, availability, review ratings, and offers. Validated with Rich Results Test. Verified via browser tool DOM inspection.'
+tier: "extended"
 ---
 
 # Schema Markup (Structured Data)

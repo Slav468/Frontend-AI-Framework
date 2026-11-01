@@ -1,8 +1,5 @@
 ---
-name: Create Component Styles
-description: Style a component inside the project's SCSS architecture — right layer, methodology-conformant selectors, tokens, states — per templates/scss/component.md.
-tags:
-  - scss
+tier: "extended"
 ---
 
 # Create Component Styles

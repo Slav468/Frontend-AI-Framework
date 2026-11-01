@@ -1,12 +1,5 @@
 ---
-name: Client-Side Logic Boundaries
-description: Never trust the browser — business rules, authorization, and security decisions run server-side; the client is a hostile runtime.
-tier: core
-tags:
-  - security
-  - javascript
-  - typescript
-  - frontend
+tier: "core"
 ---
 
 # Client-Side Logic Boundaries

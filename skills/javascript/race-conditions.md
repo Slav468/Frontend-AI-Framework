@@ -1,11 +1,5 @@
 ---
-name: Race Conditions in Async Operations
-description: Deep-dive into race conditions, prevention patterns, and recovery strategies for frontend async operations
-tier: extended
-tags:
-  - javascript
-  - async
-  - race-condition
+tier: "extended"
 ---
 
 # Race Conditions in Async Operations

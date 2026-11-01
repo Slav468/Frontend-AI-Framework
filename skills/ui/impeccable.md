@@ -1,25 +1,5 @@
 ---
-name: impeccable
-description: Impeccable UI craft — obsessive attention to detail: pixel-perfect alignment, micro-interaction polish, consistent spacing, and zero visual regressions.
-tier: extended
-source: unknown
-license: unknown - verify
-modified: 2026-10-31
-tags: [ui, craft, polish, detail, quality, perfectionism]
-categories: [ui, design, quality]
-composes: [rules/design-tokens.yml]
-requires: [rules/*/a11y.yml]
-globs:
-  - '**/*.{ts,tsx,jsx,js,css,scss}'
-alwaysApply: false
-anti-patterns:
-  - "Do NOT ship with misaligned elements — even 1px matters."
-  - "Do NOT ignore hover/focus/active states — they're not optional."
-  - "Do NOT use arbitrary values — everything derives from design tokens."
-examples:
-  - label: "Polish a button component"
-    input: "Basic button with default styles"
-    output: "Consistent padding (token-based), focus-visible ring, hover transition (150ms), active scale (0.98), disabled state with cursor-not-allowed, loading spinner state"
+tier: "extended"
 ---
 
 # Impeccable UI Craft

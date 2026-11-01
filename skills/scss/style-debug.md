@@ -1,9 +1,5 @@
 ---
-name: Style Debug
-description: Debug CSS/SCSS systematically — isolate via computed styles and cascade layers, distinguish inheritance/specificity/layout bugs, verify the fix visually.
-tags:
-  - scss
-  - debugging
+tier: "extended"
 ---
 
 # Style Debug

@@ -1,11 +1,5 @@
 ---
-name: SEO Migration & Redesign
-description: >-
-  Preserve search visibility during a site migration, redesign, or URL restructure
-  — URL mapping, 301 redirects, sitemap updates, and post-migration monitoring.
-tags:
-  - seo
-  - migration
+tier: "extended"
 ---
 # SEO Migration & Redesign
 

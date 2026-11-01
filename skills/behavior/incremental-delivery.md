@@ -1,10 +1,5 @@
 ---
-name: Incremental Delivery
-description: Ship the smallest valuable slice, get feedback, iterate — never build more than the next step needs.
-tier: core
-tags:
-  - behavior
-  - process
+tier: "core"
 ---
 
 # Incremental Delivery

@@ -1,10 +1,5 @@
 ---
-name: Type Safe Errors
-description: Type errors across the app — typed error classes, discriminated results, unknown catches — so error handling is checkable instead of string-matching
-folklore.
-tier: core
-tags:
-  - typescript
+tier: "extended"
 ---
 
 # Type Safe Errors

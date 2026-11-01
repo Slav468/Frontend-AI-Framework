@@ -1,15 +1,5 @@
 ---
-name: Authorization
-description: Enforce role/permission rules across UI, route and API layers — deny by default, hide vs disable decided deliberately, server remains the source of truth.
-tier: core
-tags:
-  - api
-  - security
-category: api
-allowed-tools: [browser-use, cline]
-composes: [rules/*/security.yml]
-requires: [rules/*/api.yml]
-anti-patterns:
+tier: "extended"
 ---
 
 # Authorization

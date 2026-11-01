@@ -1,33 +1,5 @@
 ---
-name: Shadcn Migrate Radix to Base
-description: Migrate React projects and components from Radix UI to Base UI. Use when asked to migrate from radix, move to base-ui, convert radix primitives, or switch a
-shadcn project's base library. Handles single components and whole projects.
-tier: extended
-source: shadcn-ui/ui
-license: unknown - verify
-modified: 2026-10-31
-tags:
-  - migration
-  - shadcn
-  - radix
-  - base-ui
-  - react
-  - ui
-category: ui
-allowed-tools: [browser-use, cline]
-composes: [rules/*/migration.yml]
-requires: [rules/*/general.yml]
-globs:
-  - '**/*.{ts,tsx,jsx,js,json}'
-alwaysApply: false
-anti-patterns:
-  - 'Do NOT bulk `--all --overwrite` — migrate component by component to avoid registry version drift.'
-  - 'Do NOT touch non-radix libraries (cmdk, vaul, sonner, input-otp, react-day-picker, recharts) — report them as intentionally untouched.'
-  - 'Do NOT silently patch behavior deltas — flag them instead.'
-examples:
-  - label: 'Migrate accordion from Radix to Base'
-    input: 'Migrate the accordion component from @radix-ui/react-accordion to @base-ui/react'
-    output: 'Accordion migrated to Base UI, consumers repointed, typecheck passes, radix dependency removed for this component'
+tier: "extended"
 ---
 
 # Shadcn Migrate Radix to Base

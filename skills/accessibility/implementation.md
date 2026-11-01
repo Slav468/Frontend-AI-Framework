@@ -1,19 +1,5 @@
 ---
-name: Accessibility Implementation
-description: Build accessible UI from markup up — semantic HTML, ARIA only as patch, keyboard focus, color contrast, skip links, live regions — verified against WCAG.
-tier: core
-tags:
-  - accessibility
-category: accessibility
-allowed-tools: [browser-use, cline]
-composes: [rules/*/a11y.yml]
-requires: [rules/*/keyboard.yml]
-anti-patterns:
-  - Do NOT use ARIA as a substitute for native HTML semantics — always prefer native elements over ARIA roles
-  - Do NOT apply ARIA roles without associated keyboard behavior — a `<div role="button">` without keyboard support is an anti-pattern
-  - Do NOT use `color` as the only means of conveying information — always provide text alternatives
-  - Do NOT skip heading hierarchy levels — screen readers rely on proper heading structure for navigation
-  - Do NOT use `outline: none` without a focus-visible replacement — accessibility requires visible focus indicators
+tier: "core"
 ---
 
 # Accessibility Implementation

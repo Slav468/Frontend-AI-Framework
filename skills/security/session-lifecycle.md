@@ -1,12 +1,5 @@
 ---
-name: Session Lifecycle Management
-description: Secure session ID generation, entropy, fixation protection, timeouts, reauthentication, and session termination.
-tier: core
-tags:
-  - security
-  - session
-  - auth
-  - cookies
+tier: "extended"
 ---
 
 # Session Lifecycle Management

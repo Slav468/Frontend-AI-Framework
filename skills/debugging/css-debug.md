@@ -1,8 +1,5 @@
 ---
-name: Css Debug
-description: Diagnose layout and visual bugs — computed styles, specificity, stacking context, and breakpoint evidence.
-tags:
-  - debugging
+tier: "core"
 ---
 
 # Css Debug

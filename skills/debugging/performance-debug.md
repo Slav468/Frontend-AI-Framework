@@ -1,10 +1,5 @@
 ---
-name: Debug a Performance Issue
-description: Profile first, fix the measured bottleneck, re-profile —
-  prove every optimization with before/after numbers.
-tier: core
-tags:
-  - debugging
+tier: "extended"
 ---
 
 # Debug a Performance Issue

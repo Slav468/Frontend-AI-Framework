@@ -1,9 +1,5 @@
 ---
-name: Context Synchronization
-description: Keep project context (stack, decisions, conventions) current — update when stack changes, decisions are made, or conventions drift.
-tier: core
-tags:
-  - context
+tier: "core"
 ---
 
 # Context Synchronization

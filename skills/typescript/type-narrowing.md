@@ -1,9 +1,5 @@
 ---
-name: Type Narrowing
-description: Narrow TypeScript types soundly — type guards, exhaustiveness checks and discriminated unions — replacing assertions with proofs the compiler can verify.
-tier: core
-tags:
-  - typescript
+tier: "extended"
 ---
 
 # Type Narrowing

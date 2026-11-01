@@ -1,10 +1,5 @@
 ---
-name: JavaScript Security
-description: Writing secure JavaScript — XSS sinks and safe sinks, CSP, allowlist validation, credential handling, open-redirect and CORS pitfalls in client code.
-tags:
-  - javascript
-  - security
-tier: core
+tier: "extended"
 ---
 
 # JavaScript Security

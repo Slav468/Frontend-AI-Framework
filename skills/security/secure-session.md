@@ -1,12 +1,5 @@
 ---
-name: Secure Session Management
-description: Harden cookie-based sessions — HttpOnly, Secure, SameSite, __Host- prefixes, short lifetimes, rotation, and invalidation.
-tier: core
-tags:
-  - security
-  - session
-  - cookies
-  - auth
+tier: "extended"
 ---
 
 # Secure Session Management

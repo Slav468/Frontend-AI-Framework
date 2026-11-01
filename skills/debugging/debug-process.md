@@ -1,10 +1,5 @@
 ---
-name: General Debugging Process
-description: Run the universal bug loop — reproduce, isolate, hypothesize,
-  fix the root cause, and lock it with a regression test.
-tier: core
-tags:
-  - debugging
+tier: "core"
 ---
 
 # General Debugging Process

@@ -1,10 +1,5 @@
 ---
-name: Mock Boundaries
-description: Mock only at the network/service boundary — with MSW or fetch mocks — and never mock what you're actually asserting. Keep mocks valid across refactors.
-tier: core
-tags:
-  - testing
-  - api
+tier: "core"
 ---
 
 # Mock Boundaries

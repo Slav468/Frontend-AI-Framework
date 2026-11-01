@@ -1,9 +1,5 @@
 ---
-name: Dependency Optimization
-description: Trim dependency weight and risk — swap fat libs for lean equivalents, import submodules, dedupe versions, drop unused — with install and bundle deltas
-recorded.
-tags:
-  - optimization
+tier: "extended"
 ---
 
 # Dependency Optimization
