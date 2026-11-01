@@ -12,7 +12,7 @@ function parseFrontmatter(content) {
 	for (let i = 0; i < lines.length; i++) {
 		const line = lines[i].trim();
 		if (i === 0 && line === '---') {
-			inFrontmatter = true;
+			ininFrontmatter = true;
 			continue;
 		}
 		if (inFrontmatter) {
@@ -20,12 +20,12 @@ function parseFrontmatter(content) {
 				bodyStart = i + 1;
 				break;
 			}
-			const m = line.match(/^(\\w+):\s*(.*)$/);
+			const m = line.match(/^(\w+):\s*(.*)$/);
 			if (m) {
 				let val = m[2]
 					.trim()
-					.replace(/^[\"'"'"' ]/g, '')
-					.replace(/['"'"' ]$/g, '');
+					.replace(/^["'']/g, '')
+					.replace(/['"']/g, '');
 				if (val.startsWith('[') && val.endsWith(']')) {
 					val = val
 						.slice(1, -1)
@@ -33,10 +33,9 @@ function parseFrontmatter(content) {
 						.map((s) =>
 							s
 								.trim()
-								.replace(/^[\"'"'"' ]/g, '')
-								.replace(/['"'"' ]$/g, ''),
-						)
-						.filter(Boolean);
+								.replace(/^["'']/g, '')
+								.replace(/['"']/g, ''),
+						);
 				}
 				fm[m[1]] = val;
 			}
@@ -81,6 +80,7 @@ function applyTiers(dryRun) {
 			Object.keys(tiers.pack).length +
 			' packs',
 	);
+
 	console.log(dryRun ? '\n--- DRY RUN ---' : '\n--- APPLYING ---');
 
 	let updated = 0;
@@ -90,9 +90,7 @@ function applyTiers(dryRun) {
 			console.warn('Missing: ' + ref);
 			continue;
 		}
-		const { frontmatter: fm, body } = parseFrontmatter(
-			fs.readFileSync(p, 'utf8'),
-		);
+		const { frontmatter: fm, body } = fs.readFileSync(p, 'utf8');
 		const nf = { ...fm };
 		let ch = false;
 		const tier = core.includes(ref) ? 'core' : 'extended';
@@ -127,5 +125,5 @@ function applyTiers(dryRun) {
 	);
 }
 
-const dryRun = process.argv.includes('--dry-run');
+// Ensure file ends with newline
 applyTiers(dryRun);
