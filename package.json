@@ -10,8 +10,9 @@
     "skillify": "node scripts/skillify.js",
     "scenarioify": "node scripts/scenarioify.js",
     "markdown": "npx --yes markdownlint-cli@0.49.1 **/*.md .github/**/*.md --ignore **/node_modules/",
-    "evals:ci": "node scripts/evals-ci.js"
-  },
+    "evals:ci": "node scripts/evals-ci.js",
+  "test": "node scripts/test/run-tests.js"
+},
   "engines": {
     "node": ">=18"
   },
