@@ -2,6 +2,8 @@
 
 Auto-detected from `package.json` (run `node scripts/detect-context.js` to refresh):
 
+Auto-detected from `package.json` (run `node scripts/detect-context.js` to refresh):
+
 Document important dependencies, their purpose and project-specific constraints.
 
 ## Fill-in template
