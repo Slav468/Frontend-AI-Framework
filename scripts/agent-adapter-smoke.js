@@ -28,7 +28,7 @@ async function main() {
     implementCommand,
     reworkCommand,
     maxAttempts,
-    judge: false,
+    judge: false
   });
 
   const stateFile = path.join(project, '.faif', 'runtime-state.json');
@@ -45,17 +45,17 @@ async function main() {
     eventsFileExists: fs.existsSync(eventsFile),
     completeEvent: fs.existsSync(eventsFile)
       ? fs
-          .readFileSync(eventsFile, 'utf8')
-          .split('\n')
-          .filter(Boolean)
-          .some((line) => {
-            try {
-              return JSON.parse(line).type === 'runtime.complete';
-            } catch {
-              return false;
-            }
-          })
-      : false,
+        .readFileSync(eventsFile, 'utf8')
+        .split('\n')
+        .filter(Boolean)
+        .some((line) => {
+          try {
+            return JSON.parse(line).type === 'runtime.complete';
+          } catch {
+            return false;
+          }
+        })
+      : false
   };
 
   console.log(JSON.stringify(contract, null, 2));

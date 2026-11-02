@@ -178,7 +178,7 @@ function ensureGitignore(projectRoot, adapter) {
     before
       .split(/\r?\n/)
       .map(bare)
-      .filter((line) => line !== '' && line.startsWith('#') === false),
+      .filter((line) => line !== '' && line.startsWith('#') === false)
   );
   const missing = patterns.filter((p) => present.has(bare(p)) === false);
 
@@ -221,7 +221,7 @@ if (require.main === module) {
     } else {
       console.log(
         `gitignore: ${result.created ? 'created' : 'updated'} ` +
-          `(+${result.added.length} pattern(s))`,
+          `(+${result.added.length} pattern(s))`
       );
     }
     process.exit(0);
@@ -238,5 +238,5 @@ module.exports = {
   RUNTIME_STATE_DIR,
   PROJECT_OWNED_LAYERS,
   BEGIN,
-  END,
+  END
 };

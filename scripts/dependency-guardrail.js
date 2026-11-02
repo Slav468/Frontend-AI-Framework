@@ -42,7 +42,7 @@ function classify(name, current, requested) {
       requested: null,
       status: 'preserve',
       requires: [],
-      reason: 'no version change requested — existing versions are preserved',
+      reason: 'no version change requested — existing versions are preserved'
     };
   }
   const currentMajor = versionResolver.majorOf({ [name]: { major: current } }, name);
@@ -54,7 +54,7 @@ function classify(name, current, requested) {
       requested: requested,
       status: 'unknown-current',
       requires: ['detect-current-version', 'compatibility-check'],
-      reason: 'current version unknown — resolve it before changing anything',
+      reason: 'current version unknown — resolve it before changing anything'
     };
   }
   if (requestedMajor !== null && requestedMajor !== currentMajor) {
@@ -64,7 +64,7 @@ function classify(name, current, requested) {
       requested: requested,
       status: 'explicit-upgrade-required',
       requires: ['user-approval', 'compatibility-check', 're-detect-and-route'],
-      reason: `major ${currentMajor} -> ${requestedMajor} is an explicit upgrade, not an automatic one`,
+      reason: `major ${currentMajor} -> ${requestedMajor} is an explicit upgrade, not an automatic one`
     };
   }
   return {
@@ -73,7 +73,7 @@ function classify(name, current, requested) {
     requested: requested,
     status: 'minor-within-major',
     requires: ['user-approval'],
-    reason: `same major (${currentMajor}) — still a change, so it needs authorisation`,
+    reason: `same major (${currentMajor}) — still a change, so it needs authorisation`
   };
 }
 
@@ -82,7 +82,7 @@ function collect(pkg) {
   return {
     ...(pkg.dependencies || {}),
     ...(pkg.devDependencies || {}),
-    ...(pkg.peerDependencies || {}),
+    ...(pkg.peerDependencies || {})
   };
 }
 
@@ -104,9 +104,9 @@ function writeSnapshot(root, manifest) {
     JSON.stringify(
       { schemaVersion: 1, recordedAt: new Date().toISOString(), dependencies: manifest },
       null,
-      2,
+      2
     ) + '\n',
-    'utf8',
+    'utf8'
   );
   return file;
 }
@@ -149,7 +149,7 @@ function diffManifests(before, after) {
         !!from && !!to
           ? versionResolver.majorOf({ [name]: { major: from } }, name) !==
             versionResolver.majorOf({ [name]: { major: to } }, name)
-          : true,
+          : true
     });
   }
   return changes;
@@ -175,7 +175,7 @@ function audit(root, opts = {}) {
       baselineSource: null,
       changes: [],
       unauthorized: [],
-      reason: 'no readable package.json — nothing to guard',
+      reason: 'no readable package.json — nothing to guard'
     };
   }
   const snapshot = snapshotManifest(root);
@@ -188,7 +188,7 @@ function audit(root, opts = {}) {
       baselineSource: null,
       changes: [],
       unauthorized: [],
-      reason: `no ${SNAPSHOT_RELATIVE} and no committed manifest to compare against — run with --write-snapshot to record one`,
+      reason: `no ${SNAPSHOT_RELATIVE} and no committed manifest to compare against — run with --write-snapshot to record one`
     };
   }
   const changes = diffManifests(snapshot.manifest, current);
@@ -209,7 +209,7 @@ function audit(root, opts = {}) {
         ? 'declared dependency versions unchanged'
         : auth.authorized
           ? `${changes.length} dependency change(s) with explicit authorisation (${auth.via})`
-          : `${changes.length} dependency change(s) without authorisation — see policies/dependencies/version-policy.md`,
+          : `${changes.length} dependency change(s) without authorisation — see policies/dependencies/version-policy.md`
   };
 }
 
@@ -228,7 +228,7 @@ function main() {
     const request = positional[0];
     if (!request) {
       console.error(
-        'usage: dependency-guardrail.js --classify "<package>@<version>" [projectRoot]',
+        'usage: dependency-guardrail.js --classify "<package>@<version>" [projectRoot]'
       );
       return 2;
     }
@@ -261,7 +261,7 @@ function main() {
     if (result.baselineSource) console.log(`  baseline: ${result.baselineSource}`);
     for (const change of result.changes) {
       console.log(
-        `  - ${change.package}: ${change.from || '(absent)'} -> ${change.to || '(removed)'} [${change.kind}${change.majorChange ? ', major' : ''}]`,
+        `  - ${change.package}: ${change.from || '(absent)'} -> ${change.to || '(removed)'} [${change.kind}${change.majorChange ? ', major' : ''}]`
       );
     }
   }
@@ -280,5 +280,5 @@ module.exports = {
   readManifest,
   writeSnapshot,
   snapshotManifest,
-  SNAPSHOT_RELATIVE,
+  SNAPSHOT_RELATIVE
 };

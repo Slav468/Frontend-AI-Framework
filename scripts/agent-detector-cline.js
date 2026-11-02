@@ -14,5 +14,5 @@ module.exports = contract.createExecutableDetector({
   detectorId: 'executable:cline',
   agentId: 'cline',
   description: 'Cline host-agent executable detection (shell-free PATH lookup)',
-  candidates: ['cline'],
+  candidates: ['cline']
 });

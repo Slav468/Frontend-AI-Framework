@@ -104,7 +104,7 @@ function parseFrontmatter(text) {
 const allSkillFiles = [];
 walk(skillsDir, allSkillFiles, skillsDir);
 const skillSet = new Set(
-  allSkillFiles.filter((f) => !SKILLS_META.has(f)).map((f) => f.replace(/\.md$/, '')),
+  allSkillFiles.filter((f) => !SKILLS_META.has(f)).map((f) => f.replace(/\.md$/, ''))
 );
 
 // Group skills by category (first path segment)
@@ -214,27 +214,27 @@ const report = {
     personaCount: personaFiles.length,
     wiredSkillCount: wiredSkills.size,
     orphanCount: orphans.length,
-    unreachablePersonaCount: unreachablePersonas.length,
+    unreachablePersonaCount: unreachablePersonas.length
   },
   skillsByCategory: skillsByCategory,
   orphanCategories: Object.keys(orphanByCategory).map((c) => ({
     category: c,
     count: orphanByCategory[c].length,
-    orphans: orphanByCategory[c],
+    orphans: orphanByCategory[c]
   })),
   personaKits: Object.entries(personaMap).map(([name, kits]) => ({
     persona: name,
     primary: kits.primary,
     adjacent: kits.adjacent,
-    ownedCount: kits.primary.length,
+    ownedCount: kits.primary.length
   })),
   crossValidation: {
     phantomPrimary: phantomPrimary,
-    phantomAdjacent: phantomAdjacent,
+    phantomAdjacent: phantomAdjacent
   },
   triggerSkills: triggerSkills,
   orphans: orphans,
-  unreachablePersonas: unreachablePersonas,
+  unreachablePersonas: unreachablePersonas
 };
 
 // Output JSON to stdout
@@ -246,7 +246,7 @@ log('\n=== Coverage Analysis Summary ===');
 log(`Skills:      ${skillSet.size} total | ${wiredSkills.size} wired | ${orphans.length} orphan`);
 log(`Trigger:     ${triggerFiles.length} files`);
 log(
-  `Personas:    ${personaFiles.length} total | ${reachablePersonas.size} reachable | ${unreachablePersonas.length} unreachable`,
+  `Personas:    ${personaFiles.length} total | ${reachablePersonas.size} reachable | ${unreachablePersonas.length} unreachable`
 );
 log(`Categories:  ${Object.keys(skillsByCategory).length}`);
 log('');

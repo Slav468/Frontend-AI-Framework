@@ -12,7 +12,7 @@ const pairs = [
   ['playbooks', 'checklists'],
   ['workflows', 'checklists'],
   ['skills', 'standards'],
-  ['rules', 'standards'],
+  ['rules', 'standards']
 ];
 const threshold =
   Number((process.argv.find((a) => a.startsWith('--threshold=')) || '').split('=')[1]) || 0.72;
@@ -35,7 +35,7 @@ function tokens(file) {
       .toLowerCase()
       .replace(/[^\p{L}\p{N}]+/gu, ' ')
       .split(/\s+/)
-      .filter((w) => w.length >= 4),
+      .filter((w) => w.length >= 4)
   );
 }
 function jaccard(a, b) {
@@ -49,7 +49,7 @@ for (const l of layers)
   byLayer[l] = walk(path.join(root, l)).map((p) => ({
     p,
     rel: path.relative(root, p).replace(/\\/g, '/'),
-    sig: tokens(p),
+    sig: tokens(p)
   }));
 const findings = [];
 for (const [a, b] of pairs) {

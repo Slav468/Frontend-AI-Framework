@@ -40,7 +40,7 @@ const LAYER_NAMES = Object.freeze([
   'agent-defaults',
   'project',
   'project-agent',
-  'task',
+  'task'
 ]);
 
 function configError(code, message) {
@@ -73,7 +73,7 @@ function readFileLayer(layer, filePath) {
       present: true,
       valid: false,
       value: {},
-      errors: [{ layer, path: filePath, code: 'LAYER_UNREADABLE', message: error.message }],
+      errors: [{ layer, path: filePath, code: 'LAYER_UNREADABLE', message: error.message }]
     };
   }
   let parsed;
@@ -86,7 +86,7 @@ function readFileLayer(layer, filePath) {
       present: true,
       valid: false,
       value: {},
-      errors: [{ layer, path: filePath, code: 'LAYER_INVALID_JSON', message: error.message }],
+      errors: [{ layer, path: filePath, code: 'LAYER_INVALID_JSON', message: error.message }]
     };
   }
   if (!isPlainObject(parsed)) {
@@ -101,9 +101,9 @@ function readFileLayer(layer, filePath) {
           layer,
           path: filePath,
           code: 'LAYER_MUST_BE_OBJECT',
-          message: 'a configuration layer must be a JSON object',
-        },
-      ],
+          message: 'a configuration layer must be a JSON object'
+        }
+      ]
     };
   }
   return { layer, path: filePath, present: true, valid: true, value: parsed, errors: [] };
@@ -120,7 +120,7 @@ function readTaskLayer(task) {
     present: Object.keys(value).length > 0,
     valid: true,
     value,
-    errors: [],
+    errors: []
   };
 }
 
@@ -204,7 +204,7 @@ function createProvenanceTracker() {
     },
     toObject() {
       return Object.fromEntries(map.entries());
-    },
+    }
   };
 }
 
@@ -221,7 +221,7 @@ function resolve(input = {}, deps = {}) {
   const agentId =
     typeof input.agentId === 'string' && input.agentId.trim() ? input.agentId.trim() : null;
   const frameworkRoot = path.resolve(
-    input.frameworkRoot || deps.frameworkRoot || path.join(__dirname, '..'),
+    input.frameworkRoot || deps.frameworkRoot || path.join(__dirname, '..')
   );
   const task = input.task && typeof input.task === 'object' ? input.task : null;
 
@@ -234,7 +234,7 @@ function resolve(input = {}, deps = {}) {
     agentId
       ? readFileLayer('project-agent', projectAgentConfigPath(project, agentId))
       : { layer: 'project-agent', path: null, present: false, valid: true, value: {}, errors: [] },
-    readTaskLayer(task),
+    readTaskLayer(task)
   ];
 
   const provenance = createProvenanceTracker();
@@ -255,12 +255,12 @@ function resolve(input = {}, deps = {}) {
       path: layerPath,
       present,
       valid,
-      errors: layerErrors,
+      errors: layerErrors
     })),
     effective,
     provenance: provenance.toObject(),
     errors,
-    status: errors.length ? 'INVALID' : 'OK',
+    status: errors.length ? 'INVALID' : 'OK'
   };
 }
 
@@ -279,7 +279,7 @@ module.exports = {
   mergeArrays,
   mergeObjects,
   resolve,
-  layerByName,
+  layerByName
 };
 
 if (require.main === module) {

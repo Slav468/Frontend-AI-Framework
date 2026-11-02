@@ -16,13 +16,13 @@ test('context quality metrics are deterministic and expose size/coverage/relevan
     rules: ['frontend/react', 'ui/forms'],
     skills: ['testing/component-testing'],
     policies: ['context/context-truthfulness'],
-    persona: ['react-engineer'],
+    persona: ['react-engineer']
   };
   const input = {
     task: 'fix React form validation',
     include,
     reasons: [{ ref: 'domain:ui', reason: 'task signal' }],
-    budget: { target: 18000, hard: 35000 },
+    budget: { target: 18000, hard: 35000 }
   };
   const a = metrics.calculateMetrics(input);
   const b = metrics.calculateMetrics(input);
@@ -40,7 +40,7 @@ test('context engine exposes D6 metrics without changing the routing contract', 
     'fix the login form validation',
     '--path',
     'src/features/login.tsx',
-    '--json',
+    '--json'
   ]);
   assert.equal(r.status, 0, r.stderr);
   const output = JSON.parse(r.stdout);
@@ -72,14 +72,14 @@ test('impact engine builds a local importer graph', () => {
   fs.mkdirSync(path.join(tmp, 'src', 'components'), { recursive: true });
   fs.writeFileSync(
     path.join(tmp, 'src', 'components', 'Button.tsx'),
-    'export const Button = () => null;\n',
+    'export const Button = () => null;\n'
   );
   fs.writeFileSync(
     path.join(tmp, 'src', 'App.tsx'),
-    "import { Button } from './components/Button'; export const App = () => <Button/>;\n",
+    'import { Button } from \'./components/Button\'; export const App = () => <Button/>;\n'
   );
   const impact = require(path.join(SCRIPTS, 'impact.js')).analyze(tmp, [
-    'src/components/Button.tsx',
+    'src/components/Button.tsx'
   ]);
   assert.equal(impact.summary.impactedFiles, 2);
   assert.ok(impact.impactedFiles.includes('src/App.tsx'));
@@ -90,14 +90,14 @@ test('risk engine escalates auth and critical paths deterministically', () => {
   const risk = require(path.join(SCRIPTS, 'risk.js')).analyze(
     'update authentication middleware',
     ['src/auth/middleware.ts'],
-    'HIGH',
+    'HIGH'
   );
   assert.equal(risk.risk, 'HIGH');
   assert.ok(risk.requiredValidation.includes('review'));
   const critical = require(path.join(SCRIPTS, 'risk.js')).analyze(
     'update config',
     ['infra/production/main.tf'],
-    'HIGH',
+    'HIGH'
   );
   assert.equal(critical.risk, 'CRITICAL');
 });
@@ -106,15 +106,15 @@ test('agent executor exposes impact and risk in verification output', () => {
   const tmp = makeTmp();
   fs.writeFileSync(
     path.join(tmp, 'package.json'),
-    JSON.stringify({ name: 'fixture', scripts: {} }),
+    JSON.stringify({ name: 'fixture', scripts: {} })
   );
   const r = run('agent-executor.js', [], {
     cwd: tmp,
     input: JSON.stringify({
       command: 'verify',
       project: tmp,
-      task: 'fix auth',
-    }),
+      task: 'fix auth'
+    })
   });
   assert.ok([0, 1].includes(r.status));
 });
@@ -126,7 +126,7 @@ test('learning loop creates bounded regression and issue candidates from review 
   const candidates = learning.classify(
     'edit button',
     { status: 'PASS', risk: 'LOW', impact: 'LOW', issues: [] },
-    { status: 'PASS' },
+    { status: 'PASS' }
   );
   assert.equal(candidates.length, 1);
   assert.equal(candidates[0].type, 'history');
@@ -139,7 +139,7 @@ test('learning loop never promotes decisions without explicit approval', () => {
   fs.mkdirSync(path.join(tmp, 'candidates'), { recursive: true });
   fs.writeFileSync(
     path.join(tmp, 'candidates', 'candidate.md'),
-    '---\ntype: decision\nid: C1\nstatus: candidate\n---\nCandidate\n',
+    '---\ntype: decision\nid: C1\nstatus: candidate\n---\nCandidate\n'
   );
   assert.throws(() => learning.capture(tmp, 'candidate', { approve: false }), /requires --approve/);
   const dest = learning.capture(tmp, 'candidate', { approve: true });
@@ -153,7 +153,7 @@ test('memory quality measures usefulness from explicit usage evidence', () => {
   fs.mkdirSync(path.join(tmp, 'memory', 'lessons'), { recursive: true });
   fs.writeFileSync(
     path.join(tmp, 'memory', 'lessons', 'l.md'),
-    '---\nid: L1\ntype: lesson\nscope: project\npriority: high\nconfidence: high\nstatus: active\nfingerprint: regression:x\n---\n# Useful lesson\nUse the project pattern.\n',
+    '---\nid: L1\ntype: lesson\nscope: project\npriority: high\nconfidence: high\nstatus: active\nfingerprint: regression:x\n---\n# Useful lesson\nUse the project pattern.\n'
   );
   mq.use(tmp, ['L1'], 'PASS', 'fix form');
   mq.use(tmp, ['L1'], 'PASS', 'fix form again');
@@ -169,13 +169,13 @@ test('memory quality decay is deterministic and only marks stale low-use records
   fs.mkdirSync(path.join(tmp, 'memory', 'lessons'), { recursive: true });
   fs.writeFileSync(
     path.join(tmp, 'memory', 'lessons', 'old.md'),
-    '---\nid: OLD\ntype: lesson\nscope: project\npriority: low\nconfidence: low\nstatus: active\nupdatedAt: 2020-01-01T00:00:00.000Z\n---\n# Old lesson\n',
+    '---\nid: OLD\ntype: lesson\nscope: project\npriority: low\nconfidence: low\nstatus: active\nupdatedAt: 2020-01-01T00:00:00.000Z\n---\n# Old lesson\n'
   );
   const result = mq.decay(tmp, Date.parse('2026-09-24T00:00:00.000Z'));
   assert.deepEqual(result.changed, ['OLD']);
   assert.match(
     fs.readFileSync(path.join(tmp, 'memory', 'lessons', 'old.md'), 'utf8'),
-    /status: stale/,
+    /status: stale/
   );
 });
 
@@ -185,13 +185,13 @@ test('memory invalidation preserves an audit trail', () => {
   fs.mkdirSync(path.join(tmp, 'memory', 'lessons'), { recursive: true });
   fs.writeFileSync(
     path.join(tmp, 'memory', 'lessons', 'l.md'),
-    '---\nid: L2\ntype: lesson\nscope: project\npriority: medium\nconfidence: medium\nstatus: active\n---\n# Invalid lesson\n',
+    '---\nid: L2\ntype: lesson\nscope: project\npriority: medium\nconfidence: medium\nstatus: active\n---\n# Invalid lesson\n'
   );
   const result = mq.invalidate(tmp, 'L2', 'superseded by project decision');
   assert.equal(result.status, 'invalid');
   assert.match(
     fs.readFileSync(path.join(tmp, 'memory', 'lessons', 'l.md'), 'utf8'),
-    /invalidatedReason: superseded by project decision/,
+    /invalidatedReason: superseded by project decision/
   );
 });
 
@@ -200,7 +200,7 @@ test('learning loop records successful execution as history, not a rule', () => 
   const candidates = learning.classify(
     'edit button',
     { status: 'PASS', risk: 'LOW', impact: 'LOW', issues: [] },
-    { status: 'PASS' },
+    { status: 'PASS' }
   );
   assert.equal(candidates.length, 1);
   assert.equal(candidates[0].type, 'history');
@@ -216,11 +216,11 @@ test('regression registry detects recurring findings and targeted validation pro
   fs.mkdirSync(path.join(tmp, 'memory', 'lessons'), { recursive: true });
   fs.writeFileSync(
     path.join(tmp, 'memory', 'lessons', 'a.md'),
-    '---\nid: L1\ntype: lesson\nscope: project\npriority: high\nconfidence: high\nstatus: active\nfingerprint: regression:abc\n---\n# Dropdown regression\nDropdown regression in forms.\n',
+    '---\nid: L1\ntype: lesson\nscope: project\npriority: high\nconfidence: high\nstatus: active\nfingerprint: regression:abc\n---\n# Dropdown regression\nDropdown regression in forms.\n'
   );
   fs.writeFileSync(
     path.join(tmp, 'memory', 'lessons', 'b.md'),
-    '---\nid: L2\ntype: lesson\nscope: project\npriority: high\nconfidence: medium\nstatus: active\nfingerprint: regression:abc\n---\n# Dropdown regression repeat\nDropdown regression in forms.\n',
+    '---\nid: L2\ntype: lesson\nscope: project\npriority: high\nconfidence: medium\nstatus: active\nfingerprint: regression:abc\n---\n# Dropdown regression repeat\nDropdown regression in forms.\n'
   );
   const report = registry.buildRegistry(tmp);
   assert.equal(report.summary.recurring, 1);
@@ -235,11 +235,11 @@ test('regression registry flags overlapping decision and constraint evidence', (
   fs.mkdirSync(path.join(tmp, '.faif', 'learning'), { recursive: true });
   fs.writeFileSync(
     path.join(tmp, 'memory', 'decisions', 'd.md'),
-    '---\ntype: decision\nstatus: active\n---\n# Use Zustand for client state\nDecision: use Zustand for client state.\n',
+    '---\ntype: decision\nstatus: active\n---\n# Use Zustand for client state\nDecision: use Zustand for client state.\n'
   );
   fs.writeFileSync(
     path.join(tmp, '.faif', 'learning', 'c.md'),
-    '---\ntype: constraint\nstatus: candidate\n---\n# Avoid Zustand for client state\nConstraint: avoid Zustand for client state.\n',
+    '---\ntype: constraint\nstatus: candidate\n---\n# Avoid Zustand for client state\nConstraint: avoid Zustand for client state.\n'
   );
   const report = registry.buildRegistry(tmp);
   assert.ok(report.summary.conflicts >= 1);
@@ -253,11 +253,11 @@ test('decision reconciliation creates an accepted ADR only when apply is explici
   fs.mkdirSync(path.join(tmp, 'docs', 'adr'), { recursive: true });
   fs.writeFileSync(
     path.join(tmp, 'docs', 'adr', 'README.md'),
-    '# Architectural Decision Records\n\n## Index\n\n| # | Title | Status |\n| --- | --- | --- |\n',
+    '# Architectural Decision Records\n\n## Index\n\n| # | Title | Status |\n| --- | --- | --- |\n'
   );
   fs.writeFileSync(
     path.join(tmp, 'memory', 'decisions', 'd.md'),
-    '---\ntype: decision\nscope: project\nstatus: active\n---\n# Use Zustand\n\n## Decision\n\nUse Zustand for client state.\n',
+    '---\ntype: decision\nscope: project\nstatus: active\n---\n# Use Zustand\n\n## Decision\n\nUse Zustand for client state.\n'
   );
   const preview = registry.reconcile(tmp);
   assert.equal(preview.decisions[0].action, 'create-adr');

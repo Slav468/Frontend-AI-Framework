@@ -23,7 +23,7 @@ function readAdapterSpecsFromRegistry() {
   const registry = path.join(FRAMEWORK_ROOT, 'scripts', 'adapter-registry.js');
   const probe = [
     'const r = require(process.argv[1]);',
-    'process.stdout.write(JSON.stringify(r.e2eSpecsView()));',
+    'process.stdout.write(JSON.stringify(r.e2eSpecsView()));'
   ].join('');
   const r = spawnSync(process.execPath, ['-e', probe, registry], { encoding: 'utf8' });
   if (r.status !== 0) throw new Error(`adapter registry probe failed: ${r.stderr || r.stdout}`);
@@ -78,7 +78,7 @@ function getInstalledRuntimeDir(root, fallbackAdapter) {
     path.join(root, '.cursor', 'runtime'),
     path.join(root, '.claude', 'runtime'),
     path.join(root, '.gemini', 'framework', 'runtime'),
-    path.join(root, '.agents', 'framework', 'runtime'),
+    path.join(root, '.agents', 'framework', 'runtime')
   ].filter(Boolean);
   for (const candidate of candidates) {
     if (fs.existsSync(path.join(candidate, 'scripts', 'runtime.js'))) {
@@ -113,7 +113,7 @@ function resolveAgentSpec(requestedAgentId, requestedAdapter, command) {
   const manifest = readInstallationManifest();
   const installable = new Set([
     ...Object.keys(ADAPTER_SPECS),
-    ...Object.keys(manifest.agents || {}),
+    ...Object.keys(manifest.agents || {})
   ]);
 
   let adapter = requestedAdapter ? String(requestedAdapter).trim().toLowerCase() : null;
@@ -149,7 +149,7 @@ function resolveAgentSpec(requestedAgentId, requestedAdapter, command) {
   return {
     agentId,
     adapter,
-    adapterRoot: resolveAdapterRoot(adapter),
+    adapterRoot: resolveAdapterRoot(adapter)
   };
 }
 
@@ -210,7 +210,7 @@ function renderCommandTemplate(command, values = {}) {
   const table = {
     task: values.task || 'FAIF_E2E_TASK',
     project: values.project || '',
-    handoff: values.handoff || '',
+    handoff: values.handoff || ''
   };
   return String(command).replace(/\{(task|project|handoff)\}/g, (match, key) => table[key]);
 }
@@ -228,7 +228,7 @@ function stages(pass) {
     rework: v,
     secondAgentRun: v,
     finalVerification: v,
-    lifecycleCompletion: v,
+    lifecycleCompletion: v
   };
 }
 function unavailable(reason) {
@@ -267,7 +267,7 @@ const PROVIDER_REFUSAL_PATTERNS = [
   // Authentication
   /\b401 Unauthorized\b/,
   /\b403 Forbidden\b/,
-  /not logged in/i,
+  /not logged in/i
 ];
 function isProviderRefusal(text) {
   const value = String(text || '');
@@ -295,16 +295,16 @@ function writeFixture(root, { agentId, agentLabel, adapter, adapterRoot, command
           typecheck: 'node gates.js typecheck',
           lint: 'node gates.js lint',
           test: 'node verify-fixture.js',
-          build: 'node gates.js build',
-        },
+          build: 'node gates.js build'
+        }
       },
       null,
-      2,
-    ) + '\n',
+      2
+    ) + '\n'
   );
   fs.writeFileSync(
     path.join(root, 'gates.js'),
-    "'use strict';\nconsole.log(process.argv[2] + ': OK');\n",
+    '\'use strict\';\nconsole.log(process.argv[2] + \': OK\');\n'
   );
 
   // The installed FAIF copy is host tooling, not implementation work.
@@ -327,7 +327,7 @@ function writeFixture(root, { agentId, agentLabel, adapter, adapterRoot, command
     '.gemini/',
     '.agents/',
     'node_modules/',
-    '.agent/',
+    '.agent/'
   ];
   if (adapterRoot) {
     const top = adapterRoot.split('/')[0].split('\\')[0] + '/';
@@ -337,7 +337,7 @@ function writeFixture(root, { agentId, agentLabel, adapter, adapterRoot, command
   fs.writeFileSync(path.join(root, ARTIFACT), 'BROKEN\n');
   fs.writeFileSync(
     path.join(root, 'verify-fixture.js'),
-    "const fs=require('fs');const events=fs.existsSync('.faif/runtime-events.jsonl')?fs.readFileSync('.faif/runtime-events.jsonl','utf8'):'';if(!events.includes('\\\"type\\\":\\\"runtime.verification\\\"')){console.error('FAIF_E2E_INITIAL_VERIFICATION_FAIL');process.exit(1)}if(!fs.existsSync('initial-agent.txt')){console.error('FAIF_E2E_INITIAL_AGENT_OUTPUT_MISSING');process.exit(1)}if(fs.readFileSync('artifact.txt','utf8').trim()!=='PASS'){console.error('FAIF_E2E_FIXTURE_INVALID');process.exit(1)}console.log('FAIF_E2E_FIXTURE_PASS');\n",
+    'const fs=require(\'fs\');const events=fs.existsSync(\'.faif/runtime-events.jsonl\')?fs.readFileSync(\'.faif/runtime-events.jsonl\',\'utf8\'):\'\';if(!events.includes(\'\\"type\\":\\"runtime.verification\\"\')){console.error(\'FAIF_E2E_INITIAL_VERIFICATION_FAIL\');process.exit(1)}if(!fs.existsSync(\'initial-agent.txt\')){console.error(\'FAIF_E2E_INITIAL_AGENT_OUTPUT_MISSING\');process.exit(1)}if(fs.readFileSync(\'artifact.txt\',\'utf8\').trim()!==\'PASS\'){console.error(\'FAIF_E2E_FIXTURE_INVALID\');process.exit(1)}console.log(\'FAIF_E2E_FIXTURE_PASS\');\n'
   );
 
   // The registry entry mirrors the adapter the host was actually installed with and is
@@ -346,7 +346,7 @@ function writeFixture(root, { agentId, agentLabel, adapter, adapterRoot, command
   // always resolves — so a newly installed adapter needs no change here.
   const installable = new Set([
     ...Object.keys(ADAPTER_SPECS),
-    ...Object.keys(readInstallationManifest().agents || {}),
+    ...Object.keys(readInstallationManifest().agents || {})
   ]);
   const executionAdapterId = installable.has(adapter) ? adapter : 'process-command';
   const agentEntry = {
@@ -360,7 +360,7 @@ function writeFixture(root, { agentId, agentLabel, adapter, adapterRoot, command
     execution: { adapterId: executionAdapterId },
     detection: { detectorId: `executable:${agentId}` },
     readinessId: `${agentId}-readiness`,
-    health: { status: 'unknown', maxConsecutiveFailures: 2 },
+    health: { status: 'unknown', maxConsecutiveFailures: 2 }
   };
   fs.writeFileSync(
     path.join(root, 'config', 'agent-registry-v1.json'),
@@ -368,11 +368,11 @@ function writeFixture(root, { agentId, agentLabel, adapter, adapterRoot, command
       {
         version: 1,
         agents: [agentEntry],
-        fallbackPolicy: { enabled: false, statusesAllowed: ['healthy', 'unknown'] },
+        fallbackPolicy: { enabled: false, statusesAllowed: ['healthy', 'unknown'] }
       },
       null,
-      2,
-    ) + '\n',
+      2
+    ) + '\n'
   );
   if (spawnSync('git', ['init'], { cwd: root }).status !== 0)
     throw new Error('fixture git init failed');
@@ -392,13 +392,13 @@ function installHost(root, tmpHome, adapter) {
   if (adapter && !ADAPTER_SPECS[adapter]) {
     env[`${adapter.toUpperCase().replaceAll('-', '_')}_HOME`] = path.join(
       tmpHome,
-      `${adapter}-home`,
+      `${adapter}-home`
     );
   }
   const r = spawnSync(process.execPath, [INSTALL, adapter, `--cwd=${root}`], {
     cwd: FRAMEWORK_ROOT,
     encoding: 'utf8',
-    env,
+    env
   });
   if (r.status !== 0) throw new Error(`FAIF install failed: ${r.stdout}${r.stderr}`);
   const runtimeDir = getInstalledRuntimeDir(root, adapter);
@@ -410,7 +410,7 @@ function installHost(root, tmpHome, adapter) {
     'host-agent-adapter.js',
     'context-engine.js',
     'route-task.js',
-    'version-resolver.js',
+    'version-resolver.js'
   ];
   const missing = required.filter((n) => !fs.existsSync(path.join(scripts, n)));
   if (missing.length) throw new Error(`installed payload is incomplete: ${missing.join(', ')}`);
@@ -419,7 +419,7 @@ function installHost(root, tmpHome, adapter) {
     hostRuntimeDir: path.relative(root, runtimeDir).split(path.sep).join('/'),
     adapter,
     installed: required.length,
-    required,
+    required
   };
 }
 
@@ -429,11 +429,11 @@ function assertInstalledProvenance(root, fallbackAdapter) {
   const harnessDir = path.join(FRAMEWORK_ROOT, 'scripts', 'test') + path.sep;
   const foreign = Object.keys(require.cache).filter(
     (f) =>
-      f.startsWith(FRAMEWORK_ROOT + path.sep + 'scripts' + path.sep) && !f.startsWith(harnessDir),
+      f.startsWith(FRAMEWORK_ROOT + path.sep + 'scripts' + path.sep) && !f.startsWith(harnessDir)
   );
   if (foreign.length)
     throw new Error(
-      `framework checkout modules were loaded by the host runtime: ${foreign.join(', ')}`,
+      `framework checkout modules were loaded by the host runtime: ${foreign.join(', ')}`
     );
   const runtime = installedScript(root, 'runtime.js', fallbackAdapter);
   if (!require.resolve(runtime).startsWith(root))
@@ -459,7 +459,7 @@ function ordered(rows) {
     f('runtime.verification'),
     f('runtime.rework'),
     l('runtime.verification'),
-    f('runtime.complete'),
+    f('runtime.complete')
   ];
   return p.every((x) => x >= 0) && p.every((x, i) => !i || x > p[i - 1]);
 }
@@ -502,7 +502,7 @@ async function runE2E(options = {}) {
       status: 'FAIL',
       code: 'E2E_INSTALL_FAILED',
       reason: error.message,
-      stages: stages(false),
+      stages: stages(false)
     };
   }
   // See resolveHostLayerRoot(): a layer-based install routes from its own layers and
@@ -520,7 +520,7 @@ async function runE2E(options = {}) {
       maxAttempts: 2,
       maxFiles: 12,
       agentTimeoutMs: 10 * 60 * 1000,
-      force: true,
+      force: true
     });
   } catch (error) {
     return {
@@ -529,7 +529,7 @@ async function runE2E(options = {}) {
       reason: error.message,
       stages: stages(false),
       installedHost: payload,
-      provenance,
+      provenance
     };
   } finally {
     if (previous === undefined) delete process.env.FAIF_HOST_AGENT_COMMAND;
@@ -547,13 +547,13 @@ async function runE2E(options = {}) {
   if (isProviderRefusal(allAgentOutput)) {
     return {
       ...unavailable(
-        'The configured host agent reported a provider access, authentication, or usage-limit refusal',
+        'The configured host agent reported a provider access, authentication, or usage-limit refusal'
       ),
       workspace: root,
       runId: persisted.runId,
       agent: agentLabel,
       agentId,
-      adapter: resolvedAdapter,
+      adapter: resolvedAdapter
     };
   }
   const first = persisted.attempts?.[0] || {},
@@ -576,17 +576,17 @@ async function runE2E(options = {}) {
   // explained by the report itself, not discovered by hand afterwards.
   const finalVerificationDetail = second.verification
     ? {
-        status: second.verification.status,
-        hardFailures: second.verification.summary?.hardFailures ?? null,
-        warnings: second.verification.summary?.warnings ?? null,
-        gates: (second.verification.checks?.qualityGates || []).map((g) => `${g.id}:${g.status}`),
-        changedFiles: second.verification.checks?.changedFiles?.changedFiles ?? null,
-        changedFilesLimit: second.verification.checks?.changedFiles?.maxFiles ?? null,
-        taskSignal: second.verification.checks?.taskSignal?.status || null,
-        taskSignalReason: second.verification.checks?.taskSignal?.reason || null,
-        selfReview: second.selfReview?.status || null,
-        confidenceAccepted: second.verificationMetrics?.confidence?.accepted ?? null,
-      }
+      status: second.verification.status,
+      hardFailures: second.verification.summary?.hardFailures ?? null,
+      warnings: second.verification.summary?.warnings ?? null,
+      gates: (second.verification.checks?.qualityGates || []).map((g) => `${g.id}:${g.status}`),
+      changedFiles: second.verification.checks?.changedFiles?.changedFiles ?? null,
+      changedFilesLimit: second.verification.checks?.changedFiles?.maxFiles ?? null,
+      taskSignal: second.verification.checks?.taskSignal?.status || null,
+      taskSignalReason: second.verification.checks?.taskSignal?.reason || null,
+      selfReview: second.selfReview?.status || null,
+      confidenceAccepted: second.verificationMetrics?.confidence?.accepted ?? null
+    }
     : null;
   const initialFail = first.verification?.status === 'FAIL',
     reworkCreated =
@@ -609,12 +609,12 @@ async function runE2E(options = {}) {
     provenance,
     layerRoot: {
       via: hostLayer.layerRoot ? 'env:FAIF_LAYER_ROOT' : 'installed-adapter-root',
-      nativeConfigOnly: hostLayer.nativeConfigOnly,
+      nativeConfigOnly: hostLayer.nativeConfigOnly
     },
     changedFiles: persisted.impact?.changedFiles || [],
     verificationStatuses: (persisted.attempts || []).map((x) => x.verification?.status),
     finalVerificationStatus,
-    finalVerificationDetail,
+    finalVerificationDetail
   };
   const passed =
     initialFail &&
@@ -650,11 +650,11 @@ async function runE2E(options = {}) {
       eventOrder: ordered(rows),
       correlation,
       eventSchema: eventResult.status,
-      integrity: integrityResult.status,
+      integrity: integrityResult.status
     },
     eventSequence: rows.map((x) => x.type),
     eventProblems: eventResult.problems,
-    integrityProblems: integrityResult.problems,
+    integrityProblems: integrityResult.problems
   };
 }
 
@@ -669,7 +669,7 @@ if (require.main === module) {
         status: 'FAIL',
         code: 'E2E_HARNESS_ERROR',
         reason: error.message,
-        stages: stages(false),
+        stages: stages(false)
       });
       process.exitCode = 1;
     });
@@ -690,5 +690,5 @@ module.exports = {
   installedScript,
   installHost,
   writeFixture,
-  ADAPTER_SPECS,
+  ADAPTER_SPECS
 };

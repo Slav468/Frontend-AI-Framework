@@ -33,7 +33,7 @@ const CANONICAL_TEMPLATES = [
   'lessons.md',
   'project-health.md',
   'stack.md',
-  'task-state.md',
+  'task-state.md'
 ];
 
 const FRAMEWORK_OWNED_CONTEXT = ['decisions.md', 'project-health.md', 'lessons.md'];
@@ -47,7 +47,7 @@ const FRAMEWORK_MARKERS = [
   /This repo actually is/i,
   /Example entries \(project bootstrap\)/i,
   /frontend-ai-framework/i,
-  /illustrative — replace with real entries/i,
+  /illustrative — replace with real entries/i
 ];
 
 function tmpDir(prefix) {
@@ -68,12 +68,12 @@ function writeHost(dir, extraDeps) {
             .replace(/[^a-z0-9]+/g, '-'),
         version: '0.1.0',
         private: true,
-        dependencies: extraDeps || {},
+        dependencies: extraDeps || {}
       },
       null,
-      2,
+      2
     ) + '\n',
-    'utf8',
+    'utf8'
   );
   return dir;
 }
@@ -91,7 +91,7 @@ function installHost(dir, homeRoot) {
   const r = spawnSync(node, [INSTALL, 'cline', `--cwd=${dir}`], {
     cwd: ROOT,
     encoding: 'utf8',
-    env,
+    env
   });
   return r;
 }
@@ -117,7 +117,7 @@ test('A2 fresh host context is seeded from canonical templates, not framework fa
     assert.equal(
       read(path.join(seeded, name)),
       read(path.join(ROOT, 'templates', 'context', name)),
-      `${name} must be byte-identical to the canonical template`,
+      `${name} must be byte-identical to the canonical template`
     );
   }
   // Neutral stubs are still seeded, and no framework-owned fact file survives.
@@ -130,7 +130,7 @@ test('A2 fresh host context is seeded from canonical templates, not framework fa
   }
 });
 
-test("A2 the framework's own context is never used as a host context", () => {
+test('A2 the framework\'s own context is never used as a host context', () => {
   const tmp = tmpDir('faif-ctx-');
   const host = writeHost(path.join(tmp, 'host-a'));
   assert.equal(installHost(host, path.join(tmp, 'home')).status, 0);
@@ -162,19 +162,19 @@ test('A2 two sibling hosts stay isolated from each other', () => {
   const detected = spawnSync(node, [DETECT, hostA], {
     cwd: hostA,
     encoding: 'utf8',
-    env: { ...process.env },
+    env: { ...process.env }
   });
   assert.notEqual(detected.status, 1, 'detect-context must find the host project');
   assert.match(read(path.join(contextDir(hostA), 'stack.md')), /React/i);
   assert.equal(
     read(path.join(contextDir(hostB), 'stack.md')),
     hostBStackBefore,
-    'host B context must be untouched',
+    'host B context must be untouched'
   );
   assert.equal(
     read(path.join(ROOT, 'context', 'stack.md')),
     frameworkStackBefore,
-    'framework context must be untouched',
+    'framework context must be untouched'
   );
 });
 
@@ -219,7 +219,7 @@ test('A3 a fresh host gets a minimal, project-local docs scaffold', () => {
   // The framework's own docs are not copied wholesale into a host.
   assert.equal(
     fs.existsSync(path.join(host, '.cline', 'docs', 'AGENT-INSTALLATION-CONTRACT.md')),
-    false,
+    false
   );
 });
 
@@ -229,14 +229,14 @@ test('A3 the scaffold carries no absolute or host-specific paths', () => {
   assert.equal(installHost(host, path.join(tmp, 'home')).status, 0);
   for (const rel of [
     path.join('.cline', 'docs', 'adr', 'README.md'),
-    path.join('.cline', 'docs', 'gaps.md'),
+    path.join('.cline', 'docs', 'gaps.md')
   ]) {
     const text = read(path.join(host, rel));
     assert.equal(ABSOLUTE_PATH.test(text), false, `${rel} must not contain an absolute path`);
     assert.equal(
       HOST_SPECIFIC.test(text),
       false,
-      `${rel} must not contain a host-specific reference`,
+      `${rel} must not contain a host-specific reference`
     );
   }
 });
@@ -256,7 +256,7 @@ test('A3 reinstall preserves existing documentation and is idempotent', () => {
   assert.equal(
     read(path.join(host, '.cline', 'docs', 'gaps.md')),
     marker,
-    'existing documentation must never be overwritten',
+    'existing documentation must never be overwritten'
   );
   assert.equal(read(path.join(host, '.cline', 'docs', 'adr', 'README.md')), adrBefore);
   assert.match(second.stdout, /docs: kept existing/);
@@ -300,7 +300,7 @@ test('A4 templates carry no absolute paths, host references or technology versio
     assert.equal(
       HOST_SPECIFIC.test(text),
       false,
-      `${name} must not reference a specific host or checkout`,
+      `${name} must not reference a specific host or checkout`
     );
     assert.equal(TECH_VERSION.test(text), false, `${name} must not hardcode a technology version`);
     assert.equal(text.includes('\uFFFD'), false, `${name} must be valid UTF-8`);
@@ -315,7 +315,7 @@ test('A4 templates distinguish confirmed facts from unknowns', () => {
     assert.match(
       text,
       /needs human|not verified|unverified|Unknowns/i,
-      `${name} must allow unknown values`,
+      `${name} must allow unknown values`
     );
     assert.match(text, /> Sourcing:/, `${name} must carry the sourcing footer`);
   }
@@ -327,7 +327,7 @@ test('A4 framework references used by the templates resolve', () => {
     'policies/context/context-truthfulness.md',
     'policies/dependencies/version-policy.md',
     'policies/production/production-policy.md',
-    'rules/general/tech-versions.md',
+    'rules/general/tech-versions.md'
   ]) {
     assert.equal(fs.existsSync(path.join(ROOT, ref)), true, `missing referenced file: ${ref}`);
   }
@@ -337,7 +337,7 @@ test('A4 framework references used by the templates resolve', () => {
     assert.equal(
       fs.existsSync(path.join(ROOT, 'templates', 'context', name)),
       true,
-      `${name} must have a canonical template`,
+      `${name} must have a canonical template`
     );
   }
 });

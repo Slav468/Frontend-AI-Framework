@@ -46,7 +46,7 @@ function fixture() {
     root,
     write(name, source) {
       fs.writeFileSync(path.join(root, 'scripts', name), source);
-    },
+    }
   };
 }
 
@@ -67,7 +67,7 @@ test('V1: a config key the framework really has is shipped and not reported', ()
   assert.equal(
     result.configReads.framework,
     1,
-    'the read must still be classified as a framework read',
+    'the read must still be classified as a framework read'
   );
 });
 
@@ -90,12 +90,12 @@ test('V3: several unknown keys are all reported, per script, with their count', 
 
   assert.equal(result.unknownConfigReads.length, 2, 'one entry per offending script');
   const byScript = Object.fromEntries(
-    result.unknownConfigReads.map((entry) => [entry.script, entry.frameworkReferences]),
+    result.unknownConfigReads.map((entry) => [entry.script, entry.frameworkReferences])
   );
   assert.deepEqual(
     byScript,
     { 'first.js': 2, 'second.js': 1 },
-    'every unknown key must be counted, not collapsed to one per script',
+    'every unknown key must be counted, not collapsed to one per script'
   );
   assert.deepEqual(result.configs, [], 'no unknown key may be shipped as if it existed');
 });
@@ -109,7 +109,7 @@ test('V4: host-owned and agent-owned reads are never reported as unknown', () =>
   assert.deepEqual(
     result.unknownConfigReads,
     [],
-    'a read the framework does not own is a classification, not a missing dependency',
+    'a read the framework does not own is a classification, not a missing dependency'
   );
   assert.equal(result.configReads.host, 1, 'the host read must stay visible in its own class');
   assert.equal(result.configReads.agent, 1, 'the agent read must stay visible in its own class');
@@ -124,7 +124,7 @@ test('V5: the real payload and the lite core are both clean', () => {
   assert.deepEqual(
     plan.core.unknownConfigReads,
     [],
-    'the lite core must resolve every config read',
+    'the lite core must resolve every config read'
   );
   assert.ok(plan.configReads.framework > 0, 'the scanner must still see framework reads here');
 });
@@ -138,6 +138,6 @@ test('V6: the detector is not vacuous — a scan that never fires would fail thi
   assert.notEqual(
     reported.length,
     0,
-    'the fixture must be able to trigger a report, or V2/V3 assert nothing',
+    'the fixture must be able to trigger a report, or V2/V3 assert nothing'
   );
 });

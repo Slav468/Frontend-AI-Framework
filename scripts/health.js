@@ -52,7 +52,7 @@ function checkScripts() {
     missing.length === 0,
     missing.length
       ? `missing script files: ${missing.join(', ')}`
-      : 'all referenced script files exist',
+      : 'all referenced script files exist'
   );
 }
 
@@ -79,7 +79,7 @@ function checkVersions() {
       const unreleased = /unreleased/i.test(top[0]);
       if (unreleased && cmp <= 0)
         problems.push(
-          `CHANGELOG unreleased ${top[1]} is not ahead of package.json (${pkgVersion})`,
+          `CHANGELOG unreleased ${top[1]} is not ahead of package.json (${pkgVersion})`
         );
       if (!unreleased && cmp !== 0)
         problems.push(`CHANGELOG topmost released ${top[1]} != package.json (${pkgVersion})`);
@@ -90,7 +90,7 @@ function checkVersions() {
       // claiming to have verified a source it never read. A heading this regex
       // misses is a problem, not a skip: "## [1.6.1]" and "## v1.6.1" both do.
       problems.push(
-        `CHANGELOG.md has no parseable "## X.Y.Z" heading — its version was not checked against package.json (${pkgVersion})`,
+        `CHANGELOG.md has no parseable "## X.Y.Z" heading — its version was not checked against package.json (${pkgVersion})`
       );
     }
   }
@@ -102,14 +102,14 @@ function checkVersions() {
     const stale = [...new Set(mentions.filter((v) => v !== pkgVersion))];
     if (stale.length)
       problems.push(
-        `${doc} mentions stale version(s): ${stale.join(', ')} (expected v${pkgVersion})`,
+        `${doc} mentions stale version(s): ${stale.join(', ')} (expected v${pkgVersion})`
       );
   }
 
   report(
     'version-drift',
     problems.length === 0,
-    problems.join('; ') || 'all version sources in sync',
+    problems.join('; ') || 'all version sources in sync'
   );
 }
 
@@ -125,7 +125,7 @@ function checkTagDrift() {
   const pkgVersion = JSON.parse(fs.readFileSync(pkgPath, 'utf8')).version;
   const r = spawnSync('git', ['tag', '--points-at', 'HEAD'], {
     cwd: root,
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   if (r.status !== 0) return notes.push('no git metadata at HEAD — tag check skipped');
   const releaseTags = r.stdout
@@ -140,7 +140,7 @@ function checkTagDrift() {
   report(
     'tag-drift',
     problems.length === 0,
-    problems.join('; ') || `release tag v${pkgVersion} matches package.json`,
+    problems.join('; ') || `release tag v${pkgVersion} matches package.json`
   );
 }
 
@@ -150,14 +150,14 @@ function checkCounts() {
   if (!fs.existsSync(counter)) return notes.push('count.js absent — manifest sync check skipped');
   const r = spawnSync(process.execPath, [counter, '--check'], {
     cwd: root,
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   report(
     'manifest-sync',
     r.status === 0,
     r.status === 0
       ? 'README and MANIFEST in sync with disk'
-      : (r.stdout + r.stderr).trim().split('\n').slice(-3).join(' | '),
+      : (r.stdout + r.stderr).trim().split('\n').slice(-3).join(' | ')
   );
 }
 
@@ -167,13 +167,13 @@ function checkArtifacts() {
   if (gitRoot.status !== 0) return notes.push('not a git repository — artifact check skipped');
   const tracked = spawnSync('git', ['ls-files', 'docs/coverage-report.html'], {
     cwd: root,
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   const hit = tracked.stdout.trim();
   report(
     'tracked-artifacts',
     !hit,
-    hit ? `gitignore'd artifact is tracked: ${hit}` : 'no build artifacts tracked',
+    hit ? `gitignore'd artifact is tracked: ${hit}` : 'no build artifacts tracked'
   );
 }
 
@@ -192,14 +192,14 @@ function checkDocsSync() {
   if (!fs.existsSync(checker)) return notes.push('docs-sync.js absent — docs sync check skipped');
   const r = spawnSync(process.execPath, [checker], {
     cwd: root,
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   report(
     'docs-sync',
     r.status === 0,
     r.status === 0
       ? 'docs, evals and configs in sync'
-      : (r.stdout + r.stderr).trim().split('\n').slice(-3).join(' | '),
+      : (r.stdout + r.stderr).trim().split('\n').slice(-3).join(' | ')
   );
 }
 checkDocsSync();
@@ -212,5 +212,5 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(
-  `health: OK (${results.length} check(s)${notes.length ? `, ${notes.length} skipped` : ''}).`,
+  `health: OK (${results.length} check(s)${notes.length ? `, ${notes.length} skipped` : ''}).`
 );

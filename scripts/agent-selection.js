@@ -15,7 +15,7 @@ const DEFAULT_POLICY = {
   configuredWeight: 10,
   healthScores: { healthy: 100, unknown: 70, degraded: 30, unhealthy: 0 },
   roleScores: { primary: 100, secondary: 70, fallback: 40 },
-  requireCommand: false,
+  requireCommand: false
 };
 
 function loadPolicy(root) {
@@ -37,7 +37,7 @@ function scoreAgent(agent, capability, policy) {
     (capabilityScore * policy.capabilityWeight) / 100 +
       (healthScore * policy.healthWeight) / 100 +
       (roleScore * policy.roleWeight) / 100 +
-      (configuredScore * policy.configuredWeight) / 100,
+      (configuredScore * policy.configuredWeight) / 100
   );
   return { total, capabilityScore, healthScore, roleScore, configuredScore };
 }
@@ -75,7 +75,7 @@ function rank(registry, capability, candidates = null, policy = {}) {
     ...DEFAULT_POLICY,
     ...policy,
     healthScores: { ...DEFAULT_POLICY.healthScores, ...(policy.healthScores || {}) },
-    roleScores: { ...DEFAULT_POLICY.roleScores, ...(policy.roleScores || {}) },
+    roleScores: { ...DEFAULT_POLICY.roleScores, ...(policy.roleScores || {}) }
   };
   const ids = candidates
     ? new Set(candidates.map((x) => (typeof x === 'string' ? x : x.id)))
@@ -99,7 +99,7 @@ function select(registry, capability = 'implement', candidates = null, policy = 
         ranked,
         reason: 'EXPLICIT_AGENT_UNKNOWN',
         explicitAgent: registry.activeAgent,
-        source: 'explicit-project-selection',
+        source: 'explicit-project-selection'
       };
     const selectedRank = ranked.find((entry) => entry.agent.id === selected.id);
     return {
@@ -114,8 +114,8 @@ function select(registry, capability = 'implement', candidates = null, policy = 
         registryModule.canUse(
           selected,
           registry.fallbackPolicy || {},
-          selected.health || { status: 'unknown' },
-        ),
+          selected.health || { status: 'unknown' }
+        )
     };
   }
   const eligible = ranked.filter(
@@ -125,15 +125,15 @@ function select(registry, capability = 'implement', candidates = null, policy = 
       registryModule.canUse(
         agent,
         registry.fallbackPolicy || {},
-        agent.health || { status: 'unknown' },
-      ),
+        agent.health || { status: 'unknown' }
+      )
   );
   if (!eligible.length) return { selected: null, ranked, reason: 'NO_ELIGIBLE_AGENT' };
   return {
     selected: eligible[0].agent,
     selectedScore: eligible[0].score,
     ranked,
-    reason: 'HIGHEST_DETERMINISTIC_SCORE',
+    reason: 'HIGHEST_DETERMINISTIC_SCORE'
   };
 }
 
@@ -146,20 +146,20 @@ function explain(result) {
     available: result.available ?? null,
     selected: result.selected
       ? {
-          id: result.selected.id,
-          role: result.selected.role,
-          capabilities: result.selected.capabilities,
-          health: result.selected.health,
-          commandConfigured: result.selected.commandConfigured,
-          score: result.selectedScore,
-        }
+        id: result.selected.id,
+        role: result.selected.role,
+        capabilities: result.selected.capabilities,
+        health: result.selected.health,
+        commandConfigured: result.selected.commandConfigured,
+        score: result.selectedScore
+      }
       : null,
     ranked: result.ranked.map((x) => ({
       id: x.agent.id,
       score: x.score,
       health: x.agent.health?.status,
-      capabilities: x.agent.capabilities || [],
-    })),
+      capabilities: x.agent.capabilities || []
+    }))
   };
 }
 
@@ -175,17 +175,17 @@ module.exports = {
   selectionError,
   getActiveAgent,
   setActiveAgent,
-  clearActiveAgent,
+  clearActiveAgent
 };
 
 if (require.main === module) {
   const root = path.resolve(
-    process.argv.find((a) => a.startsWith('--project='))?.split('=')[1] || process.cwd(),
+    process.argv.find((a) => a.startsWith('--project='))?.split('=')[1] || process.cwd()
   );
   const capability =
     process.argv.find((a) => a.startsWith('--capability='))?.split('=')[1] || 'implement';
   const registry = registryModule.build(root, []);
   console.log(
-    JSON.stringify(explain(select(registry, capability, null, loadPolicy(root))), null, 2),
+    JSON.stringify(explain(select(registry, capability, null, loadPolicy(root))), null, 2)
   );
 }

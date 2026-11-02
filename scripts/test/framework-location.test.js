@@ -38,7 +38,7 @@ function fakeFramework(dir, version = '9.9.9') {
   fs.writeFileSync(
     path.join(dir, 'package.json'),
     JSON.stringify({ name: 'frontend-ai-framework', version: version }, null, 2) + '\n',
-    'utf8',
+    'utf8'
   );
   return dir;
 }
@@ -70,14 +70,14 @@ test('location file stores a relative locator and never an absolute path', () =>
   assert.equal(
     path.resolve(project, locator),
     faif,
-    'the relative locator must resolve back to the framework',
+    'the relative locator must resolve back to the framework'
   );
   const file = paths.writeFrameworkLocation(project, {
     schemaVersion: 1,
     root: locator,
     resolution: 'relative',
     packageName: 'frontend-ai-framework',
-    version: '9.9.9',
+    version: '9.9.9'
   });
   const text = fs.readFileSync(file, 'utf8');
   assert.equal(WINDOWS_ABSOLUTE.test(text), false, 'no Windows absolute path may be persisted');
@@ -96,7 +96,7 @@ test(
   {
     skip:
       process.platform !== 'win32' &&
-      'cross-volume paths exist only on Windows; POSIX has a single root, so this case is not constructible here',
+      'cross-volume paths exist only on Windows; POSIX has a single root, so this case is not constructible here'
   },
   () => {
     const tmp = tmpDir('faif-loc-');
@@ -107,10 +107,10 @@ test(
     const file = paths.writeFrameworkLocation(project, {
       schemaVersion: 1,
       root: locator,
-      resolution: locator ? 'relative' : 'discovery-or-env',
+      resolution: locator ? 'relative' : 'discovery-or-env'
     });
     assert.equal(WINDOWS_ABSOLUTE.test(fs.readFileSync(file, 'utf8')), false);
-  },
+  }
 );
 
 test('no locator is recorded when no relative locator can be produced', () => {
@@ -123,35 +123,35 @@ test('no locator is recorded when no relative locator can be produced', () => {
   assert.equal(
     paths.relativeFrameworkLocator(shared, shared),
     null,
-    'an empty relative path must not become a locator',
+    'an empty relative path must not become a locator'
   );
   assert.equal(
     paths.relativeFrameworkLocator(shared, shared + path.sep),
     null,
-    'a self-referential path must not become a locator',
+    'a self-referential path must not become a locator'
   );
 
   const file = paths.writeFrameworkLocation(shared, {
     schemaVersion: 1,
     root: null,
     resolution: 'discovery-or-env',
-    packageName: 'frontend-ai-framework',
+    packageName: 'frontend-ai-framework'
   });
   const text = fs.readFileSync(file, 'utf8');
   assert.equal(
     paths.readFrameworkLocation(shared).root,
     null,
-    'the file must resolve to no locator',
+    'the file must resolve to no locator'
   );
   assert.equal(
     WINDOWS_ABSOLUTE.test(text),
     false,
-    'no absolute path may be persisted in place of a locator',
+    'no absolute path may be persisted in place of a locator'
   );
   assert.equal(
     text.includes(tmp),
     false,
-    'no machine-specific path may be persisted in place of a locator',
+    'no machine-specific path may be persisted in place of a locator'
   );
 });
 
@@ -164,7 +164,7 @@ test('resolveFrameworkRoot: FAIF_ROOT wins over the locator file', () => {
   paths.writeFrameworkLocation(project, {
     schemaVersion: 1,
     root: paths.relativeFrameworkLocator(project, fileFaif),
-    packageName: 'frontend-ai-framework',
+    packageName: 'frontend-ai-framework'
   });
   withEnv({ FAIF_ROOT: envFaif, FAIF_HOME: undefined }, () => {
     const resolved = paths.resolveFrameworkRoot(project);
@@ -183,7 +183,7 @@ test('resolveFrameworkRoot: relative locator file resolves and verifies', () => 
     root: paths.relativeFrameworkLocator(project, faif),
     resolution: 'relative',
     packageName: 'frontend-ai-framework',
-    version: '1.2.3',
+    version: '1.2.3'
   });
   withEnv({ FAIF_ROOT: undefined, FAIF_HOME: undefined }, () => {
     const resolved = paths.resolveFrameworkRoot(project);
@@ -201,7 +201,7 @@ test('resolveFrameworkRoot: legacy feedback.json still works as a fallback', () 
   fs.writeFileSync(
     path.join(project, '.faif', 'config', 'feedback.json'),
     JSON.stringify({ schemaVersion: 1, frameworkRoot: faif }) + '\n',
-    'utf8',
+    'utf8'
   );
   withEnv({ FAIF_ROOT: undefined, FAIF_HOME: undefined }, () => {
     const resolved = paths.resolveFrameworkRoot(project);
@@ -239,8 +239,8 @@ test('bootstrap states the framework location without machine paths', () => {
       packageName: 'frontend-ai-framework',
       version: '1.5.2',
       gitSha: 'abcdef1234',
-      locator: '../faif',
-    },
+      locator: '../faif'
+    }
   });
   assert.equal(result.created, true);
   const text = fs.readFileSync(result.file, 'utf8');
@@ -252,7 +252,7 @@ test('bootstrap states the framework location without machine paths', () => {
   assert.equal(
     WINDOWS_ABSOLUTE.test(text),
     false,
-    'bootstrap must not embed an absolute framework path',
+    'bootstrap must not embed an absolute framework path'
   );
 });
 
@@ -265,11 +265,11 @@ test('handoff contract names the framework without absolute paths', () => {
       package: 'frontend-ai-framework',
       version: '1.5.2',
       resolvedVia: 'not-configured',
-      locator: null,
+      locator: null
     },
     risk: {},
     impact: {},
-    constraints: {},
+    constraints: {}
   });
   assert.match(text, /## Framework/);
   assert.match(text, /frontend-ai-framework 1\.5\.2/);
@@ -277,7 +277,7 @@ test('handoff contract names the framework without absolute paths', () => {
   assert.equal(
     WINDOWS_ABSOLUTE.test(text),
     false,
-    'handoff must not carry an absolute framework path',
+    'handoff must not carry an absolute framework path'
   );
 });
 
@@ -295,7 +295,7 @@ test('handoff names the recorded locator without embedding the framework path', 
     .join('/');
   assert.ok(
     locator.includes(checkout.split(path.sep).slice(1).join('/')),
-    'the locator must be able to spell the checkout path',
+    'the locator must be able to spell the checkout path'
   );
 
   const text = runtime.renderHandoff({
@@ -306,16 +306,16 @@ test('handoff names the recorded locator without embedding the framework path', 
       package: 'frontend-ai-framework',
       version: '1.5.2',
       resolvedVia: 'file:framework-location.json',
-      locator,
+      locator
     },
     risk: {},
     impact: {},
-    constraints: {},
+    constraints: {}
   });
   assert.equal(
     text.includes(checkout),
     false,
-    'handoff must not embed the framework checkout path',
+    'handoff must not embed the framework checkout path'
   );
   assert.equal(text.includes(locator), false, 'handoff must not embed the locator value itself');
   assert.match(text, /file:framework-location\.json/, 'the resolution mechanism stays visible');
@@ -331,7 +331,7 @@ test('a secondary host-command agent receives FAIF_ROOT when resolvable', () => 
     schemaVersion: 1,
     root: paths.relativeFrameworkLocator(project, faif),
     resolution: 'relative',
-    packageName: 'frontend-ai-framework',
+    packageName: 'frontend-ai-framework'
   });
   withEnv({ FAIF_ROOT: undefined, FAIF_HOME: undefined }, () => {
     const result = hostAdapter.runHostAgent({
@@ -339,7 +339,7 @@ test('a secondary host-command agent receives FAIF_ROOT when resolvable', () => 
       task: 'noop',
       project: project,
       handoff: '',
-      timeoutMs: 30000,
+      timeoutMs: 30000
     });
     assert.equal(result.status, 'PASS', result.stderr);
     assert.equal(result.stdout.trim(), faif);
@@ -356,7 +356,7 @@ test('a secondary agent gets no FAIF_ROOT when nothing resolves (honest NOT CONF
       task: 'noop',
       project: project,
       handoff: '',
-      timeoutMs: 30000,
+      timeoutMs: 30000
     });
     assert.equal(result.status, 'PASS', result.stderr);
     assert.equal(result.stdout.trim(), 'unset');

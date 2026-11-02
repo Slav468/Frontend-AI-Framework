@@ -15,6 +15,6 @@ const gates = [['test'], ['validate:fast']];
 const results = gates.map(([x]) => ({ gate: x, pass: run([x]) }));
 const pass = results.every((x) => x.pass);
 console.log(
-  JSON.stringify({ schemaVersion: 1, status: pass ? 'PASS' : 'FAIL', gates: results }, null, 2),
+  JSON.stringify({ schemaVersion: 1, status: pass ? 'PASS' : 'FAIL', gates: results }, null, 2)
 );
 process.exit(pass ? 0 : 1);

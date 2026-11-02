@@ -8,7 +8,7 @@ function headings(file) {
   const text = fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
   return [...text.matchAll(/^(#{1,6})\s+.+?\s*$/gm)].map((m, i) => ({
     index: i + 1,
-    level: m[1].length,
+    level: m[1].length
   }));
 }
 const ru = headings('USAGE.md'),

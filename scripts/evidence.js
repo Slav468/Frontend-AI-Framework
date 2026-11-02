@@ -50,7 +50,7 @@ const evidenceQuality = (() => {
   // Scores verification evidence without replacing deterministic gates.
   const ROOT = path.resolve(__dirname, '..');
   const CONFIG = JSON.parse(
-    fs.readFileSync(path.join(ROOT, 'config', 'evidence-quality-v2.json'), 'utf8'),
+    fs.readFileSync(path.join(ROOT, 'config', 'evidence-quality-v2.json'), 'utf8')
   );
 
   function clamp(n) {
@@ -115,7 +115,7 @@ const evidenceQuality = (() => {
       engine: CONFIG.engine,
       score: normalized,
       level: level(normalized),
-      factors,
+      factors
     };
   }
   function main(a) {
@@ -149,11 +149,11 @@ const evidenceProvenance = (() => {
   // FAIF v2.16 — Evidence Provenance.
   // Records where evidence came from and prevents derived claims from losing their source.
   const CONFIG = JSON.parse(
-    fs.readFileSync(path.join(__dirname, '..', 'config', 'evidence-provenance-v2.json'), 'utf8'),
+    fs.readFileSync(path.join(__dirname, '..', 'config', 'evidence-provenance-v2.json'), 'utf8')
   );
   function projectOf(args) {
     return path.resolve(
-      (args.find((a) => a.startsWith('--project=')) || '').slice(10) || process.cwd(),
+      (args.find((a) => a.startsWith('--project=')) || '').slice(10) || process.cwd()
     );
   }
   function file(project) {
@@ -196,7 +196,7 @@ const evidenceProvenance = (() => {
       eventType: clip(input.eventType || ''),
       subject: clip(input.subject || ''),
       value: input.value === undefined ? null : input.value,
-      metadata: input.metadata || {},
+      metadata: input.metadata || {}
     };
     fs.mkdirSync(path.dirname(file(project)), { recursive: true });
     fs.appendFileSync(file(project), JSON.stringify(r) + '\n');
@@ -209,12 +209,12 @@ const evidenceProvenance = (() => {
       engine: CONFIG.engine,
       records: rows.length,
       byProvenance: Object.fromEntries(
-        CONFIG.provenanceTypes.map((x) => [x, rows.filter((r) => r.provenanceType === x).length]),
+        CONFIG.provenanceTypes.map((x) => [x, rows.filter((r) => r.provenanceType === x).length])
       ),
       byClaim: Object.fromEntries(
-        CONFIG.claimLevels.map((x) => [x, rows.filter((r) => r.claimLevel === x).length]),
+        CONFIG.claimLevels.map((x) => [x, rows.filter((r) => r.claimLevel === x).length])
       ),
-      derivedWithoutSource: rows.filter((r) => r.claimLevel === 'inferred' && !r.sourceId).length,
+      derivedWithoutSource: rows.filter((r) => r.claimLevel === 'inferred' && !r.sourceId).length
     };
   }
   function validate(project) {
@@ -235,7 +235,7 @@ const evidenceProvenance = (() => {
       maxRecords: CONFIG.maxRecords,
       recordsOnDisk: jsonlLineCount(file(project)),
       windowed: jsonlLineCount(file(project)) > rows.length,
-      problems,
+      problems
     };
   }
   function main(a) {
@@ -249,7 +249,7 @@ const evidenceProvenance = (() => {
         task: get('task'),
         eventType: get('event'),
         subject: get('subject'),
-        value: get('value'),
+        value: get('value')
       });
       console.log(JSON.stringify(r, null, 2));
       return;
@@ -267,12 +267,12 @@ const counterfactualValidation = (() => {
   const CONFIG = JSON.parse(
     fs.readFileSync(
       path.join(__dirname, '..', 'config', 'counterfactual-validation-v2.json'),
-      'utf8',
-    ),
+      'utf8'
+    )
   );
   function projectOf(a) {
     return path.resolve(
-      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd(),
+      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd()
     );
   }
   function file(p) {
@@ -312,7 +312,7 @@ const counterfactualValidation = (() => {
       outcome: x.outcome,
       sourceId: x.sourceId || '',
       matchedTask: x.matchedTask || x.task,
-      notes: x.notes || '',
+      notes: x.notes || ''
     };
     fs.mkdirSync(path.dirname(file(p)), { recursive: true });
     fs.appendFileSync(file(p), JSON.stringify(r) + '\n');
@@ -332,7 +332,7 @@ const counterfactualValidation = (() => {
         experiments.push({
           experimentId: id,
           status: 'INCONCLUSIVE',
-          reason: 'requires at least two explicit variants',
+          reason: 'requires at least two explicit variants'
         });
         continue;
       }
@@ -344,7 +344,7 @@ const counterfactualValidation = (() => {
         status: matched ? 'OBSERVED_DIFFERENCE' : 'INCONCLUSIVE',
         matchedTask: matched,
         difference: matched && a.outcome !== b.outcome ? { from: a.outcome, to: b.outcome } : null,
-        causalClaim: 'NONE',
+        causalClaim: 'NONE'
       });
     }
     return {
@@ -354,8 +354,8 @@ const counterfactualValidation = (() => {
       summary: {
         total: experiments.length,
         matched: experiments.filter((x) => x.status === 'OBSERVED_DIFFERENCE').length,
-        causalClaims: 0,
-      },
+        causalClaims: 0
+      }
     };
   }
   function countOnDisk(p) {
@@ -379,7 +379,7 @@ const counterfactualValidation = (() => {
     const unreadable = Math.max(0, Math.min(onDisk, CONFIG.maxExperiments) - rows.length);
     if (unreadable > 0)
       problems.push(
-        `${unreadable} of ${onDisk} counterfactual experiment line(s) are unreadable JSON`,
+        `${unreadable} of ${onDisk} counterfactual experiment line(s) are unreadable JSON`
       );
     return {
       status: problems.length ? 'FAIL' : 'PASS',
@@ -388,7 +388,7 @@ const counterfactualValidation = (() => {
       recordsOnDisk: onDisk,
       unreadableRecords: unreadable,
       windowed: onDisk > rows.length,
-      problems,
+      problems
     };
   }
   function main(a) {
@@ -405,11 +405,11 @@ const counterfactualValidation = (() => {
             outcome: get('outcome'),
             sourceId: get('source-id'),
             matchedTask: get('matched-task'),
-            notes: get('notes'),
+            notes: get('notes')
           }),
           null,
-          2,
-        ),
+          2
+        )
       );
       return;
     }
@@ -427,14 +427,14 @@ const provenanceReconciliation = (() => {
   const CONFIG = JSON.parse(
     fs.readFileSync(
       path.join(__dirname, '..', 'config', 'provenance-reconciliation-v2.json'),
-      'utf8',
-    ),
+      'utf8'
+    )
   );
   const provenance = evidenceProvenance;
   const counterfactual = counterfactualValidation;
   function projectOf(a) {
     return path.resolve(
-      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd(),
+      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd()
     );
   }
   // An unparseable event line used to be dropped here in silence, so its timestamp
@@ -493,10 +493,10 @@ const provenanceReconciliation = (() => {
         experiments: exps.length,
         knownSources: known.size,
         unresolved: unresolved.length,
-        unreadableEventLines: ev.unreadable,
+        unreadableEventLines: ev.unreadable
       },
       problems,
-      policy: { unresolved: CONFIG.unresolvedPolicy, causalClaims: 'never inferred' },
+      policy: { unresolved: CONFIG.unresolvedPolicy, causalClaims: 'never inferred' }
     };
   }
   function validate(p) {
@@ -504,7 +504,7 @@ const provenanceReconciliation = (() => {
     return {
       status: r.problems.length ? 'FAIL' : 'PASS',
       summary: r.summary,
-      problems: r.problems,
+      problems: r.problems
     };
   }
   function main(a) {
@@ -525,14 +525,14 @@ const evidenceQualityGates = (() => {
   // FAIF v2.19 — Evidence Quality Gates.
   // Combines provenance, reproducibility and outcome sufficiency into an advisory gate.
   const CONFIG = JSON.parse(
-    fs.readFileSync(path.join(__dirname, '..', 'config', 'evidence-quality-gates-v2.json'), 'utf8'),
+    fs.readFileSync(path.join(__dirname, '..', 'config', 'evidence-quality-gates-v2.json'), 'utf8')
   );
   const provenance = provenanceReconciliation;
   const reproducibility = require('./experiment').reproducibility;
   const statistics = require('./experiment').stats;
   function projectOf(a) {
     return path.resolve(
-      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd(),
+      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd()
     );
   }
   function analyse(p) {
@@ -544,19 +544,19 @@ const evidenceQualityGates = (() => {
     gates.push({
       name: 'reproducibility',
       status: rep.summary.nonReproducibleGroups ? 'WARN' : 'PASS',
-      blocking: false,
+      blocking: false
     });
     const sufficient = stats.experiments.every((e) => e.variants.every((v) => v.sufficient));
     gates.push({
       name: 'sample-sufficiency',
       status: sufficient ? 'PASS' : 'WARN',
-      blocking: false,
+      blocking: false
     });
     const unresolved = prov.summary?.unresolved || 0;
     gates.push({
       name: 'unresolved-evidence',
       status: unresolved <= CONFIG.maxUnresolved ? 'PASS' : 'FAIL',
-      blocking: unresolved > CONFIG.maxUnresolved,
+      blocking: unresolved > CONFIG.maxUnresolved
     });
     const status = gates.some((g) => g.status === 'FAIL' && g.blocking)
       ? 'FAIL'
@@ -573,10 +573,10 @@ const evidenceQualityGates = (() => {
         observations: stats.summary.observations,
         sufficientExperiments: stats.summary.sufficientExperiments,
         reproducibleGroups: rep.summary.reproducibleGroups,
-        unresolved,
+        unresolved
       },
       promotion: 'ADVISORY_ONLY',
-      causalClaim: 'NONE',
+      causalClaim: 'NONE'
     };
   }
   function validate(p) {
@@ -606,12 +606,12 @@ const evidenceRetention = (() => {
   // FAIF v2.21 — Evidence Retention / Archival Policy.
   // Computes retention recommendations. Archival mutation requires explicit approval.
   const CONFIG = JSON.parse(
-    fs.readFileSync(path.join(__dirname, '..', 'config', 'evidence-retention-v2.json'), 'utf8'),
+    fs.readFileSync(path.join(__dirname, '..', 'config', 'evidence-retention-v2.json'), 'utf8')
   );
   const execution = require('./experiment').execution;
   function projectOf(a) {
     return path.resolve(
-      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd(),
+      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd()
     );
   }
   function ageDays(at, now = Date.now()) {
@@ -644,7 +644,7 @@ const evidenceRetention = (() => {
         state,
         retention: archiveRecommended ? 'ARCHIVE_RECOMMENDED' : 'RETAIN',
         approvalRequired: archiveRecommended,
-        protectedRecent,
+        protectedRecent
       };
     });
     return {
@@ -659,10 +659,10 @@ const evidenceRetention = (() => {
         stale: items.filter((x) => x.state === 'STALE').length,
         expired: items.filter((x) => x.state === 'EXPIRED').length,
         archiveRecommended: items.filter((x) => x.state === 'ARCHIVED').length,
-        recentProtected: items.filter((x) => recentIds.has(x.id)).length,
+        recentProtected: items.filter((x) => recentIds.has(x.id)).length
       },
       mutationPolicy: CONFIG.mutationPolicy,
-      causalClaim: 'NONE',
+      causalClaim: 'NONE'
     };
   }
   function save(p, r) {
@@ -679,7 +679,7 @@ const evidenceRetention = (() => {
         (x) =>
           x.state === 'ARCHIVED' &&
           x.retention === 'ARCHIVE_RECOMMENDED' &&
-          !x.id.startsWith('archived:'),
+          !x.id.startsWith('archived:')
       )
       .map((x) => ({ ...x, state: 'ARCHIVED', archivedAt: new Date(now).toISOString() }));
     if (archived.length)
@@ -689,7 +689,7 @@ const evidenceRetention = (() => {
         type: 'ARCHIVE_APPROVAL',
         approved: true,
         items: archived,
-        causalClaim: 'NONE',
+        causalClaim: 'NONE'
       });
     return { status: 'PASS', approved: true, archived: archived.length, causalClaim: 'NONE' };
   }
@@ -729,12 +729,12 @@ const evidenceArchiveIndex = (() => {
   // FAIF v2.22 — Evidence Archive Index.
   // Indexes explicit archival approval events without deleting or rewriting evidence.
   const CONFIG = JSON.parse(
-    fs.readFileSync(path.join(__dirname, '..', 'config', 'evidence-archive-index-v2.json'), 'utf8'),
+    fs.readFileSync(path.join(__dirname, '..', 'config', 'evidence-archive-index-v2.json'), 'utf8')
   );
   const execution = require('./experiment').execution;
   function projectOf(a) {
     return path.resolve(
-      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd(),
+      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd()
     );
   }
   function retentionRows(p) {
@@ -756,7 +756,7 @@ const evidenceArchiveIndex = (() => {
   function build(p) {
     const exec = new Map(execution.read(p).map((x) => [x.id, x]));
     const events = retentionRows(p).filter(
-      (x) => x.type === 'ARCHIVE_APPROVAL' && x.approved === true,
+      (x) => x.type === 'ARCHIVE_APPROVAL' && x.approved === true
     );
     const items = [];
     const seen = new Set();
@@ -773,7 +773,7 @@ const evidenceArchiveIndex = (() => {
           approvalRecordedAt: e.generatedAt || e.at || null,
           sourceEvent: 'ARCHIVE_APPROVAL',
           executionExists: exec.has(x.id),
-          causalClaim: 'NONE',
+          causalClaim: 'NONE'
         });
       }
     }
@@ -785,10 +785,10 @@ const evidenceArchiveIndex = (() => {
       summary: {
         entries: items.length,
         validReferences: items.filter((x) => x.executionExists).length,
-        orphanReferences: items.filter((x) => !x.executionExists).length,
+        orphanReferences: items.filter((x) => !x.executionExists).length
       },
       mutationPolicy: 'INDEX_ONLY',
-      causalClaim: 'NONE',
+      causalClaim: 'NONE'
     };
   }
   function save(p, r) {
@@ -828,11 +828,11 @@ const archiveIntegrity = (() => {
   // FAIF v2.23 — Archive Integrity Checks.
   // Verifies archive-index references, source execution records and duplicate/conflicting index entries.
   const CONFIG = JSON.parse(
-    fs.readFileSync(path.join(__dirname, '..', 'config', 'archive-integrity-v2.json'), 'utf8'),
+    fs.readFileSync(path.join(__dirname, '..', 'config', 'archive-integrity-v2.json'), 'utf8')
   );
   function projectOf(a) {
     return path.resolve(
-      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd(),
+      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd()
     );
   }
   function readJsonl(p, name) {
@@ -865,7 +865,7 @@ const archiveIntegrity = (() => {
       ret = readJsonl(p, CONFIG.retentionFile);
     const onDisk = {
       execution: lineCount(p, CONFIG.executionFile),
-      index: lineCount(p, CONFIG.indexFile),
+      index: lineCount(p, CONFIG.indexFile)
     };
     const execIds = new Set(exec.map((x) => x.id));
     const approved = new Set();
@@ -902,10 +902,10 @@ const archiveIntegrity = (() => {
         checkedEntries: idx.length,
         maxRecords: CONFIG.maxRecords,
         recordsOnDisk: { execution: onDisk.execution, index: onDisk.index },
-        windowed: onDisk.execution > exec.length || onDisk.index > idx.length,
+        windowed: onDisk.execution > exec.length || onDisk.index > idx.length
       },
       problems,
-      causalClaim: 'NONE',
+      causalClaim: 'NONE'
     };
   }
   function main(a) {
@@ -939,7 +939,7 @@ const ROUTES = {
   'archive:index:save': (r) => evidenceArchiveIndex.main(['--save', ...r]),
   'archive:index:validate': (r) => evidenceArchiveIndex.main(['--validate', ...r]),
   'archive:integrity': (r) => archiveIntegrity.main(r),
-  'archive:integrity:validate': (r) => archiveIntegrity.main(['--validate', ...r]),
+  'archive:integrity:validate': (r) => archiveIntegrity.main(['--validate', ...r])
 };
 function main() {
   const [command, ...rest] = process.argv.slice(2);
@@ -947,7 +947,7 @@ function main() {
   if (!route) {
     console.log(`evidence: unknown subcommand '${command || ''}'`);
     console.log(
-      'usage: node scripts/evidence.js <' + Object.keys(ROUTES).join(' | ') + '> [--project=...]',
+      'usage: node scripts/evidence.js <' + Object.keys(ROUTES).join(' | ') + '> [--project=...]'
     );
     process.exit(1);
   }
@@ -962,5 +962,5 @@ module.exports = {
   evidenceQualityGates,
   evidenceRetention,
   evidenceArchiveIndex,
-  archiveIntegrity,
+  archiveIntegrity
 };

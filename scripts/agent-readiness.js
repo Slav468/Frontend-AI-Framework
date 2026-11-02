@@ -42,7 +42,7 @@ function checkCommand(command) {
     placeholders: {},
     executable: null,
     tokens: null,
-    errors: [],
+    errors: []
   };
   for (const placeholder of PLACEHOLDERS)
     result.placeholders[placeholder] = Boolean(command && command.includes(placeholder));
@@ -55,7 +55,7 @@ function checkCommand(command) {
       command
         .replaceAll('{task}', 'READINESS_TASK')
         .replaceAll('{project}', 'READINESS_PROJECT')
-        .replaceAll('{handoff}', 'READINESS_HANDOFF'),
+        .replaceAll('{handoff}', 'READINESS_HANDOFF')
     );
     if (!tokens.length || !tokens[0]) result.errors.push('HOST_COMMAND_EMPTY');
     else {
@@ -90,9 +90,9 @@ function assessRequestedAgent({ requestedAgent, project, registry, executionMode
         detail: {
           requested: requestedAgent,
           registered: false,
-          source: 'config/agent-registry-v1.json',
-        },
-      },
+          source: 'config/agent-registry-v1.json'
+        }
+      }
     };
   }
   const report = readinessContract.assess(
@@ -102,8 +102,8 @@ function assessRequestedAgent({ requestedAgent, project, registry, executionMode
       agent,
       agentRegistry: registry,
       selectedAgent: registry.activeAgent || null,
-      executionMode: executionMode || null,
-    },
+      executionMode: executionMode || null
+    }
   );
   const invocation = (report.checks || []).find((check) => check.id === 'invocation') || null;
   const readiness = {
@@ -113,14 +113,14 @@ function assessRequestedAgent({ requestedAgent, project, registry, executionMode
     blockers: report.blockers.map((entry) => ({
       checkId: entry.checkId,
       code: entry.code,
-      message: entry.message,
+      message: entry.message
     })),
     warnings: report.warnings.map((entry) => ({
       checkId: entry.checkId,
       code: entry.code,
-      message: entry.message,
+      message: entry.message
     })),
-    nextAction: report.nextAction,
+    nextAction: report.nextAction
   };
   return {
     agentId: report.agentId,
@@ -134,8 +134,8 @@ function assessRequestedAgent({ requestedAgent, project, registry, executionMode
     check: {
       id: 'agent-readiness-contract',
       status: report.status === 'READY' ? 'PASS' : report.status === 'WARN' ? 'WARN' : 'BLOCKED',
-      detail: readiness,
-    },
+      detail: readiness
+    }
   };
 }
 
@@ -164,51 +164,51 @@ function build(root, options = {}) {
     return {
       id,
       available: Boolean(preflight.executable(id)),
-      configured: Boolean(process.env[envName]),
+      configured: Boolean(process.env[envName])
     };
   });
   const commandChecks = () => [
     {
       id: 'safe-command-syntax',
       status: commandCheck.safeSyntax ? 'PASS' : 'BLOCKED',
-      detail: { errors: commandCheck.errors },
+      detail: { errors: commandCheck.errors }
     },
     {
       id: 'task-placeholder',
       status: commandCheck.placeholders['{task}'] ? 'PASS' : 'WARN',
-      detail: { present: commandCheck.placeholders['{task}'] },
+      detail: { present: commandCheck.placeholders['{task}'] }
     },
     {
       id: 'project-placeholder',
       status: commandCheck.placeholders['{project}'] ? 'PASS' : 'WARN',
-      detail: { present: commandCheck.placeholders['{project}'] },
+      detail: { present: commandCheck.placeholders['{project}'] }
     },
     {
       id: 'handoff-placeholder',
       status: commandCheck.placeholders['{handoff}'] ? 'PASS' : 'WARN',
-      detail: { present: commandCheck.placeholders['{handoff}'] },
-    },
+      detail: { present: commandCheck.placeholders['{handoff}'] }
+    }
   ];
   const checks = [
     {
       id: 'project',
       status: projectCheck.exists && projectCheck.directory ? 'PASS' : 'BLOCKED',
-      detail: projectCheck,
-    },
+      detail: projectCheck
+    }
   ];
   if (scoped) checks.push(scoped.check);
   if (scoped && scoped.registered) {
     checks.push({
       id: 'execution-mode',
       status: 'PASS',
-      detail: { adapterId: scoped.adapterId, executionMode: scoped.executionMode, commandRequired },
+      detail: { adapterId: scoped.adapterId, executionMode: scoped.executionMode, commandRequired }
     });
   }
   if (commandRequired) {
     checks.push({
       id: 'host-command',
       status: commandCheck.configured ? 'PASS' : 'BLOCKED',
-      detail: commandCheck,
+      detail: commandCheck
     });
     checks.push(...commandChecks());
   } else {
@@ -219,15 +219,15 @@ function build(root, options = {}) {
         configured: commandCheck.configured,
         required: false,
         executionMode: scoped.executionMode,
-        reason: 'handoff mode does not require a host-owned command',
-      },
+        reason: 'handoff mode does not require a host-owned command'
+      }
     });
     if (commandCheck.configured) checks.push(...commandChecks());
   }
   checks.push({
     id: 'agent-selection',
     status: selected.selected ? (selected.available === false ? 'BLOCKED' : 'PASS') : 'BLOCKED',
-    detail: selection.explain(selected),
+    detail: selection.explain(selected)
   });
   const blocking = checks.filter((x) => x.status === 'BLOCKED').map((x) => x.id);
   const status = blocking.length
@@ -248,20 +248,20 @@ function build(root, options = {}) {
     providerCandidates,
     agent: scoped
       ? {
-          id: scoped.agentId,
-          registered: scoped.registered,
-          adapterId: scoped.adapterId,
-          executionMode: scoped.executionMode,
-          commandRequired,
-        }
+        id: scoped.agentId,
+        registered: scoped.registered,
+        adapterId: scoped.adapterId,
+        executionMode: scoped.executionMode,
+        commandRequired
+      }
       : null,
     agentReadiness:
       scoped && scoped.readiness
         ? {
-            readinessId: scoped.readiness.readinessId,
-            status: scoped.readiness.status,
-            ready: scoped.readiness.ready,
-          }
+          readinessId: scoped.readiness.readinessId,
+          status: scoped.readiness.status,
+          ready: scoped.readiness.ready
+        }
         : null,
     checks,
     blockingChecks: blocking,
@@ -272,7 +272,7 @@ function build(root, options = {}) {
           : 'Run a real E2E with the selected host agent.'
         : handoffReady
           ? 'Resolve the blocking readiness codes reported by the agent readiness contract.'
-          : 'Configure a host-owned agent command and rerun readiness.',
+          : 'Configure a host-owned agent command and rerun readiness.'
   };
 }
 
@@ -282,7 +282,7 @@ if (require.main === module) {
     project: arg('--project', root),
     command: arg('--command'),
     agent: arg('--agent'),
-    executionMode: arg('--execution-mode'),
+    executionMode: arg('--execution-mode')
   });
   console.log(JSON.stringify(result, null, 2));
   process.exitCode = result.status === 'READY' ? 0 : 2;
@@ -294,5 +294,5 @@ module.exports = {
   PROVIDERS,
   assessRequestedAgent,
   checkCommand,
-  build,
+  build
 };

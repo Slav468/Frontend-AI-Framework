@@ -42,33 +42,33 @@ const ORPHAN_ALLOWLIST = new Map([
   // ---- anthropic ----
   [
     'anthropic/anthropic-prompt-engineering',
-    'explicit invocation only — Claude prompt engineering patterns',
+    'explicit invocation only — Claude prompt engineering patterns'
   ],
   [
     'anthropic/anthropic-streaming',
-    'explicit invocation only — Claude streaming response patterns',
+    'explicit invocation only — Claude streaming response patterns'
   ],
 
   // ---- api ----
   ['api/mcp-builder', 'explicit invocation only — MCP server tooling and scaffolding'],
   [
     'api/supabase-postgres-best-practices',
-    'explicit invocation only — Supabase/Postgres security and schema patterns',
+    'explicit invocation only — Supabase/Postgres security and schema patterns'
   ],
 
   // ---- architecture ----
   ['architecture/codebase-design', 'explicit invocation only — codebase architecture evaluation'],
   [
     'architecture/domain-modeling',
-    'explicit invocation only — domain modeling and bounded contexts',
+    'explicit invocation only — domain modeling and bounded contexts'
   ],
   [
     'architecture/implement',
-    'explicit invocation only — implementation planning from design specs',
+    'explicit invocation only — implementation planning from design specs'
   ],
   [
     'architecture/improve-codebase-architecture',
-    'explicit invocation only — architecture refactoring guidance',
+    'explicit invocation only — architecture refactoring guidance'
   ],
 
   // ---- automation ----
@@ -76,7 +76,7 @@ const ORPHAN_ALLOWLIST = new Map([
   ['automation/browser-use-qa', 'explicit invocation only — browser-use QA and testing workflows'],
   [
     'automation/dispatching-parallel-agents',
-    'explicit invocation only — parallel agent dispatch orchestration',
+    'explicit invocation only — parallel agent dispatch orchestration'
   ],
   ['automation/executing-plans', 'explicit invocation only — plan-to-execution workflows'],
   ['automation/find-skills', 'explicit invocation only — skill discovery automation'],
@@ -88,7 +88,7 @@ const ORPHAN_ALLOWLIST = new Map([
   ['automation/skill-creator', 'explicit invocation only — custom skill creation tooling'],
   [
     'automation/subagent-driven-development',
-    'explicit invocation only — subagent-driven development patterns',
+    'explicit invocation only — subagent-driven development patterns'
   ],
 
   // ---- behavior ----
@@ -109,7 +109,7 @@ const ORPHAN_ALLOWLIST = new Map([
   ['debugging/diagnosing-bugs', 'explicit invocation only — bug diagnosis methodology'],
   [
     'debugging/diagnosing-superpowers',
-    'explicit invocation only — debugging capability assessment',
+    'explicit invocation only — debugging capability assessment'
   ],
   ['debugging/systematic-debugging', 'explicit invocation only — systematic debugging process'],
 
@@ -122,7 +122,7 @@ const ORPHAN_ALLOWLIST = new Map([
   ['design/ui-ux-pro-max', 'explicit invocation only — advanced UI/UX design patterns'],
   [
     'design/web-design-guidelines',
-    'explicit invocation only — web design standards and conventions',
+    'explicit invocation only — web design standards and conventions'
   ],
 
   // ---- documents ----
@@ -151,7 +151,7 @@ const ORPHAN_ALLOWLIST = new Map([
   // ---- planning ----
   [
     'planning/finishing-a-development-branch',
-    'explicit invocation only — branch completion checklist',
+    'explicit invocation only — branch completion checklist'
   ],
   ['planning/wayfinder', 'explicit invocation only — project navigation and orientation'],
   ['planning/writing-plans', 'explicit invocation only — development plan authoring'],
@@ -162,7 +162,7 @@ const ORPHAN_ALLOWLIST = new Map([
   // ---- quality ----
   [
     'quality/verification-before-completion',
-    'explicit invocation only — pre-completion quality gates',
+    'explicit invocation only — pre-completion quality gates'
   ],
 
   // ---- seo ----
@@ -180,7 +180,7 @@ const ORPHAN_ALLOWLIST = new Map([
   // ---- testing ----
   [
     'testing/verification-before-completion',
-    'explicit invocation only — testing verification gates',
+    'explicit invocation only — testing verification gates'
   ],
   ['testing/webapp-testing', 'explicit invocation only — web application testing methodology'],
 
@@ -189,7 +189,7 @@ const ORPHAN_ALLOWLIST = new Map([
   ['ui/image-to-code', 'explicit invocation only — screenshot/image to code conversion'],
   ['ui/impeccable', 'explicit invocation only — impeccable UI component patterns'],
   ['ui/shadcn-migrate-radix-to-base', 'explicit invocation only — Radix to shadcn/ui migration'],
-  ['ui/theme-factory', 'explicit invocation only — theme token and CSS variable generation'],
+  ['ui/theme-factory', 'explicit invocation only — theme token and CSS variable generation']
 ]);
 
 const layouts = {
@@ -202,7 +202,7 @@ const layouts = {
     personas: ['personas'],
     workflows: ['workflows'],
     commands: ['commands'],
-    playbooks: ['playbooks'],
+    playbooks: ['playbooks']
   },
   cline: {
     policies: ['rules/policies'],
@@ -213,8 +213,8 @@ const layouts = {
     personas: ['personas'],
     workflows: ['workflows'],
     commands: ['prompts/commands'],
-    playbooks: ['playbooks'],
-  },
+    playbooks: ['playbooks']
+  }
 };
 
 function walk(dir, arr, rootDir, ext = '.md') {
@@ -231,14 +231,14 @@ function walk(dir, arr, rootDir, ext = '.md') {
 const skills = [];
 walk(path.join(root, 'skills'), skills, path.join(root, 'skills'));
 const skillSet = new Set(
-  skills.filter((f) => !SKILLS_META.has(f)).map((f) => f.replace(/\.md$/, '')),
+  skills.filter((f) => !SKILLS_META.has(f)).map((f) => f.replace(/\.md$/, ''))
 );
 
 const PLAYBOOKS_META = new Set(['README.md']);
 const playbookFiles = [];
 walk(path.join(root, 'playbooks'), playbookFiles, path.join(root, 'playbooks'));
 const playbookSet = new Set(
-  playbookFiles.filter((f) => !PLAYBOOKS_META.has(f)).map((f) => f.replace(/\.md$/, '')),
+  playbookFiles.filter((f) => !PLAYBOOKS_META.has(f)).map((f) => f.replace(/\.md$/, ''))
 );
 
 const triggers = fs
@@ -289,7 +289,7 @@ const PLAYBOOK_ALLOWLIST = new Map([
 // is dead weight: the agent can never adopt it.
 const personaAllowlist = new Map([
   // persona (no ext) -> why it may stay unreachable by triggers
-  ['figma-implementation-specialist', 'explicit invocation only (design-to-code tasks)'],
+  ['figma-implementation-specialist', 'explicit invocation only (design-to-code tasks)']
 ]);
 
 function parsePersonaRefs(yaml) {
@@ -354,10 +354,10 @@ const unowned = [...skillSet].filter((s) => !owned.has(s)).sort();
 // ---------------------------------------------------------------- report
 
 console.log(
-  `coverage: ${skillSet.size} skills, ${triggers.length} triggers, ${personaFiles.length} personas`,
+  `coverage: ${skillSet.size} skills, ${triggers.length} triggers, ${personaFiles.length} personas`
 );
 console.log(
-  `reachability: ${skillSet.size - orphans.length}/${skillSet.size} skills wired to triggers`,
+  `reachability: ${skillSet.size - orphans.length}/${skillSet.size} skills wired to triggers`
 );
 if (orphans.length) {
   console.log(`ORPHAN SKILLS (${orphans.length}) — not loadable by any trigger:`);
@@ -368,13 +368,13 @@ if (orphans.length) {
 
 const badPersonas = unreachablePersonas.filter((p) => !personaAllowlist.has(p));
 console.log(
-  `persona reachability: ${personaFiles.length - unreachablePersonas.length}/${personaFiles.length} personas wired to triggers/default`,
+  `persona reachability: ${personaFiles.length - unreachablePersonas.length}/${personaFiles.length} personas wired to triggers/default`
 );
 if (unreachablePersonas.length) {
   console.log(`UNREACHABLE PERSONAS (${unreachablePersonas.length}):`);
   for (const p of unreachablePersonas) {
     console.log(
-      `  - ${p}${personaAllowlist.has(p) ? ` (allowed: ${personaAllowlist.get(p)})` : ''}`,
+      `  - ${p}${personaAllowlist.has(p) ? ` (allowed: ${personaAllowlist.get(p)})` : ''}`
     );
   }
 } else {
@@ -382,18 +382,18 @@ if (unreachablePersonas.length) {
 }
 
 console.log(
-  `persona ownership (info): ${skillSet.size - unowned.length}/${skillSet.size} skills in some persona's primary kit`,
+  `persona ownership (info): ${skillSet.size - unowned.length}/${skillSet.size} skills in some persona's primary kit`
 );
 
 const badPlaybookOrphans = playbookOrphans.filter((p) => !PLAYBOOK_ALLOWLIST.has(p));
 console.log(
-  `playbook reachability: ${playbookSet.size - playbookOrphans.length}/${playbookSet.size} playbooks wired to triggers`,
+  `playbook reachability: ${playbookSet.size - playbookOrphans.length}/${playbookSet.size} playbooks wired to triggers`
 );
 if (playbookOrphans.length) {
   console.log(`ORPHAN PLAYBOOKS (${playbookOrphans.length}) — not loadable by any trigger:`);
   for (const o of playbookOrphans) {
     console.log(
-      `  - ${o}${PLAYBOOK_ALLOWLIST.has(o) ? ` (allowed: ${PLAYBOOK_ALLOWLIST.get(o)})` : ''}`,
+      `  - ${o}${PLAYBOOK_ALLOWLIST.has(o) ? ` (allowed: ${PLAYBOOK_ALLOWLIST.get(o)})` : ''}`
     );
   }
 } else {
@@ -414,7 +414,7 @@ const refCorpusDirs = [
   'rules',
   'standards',
   'docs',
-  'scripts',
+  'scripts'
 ];
 let corpusText = '';
 for (const d of refCorpusDirs) {
@@ -429,23 +429,23 @@ walk(path.join(root, 'templates'), templateFiles, path.join(root, 'templates'));
 const unreferencedTemplates = templateFiles
   .filter((f) => path.basename(f) !== 'README.md')
   .map((f) =>
-    path.relative(path.join(root, 'templates'), f).replace(/\\/g, '/').replace(/\.md$/, ''),
+    path.relative(path.join(root, 'templates'), f).replace(/\\/g, '/').replace(/\.md$/, '')
   )
   .filter((t) => {
     const base = t.split('/').pop();
     // The dir prefix is optional: templates are also referenced by bare
     // basename ("project-health.md") or via path.join("templates", …) in scripts.
     return !new RegExp(
-      '(templates/)?([a-z0-9-]+/)*' + base.replace(/[-]/g, '\\-') + '(\\.md)?\\b',
+      '(templates/)?([a-z0-9-]+/)*' + base.replace(/[-]/g, '\\-') + '(\\.md)?\\b'
     ).test(corpusText);
   })
   .sort();
 console.log(
-  `template references (info): ${templateFiles.length - unreferencedTemplates.length - 1}/${templateFiles.length - 1} templates mentioned somewhere`,
+  `template references (info): ${templateFiles.length - unreferencedTemplates.length - 1}/${templateFiles.length - 1} templates mentioned somewhere`
 );
 if (unreferencedTemplates.length) {
   console.log(
-    `UNREFERENCED TEMPLATES (${unreferencedTemplates.length}) — likely duplicates/dead scaffolding:`,
+    `UNREFERENCED TEMPLATES (${unreferencedTemplates.length}) — likely duplicates/dead scaffolding:`
   );
   for (const t of unreferencedTemplates) console.log('  - templates/' + t);
 }
@@ -460,20 +460,20 @@ for (const r of rows) {
   else if (ratio >= BUDGET_WARNING_RATIO) warnings.push(r);
   const parts = Object.entries(r.counts).map(([k, v]) => `${k}:${v}`);
   console.log(
-    `  ${r.name.padEnd(16)} ${String(r.tokens).padStart(6)}/${r.budget}${flag}  [${parts.join(' ')}]`,
+    `  ${r.name.padEnd(16)} ${String(r.tokens).padStart(6)}/${r.budget}${flag}  [${parts.join(' ')}]`
   );
 }
 if (warnings.length)
   console.log(
-    `\nBUDGET WARNINGS (${warnings.length}) — triggers at or above ${Math.round(BUDGET_WARNING_RATIO * 100)}% of budget:`,
+    `\nBUDGET WARNINGS (${warnings.length}) — triggers at or above ${Math.round(BUDGET_WARNING_RATIO * 100)}% of budget:`
   );
 for (const r of warnings)
   console.log(
-    `  - ${r.name}: ${r.tokens}/${r.budget} (${Math.round((r.tokens / r.budget) * 100)}%)`,
+    `  - ${r.name}: ${r.tokens}/${r.budget} (${Math.round((r.tokens / r.budget) * 100)}%)`
   );
 if (over.length)
   console.log(
-    `\nOVER-BUDGET TRIGGERS (${over.length}) — raise the default or add '# budget:' to the yaml.`,
+    `\nOVER-BUDGET TRIGGERS (${over.length}) — raise the default or add '# budget:' to the yaml.`
   );
 
 // ---------------------------------------------------------------- gate
@@ -483,7 +483,7 @@ if (process.argv.includes('--check')) {
   let fail = false;
   if (badOrphans.length) {
     console.error(
-      `\nFAIL: ${badOrphans.length} orphan skill(s) not allowlisted — wire them into a trigger or add a reason to ORPHAN_ALLOWLIST.`,
+      `\nFAIL: ${badOrphans.length} orphan skill(s) not allowlisted — wire them into a trigger or add a reason to ORPHAN_ALLOWLIST.`
     );
     badOrphans.forEach((o) => console.error('  - ' + o));
     fail = true;
@@ -494,14 +494,14 @@ if (process.argv.includes('--check')) {
   }
   if (badPersonas.length) {
     console.error(
-      `\nFAIL: ${badPersonas.length} unreachable persona(s) not allowlisted — wire into a trigger, document as default in INDEX.md, or add a reason to personaAllowlist.`,
+      `\nFAIL: ${badPersonas.length} unreachable persona(s) not allowlisted — wire into a trigger, document as default in INDEX.md, or add a reason to personaAllowlist.`
     );
     badPersonas.forEach((p) => console.error('  - ' + p));
     fail = true;
   }
   if (badPlaybookOrphans.length) {
     console.error(
-      `\nFAIL: ${badPlaybookOrphans.length} orphan playbook(s) not allowlisted — wire them into a trigger's playbooks: section or add a reason to PLAYBOOK_ALLOWLIST.`,
+      `\nFAIL: ${badPlaybookOrphans.length} orphan playbook(s) not allowlisted — wire them into a trigger's playbooks: section or add a reason to PLAYBOOK_ALLOWLIST.`
     );
     badPlaybookOrphans.forEach((p) => console.error('  - ' + p));
     fail = true;

@@ -20,11 +20,11 @@ function buildPlaybook(fmBlock, name) {
   const sc = SCENARIOS[name] || {
     purpose: `Deliver the **${name}** scenario end-to-end within the project's conventions.`,
     specifics: [
-      "Map the scenario's data model and key user flows before implementation.",
+      'Map the scenario\'s data model and key user flows before implementation.',
       'Define the async states (loading/empty/error/success) for each view.',
-      'Reuse project components/services from the design system layer.',
+      'Reuse project components/services from the design system layer.'
     ],
-    pitfalls: ['Skipping the discovery step and building the wrong abstraction.'],
+    pitfalls: ['Skipping the discovery step and building the wrong abstraction.']
   };
   const title = name.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
   const fm = fmBlock || `name: ${title}\ntype: playbook`;
@@ -40,7 +40,7 @@ function buildPlaybook(fmBlock, name) {
     sc.purpose,
     '',
     '## Scenario specifics',
-    '',
+    ''
   ];
   sc.specifics.forEach((s) => lines.push(`- ${s}`));
   lines.push('', '## Common pitfalls', '');
@@ -53,8 +53,8 @@ function buildPlaybook(fmBlock, name) {
     '',
     '## Done-when',
     '',
-    "- The scenario works end-to-end, follows project architecture, passes the project's validation and has no known blocking regressions.",
-    '',
+    '- The scenario works end-to-end, follows project architecture, passes the project\'s validation and has no known blocking regressions.',
+    ''
   );
   return lines.join('\n');
 }

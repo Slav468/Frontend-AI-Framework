@@ -10,7 +10,7 @@ const skillsDir = path.join(root, 'skills');
 const REQUIRED = [
   ['## When To Use', /## When To Use/],
   ['## Checkpoints-or-equivalent', /## (Checkpoints|Correctness checklist|Verification)/],
-  ['## Done-when', /## Done-when/],
+  ['## Done-when', /## Done-when/]
 ];
 
 const bad = [];
@@ -34,5 +34,5 @@ if (bad.length) {
   process.exit(1);
 }
 console.log(
-  `OK: ${total} skills carry every CONTRACT section (When To Use, checkpoints, Done-when).`,
+  `OK: ${total} skills carry every CONTRACT section (When To Use, checkpoints, Done-when).`
 );

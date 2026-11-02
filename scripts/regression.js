@@ -34,7 +34,7 @@ const regressionRegistry = (() => {
 
   const ROOT = path.resolve(__dirname, '..');
   const CONFIG = JSON.parse(
-    fs.readFileSync(path.join(ROOT, 'config', 'regression-registry-v2.json'), 'utf8'),
+    fs.readFileSync(path.join(ROOT, 'config', 'regression-registry-v2.json'), 'utf8')
   );
 
   function norm(s) {
@@ -105,7 +105,7 @@ const regressionRegistry = (() => {
   }
   function extractIssueRecords(root) {
     return [...readMemory(root), ...readCandidates(root)].filter((r) =>
-      ['lesson', 'known-issue'].includes(r.frontmatter.type),
+      ['lesson', 'known-issue'].includes(r.frontmatter.type)
     );
   }
   function classifyProfile(record) {
@@ -118,7 +118,7 @@ const regressionRegistry = (() => {
       ['ui', /component|button|modal|dropdown|render|visual|accessib/],
       ['state', /state|zustand|redux|context|store|query cache/],
       ['api', /api|fetch|request|endpoint|graphql|mutation/],
-      ['styling', /css|scss|style|tailwind|responsive|layout/],
+      ['styling', /css|scss|style|tailwind|responsive|layout/]
     ];
     for (const [name, re] of map) if (re.test(hay)) profiles.push(name);
     return profiles.length ? profiles : ['regression'];
@@ -135,7 +135,7 @@ const regressionRegistry = (() => {
         sources: [],
         profiles: new Set(),
         confidence: 'medium',
-        priority: 'medium',
+        priority: 'medium'
       };
       row.occurrences++;
       row.sources.push(path.relative(root, r.file));
@@ -152,7 +152,7 @@ const regressionRegistry = (() => {
       recurring: r.occurrences >= CONFIG.recurrenceThreshold,
       targetedValidation: [...r.profiles]
         .flatMap((p) => CONFIG.validationProfiles[p] || [])
-        .filter((x, i, a) => a.indexOf(x) === i),
+        .filter((x, i, a) => a.indexOf(x) === i)
     }));
     const conflicts = detectConflicts(root);
     return {
@@ -166,26 +166,26 @@ const regressionRegistry = (() => {
         recurring: regressions.filter((x) => x.recurring).length,
         conflicts: conflicts.length,
         targetedProfiles: [
-          ...new Set(regressions.filter((x) => x.recurring).flatMap((x) => x.profiles)),
-        ].slice(0, CONFIG.maxProfiles),
-      },
+          ...new Set(regressions.filter((x) => x.recurring).flatMap((x) => x.profiles))
+        ].slice(0, CONFIG.maxProfiles)
+      }
     };
   }
   function decisionRecords(root) {
     return readMemory(root).filter(
-      (r) => r.frontmatter.type === 'decision' && r.frontmatter.status === 'active',
+      (r) => r.frontmatter.type === 'decision' && r.frontmatter.status === 'active'
     );
   }
   function decisionSimilarity(a, b) {
     const aw = new Set(
       (`${a.title} ${a.text}`.toLowerCase().match(/[a-z0-9а-яё]{4,}/gi) || []).filter(
-        (x) => !['decision', 'candidate', 'project', 'status', 'accepted', 'active'].includes(x),
-      ),
+        (x) => !['decision', 'candidate', 'project', 'status', 'accepted', 'active'].includes(x)
+      )
     );
     const bw = new Set(
       (`${b.title} ${b.text}`.toLowerCase().match(/[a-z0-9а-яё]{4,}/gi) || []).filter(
-        (x) => !['decision', 'candidate', 'project', 'status', 'accepted', 'active'].includes(x),
-      ),
+        (x) => !['decision', 'candidate', 'project', 'status', 'accepted', 'active'].includes(x)
+      )
     );
     const common = [...aw].filter((x) => bw.has(x));
     return common.length / Math.max(1, Math.min(aw.size || 1, bw.size || 1));
@@ -193,7 +193,7 @@ const regressionRegistry = (() => {
   function detectConflicts(root) {
     const decisions = decisionRecords(root);
     const candidates = readCandidates(root).filter((r) =>
-      ['decision', 'constraint'].includes(r.frontmatter.type),
+      ['decision', 'constraint'].includes(r.frontmatter.type)
     );
     const all = [...decisions, ...candidates];
     const out = [];
@@ -212,7 +212,7 @@ const regressionRegistry = (() => {
             left: path.relative(root, a.file),
             right: path.relative(root, b.file),
             similarity: Number(sim.toFixed(2)),
-            reason: 'overlapping decision/constraint evidence requires reconciliation',
+            reason: 'overlapping decision/constraint evidence requires reconciliation'
           });
         }
       }
@@ -234,14 +234,14 @@ const regressionRegistry = (() => {
         adrs.find((a) => a.title.toLowerCase() === d.title.toLowerCase());
       const inIndex = new RegExp(
         `\\[[^\\]]*${d.title.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')}[^\\]]*\\]`,
-        'i',
+        'i'
       ).test(adrIndex);
       rows.push({
         decision: path.relative(root, d.file),
         title: d.title,
         adr: existing ? path.relative(root, existing.file) : null,
         indexed: Boolean(existing && inIndex),
-        action: existing ? 'verify-index' : 'create-adr',
+        action: existing ? 'verify-index' : 'create-adr'
       });
     }
     const conflicts = detectConflicts(root);
@@ -251,7 +251,7 @@ const regressionRegistry = (() => {
         engine: CONFIG.engine,
         decisions: rows,
         applied: false,
-        blockedByConflicts: conflicts,
+        blockedByConflicts: conflicts
       };
     if (opts.apply) {
       const adrDir = path.join(root, CONFIG.adrRoot);
@@ -277,7 +277,7 @@ const regressionRegistry = (() => {
       schemaVersion: 1,
       engine: CONFIG.engine,
       decisions: rows,
-      applied: Boolean(opts.apply),
+      applied: Boolean(opts.apply)
     };
   }
   function extractDecision(text) {
@@ -295,7 +295,7 @@ const regressionRegistry = (() => {
       ? fs.readFileSync(file, 'utf8')
       : '# Architectural Decision Records\n\n## Index\n\n| # | Title | Status |\n| --- | --- | --- |\n';
     for (const row of rows.filter(
-      (r) => r.adr && (r.action === 'created' || r.action === 'verify-index'),
+      (r) => r.adr && (r.action === 'created' || r.action === 'verify-index')
     )) {
       const base = path.basename(row.adr);
       const num = base.slice(0, 3);
@@ -345,7 +345,7 @@ const regressionRegistry = (() => {
       return;
     }
     throw new Error(
-      'Usage: regression.js <build|reconcile|validate> [--project=dir] [--save|--apply]',
+      'Usage: regression.js <build|reconcile|validate> [--project=dir] [--save|--apply]'
     );
   }
   return { main, buildRegistry, detectConflicts, reconcile, validate, classifyProfile };
@@ -361,7 +361,7 @@ const regressionTestSynthesis = (() => {
   const crypto = require('crypto');
   const ROOT = path.resolve(__dirname, '..');
   const CONFIG = JSON.parse(
-    fs.readFileSync(path.join(ROOT, 'config', 'regression-test-synthesis-v2.json'), 'utf8'),
+    fs.readFileSync(path.join(ROOT, 'config', 'regression-test-synthesis-v2.json'), 'utf8')
   );
   const registry = regressionRegistry;
   function hash(s) {
@@ -371,7 +371,7 @@ const regressionTestSynthesis = (() => {
     const reg = registry.buildRegistry(root);
     const candidates = [];
     for (const r of reg.regressions.filter(
-      (x) => x.recurring && x.occurrences >= CONFIG.minRegressionOccurrences,
+      (x) => x.recurring && x.occurrences >= CONFIG.minRegressionOccurrences
     )) {
       const text = `${r.title} ${r.sources.join(' ')}`.toLowerCase();
       const signals = [];
@@ -393,8 +393,8 @@ const regressionTestSynthesis = (() => {
           given: `Existing behavior implicated by ${r.title}`,
           when: 'Reproduce the recorded regression condition',
           then: 'Assert the expected stable behavior and preserve the regression boundary',
-          scope: 'focused regression test near the affected feature',
-        },
+          scope: 'focused regression test near the affected feature'
+        }
       });
     }
     return {
@@ -405,8 +405,8 @@ const regressionTestSynthesis = (() => {
       summary: {
         recurringRegressions: reg.regressions.filter((x) => x.recurring).length,
         candidates: candidates.length,
-        testsActuallyAdded: 0,
-      },
+        testsActuallyAdded: 0
+      }
     };
   }
   function save(root, report) {
@@ -429,7 +429,7 @@ const regressionTestSynthesis = (() => {
   function main() {
     const args = process.argv.slice(2);
     const root = path.resolve(
-      (args.find((a) => a.startsWith('--project=')) || '').slice(10) || process.cwd(),
+      (args.find((a) => a.startsWith('--project=')) || '').slice(10) || process.cwd()
     );
     const r = build(root);
     if (args.includes('--save')) save(root, r);
@@ -454,7 +454,7 @@ const ROUTES = {
   'decision:reconcile:apply': regressionRegistry,
   'test-synthesis:build': regressionTestSynthesis,
   'test-synthesis:save': regressionTestSynthesis,
-  'test-synthesis:validate': regressionTestSynthesis,
+  'test-synthesis:validate': regressionTestSynthesis
 };
 
 function main(argv) {
@@ -484,5 +484,5 @@ module.exports = {
   regressionRegistry,
   regressionTestSynthesis,
   ROUTES,
-  main,
+  main
 };

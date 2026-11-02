@@ -56,7 +56,7 @@ test('run-tests.js entry point: every test module parses cleanly', () => {
   for (const entry of fs.readdirSync(MODULES)) {
     if (!entry.endsWith('.test.js')) continue;
     const r = spawnSync(process.execPath, ['--check', path.join(MODULES, entry)], {
-      encoding: 'utf8',
+      encoding: 'utf8'
     });
     assert.equal(r.status, 0, `parse failed: ${entry}\n${r.stderr}`);
   }

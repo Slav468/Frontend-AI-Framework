@@ -82,11 +82,11 @@ function init() {
 
 function validate() {
   const files = walk(MEMORY_ROOT).filter(
-    (file) => path.basename(file).toLowerCase() !== 'readme.md',
+    (file) => path.basename(file).toLowerCase() !== 'readme.md'
   );
   const records = files.map(parseRecord);
   const errors = records.flatMap((r) =>
-    r.errors.map((e) => `${path.relative(ROOT, r.file)}: ${e}`),
+    r.errors.map((e) => `${path.relative(ROOT, r.file)}: ${e}`)
   );
   if (errors.length) {
     console.error(errors.join('\n'));
@@ -116,12 +116,12 @@ function query(args) {
   const clean = results.map(({ file, body, ...r }) => ({
     file: path.relative(ROOT, file),
     ...r,
-    excerpt: body.replace(/\s+/g, ' ').slice(0, 220),
+    excerpt: body.replace(/\s+/g, ' ').slice(0, 220)
   }));
   if (json) console.log(JSON.stringify(clean, null, 2));
   else
     clean.forEach((r, i) =>
-      console.log(`${i + 1}. ${r.id} [${r.type}/${r.scope}] score=${r.score}\n   ${r.excerpt}`),
+      console.log(`${i + 1}. ${r.id} [${r.type}/${r.scope}] score=${r.score}\n   ${r.excerpt}`)
     );
 }
 

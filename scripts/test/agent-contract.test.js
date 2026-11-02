@@ -28,12 +28,12 @@ function writeRegistry(root, agents) {
     fallbackPolicy: {
       enabled: true,
       requireExplicitCommand: true,
-      statusesAllowed: ['healthy', 'unknown'],
-    },
+      statusesAllowed: ['healthy', 'unknown']
+    }
   };
   fs.writeFileSync(
     path.join(root, 'config', 'agent-registry-v1.json'),
-    `${JSON.stringify(value, null, 2)}\n`,
+    `${JSON.stringify(value, null, 2)}\n`
   );
 }
 
@@ -47,15 +47,15 @@ function agent(id, options = {}) {
     ...options,
     health: {
       status:
-        typeof options.health === 'string' ? options.health : options.health?.status || 'unknown',
-    },
+        typeof options.health === 'string' ? options.health : options.health?.status || 'unknown'
+    }
   };
 }
 
 function runCli(args, cwd = ROOT) {
   return spawnSync(process.execPath, [path.join(SCRIPTS, 'faif-cli.js'), ...args], {
     cwd,
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
 }
 
@@ -75,14 +75,14 @@ test('agent contract creates a complete version 1 descriptor', () => {
     configuration: {
       globalConfigId: 'fixture-global',
       projectConfigId: 'fixture-project',
-      precedence: ['project', 'global'],
+      precedence: ['project', 'global']
     },
     installation: { installerId: 'fixture-installer', scopes: ['project'] },
     health: {
       preflightId: 'fixture-preflight',
       readinessId: 'fixture-readiness',
-      doctorId: 'fixture-doctor',
-    },
+      doctorId: 'fixture-doctor'
+    }
   });
 
   assert.equal(contract.CONTRACT_VERSION, 1);
@@ -109,15 +109,15 @@ test('existing registry projects to descriptors without losing registry fields',
       configuration: {
         globalConfigId: 'cline-global',
         projectConfigId: 'cline-project',
-        precedence: ['project', 'global'],
+        precedence: ['project', 'global']
       },
       installation: { installerId: 'cline-installer', scopes: ['project'] },
       health: {
         preflightId: 'cline-preflight',
         readinessId: 'cline-readiness',
-        doctorId: 'cline-doctor',
-      },
-    }),
+        doctorId: 'cline-doctor'
+      }
+    })
   ]);
   const registry = registryModule.build(root, []);
   const projected = contract.projectRegistry(registry);
@@ -132,7 +132,7 @@ test('existing registry projects to descriptors without losing registry fields',
   assert.equal(contract.projectDescriptor(registry, 'cline').identity.name, 'Cline');
   assert.throws(
     () => contract.projectDescriptor(registry, 'missing'),
-    (error) => error.code === 'AGENT_UNKNOWN',
+    (error) => error.code === 'AGENT_UNKNOWN'
   );
 });
 
@@ -150,13 +150,13 @@ test('explicit active agent state is isolated between projects', () => {
 test('explicit project selection has priority over legacy deterministic scoring', () => {
   const root = makeProject([
     agent('cline', { role: 'secondary', health: 'unknown' }),
-    agent('copilot', { role: 'primary', health: 'healthy' }),
+    agent('copilot', { role: 'primary', health: 'healthy' })
   ]);
   const legacy = selection.select(
     registryModule.build(root, []),
     'implement',
     null,
-    selection.loadPolicy(root),
+    selection.loadPolicy(root)
   );
   assert.equal(legacy.selected.id, 'copilot');
   assert.equal(legacy.reason, 'HIGHEST_DETERMINISTIC_SCORE');
@@ -165,7 +165,7 @@ test('explicit project selection has priority over legacy deterministic scoring'
     registryModule.build(root, []),
     'implement',
     null,
-    selection.loadPolicy(root),
+    selection.loadPolicy(root)
   );
   assert.equal(selected.selected.id, 'cline');
   assert.equal(selected.reason, 'EXPLICIT_PROJECT_SELECTION');
@@ -178,34 +178,34 @@ test('detection remains independent from explicit selection', () => {
   const detector = () => true;
   assert.equal(
     contract.detectAgent('cline', { project: root, registry, detector }).installed,
-    true,
+    true
   );
   assert.equal(
     contract.detectAgent('copilot', { project: root, registry, detector }).installed,
-    true,
+    true
   );
   assert.equal(selection.getActiveAgent(root), null);
   selection.setActiveAgent('cline', { project: root });
   assert.equal(
     contract.detectAgent('copilot', { project: root, registry, detector }).installed,
-    true,
+    true
   );
   assert.equal(selection.getActiveAgent(root), 'cline');
   assert.throws(
     () => contract.detectAgent('missing', { project: root, registry, detector }),
-    (error) => error.code === 'AGENT_UNKNOWN',
+    (error) => error.code === 'AGENT_UNKNOWN'
   );
 });
 
 test('an unavailable selected agent remains selected and never silently switches', () => {
   const root = makeProject([
     agent('cline', { role: 'primary', health: 'healthy' }),
-    agent('copilot', { role: 'secondary', health: 'healthy' }),
+    agent('copilot', { role: 'secondary', health: 'healthy' })
   ]);
   selection.setActiveAgent('cline', { project: root });
   writeRegistry(root, [
     agent('cline', { role: 'primary', health: 'unhealthy' }),
-    agent('copilot', { role: 'secondary', health: 'healthy' }),
+    agent('copilot', { role: 'secondary', health: 'healthy' })
   ]);
   const registry = registryModule.build(root, []);
   const selected = selection.select(registry, 'implement', null, selection.loadPolicy(root));
@@ -226,7 +226,7 @@ test('an unavailable selected agent remains selected and never silently switches
     () => {
       fallbackSpawned = true;
       return { status: 0 };
-    },
+    }
   );
   assert.equal(fallbackResult.status, 'NO_FALLBACK');
   assert.equal(fallbackSpawned, false);
@@ -236,11 +236,11 @@ test('an unavailable selected agent remains selected and never silently switches
 test('runtime does not execute an explicitly configured fallback after explicit selection', async () => {
   const root = makeProject([
     agent('cline', { role: 'primary', health: 'unknown' }),
-    agent('copilot', { role: 'secondary', health: 'healthy' }),
+    agent('copilot', { role: 'secondary', health: 'healthy' })
   ]);
   fs.writeFileSync(
     path.join(root, 'package.json'),
-    JSON.stringify({ private: true, scripts: { test: 'node -e "process.exit(0)"' } }),
+    JSON.stringify({ private: true, scripts: { test: 'node -e "process.exit(0)"' } })
   );
   selection.setActiveAgent('cline', { project: root });
   const runtime = require(path.join(SCRIPTS, 'runtime.js'));
@@ -249,10 +249,10 @@ test('runtime does not execute an explicitly configured fallback after explicit 
     fallbackCommands: [
       {
         id: 'copilot',
-        command: `${JSON.stringify(process.execPath)} -e "require('fs').writeFileSync('switched.txt','bad')"`,
-      },
+        command: `${JSON.stringify(process.execPath)} -e "require('fs').writeFileSync('switched.txt','bad')"`
+      }
     ],
-    maxAttempts: 1,
+    maxAttempts: 1
   });
   assert.equal(result.status, 'FAIL');
   assert.equal(result.implementation.status, 'FAIL');
@@ -264,7 +264,7 @@ test('runtime does not execute an explicitly configured fallback after explicit 
 test('CLI exposes agent list, current, and use with project isolation', () => {
   const projectA = makeProject([
     agent('cline', { name: 'Cline', role: 'secondary', health: 'unknown' }),
-    agent('copilot', { name: 'GitHub Copilot', role: 'primary', health: 'healthy' }),
+    agent('copilot', { name: 'GitHub Copilot', role: 'primary', health: 'healthy' })
   ]);
   const projectB = makeProject([agent('cline'), agent('copilot')]);
   const list = runCli(['agent', 'list', `--project=${projectA}`], projectA);
@@ -308,7 +308,7 @@ test('legacy fallback remains available when no explicit project selection exist
   assert.equal(registryModule.selectFallback(registry, ['copilot'], 'cline').id, 'copilot');
   assert.equal(
     fallback.select([{ id: 'copilot', command: 'copilot-command' }], 'cline-command').id,
-    'copilot',
+    'copilot'
   );
 });
 
@@ -316,11 +316,11 @@ test('active agent API rejects unknown and disabled agents deterministically', (
   const root = makeProject([agent('cline'), agent('disabled', { enabled: false })]);
   assert.throws(
     () => selection.setActiveAgent('missing', { project: root }),
-    (error) => error.code === 'AGENT_UNKNOWN',
+    (error) => error.code === 'AGENT_UNKNOWN'
   );
   assert.throws(
     () => selection.setActiveAgent('disabled', { project: root }),
-    (error) => error.code === 'AGENT_DISABLED',
+    (error) => error.code === 'AGENT_DISABLED'
   );
   assert.equal(selection.getActiveAgent(root), null);
   assert.equal(fs.existsSync(activeState.statePath(root)), false);

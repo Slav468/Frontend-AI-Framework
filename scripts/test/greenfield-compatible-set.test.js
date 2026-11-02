@@ -31,7 +31,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const node = process.execPath;
 const resolver = require(path.join(ROOT, 'scripts', 'version-resolver.js'));
 const baseline = JSON.parse(
-  fs.readFileSync(path.join(ROOT, 'config', 'technology-baseline.json'), 'utf8'),
+  fs.readFileSync(path.join(ROOT, 'config', 'technology-baseline.json'), 'utf8')
 );
 const DOC = path.join(ROOT, 'docs', 'GREENFIELD-COMPATIBLE-SET.md');
 const doc = fs.readFileSync(DOC, 'utf8');
@@ -43,20 +43,20 @@ function project(name, manifest, lock) {
     fs.writeFileSync(
       path.join(dir, 'package.json'),
       JSON.stringify(manifest, null, 2) + '\n',
-      'utf8',
+      'utf8'
     );
   if (lock)
     fs.writeFileSync(
       path.join(dir, 'package-lock.json'),
       JSON.stringify(lock, null, 2) + '\n',
-      'utf8',
+      'utf8'
     );
   return dir;
 }
 
 const npmLock = (deps, dev, resolved) => ({
   lockfileVersion: 3,
-  packages: Object.assign({ '': { dependencies: deps, devDependencies: dev } }, resolved),
+  packages: Object.assign({ '': { dependencies: deps, devDependencies: dev } }, resolved)
 });
 const resolvedPkgs = (entries) =>
   Object.fromEntries(entries.map(([n, v]) => ['node_modules/' + n, { version: v }]));
@@ -77,13 +77,13 @@ test('G1: the guaranteed set completes a real greenfield lifecycle', async () =>
           typecheck: 'node gates.js typecheck',
           lint: 'node gates.js lint',
           test: 'node verify-fixture.js',
-          build: 'node gates.js build',
-        },
+          build: 'node gates.js build'
+        }
       },
       null,
-      2,
+      2
     ) + '\n',
-    'utf8',
+    'utf8'
   );
   fs.writeFileSync(
     path.join(host, 'package-lock.json'),
@@ -94,29 +94,29 @@ test('G1: the guaranteed set completes a real greenfield lifecycle', async () =>
         resolvedPkgs([
           ['react', '18.3.1'],
           ['react-dom', '18.3.1'],
-          ['typescript', '5.7.2'],
-        ]),
+          ['typescript', '5.7.2']
+        ])
       ),
       null,
-      2,
+      2
     ) + '\n',
-    'utf8',
+    'utf8'
   );
   fs.writeFileSync(
     path.join(host, 'gates.js'),
-    "'use strict';\nconsole.log(process.argv[2] + ': OK');\n",
-    'utf8',
+    '\'use strict\';\nconsole.log(process.argv[2] + \': OK\');\n',
+    'utf8'
   );
   fs.writeFileSync(
     path.join(host, 'verify-fixture.js'),
-    "'use strict';\nconst fs = require('fs');\nif (fs.readFileSync('src/artifact.ts', 'utf8').trim() !== 'PASS') { console.error('NOT_REPAIRED'); process.exit(1); }\nconsole.log('GREENFIELD_FIXTURE_PASS');\n",
-    'utf8',
+    '\'use strict\';\nconst fs = require(\'fs\');\nif (fs.readFileSync(\'src/artifact.ts\', \'utf8\').trim() !== \'PASS\') { console.error(\'NOT_REPAIRED\'); process.exit(1); }\nconsole.log(\'GREENFIELD_FIXTURE_PASS\');\n',
+    'utf8'
   );
   // A deterministic stand-in agent, reached only through the documented host bridge.
   fs.writeFileSync(
     path.join(host, 'agent.js'),
-    "'use strict';\nconst fs = require('fs');\nfs.mkdirSync('src', { recursive: true });\nfs.writeFileSync('src/artifact.ts', 'PASS\\n');\n",
-    'utf8',
+    '\'use strict\';\nconst fs = require(\'fs\');\nfs.mkdirSync(\'src\', { recursive: true });\nfs.writeFileSync(\'src/artifact.ts\', \'PASS\\n\');\n',
+    'utf8'
   );
   fs.writeFileSync(path.join(host, '.gitignore'), '.faif/\n.cline/\nnode_modules/\n', 'utf8');
   fs.mkdirSync(path.join(host, 'src'), { recursive: true });
@@ -126,7 +126,7 @@ test('G1: the guaranteed set completes a real greenfield lifecycle', async () =>
   spawnSync(
     'git',
     ['-c', 'user.email=gf@example.invalid', '-c', 'user.name=FAIF', 'commit', '-qm', 'greenfield'],
-    { cwd: host, encoding: 'utf8' },
+    { cwd: host, encoding: 'utf8' }
   );
 
   // 1. install
@@ -137,8 +137,8 @@ test('G1: the guaranteed set completes a real greenfield lifecycle', async () =>
       cwd: ROOT,
       encoding: 'utf8',
       timeout: 180000,
-      env: { ...process.env, CLINE_HOME: path.join(host, '.cline-home') },
-    },
+      env: { ...process.env, CLINE_HOME: path.join(host, '.cline-home') }
+    }
   );
   assert.equal(install.status, 0, install.stdout + install.stderr);
   const scripts = path.join(host, '.cline', 'runtime', 'scripts');
@@ -146,7 +146,7 @@ test('G1: the guaranteed set completes a real greenfield lifecycle', async () =>
   // 2+3. detect and resolve with the INSTALLED resolver and baseline
   const detected = spawnSync(node, [path.join(scripts, 'version-resolver.js'), host, '--json'], {
     cwd: host,
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(detected.status, 0, detected.stdout + detected.stderr);
   const report = JSON.parse(detected.stdout);
@@ -156,7 +156,7 @@ test('G1: the guaranteed set completes a real greenfield lifecycle', async () =>
   assert.equal(
     report.technologies.typescript.supportedMajor,
     true,
-    'TypeScript 5 is in the guaranteed set',
+    'TypeScript 5 is in the guaranteed set'
   );
   assert.equal(report.routing.react.ruleFamily, 'frontend/react-18');
 
@@ -172,7 +172,7 @@ test('G1: the guaranteed set completes a real greenfield lifecycle', async () =>
       maxAttempts: 1,
       maxFiles: 12,
       agentTimeoutMs: 120000,
-      force: true,
+      force: true
     });
   } finally {
     if (previous === undefined) delete process.env.FAIF_HOST_AGENT_COMMAND;
@@ -193,16 +193,16 @@ test('G2: a compatible combination is not reported as blocked', () => {
       { typescript: '^5.7.0' },
       resolvedPkgs([
         ['react', '18.3.1'],
-        ['typescript', '5.7.2'],
-      ]),
-    ),
+        ['typescript', '5.7.2']
+      ])
+    )
   );
   const report = resolver.resolve(dir);
   assert.equal(report.technologies.react.supportedMajor, true);
   assert.deepEqual(
     report.conflicts.filter((c) => c.status === 'blocked'),
     [],
-    'a compatible set must carry no blocked conflict',
+    'a compatible set must carry no blocked conflict'
   );
 });
 
@@ -214,13 +214,13 @@ test('G3: a blocked combination is not reported as compatible', () => {
   const dir = project(
     'blocked',
     { name: 'gf', devDependencies: { typescript: `${major}.0.0` } },
-    npmLock({}, { typescript: `${major}.0.0` }, resolvedPkgs([['typescript', `${major}.0.0`]])),
+    npmLock({}, { typescript: `${major}.0.0` }, resolvedPkgs([['typescript', `${major}.0.0`]]))
   );
   const report = resolver.resolve(dir);
   assert.equal(
     report.technologies.typescript.supportedMajor,
     false,
-    'a blocked major is not a supported major',
+    'a blocked major is not a supported major'
   );
   const hit = report.conflicts.find((c) => c.id === conflict.id);
   assert.equal(hit.status, 'blocked');
@@ -233,7 +233,7 @@ test('G4: an unknown version stays unknown — it never becomes resolved', () =>
   assert.equal(
     report.status,
     'UNRESOLVED',
-    'no manifest must not be reported as a resolved project',
+    'no manifest must not be reported as a resolved project'
   );
   assert.equal(report.technologies.react.status, 'absent');
   assert.equal(report.technologies.react.major, null);
@@ -247,7 +247,7 @@ test('G5: a declared-only major is never reported as resolved evidence', () => {
   // A range with no lockfile: the major is still derived, but the evidence is weaker
   // and the overall status must not claim RESOLVED.
   const report = resolver.resolve(
-    project('declared', { name: 'gf', dependencies: { react: '^18.3.1' } }),
+    project('declared', { name: 'gf', dependencies: { react: '^18.3.1' } })
   );
   assert.equal(report.technologies.react.status, 'declared-only');
   assert.equal(report.technologies.react.confidence, 'medium');
@@ -256,7 +256,7 @@ test('G5: a declared-only major is never reported as resolved evidence', () => {
   assert.equal(
     report.technologies.react.supportedMajor,
     true,
-    'a supported declared major is still supported',
+    'a supported declared major is still supported'
   );
 });
 
@@ -268,23 +268,23 @@ test('G6: compatibility comes from supportedMajor, not from routing.status', () 
   assert.equal(
     report.technologies.next.supportedMajor,
     false,
-    'major 99 is not in supportedMajors',
+    'major 99 is not in supportedMajors'
   );
   assert.equal(
     report.routing.next.status,
     'generic',
-    'the generic family is still selected — by design',
+    'the generic family is still selected — by design'
   );
   assert.notEqual(report.routing.next.status, 'compatible-signal');
 });
 
-test("G7: the document's vocabulary and evidence references hold", () => {
+test('G7: the document\'s vocabulary and evidence references hold', () => {
   for (const level of ['VERIFIED', 'COMPATIBLE', 'DECLARED', 'BLOCKED', 'UNKNOWN']) {
     assert.match(doc, new RegExp('\\b' + level + '\\b'), `the doc must define the ${level} level`);
   }
   // every repository path the doc cites as evidence must exist
   const cited = [...doc.matchAll(/`((?:scripts|config|docs|examples)\/[A-Za-z0-9._/-]+)`/g)].map(
-    (m) => m[1],
+    (m) => m[1]
   );
   assert.ok(cited.length > 0, 'the doc must cite evidence');
   for (const rel of new Set(cited)) {
@@ -296,7 +296,7 @@ test("G7: the document's vocabulary and evidence references hold", () => {
 
 test('G8: install targets the contract declares are accepted by the installer', () => {
   const contract = JSON.parse(
-    fs.readFileSync(path.join(ROOT, 'config', 'agent-installation-v1.json'), 'utf8'),
+    fs.readFileSync(path.join(ROOT, 'config', 'agent-installation-v1.json'), 'utf8')
   );
   const agents = require(path.join(ROOT, 'scripts', 'agent-paths.js')).AGENTS;
   const declared = Object.keys(contract.agents || {});
@@ -308,8 +308,8 @@ test('G8: install targets the contract declares are accepted by the installer', 
     assert.match(
       doc,
       new RegExp('\\b' + id + '\\b'),
-      `${id} is declared but not installable — the doc must say so`,
+      `${id} is declared but not installable — the doc must say so`
     );
   }
-  assert.ok(agents.cline, "the guaranteed set's host must remain installable");
+  assert.ok(agents.cline, 'the guaranteed set\'s host must remain installable');
 });

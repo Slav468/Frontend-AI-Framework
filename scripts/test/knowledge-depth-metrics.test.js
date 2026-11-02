@@ -33,7 +33,7 @@ function expectedMarkdown() {
     .filter((f) => f && f.endsWith('.md'));
   const untracked = execSync('git ls-files --cached --others --exclude-standard', {
     cwd: ROOT,
-    encoding: 'utf8',
+    encoding: 'utf8'
   })
     .split('\n')
     .map((f) => f.trim())
@@ -61,7 +61,7 @@ test('K1: the metrics script completes on this host', () => {
   assert.equal(
     r.status,
     0,
-    `knowledge-depth-metrics.js must run here (platform ${process.platform}):\n${r.stderr}`,
+    `knowledge-depth-metrics.js must run here (platform ${process.platform}):\n${r.stderr}`
   );
   assert.ok(r.stdout.length > 0, 'it must produce a report');
   assert.equal(r.restored, true, 'the test must leave the generated report untouched');
@@ -81,7 +81,7 @@ test('K2: the .md selection matches an independent enumeration', () => {
   // developer's disk, not of the filter under test.
   const reimplemented = execSync('git ls-files --cached --others --exclude-standard', {
     cwd: ROOT,
-    encoding: 'utf8',
+    encoding: 'utf8'
   })
     .split('\n')
     .map((f) => f.trim())
@@ -89,7 +89,7 @@ test('K2: the .md selection matches an independent enumeration', () => {
   assert.deepEqual(
     [...new Set(reimplemented)].sort(),
     expected,
-    'JS filter must equal the git+grep rule',
+    'JS filter must equal the git+grep rule'
   );
 });
 
@@ -100,7 +100,7 @@ test('K3: the source no longer invokes a POSIX-only tool', () => {
   for (const tool of ['grep', 'awk', 'sed ', 'xargs', 'find ']) {
     assert.ok(
       !code.includes(tool),
-      `knowledge-depth-metrics.js must not shell out to "${tool.trim()}"`,
+      `knowledge-depth-metrics.js must not shell out to "${tool.trim()}"`
     );
   }
   // git is still the only external program, and it is invoked as a plain command.

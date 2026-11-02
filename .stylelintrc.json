@@ -1,44 +1,16 @@
 {
-	"extends": ["stylelint-prettier"],
-	"plugins": ["stylelint-prettier"],
-	"rules": {
-		"at-rule-no-unknown": true,
-		"block-no-empty": true,
-		"color-no-invalid": true,
-		"color-function-notation": ["scss", "sass"],
-		"comment-no-empty": true,
-		"completed-line-ending": true,
-		"declaration-block-no-duplicate-properties": true,
-		"declaration-block-no-important": true,
-		"font-family-no-queries": true,
-		"font-family-no-wsc": true,
-		"font-weight-notation": "numeric",
-		"indentation": 2,
-		"max-empty-lines": 2,
-		"max-selectors": 4,
-		"media-query-no-invalid": true,
-		"no-double-strings": true,
-		"no-unknown-properties": true,
-		"property-no-unknown": true,
-		"selector-class-pattern": [
-			2,
-			{
-				"pattern": "[a-zA-Z]+[a-zA-Z0-9-]*"
-			}
-		],
-		"selector-pseudo-class-no-unknown": true,
-		"shorthand-property-no-redundant-values": true,
-		"string-no-newline": true,
-		"color-hex-length": 6,
-		"color-hex-alpha": true,
-		"color-named-any-case": "lowercase",
-		"color-function-invalid-args": true,
-		"value-keyword-no-units": true,
-		"declaration-block-no-short-hand-property-overrides": true,
-		"color-hex-notation": "lowercase",
-		"at-rule-name-case": "lowercase",
-		"rule-no-duplicate-selectors": true,
-		"max-complex-selectors": 3,
-		"max-propertise-per-selector": 6
-	}
+  "plugins": [],
+  "rules": {
+    "at-rule-no-unknown": true,
+    "block-no-empty": true,
+    "comment-no-empty": true,
+    "declaration-block-no-duplicate-properties": true,
+    "declaration-block-no-important": true,
+    "indentation": 2,
+    "max-empty-lines": 2,
+    "max-selectors": 4,
+    "media-query-no-invalid": true,
+    "no-double-strings": true,
+    "property-no-unknown": true
+  }
 }

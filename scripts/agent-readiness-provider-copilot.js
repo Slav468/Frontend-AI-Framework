@@ -44,20 +44,20 @@ const projectConfiguration = {
         id: entry.id,
         relativePath: entry.relativePath,
         autoLoaded: entry.autoLoaded,
-        discovery: entry.discovery,
-      })),
+        discovery: entry.discovery
+      }))
     };
 
     if (report.status === 'INSTALLED') {
       return report.autoLoadedConfirmed
         ? generic.pass('copilot-configuration', detail)
         : generic.warn(
-            'copilot-configuration',
-            'COPILOT_CONFIGURATION_NOT_CONFIRMED',
-            'the FAIF Copilot configuration is installed, but the auto-loaded instruction files are empty or incomplete, so Copilot discovery is not confirmed',
-            'agent:copilot',
-            detail,
-          );
+          'copilot-configuration',
+          'COPILOT_CONFIGURATION_NOT_CONFIRMED',
+          'the FAIF Copilot configuration is installed, but the auto-loaded instruction files are empty or incomplete, so Copilot discovery is not confirmed',
+          'agent:copilot',
+          detail
+        );
     }
     if (report.status === 'NOT_INSTALLED') {
       return generic.fail(
@@ -66,7 +66,7 @@ const projectConfiguration = {
         `no FAIF Copilot configuration is installed for this project (expected ${path_hint(report)}); install it with: node scripts/install-agent.js copilot`,
         'agent:copilot',
         'NOT_READY',
-        detail,
+        detail
       );
     }
     if (report.status === 'PARTIAL') {
@@ -76,7 +76,7 @@ const projectConfiguration = {
         `the FAIF Copilot configuration for this project is incomplete; missing: ${detail.missing.join(', ')} (reinstall with: node scripts/install-agent.js copilot)`,
         'agent:copilot',
         'NOT_READY',
-        detail,
+        detail
       );
     }
     return generic.fail(
@@ -85,9 +85,9 @@ const projectConfiguration = {
       `the Copilot configuration files for this project exist but are not FAIF-managed: ${detail.foreign.join(', ')}; FAIF did not write them and cannot confirm them as discoverable`,
       'agent:copilot',
       'NOT_READY',
-      detail,
+      detail
     );
-  },
+  }
 };
 
 function path_hint(report) {
@@ -106,7 +106,7 @@ module.exports = generic.createGenericReadinessProvider({
     'Copilot runs in process mode: configure FAIF_HOST_AGENT_COMMAND or FAIF_COPILOT_COMMAND.',
     'The CLI loader path is detected by the Copilot detector and only reported here.',
     'Configuration is verified against the same contract the installer writes: scripts/agent-install-copilot.js.',
-    'A missing or partial configuration is a blocker — readiness never reports READY for a project that has no Copilot configuration.',
+    'A missing or partial configuration is a blocker — readiness never reports READY for a project that has no Copilot configuration.'
   ],
   extraChecks: [
     {
@@ -123,15 +123,15 @@ module.exports = generic.createGenericReadinessProvider({
             `${loader.environmentVariable} points to a loader file that does not exist`,
             'agent:copilot',
             'BLOCKER',
-            { environmentVariable: loader.environmentVariable },
+            { environmentVariable: loader.environmentVariable }
           );
         }
         return generic.pass('copilot-loader', {
           environmentVariable: loader.environmentVariable,
-          present: true,
+          present: true
         });
-      },
+      }
     },
-    projectConfiguration,
-  ],
+    projectConfiguration
+  ]
 });

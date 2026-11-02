@@ -144,7 +144,7 @@ function build() {
       requires: requiredBy(name),
       // A module with no npm entry that nothing references is dead: nothing can
       // call it, by hand or by script.
-      status: entryPoint ? 'entry' : referenced ? 'library' : 'ORPHAN',
+      status: entryPoint ? 'entry' : referenced ? 'library' : 'ORPHAN'
     };
   });
 
@@ -158,7 +158,7 @@ function build() {
     entries: modules.filter((m) => m.status === 'entry').length,
     libraries: modules.filter((m) => m.status === 'library').length,
     orphans: modules.filter((m) => m.status === 'ORPHAN').map((m) => m.name),
-    modules,
+    modules
   };
 }
 
@@ -320,7 +320,7 @@ function syncDoc(file) {
     const fixes = [
       [1, String(mod.lines)],
       [2, role],
-      [3, mod.entryPoint || '—'],
+      [3, mod.entryPoint || '—']
     ];
     for (const [col, value] of fixes) {
       if (row.cells[col] !== value) {
@@ -355,7 +355,7 @@ function syncDoc(file) {
   const doc = refreshHeadings(out.join('\n'), () => updated);
   fs.writeFileSync(
     file,
-    refreshShapeTotal(doc, () => updated),
+    refreshShapeTotal(doc, () => updated)
   );
   return updated;
 }
@@ -436,12 +436,12 @@ function main() {
     const file = path.join(ROOT, 'docs', 'MODULE-AUDIT.md');
     const n = syncDoc(file);
     console.log(
-      `synced ${n} cells/headings in docs/MODULE-AUDIT.md (line counts, role, entry point, purpose, family totals)`,
+      `synced ${n} cells/headings in docs/MODULE-AUDIT.md (line counts, role, entry point, purpose, family totals)`
     );
   } else {
     console.log(`scripts/: ${report.moduleCount} modules, ${report.totalLines} lines`);
     console.log(
-      `  entry points: ${report.entries}   libraries: ${report.libraries}   orphans: ${report.orphans.length}`,
+      `  entry points: ${report.entries}   libraries: ${report.libraries}   orphans: ${report.orphans.length}`
     );
     console.log('');
     console.log('| module | lines | role | entry | purpose |');
@@ -450,7 +450,7 @@ function main() {
       const role = m.status === 'ORPHAN' ? '**ORPHAN**' : m.status;
       const purposeCell = m.purpose.replace(/\|/g, '\\|') || '—';
       console.log(
-        `| \`${m.name}\` | ${m.lines} | ${role} | ${m.entryPoint || '—'} | ${purposeCell} |`,
+        `| \`${m.name}\` | ${m.lines} | ${role} | ${m.entryPoint || '—'} | ${purposeCell} |`
       );
     }
   }

@@ -113,12 +113,12 @@ function installHost(name) {
           typecheck: 'node gates.js typecheck',
           lint: 'node gates.js lint',
           test: 'node verify-fixture.js',
-          build: 'node gates.js build',
-        },
+          build: 'node gates.js build'
+        }
       },
       null,
-      2,
-    ) + '\n',
+      2
+    ) + '\n'
   );
   // A real host project ignores its agent directory: the installed FAIF copy is
   // not part of the implementation, and counting it as changed work would blow
@@ -151,14 +151,14 @@ function installHost(name) {
             command: 'node agent.js',
             enabled: true,
             capabilities: ['implement', 'verify', 'rework'],
-            health: { status: 'unknown', maxConsecutiveFailures: 2 },
-          },
+            health: { status: 'unknown', maxConsecutiveFailures: 2 }
+          }
         ],
-        fallbackPolicy: { enabled: false, statusesAllowed: ['healthy', 'unknown'] },
+        fallbackPolicy: { enabled: false, statusesAllowed: ['healthy', 'unknown'] }
       },
       null,
-      2,
-    ) + '\n',
+      2
+    ) + '\n'
   );
 
   git(host, ['init']);
@@ -176,13 +176,13 @@ function installHost(name) {
   const install = spawnSync(node, [INSTALL, 'cline', `--cwd=${host}`], {
     cwd: FRAMEWORK_ROOT,
     encoding: 'utf8',
-    env,
+    env
   });
   assert.equal(install.status, 0, install.stdout + install.stderr);
   return {
     host,
     env,
-    adapter: path.join(host, '.cline', 'runtime', 'scripts', 'host-agent-adapter.js'),
+    adapter: path.join(host, '.cline', 'runtime', 'scripts', 'host-agent-adapter.js')
   };
 }
 
@@ -193,14 +193,14 @@ function installedModules(host) {
     eventSchema: path.join(host, '.cline', 'runtime', 'scripts', 'event-schema.js'),
     integrity: path.join(host, '.cline', 'runtime', 'scripts', 'runtime-integrity.js'),
     adapter: path.join(host, '.cline', 'runtime', 'scripts', 'host-agent-adapter.js'),
-    impact: path.join(host, '.cline', 'runtime', 'scripts', 'impact.js'),
+    impact: path.join(host, '.cline', 'runtime', 'scripts', 'impact.js')
   };
 }
 
 async function runLifecycle(
   host,
   env,
-  { behavior, maxAttempts = 2, force = true, injectFailure = null, task = TASK } = {},
+  { behavior, maxAttempts = 2, force = true, injectFailure = null, task = TASK } = {}
 ) {
   const modules = installedModules(host);
   const runtime = require(modules.runtime); // the installed copy
@@ -214,7 +214,7 @@ async function runLifecycle(
       reworkCommand: command,
       maxAttempts,
       force,
-      injectFailure,
+      injectFailure
     });
   } finally {
     if (previous === undefined) delete process.env.FAIF_HOST_AGENT_COMMAND;
@@ -267,21 +267,21 @@ function assertEvidenceIntegrity(host, state, { finalizeReported = true } = {}) 
     assert.equal(
       state.evidenceIntegrity?.status,
       'PASS',
-      'runtime must finalize evidence at the terminal transition',
+      'runtime must finalize evidence at the terminal transition'
     );
   }
   const manifest = JSON.parse(
-    fs.readFileSync(path.join(host, '.faif', 'runtime-integrity.json'), 'utf8'),
+    fs.readFileSync(path.join(host, '.faif', 'runtime-integrity.json'), 'utf8')
   );
   assert.equal(manifest.runId, state.runId);
   assert.ok(
     manifest.files.state.sha256 && manifest.files.events.sha256,
-    'manifest must hash state and events',
+    'manifest must hash state and events'
   );
   assert.equal(
     fs.existsSync(path.join(host, '.faif', 'runtime.lock')),
     false,
-    'the runtime lock must be released',
+    'the runtime lock must be released'
   );
 }
 
@@ -293,7 +293,7 @@ function assertEventStream(rows, state) {
   assert.equal(new Set(rows.map((r) => r.eventId)).size, rows.length, 'event ids must be unique');
   assert.ok(
     rows.every((r) => r.runId === state.runId),
-    'every event must correlate with the run',
+    'every event must correlate with the run'
   );
   const terminal = rows.filter((r) => ['runtime.complete', 'runtime.failed'].includes(r.type));
   assert.equal(terminal.length, 1, 'exactly one terminal event');
@@ -306,7 +306,7 @@ function assertInstalledCopyIsUsed(host, state) {
   assert.ok(fs.existsSync(statePath), 'installed runtime must exist in the host');
   assert.ok(
     require.resolve(statePath).startsWith(host),
-    'the runtime under test must resolve inside the host',
+    'the runtime under test must resolve inside the host'
   );
   // 2. no module of the framework checkout was loaded while driving the host.
   //    The test file itself lives in the checkout, so the test directory is
@@ -314,29 +314,29 @@ function assertInstalledCopyIsUsed(host, state) {
   const testDir = path.join(FRAMEWORK_ROOT, 'scripts', 'test') + path.sep;
   const loaded = Object.keys(require.cache);
   const foreign = loaded.filter(
-    (f) => f.startsWith(FRAMEWORK_ROOT + path.sep + 'scripts' + path.sep) && !f.startsWith(testDir),
+    (f) => f.startsWith(FRAMEWORK_ROOT + path.sep + 'scripts' + path.sep) && !f.startsWith(testDir)
   );
   assert.deepEqual(
     foreign,
     [],
-    `framework checkout modules must not be loaded by the host runtime: ${foreign.join(', ')}`,
+    `framework checkout modules must not be loaded by the host runtime: ${foreign.join(', ')}`
   );
   // 3. context and routing came from the host's own layers/personas
   const selected = state.context?.selected || [];
   assert.ok(
     selected.some((x) => String(x).startsWith('rules:')),
-    'context must include host rules',
+    'context must include host rules'
   );
   assert.ok(
     selected.some((x) => String(x).startsWith('policies:')),
-    'context must include host policies',
+    'context must include host policies'
   );
   assert.ok((state.route?.personas || []).length > 0, 'router must select personas from the host');
   assert.ok(Array.isArray(state.route?.skills) ? true : true);
   // 4. no machine-specific framework path leaked into the handoff
   assert.ok(
     !state.handoff.includes(FRAMEWORK_ROOT),
-    'handoff must not embed the framework checkout path',
+    'handoff must not embed the framework checkout path'
   );
   assert.match(state.framework?.package || 'frontend-ai-framework', /frontend-ai-framework/);
   // 5. the router decision is observable from the installed copy, including the
@@ -346,22 +346,22 @@ function assertInstalledCopyIsUsed(host, state) {
   assert.equal(trace.deterministic, true, 'the trace must be deterministic');
   assert.ok(
     trace.signals?.candidateTriggers?.length > 0,
-    'the trace must report the candidate routes',
+    'the trace must report the candidate routes'
   );
   assert.ok(trace.decisions?.personas?.length > 0, 'the trace must report the selected persona');
   assert.ok(Array.isArray(trace.decisions?.skills), 'the trace must report the selected skills');
   assert.ok(
     Array.isArray(trace.versions?.decisions),
-    'the trace must report the version decisions',
+    'the trace must report the version decisions'
   );
   assert.ok(
     trace.rationale.some((r) => r.stage === 'version-routing'),
-    'the trace must explain version routing',
+    'the trace must explain version routing'
   );
   assert.equal(
     JSON.stringify(trace).includes(FRAMEWORK_ROOT),
     false,
-    'the trace must not embed the framework checkout path',
+    'the trace must not embed the framework checkout path'
   );
 }
 
@@ -371,14 +371,14 @@ function assertWorkspaceEvidence(host, state, { expectArtifact, bookkeepingBudge
   const changed = state.impact?.changedFiles || [];
   assert.ok(
     changed.includes('src/artifact.ts'),
-    `changed files must account src/artifact.ts: ${changed.join(', ')}`,
+    `changed files must account src/artifact.ts: ${changed.join(', ')}`
   );
   // Every accounted path must be a real file in the host: this is what catches
   // off-by-one path parsing in changed-file accounting.
   for (const file of changed) {
     assert.ok(
       fs.existsSync(path.join(host, file)),
-      `changed-file accounting named a path that does not exist: "${file}" (full list: ${changed.join(', ')})`,
+      `changed-file accounting named a path that does not exist: "${file}" (full list: ${changed.join(', ')})`
     );
   }
   for (const attempt of state.attempts) {
@@ -391,22 +391,22 @@ function assertWorkspaceEvidence(host, state, { expectArtifact, bookkeepingBudge
     // project registry, and the host package.json carries the install.
     assert.ok(
       check.changedFiles <= check.maxFiles,
-      `changed files ${check.changedFiles} exceed the limit the runtime applied (${check.maxFiles})`,
+      `changed files ${check.changedFiles} exceed the limit the runtime applied (${check.maxFiles})`
     );
     assert.ok(
       check.changedFiles <= bookkeepingBudget,
-      `unexpected bookkeeping growth: ${check.changedFiles} changed files (${changed.join(', ')})`,
+      `unexpected bookkeeping growth: ${check.changedFiles} changed files (${changed.join(', ')})`
     );
   }
   assert.equal(
     state.attempts.at(-1).verification.summary.qualityGateFailures,
     0,
-    'the project test gate must be green on the accepted attempt',
+    'the project test gate must be green on the accepted attempt'
   );
   assert.equal(
     state.attempts.at(-1).verification.status,
     'PASS',
-    'the accepted attempt must be a genuine PASS, not a tolerated warning',
+    'the accepted attempt must be a genuine PASS, not a tolerated warning'
   );
 }
 
@@ -420,11 +420,11 @@ test('E2E A: installed host runs Task -> Context -> Router -> Agent -> Verificat
   assert.equal(
     state.status,
     'PASS',
-    `unexpected terminal status; attempts: ${JSON.stringify(state.attempts?.map((a) => a.verification?.status))}`,
+    `unexpected terminal status; attempts: ${JSON.stringify(state.attempts?.map((a) => a.verification?.status))}`
   );
   assert.ok(
     state.runId && typeof state.runId === 'string',
-    'a stable runId must identify the task',
+    'a stable runId must identify the task'
   );
   assert.equal(state.task, TASK, 'the task must be handed to the runtime');
   assert.equal(state.attempts.length, 1, 'a clean implementation needs a single verification');
@@ -436,11 +436,11 @@ test('E2E A: installed host runs Task -> Context -> Router -> Agent -> Verificat
   const unescaped = state.implementation.command.replaceAll('\\\\', '\\');
   assert.ok(
     unescaped.includes(installedModules(host).adapter),
-    `the agent stage must run the installed adapter: ${state.implementation.command}`,
+    `the agent stage must run the installed adapter: ${state.implementation.command}`
   );
   assert.ok(
     fs.existsSync(installedModules(host).adapter),
-    'the installed payload must ship the host-command adapter',
+    'the installed payload must ship the host-command adapter'
   );
   const invocations = agentInvocations(host);
   assert.equal(invocations.length, 1, 'the host agent command runs exactly once');
@@ -453,13 +453,13 @@ test('E2E A: installed host runs Task -> Context -> Router -> Agent -> Verificat
     'runtime.implementation',
     'runtime.impact-risk',
     'runtime.verification',
-    'runtime.complete',
+    'runtime.complete'
   ]);
   assertEventStream(readEvents(host), state);
   assert.equal(
     state.agentSelection?.selected?.id,
     'primary',
-    'the router/registry must select the configured host agent',
+    'the router/registry must select the configured host agent'
   );
   assertWorkspaceEvidence(host, state, { expectArtifact: 'PASS' });
   assertEvidenceIntegrity(host, state);
@@ -478,7 +478,7 @@ test('E2E B: installed host recovers through rework and finishes PASS', async ()
   assert.equal(
     state.attempts[0].verification.status,
     'FAIL',
-    'the first attempt must genuinely fail verification',
+    'the first attempt must genuinely fail verification'
   );
   assert.equal(state.attempts[0].judge.verdict, 'REWORK');
   assert.equal(state.attempts[0].rework.status, 'PASS', 'the rework command must run and succeed');
@@ -495,7 +495,7 @@ test('E2E B: installed host recovers through rework and finishes PASS', async ()
     'runtime.verification',
     'runtime.rework',
     'runtime.verification',
-    'runtime.complete',
+    'runtime.complete'
   ]);
   const rows = readEvents(host);
   assertEventStream(rows, state);
@@ -504,7 +504,7 @@ test('E2E B: installed host recovers through rework and finishes PASS', async ()
   assert.equal(
     rows.filter((r) => r.type === 'runtime.complete').length,
     1,
-    'the run completes exactly once',
+    'the run completes exactly once'
   );
   assertWorkspaceEvidence(host, state, { expectArtifact: 'PASS' });
   assertEvidenceIntegrity(host, state);
@@ -521,7 +521,7 @@ test('E2E C: rework that cannot be applied ends in a consistent terminal failure
   assert.equal(
     state.status,
     'FAIL',
-    'an unrepairable verification must end in FAIL, not a silent pass',
+    'an unrepairable verification must end in FAIL, not a silent pass'
   );
   assert.equal(state.attempts[0].verification.status, 'FAIL');
   assert.equal(state.attempts[0].rework.status, 'FAIL', 'the rework refusal must be recorded');
@@ -532,7 +532,7 @@ test('E2E C: rework that cannot be applied ends in a consistent terminal failure
   assert.equal(
     state.finishedAt != null,
     true,
-    'a terminal failure must be finished, not left mid-flight',
+    'a terminal failure must be finished, not left mid-flight'
   );
   assert.equal(fs.readFileSync(path.join(host, 'src', 'artifact.ts'), 'utf8').trim(), 'BROKEN');
 
@@ -544,13 +544,13 @@ test('E2E C: rework that cannot be applied ends in a consistent terminal failure
     'runtime.implementation',
     'runtime.verification',
     'runtime.rework',
-    'runtime.failed',
+    'runtime.failed'
   ]);
   assertEventStream(rows, state);
   assert.equal(
     rows.filter((r) => r.type === 'runtime.rework').length,
     1,
-    'a failed rework is not retried into a loop',
+    'a failed rework is not retried into a loop'
   );
   assert.equal(rows.filter((r) => r.type === 'runtime.complete').length, 0);
   assertEvidenceIntegrity(host, state);
@@ -588,7 +588,7 @@ test('E2E E: changed-file accounting names real paths for staged, unstaged and u
   assert.deepEqual(
     [...changed].sort(),
     ['aaa.txt', 'bbb.txt', 'ccc.txt'],
-    `accounted paths must be exact: ${changed.join(', ')}`,
+    `accounted paths must be exact: ${changed.join(', ')}`
   );
   for (const file of changed) {
     assert.ok(fs.existsSync(path.join(repo, file)), `accounted path must exist: ${file}`);
@@ -601,7 +601,7 @@ test('E2E D: a runtime exception is recorded, does not hang, and leaves integrit
   const { host, env } = installHost('e2e-exception-host');
   await assert.rejects(
     () => runLifecycle(host, env, { behavior: 'pass', injectFailure: 'verification' }),
-    /Injected runtime failure at verification/,
+    /Injected runtime failure at verification/
   );
 
   const state = readState(host);
@@ -617,7 +617,7 @@ test('E2E D: a runtime exception is recorded, does not hang, and leaves integrit
     'runtime.routed',
     'runtime.implementation',
     'runtime.exception',
-    'runtime.failed',
+    'runtime.failed'
   ]);
   assertEventStream(rows, state);
   // The thrown error carries no finalize payload, but the evidence written

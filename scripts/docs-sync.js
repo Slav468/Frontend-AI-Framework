@@ -50,30 +50,30 @@ function readFile(filePath, label) {
 const evalsDir = path.join(root, 'docs', 'evals');
 const evalFiles = fs.existsSync(evalsDir)
   ? fs
-      .readdirSync(evalsDir)
-      .filter((f) => f.endsWith('.md') && f !== 'README.md' && f !== 'TREND.md')
+    .readdirSync(evalsDir)
+    .filter((f) => f.endsWith('.md') && f !== 'README.md' && f !== 'TREND.md')
   : [];
 check(
   'eval-catalog',
   evalFiles.length > 0,
-  `docs/evals has ${evalFiles.length} eval file(s) (excluding README.md, TREND.md)`,
+  `docs/evals has ${evalFiles.length} eval file(s) (excluding README.md, TREND.md)`
 );
 
 const readme = readFile(path.join(root, 'docs', 'evals', 'README.md'), 'docs/evals/README.md');
 check(
   'evals-ci-documented',
   /evals:ci/.test(readme),
-  'docs/evals/README.md documents the `evals:ci` gate',
+  'docs/evals/README.md documents the `evals:ci` gate'
 );
 
 const gf = readFile(
   path.join(root, 'docs', 'GREENFIELD-COMPATIBLE-SET.md'),
-  'docs/GREENFIELD-COMPATIBLE-SET.md',
+  'docs/GREENFIELD-COMPATIBLE-SET.md'
 );
 check(
   'greenfield-node-declared',
   /\| Node\.js[\s\S]{0,40}>=22\.13\.0/.test(gf) && /DECLARED/.test(gf),
-  'GREENFIELD node row is DECLARED for Node.js >=22.13.0',
+  'GREENFIELD node row is DECLARED for Node.js >=22.13.0'
 );
 
 let pkg = {};
@@ -85,7 +85,7 @@ try {
 check(
   'engines-node-floor',
   pkg.engines && typeof pkg.engines.node === 'string' && /^>=?22\.13\.0/.test(pkg.engines.node),
-  `package.json engines.node = ${(pkg.engines && pkg.engines.node) || 'missing'}`,
+  `package.json engines.node = ${(pkg.engines && pkg.engines.node) || 'missing'}`
 );
 
 const imp = readFile(path.join(root, 'docs', 'IMPROVEMENT-PLAN.md'), 'docs/IMPROVEMENT-PLAN.md');
@@ -93,7 +93,7 @@ for (const n of ['P1', 'P2', 'P3', 'P4']) {
   check(
     `improvement-plan-${n}`,
     new RegExp(`^## ${n}`, 'm').test(imp),
-    `IMPROVEMENT-PLAN.md has section for ${n}`,
+    `IMPROVEMENT-PLAN.md has section for ${n}`
   );
 }
 

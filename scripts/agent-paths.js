@@ -113,7 +113,7 @@ function listAgents() {
     skillsDir:
       key === 'cline' || key === 'claude' || key === 'cursor'
         ? path.join(cfg.default(), 'skills')
-        : path.join(cfg.default(), 'skills'),
+        : path.join(cfg.default(), 'skills')
   }));
 }
 
@@ -210,7 +210,7 @@ function resolveFrameworkRoot(cwd) {
   const candidates = [];
   if (location && typeof location.root === 'string' && location.root) {
     candidates.push(
-      path.isAbsolute(location.root) ? location.root : path.resolve(project, location.root),
+      path.isAbsolute(location.root) ? location.root : path.resolve(project, location.root)
     );
   }
   const legacy = readJsonSafe(path.join(project, '.faif', 'config', 'feedback.json'));
@@ -225,7 +225,7 @@ function resolveFrameworkRoot(cwd) {
           location && location.root ? 'file:framework-location.json' : 'file:feedback.json(legacy)',
         packageName: (location && location.packageName) || FRAMEWORK_PACKAGE,
         version: (location && location.version) || null,
-        gitSha: (location && location.gitSha) || null,
+        gitSha: (location && location.gitSha) || null
       };
     }
   }
@@ -262,7 +262,7 @@ const LAYER_DIRS = [
   'examples',
   'templates',
   'profiles',
-  'prompts',
+  'prompts'
 ];
 
 function countPresent(dir, names) {
@@ -307,7 +307,7 @@ function resolveLayout(opts = {}) {
   if (explicit)
     candidates.push({
       via: explicit === process.env.FAIF_LAYER_ROOT ? 'env:FAIF_LAYER_ROOT' : 'explicit',
-      layerRoot: path.resolve(explicit),
+      layerRoot: path.resolve(explicit)
     });
   // The adapter directory is where the agent's layers actually live. A separate
   // canonical project root was tried and removed: it duplicated the whole tree
@@ -322,7 +322,7 @@ function resolveLayout(opts = {}) {
       picked = {
         ...candidate,
         score: score,
-        layers: LAYER_DIRS.filter((l) => fs.existsSync(path.join(candidate.layerRoot, l))),
+        layers: LAYER_DIRS.filter((l) => fs.existsSync(path.join(candidate.layerRoot, l)))
       };
       break;
     }
@@ -340,13 +340,13 @@ function resolveLayout(opts = {}) {
       diagnostic:
         fallbackScore > 0
           ? `no layer directory found; falling back to the runtime root (${runtimeRoot})`
-          : `no framework layer directory found near ${runtimeRoot} (checked ${adapterRoot}, ${runtimeRoot})`,
+          : `no framework layer directory found near ${runtimeRoot} (checked ${adapterRoot}, ${runtimeRoot})`
     };
     if (!opts.noCache) layoutCache.set(cacheKey, result);
     return result;
   }
   const LAYOUT_BY_VIA = {
-    'adapter-parent-of-runtime': 'adapter',
+    'adapter-parent-of-runtime': 'adapter'
   };
   const result = {
     layout: LAYOUT_BY_VIA[picked.via] || 'repository',
@@ -355,7 +355,7 @@ function resolveLayout(opts = {}) {
     layerScore: picked.score,
     layers: picked.layers,
     via: picked.via,
-    diagnostic: null,
+    diagnostic: null
   };
   if (!opts.noCache) layoutCache.set(cacheKey, result);
   return result;
@@ -408,5 +408,5 @@ module.exports = {
   discoverFrameworkNear,
   readFrameworkLocation,
   writeFrameworkLocation,
-  resolveFrameworkRoot,
+  resolveFrameworkRoot
 };

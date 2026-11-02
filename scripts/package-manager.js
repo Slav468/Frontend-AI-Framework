@@ -13,7 +13,7 @@ const { spawnSync } = require('child_process');
 
 // Package managers whose CLI entry can be located next to the Node binary.
 const CLI_ENTRY = {
-  npm: ['node_modules', 'npm', 'bin', 'npm-cli.js'],
+  npm: ['node_modules', 'npm', 'bin', 'npm-cli.js']
 };
 
 function resolve(pm, args = []) {

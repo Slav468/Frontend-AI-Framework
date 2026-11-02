@@ -30,7 +30,7 @@ function audit(m) {
     'contextSnapshot',
     'task',
     'state',
-    'snapshotHash',
+    'snapshotHash'
   ];
   for (const k of required) if (m[k] === undefined || m[k] === null) problems.push(`missing ${k}`);
   if (m.schemaVersion !== 1) problems.push(`unsupported schemaVersion: ${m.schemaVersion}`);
@@ -60,10 +60,10 @@ function audit(m) {
       snapshotHash: !problems.some((x) => x.includes('snapshotHash')),
       configEvidence: Array.isArray(m.configFiles),
       environmentEvidence: Boolean(
-        m.environment?.node && m.environment?.platform && m.environment?.arch,
-      ),
+        m.environment?.node && m.environment?.platform && m.environment?.arch
+      )
     },
-    problems,
+    problems
   };
 }
 function main() {

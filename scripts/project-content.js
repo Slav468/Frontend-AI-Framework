@@ -35,7 +35,7 @@ function loadManifest(stampDir) {
     ownership.readManifest(manifestPath(stampDir)) || {
       canonical: {},
       projection: {},
-      projectOwned: {},
+      projectOwned: {}
     }
   );
 }
@@ -56,7 +56,7 @@ function reconcileLayer({
   projectionFile,
   sourceFile,
   canonicalHash,
-  projectionHash,
+  projectionHash
 }) {
   const canonicalState = stateOf(canonicalFile, canonicalHash);
   const projectionState = stateOf(projectionFile, projectionHash);
@@ -121,7 +121,7 @@ function planReconcile({ canonicalRoot, projectionRoot, layers, manifest, readSo
     const projectionDir = path.join(projectionRoot, layer);
     const rels = new Set([
       ...ownership.listFiles(canonicalDir),
-      ...ownership.listFiles(projectionDir),
+      ...ownership.listFiles(projectionDir)
     ]);
     for (const rel of [...rels].sort()) {
       const decision = reconcileLayer({
@@ -129,7 +129,7 @@ function planReconcile({ canonicalRoot, projectionRoot, layers, manifest, readSo
         projectionFile: path.join(projectionDir, rel),
         sourceFile: readSource(layer, rel),
         canonicalHash: manifest.canonical?.[layer]?.[rel],
-        projectionHash: manifest.projection?.[layer]?.[rel],
+        projectionHash: manifest.projection?.[layer]?.[rel]
       });
       if (decision.action === 'SKIP' || decision.action === 'REGENERATE') continue;
       plan.push({ layer, rel, ...decision });
@@ -143,5 +143,5 @@ module.exports = {
   loadManifest,
   reconcileLayer,
   planReconcile,
-  stateOf,
+  stateOf
 };

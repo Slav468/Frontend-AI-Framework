@@ -9,5 +9,5 @@ module.exports = contract.createExecutableDetector({
   detectorId: 'executable:claude',
   agentId: 'claude',
   description: 'Claude Code executable detection (shell-free PATH lookup)',
-  candidates: ['claude'],
+  candidates: ['claude']
 });

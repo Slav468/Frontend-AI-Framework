@@ -37,7 +37,7 @@ const SCRATCH_PATTERNS = [
   // Windows redirection in a POSIX shell: `2>nul` creates a file named `nul`.
   { re: /^nul$/, why: 'created by shell redirection (2>nul) in Git Bash' },
   // The name one-off diagnostics have taken in this repo before.
-  { re: /^tmp-diag/, why: 'one-off diagnostic scratch file' },
+  { re: /^tmp-diag/, why: 'one-off diagnostic scratch file' }
 ];
 
 const IGNORED_DIRS = new Set(['node_modules', '.git', '.faif', '.cline', 'coverage']);
@@ -69,7 +69,7 @@ function untrackedFiles() {
     raw = execFileSync('git', ['status', '--porcelain', '--untracked-files=all'], {
       cwd: root,
       encoding: 'utf8',
-      maxBuffer: 8 << 20,
+      maxBuffer: 8 << 20
     }).split('\n');
   } catch {
     return null; // not a git repository — nothing to say
@@ -87,7 +87,7 @@ function main() {
     console.log(
       asJson
         ? JSON.stringify({ schemaVersion: 1, checked: false, findings: [] }, null, 2)
-        : 'workspace-check: not a git repository, nothing to check',
+        : 'workspace-check: not a git repository, nothing to check'
     );
     return 0;
   }
@@ -103,7 +103,7 @@ function main() {
     trackedSet = new Set(
       execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 8 << 20 })
         .split('\0')
-        .filter(Boolean),
+        .filter(Boolean)
     );
   } catch {
     trackedSet = new Set();
@@ -127,12 +127,12 @@ function main() {
       JSON.stringify(
         { schemaVersion: 1, checked: true, untrackedCount: untracked.length, findings },
         null,
-        2,
-      ),
+        2
+      )
     );
   } else if (findings.length === 0) {
     console.log(
-      `workspace-check: clean (${untracked.length} untracked file(s) present, none look like scratch).`,
+      `workspace-check: clean (${untracked.length} untracked file(s) present, none look like scratch).`
     );
   } else {
     console.log(`workspace-check: ${findings.length} leftover file(s):`);
@@ -141,7 +141,7 @@ function main() {
     }
     console.log('');
     console.log(
-      'Delete them, or say why they stay. See policies/behavior/workspace-cleanliness.md.',
+      'Delete them, or say why they stay. See policies/behavior/workspace-cleanliness.md.'
     );
   }
   return findings.length ? 1 : 0;

@@ -31,7 +31,7 @@ function git(cmd) {
     return execFileSync('git', cmd, {
       cwd: ROOT,
       encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
+      stdio: ['ignore', 'pipe', 'ignore']
     }).trim();
   } catch {
     return null;
@@ -49,7 +49,7 @@ function build(project, runId = null) {
     'config/runtime-v2.json',
     'config/agent-registry-v1.json',
     'benchmarks/tasks.json',
-    'benchmarks/agents.example.json',
+    'benchmarks/agents.example.json'
   ]
     .map((x) => path.join(ROOT, x))
     .map(fileMeta)
@@ -60,7 +60,7 @@ function build(project, runId = null) {
     arch: process.arch,
     cwd: project,
     faifRoot: ROOT,
-    timezone: process.env.TZ || null,
+    timezone: process.env.TZ || null
   };
   const manifest = {
     schemaVersion: 1,
@@ -70,22 +70,22 @@ function build(project, runId = null) {
     source: {
       gitHead: git(['rev-parse', 'HEAD']),
       gitStatus: git(['status', '--short']),
-      project: project,
+      project: project
     },
     runtime: { config: RUNTIME, configSha256: sha(JSON.stringify(RUNTIME)) },
     environment: env,
     agent: {
       registry: readJson(path.join(ROOT, 'config/agent-registry-v1.json')),
-      hostCommandConfigured: Boolean(process.env.FAIF_HOST_AGENT_COMMAND),
+      hostCommandConfigured: Boolean(process.env.FAIF_HOST_AGENT_COMMAND)
     },
     configFiles: files,
     contextSnapshot: {
       route: state.route || null,
       context: state.context || null,
-      feedback: state.contextFeedback || null,
+      feedback: state.contextFeedback || null
     },
     task: state.task || null,
-    state: { schemaVersion: state.schemaVersion, status: state.status },
+    state: { schemaVersion: state.schemaVersion, status: state.status }
   };
   manifest.snapshotHash = sha(JSON.stringify({ ...manifest, generatedAt: undefined }));
   return manifest;
@@ -97,8 +97,8 @@ function main() {
     path.join(
       path.resolve(project),
       '.faif',
-      `reproducibility-${arg('--run-id') || 'latest'}.json`,
-    ),
+      `reproducibility-${arg('--run-id') || 'latest'}.json`
+    )
   );
   const m = build(project, arg('--run-id'));
   fs.mkdirSync(path.dirname(out), { recursive: true });

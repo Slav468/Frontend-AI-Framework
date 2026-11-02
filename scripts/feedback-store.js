@@ -53,7 +53,7 @@ const FIELDS = [
   'evidence',
   'impact',
   'proposedResolution',
-  'status',
+  'status'
 ];
 const ID_RE = /^(GAP|LES|INC)-\d{8}-\d{3}$/;
 
@@ -171,7 +171,7 @@ function createEntry(storeRoot, type, fields) {
     evidence: fields.evidence || '_not provided_',
     impact: fields.impact || '_not provided_',
     proposedResolution: fields.proposedResolution || '_not provided_',
-    status: 'open',
+    status: 'open'
   };
   const errors = validateEntry(entry);
   if (errors.length > 0) throw new Error('invalid feedback entry: ' + errors.join('; '));
@@ -309,7 +309,7 @@ function findSimilar(dirs, candidate) {
           id: entry.id,
           status: entry.status,
           problem: entry.problem,
-          resolvedBy: entry.resolvedBy || null,
+          resolvedBy: entry.resolvedBy || null
         });
         continue;
       }
@@ -319,7 +319,7 @@ function findSimilar(dirs, candidate) {
           id: entry.id,
           status: entry.status,
           problem: entry.problem,
-          resolvedBy: entry.resolvedBy || null,
+          resolvedBy: entry.resolvedBy || null
         });
       }
     }
@@ -360,7 +360,7 @@ function resolveEntry(storeRoot, id, options) {
   const status = opts.status || DEFAULT_RESOLVE_STATUS;
   if (TERMINAL_STATUSES.includes(status) === false) {
     const error = new Error(
-      'FEEDBACK_BAD_STATUS: ' + status + ' (expected one of ' + TERMINAL_STATUSES.join(', ') + ')',
+      'FEEDBACK_BAD_STATUS: ' + status + ' (expected one of ' + TERMINAL_STATUSES.join(', ') + ')'
     );
     error.code = 'FEEDBACK_BAD_STATUS';
     throw error;
@@ -370,7 +370,7 @@ function resolveEntry(storeRoot, id, options) {
   const note = (opts.note || '').trim();
   if (status !== DEFAULT_RESOLVE_STATUS && note === '') {
     const error = new Error(
-      'FEEDBACK_NOTE_REQUIRED: ' + status + ' needs a note explaining the decision',
+      'FEEDBACK_NOTE_REQUIRED: ' + status + ' needs a note explaining the decision'
     );
     error.code = 'FEEDBACK_NOTE_REQUIRED';
     throw error;
@@ -433,7 +433,7 @@ function moveToArchive(file, archiveDir) {
     const error = new Error(
       'FEEDBACK_ARCHIVE_CONFLICT: ' +
         path.basename(file) +
-        ' already archived with different content',
+        ' already archived with different content'
     );
     error.code = 'FEEDBACK_ARCHIVE_CONFLICT';
     throw error;
@@ -556,5 +556,5 @@ module.exports = {
   inboxOf,
   archiveOf,
   resolveFrameworkTarget,
-  exportEntries,
+  exportEntries
 };

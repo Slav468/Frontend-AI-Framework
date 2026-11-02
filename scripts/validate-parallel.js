@@ -46,7 +46,7 @@ const VALIDATORS = [
   { name: 'evals-stale', script: 'evals-staleness.js', args: [] },
   { name: 'regression', script: 'regression.js', args: ['validate'] },
   { name: 'dependency-guardrail', script: 'dependency-guardrail.js', args: [] },
-  { name: 'usage-sync', script: 'usage-sync-check.js', args: [] },
+  { name: 'usage-sync', script: 'usage-sync-check.js', args: [] }
 ];
 
 // Phase 2 — these resolve references and read the whole-repo inventory, so they run
@@ -54,7 +54,7 @@ const VALIDATORS = [
 const SEQUENTIAL = [
   { name: 'refscheck', script: 'refscheck.js', args: ['.', 'root'] },
   { name: 'coverage', script: 'coverage.js', args: ['--check'] },
-  { name: 'count', script: 'count.js', args: ['--check'] },
+  { name: 'count', script: 'count.js', args: ['--check'] }
 ];
 
 function runValidator(v) {
@@ -62,7 +62,7 @@ function runValidator(v) {
   const r = spawnSync(node, [resolve(scriptsDir, v.script), ...v.args], {
     cwd: root,
     encoding: 'utf8',
-    timeout: 60000,
+    timeout: 60000
   });
   const elapsed = Date.now() - start;
   const passed = r.status === 0;
@@ -76,7 +76,7 @@ function runValidator(v) {
 const isCheck = process.argv.includes('--check');
 
 console.log(
-  `⚡ Release-gate validation (${VALIDATORS.length} phase-1 + ${SEQUENTIAL.length} phase-2, sequential)\n`,
+  `⚡ Release-gate validation (${VALIDATORS.length} phase-1 + ${SEQUENTIAL.length} phase-2, sequential)\n`
 );
 
 // -- Phase 1: independent validators -----------------------------------

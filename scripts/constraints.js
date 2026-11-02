@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const CONFIG = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '..', 'config', 'constraints-v2.json'), 'utf8'),
+  fs.readFileSync(path.join(__dirname, '..', 'config', 'constraints-v2.json'), 'utf8')
 );
 const repoIntel = require('./repo-intel');
 const { analyze: analyzeImpact } = require('./impact');
@@ -51,7 +51,7 @@ function conventionConstraint(c) {
     hooks: 'Use the project hook naming convention (useX) for new hooks.',
     tests: 'Keep the project test/spec suffix convention for new tests.',
     exports: `Prefer ${c.value} exports to match the dominant project pattern unless an existing module requires otherwise.`,
-    styles: `Prefer the observed styling convention (${c.value}) when adding styles.`,
+    styles: `Prefer the observed styling convention (${c.value}) when adding styles.`
   };
   return {
     id: `convention:${c.kind}`,
@@ -59,7 +59,7 @@ function conventionConstraint(c) {
     source: 'convention-miner',
     confidence: c.confidence,
     rule: messages[c.kind] || `Follow observed convention: ${c.kind}=${c.value}.`,
-    evidence: c.evidence || {},
+    evidence: c.evidence || {}
   };
 }
 function dependencyConstraint(c) {
@@ -71,7 +71,7 @@ function dependencyConstraint(c) {
       source: 'dependency-intelligence',
       status: c.status,
       rule: `Do not use APIs/patterns incompatible with dependency evidence for ${c.rule}.`,
-      evidence: c,
+      evidence: c
     };
   if (CONFIG.dependencies.reviewStatuses.includes(c.status))
     return {
@@ -80,7 +80,7 @@ function dependencyConstraint(c) {
       source: 'dependency-intelligence',
       status: c.status,
       rule: `Resolve compatibility uncertainty for ${c.rule} before finalizing implementation.`,
-      evidence: c,
+      evidence: c
     };
   return null;
 }
@@ -99,27 +99,27 @@ function buildImplementationRules({ repo, task, files, risk, impact }) {
       id: 'risk:inspection',
       level: 'REQUIRED',
       source: 'risk-engine',
-      rule: 'Inspect the target and directly affected code before editing.',
+      rule: 'Inspect the target and directly affected code before editing.'
     });
   if (impact.impact === 'HIGH' || impact.impact === 'CRITICAL')
     out.push({
       id: 'impact:minimal-change',
       level: 'REQUIRED',
       source: 'impact-engine',
-      rule: 'Minimize public-surface changes and account for transitive importers before finalizing.',
+      rule: 'Minimize public-surface changes and account for transitive importers before finalizing.'
     });
   if (files.some(protectedPath))
     out.push({
       id: 'scope:protected-path',
       level: 'BLOCKING',
       source: 'constraints-config',
-      rule: 'Do not modify generated, dependency, build, coverage, or FAIF runtime state paths unless the task explicitly targets them.',
+      rule: 'Do not modify generated, dependency, build, coverage, or FAIF runtime state paths unless the task explicitly targets them.'
     });
   return out.slice(0, CONFIG.conventions.maxConstraints + CONFIG.dependencies.maxConstraints + 6);
 }
 function buildReviewChecks({ risk, impact, constraints }) {
   const checks = [
-    ...(CONFIG.risk.requiredInspection[risk.risk] || CONFIG.risk.requiredInspection.LOW),
+    ...(CONFIG.risk.requiredInspection[risk.risk] || CONFIG.risk.requiredInspection.LOW)
   ];
   if (impact.impact === 'HIGH' || impact.impact === 'CRITICAL')
     checks.push('regression-impact-review');
@@ -146,21 +146,21 @@ function build(task, projectRoot, files = []) {
     implementation: {
       constraints,
       blockingCount: blocking.length,
-      maxChangedFiles: CONFIG.scope.maxChangedFiles,
+      maxChangedFiles: CONFIG.scope.maxChangedFiles
     },
     review: {
       checks: reviewChecks,
       required:
         ORDER.indexOf(risk.risk) >= ORDER.indexOf(CONFIG.risk.minimumReviewRisk) ||
         impact.impact === 'HIGH' ||
-        impact.impact === 'CRITICAL',
+        impact.impact === 'CRITICAL'
     },
     evidence: {
       conventionCount: repo.conventionMiner?.conventions?.length || 0,
       dependencyCompatibilityCount: repo.dependencyIntelligence?.compatibility?.length || 0,
       changedFiles: impact.changedFiles,
-      deterministic: true,
-    },
+      deterministic: true
+    }
   };
 }
 function main() {
@@ -171,14 +171,14 @@ function main() {
       .filter((a) => !a.startsWith('--'))
       .join(' ');
   const project = path.resolve(
-    process.argv.find((a) => a.startsWith('--project='))?.slice(10) || process.cwd(),
+    process.argv.find((a) => a.startsWith('--project='))?.slice(10) || process.cwd()
   );
   const files = process.argv.flatMap((a, i, arr) =>
-    a === '--path' && arr[i + 1] ? [arr[i + 1]] : [],
+    a === '--path' && arr[i + 1] ? [arr[i + 1]] : []
   );
   if (!task) {
     console.error(
-      'Usage: node scripts/constraints.js --task="..." [--project=dir] [--path file] [--json]',
+      'Usage: node scripts/constraints.js --task="..." [--project=dir] [--path file] [--json]'
     );
     process.exit(1);
   }

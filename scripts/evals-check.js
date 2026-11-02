@@ -45,7 +45,7 @@ for (const file of files) {
   const required = [
     [/^## (Задача|Task)\s*$/m, 'section "## Задача"'],
     [/^## (Ожидаемый результат|Expected result)\s*$/m, 'section "## Ожидаемый результат"'],
-    [/^## (Чек-лист|Checklist)/m, 'section "## Чек-лист"'],
+    [/^## (Чек-лист|Checklist)/m, 'section "## Чек-лист"']
   ];
   for (const [re, label] of required)
     if (!re.test(text)) problems.push(`${file}: missing ${label}`);

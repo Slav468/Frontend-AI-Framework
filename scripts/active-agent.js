@@ -28,13 +28,13 @@ function readActiveAgent(project) {
   if (state.schemaVersion !== STATE_SCHEMA_VERSION) {
     throw stateError(
       'AGENT_SELECTION_STATE_UNSUPPORTED',
-      `unsupported selection state version: ${state.schemaVersion}`,
+      `unsupported selection state version: ${state.schemaVersion}`
     );
   }
   if (!agentContract.supportedContractVersion(state.contractVersion)) {
     throw stateError(
       'AGENT_CONTRACT_VERSION_UNSUPPORTED',
-      `unsupported contract version: ${state.contractVersion}`,
+      `unsupported contract version: ${state.contractVersion}`
     );
   }
   if (typeof state.activeAgent !== 'string' || !state.activeAgent) {
@@ -50,7 +50,7 @@ function writeActiveAgent(project, agentId) {
   const state = {
     schemaVersion: STATE_SCHEMA_VERSION,
     contractVersion: agentContract.CONTRACT_VERSION,
-    activeAgent: agentId,
+    activeAgent: agentId
   };
   fs.writeFileSync(file, `${JSON.stringify(state, null, 2)}\n`);
   return state.activeAgent;
@@ -69,5 +69,5 @@ module.exports = {
   statePath,
   readActiveAgent,
   writeActiveAgent,
-  clearActiveAgentState,
+  clearActiveAgentState
 };

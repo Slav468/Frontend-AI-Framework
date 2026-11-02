@@ -13,7 +13,7 @@ const {
   makeTmp,
   run,
   spawnSync,
-  node,
+  node
 } = require('./helpers.js');
 
 function isolatedHomeEnv(tmp) {
@@ -26,7 +26,7 @@ function isolatedHomeEnv(tmp) {
 test('install-agent installs a cline copy with a stamp, doctor passes on it', () => {
   const tmp = makeTmp();
   const r = run('install-agent.js', ['cline', tmp], {
-    env: isolatedHomeEnv(tmp),
+    env: isolatedHomeEnv(tmp)
   });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /installed \d+ files/);
@@ -42,7 +42,7 @@ test('global cline install copies only Cline-native layers (rules, workflows)', 
   const r = spawnSync(node, [path.join(SCRIPTS, 'install-agent.js'), 'cline', '--global'], {
     cwd: ROOT,
     encoding: 'utf8',
-    env: { ...process.env, CLINE_HOME: tmp },
+    env: { ...process.env, CLINE_HOME: tmp }
   });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.ok(fs.existsSync(path.join(tmp, 'rules')), 'rules/ not installed');
@@ -57,11 +57,11 @@ test('global cline install copies only Cline-native layers (rules, workflows)', 
     'standards',
     'playbooks',
     'checklists',
-    'prompts',
+    'prompts'
   ]) {
     assert.ok(
       !fs.existsSync(path.join(tmp, absent)),
-      `${absent}/ should not be installed globally`,
+      `${absent}/ should not be installed globally`
     );
   }
   // regression: global bootstrap must land in <home>/rules/, not in the cwd
@@ -70,7 +70,7 @@ test('global cline install copies only Cline-native layers (rules, workflows)', 
   assert.match(
     fs.readFileSync(bootstrapFile, 'utf8'),
     /runtime\/scripts\/context-engine\.js/,
-    'global bootstrap must reference the copied runtime/',
+    'global bootstrap must reference the copied runtime/'
   );
   const doctor = run('doctor.js', [tmp]);
   assert.equal(doctor.status, 0, doctor.stdout + doctor.stderr);
@@ -80,7 +80,7 @@ test('global cline install copies only Cline-native layers (rules, workflows)', 
   const r2 = spawnSync(node, [path.join(SCRIPTS, 'install-agent.js'), 'cline', '--global'], {
     cwd: ROOT,
     encoding: 'utf8',
-    env: { ...process.env, CLINE_HOME: tmp },
+    env: { ...process.env, CLINE_HOME: tmp }
   });
   assert.equal(r2.status, 0, r2.stdout + r2.stderr);
   const doctor2 = run('doctor.js', [tmp]);
@@ -91,14 +91,14 @@ test('global cline install copies only Cline-native layers (rules, workflows)', 
 test('install-agent installs a cursor copy with native skills, doctor passes on it', () => {
   const tmp = makeTmp();
   const r = run('install-agent.js', ['cursor', tmp], {
-    env: isolatedHomeEnv(tmp),
+    env: isolatedHomeEnv(tmp)
   });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /installed \d+ files/);
   assert.ok(fs.existsSync(path.join(tmp, '.cursor', 'agent-version.json')), 'stamp not written');
   assert.ok(
     fs.existsSync(path.join(tmp, '.cursor', 'rules', '00-faif-runtime.mdc')),
-    'runtime bootstrap missing',
+    'runtime bootstrap missing'
   );
   // Cursor never reads raw .md skills: the layer is not copied, the native
   // Agent Skills export is (<category>/<slug>/SKILL.md with name == folder).
@@ -113,7 +113,7 @@ test('install-agent installs a cursor copy with native skills, doctor passes on 
 test('doctor exits 1 when an installed file is deleted after install', () => {
   const tmp = makeTmp();
   const r = run('install-agent.js', ['cline', tmp], {
-    env: isolatedHomeEnv(tmp),
+    env: isolatedHomeEnv(tmp)
   });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   // remove a file from a scanned directory to cause drift
@@ -141,7 +141,7 @@ test('doctor exits 1 when an installed file is deleted after install', () => {
       'examples',
       'prompts',
       'docs',
-      'adapters',
+      'adapters'
     ];
     for (const layer of layers) {
       const dir = path.join(tmp, '.cline', layer);
@@ -172,7 +172,7 @@ test('install-agent --help prints usage without installing', () => {
   assert.match(r.stdout, /Usage: node install-agent\.js/);
   assert.ok(
     !fs.existsSync(path.join(tmp, '.cline', 'agent-version.json')),
-    'help must not write a stamp',
+    'help must not write a stamp'
   );
 });
 
@@ -193,8 +193,8 @@ test('doctor notes a stale install when stamp.framework is behind the repo versi
       framework: '0.0.1',
       adapter: 'cline',
       installedAt: '2026-01-01',
-      layers: { rules: 1 },
-    }),
+      layers: { rules: 1 }
+    })
   );
   const r = run('doctor.js', [tmp]);
   assert.equal(r.status, 0, r.stdout + r.stderr);

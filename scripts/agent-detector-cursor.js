@@ -11,5 +11,5 @@ module.exports = contract.createExecutableDetector({
   detectorId: 'executable:cursor',
   agentId: 'cursor',
   description: 'Cursor executable detection (shell-free PATH lookup for cursor-agent)',
-  candidates: ['cursor-agent'],
+  candidates: ['cursor-agent']
 });

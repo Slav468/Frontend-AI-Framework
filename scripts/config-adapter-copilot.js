@@ -25,7 +25,7 @@ function copilotConfigAdapter() {
     agentId: 'copilot',
     nativeConfigDir: '.github',
     rulesFileName: RULES_FILE,
-    description: 'GitHub Copilot repository custom instructions (.github/copilot-instructions.md)',
+    description: 'GitHub Copilot repository custom instructions (.github/copilot-instructions.md)'
   });
   return {
     ...base,
@@ -35,9 +35,9 @@ function copilotConfigAdapter() {
       return {
         ...native,
         description: 'GitHub Copilot repository custom instructions',
-        files: native.files.filter((file) => file.relativePath === RULES_FILE),
+        files: native.files.filter((file) => file.relativePath === RULES_FILE)
       };
-    },
+    }
   };
 }
 

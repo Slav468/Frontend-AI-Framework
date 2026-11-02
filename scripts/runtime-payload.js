@@ -76,7 +76,7 @@ const OPTIONAL_ENTRYPOINTS = [
   'feedback-store.js', // store behind feedback-command
   'memory.js', // knowledge store read by regression/learning
   'rework-loop.js', // standalone rework CLI (the runtime reworks inline)
-  'report-gap.js', // the /report-gap host command
+  'report-gap.js' // the /report-gap host command
 ];
 
 // `dependency-guardrail.js` is deliberately absent from both lists: it backs
@@ -102,7 +102,7 @@ const ENTRYPOINTS = [
   'impact.js',
   'risk.js',
   'version-resolver.js',
-  'agent-paths.js',
+  'agent-paths.js'
 ];
 
 const REQUIRE_LOCAL = /require\(['"]\.\/([^'"]+)['"]\)/g;
@@ -287,9 +287,9 @@ function configClosure(root, scripts) {
   const agentsDir = path.join(root, 'config', 'agents');
   const agentConfigs = fs.existsSync(agentsDir)
     ? fs
-        .readdirSync(agentsDir)
-        .filter((f) => f.endsWith('.json'))
-        .map((f) => path.join('agents', f))
+      .readdirSync(agentsDir)
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => path.join('agents', f))
     : [];
   for (const name of scripts) {
     const source = readSource(path.join(root, 'scripts', name));
@@ -322,7 +322,7 @@ function configClosure(root, scripts) {
       unknownConfigReads.push({
         script: name,
         configReferences: configReads,
-        frameworkReferences: frameworkReads,
+        frameworkReferences: frameworkReads
       });
     }
   }
@@ -330,7 +330,7 @@ function configClosure(root, scripts) {
     configs: [...configs].sort(),
     agentConfigs: agentConfigs.sort(),
     unknownConfigReads: unknownConfigReads,
-    configReads: classes,
+    configReads: classes
   };
 }
 
@@ -365,15 +365,15 @@ function plan(root = ROOT, entrypoints = ENTRYPOINTS) {
       configs: coreConfigs.configs,
       agentConfigs: coreConfigs.agentConfigs,
       unknownConfigReads: coreConfigs.unknownConfigReads,
-      configReads: coreConfigs.configReads,
+      configReads: coreConfigs.configReads
     },
     // Host capabilities that ship with the runtime but are not part of the
     // lifecycle. Reported so a host (or the future lite-host install) can tell
     // "what I must have" from "what I may use".
     optional: {
       entrypoints: [...OPTIONAL_ENTRYPOINTS].sort(),
-      scripts: closure.scripts.filter((name) => !coreSet.has(name)).sort(),
-    },
+      scripts: closure.scripts.filter((name) => !coreSet.has(name)).sort()
+    }
   };
 }
 
@@ -401,5 +401,5 @@ module.exports = {
   coreScripts,
   configClosure,
   childProcessScripts,
-  ROOT,
+  ROOT
 };

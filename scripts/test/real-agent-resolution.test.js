@@ -41,7 +41,7 @@ test('RAR 1: on Windows a real executable extension wins over the extensionless 
   const resolved = detection.findExecutable('tool', {
     platform: 'win32',
     pathValue: dir,
-    env: { PATH: dir, PATHEXT: '.COM;.EXE;.BAT;.CMD' },
+    env: { PATH: dir, PATHEXT: '.COM;.EXE;.BAT;.CMD' }
   });
   assert.equal(path.basename(resolved || ''), 'tool.cmd', `resolved ${resolved}`);
   assert.ok(resolved.toLowerCase().endsWith('.cmd'));
@@ -56,13 +56,13 @@ test('RAR 2: on POSIX resolution is unchanged (no Windows extensions are conside
   const posix = detection.findExecutable('tool', {
     platform: 'linux',
     pathValue: dir,
-    env: { PATH: dir },
+    env: { PATH: dir }
   });
   assert.equal(posix, null, 'POSIX must not resolve a .cmd shim');
   const win = detection.findExecutable('tool', {
     platform: 'win32',
     pathValue: dir,
-    env: { PATH: dir, PATHEXT: '.COM;.EXE;.BAT;.CMD' },
+    env: { PATH: dir, PATHEXT: '.COM;.EXE;.BAT;.CMD' }
   });
   assert.equal(path.basename(win || ''), 'tool.cmd');
 });
@@ -70,7 +70,7 @@ test('RAR 2: on POSIX resolution is unchanged (no Windows extensions are conside
 test('RAR 3: a .cmd/.bat program is routed through ComSpec on Windows', () => {
   const shim = resolveSpawn('C:\\tools\\agent.cmd', ['--task', 'do it'], {
     platform: 'win32',
-    comspec: 'C:\\Windows\\system32\\cmd.exe',
+    comspec: 'C:\\Windows\\system32\\cmd.exe'
   });
   assert.equal(shim.file, 'C:\\Windows\\system32\\cmd.exe');
   assert.deepEqual(shim.args, ['/d', '/c', 'C:\\tools\\agent.cmd', '--task', 'do it']);
@@ -85,15 +85,15 @@ test('RAR 3: a .cmd/.bat program is routed through ComSpec on Windows', () => {
 test('RAR 4: real executables and non-Windows hosts are untouched', () => {
   assert.deepEqual(resolveSpawn('C:\\tools\\agent.exe', ['-v'], { platform: 'win32' }), {
     file: 'C:\\tools\\agent.exe',
-    args: ['-v'],
+    args: ['-v']
   });
   assert.deepEqual(resolveSpawn('/usr/local/bin/cline', ['-v'], { platform: 'darwin' }), {
     file: '/usr/local/bin/cline',
-    args: ['-v'],
+    args: ['-v']
   });
   assert.deepEqual(resolveSpawn('cline', ['-v'], { platform: 'linux' }), {
     file: 'cline',
-    args: ['-v'],
+    args: ['-v']
   });
 });
 
@@ -103,7 +103,7 @@ test('RAR 5: the routed command still rejects shell metacharacters', () => {
   assert.throws(() => tokenize('agent.cmd a | more'), /UNSAFE_COMMAND_SYNTAX/);
   assert.deepEqual(tokenize('"C:\\Program Files\\x\\agent.cmd" "a task with spaces"'), [
     'C:\\Program Files\\x\\agent.cmd',
-    'a task with spaces',
+    'a task with spaces'
   ]);
 });
 
@@ -120,5 +120,5 @@ test(
     const r = spawnSync(plan.file, plan.args, { encoding: 'utf8', timeout: 30000 });
     assert.equal(r.status, 7, `exit code must be reported, stderr: ${r.stderr}`);
     assert.match(r.stdout, /ARG=hello world/);
-  },
+  }
 );

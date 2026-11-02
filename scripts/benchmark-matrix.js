@@ -73,7 +73,7 @@ function runtimeEvidence(project) {
     hasRouted: correlated.some((e) => e.type === 'runtime.routed'),
     hasComplete: correlated.some((e) => e.type === 'runtime.complete'),
     hasFailed: correlated.some((e) => e.type === 'runtime.failed'),
-    unreadable,
+    unreadable
   };
 }
 function avg(xs) {
@@ -123,7 +123,7 @@ function workspaceMetrics(dir) {
     changedFiles: changed.size,
     linesAdded: added,
     linesRemoved: removed,
-    changedFileList: [...changed].sort(),
+    changedFileList: [...changed].sort()
   };
 }
 function ensureRepo(dir) {
@@ -133,7 +133,7 @@ function ensureRepo(dir) {
   spawnSync('git', ['add', '-A'], { cwd: dir, encoding: 'utf8' });
   spawnSync('git', [...opts, 'commit', '-qm', 'benchmark fixture: initial state'], {
     cwd: dir,
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
 }
 // The gate is the fixture's own verification, run byte-identically for both
@@ -145,7 +145,7 @@ function runGate(dir, verifyCommand) {
     command: verifyCommand,
     exitCode: r.exitCode,
     passed: r.exitCode === 0,
-    stdoutTail: (r.stdout || '').trim().split('\n').slice(-6),
+    stdoutTail: (r.stdout || '').trim().split('\n').slice(-6)
   };
 }
 // Placeholders available to an agent profile: the task text, the task id, the run
@@ -182,13 +182,13 @@ function run(cmd, cwd) {
     cwd,
     encoding: 'utf8',
     timeout: 30 * 60 * 1000,
-    maxBuffer: 16 * 1024 * 1024,
+    maxBuffer: 16 * 1024 * 1024
   });
   return {
     exitCode: r.status,
     durationMs: Date.now() - s,
     stdout: (r.stdout || '').slice(-6000),
-    stderr: (r.stderr || '').slice(-6000),
+    stderr: (r.stderr || '').slice(-6000)
   };
 }
 function metrics(resultPath) {
@@ -208,7 +208,7 @@ function metrics(resultPath) {
       contextCoverage: contextMetrics?.coverage?.signalCoverage ?? null,
       decisionTraceSchema:
         s.decisionTrace?.schemaVersion ?? s.route?.decisionTrace?.schemaVersion ?? null,
-      verificationMetrics: s.verificationMetrics || a.verificationMetrics || null,
+      verificationMetrics: s.verificationMetrics || a.verificationMetrics || null
     };
   } catch {
     return null;
@@ -237,14 +237,14 @@ function main() {
       process.exit(2);
     }
     console.log(
-      `Benchmark matrix preflight OK: ${reps} repetitions, ${manifest.tasks?.length || 0} tasks, baseline + FAIF commands configured.`,
+      `Benchmark matrix preflight OK: ${reps} repetitions, ${manifest.tasks?.length || 0} tasks, baseline + FAIF commands configured.`
     );
     return;
   }
   const execute = flag('--execute');
   const out = path.resolve(
     ROOT,
-    arg('--output', `.faif/benchmarks/matrix-${new Date().toISOString().replace(/[:.]/g, '-')}`),
+    arg('--output', `.faif/benchmarks/matrix-${new Date().toISOString().replace(/[:.]/g, '-')}`)
   );
   fs.mkdirSync(out, { recursive: true });
   const report = {
@@ -253,7 +253,7 @@ function main() {
     repetitions: reps,
     startedAt: new Date().toISOString(),
     runtimeStateFile: RUNTIME_CONFIG.stateFile,
-    runs: [],
+    runs: []
   };
   for (const task of manifest.tasks || [])
     for (let rep = 1; rep <= reps; rep++)
@@ -273,7 +273,7 @@ function main() {
           rep,
           project: dir,
           sourceProject: task.project,
-          sourceFingerprint: fingerprint(source),
+          sourceFingerprint: fingerprint(source)
         };
         if (!execute || !command || command.startsWith('YOUR_')) {
           row.status = 'NOT_RUN';
@@ -303,10 +303,10 @@ function main() {
   for (const task of manifest.tasks || [])
     for (let rep = 1; rep <= reps; rep++) {
       const b = report.runs.find(
-        (x) => x.taskId === task.id && x.rep === rep && x.variant === 'baseline',
+        (x) => x.taskId === task.id && x.rep === rep && x.variant === 'baseline'
       );
       const f = report.runs.find(
-        (x) => x.taskId === task.id && x.rep === rep && x.variant === 'faif',
+        (x) => x.taskId === task.id && x.rep === rep && x.variant === 'faif'
       );
       if (measured(b) && measured(f)) comparable.push({ taskId: task.id, rep, b, f });
     }
@@ -333,19 +333,19 @@ function main() {
       faifReworkRate: fm.length
         ? Number((fm.filter((x) => x.attempts > 1).length / fm.length).toFixed(3))
         : null,
-      faifMedianAttempts: median(fm.map((x) => x.attempts)),
+      faifMedianAttempts: median(fm.map((x) => x.attempts))
     };
   };
   report.summary = {
     totalRuns: report.runs.length,
     comparablePairs: comparable.length,
     baseline: summarize('b'),
-    faif: summarize('f'),
+    faif: summarize('f')
   };
   report.finishedAt = new Date().toISOString();
   fs.writeFileSync(path.join(out, 'matrix-report.json'), JSON.stringify(report, null, 2) + '\n');
   console.log(
-    `FAIF benchmark matrix ${report.mode}: ${report.runs.length} runs, ${comparable.length} comparable pairs`,
+    `FAIF benchmark matrix ${report.mode}: ${report.runs.length} runs, ${comparable.length} comparable pairs`
   );
   console.log(`Report: ${path.relative(ROOT, path.join(out, 'matrix-report.json'))}`);
 }

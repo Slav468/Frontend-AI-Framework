@@ -17,5 +17,5 @@ module.exports = contract.createProcessCommandAdapter({
     (deps.env || process.env).FAIF_GEMINI_COMMAND ||
     (deps.env || process.env).FAIF_HOST_AGENT_COMMAND ||
     null,
-  detection: { detectorId: 'executable:gemini', executableCandidates: ['gemini'] },
+  detection: { detectorId: 'executable:gemini', executableCandidates: ['gemini'] }
 });

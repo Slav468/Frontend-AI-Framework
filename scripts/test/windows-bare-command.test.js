@@ -46,7 +46,7 @@ function npmLikeDir() {
   fs.writeFileSync(
     path.join(dir, 'agent.cmd'),
     '@echo off\r\necho AGENT=%~1\r\nexit /b 5\r\n',
-    'utf8',
+    'utf8'
   );
   fs.writeFileSync(path.join(dir, 'agent.ps1'), '# powershell shim\n', 'utf8');
   return dir;
@@ -79,10 +79,10 @@ test(
     assert.equal(
       r.status,
       5,
-      `the resolved shim must run and report its exit code, stderr: ${r.stderr}`,
+      `the resolved shim must run and report its exit code, stderr: ${r.stderr}`
     );
     assert.match(r.stdout, /AGENT=hello world/);
-  },
+  }
 );
 
 test('W1b: a real .exe on PATH wins the bare name and needs no ComSpec hop', () => {
@@ -96,18 +96,18 @@ test('W1b: a real .exe on PATH wins the bare name and needs no ComSpec hop', () 
 test('W2: a name that already carries an extension is never doubled', () => {
   assert.deepEqual(resolveSpawn('agent.cmd', ['-v'], { ...WINDOWS, pathValue: '/nowhere' }), {
     file: WINDOWS.comspec,
-    args: ['/d', '/c', 'agent.cmd', '-v'],
+    args: ['/d', '/c', 'agent.cmd', '-v']
   });
   assert.deepEqual(resolveSpawn('C:\\tools\\agent.exe', ['-v'], WINDOWS), {
     file: 'C:\\tools\\agent.exe',
-    args: ['-v'],
+    args: ['-v']
   });
   assert.deepEqual(
     resolveSpawn('C:\\tools\\agent.BAT', [], { platform: 'win32', comspec: 'cmd.exe' }),
     {
       file: 'cmd.exe',
-      args: ['/d', '/c', 'C:\\tools\\agent.BAT'],
-    },
+      args: ['/d', '/c', 'C:\\tools\\agent.BAT']
+    }
   );
 });
 
@@ -115,15 +115,15 @@ test('W3: POSIX resolution is untouched', () => {
   // No Windows extensions may be consulted, and a bare name stays a bare name.
   assert.deepEqual(resolveSpawn('cline', ['-v'], { platform: 'linux' }), {
     file: 'cline',
-    args: ['-v'],
+    args: ['-v']
   });
   assert.deepEqual(resolveSpawn('cline', ['-v'], { platform: 'darwin' }), {
     file: 'cline',
-    args: ['-v'],
+    args: ['-v']
   });
   assert.deepEqual(resolveSpawn('/usr/local/bin/cline', ['-v'], { platform: 'darwin' }), {
     file: '/usr/local/bin/cline',
-    args: ['-v'],
+    args: ['-v']
   });
   if (process.platform !== 'win32')
     assert.deepEqual(resolveSpawn('agent', []), { file: 'agent', args: [] });
@@ -135,7 +135,7 @@ test('W4: an unresolvable command keeps the error contract and never fakes succe
   assert.deepEqual(
     plan,
     { file: 'definitely-not-installed', args: [] },
-    'an unresolvable name is handed back unchanged',
+    'an unresolvable name is handed back unchanged'
   );
   const r = spawnSync(plan.file, plan.args, { encoding: 'utf8', timeout: 30000 });
   assert.equal(r.status, null);
@@ -155,7 +155,7 @@ test('W5: resolution does not weaken the metacharacter rules', () => {
   // a quoted Windows path with spaces survives tokenising intact
   assert.deepEqual(tokenize('"C:\\Program Files\\x\\agent.cmd" "a task with spaces"'), [
     'C:\\Program Files\\x\\agent.cmd',
-    'a task with spaces',
+    'a task with spaces'
   ]);
 });
 
@@ -169,10 +169,10 @@ test(
     assert.equal(
       path.basename(plan.args[2] || '').toLowerCase(),
       'cline.cmd',
-      `a bare registered command must resolve to its shim, got ${JSON.stringify(plan)}`,
+      `a bare registered command must resolve to its shim, got ${JSON.stringify(plan)}`
     );
     const r = spawnSync(plan.file, plan.args, { encoding: 'utf8', timeout: 120000 });
     assert.equal(r.status, 0, `the installed agent CLI must start, stderr: ${r.stderr}`);
     assert.match(r.stdout, /\d+\.\d+\.\d+/, 'the CLI must report its version');
-  },
+  }
 );

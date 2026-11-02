@@ -19,13 +19,13 @@ function build() {
   const candidates = names.map((id) => ({
     id,
     available: executable(id),
-    command: process.env[`FAIF_${id.toUpperCase().replaceAll('-', '_')}_COMMAND`] || null,
+    command: process.env[`FAIF_${id.toUpperCase().replaceAll('-', '_')}_COMMAND`] || null
   }));
   return {
     schemaVersion: 1,
     configuredHostCommand: Boolean(configured),
     hostCommand: configured,
-    candidates,
+    candidates
   };
 }
 

@@ -7,7 +7,7 @@ test('dependency-guardrail.js parses without errors', () => {
   const r = spawnSync(
     process.execPath,
     ['--check', path.join(SCRIPTS, 'dependency-guardrail.js')],
-    { encoding: 'utf8' },
+    { encoding: 'utf8' }
   );
   assert.equal(r.status, 0, `parse failed: ${r.stderr}`);
 });

@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 
 let root = path.resolve(
-  process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : process.cwd(),
+  process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : process.cwd()
 );
 const json = process.argv.includes('--json');
 const write = process.argv.includes('--write');
@@ -23,7 +23,7 @@ const ignored = new Set([
   '.turbo',
   '.cache',
   'out',
-  '.vercel',
+  '.vercel'
 ]);
 const sourceExt = new Set([
   '.js',
@@ -37,7 +37,7 @@ const sourceExt = new Set([
   '.scss',
   '.sass',
   '.css',
-  '.html',
+  '.html'
 ]);
 
 function exists(p) {
@@ -94,13 +94,13 @@ function detectFramework(deps) {
     return {
       name: 'Remix',
       version: versionOf(deps['@remix-run/react'] || deps['@remix-run/node']),
-      evidence: 'package.json:@remix-run/*',
+      evidence: 'package.json:@remix-run/*'
     };
   if (deps.vite && deps.react)
     return {
       name: 'Vite + React',
       version: versionOf(deps.vite),
-      evidence: 'package.json:vite+react',
+      evidence: 'package.json:vite+react'
     };
   if (deps.vite && deps.vue)
     return { name: 'Vite + Vue', version: versionOf(deps.vite), evidence: 'package.json:vite+vue' };
@@ -111,7 +111,7 @@ function detectFramework(deps) {
     return {
       name: 'Angular',
       version: versionOf(deps['@angular/core']),
-      evidence: 'package.json:@angular/core',
+      evidence: 'package.json:@angular/core'
     };
   if (deps.svelte)
     return { name: 'Svelte', version: versionOf(deps.svelte), evidence: 'package.json:svelte' };
@@ -137,7 +137,7 @@ function detectState(deps) {
     ['jotai', 'Jotai'],
     ['valtio', 'Valtio'],
     ['mobx', 'MobX'],
-    ['@tanstack/react-query', 'TanStack Query'],
+    ['@tanstack/react-query', 'TanStack Query']
   ];
   return map.filter(([k]) => deps[k]).map(([, v]) => v);
 }
@@ -193,24 +193,24 @@ function detectConventions(files, pkg) {
       'eslint.config.cjs',
       '.eslintrc',
       '.eslintrc.json',
-      '.eslintrc.js',
+      '.eslintrc.js'
     ]),
     prettier: findConfig([
       'prettier.config.js',
       'prettier.config.cjs',
       '.prettierrc',
-      '.prettierrc.json',
+      '.prettierrc.json'
     ]),
     stylelint: findConfig([
       'stylelint.config.js',
       'stylelint.config.cjs',
       '.stylelintrc',
-      '.stylelintrc.json',
+      '.stylelintrc.json'
     ]),
-    husky: exists('.husky') ? '.husky' : null,
+    husky: exists('.husky') ? '.husky' : null
   };
   const qualityScripts = Object.keys(pkg?.scripts || {}).filter((s) =>
-    /test|lint|type-?check|format|build/.test(s),
+    /test|lint|type-?check|format|build/.test(s)
   );
   return { dominantFileNaming: dominant, sampleCounts: counts, tooling, qualityScripts };
 }
@@ -219,7 +219,7 @@ function detectRoutes(files, framework) {
   if (framework?.name?.startsWith('Next.js')) {
     if (
       files.some(
-        (f) => /^app\/.*\/page\.(tsx|ts|jsx|js)$/.test(f) || /^app\/page\.(tsx|ts|jsx|js)$/.test(f),
+        (f) => /^app\/.*\/page\.(tsx|ts|jsx|js)$/.test(f) || /^app\/page\.(tsx|ts|jsx|js)$/.test(f)
       )
     )
       routes.push('App Router');
@@ -245,14 +245,14 @@ function collect(projectRoot = root) {
     project: {
       name: pkg.name || null,
       packageManager: detectPackageManager(),
-      node: pkg.engines?.node || null,
+      node: pkg.engines?.node || null
     },
     framework,
     language: {
       typescript: Boolean(tsconfig || deps.typescript),
       version: versionOf(deps.typescript),
       strict: Boolean(tsconfig?.compilerOptions?.strict),
-      aliases: detectAliases(tsconfig),
+      aliases: detectAliases(tsconfig)
     },
     styling: detectStyling(deps, files),
     state: detectState(deps),
@@ -265,7 +265,7 @@ function collect(projectRoot = root) {
       .map((name) => ({
         name,
         version: deps[name],
-        major: versionOf(deps[name])?.split('.')[0] || null,
+        major: versionOf(deps[name])?.split('.')[0] || null
       })),
     conventionMiner: conventionMiner.mine(root),
     dependencyIntelligence: dependencyIntel.analyze(root),
@@ -275,11 +275,11 @@ function collect(projectRoot = root) {
         .filter(
           (f) =>
             /(^|\/)(vite|next|nuxt|vitest|jest|playwright|tsconfig|eslint|prettier|tailwind|postcss|stylelint).*\.(js|mjs|cjs|json|ts|mts|cts)$/.test(
-              f,
-            ) || /(^|\/)\.(eslintrc|prettierrc|stylelintrc)/.test(f),
+              f
+            ) || /(^|\/)\.(eslintrc|prettierrc|stylelintrc)/.test(f)
         )
-        .slice(0, 200),
-    },
+        .slice(0, 200)
+    }
   };
 }
 if (require.main === module) {
@@ -289,18 +289,18 @@ if (require.main === module) {
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(
       path.join(outDir, 'repository-intelligence.json'),
-      JSON.stringify(result, null, 2) + '\n',
+      JSON.stringify(result, null, 2) + '\n'
     );
   }
   if (json) console.log(JSON.stringify(result, null, 2));
   else {
-    console.log(`FAIF Repository Intelligence`);
+    console.log('FAIF Repository Intelligence');
     console.log(`Project: ${result.project.name || '(unknown)'}`);
     console.log(
-      `Framework: ${result.framework ? `${result.framework.name} ${result.framework.version || ''}`.trim() : 'unknown'}`,
+      `Framework: ${result.framework ? `${result.framework.name} ${result.framework.version || ''}`.trim() : 'unknown'}`
     );
     console.log(
-      `TypeScript: ${result.language.typescript ? `${result.language.version || ''}${result.language.strict ? ' strict' : ''}`.trim() : 'no'}`,
+      `TypeScript: ${result.language.typescript ? `${result.language.version || ''}${result.language.strict ? ' strict' : ''}`.trim() : 'no'}`
     );
     console.log(`Styling: ${result.styling.join(', ') || 'unknown'}`);
     console.log(`State: ${result.state.join(', ') || 'unknown'}`);
@@ -309,7 +309,7 @@ if (require.main === module) {
     console.log(`Architecture: ${result.architecture.style}`);
     console.log(`Naming: ${result.conventions.dominantFileNaming || 'unknown'}`);
     console.log(`Files scanned: ${result.evidence.filesScanned}`);
-    if (write) console.log(`Wrote .faif/repository-intelligence.json`);
+    if (write) console.log('Wrote .faif/repository-intelligence.json');
   }
 }
 

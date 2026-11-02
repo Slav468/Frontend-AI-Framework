@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const CONFIG = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '..', 'config', 'evidence-event-schema-v1.json'), 'utf8'),
+  fs.readFileSync(path.join(__dirname, '..', 'config', 'evidence-event-schema-v1.json'), 'utf8')
 );
 function validateEvent(event) {
   const problems = [];
@@ -25,7 +25,7 @@ function validateEvents(events = []) {
     index,
     type: event?.type || null,
     eventId: event?.eventId || null,
-    ...validateEvent(event),
+    ...validateEvent(event)
   }));
   const problems = results.flatMap((r) => r.problems.map((p) => `event[${r.index}]: ${p}`));
   const runIds = [...new Set(rows.map((e) => e.runId).filter(Boolean))];
@@ -39,7 +39,7 @@ function validateEvents(events = []) {
     events: rows.length,
     runIds,
     terminalEvents: terminal.length,
-    problems,
+    problems
   };
 }
 function read(project) {

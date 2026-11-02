@@ -108,7 +108,7 @@ function planFile(ref, tier, pack) {
     ref: ref,
     changes: result.changes,
     content: result.content,
-    path: changed ? skillPath : undefined,
+    path: changed ? skillPath : undefined
   };
 }
 
@@ -133,7 +133,7 @@ function main() {
       extended.length +
       ' extended, ' +
       Object.keys(tiers.pack || {}).length +
-      ' packs',
+      ' packs'
   );
   console.log(dryRun ? '\n--- DRY RUN ---' : '\n--- APPLYING ---');
 
@@ -166,5 +166,5 @@ module.exports = {
   withValue: withValue,
   planContent: planContent,
   planFile: planFile,
-  main: main,
+  main: main
 };

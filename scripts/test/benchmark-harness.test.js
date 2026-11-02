@@ -43,13 +43,13 @@ function runHarness(outDir, extraArgs = []) {
       `--agents=${STUB_PROFILE}`,
       '--repetitions=1',
       `--output=${outDir}`,
-      ...extraArgs,
+      ...extraArgs
     ],
     {
       cwd: ROOT,
       encoding: 'utf8',
-      timeout: 10 * 60 * 1000,
-    },
+      timeout: 10 * 60 * 1000
+    }
   );
 }
 
@@ -63,14 +63,14 @@ test('BM1: the preflight rejects an unconfigured agent profile', () => {
     JSON.stringify({
       agents: {
         baseline: { command: 'YOUR_AGENT {task} {project}' },
-        faif: { command: 'YOUR_AGENT {task} {project}' },
-      },
+        faif: { command: 'YOUR_AGENT {task} {project}' }
+      }
     }),
-    'utf8',
+    'utf8'
   );
   const r = spawnSync(node, [MATRIX, `--manifest=${MANIFEST}`, `--agents=${broken}`, '--check'], {
     cwd: ROOT,
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(r.status, 2, 'an unconfigured profile must fail the preflight');
   assert.match(r.stderr, /command is not configured/);
@@ -81,7 +81,7 @@ test('BM2: a plan-only run measures nothing', () => {
   const r = spawnSync(
     node,
     [MATRIX, `--manifest=${MANIFEST}`, `--agents=${STUB_PROFILE}`, `--output=${out}`],
-    { cwd: ROOT, encoding: 'utf8' },
+    { cwd: ROOT, encoding: 'utf8' }
   );
   assert.equal(r.status, 0, r.stderr);
   const report = JSON.parse(fs.readFileSync(path.join(out, 'matrix-report.json'), 'utf8'));
@@ -89,7 +89,7 @@ test('BM2: a plan-only run measures nothing', () => {
   assert.equal(
     report.summary.comparablePairs,
     0,
-    'a plan-only run must not claim comparable pairs',
+    'a plan-only run must not claim comparable pairs'
   );
   for (const row of report.runs) assert.equal(row.status, 'NOT_RUN');
 });
@@ -102,7 +102,7 @@ test('BM3/BM4/BM5: both variants run the same task, and only agent work is measu
   assert.equal(
     report.summary.totalRuns,
     report.summary.comparablePairs * 2,
-    'every task must produce a baseline and a FAIF run',
+    'every task must produce a baseline and a FAIF run'
   );
 
   for (const task of manifest.tasks) {
@@ -113,7 +113,7 @@ test('BM3/BM4/BM5: both variants run the same task, and only agent work is measu
     assert.equal(
       faif.gate.command,
       task.verify,
-      "the FAIF gate must be the task's declared verify command",
+      'the FAIF gate must be the task\'s declared verify command'
     );
     assert.equal(baseline.gate.command, task.verify, 'the baseline gate must be the same command');
     // BM4 — completion is decided by the gate, for both variants, never by judgement.
@@ -121,12 +121,12 @@ test('BM3/BM4/BM5: both variants run the same task, and only agent work is measu
     assert.equal(typeof faif.gate.passed, 'boolean');
     // BM5 — the FAIF variant's diff must not contain installation scaffolding.
     const installed = faif.workspace.changedFileList.filter(
-      (f) => f.startsWith('.cline/') || f.startsWith('.faif/') || f === 'package.json',
+      (f) => f.startsWith('.cline/') || f.startsWith('.faif/') || f === 'package.json'
     );
     assert.deepEqual(
       installed,
       [],
-      `FAIF installation leaked into the measured diff: ${installed.join(', ')}`,
+      `FAIF installation leaked into the measured diff: ${installed.join(', ')}`
     );
   }
 });
@@ -140,13 +140,13 @@ test('BM6: the FAIF variant produces runtime evidence the baseline structurally 
   const baseline = report.runs.find((x) => x.variant === 'baseline');
   assert.ok(
     faif.runtimeEvidence && faif.runtimeEvidence.runId,
-    'the FAIF run must leave a runtime runId',
+    'the FAIF run must leave a runtime runId'
   );
   assert.equal(faif.runtimeEvidence.hasStart, true);
   assert.equal(
     baseline.metrics,
     null,
-    'a baseline run has no FAIF state — that is the whole reason the gate exists',
+    'a baseline run has no FAIF state — that is the whole reason the gate exists'
   );
 });
 
@@ -155,7 +155,7 @@ test('BM7: a run whose gate never executed cannot be counted as comparable', () 
   const noGate = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'faif-bm-')), 'tasks.json');
   const stripped = JSON.parse(JSON.stringify(manifest));
   stripped.tasks = [
-    { id: 'B4', name: 'no gate', project: 'benchmarks/fixture', task: 'fix cartTotal' },
+    { id: 'B4', name: 'no gate', project: 'benchmarks/fixture', task: 'fix cartTotal' }
   ];
   fs.writeFileSync(noGate, JSON.stringify(stripped), 'utf8');
   const out = tmpOut('nogate');
@@ -167,9 +167,9 @@ test('BM7: a run whose gate never executed cannot be counted as comparable', () 
       `--agents=${STUB_PROFILE}`,
       '--repetitions=1',
       '--execute',
-      `--output=${out}`,
+      `--output=${out}`
     ],
-    { cwd: ROOT, encoding: 'utf8' },
+    { cwd: ROOT, encoding: 'utf8' }
   );
   assert.equal(r.status, 0, r.stdout + r.stderr);
   const report = JSON.parse(fs.readFileSync(path.join(out, 'matrix-report.json'), 'utf8'));
@@ -178,7 +178,7 @@ test('BM7: a run whose gate never executed cannot be counted as comparable', () 
   assert.equal(
     report.summary.comparablePairs,
     0,
-    'a task without a gate must not produce a comparable pair',
+    'a task without a gate must not produce a comparable pair'
   );
 });
 
@@ -190,7 +190,7 @@ test('BM8: the fixture gate is unsatisfied before a task and reachable after', (
   fs.cpSync(path.join(ROOT, 'benchmarks', 'fixture'), work, { recursive: true });
   const before = spawnSync(node, [path.join(work, 'gate.js'), 'B4'], {
     cwd: work,
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(before.status, 1, 'the pristine fixture must fail its own task gate');
   assert.match(before.stdout, /FAIL/);
@@ -201,14 +201,14 @@ test('BM8: the fixture gate is unsatisfied before a task and reachable after', (
       path.join(ROOT, 'benchmarks', 'stub-agent.js'),
       'cartTotal B4',
       `--project=${work}`,
-      '--task-id=B4',
+      '--task-id=B4'
     ],
-    { cwd: ROOT, encoding: 'utf8' },
+    { cwd: ROOT, encoding: 'utf8' }
   );
   assert.equal(stub.status, 0, stub.stdout + stub.stderr);
   const after = spawnSync(node, [path.join(work, 'gate.js'), 'B4'], {
     cwd: work,
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(after.status, 0, 'a correct implementation must satisfy the gate');
   assert.match(after.stdout, /PASS/);
@@ -218,7 +218,7 @@ test('BM8: the fixture gate is unsatisfied before a task and reachable after', (
   // and the repository's own fixture is untouched by this check
   const repo = spawnSync(node, [path.join(ROOT, 'benchmarks', 'fixture', 'gate.js'), 'B4'], {
     cwd: path.join(ROOT, 'benchmarks', 'fixture'),
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(repo.status, 1, 'this test must not leave the repository fixture solved');
 });
@@ -229,7 +229,7 @@ test('BM9: the task text carries no hint of the framework under test', () => {
     assert.doesNotMatch(
       task.task,
       /FAIF|rework|decision trace|runtime lifecycle|verification gate/i,
-      `task ${task.id} leaks a framework hint into the task text`,
+      `task ${task.id} leaks a framework hint into the task text`
     );
     assert.ok(task.verify, `task ${task.id} must declare a gate`);
   }

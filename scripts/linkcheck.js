@@ -45,7 +45,7 @@ const SCAN_DIRS = [
   'snippets',
   'standards',
   'templates',
-  'workflows',
+  'workflows'
 ];
 // Root documents, derived from git rather than listed. See the note in
 // mdcheck.js: a hardcoded list is how CONTRIBUTING, CODE_OF_CONDUCT, USAGE and
@@ -56,7 +56,7 @@ try {
   ROOT_FILES = execFileSync('git', ['ls-files', '-z', '--', '*.md'], {
     cwd: root,
     encoding: 'utf8',
-    maxBuffer: 8 << 20,
+    maxBuffer: 8 << 20
   })
     .split('\0')
     .filter((f) => f && !f.includes('/'));

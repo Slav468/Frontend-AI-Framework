@@ -7,7 +7,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const CONFIG = JSON.parse(
-  fs.readFileSync(path.join(ROOT, 'config', 'verification-v2.json'), 'utf8'),
+  fs.readFileSync(path.join(ROOT, 'config', 'verification-v2.json'), 'utf8')
 );
 
 function extractText(data) {
@@ -45,7 +45,7 @@ function normalizeJudge(raw) {
     score: Number.isFinite(score) ? Math.max(0, Math.min(10, score)) : 0,
     requirements: Array.isArray(raw?.requirements) ? raw.requirements : [],
     issues: Array.isArray(raw?.issues) ? raw.issues : [],
-    reasoning_summary: String(raw?.reasoning_summary || '').slice(0, 2000),
+    reasoning_summary: String(raw?.reasoning_summary || '').slice(0, 2000)
   };
 }
 
@@ -79,12 +79,12 @@ async function judgeOpenAI(input, options = {}) {
   const body = {
     model,
     input: buildPrompt(input),
-    text: { format: { type: 'json_object' } },
+    text: { format: { type: 'json_object' } }
   };
   const response = await fetch(options.endpoint || 'https://api.openai.com/v1/responses', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify(body),
+    body: JSON.stringify(body)
   });
   const text = await response.text();
   if (!response.ok) throw new Error(`OpenAI judge HTTP ${response.status}: ${text.slice(0, 500)}`);

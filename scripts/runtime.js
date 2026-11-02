@@ -33,7 +33,7 @@ const {
   design: experimentDesign,
   execution: experimentExecution,
   stats: statisticalOutcome,
-  reproducibility: experimentReproducibility,
+  reproducibility: experimentReproducibility
 } = require('./experiment');
 const provenanceReconciliation = require('./evidence').provenanceReconciliation;
 const evidenceQualityGates = require('./evidence').evidenceQualityGates;
@@ -71,7 +71,7 @@ function runJson(script, args, cwd) {
   const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', script), ...args, '--json'], {
     cwd,
     encoding: 'utf8',
-    maxBuffer: 8 * 1024 * 1024,
+    maxBuffer: 8 * 1024 * 1024
   });
   if (r.status !== 0) throw new Error(r.stderr || `${script} failed`);
   return JSON.parse(r.stdout);
@@ -86,7 +86,7 @@ function writeEvent(root, event) {
     schemaVersion: eventSchema.CONFIG.schemaVersion,
     eventId: `${event.runId}:${Date.now()}:${crypto.randomBytes(4).toString('hex')}`,
     at: new Date().toISOString(),
-    ...event,
+    ...event
   };
   const validation = eventSchema.validateEvent(row);
   if (validation.status === 'FAIL')
@@ -112,7 +112,7 @@ function acquireLock(root, runId, opts = {}) {
     const fd = fs.openSync(file, 'wx');
     fs.writeFileSync(
       fd,
-      JSON.stringify({ runId, pid: process.pid, acquiredAt: new Date().toISOString() }),
+      JSON.stringify({ runId, pid: process.pid, acquiredAt: new Date().toISOString() })
     );
     fs.closeSync(fd);
     return true;
@@ -205,7 +205,7 @@ function describeFramework(root) {
     package: location.packageName || agentPaths.FRAMEWORK_PACKAGE,
     version: location.version || null,
     resolvedVia: resolved ? resolved.via : 'not-configured',
-    locator: location.root || null,
+    locator: location.root || null
   };
 }
 
@@ -260,7 +260,7 @@ function renderHandoff(runtime) {
     '',
     'Implementation constraints:',
     ...(runtime.constraints?.implementation?.constraints || []).map(
-      (c) => `- [${c.level}] ${c.rule}`,
+      (c) => `- [${c.level}] ${c.rule}`
     ),
     '',
     'Implementation contract:',
@@ -270,7 +270,7 @@ function renderHandoff(runtime) {
     '4. Do not declare completion until FAIF Verification passes.',
     '',
     'Selected context:',
-    ...(runtime.context.selected || []).map((x) => `- ${x}`),
+    ...(runtime.context.selected || []).map((x) => `- ${x}`)
   ].join('\n');
 }
 
@@ -284,7 +284,7 @@ async function run(root, task, opts = {}) {
     maxAttempts: opts.maxAttempts,
     maxFiles: opts.maxFiles,
     implementCommand: opts.implementCommand,
-    reworkCommand: opts.reworkCommand,
+    reworkCommand: opts.reworkCommand
   });
   if (limits.status === 'FAIL') throw new Error(`RESOURCE_LIMIT:${limits.problems.join(';')}`);
   const previous = loadState(root);
@@ -313,33 +313,33 @@ async function run(root, task, opts = {}) {
       previous &&
       previous.task === task &&
       recoverableStatus(previous.status) &&
-      (previous.status === 'IMPLEMENTING' || previous.implementation?.status === 'PASS'),
+      (previous.status === 'IMPLEMENTING' || previous.implementation?.status === 'PASS')
     );
     if (resume) runtimeIntegrity.invalidate(root);
     const risk = analyzeRisk(task, paths, 'LOW');
     const runId = resume ? previous.runId : provisionalRunId;
     const state = resume
       ? {
-          ...previous,
-          status: 'RESUMING',
-          resumedAt: new Date().toISOString(),
-          attempts: previous.attempts || [],
-        }
+        ...previous,
+        status: 'RESUMING',
+        resumedAt: new Date().toISOString(),
+        attempts: previous.attempts || []
+      }
       : {
-          schemaVersion: 4,
-          runId,
-          task,
-          root,
-          status: 'ROUTING',
-          startedAt: new Date().toISOString(),
-          attempts: [],
-          risk,
-        };
+        schemaVersion: 4,
+        runId,
+        task,
+        root,
+        status: 'ROUTING',
+        startedAt: new Date().toISOString(),
+        attempts: [],
+        risk
+      };
     writeEvent(root, {
       type: resume ? 'runtime.resume' : 'runtime.start',
       runId,
       task,
-      previousStatus: previous?.status || null,
+      previousStatus: previous?.status || null
     });
 
     const registry = resume
@@ -351,14 +351,14 @@ async function run(root, task, opts = {}) {
       registry,
       opts.agentCapability || 'implement',
       opts.agentCandidates || null,
-      selectionPolicy,
+      selectionPolicy
     );
     state.agentSelection = agentSelection.explain(selection);
     writeEvent(root, {
       type: 'runtime.agent-selection',
       runId,
       capability: opts.agentCapability || 'implement',
-      selection: state.agentSelection,
+      selection: state.agentSelection
     });
     if (!opts.implementCommand && selection.selected?.commandConfigured)
       opts.implementCommand =
@@ -374,46 +374,46 @@ async function run(root, task, opts = {}) {
         state.configuration = require('./config-resolver').resolve({
           project: root,
           agentId: selection.selected.id,
-          task: { config: opts.taskConfig || null },
+          task: { config: opts.taskConfig || null }
         });
       } catch (error) {
         state.configuration = {
           status: 'ERROR',
-          error: { code: error.code || 'CONFIG_RESOLVE_FAILED', message: error.message },
+          error: { code: error.code || 'CONFIG_RESOLVE_FAILED', message: error.message }
         };
       }
       writeEvent(root, {
         type: 'runtime.configuration-resolved',
         runId,
         agentId: selection.selected.id,
-        status: state.configuration.status,
+        status: state.configuration.status
       });
     }
     saveState(root, state);
     maybeInjectFailure(opts, 'routing');
     let context = resume
       ? {
-          selected: state.context?.selected || [],
-          include: state.context?.include || {},
-          reasons: state.context?.reasons || [],
-          budget: state.context?.budget || {},
-          metrics: state.context?.metrics || null,
-          repository: state.context?.repository || {},
-          feedback: state.context?.feedback || null,
-          configuration: state.context?.configuration || null,
-          route: state.route,
-        }
+        selected: state.context?.selected || [],
+        include: state.context?.include || {},
+        reasons: state.context?.reasons || [],
+        budget: state.context?.budget || {},
+        metrics: state.context?.metrics || null,
+        repository: state.context?.repository || {},
+        feedback: state.context?.feedback || null,
+        configuration: state.context?.configuration || null,
+        route: state.route
+      }
       : runJson(
-          'context-engine.js',
-          [
-            task,
-            '--project',
-            root,
-            ...(selection.selected?.id ? ['--agent', selection.selected.id] : []),
-            ...paths.flatMap((p) => ['--path', p]),
-          ],
+        'context-engine.js',
+        [
+          task,
+          '--project',
           root,
-        );
+          ...(selection.selected?.id ? ['--agent', selection.selected.id] : []),
+          ...paths.flatMap((p) => ['--path', p])
+        ],
+        root
+      );
     maybeInjectFailure(opts, 'context');
     const route = context.route;
     state.route = route;
@@ -429,17 +429,17 @@ async function run(root, task, opts = {}) {
       degradation: context.degradation || null,
       repository: context.repository,
       feedback: context.feedback || null,
-      configuration: context.configuration || null,
+      configuration: context.configuration || null
     };
     const initialRegistry = regressionRegistry.buildRegistry(root);
     state.regression = {
       targetedProfiles: initialRegistry.summary.targetedProfiles || [],
       recurring: initialRegistry.summary.recurring || 0,
-      conflicts: initialRegistry.summary.conflicts || 0,
+      conflicts: initialRegistry.summary.conflicts || 0
     };
     state.regression.adaptiveRecommended = adaptiveValidation.recommend(
       root,
-      state.regression.targetedProfiles,
+      state.regression.targetedProfiles
     ).recommended;
     state.validationPolicy = validationPolicyLearning.build(root).summary;
     state.testSynthesis = regressionTestSynthesis.build(root).summary;
@@ -467,7 +467,7 @@ async function run(root, task, opts = {}) {
         route,
         decisionTrace: route.decisionTrace || null,
         selected: context.selected,
-        contextMetrics: context.metrics || null,
+        contextMetrics: context.metrics || null
       });
 
     const constraints = buildConstraints(task, root, paths);
@@ -481,7 +481,7 @@ async function run(root, task, opts = {}) {
       ...process.env,
       FAIF_RUNTIME_PID: String(process.pid),
       FAIF_RUN_ID: runId,
-      ...(childFramework ? { FAIF_ROOT: childFramework.root } : {}),
+      ...(childFramework ? { FAIF_ROOT: childFramework.root } : {})
     };
     state.constraints = constraints;
     const handoff = renderHandoff({
@@ -509,7 +509,7 @@ async function run(root, task, opts = {}) {
       replicationWorker: state.replicationWorker,
       evidenceArchiveIndex: state.evidenceArchiveIndex,
       workerResultReconciliation: state.workerResultReconciliation,
-      archiveIntegrity: state.archiveIntegrity,
+      archiveIntegrity: state.archiveIntegrity
     });
     state.handoff = handoff;
     saveState(root, state);
@@ -531,7 +531,7 @@ async function run(root, task, opts = {}) {
           encoding: 'utf8',
           maxBuffer: 8 * 1024 * 1024,
           timeout: Number(opts.agentTimeoutMs || 10 * 60 * 1000),
-          env: childEnv,
+          env: childEnv
         });
         state.implementation = {
           status: r.error?.code === 'ETIMEDOUT' ? 'TIMEOUT' : r.status === 0 ? 'PASS' : 'FAIL',
@@ -539,12 +539,12 @@ async function run(root, task, opts = {}) {
           command,
           spawnError: r.error ? { code: r.error.code || null, message: r.error.message } : null,
           stdout: (r.stdout || '').slice(-6000),
-          stderr: (r.stderr || '').slice(-6000),
+          stderr: (r.stderr || '').slice(-6000)
         };
         writeEvent(root, {
           type: 'runtime.implementation',
           runId,
-          status: state.implementation.status,
+          status: state.implementation.status
         });
         if (
           r.status !== 0 &&
@@ -552,7 +552,7 @@ async function run(root, task, opts = {}) {
           opts.fallbackCommands.length
         ) {
           const configuredCandidates = opts.fallbackCommands.map((x, i) =>
-            typeof x === 'string' ? { id: `fallback-${i + 1}`, command: x } : x,
+            typeof x === 'string' ? { id: `fallback-${i + 1}`, command: x } : x
           );
           const allowedIds = new Set(configuredCandidates.map((x) => x.id));
           const registryCandidates = registry.agents.filter((a) => allowedIds.has(a.id));
@@ -572,7 +572,7 @@ async function run(root, task, opts = {}) {
             command,
             candidates,
             handoff,
-            (file, args, options) => spawnSync(file, args, { ...options, env: childEnv }),
+            (file, args, options) => spawnSync(file, args, { ...options, env: childEnv })
           );
           state.fallback = fallback;
           writeEvent(root, {
@@ -581,7 +581,7 @@ async function run(root, task, opts = {}) {
             status: fallback.status,
             selected: fallback.selected || null,
             registryVersion: registry.version,
-            policyEnabled: fallbackPolicy.enabled !== false,
+            policyEnabled: fallbackPolicy.enabled !== false
           });
           if (fallback.status === 'PASS')
             state.implementation = {
@@ -589,7 +589,7 @@ async function run(root, task, opts = {}) {
               status: 'PASS',
               fallback: true,
               fallbackId: fallback.selected,
-              fallbackCommand: fallback.command,
+              fallbackCommand: fallback.command
             };
         }
         if (state.implementation.status !== 'PASS') {
@@ -602,8 +602,8 @@ async function run(root, task, opts = {}) {
             metrics: {
               coverage: context.metrics?.coverage?.signalCoverage,
               relevance: context.metrics?.relevance?.score,
-              redundancy: context.metrics?.redundancy?.score,
-            },
+              redundancy: context.metrics?.redundancy?.score
+            }
           });
           writeEvent(root, { type: 'runtime.failed', runId, status: state.status });
           saveState(root, state);
@@ -629,11 +629,11 @@ async function run(root, task, opts = {}) {
     state.regression = {
       targetedProfiles: registryAfterChange.summary.targetedProfiles || [],
       recurring: registryAfterChange.summary.recurring || 0,
-      conflicts: registryAfterChange.summary.conflicts || 0,
+      conflicts: registryAfterChange.summary.conflicts || 0
     };
     state.regression.adaptiveRecommended = adaptiveValidation.recommend(
       root,
-      state.regression.targetedProfiles,
+      state.regression.targetedProfiles
     ).recommended;
     state.handoff = renderHandoff({
       task,
@@ -660,14 +660,14 @@ async function run(root, task, opts = {}) {
       replicationWorker: state.replicationWorker,
       evidenceArchiveIndex: state.evidenceArchiveIndex,
       workerResultReconciliation: state.workerResultReconciliation,
-      archiveIntegrity: state.archiveIntegrity,
+      archiveIntegrity: state.archiveIntegrity
     });
     saveState(root, state);
     writeEvent(root, {
       type: 'runtime.impact-risk',
       runId,
       impact: impact.impact,
-      risk: state.risk.risk,
+      risk: state.risk.risk
     });
 
     maybeInjectFailure(opts, 'verification');
@@ -681,19 +681,19 @@ async function run(root, task, opts = {}) {
         state.risk.risk === 'CRITICAL' ? 20 : state.risk.risk === 'HIGH' ? 16 : 12;
       const verification = buildReport(root, task, {
         noRun: false,
-        maxFiles: Number(opts.maxFiles || defaultMaxFiles),
+        maxFiles: Number(opts.maxFiles || defaultMaxFiles)
       });
       const row = { attempt, verification };
       row.verificationMetrics = verificationMetrics.calculate(verification, null, null, null);
       row.selfReview = selfReview(task, root, {
         noVerify: true,
-        maxFiles: Number(opts.maxFiles || 12),
+        maxFiles: Number(opts.maxFiles || 12)
       });
       writeEvent(root, {
         type: 'runtime.self-review',
         runId,
         attempt,
-        status: row.selfReview.status,
+        status: row.selfReview.status
       });
       state.attempts.push(row);
       writeEvent(root, {
@@ -701,7 +701,7 @@ async function run(root, task, opts = {}) {
         runId,
         attempt,
         status: verification.status,
-        metrics: row.verificationMetrics,
+        metrics: row.verificationMetrics
       });
       evidenceProvenance.record(root, {
         provenanceType: 'verification',
@@ -710,13 +710,13 @@ async function run(root, task, opts = {}) {
         task,
         eventType: 'runtime.verification',
         subject: 'verification.status',
-        value: verification.status,
+        value: verification.status
       });
       const evidenceQuality = scoreEvidence({
         verification,
         selfReview: row.selfReview,
         judge: row.judge,
-        recurring: state.regression.recurring > 0,
+        recurring: state.regression.recurring > 0
       });
       row.evidenceQuality = evidenceQuality;
       state.evidenceQuality = evidenceQuality;
@@ -729,14 +729,14 @@ async function run(root, task, opts = {}) {
       adaptiveValidation.record(root, {
         profiles: state.regression.targetedProfiles,
         outcome: profileOutcome,
-        task,
+        task
       });
       const regressionFingerprint =
         state.regression.recurring > 0 && registryAfterChange.regressions?.[0]?.fingerprint
           ? registryAfterChange.regressions[0].fingerprint
           : `task:${crypto.createHash('sha256').update(task).digest('hex').slice(0, 12)}`;
       const testAdded = (impact?.changedFiles || []).some((f) =>
-        /(?:\.test\.|\.spec\.|__tests__|tests?)/i.test(f),
+        /(?:\.test\.|\.spec\.|__tests__|tests?)/i.test(f)
       );
       attribution.record(root, {
         fingerprint: regressionFingerprint,
@@ -746,13 +746,13 @@ async function run(root, task, opts = {}) {
         regressionOutcome:
           testAdded && verification.status === 'PASS' && state.regression.recurring > 0
             ? 'PREVENTED'
-            : undefined,
+            : undefined
       });
       state.testEffectiveness = testEffectiveness.build(root).summary;
       state.portfolio = validationPortfolio.optimize(root, state.risk.requiredValidation || []);
       state.regression.adaptiveRecommended = adaptiveValidation.recommend(
         root,
-        state.regression.targetedProfiles,
+        state.regression.targetedProfiles
       ).recommended;
       writeEvent(root, {
         type: 'runtime.evidence-quality',
@@ -760,7 +760,7 @@ async function run(root, task, opts = {}) {
         attempt,
         score: evidenceQuality.score,
         level: evidenceQuality.level,
-        adaptive: state.regression.adaptiveRecommended,
+        adaptive: state.regression.adaptiveRecommended
       });
       state.causal = causalGraph.build(root).summary;
       state.provenance = evidenceProvenance.summarize(root);
@@ -785,10 +785,10 @@ async function run(root, task, opts = {}) {
           issues: [
             verification.status === 'FAIL'
               ? 'Deterministic verification failed; evidence is authoritative.'
-              : 'Self-review found blocking issues.',
+              : 'Self-review found blocking issues.'
           ],
           reasoning_summary:
-            'Fix deterministic verification/self-review failures before acceptance.',
+            'Fix deterministic verification/self-review failures before acceptance.'
         };
       } else if (opts.judge || isHighRisk(task)) {
         try {
@@ -801,16 +801,16 @@ async function run(root, task, opts = {}) {
               risk: state.risk,
               impact,
               constraints: state.constraints,
-              selfReview: row.selfReview,
+              selfReview: row.selfReview
             },
-            { provider: opts.provider, model: opts.model },
+            { provider: opts.provider, model: opts.model }
           );
         } catch (e) {
           row.judge = {
             verdict: 'INSUFFICIENT_EVIDENCE',
             score: 0,
             issues: [e.message],
-            reasoning_summary: 'Judge unavailable.',
+            reasoning_summary: 'Judge unavailable.'
           };
         }
       } else {
@@ -818,7 +818,7 @@ async function run(root, task, opts = {}) {
           verdict: 'PASS',
           score: verification.status === 'PASS' ? 10 : 9,
           issues: [],
-          reasoning_summary: 'No deterministic hard failures; optional judge disabled.',
+          reasoning_summary: 'No deterministic hard failures; optional judge disabled.'
         };
       }
 
@@ -826,14 +826,14 @@ async function run(root, task, opts = {}) {
         verification,
         row.selfReview,
         row.judge,
-        row.rework,
+        row.rework
       );
       state.verificationMetrics = row.verificationMetrics;
       writeEvent(root, {
         type: 'runtime.verification-metrics',
         runId,
         attempt,
-        metrics: row.verificationMetrics,
+        metrics: row.verificationMetrics
       });
 
       // Feedback lifecycle: turn this attempt's deterministic evidence into
@@ -843,13 +843,13 @@ async function run(root, task, opts = {}) {
       const detectedIssues = feedbackLifecycle.deriveIssues({
         verification,
         selfReview: row.selfReview,
-        judge: row.judge,
+        judge: row.judge
       });
       const reconciled = feedbackLifecycle.reconcile({
         previous: state.feedback?.issues || [],
         detected: detectedIssues,
         attempt,
-        at: new Date().toISOString(),
+        at: new Date().toISOString()
       });
       const active = feedbackLifecycle.activeIssues(reconciled.issues);
       const blocking = feedbackLifecycle.blockingIssues(reconciled.issues);
@@ -868,7 +868,7 @@ async function run(root, task, opts = {}) {
         selfReview: row.selfReview,
         judge: row.judge,
         confidenceAccepted: row.verificationMetrics.confidence.accepted,
-        hasReworkCommand: Boolean(opts.reworkCommand),
+        hasReworkCommand: Boolean(opts.reworkCommand)
       };
       // Manual recovery is the same policy with one documented extra input, not a
       // bypass: the budget and verification-only resolution still apply.
@@ -886,12 +886,12 @@ async function run(root, task, opts = {}) {
         decision.action === feedbackLifecycle.ACTION.REWORK_REQUIRED;
       const decisionState = terminal
         ? {
-            ...reconciled,
-            issues: feedbackLifecycle.markBlocked(reconciled.issues, {
-              attempt,
-              at: new Date().toISOString(),
-            }),
-          }
+          ...reconciled,
+          issues: feedbackLifecycle.markBlocked(reconciled.issues, {
+            attempt,
+            at: new Date().toISOString()
+          })
+        }
         : reconciled;
       state.feedback = feedbackLifecycle.summarize(decisionState, decision);
       row.feedback = state.feedback;
@@ -906,7 +906,7 @@ async function run(root, task, opts = {}) {
         resolved: state.feedback.summary.resolved,
         regressed: state.feedback.summary.regressed,
         blocked: state.feedback.summary.blocked,
-        issues: state.feedback.blockingIssueIds,
+        issues: state.feedback.blockingIssueIds
       });
 
       if (decision.action === feedbackLifecycle.ACTION.DONE) {
@@ -918,15 +918,15 @@ async function run(root, task, opts = {}) {
           metrics: {
             coverage: context.metrics?.coverage?.signalCoverage,
             relevance: context.metrics?.relevance?.score,
-            redundancy: context.metrics?.redundancy?.score,
-          },
+            redundancy: context.metrics?.redundancy?.score
+          }
         });
         state.learning = learningLoop.analyze(task, root, { review: row.selfReview, verification });
         learningLoop.saveCandidates(root, state.learning);
         writeEvent(root, {
           type: 'runtime.learning',
           runId,
-          candidates: state.learning.candidates.length,
+          candidates: state.learning.candidates.length
         });
         state.status = 'PASS';
         state.finishedAt = new Date().toISOString();
@@ -945,8 +945,8 @@ async function run(root, task, opts = {}) {
         metrics: {
           coverage: context.metrics?.coverage?.signalCoverage,
           relevance: context.metrics?.relevance?.score,
-          redundancy: context.metrics?.redundancy?.score,
-        },
+          redundancy: context.metrics?.redundancy?.score
+        }
       });
 
       // Parked: continuable but not automatic. The run stops here WITHOUT marking
@@ -957,14 +957,14 @@ async function run(root, task, opts = {}) {
         writeEvent(root, {
           type: 'runtime.learning',
           runId,
-          candidates: state.learning.candidates.length,
+          candidates: state.learning.candidates.length
         });
         state.status = 'WAITING_FOR_REWORK';
         state.manualRecovery = {
           required: true,
           mode: reworkMode,
           flag: '--manual-rework',
-          note: 'Re-run the same command with --manual-rework to release exactly one rework. The attempt budget still applies.',
+          note: 'Re-run the same command with --manual-rework to release exactly one rework. The attempt budget still applies.'
         };
         state.finishedAt = new Date().toISOString();
         writeEvent(root, { type: 'runtime.failed', runId, status: state.status });
@@ -983,7 +983,7 @@ async function run(root, task, opts = {}) {
         writeEvent(root, {
           type: 'runtime.learning',
           runId,
-          candidates: state.learning.candidates.length,
+          candidates: state.learning.candidates.length
         });
         state.status = verification.status === 'FAIL' ? 'FAIL' : 'REWORK_REQUIRED';
         state.finishedAt = new Date().toISOString();
@@ -1002,19 +1002,19 @@ async function run(root, task, opts = {}) {
       // stays the raw record so existing adapters keep working unchanged.
       const reworkRequest = feedbackLifecycle.renderReworkRequest({
         decision,
-        issues: state.feedback.issues,
+        issues: state.feedback.issues
       });
       row.reworkRequest = reworkRequest;
       state.feedback.issues = feedbackLifecycle.markInProgress(state.feedback.issues, {
         attempt,
-        at: new Date().toISOString(),
+        at: new Date().toISOString()
       });
       saveState(root, state);
       const evidence = JSON.stringify({
         task,
         verification,
         judge: row.judge,
-        feedback: reworkRequest,
+        feedback: reworkRequest
       });
       const command = opts.reworkCommand
         .replaceAll('{task}', task)
@@ -1027,20 +1027,20 @@ async function run(root, task, opts = {}) {
         encoding: 'utf8',
         maxBuffer: 8 * 1024 * 1024,
         timeout: Number(opts.agentTimeoutMs || 10 * 60 * 1000),
-        env: childEnv,
+        env: childEnv
       });
       row.rework = {
         status: r.error?.code === 'ETIMEDOUT' ? 'TIMEOUT' : r.status === 0 ? 'PASS' : 'FAIL',
         timedOut: r.error?.code === 'ETIMEDOUT',
         spawnError: r.error ? { code: r.error.code || null, message: r.error.message } : null,
         stdout: (r.stdout || '').slice(-6000),
-        stderr: (r.stderr || '').slice(-6000),
+        stderr: (r.stderr || '').slice(-6000)
       };
       row.verificationMetrics = verificationMetrics.calculate(
         verification,
         row.selfReview,
         row.judge,
-        row.rework,
+        row.rework
       );
       state.verificationMetrics = row.verificationMetrics;
       writeEvent(root, {
@@ -1048,7 +1048,7 @@ async function run(root, task, opts = {}) {
         runId,
         attempt,
         status: row.rework.status,
-        metrics: row.verificationMetrics,
+        metrics: row.verificationMetrics
       });
       if (r.status !== 0) {
         state.status = 'FAIL';
@@ -1073,22 +1073,22 @@ async function run(root, task, opts = {}) {
       status: 'FAIL',
       failure: {
         code: e.code === 'RUNTIME_BUSY' ? 'RUNTIME_BUSY' : 'RUNTIME_EXCEPTION',
-        message: e.message,
+        message: e.message
       },
-      finishedAt: new Date().toISOString(),
+      finishedAt: new Date().toISOString()
     };
     try {
       writeEvent(root, {
         type: 'runtime.exception',
         runId: failed.runId,
         status: 'FAIL',
-        message: e.message,
+        message: e.message
       });
       writeEvent(root, {
         type: 'runtime.failed',
         runId: failed.runId,
         status: 'FAIL',
-        reason: failed.failure.code,
+        reason: failed.failure.code
       });
       saveState(root, failed);
       runtimeIntegrity.finalize(root, failed.runId);
@@ -1102,7 +1102,7 @@ async function main() {
   const root = path.resolve(arg('--project', process.cwd()));
   const task = arg('--task', taskFromArgs());
   const paths = process.argv.flatMap((a, i, arr) =>
-    a === '--path' && arr[i + 1] ? [arr[i + 1]] : [],
+    a === '--path' && arr[i + 1] ? [arr[i + 1]] : []
   );
   const result = await run(root, task, {
     resume: flag('--resume'),
@@ -1118,7 +1118,7 @@ async function main() {
     model: arg('--model'),
     maxAttempts: arg('--max-attempts'),
     maxFiles: arg('--max-files'),
-    agentTimeoutMs: arg('--agent-timeout-ms'),
+    agentTimeoutMs: arg('--agent-timeout-ms')
   });
   if (flag('--json')) console.log(JSON.stringify(result, null, 2));
   else {
@@ -1127,13 +1127,13 @@ async function main() {
     if (result.attempts?.length) console.log(`verification attempts: ${result.attempts.length}`);
     if (result.status === 'WAITING_FOR_REWORK')
       console.log(
-        'Rework is parked. Re-run the same command with --manual-rework to release one rework.',
+        'Rework is parked. Re-run the same command with --manual-rework to release one rework.'
       );
   }
   // WAITING_FOR_REWORK exits 0: it is a continuable park, not a failed run, and a
   // non-zero code would make every caller treat it as terminal.
   process.exit(
-    ['PASS', 'IMPLEMENTATION_HANDOFF', 'WAITING_FOR_REWORK'].includes(result.status) ? 0 : 1,
+    ['PASS', 'IMPLEMENTATION_HANDOFF', 'WAITING_FOR_REWORK'].includes(result.status) ? 0 : 1
   );
 }
 if (require.main === module)
@@ -1145,20 +1145,20 @@ if (require.main === module)
         ...previous,
         status: 'FAIL',
         failure: { code: 'RUNTIME_EXCEPTION', message: e.message },
-        finishedAt: new Date().toISOString(),
+        finishedAt: new Date().toISOString()
       };
       try {
         writeEvent(root, {
           type: 'runtime.exception',
           runId: previous.runId,
           status: 'FAIL',
-          message: e.message,
+          message: e.message
         });
         writeEvent(root, {
           type: 'runtime.failed',
           runId: previous.runId,
           status: 'FAIL',
-          reason: 'RUNTIME_EXCEPTION',
+          reason: 'RUNTIME_EXCEPTION'
         });
         saveState(root, failed);
         runtimeIntegrity.finalize(root, previous.runId);

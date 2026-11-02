@@ -45,9 +45,9 @@ function fixture({ dependencies = {}, resolved = {}, name = 'fixture' } = {}) {
     JSON.stringify(
       { name: name, version: '1.0.0', private: true, dependencies: dependencies },
       null,
-      2,
+      2
     ) + '\n',
-    'utf8',
+    'utf8'
   );
   const packages = { '': { dependencies: dependencies } };
   for (const [pkg, version] of Object.entries(resolved))
@@ -55,7 +55,7 @@ function fixture({ dependencies = {}, resolved = {}, name = 'fixture' } = {}) {
   fs.writeFileSync(
     path.join(dir, 'package-lock.json'),
     JSON.stringify({ name: name, lockfileVersion: 3, packages: packages }, null, 2) + '\n',
-    'utf8',
+    'utf8'
   );
   return dir;
 }
@@ -77,7 +77,7 @@ test('VR 1: declared and resolved React 18 route to the React 18 family', () => 
 test('VR 2: React 19 existing in the baseline does not override a React 18 project', () => {
   assert.ok(
     baseline.technologies.react.supportedMajors.includes(19),
-    'baseline must know React 19',
+    'baseline must know React 19'
   );
   const project = fixture({ dependencies: { react: '^18.3.1' }, resolved: { react: '18.3.1' } });
   const result = resolver.resolve(project);
@@ -85,7 +85,7 @@ test('VR 2: React 19 existing in the baseline does not override a React 18 proje
   const includes = router.resolveVersionRulesFromBaseline(project, [...BOTH_REACT_FAMILIES]);
   assert.deepEqual(
     includes.filter((r) => r.startsWith('frontend/react-')),
-    ['frontend/react-18'],
+    ['frontend/react-18']
   );
 });
 
@@ -101,7 +101,7 @@ test('VR 3: a newer available major never triggers an upgrade', () => {
   assert.equal(
     'recommended' in result.technologies.react,
     false,
-    'the resolver must not recommend an upgrade',
+    'the resolver must not recommend an upgrade'
   );
   const written = JSON.parse(fs.readFileSync(path.join(project, 'package.json'), 'utf8'));
   assert.equal(written.dependencies.react, '^18.3.1', 'resolution must not mutate the manifest');
@@ -117,7 +117,7 @@ test('VR 4: the resolved major wins over the declared range', () => {
   assert.equal(
     result.technologies.react.source,
     'npm',
-    'resolved version must be attributed to the lockfile',
+    'resolved version must be attributed to the lockfile'
   );
 });
 
@@ -130,12 +130,12 @@ test('VR 5: declared 18 with resolved 19 routes by the resolved major', () => {
   const includes = router.resolveVersionRulesFromBaseline(project, [...BOTH_REACT_FAMILIES]);
   assert.deepEqual(
     includes.filter((r) => r.startsWith('frontend/react-')),
-    ['frontend/react-19'],
+    ['frontend/react-19']
   );
   // declared-vs-resolved divergence must be visible, not smoothed over
   assert.ok(
     result.technologies.react.declared !== result.technologies.react.resolved,
-    'the divergence must remain inspectable',
+    'the divergence must remain inspectable'
   );
 });
 
@@ -151,7 +151,7 @@ test('VR 6: an unknown version routes to generic guidance without guessing a maj
   assert.deepEqual(
     includes.filter((r) => r.startsWith('frontend/react-') || r === 'frontend/react'),
     ['frontend/react'],
-    'only the generic family may survive an unknown version',
+    'only the generic family may survive an unknown version'
   );
 });
 
@@ -164,9 +164,9 @@ test('VR 7: a dependency change without authorisation fails the guardrail', () =
     JSON.stringify(
       { name: 'fixture', version: '1.0.0', private: true, dependencies: { react: '^19.0.0' } },
       null,
-      2,
+      2
     ) + '\n',
-    'utf8',
+    'utf8'
   );
   const result = guardrail.audit(project, { env: {} });
   assert.equal(result.status, 'UNAUTHORIZED');
@@ -176,7 +176,7 @@ test('VR 7: a dependency change without authorisation fails the guardrail', () =
   assert.equal(result.unauthorized.length, 1);
 
   const cli = spawnSync(node, [path.join(SCRIPTS, 'dependency-guardrail.js'), project, '--json'], {
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(cli.status, 1, 'the gate must fail on an unauthorised dependency change');
   assert.match(cli.stdout, /UNAUTHORIZED/);
@@ -190,9 +190,9 @@ test('VR 8: the same change with explicit authorisation passes the gate', () => 
     JSON.stringify(
       { name: 'fixture', version: '1.0.0', private: true, dependencies: { react: '^19.0.0' } },
       null,
-      2,
+      2
     ) + '\n',
-    'utf8',
+    'utf8'
   );
   const result = guardrail.audit(project, { allow: true, env: {} });
   assert.equal(result.status, 'ALLOWED');
@@ -201,7 +201,7 @@ test('VR 8: the same change with explicit authorisation passes the gate', () => 
   const cli = spawnSync(
     node,
     [path.join(SCRIPTS, 'dependency-guardrail.js'), project, '--allow', '--json'],
-    { encoding: 'utf8' },
+    { encoding: 'utf8' }
   );
   assert.equal(cli.status, 0, cli.stdout + cli.stderr);
   // An explicit major upgrade is classified, never performed.
@@ -210,7 +210,7 @@ test('VR 8: the same change with explicit authorisation passes the gate', () => 
   assert.deepEqual(classification.requires, [
     'user-approval',
     'compatibility-check',
-    're-detect-and-route',
+    're-detect-and-route'
   ]);
 });
 
@@ -225,7 +225,7 @@ test('VR 9: the resolver is agent-agnostic', () => {
     assert.equal(
       source.toLowerCase().includes(adapter),
       false,
-      `resolver must not know about ${adapter}`,
+      `resolver must not know about ${adapter}`
     );
   }
   // Same project → same result, regardless of who asks.
@@ -247,23 +247,23 @@ test('VR 10: a clean host install detects versions and routes correctly', () => 
         name: 'host-fixture',
         version: '0.1.0',
         private: true,
-        dependencies: { react: '^18.3.1', next: '^15.0.0' },
+        dependencies: { react: '^18.3.1', next: '^15.0.0' }
       },
       null,
-      2,
+      2
     ) + '\n',
-    'utf8',
+    'utf8'
   );
   const packages = {
     '': { dependencies: { react: '^18.3.1', next: '^15.0.0' } },
     'node_modules/react': { version: '18.3.1' },
-    'node_modules/next': { version: '15.1.0' },
+    'node_modules/next': { version: '15.1.0' }
   };
   fs.writeFileSync(
     path.join(host, 'package-lock.json'),
     JSON.stringify({ name: 'host-fixture', lockfileVersion: 3, packages: packages }, null, 2) +
       '\n',
-    'utf8',
+    'utf8'
   );
 
   const env = { ...process.env, CLINE_HOME: path.join(tmp, 'cline-home') };
@@ -275,18 +275,18 @@ test('VR 10: a clean host install detects versions and routes correctly', () => 
     {
       cwd: ROOT,
       encoding: 'utf8',
-      env: env,
-    },
+      env: env
+    }
   );
   assert.equal(install.status, 0, install.stdout + install.stderr);
   // The host received the resolver and the baseline as part of the runtime payload.
   assert.equal(
     fs.existsSync(path.join(host, '.cline', 'runtime', 'scripts', 'version-resolver.js')),
-    true,
+    true
   );
   assert.equal(
     fs.existsSync(path.join(host, '.cline', 'runtime', 'config', 'technology-baseline.json')),
-    true,
+    true
   );
 
   // The installed copy resolves the host's own versions — no framework checkout involved.
@@ -295,8 +295,8 @@ test('VR 10: a clean host install detects versions and routes correctly', () => 
     [path.join(host, '.cline', 'runtime', 'scripts', 'version-resolver.js'), host, '--json'],
     {
       cwd: host,
-      encoding: 'utf8',
-    },
+      encoding: 'utf8'
+    }
   );
   assert.equal(installed.status, 0, installed.stdout + installed.stderr);
   const report = JSON.parse(installed.stdout);
@@ -309,7 +309,7 @@ test('VR: example versions may not silently become the framework baseline', () =
   const examples = JSON.parse(fs.readFileSync(path.join(ROOT, 'examples', 'package.json'), 'utf8'));
   const declared = { ...(examples.dependencies || {}), ...(examples.devDependencies || {}) };
   const conflicts = (baseline.knownConflicts || []).flatMap((c) =>
-    (c.blockedMajors || []).map((m) => `${c.technology}@${m}`),
+    (c.blockedMajors || []).map((m) => `${c.technology}@${m}`)
   );
   for (const [pkg, range] of Object.entries(declared)) {
     const tech = Object.values(baseline.technologies).find((t) => t.package === pkg);
@@ -320,7 +320,7 @@ test('VR: example versions may not silently become the framework baseline', () =
     // so a fixture version can never read as an endorsed baseline.
     assert.ok(
       conflicts.includes(`${tech.package}@${major}`),
-      `examples pin ${pkg}@${range} (major ${major}) which is neither supported nor declared in knownConflicts`,
+      `examples pin ${pkg}@${range} (major ${major}) which is neither supported nor declared in knownConflicts`
     );
   }
   assert.equal(baseline.exampleFixture.role, 'fixture-only');
@@ -331,13 +331,13 @@ test('VR: hosts without a baseline keep the previous declared-based routing', ()
   // No baseline discoverable → the resolver refuses to guess and the router
   // falls back to the legacy declared-based behaviour.
   const routed = resolver.routeIncludes(project, [...BOTH_REACT_FAMILIES], {
-    path: path.join(project, 'does-not-exist.json'),
+    path: path.join(project, 'does-not-exist.json')
   });
   assert.equal(routed, null);
   const legacy = router.resolveVersionRules(project, [...BOTH_REACT_FAMILIES]);
   assert.deepEqual(
     legacy,
     ['frontend/react-18'],
-    'declared-based routing must keep working unchanged',
+    'declared-based routing must keep working unchanged'
   );
 });

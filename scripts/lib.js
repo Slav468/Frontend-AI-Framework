@@ -27,13 +27,13 @@ const ROOT = path.resolve(__dirname, '..');
 function runScript(script, args = [], opts = {}) {
   const r = spawnSync(process.execPath, [path.join(__dirname, script), ...args], {
     encoding: 'utf8',
-    cwd: opts.cwd || ROOT,
+    cwd: opts.cwd || ROOT
   });
   return {
     ok: r.status === 0,
     code: r.status,
     stdout: (r.stdout || '').trim(),
-    stderr: (r.stderr || '').trim(),
+    stderr: (r.stderr || '').trim()
   };
 }
 
@@ -71,23 +71,23 @@ const validate = {
       count: () => validate.count(),
       usageSync: () => validate.usageSync(),
       evals: () => validate.evals(),
-      staleness: () => validate.staleness(),
+      staleness: () => validate.staleness()
     };
     const results = {};
     for (const [name, fn] of Object.entries(steps)) results[name] = fn();
     return {
       ok: Object.values(results).every((r) => r.ok),
-      results,
+      results
     };
-  },
+  }
 };
 
 const verification = {
   run: (root, task, opts = {}) =>
     buildReport(path.resolve(root || process.cwd()), task || null, {
       noRun: !!opts.noRun,
-      maxFiles: opts.maxFiles || 12,
-    }),
+      maxFiles: opts.maxFiles || 12
+    })
 };
 
 // --- catalog: read-only data about the framework ----------------------------
@@ -105,7 +105,7 @@ const catalog = {
   /** Rendered markdown trend table (without writing TREND.md). */
   trendMarkdown(root = ROOT) {
     return renderTrend(root, analyze(root));
-  },
+  }
 };
 
 // --- install: programmatic access to the installer --------------------------
@@ -124,7 +124,7 @@ const install = {
     if (opts.target) args.push(opts.target);
     if (opts.global) args.push('--global');
     return runScript('install-agent.js', args);
-  },
+  }
 };
 
 module.exports = { validate, verification, catalog, install, runScript, ROOT };

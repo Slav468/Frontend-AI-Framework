@@ -70,8 +70,8 @@ function detectFramework(pkg) {
   if (deps?.react) {
     return `React ${reactVer} (confirmed from: package.json dependencies.react)`;
   }
-  if (deps?.['@angular/core']) return `Angular (confirmed from: package.json)`;
-  if (deps?.vue) return `Vue (confirmed from: package.json)`;
+  if (deps?.['@angular/core']) return 'Angular (confirmed from: package.json)';
+  if (deps?.vue) return 'Vue (confirmed from: package.json)';
   return null;
 }
 
@@ -85,7 +85,7 @@ function detectLanguage(pkg) {
     return `TypeScript ${verStr}${strictStr} (confirmed from: package.json + tsconfig.json)`;
   }
   if (pkg?.devDependencies?.typescript || pkg?.dependencies?.typescript) {
-    return `TypeScript (confirmed from: package.json)`;
+    return 'TypeScript (confirmed from: package.json)';
   }
   return null;
 }
@@ -160,7 +160,7 @@ if (!contextDir) {
   console.log(`No context/ directory found at ${root}.`);
   console.log('Looked in: ' + CONTEXT_CANDIDATES.join(', '));
   console.log(
-    'Install the framework first (npm run install:cline -- <dir>) or create context/ manually.',
+    'Install the framework first (npm run install:cline -- <dir>) or create context/ manually.'
   );
   process.exit(1);
 }
@@ -180,7 +180,7 @@ const detected = {
   testing: detectTesting(pkg),
   auth: detectAuth(pkg),
   packageManager: detectPackageManager(),
-  runtime: detectRuntime(),
+  runtime: detectRuntime()
 };
 
 // Write detected fields into the fill-in template.
@@ -207,7 +207,7 @@ function syncStackMd(detected) {
     { field: 'testing', pattern: /^\| \*?Testing\*?\s*\|[^|]*\|/m },
     { field: 'packageManager', pattern: /^\| \*?Package manager\*?\s*\|[^|]*\|/m },
     { field: 'runtime', pattern: /^\| \*?Runtime \/ target\*?\s*\|[^|]*\|/m },
-    { field: 'auth', pattern: /^\| \*?Auth\*?\s*\|[^|]*\|/m },
+    { field: 'auth', pattern: /^\| \*?Auth\*?\s*\|[^|]*\|/m }
   ];
 
   for (const { field, pattern } of map) {
@@ -227,9 +227,9 @@ function syncStackMd(detected) {
 
   if (changed) {
     fs.writeFileSync(stackFile, text, 'utf8');
-    console.log(`✓ Updated context/stack.md`);
+    console.log('✓ Updated context/stack.md');
   } else {
-    console.log(`  context/stack.md: no changes needed`);
+    console.log('  context/stack.md: no changes needed');
   }
   return changed;
 }
@@ -250,12 +250,12 @@ function syncDependenciesMd(pkg) {
   // Try to inject a summary
   text = text.replace(
     /^(# .+?\n\n)/m,
-    `$1Auto-detected from \`package.json\` (run \`node scripts/detect-context.js\` to refresh):\n\n`,
+    '$1Auto-detected from `package.json` (run `node scripts/detect-context.js` to refresh):\n\n'
   );
 
   if (text !== before) {
     fs.writeFileSync(depFile, text, 'utf8');
-    console.log(`✓ Updated context/dependencies.md`);
+    console.log('✓ Updated context/dependencies.md');
     return true;
   }
   return false;
@@ -278,7 +278,7 @@ function verifyStackConsistency(detected) {
     { field: 'forms', label: 'Forms / validation' },
     { field: 'testing', label: 'Testing' },
     { field: 'packageManager', label: 'Package manager' },
-    { field: 'auth', label: 'Auth' },
+    { field: 'auth', label: 'Auth' }
   ];
   for (const { field, label } of rows) {
     const val = detected[field];
@@ -298,7 +298,7 @@ function verifyStackConsistency(detected) {
       text = text.replace(line[0], cells.join('|'));
       conflicts++;
       console.log(
-        `  context/stack.md: ⚠ ${label} stale — claims "${valueCell.trim()}", detected "${val}"`,
+        `  context/stack.md: ⚠ ${label} stale — claims "${valueCell.trim()}", detected "${val}"`
       );
     }
   }
@@ -375,7 +375,7 @@ function syncFolderStructure() {
   }
   lines.push('');
   lines.push(
-    "Responsibility notes are still `needs human` — describe each directory's role above this section.",
+    'Responsibility notes are still `needs human` — describe each directory\'s role above this section.'
   );
   return appendSection('folder-structure.md', lines.join('\n'));
 }
@@ -399,7 +399,7 @@ function syncConventions(pkg) {
     ['prettier.config.js', 'Prettier'],
     ['.stylelintrc', 'Stylelint'],
     ['stylelint.config.js', 'Stylelint'],
-    ['.husky', 'Husky git hooks'],
+    ['.husky', 'Husky git hooks']
   ];
   for (const [file, label] of configs) {
     if (fs.existsSync(path.resolve(root, file))) {
@@ -412,7 +412,7 @@ function syncConventions(pkg) {
     lines.push(
       `- **Quality scripts**: ${scriptNames
         .map((s) => `\`npm run ${s}\``)
-        .join(', ')} (detected from: package.json scripts)`,
+        .join(', ')} (detected from: package.json scripts)`
     );
   }
   if (lines.length === 0) {
@@ -444,5 +444,5 @@ if (DEEP) {
 }
 
 console.log(
-  `\n✅ Detection complete. Review context/stack.md and fill any remaining 'needs human' fields.`,
+  '\n✅ Detection complete. Review context/stack.md and fill any remaining \'needs human\' fields.'
 );

@@ -5,7 +5,7 @@
 // directly, they go through this registry.
 const {
   createGenericConfigAdapter,
-  createConfigAdapterRegistry,
+  createConfigAdapterRegistry
 } = require('./config-adapter-contract');
 
 // Native directories match scripts/agent-paths.js (per-project scope) and the
@@ -19,7 +19,7 @@ const {
 // (scripts/config-adapter-copilot.js documents the evidence for removing it).
 const {
   copilotConfigAdapter,
-  RULES_FILE: COPILOT_RULES_FILE,
+  RULES_FILE: COPILOT_RULES_FILE
 } = require('./config-adapter-copilot');
 
 const BUILTIN_CONFIG_ADAPTERS = Object.freeze([
@@ -29,29 +29,29 @@ const BUILTIN_CONFIG_ADAPTERS = Object.freeze([
     nativeConfigDir: '.github',
     rulesFileName: COPILOT_RULES_FILE,
     description:
-      'GitHub Copilot custom instructions (single auto-loaded file; no settings file exists in the Copilot contract)',
+      'GitHub Copilot custom instructions (single auto-loaded file; no settings file exists in the Copilot contract)'
   },
   {
     agentId: 'codex',
     nativeConfigDir: '.agents/framework',
-    description: 'Codex native rules + settings',
+    description: 'Codex native rules + settings'
   },
   { agentId: 'cursor', nativeConfigDir: '.cursor', description: 'Cursor native rules + settings' },
   {
     agentId: 'gemini',
     nativeConfigDir: '.gemini/framework',
-    description: 'Gemini CLI native rules + settings',
+    description: 'Gemini CLI native rules + settings'
   },
   {
     agentId: 'claude',
     nativeConfigDir: '.claude',
-    description: 'Claude Code native rules + settings',
-  },
+    description: 'Claude Code native rules + settings'
+  }
 ]);
 
 function builtinConfigAdapters() {
   return BUILTIN_CONFIG_ADAPTERS.map((options) =>
-    options.agentId === 'copilot' ? copilotConfigAdapter() : createGenericConfigAdapter(options),
+    options.agentId === 'copilot' ? copilotConfigAdapter() : createGenericConfigAdapter(options)
   );
 }
 

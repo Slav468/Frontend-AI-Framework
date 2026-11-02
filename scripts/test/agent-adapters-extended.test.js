@@ -22,7 +22,7 @@ const NEW_AGENTS = [
   { agentId: 'codex', executable: 'codex', envVar: 'FAIF_CODEX_COMMAND' },
   { agentId: 'claude', executable: 'claude', envVar: 'FAIF_CLAUDE_COMMAND' },
   { agentId: 'gemini', executable: 'gemini', envVar: 'FAIF_GEMINI_COMMAND' },
-  { agentId: 'cursor', executable: 'cursor-agent', envVar: 'FAIF_CURSOR_AGENT_COMMAND' },
+  { agentId: 'cursor', executable: 'cursor-agent', envVar: 'FAIF_CURSOR_AGENT_COMMAND' }
 ];
 
 function makeProject() {
@@ -48,24 +48,24 @@ test('every new agent has a registered process-mode adapter with the right agent
     assert.equal(
       validation.status,
       'PASS',
-      `${agentId} adapter: ${validation.problems.join(', ')}`,
+      `${agentId} adapter: ${validation.problems.join(', ')}`
     );
   }
 });
 
-test("each new adapter's command falls back from input.command to its own env var, then the shared host command", () => {
+test('each new adapter\'s command falls back from input.command to its own env var, then the shared host command', () => {
   const project = makeProject();
   for (const { agentId, envVar } of NEW_AGENTS) {
     const adapter = require(path.join(SCRIPTS, `agent-adapter-${agentId}.js`));
     assert.equal(adapter.buildCommand({ command: 'explicit', project }, {}).template, 'explicit');
     assert.equal(
       adapter.buildCommand({ project }, { env: { [envVar]: 'from-own-env' } }).template,
-      'from-own-env',
+      'from-own-env'
     );
     assert.equal(
       adapter.buildCommand({ project }, { env: { FAIF_HOST_AGENT_COMMAND: 'from-shared-env' } })
         .template,
-      'from-shared-env',
+      'from-shared-env'
     );
     assert.equal(adapter.buildCommand({ project }, { env: {} }), null);
   }
@@ -79,7 +79,7 @@ test('a new adapter actually executes a shell-free process end to end (codex)', 
     project,
     task: 'fixture',
     executionMode: 'process',
-    command: nodeCommand('process.exit(0)'),
+    command: nodeCommand('process.exit(0)')
   });
   assert.equal(result.status, 'PASS');
 });
@@ -95,7 +95,7 @@ test('every new agent has a registered executable detector', () => {
   }
 });
 
-test("Cursor's detector looks for cursor-agent, not a literal cursor executable", () => {
+test('Cursor\'s detector looks for cursor-agent, not a literal cursor executable', () => {
   const cursorDetector = detectorRegistry.createRegistry().resolve('executable:cursor');
   assert.deepEqual(cursorDetector.candidates, ['cursor-agent']);
   assert.notDeepEqual(cursorDetector.candidates, ['cursor']);
@@ -118,7 +118,7 @@ test('every new agent has a registered readiness provider matching <agentId>-rea
     assert.equal(
       validation.status,
       'PASS',
-      `${agentId} readiness provider: ${validation.problems.join(', ')}`,
+      `${agentId} readiness provider: ${validation.problems.join(', ')}`
     );
   }
 });
@@ -128,7 +128,7 @@ test('a process-mode agent (gemini) without a host command is BLOCKED, and READY
   const geminiDescriptor = agentContract.createDescriptor({
     id: 'gemini',
     execution: { adapterId: 'gemini', cwdPolicy: 'project', timeoutPolicy: 'bounded' },
-    health: { readinessId: 'gemini-readiness' },
+    health: { readinessId: 'gemini-readiness' }
   });
   const registry = readinessRegistry.createRegistry();
 
@@ -150,8 +150,8 @@ test('a process-mode agent (gemini) without a host command is BLOCKED, and READY
       source: 'none',
       checkedAt: null,
       details: {},
-      problems: [],
-    },
+      problems: []
+    }
   });
   assert.notEqual(withoutCommand.status, 'READY');
 
@@ -173,8 +173,8 @@ test('a process-mode agent (gemini) without a host command is BLOCKED, and READY
       source: 'executable',
       checkedAt: null,
       details: {},
-      problems: [],
-    },
+      problems: []
+    }
   });
   assert.equal(withCommand.readinessId, 'gemini-readiness');
   assert.equal(withCommand.checks.find((check) => check.id === 'invocation').status, 'PASS');
@@ -185,15 +185,15 @@ test('a process-mode agent (gemini) without a host command is BLOCKED, and READY
 test('the Config Adapter and the execution adapter agree on which agents are wired', () => {
   const configAdapters = require(path.join(SCRIPTS, 'config-adapter-registry.js'));
   const executionAgents = new Set(
-    adapterRegistry.BUILTIN_ADAPTER_IDS.filter((id) => id !== 'process-command'),
+    adapterRegistry.BUILTIN_ADAPTER_IDS.filter((id) => id !== 'process-command')
   );
   const configAgents = new Set(
-    configAdapters.BUILTIN_CONFIG_ADAPTERS.map((entry) => entry.agentId),
+    configAdapters.BUILTIN_CONFIG_ADAPTERS.map((entry) => entry.agentId)
   );
   for (const agentId of executionAgents) {
     assert.ok(
       configAgents.has(agentId),
-      `${agentId} has an execution adapter but no config adapter`,
+      `${agentId} has an execution adapter but no config adapter`
     );
   }
 });

@@ -9,5 +9,5 @@ module.exports = contract.createExecutableDetector({
   detectorId: 'executable:codex',
   agentId: 'codex',
   description: 'Codex CLI executable detection (shell-free PATH lookup)',
-  candidates: ['codex'],
+  candidates: ['codex']
 });

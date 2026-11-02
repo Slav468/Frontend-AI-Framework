@@ -42,7 +42,7 @@ test('routing-golden.json has minimum 8 negative tasks', () => {
   const data = fs.readFileSync(GOLDEN_FILE, 'utf8');
   const tasks = JSON.parse(data);
   const negativeCount = tasks.filter(
-    (t) => t.expect.primary === '' && t.expect.triggersInclude.length === 0,
+    (t) => t.expect.primary === '' && t.expect.triggersInclude.length === 0
   ).length;
   assert.ok(negativeCount >= 8, `must have at least 8 negative tasks, got ${negativeCount}`);
 });
@@ -70,7 +70,7 @@ test('routing-golden.json covers required skill categories', () => {
     'git',
     'testing',
     'review',
-    'refactoring',
+    'refactoring'
   ];
   for (const cat of requiredCategories) {
     assert.ok(skillCategories.has(cat), `must cover category: ${cat}`);
@@ -93,7 +93,7 @@ test('routing-golden.json has no tasks with non-existing triggers', () => {
     'git',
     'testing',
     'review',
-    'refactoring',
+    'refactoring'
   ]);
   for (const task of tasks) {
     for (const trigger of task.expect.triggersInclude) {

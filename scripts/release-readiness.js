@@ -52,7 +52,7 @@ function runCommand(command) {
   return {
     ok: r.status === 0,
     code: r.status,
-    reason: r.status === 0 ? 'exit 0' : `exit ${r.status}`,
+    reason: r.status === 0 ? 'exit 0' : `exit ${r.status}`
   };
 }
 
@@ -80,7 +80,7 @@ function resolveGate(gate, run) {
         command: gate.command,
         blocking: gate.blocking === true,
         status: r.ok ? 'PASS' : 'FAIL',
-        reason: r.reason,
+        reason: r.reason
       };
     }
     return {
@@ -88,7 +88,7 @@ function resolveGate(gate, run) {
       command: gate.command,
       blocking: gate.blocking === true,
       status: 'PENDING',
-      reason: 'runnable; pass --run to execute',
+      reason: 'runnable; pass --run to execute'
     };
   }
   return {
@@ -98,7 +98,7 @@ function resolveGate(gate, run) {
     status: 'NOT_VERIFIABLE',
     reason: expectation(gate),
     requiresHumanReview: gate.requiresHumanReview === true,
-    requiresExternalAgent: gate.requiresExternalAgent === true,
+    requiresExternalAgent: gate.requiresExternalAgent === true
   };
 }
 
@@ -107,7 +107,7 @@ function report(run) {
   const blocking = gates.filter((g) => g.blocking);
   const failing = blocking.filter((g) => g.status === 'FAIL');
   const unresolved = blocking.filter(
-    (g) => g.status === 'NOT_VERIFIABLE' || g.status === 'PENDING',
+    (g) => g.status === 'NOT_VERIFIABLE' || g.status === 'PENDING'
   );
   const status =
     failing.length > 0 ? 'BLOCKED' : unresolved.length > 0 ? 'REQUIRES_VERIFICATION' : 'PASS';
@@ -118,7 +118,7 @@ function report(run) {
     gates,
     blockingGates: blocking.map((g) => g.id),
     failedGates: failing.map((g) => g.id),
-    unresolvedGates: unresolved.map((g) => g.id),
+    unresolvedGates: unresolved.map((g) => g.id)
   };
 }
 
@@ -132,7 +132,7 @@ function main() {
     console.log(JSON.stringify(out, null, 2));
   } else {
     console.log(
-      `release readiness: ${out.status}${run ? '' : ' (nothing executed; --run to execute runnable gates)'}`,
+      `release readiness: ${out.status}${run ? '' : ' (nothing executed; --run to execute runnable gates)'}`
     );
     for (const g of out.gates) {
       const mark = g.blocking ? '[blocking]' : '[optional]';

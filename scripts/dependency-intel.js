@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const CONFIG = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '..', 'config', 'dependencies-v2.json'), 'utf8'),
+  fs.readFileSync(path.join(__dirname, '..', 'config', 'dependencies-v2.json'), 'utf8')
 );
 // The technology baseline is canonical for *what is tracked*. dependencies-v2
 // stays the fallback so older installs (no baseline on disk) keep working.
@@ -12,7 +12,7 @@ const CONFIG = JSON.parse(
 function readBaseline() {
   for (const candidate of [
     path.join(__dirname, '..', 'config', 'technology-baseline.json'),
-    path.join(process.cwd(), 'config', 'technology-baseline.json'),
+    path.join(process.cwd(), 'config', 'technology-baseline.json')
   ]) {
     if (!fs.existsSync(candidate)) continue;
     try {
@@ -44,7 +44,7 @@ function direct(pkg) {
   return {
     ...(pkg.dependencies || {}),
     ...(pkg.devDependencies || {}),
-    ...(pkg.peerDependencies || {}),
+    ...(pkg.peerDependencies || {})
   };
 }
 function lockVersions(root) {
@@ -68,7 +68,7 @@ function lockVersions(root) {
     const out = {};
     for (const name of TRACKED) {
       const rx = new RegExp(
-        `(?:^|\\n)\\s*${name.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')}[^\\n]*?:\\s*([^\\n]+)`,
+        `(?:^|\\n)\\s*${name.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')}[^\\n]*?:\\s*([^\\n]+)`
       );
       const m = text.match(rx);
       if (m) out[name] = String(m[1]).split(' ')[0].replace(/^v/, '');
@@ -79,13 +79,13 @@ function lockVersions(root) {
     return {
       type: 'yarn',
       resolved: {},
-      note: 'Yarn lock parsing is intentionally conservative; manifest ranges remain authoritative evidence.',
+      note: 'Yarn lock parsing is intentionally conservative; manifest ranges remain authoritative evidence.'
     };
   if (fs.existsSync(path.join(root, 'bun.lockb')) || fs.existsSync(path.join(root, 'bun.lock')))
     return {
       type: 'bun',
       resolved: {},
-      note: 'Bun lock parsing is intentionally conservative; manifest ranges remain authoritative evidence.',
+      note: 'Bun lock parsing is intentionally conservative; manifest ranges remain authoritative evidence.'
     };
   return { type: null, resolved: {} };
 }
@@ -101,7 +101,7 @@ function analyze(root) {
         declaredMajor: major(deps[name]),
         resolved: lock.resolved[name] || null,
         resolvedMajor: major(lock.resolved[name] || null),
-        source: lock.resolved[name] ? 'lockfile' : 'manifest',
+        source: lock.resolved[name] ? 'lockfile' : 'manifest'
       };
   }
   const findings = [];
@@ -114,7 +114,7 @@ function analyze(root) {
       findings.push(
         nm >= 15
           ? { status: 'compatible-signal', rule: 'react-next', reason: 'React 19 with Next.js 15+' }
-          : { status: 'review', rule: 'react-next', reason: 'React 19 with older Next.js' },
+          : { status: 'review', rule: 'react-next', reason: 'React 19 with older Next.js' }
       );
   }
   if (react)
@@ -126,7 +126,7 @@ function analyze(root) {
             ? 'legacy-compatible'
             : 'unknown',
       rule: 'react',
-      reason: `React major ${react.resolvedMajor ?? 'unknown'} detected`,
+      reason: `React major ${react.resolvedMajor ?? 'unknown'} detected`
     });
   const ranges = [];
   for (const [name, d] of Object.entries(tracked)) {
@@ -135,13 +135,13 @@ function analyze(root) {
         name,
         declared: d.declared,
         resolved: d.resolved,
-        majorMatch: d.declaredMajor === d.resolvedMajor,
+        majorMatch: d.declaredMajor === d.resolvedMajor
       });
       if (d.declaredMajor !== d.resolvedMajor)
         findings.push({
           status: 'review',
           rule: 'declared-vs-resolved',
-          reason: `${name} declared major ${d.declaredMajor} but resolved major ${d.resolvedMajor}`,
+          reason: `${name} declared major ${d.declaredMajor} but resolved major ${d.resolvedMajor}`
         });
     }
   }
@@ -153,7 +153,7 @@ function analyze(root) {
     dependencies: tracked,
     compatibility: findings,
     declaredResolvedChecks: ranges,
-    evidence: { manifest: 'package.json', lockfile: lock.type, bounded: true },
+    evidence: { manifest: 'package.json', lockfile: lock.type, bounded: true }
   };
 }
 function main() {
@@ -163,13 +163,13 @@ function main() {
     fs.mkdirSync(path.join(root, '.faif'), { recursive: true });
     fs.writeFileSync(
       path.join(root, '.faif', 'dependencies.json'),
-      JSON.stringify(r, null, 2) + '\n',
+      JSON.stringify(r, null, 2) + '\n'
     );
   }
   if (process.argv.includes('--json')) console.log(JSON.stringify(r, null, 2));
   else {
     console.log(
-      `FAIF Dependency Intelligence v2.8\npackage manager: ${r.packageManager || 'unknown'}`,
+      `FAIF Dependency Intelligence v2.8\npackage manager: ${r.packageManager || 'unknown'}`
     );
     for (const [n, d] of Object.entries(r.dependencies))
       console.log(`- ${n}: ${d.declared} -> ${d.resolved || 'unresolved'}`);

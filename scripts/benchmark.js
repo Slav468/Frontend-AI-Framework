@@ -63,7 +63,7 @@ function metricFromState(state) {
       state?.startedAt && state?.finishedAt
         ? Math.max(0, new Date(state.finishedAt) - new Date(state.startedAt))
         : null,
-    regressionRecurring: state?.regression?.recurring || 0,
+    regressionRecurring: state?.regression?.recurring || 0
   };
 }
 
@@ -78,14 +78,14 @@ function runCommand(command, task, project, resultPath) {
     cwd: project,
     encoding: 'utf8',
     timeout: 30 * 60 * 1000,
-    maxBuffer: 16 * 1024 * 1024,
+    maxBuffer: 16 * 1024 * 1024
   });
   return {
     command: rendered,
     exitCode: r.status,
     durationMs: Date.now() - started,
     stdout: (r.stdout || '').slice(-8000),
-    stderr: (r.stderr || '').slice(-8000),
+    stderr: (r.stderr || '').slice(-8000)
   };
 }
 
@@ -112,7 +112,7 @@ function main() {
     startedAt: now(),
     mode: execute ? 'execute' : 'plan',
     tasks: [],
-    summary: {},
+    summary: {}
   };
 
   for (const task of manifest.tasks || []) {
@@ -121,7 +121,7 @@ function main() {
     const row = { id: task.id, task: task.task, project: task.project, runs: {} };
     for (const [label, command] of [
       ['baseline', baselineCommand],
-      ['faif', faifCommand],
+      ['faif', faifCommand]
     ]) {
       const runDir = path.join(outputDir, `${safeName(task.id)}-${label}`);
       const resultPath = path.join(runDir, RUNTIME_STATE_FILE);
@@ -130,7 +130,7 @@ function main() {
         row.runs[label] = {
           status: 'NOT_RUN',
           reason: !execute ? 'plan-only' : 'command-not-provided',
-          project: runDir,
+          project: runDir
         };
         continue;
       }
@@ -159,7 +159,7 @@ function main() {
     baselineAvgChangedFiles: average(pairs.map((t) => t.runs.baseline.metrics.changedFiles)),
     faifAvgChangedFiles: average(pairs.map((t) => t.runs.faif.metrics.changedFiles)),
     baselineAvgContextTokens: average(pairs.map((t) => t.runs.baseline.metrics.contextTokens)),
-    faifAvgContextTokens: average(pairs.map((t) => t.runs.faif.metrics.contextTokens)),
+    faifAvgContextTokens: average(pairs.map((t) => t.runs.faif.metrics.contextTokens))
   };
   report.finishedAt = now();
   const output = path.join(outputDir, 'report.json');
@@ -167,7 +167,7 @@ function main() {
   if (flag('--json')) console.log(JSON.stringify(report, null, 2));
   else {
     console.log(
-      `FAIF Benchmark ${report.mode}: ${report.summary.tasks} tasks, ${report.summary.comparable} comparable`,
+      `FAIF Benchmark ${report.mode}: ${report.summary.tasks} tasks, ${report.summary.comparable} comparable`
     );
     console.log(`Report: ${path.relative(ROOT, output)}`);
     if (!execute)

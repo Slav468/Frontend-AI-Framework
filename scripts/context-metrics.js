@@ -20,7 +20,7 @@ const REF_ROOTS = {
   personas: 'personas',
   behavior: 'workflows',
   persona: 'personas',
-  personas: 'personas',
+  personas: 'personas'
 };
 
 function refPath(ref, type) {
@@ -34,7 +34,7 @@ function tokenize(text) {
     String(text)
       .toLowerCase()
       .split(/[^a-zа-я0-9_-]+/i)
-      .filter((w) => w.length >= 3),
+      .filter((w) => w.length >= 3)
   );
 }
 
@@ -63,7 +63,7 @@ function contentItems(include) {
         ref: String(ref).replace(/\.md$/, ''),
         path: p,
         text,
-        tokens: tokenize(text),
+        tokens: tokenize(text)
       });
     }
   }
@@ -74,7 +74,7 @@ function calculateMetrics({ task, include, reasons = [], repository = {}, budget
   const items = contentItems(include);
   const taskTokens = new Set(extractTaskTerms(task));
   const taskSignalRefs = new Set(
-    reasons.filter((x) => x && typeof x.ref === 'string').map((x) => x.ref),
+    reasons.filter((x) => x && typeof x.ref === 'string').map((x) => x.ref)
   );
 
   let matchedTerms = 0;
@@ -84,8 +84,8 @@ function calculateMetrics({ task, include, reasons = [], repository = {}, budget
     ...new Set(
       reasons
         .filter((x) => String(x.reason || '').includes('task signal'))
-        .map((x) => String(x.ref).replace(/^domain:/, '')),
-    ),
+        .map((x) => String(x.ref).replace(/^domain:/, ''))
+    )
   ];
   const signalAliases = {
     authentication: ['auth', 'login', 'logout', 'session', 'token', 'permission', 'role'],
@@ -94,7 +94,7 @@ function calculateMetrics({ task, include, reasons = [], repository = {}, budget
     seo: ['seo', 'metadata', 'sitemap', 'robots'],
     accessibility: ['accessibility', 'a11y', 'keyboard', 'screen', 'reader', 'aria'],
     performance: ['performance', 'slow', 'bundle', 'render', 'latency', 'optimization'],
-    testing: ['test', 'spec', 'coverage', 'e2e'],
+    testing: ['test', 'spec', 'coverage', 'e2e']
   };
   const coveredDomains = domainSignals.filter((domain) => {
     const aliases = signalAliases[domain] || [domain];
@@ -109,7 +109,7 @@ function calculateMetrics({ task, include, reasons = [], repository = {}, budget
       ...item,
       overlap,
       reasoned,
-      relevance: taskTokens.size ? overlap / taskTokens.size : 0,
+      relevance: taskTokens.size ? overlap / taskTokens.size : 0
     };
   });
 
@@ -145,7 +145,7 @@ function calculateMetrics({ task, include, reasons = [], repository = {}, budget
           ? 'within-preferred'
           : estimatedTokens <= hard
             ? 'within-hard'
-            : 'over-hard',
+            : 'over-hard'
     },
     coverage: {
       taskTerms: taskTokens.size,
@@ -154,8 +154,8 @@ function calculateMetrics({ task, include, reasons = [], repository = {}, budget
       taskSignals: domainSignals,
       coveredSignals: coveredDomains,
       signalCoverage: Number(
-        (domainSignals.length ? coveredDomains.length / domainSignals.length : 1).toFixed(4),
-      ),
+        (domainSignals.length ? coveredDomains.length / domainSignals.length : 1).toFixed(4)
+      )
     },
     relevance: {
       score: Number(relevance.toFixed(4)),
@@ -165,20 +165,20 @@ function calculateMetrics({ task, include, reasons = [], repository = {}, budget
         type: x.type,
         ref: x.ref,
         score: Number(x.relevance.toFixed(4)),
-        overlap: x.overlap,
-      })),
+        overlap: x.overlap
+      }))
     },
     redundancy: {
       score: Number(redundancy.toFixed(4)),
       pairCount,
-      duplicatedRisk: redundancy >= 0.45 ? 'high' : redundancy >= 0.25 ? 'medium' : 'low',
+      duplicatedRisk: redundancy >= 0.45 ? 'high' : redundancy >= 0.25 ? 'medium' : 'low'
     },
     quality: {
       // Composite is diagnostic only; it is not a subjective quality rating.
       contextEfficiency: Number(Math.max(0, relevance * (1 - redundancy)).toFixed(4)),
       overBudget: estimatedTokens > hard,
-      emptyContext: items.length === 0,
-    },
+      emptyContext: items.length === 0
+    }
   };
 }
 
@@ -206,9 +206,9 @@ function main() {
       path.join(__dirname, 'context-engine.js'),
       task,
       ...paths.flatMap((p) => ['--path', p]),
-      '--json',
+      '--json'
     ],
-    { cwd: process.cwd(), encoding: 'utf8' },
+    { cwd: process.cwd(), encoding: 'utf8' }
   );
   if (r.status !== 0) {
     process.stderr.write(r.stderr || 'context-engine failed\n');
@@ -222,19 +222,19 @@ function main() {
     task: context.task,
     route: context.route,
     selected: context.selected,
-    quality: contextQuality.evaluate(metrics, qualityConfig),
+    quality: contextQuality.evaluate(metrics, qualityConfig)
   };
   if (json) console.log(JSON.stringify(output, null, 2));
   else {
     console.log('FAIF D6 Context Quality Metrics');
     console.log(
-      `Estimated tokens: ${metrics.size.estimatedTokens.toLocaleString()} (${metrics.size.status})`,
+      `Estimated tokens: ${metrics.size.estimatedTokens.toLocaleString()} (${metrics.size.status})`
     );
     console.log(`Task-term coverage: ${(metrics.coverage.taskTermCoverage * 100).toFixed(1)}%`);
     console.log(`Signal coverage: ${(metrics.coverage.signalCoverage * 100).toFixed(1)}%`);
     console.log(`Relevance: ${metrics.relevance.score.toFixed(3)}`);
     console.log(
-      `Redundancy: ${metrics.redundancy.score.toFixed(3)} (${metrics.redundancy.duplicatedRisk})`,
+      `Redundancy: ${metrics.redundancy.score.toFixed(3)} (${metrics.redundancy.duplicatedRisk})`
     );
     console.log(`Context efficiency: ${metrics.quality.contextEfficiency.toFixed(3)}`);
   }

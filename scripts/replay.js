@@ -21,7 +21,7 @@ function replay(project, runId) {
     routerTrace: trace.events.some((e) => e.type === 'runtime.routed' && e.decisionTrace),
     contextMetrics: trace.events.some((e) => e.type === 'runtime.routed' && e.contextMetrics),
     verificationEvidence: trace.events.some((e) => e.type === 'runtime.verification'),
-    eventSequenceStable: trace.integrity.eventSequenceHash === sha(trace.sequence),
+    eventSequenceStable: trace.integrity.eventSequenceHash === sha(trace.sequence)
   };
   return {
     schemaVersion: 1,
@@ -32,20 +32,20 @@ function replay(project, runId) {
     eventCount: trace.eventCount,
     terminal: trace.terminal,
     integrity: trace.integrity,
-    trace,
+    trace
   };
 }
 function main() {
   const project = path.resolve(arg('--project', process.cwd()));
   const result = replay(project, arg('--run-id'));
   const out = path.resolve(
-    arg('--output', path.join(project, '.faif', `replay-${result.runId}.json`)),
+    arg('--output', path.join(project, '.faif', `replay-${result.runId}.json`))
   );
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, JSON.stringify(result, null, 2) + '\n');
   console.log(`Replay ${result.status}: ${result.runId}`);
   console.log(
-    `Checks: ${Object.entries(result.checks).filter(([, v]) => v).length}/${Object.keys(result.checks).length}`,
+    `Checks: ${Object.entries(result.checks).filter(([, v]) => v).length}/${Object.keys(result.checks).length}`
   );
   console.log(`Report: ${out}`);
   if (process.argv.includes('--json')) console.log(JSON.stringify(result, null, 2));

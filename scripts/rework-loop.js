@@ -21,7 +21,7 @@ const feedbackLifecycle = require('./feedback-lifecycle');
 
 const ROOT = path.resolve(__dirname, '..');
 const CONFIG = JSON.parse(
-  fs.readFileSync(path.join(ROOT, 'config', 'verification-v2.json'), 'utf8'),
+  fs.readFileSync(path.join(ROOT, 'config', 'verification-v2.json'), 'utf8')
 );
 function arg(name, fallback = null) {
   const p = `${name}=`;
@@ -40,7 +40,7 @@ function gitDiffText(root) {
   const r = spawnSync('git', ['diff', 'HEAD', '--'], {
     cwd: root,
     encoding: 'utf8',
-    maxBuffer: 8 * 1024 * 1024,
+    maxBuffer: 8 * 1024 * 1024
   });
   return r.status === 0 ? r.stdout : '';
 }
@@ -93,7 +93,7 @@ async function run(root, task, opts = {}) {
         score: 0,
         issues: ['Deterministic verification failed; deterministic evidence is authoritative.'],
         reasoning_summary:
-          'Fix deterministic verification failures before accepting the implementation.',
+          'Fix deterministic verification failures before accepting the implementation.'
       };
     } else if (opts.judge) {
       try {
@@ -103,7 +103,7 @@ async function run(root, task, opts = {}) {
           verdict: 'INSUFFICIENT_EVIDENCE',
           score: 0,
           issues: [err.message],
-          reasoning_summary: 'Judge unavailable.',
+          reasoning_summary: 'Judge unavailable.'
         };
       }
     } else {
@@ -111,7 +111,7 @@ async function run(root, task, opts = {}) {
         verdict: verification.status === 'PASS' ? 'PASS' : 'INSUFFICIENT_EVIDENCE',
         score: verification.status === 'PASS' ? 10 : 0,
         issues: [],
-        reasoning_summary: 'LLM judge disabled.',
+        reasoning_summary: 'LLM judge disabled.'
       };
     }
 
@@ -120,12 +120,12 @@ async function run(root, task, opts = {}) {
     const detected = feedbackLifecycle.deriveIssues({
       verification,
       selfReview: null,
-      judge: row.judge,
+      judge: row.judge
     });
     const reconciled = feedbackLifecycle.reconcile({
       previous: (feedbackState && feedbackState.issues) || [],
       detected,
-      attempt,
+      attempt
     });
     const active = feedbackLifecycle.activeIssues(reconciled.issues);
     const blocking = feedbackLifecycle.blockingIssues(reconciled.issues);
@@ -144,7 +144,7 @@ async function run(root, task, opts = {}) {
       selfReview: null,
       judge: row.judge,
       confidenceAccepted: true,
-      hasReworkCommand: Boolean(opts.reworkCommand),
+      hasReworkCommand: Boolean(opts.reworkCommand)
     };
     // The manual trigger goes through the identical policy rather than around
     // it: same function, same rules, one documented extra input.
@@ -172,7 +172,7 @@ async function run(root, task, opts = {}) {
         mode,
         attempts,
         feedback: feedbackState,
-        manualTrigger,
+        manualTrigger
       };
     if (terminal)
       return { status: toLoopStatus(decision.action), mode, attempts, feedback: feedbackState };
@@ -182,7 +182,7 @@ async function run(root, task, opts = {}) {
     // reporting success does not resolve anything: the next verification does.
     const request = feedbackLifecycle.renderReworkRequest({
       decision,
-      issues: feedbackState.issues,
+      issues: feedbackState.issues
     });
     row.reworkRequest = request;
     feedbackState.issues = feedbackLifecycle.markInProgress(feedbackState.issues, { attempt });
@@ -190,7 +190,7 @@ async function run(root, task, opts = {}) {
       attempt,
       verification: row.verification,
       judge: row.judge,
-      feedback: request,
+      feedback: request
     });
     const command = opts.reworkCommand
       .replaceAll('{task}', task || '')
@@ -208,7 +208,7 @@ async function run(root, task, opts = {}) {
       running: true,
       status: r.status,
       stdout: (r.stdout || '').slice(-4000),
-      stderr: (r.stderr || '').slice(-4000),
+      stderr: (r.stderr || '').slice(-4000)
     };
     if (r.status !== 0) return { status: 'FAIL', attempts, feedback: feedbackState };
   }
@@ -228,17 +228,17 @@ async function main() {
     maxFiles: Number(arg('--max-files', 12)),
     reworkCommand: arg('--rework-command'),
     mode: arg('--rework-mode'),
-    manualTrigger,
+    manualTrigger
   });
   if (flag('--json')) console.log(JSON.stringify(result, null, 2));
   else {
     console.log(
-      `Rework Loop: ${result.status} after ${result.attempts.length} attempt(s) [mode: ${result.mode}]`,
+      `Rework Loop: ${result.status} after ${result.attempts.length} attempt(s) [mode: ${result.mode}]`
     );
     // A parked run is not a failure: it is continuable and says exactly how.
     if (result.status === 'WAITING_FOR_REWORK')
       console.log(
-        'Rework is parked. Re-run the same command with --manual-rework to release one rework.',
+        'Rework is parked. Re-run the same command with --manual-rework to release one rework.'
       );
   }
   // WAITING_FOR_REWORK exits 0: it is a continuable park, not a failed run, and

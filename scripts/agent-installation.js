@@ -28,7 +28,7 @@ function getAgentPlan(agentId, root = ROOT) {
     projectSkills: plan.projectSkills,
     globalSkillTier: manifest.skillTiers.global,
     projectSkillTier: manifest.skillTiers.project,
-    scopePrecedence: [...manifest.scopePrecedence],
+    scopePrecedence: [...manifest.scopePrecedence]
   };
 }
 
@@ -47,7 +47,7 @@ function validateManifest(root = ROOT) {
     'commands',
     'triggers',
     'context',
-    'runtime',
+    'runtime'
   ]);
   if (manifest.version !== 1) errors.push('version must be 1');
   if (manifest.skillTiers.global !== 'core') errors.push('global skill tier must be core');
@@ -93,20 +93,20 @@ function projectAgentEntry(agentId) {
     execution: { adapterId: adapter ? adapter.adapterId : 'process-command' },
     detection: {
       detectorId:
-        (adapter && adapter.detection && adapter.detection.detectorId) || `executable:${agentId}`,
+        (adapter && adapter.detection && adapter.detection.detectorId) || `executable:${agentId}`
     },
     readinessId: provider ? provider.readinessId : 'agent-readiness',
-    health: { status: 'unknown', maxConsecutiveFailures: 2 },
+    health: { status: 'unknown', maxConsecutiveFailures: 2 }
   };
   // No configuration layer is claimed here: the installer does not create
   // .faif/config, so projectConfigId stays absent and the readiness contract
   // reports the configuration check as skipped instead of "not-configured".
   const validation = require('./agent-contract').validateDescriptor(
-    require('./agent-contract').createDescriptor(entry),
+    require('./agent-contract').createDescriptor(entry)
   );
   if (validation.status !== 'PASS') {
     const error = new Error(
-      `INSTALLATION_AGENT_ENTRY_INVALID: ${agentId}: ${validation.problems.join(', ')}`,
+      `INSTALLATION_AGENT_ENTRY_INVALID: ${agentId}: ${validation.problems.join(', ')}`
     );
     error.code = 'INSTALLATION_AGENT_ENTRY_INVALID';
     throw error;
@@ -139,7 +139,7 @@ function provisionProjectAgent(projectRoot, agentId) {
   const hostRecords = require('./host-records');
   const agentRoot = require('./agent-paths').resolveAgentHome(agentId, {
     global: false,
-    cwd: projectRoot,
+    cwd: projectRoot
   });
   const file = hostRecords.recordPath(agentRoot, REGISTRY_RECORD);
   // Display path only — nothing consumes this as a filesystem path. Forward
@@ -152,7 +152,7 @@ function provisionProjectAgent(projectRoot, agentId) {
     fs.writeFileSync(
       file,
       JSON.stringify({ version: 1, agents: [entry], fallbackPolicy: { enabled: false } }, null, 2) +
-        '\n',
+        '\n'
     );
     return {
       status: 'CREATED',
@@ -160,7 +160,7 @@ function provisionProjectAgent(projectRoot, agentId) {
       file,
       relative,
       entry,
-      message: `agent "${agentId}" registered for this project: ${relative} (select it with: faif agent use ${agentId})`,
+      message: `agent "${agentId}" registered for this project: ${relative} (select it with: faif agent use ${agentId})`
     };
   }
   let parsed = null;
@@ -177,7 +177,7 @@ function provisionProjectAgent(projectRoot, agentId) {
       file,
       relative,
       entry,
-      message: `${relative} is not a FAIF agent registry ({ "version": 1, "agents": [...] }); left unchanged — add an entry for "${agentId}" manually to enable "faif agent use ${agentId}"`,
+      message: `${relative} is not a FAIF agent registry ({ "version": 1, "agents": [...] }); left unchanged — add an entry for "${agentId}" manually to enable "faif agent use ${agentId}"`
     };
   }
   if (!merged.changed) {
@@ -187,7 +187,7 @@ function provisionProjectAgent(projectRoot, agentId) {
       file,
       relative,
       entry,
-      message: `agent "${agentId}" is already registered in ${relative}; registry left unchanged`,
+      message: `agent "${agentId}" is already registered in ${relative}; registry left unchanged`
     };
   }
   fs.writeFileSync(file, JSON.stringify(merged.registry, null, 2) + '\n');
@@ -197,7 +197,7 @@ function provisionProjectAgent(projectRoot, agentId) {
     file,
     relative,
     entry,
-    message: `agent "${agentId}" appended to ${relative} (select it with: faif agent use ${agentId})`,
+    message: `agent "${agentId}" appended to ${relative} (select it with: faif agent use ${agentId})`
   };
 }
 
@@ -209,7 +209,7 @@ module.exports = {
   validateManifest,
   projectAgentEntry,
   mergeAgentRegistry,
-  provisionProjectAgent,
+  provisionProjectAgent
 };
 
 if (require.main === module) {
@@ -222,8 +222,8 @@ if (require.main === module) {
       JSON.stringify({
         valid: false,
         code: error.code || 'INSTALLATION_MANIFEST_INVALID',
-        message: error.message,
-      }),
+        message: error.message
+      })
     );
     process.exitCode = 1;
   }

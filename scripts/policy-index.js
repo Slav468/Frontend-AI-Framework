@@ -41,7 +41,7 @@ function load() {
       id: id,
       policy: entry.policy,
       title: entry.title || id,
-      exists: entry.policy ? fs.existsSync(path.join(ROOT, entry.policy)) : false,
+      exists: entry.policy ? fs.existsSync(path.join(ROOT, entry.policy)) : false
     };
   }
   return cached;
@@ -106,7 +106,7 @@ function audit() {
       findings.push({
         severity: 'ERROR',
         rule: 'POLICY_NO_DOCUMENT',
-        reason: id + ' has no policy path',
+        reason: id + ' has no policy path'
       });
       continue;
     }
@@ -114,7 +114,7 @@ function audit() {
       findings.push({
         severity: 'ERROR',
         rule: 'POLICY_FILE_MISSING',
-        reason: id + ' -> ' + entry.policy,
+        reason: id + ' -> ' + entry.policy
       });
     }
   }
@@ -123,7 +123,7 @@ function audit() {
     engine: 'policy-index-v1',
     registry: REGISTRY_REL.replace(/\\/g, '/'),
     ruleCount: Object.keys(rules).length,
-    findings: findings,
+    findings: findings
   };
 }
 
@@ -143,16 +143,16 @@ function audit() {
 const TASK_SIGNALS = [
   {
     re: /\b(secrets?|credentials?|passwords?|tokens?|api[ -]?keys?|private key|leaks?|redact|exfiltrat)/i,
-    rules: ['PRIVATE_KEY', 'AWS_ACCESS_KEY', 'GENERIC_SECRET_ASSIGNMENT'],
+    rules: ['PRIVATE_KEY', 'AWS_ACCESS_KEY', 'GENERIC_SECRET_ASSIGNMENT']
   },
   {
     re: /\b(shell|spawn|exec|execute|command line|injection|child_process|subprocess)\b/i,
-    rules: ['SHELL_TRUE_REVIEW'],
+    rules: ['SHELL_TRUE_REVIEW']
   },
   {
     re: /\b(versions?|outdated|dependencies|dependency|upgrade|downgrade|bump|major|minor|patch|semver|react 19|next\.js 15)\b/i,
-    rules: ['react-next', 'declared-vs-resolved'],
-  },
+    rules: ['react-next', 'declared-vs-resolved']
+  }
 ];
 
 function policiesForTask(task) {
@@ -173,7 +173,7 @@ module.exports = {
   annotateAll,
   policyFilesFor,
   policiesForTask,
-  audit,
+  audit
 };
 
 if (require.main === module) {

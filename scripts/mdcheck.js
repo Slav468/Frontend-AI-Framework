@@ -47,7 +47,7 @@ const dirs = [
   'snippets',
   'standards',
   'templates',
-  'workflows',
+  'workflows'
 ];
 
 function walk(dir, arr) {
@@ -75,7 +75,7 @@ try {
   rootFiles = execFileSync('git', ['ls-files', '-z', '--', '*.md'], {
     cwd: root,
     encoding: 'utf8',
-    maxBuffer: 8 << 20,
+    maxBuffer: 8 << 20
   })
     .split('\0')
     .filter((f) => f && !f.includes('/'));
@@ -94,7 +94,7 @@ const h1StrictSkills = [
   'skills/ui/frontend-design.md',
   'skills/ui/product-showcase.md',
   'skills/ui/shadcn-blocks.md',
-  'skills/ui/web-artifacts-builder.md',
+  'skills/ui/web-artifacts-builder.md'
 ];
 // MD060 baseline: which (file, line, column) triples were already unaligned in
 // the base branch. Read once, lazily — the gate only consults it when a table
@@ -113,7 +113,7 @@ function warnMissingBaseline(ref) {
     execFileSync('git', ['rev-parse', '--git-dir'], {
       cwd: root,
       encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
+      stdio: ['ignore', 'pipe', 'ignore']
     });
   } catch {
     return; // not a repository: an empty baseline is the expected answer
@@ -121,7 +121,7 @@ function warnMissingBaseline(ref) {
   process.stderr.write(
     `mdcheck: MD060 baseline ref "${ref}" could not be read, so the baseline is ` +
       'empty and pre-existing table debt is reported as errors. Fetch the base ' +
-      'branch, or set FAIF_MD060_BASE to a ref this clone has.\n',
+      'branch, or set FAIF_MD060_BASE to a ref this clone has.\n'
   );
 }
 
@@ -139,7 +139,7 @@ function loadMd060Baseline() {
     objects = execFileSync('git', ['ls-tree', '-r', ref], {
       cwd: root,
       encoding: 'utf8',
-      maxBuffer: 32 << 20,
+      maxBuffer: 32 << 20
     });
   } catch {
     warnMissingBaseline(ref);
@@ -167,7 +167,7 @@ function loadMd060Baseline() {
     buf = execFileSync('git', ['cat-file', '--batch'], {
       cwd: root,
       input: wanted.join('\n') + '\n',
-      maxBuffer: 256 << 20,
+      maxBuffer: 256 << 20
     });
   } catch {
     warnMissingBaseline(ref);
@@ -302,7 +302,7 @@ const PAIRED_TAGS = new Set([
   'th',
   'thead',
   'tr',
-  'u',
+  'u'
 ]);
 const tagRe = /<\/?([a-zA-Z][a-zA-Z0-9]*)((?:"[^"]*"|'[^']*'|[^"'>])*)>/g;
 
@@ -382,7 +382,7 @@ function check(p) {
     // which is where all 201 of them were found.
     if (raw.includes('\t') && !TAB_OK_LANGUAGES.has(fenceLang)) {
       problems.push(
-        `${p}:${ln} hard tab${inFence ? ` in a ${fenceLang} block` : ''} — use spaces (TAB_OK_LANGUAGES exempts go/make)`,
+        `${p}:${ln} hard tab${inFence ? ` in a ${fenceLang} block` : ''} — use spaces (TAB_OK_LANGUAGES exempts go/make)`
       );
     }
     // Record fence membership by real line index. The spacing rules below must
@@ -474,7 +474,7 @@ function check(p) {
     const cols = columnCount(header.text);
     if (columnCount(sep.text) !== cols) {
       problems.push(
-        `${p}:${sep.ln} table column mismatch: header ${cols} vs separator ${columnCount(sep.text)}`,
+        `${p}:${sep.ln} table column mismatch: header ${cols} vs separator ${columnCount(sep.text)}`
       );
     }
     for (let j = i + 1; j < textLines.length; j++) {
@@ -548,7 +548,7 @@ function check(p) {
       if (cellWidth(sep, c) === cellWidth(header, c)) continue;
       if (!md060Baseline(p, md060Table, c)) {
         problems.push(
-          `${p}:${sep.ln} table column ${c + 1} not aligned (MD060): separator ${cellWidth(sep, c)} vs header ${cellWidth(header, c)}`,
+          `${p}:${sep.ln} table column ${c + 1} not aligned (MD060): separator ${cellWidth(sep, c)} vs header ${cellWidth(header, c)}`
         );
       }
       break; // one report per separator is enough to point at the table
@@ -567,7 +567,7 @@ function check(p) {
         if (cellWidth(row, c) === cellWidth(sep, c)) continue;
         if (!md060Baseline(p, md060Table, c)) {
           problems.push(
-            `${p}:${row.ln} table column ${c + 1} not aligned (MD060): row ${cellWidth(row, c)} vs column ${cellWidth(sep, c)}`,
+            `${p}:${row.ln} table column ${c + 1} not aligned (MD060): row ${cellWidth(row, c)} vs column ${cellWidth(sep, c)}`
           );
         }
         break; // one report per row points at the table
@@ -578,7 +578,7 @@ function check(p) {
   for (const [tag, n] of Object.entries(tagStack)) {
     if (n !== 0)
       problems.push(
-        `${p}: unbalanced <${tag}> tags (${n > 0 ? `${n} unclosed` : `${-n} extra closing`})`,
+        `${p}: unbalanced <${tag}> tags (${n > 0 ? `${n} unclosed` : `${-n} extra closing`})`
       );
   }
 
@@ -711,13 +711,13 @@ function check(p) {
     const strongUnderscore = /(?<![A-Za-z0-9_])__(?!\s)([^_]+?)(?<!\s)__(?![A-Za-z0-9_])/g;
     for (const [re, kind] of [
       [strongAsterisk, 'asterisk'],
-      [strongUnderscore, 'underscore'],
+      [strongUnderscore, 'underscore']
     ]) {
       if (re.test(masked) === false) continue;
       if (strongStyle === null) strongStyle = kind;
       else if (strongStyle !== kind) {
         problems.push(
-          `${p}:${i + 1} strong style is ${kind}, document uses ${strongStyle} (MD050)`,
+          `${p}:${i + 1} strong style is ${kind}, document uses ${strongStyle} (MD050)`
         );
       }
       masked = masked.replace(re, ' ');
@@ -729,13 +729,13 @@ function check(p) {
     const emphUnderscore = /(?<![A-Za-z0-9_])_(?!\s)([^_\n]+?)(?<!\s)_(?![A-Za-z0-9_])/g;
     for (const [re, kind] of [
       [emphAsterisk, 'asterisk'],
-      [emphUnderscore, 'underscore'],
+      [emphUnderscore, 'underscore']
     ]) {
       if (re.test(masked) === false) continue;
       if (emphStyle === null) emphStyle = kind;
       else if (emphStyle !== kind) {
         problems.push(
-          `${p}:${i + 1} emphasis style is ${kind}, document uses ${emphStyle} (MD049)`,
+          `${p}:${i + 1} emphasis style is ${kind}, document uses ${emphStyle} (MD049)`
         );
       }
       masked = masked.replace(re, ' ');

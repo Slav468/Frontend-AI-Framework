@@ -63,9 +63,9 @@ function installHost(dependencies, resolved, name = 'clean-host') {
     JSON.stringify(
       { name: name, version: '0.1.0', private: true, dependencies: dependencies },
       null,
-      2,
+      2
     ) + '\n',
-    'utf8',
+    'utf8'
   );
   const packages = { '': { dependencies: dependencies } };
   for (const [pkg, version] of Object.entries(resolved || {}))
@@ -73,7 +73,7 @@ function installHost(dependencies, resolved, name = 'clean-host') {
   fs.writeFileSync(
     path.join(host, 'package-lock.json'),
     JSON.stringify({ name: name, lockfileVersion: 3, packages: packages }, null, 2) + '\n',
-    'utf8',
+    'utf8'
   );
   const env = { ...process.env, CLINE_HOME: path.join(tmp, 'cline-home') };
   delete env.FAIF_ROOT;
@@ -82,7 +82,7 @@ function installHost(dependencies, resolved, name = 'clean-host') {
   const install = spawnSync(node, [INSTALL, 'cline', `--cwd=${host}`], {
     cwd: ROOT,
     encoding: 'utf8',
-    env: env,
+    env: env
   });
   assert.equal(install.status, 0, install.stdout + install.stderr);
   return host;
@@ -91,7 +91,7 @@ function installHost(dependencies, resolved, name = 'clean-host') {
 function runInstalled(host, script, args) {
   return spawnSync(node, [path.join(host, '.cline', 'runtime', 'scripts', script), ...args], {
     cwd: host,
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
 }
 
@@ -111,14 +111,14 @@ test('HL T2: installed adapter layout resolves the layer root from the adapter',
   const adapter = adapterLike();
   const layout = agentPaths.resolveLayout({
     scriptDir: path.join(adapter, 'runtime', 'scripts'),
-    noCache: true,
+    noCache: true
   });
   assert.equal(layout.layout, 'adapter');
   assert.equal(layout.layerRoot, adapter, 'layers live next to runtime/, not inside it');
   assert.equal(
     layout.runtimeRoot,
     path.join(adapter, 'runtime'),
-    'runtime content keeps its own root',
+    'runtime content keeps its own root'
   );
   assert.equal(layout.via, 'adapter-parent-of-runtime');
 });
@@ -130,11 +130,11 @@ test('HL T3: layer paths and runtime scripts resolve independently', () => {
   assert.equal(agentPaths.resolveLayerPath('personas', opts), path.join(adapter, 'personas'));
   assert.equal(
     agentPaths.resolveRuntimeScript('route-task.js', opts),
-    path.join(adapter, 'runtime', 'scripts', 'route-task.js'),
+    path.join(adapter, 'runtime', 'scripts', 'route-task.js')
   );
   assert.equal(
     agentPaths.resolveRuntimePath(path.join('config', 'routing-v2.json'), opts),
-    path.join(adapter, 'runtime', 'config', 'routing-v2.json'),
+    path.join(adapter, 'runtime', 'config', 'routing-v2.json')
   );
 });
 
@@ -143,7 +143,7 @@ test('HL T4: a missing layer directory is diagnosable, never guessed', () => {
   fs.mkdirSync(path.join(empty, 'runtime', 'scripts'), { recursive: true });
   const layout = agentPaths.resolveLayout({
     scriptDir: path.join(empty, 'runtime', 'scripts'),
-    noCache: true,
+    noCache: true
   });
   assert.equal(layout.layout, 'not-found');
   assert.equal(layout.layerRoot, null);
@@ -151,9 +151,9 @@ test('HL T4: a missing layer directory is diagnosable, never guessed', () => {
   assert.equal(
     agentPaths.resolveLayerPath('triggers', {
       scriptDir: path.join(empty, 'runtime', 'scripts'),
-      noCache: true,
+      noCache: true
     }),
-    null,
+    null
   );
 });
 
@@ -166,12 +166,12 @@ test('HL T10: the repository layout still resolves to itself', () => {
   const router = require(path.join(SCRIPTS, 'route-task.js'));
   const routed = router.resolveVersionRulesFromBaseline(ROOT, [
     'frontend/react-18',
-    'frontend/react-19',
+    'frontend/react-19'
   ]);
   assert.deepEqual(
     routed,
     ['frontend/react'],
-    'the framework repo has no react version → generic family only',
+    'the framework repo has no react version → generic family only'
   );
 });
 
@@ -199,11 +199,11 @@ test('HL T12: the runtime root is unchanged by the canonical layer', () => {
   const opts = { scriptDir: path.join(adapter, 'runtime', 'scripts'), noCache: true };
   assert.equal(
     agentPaths.resolveRuntimeScript('route-task.js', opts),
-    path.join(adapter, 'runtime', 'scripts', 'route-task.js'),
+    path.join(adapter, 'runtime', 'scripts', 'route-task.js')
   );
   assert.equal(
     agentPaths.resolveRuntimePath(path.join('config', 'routing-v2.json'), opts),
-    path.join(adapter, 'runtime', 'config', 'routing-v2.json'),
+    path.join(adapter, 'runtime', 'config', 'routing-v2.json')
   );
 });
 
@@ -216,7 +216,7 @@ test('HL T14: the project root is found for every adapter root shape', () => {
     const rel = registry.ADAPTERS[id].adapterRoot.split('/');
     assert.ok(
       rel[0].startsWith('.'),
-      `adapter ${id} has adapterRoot "${registry.ADAPTERS[id].adapterRoot}" whose first segment is not a dot-directory`,
+      `adapter ${id} has adapterRoot "${registry.ADAPTERS[id].adapterRoot}" whose first segment is not a dot-directory`
     );
   }
 });
@@ -237,10 +237,10 @@ test('HL T15: a .agent belonging to a PARENT project is not adopted', () => {
 
   const layout = agentPaths.resolveLayout({
     scriptDir: path.join(adapter, 'runtime', 'scripts'),
-    noCache: true,
+    noCache: true
   });
-  assert.notEqual(layout.layout, 'project-agent', "must not adopt an ancestor's .agent");
-  assert.equal(layout.layerRoot, adapter, "falls back to the host's own adapter root");
+  assert.notEqual(layout.layout, 'project-agent', 'must not adopt an ancestor\'s .agent');
+  assert.equal(layout.layerRoot, adapter, 'falls back to the host\'s own adapter root');
 });
 
 test('HL T16: a checkout never treats its parent as a project', () => {
@@ -259,7 +259,7 @@ test('HL T16: a checkout never treats its parent as a project', () => {
 
   const layout = agentPaths.resolveLayout({
     scriptDir: path.join(checkout, 'scripts'),
-    noCache: true,
+    noCache: true
   });
   assert.equal(layout.layout, 'repository');
   assert.equal(layout.layerRoot, checkout, 'a checkout is its own layer root');
@@ -280,7 +280,7 @@ test('HL T8: the runtime payload is closed over relative requires', () => {
       const dep = match[1].endsWith('.js') ? match[1] : `${match[1]}.js`;
       assert.ok(
         present.has(dep),
-        `${name} requires ${dep}, which the installed payload does not contain`,
+        `${name} requires ${dep}, which the installed payload does not contain`
       );
     }
     // config is required directly in some modules (e.g. validation-intel.js);
@@ -288,7 +288,7 @@ test('HL T8: the runtime payload is closed over relative requires', () => {
     for (const match of source.matchAll(/require\(['"][^'"]*config\/([^'"]+\.json)['"]\)/g)) {
       assert.ok(
         fs.existsSync(path.join(host, '.cline', 'runtime', 'config', match[1])),
-        `${name} requires config/${match[1]}, which the installed payload does not contain`,
+        `${name} requires config/${match[1]}, which the installed payload does not contain`
       );
     }
   }
@@ -312,15 +312,15 @@ test('HL T8a: the runtime core is declared, derived and complete', () => {
   assert.deepEqual(
     [...payload.CORE_ENTRYPOINTS].sort(),
     ['context-engine.js', 'host-agent-adapter.js', 'runtime.js'],
-    'the core entrypoints are the orchestrator, the host-agent bridge and the child-process context entry',
+    'the core entrypoints are the orchestrator, the host-agent bridge and the child-process context entry'
   );
   assert.ok(
     payload.CORE_ENTRYPOINTS.length < payload.ENTRYPOINTS.length,
-    'the core must be narrower than the full payload entrypoint contract',
+    'the core must be narrower than the full payload entrypoint contract'
   );
   assert.ok(
     typeof payload.coreScripts === 'function',
-    'coreScripts() must expose the derived core closure',
+    'coreScripts() must expose the derived core closure'
   );
 
   // derived, not hand-written, and complete in the repository
@@ -328,11 +328,11 @@ test('HL T8a: the runtime core is declared, derived and complete', () => {
   assert.deepEqual(
     plan.core.scripts,
     payload.coreScripts(ROOT).scripts,
-    'plan().core must be coreScripts()',
+    'plan().core must be coreScripts()'
   );
   assert.ok(
     plan.core.scripts.length > payload.CORE_ENTRYPOINTS.length,
-    'the core must be a closure, not just the entrypoint list',
+    'the core must be a closure, not just the entrypoint list'
   );
 
   // B — every declared core entrypoint is in the generated payload
@@ -357,21 +357,21 @@ test('HL T8b: child-process dependencies are discovered, not hand-listed', () =>
 
   assert.ok(
     discovered.scripts.includes('context-engine.js'),
-    "context-engine.js must be discovered through runtime.js's child-process dependency, not through a declared entrypoint",
+    'context-engine.js must be discovered through runtime.js\'s child-process dependency, not through a declared entrypoint'
   );
   // second level: context-engine.js spawns these two, and neither is required by
   // any core module — they can only arrive through the child-process edge
   for (const spawned of ['repo-intel.js', 'route-task.js']) {
     assert.ok(
       discovered.scripts.includes(spawned),
-      `${spawned} must be discovered through the child-process chain`,
+      `${spawned} must be discovered through the child-process chain`
     );
   }
 
   // …and nothing discovers route-task.js by `require`, which is what makes the
   // assertion above meaningful rather than incidental
   const requireRouteTask = discovered.scripts.filter((name) =>
-    /require\(['"]\.\/route-task/.test(fs.readFileSync(path.join(ROOT, 'scripts', name), 'utf8')),
+    /require\(['"]\.\/route-task/.test(fs.readFileSync(path.join(ROOT, 'scripts', name), 'utf8'))
   );
   assert.deepEqual(requireRouteTask, [], 'route-task.js must not be require-discoverable');
 
@@ -383,23 +383,23 @@ test('HL T8b: child-process dependencies are discovered, not hand-listed', () =>
   // …and the discovery generalises: an unknown helper of the same shape is found
   const synthetic = [
     'function runStage(stageName) {',
-    "  return spawnSync(process.execPath, [resolveRuntimeScript(stageName), '--json']);",
+    '  return spawnSync(process.execPath, [resolveRuntimeScript(stageName), \'--json\']);',
     '}',
-    "const out = runStage('some-stage.js');",
+    'const out = runStage(\'some-stage.js\');'
   ].join('\n');
   assert.deepEqual(
     payload.childProcessScripts(synthetic),
     ['some-stage.js'],
-    'the helper shape must be recognised generically',
+    'the helper shape must be recognised generically'
   );
 
   // guards: no path traversal, no absolute or cwd-dependent names
   const unsafe =
-    "function runStage(stageName) { return spawnSync(process.execPath, [resolveRuntimeScript(stageName)]); }\nrunStage('../outside.js');\nrunStage('C:\\\\abs\\\\x.js');\nrunStage('./rel.js');";
+    'function runStage(stageName) { return spawnSync(process.execPath, [resolveRuntimeScript(stageName)]); }\nrunStage(\'../outside.js\');\nrunStage(\'C:\\\\abs\\\\x.js\');\nrunStage(\'./rel.js\');';
   assert.deepEqual(
     payload.childProcessScripts(unsafe),
     [],
-    'only bare sibling script names are valid edges',
+    'only bare sibling script names are valid edges'
   );
 });
 
@@ -450,7 +450,7 @@ const MEASUREMENT_TOOLING = [
   'fmcheck.js',
   'usage-sync-check.js',
   'dev.js',
-  'count.js',
+  'count.js'
 ];
 
 test('HL T8c: the runtime core does not depend on measurement tooling', () => {
@@ -463,7 +463,7 @@ test('HL T8c: the runtime core does not depend on measurement tooling', () => {
   assert.deepEqual(
     stale,
     [],
-    'MEASUREMENT_TOOLING lists files that no longer exist; update the list',
+    'MEASUREMENT_TOOLING lists files that no longer exist; update the list'
   );
 
   // 1. the directed invariant: no measurement tool inside the Core closure
@@ -471,7 +471,7 @@ test('HL T8c: the runtime core does not depend on measurement tooling', () => {
   assert.deepEqual(
     inCore,
     [],
-    `the runtime core must not depend on measurement tooling: ${inCore.join(', ')}`,
+    `the runtime core must not depend on measurement tooling: ${inCore.join(', ')}`
   );
 
   // 2. a host never receives benchmarking/eval/audit tooling at all
@@ -479,7 +479,7 @@ test('HL T8c: the runtime core does not depend on measurement tooling', () => {
   assert.deepEqual(
     inPayload,
     [],
-    `measurement tooling must not be shipped to hosts: ${inPayload.join(', ')}`,
+    `measurement tooling must not be shipped to hosts: ${inPayload.join(', ')}`
   );
 
   // 3. test infrastructure is not production runtime
@@ -487,7 +487,7 @@ test('HL T8c: the runtime core does not depend on measurement tooling', () => {
   assert.deepEqual(
     testInfra,
     [],
-    'scripts/test/* is not production runtime and must stay out of the payload',
+    'scripts/test/* is not production runtime and must stay out of the payload'
   );
 
   // 4. the Core closure is self-closed: every direct require of every Core module
@@ -509,7 +509,7 @@ test('HL T8c: the runtime core does not depend on measurement tooling', () => {
     assert.deepEqual(
       dynamic.map(String),
       [],
-      `${name} resolves a module dynamically; the core closure cannot be proven`,
+      `${name} resolves a module dynamically; the core closure cannot be proven`
     );
   }
 });
@@ -539,25 +539,25 @@ test('HL T8d: the mandatory runtime and the optional host capabilities are separ
   // it would be core, and calling it "optional" would be a lie
   assert.deepEqual(
     plan.optional.scripts,
-    [...plan.optional.scripts].filter((n) => !core.has(n)),
+    [...plan.optional.scripts].filter((n) => !core.has(n))
   );
   assert.deepEqual(
     plan.optional.scripts,
     plan.optional.entrypoints,
-    'an optional entrypoint must add only itself',
+    'an optional entrypoint must add only itself'
   );
   for (const entry of payload.OPTIONAL_ENTRYPOINTS) {
     assert.equal(
       core.has(entry),
       false,
-      `${entry} is declared optional, so the core must not depend on it`,
+      `${entry} is declared optional, so the core must not depend on it`
     );
   }
 
   // the reported split adds up: mandatory + optional == payload
   assert.deepEqual(
     [...plan.core.scripts, ...plan.optional.scripts].sort(),
-    [...plan.scripts].sort(),
+    [...plan.scripts].sort()
   );
   assert.deepEqual(plan.core.missingScripts, [], 'the mandatory closure stays complete');
   assert.deepEqual(plan.missingScripts, [], 'the shipped payload stays complete');
@@ -567,7 +567,7 @@ test('HL T8d: the mandatory runtime and the optional host capabilities are separ
   assert.equal(
     plan.scripts.includes('dependency-guardrail.js'),
     false,
-    'dependency-guardrail backs `npm run verify:dependencies` and must not ship to a host',
+    'dependency-guardrail backs `npm run verify:dependencies` and must not ship to a host'
   );
 
   // …and a fresh install really reflects the split
@@ -580,7 +580,7 @@ test('HL T8d: the mandatory runtime and the optional host capabilities are separ
   assert.equal(
     present.has('dependency-guardrail.js'),
     false,
-    'operator tooling must not be installed',
+    'operator tooling must not be installed'
   );
 });
 
@@ -589,7 +589,7 @@ test('HL T8d: the mandatory runtime and the optional host capabilities are separ
 test('HL T9/T5/T6/T7: clean host runs context, routing and version resolution', () => {
   const host = installHost(
     { react: '^18.3.1', next: '^15.0.0' },
-    { react: '18.3.1', next: '15.1.0' },
+    { react: '18.3.1', next: '15.1.0' }
   );
 
   // T5 — the previously failing step: the installed context engine must load
@@ -598,7 +598,7 @@ test('HL T9/T5/T6/T7: clean host runs context, routing and version resolution', 
     'fix the react form state',
     '--project',
     '.',
-    '--json',
+    '--json'
   ]);
   assert.equal(context.status, 0, context.stderr);
   assert.doesNotMatch(context.stderr, /ENOENT/);
@@ -609,7 +609,7 @@ test('HL T9/T5/T6/T7: clean host runs context, routing and version resolution', 
   for (const kind of ['rules', 'policies']) {
     assert.ok(
       selected.some((entry) => String(entry).startsWith(`${kind}:`)),
-      `context engine selected no ${kind} from the installed host`,
+      `context engine selected no ${kind} from the installed host`
     );
   }
 
@@ -621,7 +621,7 @@ test('HL T9/T5/T6/T7: clean host runs context, routing and version resolution', 
   assert.match(
     route.stdout,
     /Personas: \S/,
-    'the router must load personas from the installed host',
+    'the router must load personas from the installed host'
   );
   assert.match(route.stdout, /personas: [1-9]/, 'the estimated slice must include personas');
 
@@ -657,7 +657,7 @@ test('HL T9: a host without react gets generic guidance and no guessed major', (
     'tidy a component',
     '--project',
     '.',
-    '--json',
+    '--json'
   ]);
   assert.equal(context.status, 0, context.stderr);
 });

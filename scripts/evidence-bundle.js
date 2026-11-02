@@ -35,8 +35,8 @@ function build(project, runId) {
     artifacts: {
       state: '.faif/runtime-state.json',
       events: '.faif/runtime-events.jsonl',
-      integrity: '.faif/runtime-integrity.json',
-    },
+      integrity: '.faif/runtime-integrity.json'
+    }
   };
 }
 function main() {
@@ -44,7 +44,7 @@ function main() {
   const id = arg('--run-id');
   const out = arg(
     '--output',
-    path.join(path.resolve(project), '.faif', `evidence-bundle-${id || 'latest'}.json`),
+    path.join(path.resolve(project), '.faif', `evidence-bundle-${id || 'latest'}.json`)
   );
   const b = build(project, id);
   fs.mkdirSync(path.dirname(out), { recursive: true });

@@ -63,7 +63,7 @@ function runCommand(cmd, cwd, timeoutMs) {
     encoding: 'utf8',
     timeout: timeoutMs,
     windowsHide: true,
-    maxBuffer: 4 * 1024 * 1024,
+    maxBuffer: 4 * 1024 * 1024
   });
   const timedOut = r.error && r.error.code === 'ETIMEDOUT';
   return {
@@ -72,7 +72,7 @@ function runCommand(cmd, cwd, timeoutMs) {
     durationMs: Date.now() - started,
     stdout: (r.stdout || '').trim(),
     stderr: (r.stderr || '').trim(),
-    command: cmd.join(' '),
+    command: cmd.join(' ')
   };
 }
 
@@ -97,7 +97,7 @@ function runQualityGates(root, pkg, opts) {
       id: check.id,
       status: result.ok ? 'PASS' : 'FAIL',
       script,
-      ...result,
+      ...result
     });
     // Do not run expensive later gates after a hard failure; the first failure
     // is more actionable and prevents a cascade of secondary errors.
@@ -109,7 +109,7 @@ function runQualityGates(root, pkg, opts) {
 function gitAvailable(root) {
   const r = spawnSync('git', ['rev-parse', '--is-inside-work-tree'], {
     cwd: root,
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   return r.status === 0 && r.stdout.trim() === 'true';
 }
@@ -118,18 +118,18 @@ function gitDiff(root) {
   if (!gitAvailable(root)) return { available: false, files: [], raw: '' };
   const unstaged = spawnSync('git', ['diff', '--name-status', '--find-renames'], {
     cwd: root,
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   const staged = spawnSync('git', ['diff', '--cached', '--name-status', '--find-renames'], {
     cwd: root,
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   const status = spawnSync('git', ['status', '--short'], { cwd: root, encoding: 'utf8' });
   if (unstaged.status !== 0 || staged.status !== 0 || status.status !== 0)
     return {
       available: false,
       files: [],
-      raw: unstaged.stderr || staged.stderr || status.stderr || '',
+      raw: unstaged.stderr || staged.stderr || status.stderr || ''
     };
   const rows = [];
   for (const text of [staged.stdout || '', unstaged.stdout || '']) {
@@ -153,7 +153,7 @@ function gitDiff(root) {
   return {
     available: true,
     files,
-    raw: [staged.stdout, unstaged.stdout, status.stdout].filter(Boolean).join('\n'),
+    raw: [staged.stdout, unstaged.stdout, status.stdout].filter(Boolean).join('\n')
   };
 }
 
@@ -173,7 +173,7 @@ function changedFilesCheck(diff, opts) {
     status: problems.length ? 'FAIL' : 'PASS',
     changedFiles: diff.files.length,
     maxFiles,
-    problems,
+    problems
   };
 }
 
@@ -184,17 +184,17 @@ function taskSignalCheck(task, diff) {
   const files = diff.files.map((f) => f.path.toLowerCase());
   const tokens = normalized.match(/[a-z0-9@#/_-]{3,}/g) || [];
   const fileHints = tokens.filter(
-    (t) => /\.(tsx?|jsx?|scss|css|vue|svelte)$/.test(t) || t.includes('/'),
+    (t) => /\.(tsx?|jsx?|scss|css|vue|svelte)$/.test(t) || t.includes('/')
   );
   if (!fileHints.length) return { status: 'WARN', reason: 'task has no concrete file/path signal' };
   const matched = fileHints.filter((hint) =>
-    files.some((f) => f.includes(hint.replace(/^\.\//, ''))),
+    files.some((f) => f.includes(hint.replace(/^\.\//, '')))
   );
   return {
     status: matched.length ? 'PASS' : 'WARN',
     hints: fileHints,
     matched,
-    reason: matched.length ? undefined : 'no task path hint appears in git diff',
+    reason: matched.length ? undefined : 'no task path hint appears in git diff'
   };
 }
 
@@ -211,12 +211,12 @@ function buildReport(root, task, opts) {
   const taskCheck = taskSignalCheck(task, diff);
   const hardFailures = [
     ...gates.filter((x) => x.status === 'FAIL'),
-    ...(diffCheck.status === 'FAIL' ? [diffCheck] : []),
+    ...(diffCheck.status === 'FAIL' ? [diffCheck] : [])
   ];
   const warnings = [
     ...gates.filter((x) => x.status === 'WARN' || x.status === 'SKIP'),
     ...(diffCheck.status === 'WARN' || diffCheck.status === 'SKIP' ? [diffCheck] : []),
-    ...(taskCheck.status === 'WARN' || taskCheck.status === 'SKIP' ? [taskCheck] : []),
+    ...(taskCheck.status === 'WARN' || taskCheck.status === 'SKIP' ? [taskCheck] : [])
   ];
   return {
     version: 2,
@@ -226,15 +226,15 @@ function buildReport(root, task, opts) {
     checks: {
       qualityGates: gates,
       changedFiles: diffCheck,
-      taskSignal: taskCheck,
+      taskSignal: taskCheck
     },
     status: hardFailures.length ? 'FAIL' : warnings.length ? 'WARN' : 'PASS',
     summary: {
       hardFailures: hardFailures.length,
       warnings: warnings.length,
       changedFiles: diff.available ? diff.files.length : null,
-      qualityGateFailures: gates.filter((x) => x.status === 'FAIL').length,
-    },
+      qualityGateFailures: gates.filter((x) => x.status === 'FAIL').length
+    }
   };
 }
 
@@ -245,17 +245,17 @@ function printHuman(report) {
   console.log(`status: ${report.status}`);
   for (const row of report.checks.qualityGates) {
     console.log(
-      `  [${row.status}] ${row.id}${row.script ? ` (${row.script})` : ''}${row.reason ? ` — ${row.reason}` : ''}`,
+      `  [${row.status}] ${row.id}${row.script ? ` (${row.script})` : ''}${row.reason ? ` — ${row.reason}` : ''}`
     );
   }
   const d = report.checks.changedFiles;
   console.log(
-    `  [${d.status}] changed-files${d.changedFiles != null ? `: ${d.changedFiles}/${d.maxFiles}` : ''}${d.reason ? ` — ${d.reason}` : ''}`,
+    `  [${d.status}] changed-files${d.changedFiles != null ? `: ${d.changedFiles}/${d.maxFiles}` : ''}${d.reason ? ` — ${d.reason}` : ''}`
   );
   const t = report.checks.taskSignal;
   console.log(`  [${t.status}] task-signal${t.reason ? ` — ${t.reason}` : ''}`);
   console.log(
-    `summary: failures=${report.summary.hardFailures}, warnings=${report.summary.warnings}`,
+    `summary: failures=${report.summary.hardFailures}, warnings=${report.summary.warnings}`
   );
 }
 
@@ -266,7 +266,7 @@ function main() {
   const maxFiles = Number(argValue('--max-files', CONFIG.negative.maxChangedFilesDefault));
   const report = buildReport(root, task, {
     noRun: hasFlag('--no-run'),
-    maxFiles: Number.isFinite(maxFiles) ? maxFiles : CONFIG.negative.maxChangedFilesDefault,
+    maxFiles: Number.isFinite(maxFiles) ? maxFiles : CONFIG.negative.maxChangedFilesDefault
   });
   if (hasFlag('--json')) console.log(JSON.stringify(report, null, 2));
   else printHuman(report);
@@ -281,5 +281,5 @@ module.exports = {
   runQualityGates,
   gitDiff,
   changedFilesCheck,
-  taskSignalCheck,
+  taskSignalCheck
 };

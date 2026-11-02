@@ -23,7 +23,7 @@ const BUILTIN_DETECTOR_IDS = Object.freeze([
   'executable:codex',
   'executable:claude',
   'executable:gemini',
-  'executable:cursor',
+  'executable:cursor'
 ]);
 
 function builtinDetectors() {
@@ -33,7 +33,7 @@ function builtinDetectors() {
     codexDetector,
     claudeDetector,
     geminiDetector,
-    cursorDetector,
+    cursorDetector
   ];
 }
 
@@ -67,7 +67,7 @@ module.exports = {
   builtinDetectors,
   adapterHints,
   createRegistry,
-  resolveForDescriptor,
+  resolveForDescriptor
 };
 
 if (require.main === module) {
@@ -75,10 +75,10 @@ if (require.main === module) {
     JSON.stringify(
       {
         detectionContractVersion: contract.DETECTION_CONTRACT_VERSION,
-        detectors: createRegistry().list(),
+        detectors: createRegistry().list()
       },
       null,
-      2,
-    ),
+      2
+    )
   );
 }

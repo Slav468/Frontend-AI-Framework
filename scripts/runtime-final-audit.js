@@ -22,28 +22,28 @@ const gates = [
   ['security', ['scripts/security-audit.js']],
   ['architecture', ['scripts/architecture-audit.js']],
   ['validation', ['scripts/validate-parallel.js', '--check']],
-  ['resources', ['scripts/resource-limits.js']],
+  ['resources', ['scripts/resource-limits.js']]
 ];
 
 function run(name, args) {
   const r = spawnSync(process.execPath, args, {
     cwd: ROOT,
     encoding: 'utf8',
-    maxBuffer: 16 * 1024 * 1024,
+    maxBuffer: 16 * 1024 * 1024
   });
   return {
     name,
     status: r.status === 0 ? 'PASS' : 'FAIL',
     exitCode: r.status,
     stdout: (r.stdout || '').trim().slice(-6000),
-    stderr: (r.stderr || '').trim().slice(-3000),
+    stderr: (r.stderr || '').trim().slice(-3000)
   };
 }
 function runReadiness() {
   const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'agent-readiness.js')], {
     cwd: ROOT,
     encoding: 'utf8',
-    maxBuffer: 4 * 1024 * 1024,
+    maxBuffer: 4 * 1024 * 1024
   });
   let parsed = null;
   try {
@@ -62,7 +62,7 @@ function runReadiness() {
     expected:
       'DRY_RUN readiness report: READY/WARN with a host command, BLOCKED without one; never invokes the agent',
     stdout: (r.stdout || '').trim().slice(-3000),
-    stderr: (r.stderr || '').trim().slice(-1000),
+    stderr: (r.stderr || '').trim().slice(-1000)
   };
 }
 
@@ -73,7 +73,7 @@ if (skipTests) {
   results.unshift({
     name: 'tests',
     status: 'SKIPPED',
-    reason: '--skip-tests: the test suite runs as its own CI step, not inside this audit',
+    reason: '--skip-tests: the test suite runs as its own CI step, not inside this audit'
   });
 }
 results.push(runReadiness());
@@ -91,7 +91,7 @@ results.push({
     ? 'live owner cannot be stolen by age alone'
     : runtimeReadable
       ? 'lock age safety invariant missing'
-      : 'scripts/runtime.js is missing, so the lock age invariant cannot be read',
+      : 'scripts/runtime.js is missing, so the lock age invariant cannot be read'
 });
 
 const pass = results.every((x) => x.status === 'PASS' || x.status === 'SKIPPED');
@@ -103,7 +103,7 @@ const report = {
     localOnly: true,
     invokesRealAgent: false,
     humanReviewIncluded: false,
-    testsExecuted: !skipTests,
+    testsExecuted: !skipTests
   },
   gates: results,
   excludedExternalGates: [
@@ -111,8 +111,8 @@ const report = {
     'long-running-production-scale',
     '30-run-real-benchmark',
     'human-security-review',
-    'release-readiness',
-  ],
+    'release-readiness'
+  ]
 };
 console.log(JSON.stringify(report, null, 2));
 process.exit(pass ? 0 : 1);

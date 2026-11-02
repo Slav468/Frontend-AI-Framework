@@ -28,7 +28,7 @@ function makeProject(agents = []) {
   if (agents.length) {
     fs.writeFileSync(
       path.join(root, 'config', 'agent-registry-v1.json'),
-      JSON.stringify({ version: 1, agents, fallbackPolicy: { enabled: false } }, null, 2) + '\n',
+      JSON.stringify({ version: 1, agents, fallbackPolicy: { enabled: false } }, null, 2) + '\n'
     );
   }
   return root;
@@ -42,7 +42,7 @@ function registryAgent(id, options = {}) {
     capabilities: options.capabilities || ['implement', 'verify', 'rework'],
     command: options.command || '',
     health: { status: options.healthStatus || 'unknown' },
-    ...options.overrides,
+    ...options.overrides
   };
 }
 
@@ -55,7 +55,7 @@ function descriptor(agent = {}) {
     interactionModes: ['chat'],
     tools: ['shell'],
     configurationFeatures: [],
-    ...agent,
+    ...agent
   });
 }
 
@@ -66,17 +66,17 @@ function detectionResult(raw = {}, context = {}) {
   const base = missing
     ? { installed: false, available: false, executable: null, source: 'none', ...raw }
     : {
-        installed: true,
-        available: true,
-        executable: '/opt/bin/fixture-agent',
-        source: 'executable',
-        ...raw,
-      };
+      installed: true,
+      available: true,
+      executable: '/opt/bin/fixture-agent',
+      source: 'executable',
+      ...raw
+    };
   return detection.normalizeDetectionResult(base, {
     agentId: 'fixture-agent',
     detectorId: 'executable:fixture-agent',
     checkedAt: '2026-01-01T00:00:00.000Z',
-    ...context,
+    ...context
   });
 }
 
@@ -94,7 +94,7 @@ function childEnv(overrides = {}) {
     FAIF_HOST_AGENT_COMMAND: '',
     FAIF_PRIMARY_COMMAND: '',
     FAIF_FIXTURE_AGENT_COMMAND: '',
-    ...overrides,
+    ...overrides
   };
 }
 
@@ -105,7 +105,7 @@ function readyOptions(project, extra = {}) {
     selectedAgent: 'fixture-agent',
     command: hostCommand(),
     detection: detectionResult(),
-    ...extra,
+    ...extra
   };
 }
 
@@ -131,7 +131,7 @@ test('detection and readiness contracts expose separate version namespaces', () 
     'AVAILABLE',
     'NOT_INSTALLED',
     'NOT_AVAILABLE',
-    'ERROR',
+    'ERROR'
   ]);
 });
 
@@ -140,15 +140,15 @@ test('detection and readiness contracts expose separate version namespaces', () 
 test('detection resolves executables from PATH without a shell', () => {
   assert.deepEqual(detection.pathEntries({ platform: 'linux', pathValue: '/usr/bin:/bin' }), [
     '/usr/bin',
-    '/bin',
+    '/bin'
   ]);
   assert.deepEqual(detection.pathEntries({ platform: 'win32', pathValue: 'C:\\Tools;C:\\Bin' }), [
     'C:\\Tools',
-    'C:\\Bin',
+    'C:\\Bin'
   ]);
   assert.deepEqual(
     detection.pathEntries({ platform: 'linux', pathValue: '"/opt/my dir":/usr/bin' }),
-    ['/opt/my dir', '/usr/bin'],
+    ['/opt/my dir', '/usr/bin']
   );
   assert.deepEqual(detection.executableSuffixes({ platform: 'linux', env: {} }), ['']);
   // On Windows the real executable extensions come FIRST and the bare name last:
@@ -157,28 +157,28 @@ test('detection resolves executables from PATH without a shell', () => {
   // consulted, just not preferred.
   assert.deepEqual(
     detection.executableSuffixes({ platform: 'win32', env: { PATHEXT: '.COM;.EXE' } }),
-    ['.com', '.exe', ''],
+    ['.com', '.exe', '']
   );
   assert.deepEqual(detection.executableSuffixes({ platform: 'win32', env: {} }), [
     '.com',
     '.exe',
     '.bat',
     '.cmd',
-    '',
+    ''
   ]);
 
   assert.equal(
     detection.findExecutable('fixture-agent', { executableProbe: (name) => `/host/bin/${name}` }),
-    '/host/bin/fixture-agent',
+    '/host/bin/fixture-agent'
   );
   assert.equal(detection.findExecutable('fixture-agent', { executableProbe: () => null }), null);
   assert.equal(
     detection.findExecutable('fixture-agent', { executableProbe: () => true }),
-    'fixture-agent',
+    'fixture-agent'
   );
   assert.throws(
     () => detection.findExecutable('', {}),
-    (error) => error.code === 'EXECUTABLE_NAME_INVALID',
+    (error) => error.code === 'EXECUTABLE_NAME_INVALID'
   );
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faif-detect-bin-'));
@@ -187,7 +187,7 @@ test('detection resolves executables from PATH without a shell', () => {
   fs.chmodSync(bin, 0o755);
   const missing = detection.findExecutable('definitely-missing-fixture-agent', {
     pathValue: tmp,
-    env: {},
+    env: {}
   });
   assert.equal(missing, null);
   const found = detection.findExecutable('fixture-agent', { pathValue: tmp, env: {} });
@@ -198,11 +198,11 @@ test('normalizeDetectionResult derives deterministic statuses and sources', () =
   assert.equal(detection.deriveDetectionStatus({ error: {} }), 'ERROR');
   assert.equal(
     detection.deriveDetectionStatus({ declaredStatus: 'NOT_AVAILABLE' }),
-    'NOT_AVAILABLE',
+    'NOT_AVAILABLE'
   );
   assert.equal(
     detection.deriveDetectionStatus({ disabled: true, available: true }),
-    'NOT_AVAILABLE',
+    'NOT_AVAILABLE'
   );
   assert.equal(detection.deriveDetectionStatus({ available: true }), 'AVAILABLE');
   assert.equal(detection.deriveDetectionStatus({ installed: true }), 'NOT_AVAILABLE');
@@ -214,8 +214,8 @@ test('normalizeDetectionResult derives deterministic statuses and sources', () =
     {
       agentId: 'fixture-agent',
       detectorId: 'executable:fixture-agent',
-      checkedAt: '2026-01-01T00:00:00.000Z',
-    },
+      checkedAt: '2026-01-01T00:00:00.000Z'
+    }
   );
   assert.equal(available.contractVersion, 1);
   assert.equal(available.status, 'AVAILABLE');
@@ -233,23 +233,23 @@ test('normalizeDetectionResult derives deterministic statuses and sources', () =
 
   const disabled = detection.normalizeDetectionResult(
     { installed: true, available: true },
-    { disabled: true },
+    { disabled: true }
   );
   assert.equal(disabled.status, 'NOT_AVAILABLE');
   assert.equal(disabled.available, false);
 
   const errored = detection.normalizeDetectionResult(
     { error: { message: 'fixture detector failure' } },
-    {},
+    {}
   );
   assert.equal(errored.status, 'ERROR');
   assert.deepEqual(errored.problems, [
-    { code: 'DETECTOR_FAILURE', message: 'fixture detector failure' },
+    { code: 'DETECTOR_FAILURE', message: 'fixture detector failure' }
   ]);
 
   const notInstalled = detection.normalizeDetectionResult(
     { available: false, installed: false },
-    {},
+    {}
   );
   assert.equal(notInstalled.status, 'NOT_INSTALLED');
   assert.equal(notInstalled.executable, null);
@@ -264,7 +264,7 @@ test('detector registry resolves built-in and generic detectors deterministicall
     'executable:codex',
     'executable:claude',
     'executable:gemini',
-    'executable:cursor',
+    'executable:cursor'
   ]);
 
   const generic = registry.resolve('executable:future-agent');
@@ -274,25 +274,25 @@ test('detector registry resolves built-in and generic detectors deterministicall
 
   assert.throws(
     () => registry.resolve('mystery-detector'),
-    (error) => error.code === 'DETECTOR_UNKNOWN',
+    (error) => error.code === 'DETECTOR_UNKNOWN'
   );
   assert.throws(
     () => registry.resolve(''),
-    (error) => error.code === 'DETECTOR_ID_MISSING',
+    (error) => error.code === 'DETECTOR_ID_MISSING'
   );
   // `executable:*` resolves lazily without registration; registering twice is a duplicate.
   assert.equal(registry.register(generic), generic);
   assert.throws(
     () => registry.register(generic),
-    (error) => error.code === 'DETECTOR_DUPLICATE',
+    (error) => error.code === 'DETECTOR_DUPLICATE'
   );
   assert.throws(
     () => detection.createDetectorRegistry([{}]),
-    (error) => error.code === 'DETECTOR_INVALID',
+    (error) => error.code === 'DETECTOR_INVALID'
   );
   assert.throws(
     () => registry.forDescriptor({}),
-    (error) => error.code === 'DETECTION_DETECTOR_ID_REQUIRED',
+    (error) => error.code === 'DETECTION_DETECTOR_ID_REQUIRED'
   );
 
   const invalid = detection.validateDetector({});
@@ -306,19 +306,19 @@ test('detector registry resolves built-in and generic detectors deterministicall
     kind: 'executable',
     detect() {
       return {};
-    },
+    }
   };
   assert.equal(detection.validateDetector(noCandidates).status, 'FAIL');
   assert.ok(
-    detection.validateDetector(noCandidates).problems.includes('DETECTOR_CANDIDATES_REQUIRED'),
+    detection.validateDetector(noCandidates).problems.includes('DETECTOR_CANDIDATES_REQUIRED')
   );
   assert.throws(
     () => detection.createExecutableDetector({ detectorId: 'executable:x' }),
-    (error) => error.code === 'DETECTOR_DEFINITION_INVALID',
+    (error) => error.code === 'DETECTOR_DEFINITION_INVALID'
   );
   assert.throws(
     () => detection.createExecutableDetector({ detectorId: 'executable:x', candidates: [] }),
-    (error) => error.code === 'DETECTOR_DEFINITION_INVALID',
+    (error) => error.code === 'DETECTOR_DEFINITION_INVALID'
   );
   assert.equal(detection.validateDetector(registry.resolve('executable:cline')).status, 'PASS');
 });
@@ -336,14 +336,14 @@ test('built-in detectors carry provider knowledge through adapter hints only', (
   assert.ok(copilot.candidates.includes('copilot'));
 
   const copilotHints = registry.hintsFor(
-    agentContract.createDescriptor({ id: 'copilot', adapterId: 'copilot' }),
+    agentContract.createDescriptor({ id: 'copilot', adapterId: 'copilot' })
   );
   assert.equal(copilotHints.adapterId, 'copilot');
   assert.deepEqual(copilotHints.executableCandidates, ['copilot', 'copilot.cmd', 'copilot.exe']);
   assert.equal(copilotHints.loaderEnv, 'FAIF_COPILOT_LOADER_PATH');
 
   const unknownAdapterHints = registry.hintsFor(
-    agentContract.createDescriptor({ id: 'x', adapterId: 'no-such-adapter' }),
+    agentContract.createDescriptor({ id: 'x', adapterId: 'no-such-adapter' })
   );
   assert.deepEqual(unknownAdapterHints, { adapterId: 'no-such-adapter' });
   assert.deepEqual(registry.hintsFor({}), {});
@@ -357,7 +357,7 @@ test('detectDescriptor normalizes results and never writes selection state', () 
   const desc = descriptor();
   const missing = detection.detectDescriptor(desc, {
     project,
-    deps: { env: {}, executableProbe: () => null },
+    deps: { env: {}, executableProbe: () => null }
   });
   assert.equal(missing.status, 'NOT_INSTALLED');
   assert.equal(missing.installed, false);
@@ -367,7 +367,7 @@ test('detectDescriptor normalizes results and never writes selection state', () 
 
   const found = detection.detectDescriptor(desc, {
     project,
-    deps: { env: {}, executableProbe: (name) => `/probe/${name}` },
+    deps: { env: {}, executableProbe: (name) => `/probe/${name}` }
   });
   assert.equal(found.status, 'AVAILABLE');
   assert.equal(found.executable, '/probe/fixture-agent');
@@ -376,7 +376,7 @@ test('detectDescriptor normalizes results and never writes selection state', () 
   const viaCommand = detection.detectDescriptor(desc, {
     project,
     commandConfigured: true,
-    deps: { env: {}, executableProbe: () => null },
+    deps: { env: {}, executableProbe: () => null }
   });
   assert.equal(viaCommand.status, 'AVAILABLE');
   assert.equal(viaCommand.source, 'configuration');
@@ -384,15 +384,15 @@ test('detectDescriptor normalizes results and never writes selection state', () 
   assert.equal(fs.existsSync(path.join(project, '.faif')), false);
   assert.throws(
     () => detection.detectDescriptor({}),
-    (error) => error.code === 'DETECTION_DETECTOR_ID_REQUIRED',
+    (error) => error.code === 'DETECTION_DETECTOR_ID_REQUIRED'
   );
   assert.throws(
     () =>
       detection.detectDescriptor({
         identity: { id: 'x' },
-        detection: { detectorId: 'mystery-detector' },
+        detection: { detectorId: 'mystery-detector' }
       }),
-    (error) => error.code === 'DETECTOR_UNKNOWN',
+    (error) => error.code === 'DETECTOR_UNKNOWN'
   );
 });
 
@@ -402,15 +402,15 @@ test('copilot loader detection separates a stale loader path from a missing inst
     id: 'copilot',
     name: 'GitHub Copilot',
     adapterId: 'copilot',
-    detection: { detectorId: 'copilot-cli' },
+    detection: { detectorId: 'copilot-cli' }
   });
 
   const stale = detection.detectDescriptor(copilotDescriptor, {
     project,
     deps: {
       env: { FAIF_COPILOT_LOADER_PATH: path.join(project, 'missing-loader.js') },
-      executableProbe: () => null,
-    },
+      executableProbe: () => null
+    }
   });
   assert.equal(stale.status, 'NOT_AVAILABLE');
   assert.equal(stale.installed, false);
@@ -422,7 +422,7 @@ test('copilot loader detection separates a stale loader path from a missing inst
   fs.writeFileSync(loaderFile, '// fixture loader\n');
   const loaded = detection.detectDescriptor(copilotDescriptor, {
     project,
-    deps: { env: { FAIF_COPILOT_LOADER_PATH: loaderFile }, executableProbe: () => null },
+    deps: { env: { FAIF_COPILOT_LOADER_PATH: loaderFile }, executableProbe: () => null }
   });
   assert.equal(loaded.status, 'AVAILABLE');
   assert.equal(loaded.source, 'loader');
@@ -436,7 +436,7 @@ test('readiness check normalization and status precedence are deterministic', ()
   assert.equal(readiness.deriveReadinessStatus([{ severity: 'BLOCKER' }], []), 'BLOCKED');
   assert.equal(
     readiness.deriveReadinessStatus([{ severity: 'AUTH_REQUIRED' }], []),
-    'AUTH_REQUIRED',
+    'AUTH_REQUIRED'
   );
   assert.equal(readiness.deriveReadinessStatus([{ severity: 'NOT_READY' }], []), 'NOT_READY');
   assert.equal(readiness.deriveReadinessStatus([], [{ severity: 'WARNING' }]), 'WARN');
@@ -444,18 +444,18 @@ test('readiness check normalization and status precedence are deterministic', ()
   // A BLOCKER always outranks AUTH_REQUIRED, whatever the order.
   assert.equal(
     readiness.deriveReadinessStatus([{ severity: 'AUTH_REQUIRED' }, { severity: 'BLOCKER' }], []),
-    'BLOCKED',
+    'BLOCKED'
   );
 
   const downgraded = readiness.normalizeCheck(
     { id: 'detection', status: 'FAIL', severity: 'WARNING', code: 'X', message: 'y' },
-    'agent-readiness',
+    'agent-readiness'
   );
   assert.equal(downgraded.severity, 'BLOCKER');
 
   const pass = readiness.normalizeCheck(
     { id: 'agent-registered', status: 'PASS' },
-    'agent-readiness',
+    'agent-readiness'
   );
   assert.equal(pass.severity, null);
   assert.equal(pass.code, null);
@@ -484,36 +484,36 @@ test('readiness registry resolves built-in providers through descriptor.health.r
     'codex-readiness',
     'claude-readiness',
     'gemini-readiness',
-    'cursor-readiness',
+    'cursor-readiness'
   ]);
   assert.equal(registry.resolve('agent-readiness').agentId, '*');
   assert.equal(registry.forDescriptor(descriptor()).readinessId, 'agent-readiness');
   assert.equal(
     registry.forDescriptor(descriptor({ readinessId: 'cline-readiness' })).readinessId,
-    'cline-readiness',
+    'cline-readiness'
   );
   assert.ok(registry.resolve('copilot-readiness').checks.includes('copilot-loader'));
   assert.equal(registry.resolve('copilot-readiness').checks.includes('agent-registered'), true);
 
   assert.throws(
     () => registry.resolve('missing-readiness'),
-    (error) => error.code === 'READINESS_PROVIDER_UNKNOWN',
+    (error) => error.code === 'READINESS_PROVIDER_UNKNOWN'
   );
   assert.throws(
     () => registry.resolve(''),
-    (error) => error.code === 'READINESS_ID_MISSING',
+    (error) => error.code === 'READINESS_ID_MISSING'
   );
   assert.throws(
     () => registry.register(registry.resolve('agent-readiness')),
-    (error) => error.code === 'READINESS_PROVIDER_DUPLICATE',
+    (error) => error.code === 'READINESS_PROVIDER_DUPLICATE'
   );
   assert.throws(
     () => readiness.createReadinessRegistry([{}]),
-    (error) => error.code === 'READINESS_PROVIDER_INVALID',
+    (error) => error.code === 'READINESS_PROVIDER_INVALID'
   );
   assert.throws(
     () => registry.forDescriptor({}),
-    (error) => error.code === 'READINESS_ID_REQUIRED',
+    (error) => error.code === 'READINESS_ID_REQUIRED'
   );
 });
 
@@ -537,7 +537,7 @@ test('assess reports READY for an installed, configured agent without invoking i
     mutatesSelection: false,
     fallbackAttempted: false,
     installsAgent: false,
-    writesConfiguration: false,
+    writesConfiguration: false
   });
   assert.ok(report.checks.find((check) => check.id === 'detection').status === 'PASS');
   assert.ok(report.checks.find((check) => check.id === 'invocation').status === 'PASS');
@@ -551,7 +551,7 @@ test('assess blocks a process-mode agent without a host command', () => {
   const project = makeProject([registryAgent('fixture-agent')]);
   const report = readiness.assess(
     descriptor(),
-    readyOptions(project, { command: undefined, detection: detectionResult() }),
+    readyOptions(project, { command: undefined, detection: detectionResult() })
   );
   assert.equal(report.status, 'BLOCKED');
   assert.equal(report.ready, false);
@@ -566,7 +566,7 @@ test('assess rejects unsafe command syntax without executing it', () => {
   const project = makeProject([registryAgent('fixture-agent')]);
   const report = readiness.assess(
     descriptor(),
-    readyOptions(project, { command: 'node agent.js && echo unsafe' }),
+    readyOptions(project, { command: 'node agent.js && echo unsafe' })
   );
   assert.equal(report.status, 'BLOCKED');
   assert.equal(report.invokesAgent, false);
@@ -579,7 +579,7 @@ test('assess blocks when the agent executable is missing on this host', () => {
   const project = makeProject([registryAgent('fixture-agent')]);
   const report = readiness.assess(
     descriptor(),
-    readyOptions(project, { detection: detectionResult({ installed: false, available: false }) }),
+    readyOptions(project, { detection: detectionResult({ installed: false, available: false }) })
   );
   assert.equal(report.status, 'BLOCKED');
   assert.equal(report.detection.status, 'NOT_INSTALLED');
@@ -597,9 +597,9 @@ test('assess blocks a denied policy and never touches the active selection', () 
         allowed: false,
         code: 'AGENT_POLICY_BLOCKED',
         reason: 'fixture policy denial',
-        source: 'test-policy',
-      },
-    }),
+        source: 'test-policy'
+      }
+    })
   );
   assert.equal(report.status, 'BLOCKED');
   const blocker = report.blockers.find((entry) => entry.checkId === 'policy');
@@ -613,7 +613,7 @@ test('assess reports AUTH_REQUIRED from the descriptor-declared authentication s
   const project = makeProject([registryAgent('fixture-agent')]);
   const report = readiness.assess(
     descriptor({ authentication: 'required' }),
-    readyOptions(project),
+    readyOptions(project)
   );
   assert.equal(report.status, 'AUTH_REQUIRED');
   assert.equal(report.ready, false);
@@ -632,9 +632,9 @@ test('assess reports NOT_READY for missing project configuration', () => {
       configuration: {
         projectConfigId: 'fixture.json',
         status: 'not-configured',
-        source: 'test-config',
-      },
-    }),
+        source: 'test-config'
+      }
+    })
   );
   assert.equal(report.status, 'NOT_READY');
   assert.equal(report.blockers.length, 1);
@@ -649,7 +649,7 @@ test('assess reports a foreign selection as a warning without changing project s
 
   const report = readiness.assess(
     descriptor({ id: 'other-agent', name: 'Other Agent' }),
-    readyOptions(project, { selectedAgent: undefined }),
+    readyOptions(project, { selectedAgent: undefined })
   );
   assert.equal(report.status, 'WARN');
   assert.equal(report.ready, true);
@@ -658,7 +658,7 @@ test('assess reports a foreign selection as a warning without changing project s
   assert.equal(report.selection.matches, false);
   assert.equal(
     report.warnings.find((entry) => entry.checkId === 'selection').code,
-    'AGENT_NOT_SELECTED',
+    'AGENT_NOT_SELECTED'
   );
   assert.equal(activeState.readActiveAgent(project), 'fixture-agent');
   assert.equal(report.effects.mutatesSelection, false);
@@ -674,12 +674,12 @@ test('assess degrades a provider failure into a normalized ERROR', () => {
       checks: ['anything'],
       assess() {
         throw new Error('fixture provider failure');
-      },
-    },
+      }
+    }
   ]);
   const report = readiness.assess(
     descriptor({ readinessId: 'broken-readiness' }),
-    readyOptions(project, { readinessRegistry: brokenRegistry }),
+    readyOptions(project, { readinessRegistry: brokenRegistry })
   );
   assert.equal(report.status, 'ERROR');
   assert.equal(report.ready, false);
@@ -697,9 +697,9 @@ test('assess reports a detection failure as a normalized ERROR', () => {
       detection: detectionResult({
         installed: false,
         available: false,
-        error: { code: 'DETECTOR_FAILURE', message: 'fixture detector failure' },
-      }),
-    }),
+        error: { code: 'DETECTOR_FAILURE', message: 'fixture detector failure' }
+      })
+    })
   );
   assert.equal(report.status, 'ERROR');
   assert.equal(report.ready, false);
@@ -713,7 +713,7 @@ test('assess treats a readiness budget overrun as a warning, never a blocker', (
   let clock = 0;
   const report = readiness.assess(
     descriptor(),
-    readyOptions(project, { budget: { maxDurationMs: 10 }, deps: { now: () => (clock += 100) } }),
+    readyOptions(project, { budget: { maxDurationMs: 10 }, deps: { now: () => (clock += 100) } })
   );
   assert.equal(report.status, 'WARN');
   assert.equal(report.ready, true);
@@ -726,7 +726,7 @@ test('assess fails the registration check when the agent is absent from the regi
   const project = makeProject([registryAgent('fixture-agent')]);
   const report = readiness.assess(
     descriptor(),
-    readyOptions(project, { agent: undefined, agentRegistry: { agents: [] } }),
+    readyOptions(project, { agent: undefined, agentRegistry: { agents: [] } })
   );
   assert.equal(report.status, 'BLOCKED');
   assert.equal(report.blockers[0].checkId, 'agent-registered');
@@ -743,9 +743,9 @@ test('cline handoff readiness needs no host command and keeps its provider id', 
       command: undefined,
       detection: detectionResult(
         { agentId: 'cline', detectorId: 'executable:cline' },
-        { agentId: 'cline', detectorId: 'executable:cline' },
-      ),
-    }),
+        { agentId: 'cline', detectorId: 'executable:cline' }
+      )
+    })
   );
   assert.equal(report.readinessId, 'cline-readiness');
   assert.equal(report.adapterId, 'cline');
@@ -765,11 +765,11 @@ test('copilot readiness blocks on a stale loader path reported by detection', ()
         loader: {
           environmentVariable: 'FAIF_COPILOT_LOADER_PATH',
           configured: true,
-          present: false,
-        },
-      },
+          present: false
+        }
+      }
     },
-    { agentId: 'copilot', detectorId: 'copilot-cli' },
+    { agentId: 'copilot', detectorId: 'copilot-cli' }
   );
   const blocked = readiness.assess(
     descriptor({
@@ -777,13 +777,13 @@ test('copilot readiness blocks on a stale loader path reported by detection', ()
       name: 'GitHub Copilot',
       adapterId: 'copilot',
       readinessId: 'copilot-readiness',
-      detection: { detectorId: 'copilot-cli' },
+      detection: { detectorId: 'copilot-cli' }
     }),
     readyOptions(project, {
       agent: { id: 'copilot', role: 'primary', enabled: true, health: { status: 'unknown' } },
       selectedAgent: 'copilot',
-      detection: staleDetection,
-    }),
+      detection: staleDetection
+    })
   );
   assert.equal(blocked.status, 'BLOCKED');
   const blocker = blocked.blockers.find((entry) => entry.checkId === 'copilot-loader');
@@ -798,11 +798,11 @@ test('copilot readiness blocks on a stale loader path reported by detection', ()
         loader: {
           environmentVariable: 'FAIF_COPILOT_LOADER_PATH',
           configured: true,
-          present: true,
-        },
-      },
+          present: true
+        }
+      }
     },
-    { agentId: 'copilot', detectorId: 'copilot-cli' },
+    { agentId: 'copilot', detectorId: 'copilot-cli' }
   );
   // The loader check passes, but the project has no FAIF Copilot configuration, so
   // readiness must still refuse to report READY. An earlier version of this test
@@ -815,23 +815,23 @@ test('copilot readiness blocks on a stale loader path reported by detection', ()
       name: 'GitHub Copilot',
       adapterId: 'copilot',
       readinessId: 'copilot-readiness',
-      detection: { detectorId: 'copilot-cli' },
+      detection: { detectorId: 'copilot-cli' }
     }),
     readyOptions(project, {
       agent: { id: 'copilot', role: 'primary', enabled: true, health: { status: 'unknown' } },
       selectedAgent: 'copilot',
-      detection: loadedDetection,
-    }),
+      detection: loadedDetection
+    })
   );
   assert.equal(ready.checks.find((check) => check.id === 'copilot-loader').status, 'PASS');
   assert.equal(
     ready.checks.find((check) => check.id === 'copilot-configuration').code,
-    'COPILOT_CONFIGURATION_MISSING',
+    'COPILOT_CONFIGURATION_MISSING'
   );
   assert.equal(
     ready.ready,
     false,
-    'a loadable CLI without an installed configuration must never be READY',
+    'a loadable CLI without an installed configuration must never be READY'
   );
   assert.equal(ready.status, 'NOT_READY');
 
@@ -846,17 +846,17 @@ test('copilot readiness blocks on a stale loader path reported by detection', ()
       name: 'GitHub Copilot',
       adapterId: 'copilot',
       readinessId: 'copilot-readiness',
-      detection: { detectorId: 'copilot-cli' },
+      detection: { detectorId: 'copilot-cli' }
     }),
     readyOptions(project, {
       agent: { id: 'copilot', role: 'primary', enabled: true, health: { status: 'unknown' } },
       selectedAgent: 'copilot',
-      detection: loadedDetection,
-    }),
+      detection: loadedDetection
+    })
   );
   assert.equal(
     configured.checks.find((check) => check.id === 'copilot-configuration').status,
-    'PASS',
+    'PASS'
   );
   assert.equal(configured.status, 'READY');
   assert.deepEqual(configured.blockers, []);
@@ -868,7 +868,7 @@ test('assess requires a readiness id on the descriptor', () => {
   const project = makeProject();
   assert.throws(
     () => readiness.assess({ identity: { id: 'x' } }, { project }),
-    (error) => error.code === 'READINESS_ID_REQUIRED',
+    (error) => error.code === 'READINESS_ID_REQUIRED'
   );
 });
 
@@ -883,7 +883,7 @@ test('detection and readiness modules stay free of child_process and shell execu
     'agent-readiness-provider-cline.js',
     'agent-readiness-provider-copilot.js',
     'agent-readiness-registry.js',
-    'agent-preflight.js',
+    'agent-preflight.js'
   ]) {
     const source = fs
       .readFileSync(path.join(SCRIPTS, file), 'utf8')
@@ -892,12 +892,12 @@ test('detection and readiness modules stay free of child_process and shell execu
     assert.doesNotMatch(
       source,
       /require\(["']child_process["']\)/,
-      `${file} must not spawn processes`,
+      `${file} must not spawn processes`
     );
     assert.doesNotMatch(
       source,
       /spawnSync|\bexecSync\b|\bspawn\s*\(|shell:\s*true/,
-      `${file} must stay shell-free`,
+      `${file} must stay shell-free`
     );
   }
 });
@@ -909,7 +909,7 @@ test('detectAgent delegates to the Detection Contract and never writes selection
   const installed = agentContract.detectAgent('fixture-agent', {
     project,
     registry,
-    detector: () => '/bin/x',
+    detector: () => '/bin/x'
   });
   assert.equal(installed.detection.contractVersion, 1);
   assert.equal(installed.detection.detectorId, 'executable:fixture-agent');
@@ -919,19 +919,19 @@ test('detectAgent delegates to the Detection Contract and never writes selection
   const absent = agentContract.detectAgent('fixture-agent', {
     project,
     registry,
-    detector: () => null,
+    detector: () => null
   });
   assert.equal(absent.status, 'NOT_DETECTED');
   assert.equal(absent.installed, false);
 
   const configuredRegistry = require(path.join(SCRIPTS, 'agent-registry.js')).build(
     makeProject([registryAgent('fixture-agent', { command: 'fixture-command' })]),
-    [],
+    []
   );
   const configured = agentContract.detectAgent('fixture-agent', {
     project,
     registry: configuredRegistry,
-    detector: () => null,
+    detector: () => null
   });
   assert.equal(configured.status, 'COMMAND_CONFIGURED');
   assert.equal(configured.detection.source, 'configuration');
@@ -946,7 +946,7 @@ test('detection CLI emits a normalized report and exits deterministically', () =
   const r = spawnSync(node, [path.join(SCRIPTS, 'agent-detection.js'), `--project=${project}`], {
     cwd: ROOT,
     encoding: 'utf8',
-    env: childEnv(),
+    env: childEnv()
   });
   assert.equal(r.status, 2, r.stderr + r.stdout);
   const report = JSON.parse(r.stdout);
@@ -960,7 +960,7 @@ test('detection CLI emits a normalized report and exits deterministically', () =
   const filtered = spawnSync(
     node,
     [path.join(SCRIPTS, 'agent-detection.js'), `--project=${project}`, '--agent=unknown-agent'],
-    { cwd: ROOT, encoding: 'utf8', env: childEnv() },
+    { cwd: ROOT, encoding: 'utf8', env: childEnv() }
   );
   assert.equal(filtered.status, 2);
   assert.equal(JSON.parse(filtered.stdout).agents.length, 0);
@@ -974,8 +974,8 @@ test('readiness CLI reports a DRY_RUN BLOCKED result and never invokes the agent
     {
       cwd: ROOT,
       encoding: 'utf8',
-      env: childEnv(),
-    },
+      env: childEnv()
+    }
   );
   assert.equal(r.status, 2, r.stderr + r.stdout);
   const report = JSON.parse(r.stdout);
@@ -999,7 +999,7 @@ test('legacy preflight delegates executable lookup to the Detection Contract', (
   const r = spawnSync(node, [path.join(SCRIPTS, 'agent-preflight.js')], {
     cwd: ROOT,
     encoding: 'utf8',
-    env: childEnv(),
+    env: childEnv()
   });
   assert.equal(r.status, 2, r.stderr + r.stdout);
   const report = JSON.parse(r.stdout);
@@ -1008,10 +1008,10 @@ test('legacy preflight delegates executable lookup to the Detection Contract', (
   assert.equal(report.hostCommand, null);
   assert.deepEqual(
     report.candidates.map((entry) => entry.id),
-    ['codex', 'claude', 'cline', 'cursor-agent', 'gemini', 'copilot'],
+    ['codex', 'claude', 'cline', 'cursor-agent', 'gemini', 'copilot']
   );
   assert.ok(
-    report.candidates.every((entry) => entry.available === false && entry.command === null),
+    report.candidates.every((entry) => entry.available === false && entry.command === null)
   );
 
   const preflight = require(path.join(SCRIPTS, 'agent-preflight.js'));
@@ -1020,7 +1020,7 @@ test('legacy preflight delegates executable lookup to the Detection Contract', (
   assert.equal(preflight.names.length, 6);
   assert.ok(
     preflight.names.includes('copilot'),
-    'preflight must be able to report Copilot as available',
+    'preflight must be able to report Copilot as available'
   );
 });
 
@@ -1034,9 +1034,9 @@ test('real-agent readiness is scoped to an explicitly requested agent and honour
       overrides: {
         execution: { adapterId: 'cline' },
         detection: { detectorId: 'executable:faif-fixture-agent' },
-        readinessId: 'cline-readiness',
-      },
-    }),
+        readinessId: 'cline-readiness'
+      }
+    })
   ]);
   activeState.writeActiveAgent(project, 'handoff-agent');
   const r = spawnSync(
@@ -1045,8 +1045,8 @@ test('real-agent readiness is scoped to an explicitly requested agent and honour
     {
       cwd: ROOT,
       encoding: 'utf8',
-      env: childEnv({ PATH: bin, Path: bin }),
-    },
+      env: childEnv({ PATH: bin, Path: bin })
+    }
   );
   assert.equal(r.status, 0, r.stderr + r.stdout);
   const report = JSON.parse(r.stdout);
@@ -1062,7 +1062,7 @@ test('real-agent readiness is scoped to an explicitly requested agent and honour
   assert.deepEqual(report.agentReadiness, {
     readinessId: 'cline-readiness',
     status: 'READY',
-    ready: true,
+    ready: true
   });
   const hostCommand = report.checks.find((entry) => entry.id === 'host-command');
   assert.equal(hostCommand.status, 'PASS');
@@ -1080,8 +1080,8 @@ test('real-agent readiness never substitutes another agent for an unknown reques
     {
       cwd: ROOT,
       encoding: 'utf8',
-      env: childEnv(),
-    },
+      env: childEnv()
+    }
   );
   assert.equal(r.status, 2, r.stderr + r.stdout);
   const report = JSON.parse(r.stdout);
@@ -1096,14 +1096,14 @@ test('real-agent readiness never substitutes another agent for an unknown reques
   assert.deepEqual(requested.detail, {
     requested: 'ghost',
     registered: false,
-    source: 'config/agent-registry-v1.json',
+    source: 'config/agent-registry-v1.json'
   });
 });
 
 test('readiness contract CLI errors deterministically for an unknown explicit agent', () => {
   const project = makeProject([
     registryAgent('primary'),
-    registryAgent('secondary', { overrides: { readinessId: 'agent-readiness' } }),
+    registryAgent('secondary', { overrides: { readinessId: 'agent-readiness' } })
   ]);
   const unknown = spawnSync(
     node,
@@ -1111,8 +1111,8 @@ test('readiness contract CLI errors deterministically for an unknown explicit ag
     {
       cwd: ROOT,
       encoding: 'utf8',
-      env: childEnv(),
-    },
+      env: childEnv()
+    }
   );
   assert.equal(unknown.status, 2, unknown.stderr + unknown.stdout);
   const report = JSON.parse(unknown.stdout);
@@ -1129,7 +1129,7 @@ test('readiness contract CLI errors deterministically for an unknown explicit ag
     mutatesSelection: false,
     fallbackAttempted: false,
     installsAgent: false,
-    writesConfiguration: false,
+    writesConfiguration: false
   });
   assert.equal(fs.existsSync(path.join(project, '.faif')), false);
 
@@ -1139,18 +1139,18 @@ test('readiness contract CLI errors deterministically for an unknown explicit ag
     [
       path.join(SCRIPTS, 'agent-readiness-contract.js'),
       `--project=${project}`,
-      '--agent=secondary',
+      '--agent=secondary'
     ],
     {
       cwd: ROOT,
       encoding: 'utf8',
-      env: childEnv(),
-    },
+      env: childEnv()
+    }
   );
   const knownReport = JSON.parse(known.stdout);
   assert.equal(knownReport.agentId, 'secondary');
   assert.equal(
     knownReport.blockers.some((entry) => entry.code === 'AGENT_NOT_REGISTERED'),
-    false,
+    false
   );
 });

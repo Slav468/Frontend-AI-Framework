@@ -27,7 +27,7 @@ const layouts = {
     personas: ['personas'],
     workflows: ['workflows'],
     playbooks: ['playbooks'],
-    commands: ['commands'],
+    commands: ['commands']
   },
   cline: {
     // Cline layout tolerates both the repo root layout (policies/, commands/)
@@ -41,7 +41,7 @@ const layouts = {
     personas: ['personas'],
     workflows: ['workflows'],
     playbooks: ['playbooks', 'rules/playbooks'],
-    commands: ['prompts/commands', 'commands'],
+    commands: ['prompts/commands', 'commands']
   },
   cursor: {
     // Cursor layout: policies land under rules/policies and commands under
@@ -56,8 +56,8 @@ const layouts = {
     personas: ['personas'],
     workflows: ['workflows'],
     playbooks: ['playbooks'],
-    commands: ['commands'],
-  },
+    commands: ['commands']
+  }
 };
 
 const target = process.argv[2] || '.';
@@ -184,7 +184,7 @@ if (fs.existsSync(personaDir)) {
     // an empty list, however, is always a mistake.
     for (const [key, dirs] of [
       ['standards', sectionDirs.standards],
-      ['behavior', sectionDirs.workflows],
+      ['behavior', sectionDirs.workflows]
     ]) {
       if (!fm.lists[key]) continue;
       if (!Array.isArray(fm.lists[key]) || fm.lists[key].length === 0) {
@@ -205,11 +205,11 @@ console.log('include refs checked:', total);
 if (personaCount) console.log(`persona bindings checked: ${personaCount}`);
 if (unknownSections.size > 0) {
   console.log(
-    `UNKNOWN INCLUDE SECTION(S) (${unknownSections.size}) — these refs were NOT checked:`,
+    `UNKNOWN INCLUDE SECTION(S) (${unknownSections.size}) — these refs were NOT checked:`
   );
   for (const [section, info] of [...unknownSections].sort()) {
     console.log(
-      ` - ${section}: ${info.refs} ref(s) in ${info.triggers.length} trigger(s), no directory in the '${layoutName}' layout`,
+      ` - ${section}: ${info.refs} ref(s) in ${info.triggers.length} trigger(s), no directory in the '${layoutName}' layout`
     );
     console.log(`   add '${section}' to layouts.${layoutName} in scripts/refscheck.js`);
   }

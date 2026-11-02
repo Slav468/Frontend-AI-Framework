@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const CONFIG = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '..', 'config', 'self-review-v2.json'), 'utf8'),
+  fs.readFileSync(path.join(__dirname, '..', 'config', 'self-review-v2.json'), 'utf8')
 );
 const { build: buildConstraints, protectedPath } = require('./constraints');
 const { buildReport } = require('./verification');
@@ -34,7 +34,7 @@ function review(task, root, opts = {}) {
   const warnings = [];
   if (files.length > CONFIG.maxChangedFiles)
     issues.push(
-      `Changed files exceed self-review budget: ${files.length} > ${CONFIG.maxChangedFiles}`,
+      `Changed files exceed self-review budget: ${files.length} > ${CONFIG.maxChangedFiles}`
     );
   const protectedFiles = files.filter(protectedPath);
   if (protectedFiles.length)
@@ -46,9 +46,9 @@ function review(task, root, opts = {}) {
   const verification = opts.noVerify
     ? null
     : buildReport(root, task || null, {
-        noRun: true,
-        maxFiles: Math.min(CONFIG.maxChangedFiles, Number(opts.maxFiles || 12)),
-      });
+      noRun: true,
+      maxFiles: Math.min(CONFIG.maxChangedFiles, Number(opts.maxFiles || 12))
+    });
   if (verification && verification.status === 'FAIL')
     issues.push('Deterministic verification reports FAIL.');
   if (constraints.review.required && !verification)
@@ -71,13 +71,13 @@ function review(task, root, opts = {}) {
       ? { status: verification.status, checks: verification.checks }
       : null,
     diff: { chars: diff(root).length, bounded: true, maxChars: CONFIG.maxDiffChars },
-    evidence: { deterministic: true, changedFiles: files.length },
+    evidence: { deterministic: true, changedFiles: files.length }
   };
 }
 function main() {
   const task = process.argv.find((a) => a.startsWith('--task='))?.slice(7) || '';
   const root = path.resolve(
-    process.argv.find((a) => a.startsWith('--project='))?.slice(10) || process.cwd(),
+    process.argv.find((a) => a.startsWith('--project='))?.slice(10) || process.cwd()
   );
   const report = review(task, root, { noVerify: process.argv.includes('--no-verify') });
   if (process.argv.includes('--json')) console.log(JSON.stringify(report, null, 2));

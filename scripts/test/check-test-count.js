@@ -12,7 +12,7 @@ try {
 
   // Запускаем npm test и парсим результат
   const result = execSync('node scripts/test/run-tests.js', {
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
 
   // Ищем число прошедших тестов

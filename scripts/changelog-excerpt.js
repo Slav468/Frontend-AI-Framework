@@ -19,7 +19,7 @@ const lines = text.split(/\r?\n/);
 
 const start = lines.findIndex((l) => /^## \d+\.\d+\.\d+/.test(l));
 if (start === -1) {
-  console.error("changelog-excerpt: no '## X.Y.Z' section found.");
+  console.error('changelog-excerpt: no \'## X.Y.Z\' section found.');
   process.exit(1);
 }
 
@@ -27,7 +27,7 @@ const heading = lines[start].match(/^## (\d+\.\d+\.\d+)/)[1];
 if (expected && heading !== expected) {
   console.error(
     `changelog-excerpt: newest CHANGELOG section is ${heading}, but the tag is v${expected}. ` +
-      'Add the release notes for this version, or retag, before publishing.',
+      'Add the release notes for this version, or retag, before publishing.'
   );
   process.exit(1);
 }

@@ -28,7 +28,7 @@ function normalizeHealth(agent, observations = []) {
     failures,
     successes,
     observedRuns: relevant.length,
-    maxConsecutiveFailures: configured.maxConsecutiveFailures ?? 2,
+    maxConsecutiveFailures: configured.maxConsecutiveFailures ?? 2
   };
 }
 function canUse(agent, policy, health) {
@@ -68,24 +68,24 @@ function build(root, observations = []) {
       doctorId: agent.doctorId,
       enabled: agent.enabled !== false,
       commandConfigured: Boolean(agent.command),
-      health,
+      health
     };
   });
   const configuredFallbackPolicy = config.fallbackPolicy || { enabled: false };
   const selectedAgent = activeAgent.readActiveAgent(root);
   const fallbackPolicy = selectedAgent
     ? {
-        ...configuredFallbackPolicy,
-        enabled: false,
-        explicitSelection: { source: 'project', agentId: selectedAgent },
-      }
+      ...configuredFallbackPolicy,
+      enabled: false,
+      explicitSelection: { source: 'project', agentId: selectedAgent }
+    }
     : configuredFallbackPolicy;
   return {
     schemaVersion,
     version: config.version || 1,
     agents,
     activeAgent: selectedAgent,
-    fallbackPolicy,
+    fallbackPolicy
   };
 }
 function selectFallback(registry, candidates = [], failedAgentId = null, capability = 'implement') {
@@ -97,7 +97,7 @@ function selectFallback(registry, candidates = [], failedAgentId = null, capabil
         a.id !== failedAgentId &&
         ids.has(a.id) &&
         a.capabilities.includes(capability) &&
-        canUse(a, registry.fallbackPolicy, a.health),
+        canUse(a, registry.fallbackPolicy, a.health)
     ) || null
   );
 }
@@ -105,7 +105,7 @@ module.exports = { schemaVersion, load, normalizeHealth, canUse, build, selectFa
 
 if (require.main === module) {
   const root = path.resolve(
-    process.argv.find((a) => a.startsWith('--project='))?.split('=')[1] || process.cwd(),
+    process.argv.find((a) => a.startsWith('--project='))?.split('=')[1] || process.cwd()
   );
   console.log(JSON.stringify(build(root, []), null, 2));
 }

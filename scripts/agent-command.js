@@ -40,8 +40,8 @@ function listAgents(root) {
       name: agent.name || agent.id,
       enabled: agent.enabled !== false,
       selected: agent.id === selected,
-      health: agent.health?.status || 'unknown',
-    })),
+      health: agent.health?.status || 'unknown'
+    }))
   };
 }
 
@@ -54,8 +54,8 @@ function run(argv = process.argv.slice(2)) {
     for (const agent of result.agents) {
       console.log(
         [agent.id, agent.name, String(agent.enabled), String(agent.selected), agent.health].join(
-          '\t',
-        ),
+          '\t'
+        )
       );
     }
     return 0;

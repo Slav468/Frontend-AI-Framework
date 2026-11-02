@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const CONFIG = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '..', 'config', 'runtime-v2.json'), 'utf8'),
+  fs.readFileSync(path.join(__dirname, '..', 'config', 'runtime-v2.json'), 'utf8')
 );
 function arg(name, fallback = null) {
   const p = `${name}=`;
@@ -47,12 +47,12 @@ function build(project, runId = null) {
     verificationMetrics: state.verificationMetrics || null,
     evidenceQuality: state.evidenceQuality || null,
     terminal: terminal ? { type: terminal.type, status: terminal.status || null } : null,
-    integrity: null,
+    integrity: null
   };
   trace.integrity = {
     eventSequenceHash: sha(order),
     eventsHash: sha(events),
-    stateHash: sha(state),
+    stateHash: sha(state)
   };
   return trace;
 }
@@ -60,7 +60,7 @@ function main() {
   const project = path.resolve(arg('--project', process.cwd()));
   const trace = build(project, arg('--run-id'));
   const out = path.resolve(
-    arg('--output', path.join(project, '.faif', `runtime-trace-${trace.runId}.json`)),
+    arg('--output', path.join(project, '.faif', `runtime-trace-${trace.runId}.json`))
   );
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, JSON.stringify(trace, null, 2) + '\n');

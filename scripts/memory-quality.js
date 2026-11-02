@@ -6,7 +6,7 @@ const crypto = require('node:crypto');
 
 const ROOT = path.resolve(__dirname, '..');
 const CONFIG = JSON.parse(
-  fs.readFileSync(path.join(ROOT, 'config', 'memory-quality-v1.json'), 'utf8'),
+  fs.readFileSync(path.join(ROOT, 'config', 'memory-quality-v1.json'), 'utf8')
 );
 const USAGE_FILE = path.join('.faif', 'memory-usage.jsonl');
 const FEEDBACK_FILE = path.join('.faif', 'memory-feedback.jsonl');
@@ -116,7 +116,7 @@ function quality(root) {
       u.successes * 0.2 +
         Math.min(u.uses, 5) * 0.1 +
         (r.confidence === 'high' ? 0.2 : r.confidence === 'medium' ? 0.1 : 0) +
-        (rec > 1 ? 0.2 : 0),
+        (rec > 1 ? 0.2 : 0)
     );
     const age = ageDays(r);
     const stale =
@@ -139,7 +139,7 @@ function quality(root) {
       failures: u.failures,
       ageDays: age === null ? null : Number(age.toFixed(2)),
       stale,
-      invalid,
+      invalid
     };
   });
   const active = items.filter((x) => x.status === 'active');
@@ -155,10 +155,10 @@ function quality(root) {
       stale: items.filter((x) => x.stale).length,
       invalid: items.filter((x) => x.invalid).length,
       unreadableUsageRecords: usage.unreadable.length,
-      averageUsefulness: Number(averageUsefulness.toFixed(3)),
+      averageUsefulness: Number(averageUsefulness.toFixed(3))
     },
     unreadableUsageRecords: usage.unreadable,
-    items,
+    items
   };
 }
 function use(root, memoryIds, outcome = 'UNKNOWN', task = '') {
@@ -193,7 +193,7 @@ function invalidate(root, id, reason = 'manual invalidation') {
   else
     raw = raw.replace(
       /^(---)$/m,
-      `invalidatedAt: ${new Date().toISOString()}\ninvalidatedReason: ${reason.replace(/\n/g, ' ')}\n$1`,
+      `invalidatedAt: ${new Date().toISOString()}\ninvalidatedReason: ${reason.replace(/\n/g, ' ')}\n$1`
     );
   fs.writeFileSync(r.file, raw);
   append(root, FEEDBACK_FILE, {
@@ -201,21 +201,21 @@ function invalidate(root, id, reason = 'manual invalidation') {
     at: new Date().toISOString(),
     event: 'memory-invalidated',
     memoryId: id,
-    reason,
+    reason
   });
   return { id, status: 'invalid', reason };
 }
 function main() {
   const [command, ...args] = process.argv.slice(2);
   const root = path.resolve(
-    (args.find((a) => a.startsWith('--project=')) || '').slice(10) || process.cwd(),
+    (args.find((a) => a.startsWith('--project=')) || '').slice(10) || process.cwd()
   );
   if (command === 'quality') {
     const q = quality(root);
     console.log(
       args.includes('--json')
         ? JSON.stringify(q, null, 2)
-        : `Memory quality: ${q.summary.records} records, avg usefulness=${q.summary.averageUsefulness}, stale=${q.summary.stale}, invalid=${q.summary.invalid}`,
+        : `Memory quality: ${q.summary.records} records, avg usefulness=${q.summary.averageUsefulness}, stale=${q.summary.stale}, invalid=${q.summary.invalid}`
     );
     return;
   }

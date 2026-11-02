@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const CONFIG = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '..', 'config', 'impact-v2.json'), 'utf8'),
+  fs.readFileSync(path.join(__dirname, '..', 'config', 'impact-v2.json'), 'utf8')
 );
 const ROOT = path.resolve(__dirname, '..');
 const EXTENSIONS = new Set(CONFIG.sourceExtensions);
@@ -24,7 +24,7 @@ function changedFiles(root) {
   const r = spawnSync('git', ['status', '--porcelain=v1', '--untracked-files=all'], {
     cwd: root,
     encoding: 'utf8',
-    maxBuffer: 8 * 1024 * 1024,
+    maxBuffer: 8 * 1024 * 1024
   });
   if (r.status !== 0) return [];
   return r.stdout
@@ -55,7 +55,7 @@ function resolveImport(root, from, spec) {
   const candidates = [
     base,
     ...[...EXTENSIONS].map((ext) => base + ext),
-    ...[...EXTENSIONS].map((ext) => path.join(base, 'index' + ext)),
+    ...[...EXTENSIONS].map((ext) => path.join(base, 'index' + ext))
   ];
   return candidates.find((p) => fs.existsSync(p) && fs.statSync(p).isFile()) || null;
 }
@@ -116,7 +116,7 @@ function analyze(root, explicitFiles = null) {
   const importers = buildImporters(root, allFiles);
   const impacted = transitiveImporters(importers, sourceChanged);
   const importerCount = Object.fromEntries(
-    sourceChanged.map((f) => [f, (importers.get(f) || new Set()).size]),
+    sourceChanged.map((f) => [f, (importers.get(f) || new Set()).size])
   );
   const status = sourceChanged.length ? classify(impacted, importerCount) : 'LOW';
   return {
@@ -133,27 +133,27 @@ function analyze(root, explicitFiles = null) {
       sourceChanged: sourceChanged.length,
       impactedFiles: impacted.size,
       maxDirectImporters: Math.max(0, ...Object.values(importerCount)),
-      scannedFiles: allFiles.length,
+      scannedFiles: allFiles.length
     },
-    evidence: { method: 'git status + local relative import graph', bounded: true },
+    evidence: { method: 'git status + local relative import graph', bounded: true }
   };
 }
 function main() {
   const root = path.resolve(
-    process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : process.cwd(),
+    process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : process.cwd()
   );
   const report = analyze(root);
   if (process.argv.includes('--write')) {
     fs.mkdirSync(path.join(root, '.faif'), { recursive: true });
     fs.writeFileSync(
       path.join(root, '.faif', 'impact.json'),
-      JSON.stringify(report, null, 2) + '\n',
+      JSON.stringify(report, null, 2) + '\n'
     );
   }
   if (process.argv.includes('--json')) console.log(JSON.stringify(report, null, 2));
   else
     console.log(
-      `FAIF Impact Engine v2.7\nimpact: ${report.impact}\nchanged: ${report.summary.changedFiles}\nsource changed: ${report.summary.sourceChanged}\nimpacted: ${report.summary.impactedFiles}\nmax direct importers: ${report.summary.maxDirectImporters}`,
+      `FAIF Impact Engine v2.7\nimpact: ${report.impact}\nchanged: ${report.summary.changedFiles}\nsource changed: ${report.summary.sourceChanged}\nimpacted: ${report.summary.impactedFiles}\nmax direct importers: ${report.summary.maxDirectImporters}`
     );
 }
 if (require.main === module) main();

@@ -29,7 +29,7 @@ for (const f of files) {
     console.log('bad fm:', path.basename(f), {
       name: hasName,
       desc: hasDesc,
-      tier: tierOk ? tier : tierM[1],
+      tier: tierOk ? tier : tierM[1]
     });
     bad++;
   }
@@ -39,6 +39,6 @@ console.log(
   files.length,
   `(tier: core ${core}, extended ${files.length - core})`,
   'bad fm:',
-  bad,
+  bad
 );
 process.exit(bad ? 1 : 0);

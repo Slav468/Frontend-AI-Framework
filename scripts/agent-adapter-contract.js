@@ -38,7 +38,7 @@ const RESULT_STATUSES = Object.freeze([
   'TIMEOUT',
   'CANCELLED',
   'HANDOFF',
-  'UNAVAILABLE',
+  'UNAVAILABLE'
 ]);
 const SUCCESS_STATUSES = Object.freeze(['PASS', 'HANDOFF']);
 const ERROR_CLASSES = Object.freeze([
@@ -51,7 +51,7 @@ const ERROR_CLASSES = Object.freeze([
   'CANCELLED',
   'PROCESS_FAILURE',
   'PROVIDER_FAILURE',
-  'UNKNOWN',
+  'UNKNOWN'
 ]);
 
 const DEFAULT_OUTPUT_TAIL = 12000;
@@ -66,7 +66,7 @@ const AUTHENTICATION_SIGNALS = Object.freeze([
   /not logged in/i,
   /authentication (failed|required|error)/i,
   /\bunauthorized\b/i,
-  /\b401\b/,
+  /\b401\b/
 ]);
 
 function adapterContractError(code, message) {
@@ -105,7 +105,7 @@ function validateExecutionInput(input) {
     return {
       adapterContractVersion: ADAPTER_CONTRACT_VERSION,
       status: 'FAIL',
-      problems: ['INPUT_NOT_AN_OBJECT'],
+      problems: ['INPUT_NOT_AN_OBJECT']
     };
   }
   if (typeof input.agentId !== 'string' || !input.agentId.trim())
@@ -149,7 +149,7 @@ function validateExecutionInput(input) {
   return {
     adapterContractVersion: ADAPTER_CONTRACT_VERSION,
     status: problems.length ? 'FAIL' : 'PASS',
-    problems,
+    problems
   };
 }
 
@@ -163,7 +163,7 @@ function validateAdapter(adapter) {
       adapterContractVersion: ADAPTER_CONTRACT_VERSION,
       adapterId: null,
       status: 'FAIL',
-      problems: ['ADAPTER_NOT_AN_OBJECT'],
+      problems: ['ADAPTER_NOT_AN_OBJECT']
     };
   }
   const problems = [];
@@ -212,7 +212,7 @@ function validateAdapter(adapter) {
     adapterContractVersion: ADAPTER_CONTRACT_VERSION,
     adapterId: adapter.adapterId || null,
     status: problems.length ? 'FAIL' : 'PASS',
-    problems,
+    problems
   };
 }
 // ------------------------------------------------------------ result normalization
@@ -230,7 +230,7 @@ function normalizeExit(raw = {}) {
     exitCode: Number.isInteger(status) ? status : null,
     signal: typeof raw.signal === 'string' && raw.signal ? raw.signal : null,
     timedOut: raw.timedOut === true || Boolean(spawnError && spawnError.code === 'ETIMEDOUT'),
-    spawnError,
+    spawnError
   };
 }
 
@@ -248,7 +248,7 @@ function classifyProviderFailure(text) {
     if (pattern.test(text)) {
       return {
         errorClass: 'AUTHENTICATION',
-        detail: 'the provider reported an authentication or policy refusal',
+        detail: 'the provider reported an authentication or policy refusal'
       };
     }
   }
@@ -265,16 +265,16 @@ function classifyAdapterError(facts = {}) {
     if (code === 'ENOENT')
       return {
         errorClass: 'NOT_INSTALLED',
-        detail: 'the configured executable is not installed on this host',
+        detail: 'the configured executable is not installed on this host'
       };
     if (code === 'EACCES' || code === 'EPERM')
       return {
         errorClass: 'NOT_AVAILABLE',
-        detail: 'the configured executable is present but not usable on this host',
+        detail: 'the configured executable is present but not usable on this host'
       };
     return {
       errorClass: 'PROCESS_FAILURE',
-      detail: `the process could not be started (${code || facts.spawnError.message})`,
+      detail: `the process could not be started (${code || facts.spawnError.message})`
     };
   }
   if (!Number.isInteger(facts.exitCode))
@@ -284,7 +284,7 @@ function classifyAdapterError(facts = {}) {
     if (provider) return provider;
     return {
       errorClass: 'PROVIDER_FAILURE',
-      detail: `the agent process exited with code ${facts.exitCode}`,
+      detail: `the agent process exited with code ${facts.exitCode}`
     };
   }
   return { errorClass: null, detail: null };
@@ -309,7 +309,7 @@ function normalizeExecutionResult(raw = {}, context = {}) {
     exitCode: exit.exitCode,
     spawnError: exit.spawnError,
     handoff: raw.handoff === true || raw.status === 'HANDOFF',
-    stderr: typeof raw.stderr === 'string' ? raw.stderr : '',
+    stderr: typeof raw.stderr === 'string' ? raw.stderr : ''
   };
   const status = RESULT_STATUSES.includes(raw.status) ? raw.status : deriveStatus(facts);
   const success = SUCCESS_STATUSES.includes(status);
@@ -342,13 +342,13 @@ function normalizeExecutionResult(raw = {}, context = {}) {
   const error = success
     ? null
     : {
-        code: raw.error?.code || raw.errorCode || null,
-        message:
+      code: raw.error?.code || raw.errorCode || null,
+      message:
           raw.error?.message ||
           raw.errorMessage ||
           errorDetail ||
-          `${errorClass} while executing the adapter`,
-      };
+          `${errorClass} while executing the adapter`
+    };
   return {
     adapterContractVersion: ADAPTER_CONTRACT_VERSION,
     adapterId: raw.adapterId || adapter.adapterId || null,
@@ -365,7 +365,7 @@ function normalizeExecutionResult(raw = {}, context = {}) {
     stderr: normalizeOutput(raw.stderr, context.outputTail),
     command: typeof raw.command === 'string' ? raw.command : null,
     errorClass,
-    error,
+    error
   };
 }
 // ------------------------------------------------------- generic process adapter
@@ -381,7 +381,7 @@ function createProcessCommandAdapter(options = {}) {
   const defaultMode = options.executionMode === 'handoff' ? 'handoff' : 'process';
   const declaredModes = Array.isArray(options.executionModes) ? options.executionModes : [];
   const executionModes = [...new Set([defaultMode, ...declaredModes])].filter((mode) =>
-    EXECUTION_MODES.includes(mode),
+    EXECUTION_MODES.includes(mode)
   );
   const resolveCommand =
     typeof options.command === 'function' ? options.command : (input) => input.command || null;
@@ -393,21 +393,21 @@ function createProcessCommandAdapter(options = {}) {
     const invocation = buildInvocation(template, {
       task: input.task,
       project: input.project,
-      handoff: input.handoff,
+      handoff: input.handoff
     });
     return {
       template,
       rendered: invocation.rendered,
       file: invocation.file,
       args: invocation.args,
-      cwd: path.resolve(input.cwd || input.project),
+      cwd: path.resolve(input.cwd || input.project)
     };
   };
   // Environment policy: inherit the host environment, overlay the caller-provided
   // variables. Nothing is written back and nothing is recorded in the result.
   const buildEnvironment = (input = {}, deps = {}) => ({
     ...(deps.env || process.env),
-    ...(input.environment || {}),
+    ...(input.environment || {})
   });
 
   const adapter = {
@@ -425,7 +425,7 @@ function createProcessCommandAdapter(options = {}) {
       executionModes,
       cancellation: options.cancellation === true,
       timeout: true,
-      streaming: false,
+      streaming: false
     },
     buildCommand,
     buildEnvironment,
@@ -443,7 +443,7 @@ function createProcessCommandAdapter(options = {}) {
           stdout: '',
           stderr: '',
           durationMs: 0,
-          command: null,
+          command: null
         };
       }
       const cwd = path.resolve(input.cwd || input.project);
@@ -456,7 +456,7 @@ function createProcessCommandAdapter(options = {}) {
           stderr: '',
           durationMs: now() - started,
           errorClass: 'CONFIGURATION',
-          error: { code: 'PROJECT_MISSING', message: `execution cwd does not exist: ${cwd}` },
+          error: { code: 'PROJECT_MISSING', message: `execution cwd does not exist: ${cwd}` }
         };
       }
       let invocation;
@@ -471,7 +471,7 @@ function createProcessCommandAdapter(options = {}) {
           stderr: '',
           durationMs: now() - started,
           errorClass: 'INVALID_ARGUMENT',
-          error: { code: cause.code || 'UNSAFE_COMMAND_SYNTAX', message: cause.message },
+          error: { code: cause.code || 'UNSAFE_COMMAND_SYNTAX', message: cause.message }
         };
       }
       if (!invocation) {
@@ -485,8 +485,8 @@ function createProcessCommandAdapter(options = {}) {
           errorClass: 'CONFIGURATION',
           error: {
             code: 'ADAPTER_COMMAND_MISSING',
-            message: 'no host-owned agent command is configured for this adapter',
-          },
+            message: 'no host-owned agent command is configured for this adapter'
+          }
         };
       }
       const spawn = typeof deps.spawnSync === 'function' ? deps.spawnSync : nodeSpawnSync;
@@ -496,7 +496,7 @@ function createProcessCommandAdapter(options = {}) {
         encoding: 'utf8',
         timeout: timeoutMs,
         maxBuffer,
-        env: buildEnvironment(input, deps),
+        env: buildEnvironment(input, deps)
       });
       return {
         executionMode: 'process',
@@ -507,9 +507,9 @@ function createProcessCommandAdapter(options = {}) {
         stdout: raw.stdout,
         stderr: raw.stderr,
         durationMs: now() - started,
-        error: raw.error ? { code: raw.error.code || null, message: raw.error.message } : null,
+        error: raw.error ? { code: raw.error.code || null, message: raw.error.message } : null
       };
-    },
+    }
   };
   if (typeof options.classifyError === 'function') adapter.classifyError = options.classifyError;
   if (typeof options.detect === 'function') adapter.detect = options.detect;
@@ -526,13 +526,13 @@ function createAdapterRegistry(adapters = []) {
       if (validation.status !== 'PASS') {
         throw adapterContractError(
           'ADAPTER_INVALID',
-          `adapter ${adapter && adapter.adapterId ? adapter.adapterId : '<unknown>'} failed validation: ${validation.problems.join(', ')}`,
+          `adapter ${adapter && adapter.adapterId ? adapter.adapterId : '<unknown>'} failed validation: ${validation.problems.join(', ')}`
         );
       }
       if (entries.has(adapter.adapterId))
         throw adapterContractError(
           'ADAPTER_DUPLICATE',
-          `adapter is already registered: ${adapter.adapterId}`,
+          `adapter is already registered: ${adapter.adapterId}`
         );
       entries.set(adapter.adapterId, adapter);
       return adapter;
@@ -548,7 +548,7 @@ function createAdapterRegistry(adapters = []) {
         executionModes: [...adapter.capabilities.executionModes],
         processPolicy: adapter.processPolicy,
         cancellation: adapter.capabilities.cancellation,
-        timeout: adapter.capabilities.timeout,
+        timeout: adapter.capabilities.timeout
       }));
     },
     resolve(adapterId) {
@@ -564,10 +564,10 @@ function createAdapterRegistry(adapters = []) {
       if (typeof adapterId !== 'string' || !adapterId.trim())
         throw adapterContractError(
           'ADAPTER_ID_MISSING',
-          'descriptor.execution.adapterId is required',
+          'descriptor.execution.adapterId is required'
         );
       return registry.resolve(adapterId);
-    },
+    }
   };
   for (const adapter of adapters) registry.register(adapter);
   return registry;
@@ -584,14 +584,14 @@ async function executeAdapter(adapter, input = {}, deps = {}) {
   if (adapterValidation.status !== 'PASS') {
     throw adapterContractError(
       'ADAPTER_INVALID',
-      `adapter ${adapter && adapter.adapterId ? adapter.adapterId : '<unknown>'} is invalid: ${adapterValidation.problems.join(', ')}`,
+      `adapter ${adapter && adapter.adapterId ? adapter.adapterId : '<unknown>'} is invalid: ${adapterValidation.problems.join(', ')}`
     );
   }
   const inputValidation = validateExecutionInput(input);
   if (inputValidation.status !== 'PASS') {
     throw adapterContractError(
       'ADAPTER_INPUT_INVALID',
-      `execution input rejected: ${inputValidation.problems.join(', ')}`,
+      `execution input rejected: ${inputValidation.problems.join(', ')}`
     );
   }
   const requestedMode =
@@ -601,7 +601,7 @@ async function executeAdapter(adapter, input = {}, deps = {}) {
   if (!adapter.capabilities.executionModes.includes(requestedMode)) {
     throw adapterContractError(
       'ADAPTER_MODE_UNSUPPORTED',
-      `adapter ${adapter.adapterId} does not support executionMode "${requestedMode}"`,
+      `adapter ${adapter.adapterId} does not support executionMode "${requestedMode}"`
     );
   }
   const effectiveInput = { ...input, executionMode: requestedMode };
@@ -618,10 +618,10 @@ async function executeAdapter(adapter, input = {}, deps = {}) {
         error: {
           code: 'CANCELLATION_REQUESTED',
           message:
-            effectiveInput.cancellation.reason || 'cancellation was requested before execution',
-        },
+            effectiveInput.cancellation.reason || 'cancellation was requested before execution'
+        }
       },
-      { adapter, input: effectiveInput, executionMode: requestedMode },
+      { adapter, input: effectiveInput, executionMode: requestedMode }
     );
   }
   const raw = await adapter.execute(effectiveInput, deps);
@@ -629,7 +629,7 @@ async function executeAdapter(adapter, input = {}, deps = {}) {
     adapter,
     input: effectiveInput,
     executionMode: requestedMode,
-    durationMs: now() - started,
+    durationMs: now() - started
   });
 }
 
@@ -658,5 +658,5 @@ module.exports = {
   normalizeExecutionResult,
   createProcessCommandAdapter,
   createAdapterRegistry,
-  executeAdapter,
+  executeAdapter
 };

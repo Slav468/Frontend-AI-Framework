@@ -31,7 +31,7 @@ function common(agent, frameworkRoot, info, lite = false) {
   const identity = [
     src.packageName || pkg.name,
     src.version || pkg.version,
-    src.gitSha ? ' @ ' + String(src.gitSha).slice(0, 7) : '',
+    src.gitSha ? ' @ ' + String(src.gitSha).slice(0, 7) : ''
   ]
     .filter(Boolean)
     .join(' ');
@@ -46,7 +46,7 @@ function common(agent, frameworkRoot, info, lite = false) {
     '',
     '## Before implementation',
     '',
-    "1. Treat the user's request as authoritative.",
+    '1. Treat the user\'s request as authoritative.',
     '2. Inspect the target project and existing conventions.',
     '3. Run FAIF routing/context for the task when the FAIF runtime is installed.',
     '4. Load only the returned relevant context; candidate triggers are discovery, loaded triggers are the allowed default slice.',
@@ -107,7 +107,7 @@ function common(agent, frameworkRoot, info, lite = false) {
     'Read relevant project memory before implementation and record durable project decisions/lessons only when justified. Never promote project-specific facts to global knowledge without explicit scope.',
     '',
     `FAIF framework version: ${pkg.version}`,
-    '',
+    ''
   ].join('\n');
 }
 
@@ -139,7 +139,7 @@ function install(agent, projectRoot, opts = {}) {
     created: !existed,
     updated: existed && process.env.FAIF_RUNTIME_FORCE === '1',
     skipped: existed && process.env.FAIF_RUNTIME_FORCE !== '1',
-    framework: opts.frameworkInfo || null,
+    framework: opts.frameworkInfo || null
   };
 }
 
@@ -148,7 +148,7 @@ if (require.main === module) {
   const projectRoot = path.resolve(process.argv[3] || process.cwd());
   if (!agent) {
     console.error(
-      'usage: node scripts/adapter-runtime.js <cline|cursor|codex|claude|gemini|copilot> [project] [--global]',
+      'usage: node scripts/adapter-runtime.js <cline|cursor|codex|claude|gemini|copilot> [project] [--global]'
     );
     process.exit(1);
   }
@@ -156,8 +156,8 @@ if (require.main === module) {
     JSON.stringify(
       install(agent, projectRoot, { global: process.argv.includes('--global') }),
       null,
-      2,
-    ),
+      2
+    )
   );
 }
 module.exports = { install, SPECS, DEFAULT_ROOTS, common };

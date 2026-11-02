@@ -53,7 +53,7 @@ const {
   resolveAgentHome,
   parseArgs,
   writeFrameworkLocation,
-  relativeFrameworkLocator,
+  relativeFrameworkLocator
 } = require('./agent-paths');
 const ownership = require('./ownership');
 const adapterRegistry = require('./adapter-registry');
@@ -75,7 +75,7 @@ const LAYERS = [
   'commands',
   'triggers',
   'context',
-  'runtime',
+  'runtime'
 ];
 
 // Adapter layer overrides and per-project skips live in `adapter-registry.js`.
@@ -87,8 +87,8 @@ const ADAPTER_OVERRIDES = new Proxy(
   {
     get: (_t, adapter) => adapterRegistry.layersView(adapter),
     ownKeys: () => adapterRegistry.ADAPTER_IDS,
-    getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }),
-  },
+    getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true })
+  }
 );
 
 // For Cline: never copy skills per-project (Cline reads only ~/.cline/skills/).
@@ -98,8 +98,8 @@ const SKIP_LAYERS_PER_PROJECT = new Proxy(
   {
     get: (_t, adapter) => adapterRegistry.skipLayersPerProject(adapter),
     ownKeys: () => adapterRegistry.ADAPTER_IDS,
-    getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }),
-  },
+    getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true })
+  }
 );
 
 // The project-owned canonical content root. Named once, in agent-paths.js, and
@@ -181,7 +181,7 @@ function runExportSkills(args) {
   const r = spawnSync('node', exportArgs, {
     cwd: ROOT,
     encoding: 'utf8',
-    stdio: 'inherit',
+    stdio: 'inherit'
   });
 
   if (r.status !== 0) {
@@ -211,7 +211,7 @@ function runExportCursorSkills(args, destRoot) {
   const r = spawnSync('node', exportArgs, {
     cwd: ROOT,
     encoding: 'utf8',
-    stdio: 'inherit',
+    stdio: 'inherit'
   });
 
   if (r.status !== 0) {
@@ -223,14 +223,14 @@ function main() {
   const args = parseArgs(process.argv);
   if (process.argv.includes('--help') || process.argv.includes('-h')) {
     console.log(
-      `Usage: node install-agent.js <agent> [targetDir] [--global]\n` +
+      'Usage: node install-agent.js <agent> [targetDir] [--global]\n' +
         `  <agent>         one of: ${Object.keys(AGENTS).join(', ')}\n` +
-        `  [targetDir]     project directory for per-project installs (default: cwd)\n` +
-        `  --global, -g    install to agent HOME (~/.cline, ~/.claude, etc.)\n` +
-        `  --scope=global|project|both   alternative to --global / --both\n` +
-        `  --both          run the global install, then the project install\n` +
-        `  --mode=full|lite  install profile (default: full)\n` +
-        `  --cwd=<dir>     project directory (alternative to targetDir)`,
+        '  [targetDir]     project directory for per-project installs (default: cwd)\n' +
+        '  --global, -g    install to agent HOME (~/.cline, ~/.claude, etc.)\n' +
+        '  --scope=global|project|both   alternative to --global / --both\n' +
+        '  --both          run the global install, then the project install\n' +
+        '  --mode=full|lite  install profile (default: full)\n' +
+        '  --cwd=<dir>     project directory (alternative to targetDir)'
     );
     process.exit(0);
   }
@@ -243,14 +243,14 @@ function main() {
         (arg) =>
           !['--both', '--scope=both'].includes(arg) &&
           arg !== '--global' &&
-          !arg.startsWith('--scope='),
+          !arg.startsWith('--scope=')
       );
     const globalArgs = [...projectArgs, '--global'];
     const run = (argv) =>
       spawnSync(process.execPath, [__filename, ...argv], {
         cwd: process.cwd(),
         env: process.env,
-        stdio: 'inherit',
+        stdio: 'inherit'
       });
     const globalRun = run(globalArgs);
     if (globalRun.status !== 0) process.exit(globalRun.status || 1);
@@ -277,8 +277,8 @@ function main() {
     console.log(
       `unknown agent: ${adapter || '(none)'}\n` +
         `known agents: ${Object.keys(AGENTS).join(', ')}\n` +
-        `\nUsage: node install-agent.js <agent> [targetDir] [--global]\n` +
-        `  --global, -g    install to agent HOME (~/.cline, ~/.claude, etc.)`,
+        '\nUsage: node install-agent.js <agent> [targetDir] [--global]\n' +
+        '  --global, -g    install to agent HOME (~/.cline, ~/.claude, etc.)'
     );
     process.exit(1);
   }
@@ -430,12 +430,12 @@ function main() {
   const payload =
     mode === 'lite'
       ? {
-          scripts: plan.core.scripts,
-          configs: plan.core.configs,
-          agentConfigs: plan.core.agentConfigs,
-          missingScripts: plan.core.missingScripts,
-          unknownConfigReads: plan.core.unknownConfigReads,
-        }
+        scripts: plan.core.scripts,
+        configs: plan.core.configs,
+        agentConfigs: plan.core.agentConfigs,
+        missingScripts: plan.core.missingScripts,
+        unknownConfigReads: plan.core.unknownConfigReads
+      }
       : plan;
   if (mode === 'lite' && plan.optional.scripts.some((name) => plan.core.scripts.includes(name))) {
     console.error('lite install would include an optional module: this is a payload bug');
@@ -448,7 +448,7 @@ function main() {
   }
   if (payload.missingScripts.length > 0) {
     console.log(
-      `warning: runtime payload incomplete, missing scripts: ${payload.missingScripts.join(', ')}`,
+      `warning: runtime payload incomplete, missing scripts: ${payload.missingScripts.join(', ')}`
     );
   }
   const runtimeConfigDest = path.join(destRoot, 'runtime', 'config');
@@ -479,13 +479,13 @@ function main() {
     const written = copilotInstall.installLevel(level, {
       project: projectRoot,
       env: process.env,
-      frameworkRoot: ROOT,
+      frameworkRoot: ROOT
     });
     for (const entry of written.results) {
       if (entry.action === 'delegated') continue;
       const reason = entry.reason ? ` (${entry.reason})` : '';
       console.log(
-        `copilot ${entry.id}: ${entry.action} ${displayPath(path.relative(process.cwd(), entry.path)) || entry.path}${reason}`,
+        `copilot ${entry.id}: ${entry.action} ${displayPath(path.relative(process.cwd(), entry.path)) || entry.path}${reason}`
       );
     }
     console.log(`copilot install: ${level} scope -> ${written.root}`);
@@ -510,10 +510,10 @@ function main() {
     hostRuntimeDir: relativeFrameworkLocator(locationHostRoot, path.join(destRoot, 'runtime')),
     adapter: adapter,
     installationScope: args.global ? 'global' : 'project',
-    installedAt: new Date().toISOString(),
+    installedAt: new Date().toISOString()
   });
   console.log(
-    `framework source: ${locator || '(discovery/env)'} · ${pkg.name}@${pkg.version} -> ${displayPath(path.relative(locationHostRoot, locationFile)) || locationFile}`,
+    `framework source: ${locator || '(discovery/env)'} · ${pkg.name}@${pkg.version} -> ${displayPath(path.relative(locationHostRoot, locationFile)) || locationFile}`
   );
 
   // A2: the project context is project-owned state. A fresh install seeds it
@@ -564,19 +564,19 @@ function main() {
       {
         record: 'adr-index',
         target: path.join('docs', 'adr', 'README.md'),
-        source: path.join('templates', 'project', 'adr-readme.md'),
+        source: path.join('templates', 'project', 'adr-readme.md')
       },
       {
         record: 'gaps',
         target: path.join('docs', 'gaps.md'),
-        source: path.join('templates', 'project', 'gaps.md'),
-      },
+        source: path.join('templates', 'project', 'gaps.md')
+      }
     ];
     for (const item of DOCS_SCAFFOLD) {
       const destFile = hostRecords.recordPath(destRoot, item.record);
       if (fs.existsSync(destFile)) {
         console.log(
-          `docs: kept existing ${displayPath(displayPath(path.relative(projectRoot, destFile)))}`,
+          `docs: kept existing ${displayPath(displayPath(path.relative(projectRoot, destFile)))}`
         );
         continue;
       }
@@ -585,7 +585,7 @@ function main() {
       fs.mkdirSync(path.dirname(destFile), { recursive: true });
       fs.copyFileSync(srcFile, destFile);
       console.log(
-        `docs: created ${displayPath(displayPath(path.relative(projectRoot, destFile)))}`,
+        `docs: created ${displayPath(displayPath(path.relative(projectRoot, destFile)))}`
       );
     }
   }
@@ -618,7 +618,7 @@ function main() {
     fbConfig.updatedAt = new Date().toISOString();
     fs.writeFileSync(fbConfigPath, JSON.stringify(fbConfig, null, 2) + '\n', 'utf8');
     console.log(
-      `feedback store: ${displayPath(path.relative(projectRoot, feedbackRoot)) || feedbackRoot} (export target resolved at runtime)`,
+      `feedback store: ${displayPath(path.relative(projectRoot, feedbackRoot)) || feedbackRoot} (export target resolved at runtime)`
     );
 
     const hostPkgPath = path.join(projectRoot, 'package.json');
@@ -629,7 +629,7 @@ function main() {
     // legitimately does not ship it. Wiring the script regardless left lite
     // hosts with `npm run report-gap` failing on a module never delivered.
     if (!fs.existsSync(hostReportGap)) {
-      console.log(`note: report-gap is not part of this install profile; no npm script added`);
+      console.log('note: report-gap is not part of this install profile; no npm script added');
     } else if (fs.existsSync(hostPkgPath)) {
       try {
         const hostPkg = JSON.parse(fs.readFileSync(hostPkgPath, 'utf8'));
@@ -641,12 +641,12 @@ function main() {
         }
       } catch (err) {
         console.log(
-          `warning: could not add report-gap npm script (${err.message}); run: node ${hostReportGapRel} --add ...`,
+          `warning: could not add report-gap npm script (${err.message}); run: node ${hostReportGapRel} --add ...`
         );
       }
     } else {
       console.log(
-        `note: no package.json at ${projectRoot}; run feedback with: node ${hostReportGapRel} --add ...`,
+        `note: no package.json at ${projectRoot}; run feedback with: node ${hostReportGapRel} --add ...`
       );
     }
   }
@@ -675,8 +675,8 @@ function main() {
       packageName: pkg.name,
       version: pkg.version,
       gitSha: sourceSha,
-      locator: locator,
-    },
+      locator: locator
+    }
   });
 
   // Stamp counts are computed AFTER the bootstrap lands (with doctor's
@@ -697,11 +697,11 @@ function main() {
     globalSkillTier: args.global ? installationPlan.globalSkills : null,
     projectSkillTier: args.global ? null : installationPlan.projectSkills,
     skillsInstalled: !skipLayers.includes('skills'),
-    runtimeBootstrap: true,
+    runtimeBootstrap: true
   };
   fs.writeFileSync(
     path.join(destRoot, 'agent-version.json'),
-    JSON.stringify(stamp, null, 2) + '\n',
+    JSON.stringify(stamp, null, 2) + '\n'
   );
 
   // The ownership manifest is written LAST, after every file this install touched
@@ -715,35 +715,35 @@ function main() {
     framework: pkg.version,
     gitSha: stamp.gitSha,
     installedAt: stamp.installedAt,
-    layers: ownershipNext,
+    layers: ownershipNext
   });
 
   // Say plainly what was kept, because a silently preserved file looks
   // identical to one the install simply forgot.
   if (preservedFiles.length > 0) {
-    const shown = preservedFiles.slice(0, 3).join(', ') + (preservedFiles.length > 3 ? `, …` : '');
+    const shown = preservedFiles.slice(0, 3).join(', ') + (preservedFiles.length > 3 ? ', …' : '');
     console.log(
-      `content: kept ${preservedFiles.length} locally modified file(s) untouched: ${shown}`,
+      `content: kept ${preservedFiles.length} locally modified file(s) untouched: ${shown}`
     );
     console.log(
-      'content: delete a file to let the install manage it again, or keep editing it as project-owned.',
+      'content: delete a file to let the install manage it again, or keep editing it as project-owned.'
     );
   }
 
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   console.log(
-    `installed ${total} files -> ${displayPath(path.relative(process.cwd(), destRoot)) || destRoot}`,
+    `installed ${total} files -> ${displayPath(path.relative(process.cwd(), destRoot)) || destRoot}`
   );
   console.log(
-    `framework ${stamp.framework} @ ${stamp.gitSha.slice(0, 7)}; stamped agent-version.json`,
+    `framework ${stamp.framework} @ ${stamp.gitSha.slice(0, 7)}; stamped agent-version.json`
   );
   console.log(`run "node scripts/doctor.js ${destRoot}" to verify the install.`);
   console.log(
-    `${bootstrap.created ? 'created' : bootstrap.skipped ? 'kept existing' : 'updated'} runtime bootstrap: ${bootstrap.file}`,
+    `${bootstrap.created ? 'created' : bootstrap.skipped ? 'kept existing' : 'updated'} runtime bootstrap: ${bootstrap.file}`
   );
   if (bootstrap.skipped)
     console.log(
-      `existing ${bootstrap.file} was not overwritten; merge the FAIF runtime instructions into the host entrypoint to enable automatic routing/verification.`,
+      `existing ${bootstrap.file} was not overwritten; merge the FAIF runtime instructions into the host entrypoint to enable automatic routing/verification.`
     );
 
   // The Copilot contract stamp is written after the bootstrap so it records the
@@ -754,10 +754,10 @@ function main() {
     const copilotStamp = copilotInstall.writeStamp(level, {
       project: projectRoot,
       env: process.env,
-      frameworkRoot: ROOT,
+      frameworkRoot: ROOT
     });
     console.log(
-      `copilot stamp: ${displayPath(path.relative(process.cwd(), copilotStamp.path)) || copilotStamp.path} (${copilotStamp.stamp.status}, autoLoadedConfirmed=${copilotStamp.stamp.autoLoadedConfirmed})`,
+      `copilot stamp: ${displayPath(path.relative(process.cwd(), copilotStamp.path)) || copilotStamp.path} (${copilotStamp.stamp.status}, autoLoadedConfirmed=${copilotStamp.stamp.autoLoadedConfirmed})`
     );
   }
 
@@ -770,7 +770,7 @@ function main() {
     console.log(provisioning.message);
     if (provisioning.status === 'CREATED' || provisioning.status === 'APPENDED') {
       console.log(
-        `  select it with: node scripts/faif-cli.js agent use ${adapter} --project=${projectRoot}`,
+        `  select it with: node scripts/faif-cli.js agent use ${adapter} --project=${projectRoot}`
       );
     }
 
@@ -783,7 +783,7 @@ function main() {
     console.log(
       ignore.unchanged
         ? `gitignore: already covers ${ignore.patterns.length} managed path(s)`
-        : `gitignore: ${ignore.created ? 'created' : 'updated'} (+${ignore.added.length} path(s))`,
+        : `gitignore: ${ignore.created ? 'created' : 'updated'} (+${ignore.added.length} path(s))`
     );
   }
 
@@ -797,7 +797,7 @@ function main() {
     runExportSkills(args);
   } else if (adapter === 'cline') {
     console.log(
-      'Cline project install: native global skills unchanged; project-specific skills remain in .faif and runtime context.',
+      'Cline project install: native global skills unchanged; project-specific skills remain in .faif and runtime context.'
     );
   } else if (adapter === 'cursor') {
     runExportCursorSkills(args, destRoot);

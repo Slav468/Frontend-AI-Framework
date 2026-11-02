@@ -45,7 +45,7 @@ function project(manifest, baseline, options = {}) {
     fs.writeFileSync(
       path.join(dir, 'package.json'),
       JSON.stringify(manifest, null, 2) + '\n',
-      'utf8',
+      'utf8'
     );
   }
   if (baseline) {
@@ -56,9 +56,9 @@ function project(manifest, baseline, options = {}) {
       JSON.stringify(
         { schemaVersion: 1, recordedAt: '2024-01-01T00:00:00.000Z', dependencies: baseline },
         null,
-        2,
+        2
       ) + '\n',
-      'utf8',
+      'utf8'
     );
   }
   if (options.gitBaseline) {
@@ -68,7 +68,7 @@ function project(manifest, baseline, options = {}) {
     spawnSync(
       'git',
       ['-c', 'user.email=faif@example.invalid', '-c', 'user.name=FAIF', 'commit', '-qm', 'fixture'],
-      { cwd: dir, encoding: 'utf8' },
+      { cwd: dir, encoding: 'utf8' }
     );
   }
   return dir;
@@ -78,20 +78,20 @@ const runGuard = (dir, extra = [], env = {}) => {
   const r = spawnSync(node, [GUARDRAIL, dir, '--json', ...extra], {
     encoding: 'utf8',
     timeout: 60000,
-    env: { ...process.env, ...env },
+    env: { ...process.env, ...env }
   });
   return {
     status: r.status,
     stdout: r.stdout || '',
     stderr: r.stderr || '',
-    report: JSON.parse(r.stdout || '{}'),
+    report: JSON.parse(r.stdout || '{}')
   };
 };
 
 const VALID = {
   name: 'fixture',
   version: '1.0.0',
-  dependencies: { react: '18.2.0', 'react-dom': '18.2.0' },
+  dependencies: { react: '18.2.0', 'react-dom': '18.2.0' }
 };
 const bumped = () => ({ ...VALID, dependencies: { ...VALID.dependencies, react: '19.0.0' } });
 
@@ -103,7 +103,7 @@ test('DG1: a canonical guardrail command exists and the validation path runs it'
   assert.match(
     pkg.scripts.validate,
     /scripts\/dependency-guardrail\.js/,
-    'npm run validate must run the dependency guardrail',
+    'npm run validate must run the dependency guardrail'
   );
   // It is a CLI with a programmatic surface, not a side-effecting script.
   for (const fn of ['classify', 'audit', 'diffManifests', 'readManifest', 'writeSnapshot']) {
@@ -130,8 +130,8 @@ test('DG3: an unauthorised version change fails the gate', () => {
   const minor = runGuard(
     project(
       { ...VALID, dependencies: { ...VALID.dependencies, react: '18.3.0' } },
-      VALID.dependencies,
-    ),
+      VALID.dependencies
+    )
   );
   assert.equal(minor.status, 1, 'an unauthorised in-major bump must also fail');
   assert.equal(minor.report.status, 'UNAUTHORIZED');
@@ -149,7 +149,7 @@ test('DG4: the violation names the package and both versions', () => {
 test('DG5: an authorised change passes — a legitimate change is not a violation', () => {
   // via the environment
   const viaEnv = runGuard(project(bumped(), VALID.dependencies), [], {
-    FAIF_ALLOW_DEPENDENCY_CHANGE: '1',
+    FAIF_ALLOW_DEPENDENCY_CHANGE: '1'
   });
   assert.equal(viaEnv.status, 0, viaEnv.stdout + viaEnv.stderr);
   assert.equal(viaEnv.report.status, 'ALLOWED');
@@ -163,7 +163,7 @@ test('DG5: an authorised change passes — a legitimate change is not a violatio
   assert.equal(
     runGuard(project(added, VALID.dependencies)).status,
     1,
-    'an unapproved new dependency is a violation',
+    'an unapproved new dependency is a violation'
   );
   assert.equal(runGuard(project(added, VALID.dependencies), ['--allow']).status, 0);
 });
@@ -174,18 +174,18 @@ test('DG6: the guardrail ships to no runtime profile', () => {
   for (const [label, scripts] of [
     ['core', plan.core.scripts],
     ['full', plan.scripts],
-    ['lite', plan.core.scripts],
+    ['lite', plan.core.scripts]
   ]) {
     assert.equal(
       scripts.includes('dependency-guardrail.js'),
       false,
-      `the guardrail must not ship to a ${label} host`,
+      `the guardrail must not ship to a ${label} host`
     );
   }
   assert.equal(
     plan.optional.scripts.includes('dependency-guardrail.js'),
     false,
-    'it is operator tooling, not an optional host capability',
+    'it is operator tooling, not an optional host capability'
   );
   // and the core still resolves without it
   assert.deepEqual(plan.core.missingScripts, []);
@@ -210,7 +210,7 @@ test('DG7: the command validate runs is the guardrail, and it really gates', () 
   const failed = spawnSync(node, [...args, broken], {
     cwd: ROOT,
     encoding: 'utf8',
-    timeout: 60000,
+    timeout: 60000
   });
   assert.equal(failed.status, 1, 'the validation step must fail on an unauthorised change');
   assert.match(failed.stdout, /UNAUTHORIZED/);
@@ -224,7 +224,7 @@ test('DG8: the policy classification matrix', () => {
   // an unknown-current request must never be treated as a silent "latest"
   assert.deepEqual(guardrail.classify('react', null, 19).requires, [
     'detect-current-version',
-    'compatibility-check',
+    'compatibility-check'
   ]);
   // a major change always demands the explicit route
   assert.ok(guardrail.classify('react', '18', '19').requires.includes('user-approval'));
@@ -240,7 +240,7 @@ test('DG8: the policy classification matrix', () => {
   assert.ok(
     guardrail.classify('react', '18', 18).requires.length >
       guardrail.classify('react', '18', '18').requires.length,
-    'the mismatch must stay conservative',
+    'the mismatch must stay conservative'
   );
 });
 
@@ -260,7 +260,7 @@ test('DG9b: the git baseline is used when no snapshot is recorded', () => {
   fs.writeFileSync(
     path.join(dir, 'package.json'),
     JSON.stringify(bumped(), null, 2) + '\n',
-    'utf8',
+    'utf8'
   );
   const changed = runGuard(dir);
   assert.equal(changed.status, 1);
@@ -280,7 +280,7 @@ test('DG10: adding a dependency is a change needing authorisation', () => {
   // framework, and it is not a "version change" of anything the baseline knew.
   const addedRoot = project(
     { ...VALID, dependencies: { ...VALID.dependencies, lodash: '4.17.21' } },
-    VALID.dependencies,
+    VALID.dependencies
   );
   const added = runGuard(addedRoot);
   assert.equal(added.status, 1, 'an added dependency must fail the gate');
@@ -290,12 +290,12 @@ test('DG10: adding a dependency is a change needing authorisation', () => {
     from: null,
     to: '4.17.21',
     kind: 'added',
-    majorChange: true,
+    majorChange: true
   });
   // devDependencies are guarded on the same footing — a dev-only package is
   // still a package.
   const dev = runGuard(
-    project({ ...VALID, devDependencies: { vitest: '9.0.0' } }, VALID.dependencies),
+    project({ ...VALID, devDependencies: { vitest: '9.0.0' } }, VALID.dependencies)
   );
   assert.equal(dev.status, 1, 'an added devDependency must fail the gate too');
   assert.equal(dev.report.changes[0].package, 'vitest');
@@ -313,8 +313,8 @@ test('DG11: removing a dependency is also a change needing authorisation', () =>
   const r = runGuard(
     project(
       { ...VALID, dependencies: { react: '18.2.0' } },
-      { ...VALID.dependencies, lodash: '4.17.21' },
-    ),
+      { ...VALID.dependencies, lodash: '4.17.21' }
+    )
   );
   assert.equal(r.status, 1, 'a removed dependency must fail the gate');
   assert.equal(r.report.status, 'UNAUTHORIZED');
@@ -323,7 +323,7 @@ test('DG11: removing a dependency is also a change needing authorisation', () =>
     from: '4.17.21',
     to: null,
     kind: 'removed',
-    majorChange: true,
+    majorChange: true
   });
 });
 
@@ -335,11 +335,11 @@ test('DG12: the guardrail is manifest-only, so an undeclared require is invisibl
   const dir = project(VALID, VALID.dependencies);
   fs.writeFileSync(
     path.join(dir, 'sneaky.js'),
-    'const x = require("left-pad");\nmodule.exports = x;\n',
+    'const x = require("left-pad");\nmodule.exports = x;\n'
   );
   const r = runGuard(dir);
   assert.equal(r.status, 0, 'the gate reads the manifest only');
-  assert.equal(r.report.status, 'CLEAN', "an undeclared require is outside the gate's reach");
+  assert.equal(r.report.status, 'CLEAN', 'an undeclared require is outside the gate\'s reach');
   // Therefore the guarantee has to come from somewhere else — see DG13.
 });
 
@@ -350,12 +350,12 @@ test('DG13: the framework itself is dependency-free, so the bypass has nothing t
   assert.deepEqual(
     pkg.dependencies || {},
     {},
-    'the framework root must declare no runtime dependencies',
+    'the framework root must declare no runtime dependencies'
   );
   assert.deepEqual(
     pkg.devDependencies || {},
     {},
-    'the framework root must declare no dev dependencies either',
+    'the framework root must declare no dev dependencies either'
   );
 
   const builtins = new Set(require('module').builtinModules);
@@ -374,7 +374,7 @@ test('DG13: the framework itself is dependency-free, so the bypass has nothing t
   for (const [label, scripts] of [
     ['full', plan.scripts],
     ['core', plan.core.scripts],
-    ['optional', plan.optional.scripts],
+    ['optional', plan.optional.scripts]
   ]) {
     const offenders = [];
     for (const name of scripts) {

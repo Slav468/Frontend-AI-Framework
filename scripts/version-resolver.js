@@ -34,10 +34,10 @@ function loadBaseline(opts = {}) {
   const candidates = opts.path
     ? [path.resolve(opts.path)]
     : [
-        path.join(ROOT, BASELINE_RELATIVE),
-        layerRoot ? path.join(layerRoot, BASELINE_RELATIVE) : null,
-        path.join(process.cwd(), BASELINE_RELATIVE),
-      ].filter(Boolean);
+      path.join(ROOT, BASELINE_RELATIVE),
+      layerRoot ? path.join(layerRoot, BASELINE_RELATIVE) : null,
+      path.join(process.cwd(), BASELINE_RELATIVE)
+    ].filter(Boolean);
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {
       return { ...JSON.parse(fs.readFileSync(candidate, 'utf8')), path: candidate };
@@ -61,10 +61,10 @@ function detect(root) {
   }
   const manifest = pkg
     ? {
-        ...(pkg.dependencies || {}),
-        ...(pkg.devDependencies || {}),
-        ...(pkg.peerDependencies || {}),
-      }
+      ...(pkg.dependencies || {}),
+      ...(pkg.devDependencies || {}),
+      ...(pkg.peerDependencies || {})
+    }
     : {};
   const lock = intel.lockVersions(root);
   return { manifest, lock, packageManager: lock.type, hasManifest: pkg !== null };
@@ -104,7 +104,7 @@ function resolveTechnology(name, spec, detected) {
     status: status,
     confidence: confidence,
     supportedMajors: supported,
-    supportedMajor: major === null || supported === null ? null : supported.includes(major),
+    supportedMajor: major === null || supported === null ? null : supported.includes(major)
   };
 }
 
@@ -121,7 +121,7 @@ function selectRuleFamily(spec, resolution) {
       status: supported ? 'unsupported-major' : 'version-routed',
       reason: supported
         ? `${resolution.name} major ${major} is not in the baseline's supported majors — routing its family anyway and flagging the gap`
-        : `${resolution.name} major ${major} (from ${resolution.majorSource})`,
+        : `${resolution.name} major ${major} (from ${resolution.majorSource})`
     };
   }
   if (major !== null) {
@@ -130,13 +130,13 @@ function selectRuleFamily(spec, resolution) {
       status: byMajor ? 'unsupported-major' : 'generic',
       reason: byMajor
         ? `${resolution.name} major ${major} has no version-gated rule family — generic guidance only`
-        : 'no version-gated rules for this technology',
+        : 'no version-gated rules for this technology'
     };
   }
   return {
     ruleFamily: family.generic || null,
     status: 'unresolved',
-    reason: `${resolution.name} version unknown (${resolution.status}) — generic guidance only, no major inferred`,
+    reason: `${resolution.name} version unknown (${resolution.status}) — generic guidance only, no major inferred`
   };
 }
 
@@ -188,7 +188,7 @@ function evaluateCompatGroups(baseline, technologies) {
           outcome.matched === null
             ? `${rule.reason} — cannot be evaluated, version unknown`
             : rule.reason,
-        evidence: members,
+        evidence: members
       });
     }
   }
@@ -207,7 +207,7 @@ function knownConflictFindings(baseline, technologies) {
       id: conflict.id,
       status: hit ? conflict.status : 'not-applicable',
       reason: hit ? conflict.conflictsWith : 'not blocked in this project',
-      evidence: conflict.evidence || null,
+      evidence: conflict.evidence || null
     });
   }
   return findings;
@@ -234,7 +234,7 @@ function resolve(root, opts = {}) {
       technologies: {},
       routing: {},
       compatibility: [],
-      conflicts: [],
+      conflicts: []
     };
   }
   const detected = detect(projectRoot);
@@ -255,7 +255,7 @@ function resolve(root, opts = {}) {
     routing: routing,
     compatibility: evaluateCompatGroups(baseline, technologies),
     conflicts: knownConflictFindings(baseline, technologies),
-    status: overallStatus(technologies),
+    status: overallStatus(technologies)
   };
 }
 
@@ -271,7 +271,7 @@ function contextBlock(result) {
       majorSource: t.majorSource,
       source: t.source,
       status: t.status,
-      supportedMajor: t.supportedMajor,
+      supportedMajor: t.supportedMajor
     };
   }
   const routing = {};
@@ -283,7 +283,7 @@ function contextBlock(result) {
     status: result.status,
     packageManager: result.packageManager || null,
     technologies: technologies,
-    routing: routing,
+    routing: routing
   };
 }
 
@@ -308,7 +308,7 @@ function routeIncludes(projectDir, includes, opts = {}) {
       reason: decision.reason,
       major: resolution.major,
       majorSource: resolution.majorSource,
-      versionStatus: resolution.status,
+      versionStatus: resolution.status
     };
     for (const sibling of Object.values(family.byMajor)) {
       const index = out.indexOf(sibling);
@@ -328,7 +328,7 @@ function main() {
     return;
   }
   console.log(
-    `FAIF Version Resolver — ${result.status} (package manager: ${result.packageManager || 'unknown'})`,
+    `FAIF Version Resolver — ${result.status} (package manager: ${result.packageManager || 'unknown'})`
   );
   for (const [name, t] of Object.entries(result.technologies)) {
     if (t.status === 'absent') continue;
@@ -336,7 +336,7 @@ function main() {
     console.log(
       `- ${name}: declared ${t.declared || '-'} -> resolved ${t.resolved || '-'} ` +
         `(major ${t.major === null ? 'unknown' : t.major} via ${t.majorSource}, ${t.status})` +
-        (routing.ruleFamily ? ` -> ${routing.ruleFamily} [${routing.status}]` : ''),
+        (routing.ruleFamily ? ` -> ${routing.ruleFamily} [${routing.status}]` : '')
     );
   }
   for (const finding of result.compatibility) console.log(`  ${finding.status}: ${finding.reason}`);
@@ -355,5 +355,5 @@ module.exports = {
   resolve,
   contextBlock,
   routeIncludes,
-  majorOf,
+  majorOf
 };

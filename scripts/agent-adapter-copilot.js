@@ -17,6 +17,6 @@ module.exports = contract.createProcessCommandAdapter({
   detection: {
     detectorId: 'copilot-cli',
     executableCandidates: ['copilot', 'copilot.cmd', 'copilot.exe'],
-    loaderEnv: 'FAIF_COPILOT_LOADER_PATH',
-  },
+    loaderEnv: 'FAIF_COPILOT_LOADER_PATH'
+  }
 });

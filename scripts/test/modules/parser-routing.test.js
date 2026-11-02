@@ -14,7 +14,7 @@ test('every scripts/*.js parses cleanly (node --check)', () => {
   assert.ok(scripts.length > 0, 'expected validator scripts to exist');
   for (const f of scripts) {
     const r = spawnSync(node, ['--check', path.join(SCRIPTS, f)], {
-      encoding: 'utf8',
+      encoding: 'utf8'
     });
     assert.equal(r.status, 0, `${f} failed syntax check:\n${r.stderr}`);
   }
@@ -22,7 +22,7 @@ test('every scripts/*.js parses cleanly (node --check)', () => {
 
 test('examples/run-ci.js parses cleanly (node --check)', () => {
   const r = spawnSync(node, ['--check', path.join(ROOT, 'examples', 'run-ci.js')], {
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(r.status, 0, `examples/run-ci.js failed syntax check:\n${r.stderr}`);
 });
@@ -122,14 +122,14 @@ test('persona routing: senior-frontend-engineer is a valid default kit', () => {
   for (const ref of fm.lists.skills) {
     assert.ok(
       fs.existsSync(path.join(ROOT, 'skills', ref + '.md')),
-      `default persona skill does not resolve: ${ref}`,
+      `default persona skill does not resolve: ${ref}`
     );
   }
   for (const ref of fm.lists.rules || []) {
     assert.ok(
       fs.existsSync(path.join(ROOT, 'rules', ref + '.md')) ||
         (ref.endsWith('/*') && fs.existsSync(path.join(ROOT, 'rules', ref.slice(0, -1)))),
-      `default persona rule does not resolve: ${ref}`,
+      `default persona rule does not resolve: ${ref}`
     );
   }
 });
@@ -147,7 +147,7 @@ test('persona routing: standards/behavior bindings resolve and use known fields'
     'adjacent',
     'rules',
     'standards',
-    'behavior',
+    'behavior'
   ]);
   for (const persona of personas) {
     const fm = personaFm(persona.replace(/\.md$/, ''));
@@ -171,7 +171,7 @@ test('persona routing: standards/behavior bindings resolve and use known fields'
   }
   assert.ok(
     checked >= 12,
-    `expected >=12 personas with standards/behavior bindings, got ${checked}`,
+    `expected >=12 personas with standards/behavior bindings, got ${checked}`
   );
   assert.deepEqual(problems, [], problems.join('\n'));
 });

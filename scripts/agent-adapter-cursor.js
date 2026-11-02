@@ -19,5 +19,5 @@ module.exports = contract.createProcessCommandAdapter({
     (deps.env || process.env).FAIF_CURSOR_AGENT_COMMAND ||
     (deps.env || process.env).FAIF_HOST_AGENT_COMMAND ||
     null,
-  detection: { detectorId: 'executable:cursor', executableCandidates: ['cursor-agent'] },
+  detection: { detectorId: 'executable:cursor', executableCandidates: ['cursor-agent'] }
 });

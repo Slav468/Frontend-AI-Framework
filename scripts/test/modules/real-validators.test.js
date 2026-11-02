@@ -17,7 +17,7 @@ const {
   makeTmp,
   fixtureScript,
   spawnSync,
-  node,
+  node
 } = require('./helpers.js');
 
 // ------------------------------------------------- real repo stays green
@@ -76,11 +76,11 @@ test('scan-contract exits 1 on a skill missing CONTRACT sections', () => {
   fs.mkdirSync(path.join(tmp, 'skills', 'react'), { recursive: true });
   fs.writeFileSync(
     path.join(tmp, 'skills', 'react', 'thin.md'),
-    '# Thin\n\nSome body text only.\n',
+    '# Thin\n\nSome body text only.\n'
   );
   const r = spawnSync(node, [path.join(tmp, 'scripts', 'scan-contract.js')], {
     cwd: tmp,
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout + r.stderr, /react\/thin\.md/);
@@ -100,12 +100,12 @@ test('count.js --count-only is read-only and succeeds', () => {
   assert.equal(
     fs.readFileSync(path.join(ROOT, 'MANIFEST.json'), 'utf8'),
     manifestBefore,
-    '--count-only must not write MANIFEST.json',
+    '--count-only must not write MANIFEST.json'
   );
   assert.equal(
     fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8'),
     readmeBefore,
-    '--count-only must not write README.md',
+    '--count-only must not write README.md'
   );
 });
 
@@ -132,7 +132,7 @@ test('dev.js starts an HTTP server and serves the coverage dashboard', async () 
   const port = 31000 + (process.pid % 20000);
   const server = runServer('dev.js', {
     PORT: String(port),
-    FAIF_NO_OPEN_BROWSER: '1',
+    FAIF_NO_OPEN_BROWSER: '1'
   });
   try {
     const deadline = Date.now() + 15000;
@@ -154,7 +154,7 @@ test('dev.js starts an HTTP server and serves the coverage dashboard', async () 
     assert.equal(
       server.exitCode,
       null,
-      `dev.js is not the process serving :${port} (exit code ${server.exitCode})`,
+      `dev.js is not the process serving :${port} (exit code ${server.exitCode})`
     );
     assert.equal(res.status, 200);
     assert.match(res.body, /Coverage Dashboard/);
@@ -172,7 +172,7 @@ test('dev.js starts an HTTP server and serves the coverage dashboard', async () 
 test('detect-context exits 1 when no context/ directory exists', () => {
   const tmp = makeTmp();
   const r = spawnSync(node, [path.join(SCRIPTS, 'detect-context.js'), tmp], {
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(r.status, 1);
   assert.match(r.stdout, /No context\/ directory found/);
@@ -196,8 +196,8 @@ test('detect-context detects stack from a fixture project', () => {
       '| Testing            | e.g. Vitest + Testing Library + Playwright     |\n',
       '| Package manager    | e.g. pnpm                                       |\n',
       '| Runtime / target   | e.g. Node 22, modern browsers                  |\n',
-      '\n',
-    ].join('\n'),
+      '\n'
+    ].join('\n')
   );
 
   fs.writeFileSync(
@@ -210,19 +210,19 @@ test('detect-context detects stack from a fixture project', () => {
           next: '15.0.0',
           react: '19.0.0',
           zustand: '5.0.0',
-          zod: '4.0.0',
+          zod: '4.0.0'
         },
-        devDependencies: { typescript: '5.7.0', vitest: '4.0.0' },
+        devDependencies: { typescript: '5.7.0', vitest: '4.0.0' }
       },
       null,
-      2,
-    ),
+      2
+    )
   );
 
   fs.writeFileSync(path.join(tmp, 'package-lock.json'), '{}');
 
   const r = spawnSync(node, [path.join(SCRIPTS, 'detect-context.js'), tmp], {
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 
@@ -230,7 +230,7 @@ test('detect-context detects stack from a fixture project', () => {
   assert.doesNotMatch(
     updated,
     /\| Framework\s*\| e\.g\./,
-    'Framework placeholder must be replaced by detection',
+    'Framework placeholder must be replaced by detection'
   );
   assert.match(updated, /Next\.js/, 'should detect Next.js');
   assert.match(updated, /React 19/, 'should detect React 19');
@@ -250,17 +250,17 @@ test('detect-context --deep appends idempotent auto-detected sections', () => {
         name: 'deep-project',
         version: '1.0.0',
         scripts: { test: 'vitest run', lint: 'eslint .' },
-        dependencies: { react: '19.0.0' },
+        dependencies: { react: '19.0.0' }
       },
       null,
-      2,
-    ),
+      2
+    )
   );
   fs.writeFileSync(
     path.join(tmp, 'tsconfig.json'),
     JSON.stringify({
-      compilerOptions: { strict: true, paths: { '@/*': ['./src/*'] } },
-    }),
+      compilerOptions: { strict: true, paths: { '@/*': ['./src/*'] } }
+    })
   );
   fs.writeFileSync(path.join(tmp, 'eslint.config.js'), 'export default [];\n');
   fs.mkdirSync(path.join(tmp, 'src', 'components'), { recursive: true });
@@ -268,19 +268,19 @@ test('detect-context --deep appends idempotent auto-detected sections', () => {
   // minimal context templates mirroring the framework's structure
   fs.writeFileSync(
     path.join(ctxDir, 'stack.md'),
-    '# Stack Context\n\n| Area | Value |\n| --- | --- |\n| Framework | e.g. |\n',
+    '# Stack Context\n\n| Area | Value |\n| --- | --- |\n| Framework | e.g. |\n'
   );
   fs.writeFileSync(
     path.join(ctxDir, 'folder-structure.md'),
-    '# Folder Structure Context\n\n## Fill-in template\n\n```txt\n<root>/\n```\n',
+    '# Folder Structure Context\n\n## Fill-in template\n\n```txt\n<root>/\n```\n'
   );
   fs.writeFileSync(
     path.join(ctxDir, 'conventions.md'),
-    '# Project Conventions\n\n## Fill-in template\n\n- Naming — TBD.\n',
+    '# Project Conventions\n\n## Fill-in template\n\n- Naming — TBD.\n'
   );
 
   const r = spawnSync(node, [path.join(SCRIPTS, 'detect-context.js'), tmp, '--deep'], {
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 
@@ -297,14 +297,14 @@ test('detect-context --deep appends idempotent auto-detected sections', () => {
 
   // idempotency: a second --deep run must not duplicate the section
   const r2 = spawnSync(node, [path.join(SCRIPTS, 'detect-context.js'), tmp, '--deep'], {
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(r2.status, 0, r2.stdout + r2.stderr);
   const folders2 = fs.readFileSync(path.join(ctxDir, 'folder-structure.md'), 'utf8');
   assert.equal(
     folders2.match(/## Auto-detected/g).length,
     1,
-    'section must not be duplicated on re-run',
+    'section must not be duplicated on re-run'
   );
   // human content above the section must survive
   assert.match(folders2, /## Fill-in template/, 'original content preserved');
@@ -316,15 +316,15 @@ test('detect-context --deep flags stale stack facts as CONFLICTS (P3 bad-data gu
   fs.mkdirSync(ctxDir, { recursive: true });
   fs.writeFileSync(
     path.join(tmp, 'package.json'),
-    JSON.stringify({ name: 't', version: '1.0.0', dependencies: { vue: '3.4.0' } }, null, 2),
+    JSON.stringify({ name: 't', version: '1.0.0', dependencies: { vue: '3.4.0' } }, null, 2)
   );
   fs.writeFileSync(
     path.join(ctxDir, 'stack.md'),
-    '| Framework | React 18 | confirmed from: user |\n| Language | TypeScript | confirmed from: user |\n',
+    '| Framework | React 18 | confirmed from: user |\n| Language | TypeScript | confirmed from: user |\n'
   );
 
   const r = spawnSync(node, [path.join(SCRIPTS, 'detect-context.js'), tmp, '--deep'], {
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   const after = fs.readFileSync(path.join(ctxDir, 'stack.md'), 'utf8');

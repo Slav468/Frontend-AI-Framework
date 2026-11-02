@@ -29,7 +29,7 @@ const routes = {
   agent: 'agent-command.js',
   feedback: 'feedback-command.js',
   versions: 'version-resolver.js',
-  dependencies: 'dependency-guardrail.js',
+  dependencies: 'dependency-guardrail.js'
 };
 
 const [command, ...args] = process.argv.slice(2);
@@ -39,6 +39,6 @@ if (!routes[command]) {
 }
 const result = spawnSync(process.execPath, [path.join(__dirname, routes[command]), ...args], {
   stdio: 'inherit',
-  cwd: process.cwd(),
+  cwd: process.cwd()
 });
 process.exit(result.status === null ? 1 : result.status);

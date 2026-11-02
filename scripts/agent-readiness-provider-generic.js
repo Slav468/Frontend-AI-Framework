@@ -23,7 +23,7 @@ const BASE_CHECK_IDS = Object.freeze([
   'command-placeholders',
   'configuration',
   'authentication',
-  'policy',
+  'policy'
 ]);
 
 function pass(id, detail) {
@@ -40,7 +40,7 @@ function fail(id, code, message, source, severity = 'BLOCKER', detail) {
     message,
     source,
     severity,
-    detail: detail === undefined ? null : detail,
+    detail: detail === undefined ? null : detail
   };
 }
 function warn(id, code, message, source, detail) {
@@ -51,7 +51,7 @@ function warn(id, code, message, source, detail) {
     message,
     source,
     severity: 'WARNING',
-    detail: detail === undefined ? null : detail,
+    detail: detail === undefined ? null : detail
   };
 }
 
@@ -76,7 +76,7 @@ function placeholderCheck(command) {
     'TASK_PLACEHOLDER_MISSING',
     'the configured command does not include the {task} placeholder',
     'host-command',
-    { present, missing },
+    { present, missing }
   );
 }
 // ------------------------------------------------------------- base checks
@@ -96,7 +96,7 @@ function evaluateBaseChecks(context = {}) {
     command,
     configuration,
     authentication,
-    policy,
+    policy
   } = context;
 
   // registration and enabled state (project registry facts; never modified here)
@@ -104,12 +104,12 @@ function evaluateBaseChecks(context = {}) {
     checks.push(
       registry
         ? fail(
-            'agent-registered',
-            'AGENT_NOT_REGISTERED',
-            `agent ${agentId} is not registered in the project agent registry`,
-            'agent-registry',
-          )
-        : skip('agent-registered', { reason: 'no agent registry entry was provided' }),
+          'agent-registered',
+          'AGENT_NOT_REGISTERED',
+          `agent ${agentId} is not registered in the project agent registry`,
+          'agent-registry'
+        )
+        : skip('agent-registered', { reason: 'no agent registry entry was provided' })
     );
     checks.push(skip('agent-enabled', { reason: 'no agent registry entry was provided' }));
   } else {
@@ -117,12 +117,12 @@ function evaluateBaseChecks(context = {}) {
     checks.push(
       agent.enabled === false
         ? fail(
-            'agent-enabled',
-            'AGENT_DISABLED',
-            `agent ${agent.id} is disabled in the project agent registry`,
-            'agent-registry',
-          )
-        : pass('agent-enabled', { enabled: true }),
+          'agent-enabled',
+          'AGENT_DISABLED',
+          `agent ${agent.id} is disabled in the project agent registry`,
+          'agent-registry'
+        )
+        : pass('agent-enabled', { enabled: true })
     );
   }
 
@@ -131,11 +131,11 @@ function evaluateBaseChecks(context = {}) {
     projectExists(project)
       ? pass('project', { directory: project })
       : fail(
-          'project',
-          'PROJECT_MISSING',
-          `project directory does not exist: ${project}`,
-          'project',
-        ),
+        'project',
+        'PROJECT_MISSING',
+        `project directory does not exist: ${project}`,
+        'project'
+      )
   );
 
   // detection (the Detection Contract result is an input, never recomputed here)
@@ -148,8 +148,8 @@ function evaluateBaseChecks(context = {}) {
         problem.message || 'detection failed',
         'detection',
         'BLOCKER',
-        { detectorId: detection.detectorId },
-      ),
+        { detectorId: detection.detectorId }
+      )
     );
   } else if (detection.available) {
     checks.push(
@@ -158,8 +158,8 @@ function evaluateBaseChecks(context = {}) {
         detectorId: detection.detectorId,
         installed: detection.installed,
         source: detection.source,
-        executable: detection.executable,
-      }),
+        executable: detection.executable
+      })
     );
   } else {
     const code =
@@ -174,9 +174,9 @@ function evaluateBaseChecks(context = {}) {
         {
           status: detection.status,
           detectorId: detection.detectorId,
-          reason: detection.details && detection.details.reason ? detection.details.reason : null,
-        },
-      ),
+          reason: detection.details && detection.details.reason ? detection.details.reason : null
+        }
+      )
     );
   }
 
@@ -185,18 +185,18 @@ function evaluateBaseChecks(context = {}) {
     selectedAgent: selectedAgent || null,
     assessedAgent: agentId,
     explicit: Boolean(selectedAgent),
-    matches: selectedAgent === agentId,
+    matches: selectedAgent === agentId
   };
   checks.push(
     selectedAgent && selectedAgent !== agentId
       ? warn(
-          'selection',
-          'AGENT_NOT_SELECTED',
-          `agent ${agentId} is assessed while ${selectedAgent} is the active selection; the selection is not changed`,
-          'selection',
-          selectionDetail,
-        )
-      : pass('selection', selectionDetail),
+        'selection',
+        'AGENT_NOT_SELECTED',
+        `agent ${agentId} is assessed while ${selectedAgent} is the active selection; the selection is not changed`,
+        'selection',
+        selectionDetail
+      )
+      : pass('selection', selectionDetail)
   );
 
   // adapter boundary
@@ -206,16 +206,16 @@ function evaluateBaseChecks(context = {}) {
         'adapter',
         adapterProblem.code || 'ADAPTER_UNKNOWN',
         adapterProblem.message,
-        'adapter-registry',
-      ),
+        'adapter-registry'
+      )
     );
   else if (adapter)
     checks.push(
       pass('adapter', {
         adapterId: adapter.adapterId,
         defaultExecutionMode: adapter.executionMode,
-        executionModes: [...adapter.capabilities.executionModes],
-      }),
+        executionModes: [...adapter.capabilities.executionModes]
+      })
     );
   else checks.push(skip('adapter', { reason: 'no adapter was resolved' }));
 
@@ -232,8 +232,8 @@ function evaluateBaseChecks(context = {}) {
         `adapter ${adapter.adapterId} does not support execution mode ${executionMode}`,
         'adapter-registry',
         'BLOCKER',
-        { supported: [...adapter.capabilities.executionModes] },
-      ),
+        { supported: [...adapter.capabilities.executionModes] }
+      )
     );
 
   // invocation: handoff needs no process, process mode needs a host-owned command
@@ -247,15 +247,15 @@ function evaluateBaseChecks(context = {}) {
       pass('invocation', {
         mode: 'handoff',
         command: commandValue ? 'configured' : null,
-        source: commandSource,
-      }),
+        source: commandSource
+      })
     );
     checks.push(
       commandValue
         ? placeholderCheck(commandValue)
         : skip('command-placeholders', {
-            reason: 'handoff mode does not require a host-owned command',
-          }),
+          reason: 'handoff mode does not require a host-owned command'
+        })
     );
   } else if (!commandValue) {
     checks.push(
@@ -265,8 +265,8 @@ function evaluateBaseChecks(context = {}) {
         `no host-owned command is configured for agent ${agentId} in ${executionMode} mode`,
         'host-command',
         'BLOCKER',
-        { mode: executionMode },
-      ),
+        { mode: executionMode }
+      )
     );
     checks.push(skip('command-placeholders', { reason: 'no host-owned command is configured' }));
   } else {
@@ -275,15 +275,15 @@ function evaluateBaseChecks(context = {}) {
         commandValue
           .replaceAll('{task}', 'READINESS_TASK')
           .replaceAll('{project}', 'READINESS_PROJECT')
-          .replaceAll('{handoff}', 'READINESS_HANDOFF'),
+          .replaceAll('{handoff}', 'READINESS_HANDOFF')
       );
       checks.push(
         pass('invocation', {
           mode: executionMode,
           source: commandSource,
           file: tokens[0],
-          argumentCount: tokens.length - 1,
-        }),
+          argumentCount: tokens.length - 1
+        })
       );
       checks.push(placeholderCheck(commandValue));
     } catch (error) {
@@ -294,8 +294,8 @@ function evaluateBaseChecks(context = {}) {
           error.message || 'the host-owned command has unsafe shell syntax',
           'host-command',
           'BLOCKER',
-          { mode: executionMode },
-        ),
+          { mode: executionMode }
+        )
       );
       checks.push(skip('command-placeholders', { reason: 'the command syntax is unsafe' }));
     }
@@ -310,14 +310,14 @@ function evaluateDeclaredChecks(context = {}) {
 
   if (!configuration) {
     checks.push(
-      skip('configuration', { reason: 'no project configuration is declared for this agent' }),
+      skip('configuration', { reason: 'no project configuration is declared for this agent' })
     );
   } else if (configuration.status === 'configured') {
     checks.push(
       pass('configuration', {
         projectConfigId: configuration.projectConfigId || null,
-        source: configuration.source || null,
-      }),
+        source: configuration.source || null
+      })
     );
   } else if (configuration.status === 'not-configured') {
     checks.push(
@@ -329,8 +329,8 @@ function evaluateDeclaredChecks(context = {}) {
           .trim(),
         configuration.source || 'configuration',
         'NOT_READY',
-        { status: configuration.status },
-      ),
+        { status: configuration.status }
+      )
     );
   } else {
     checks.push(
@@ -339,8 +339,8 @@ function evaluateDeclaredChecks(context = {}) {
         'CONFIGURATION_UNKNOWN',
         'the project configuration status could not be determined',
         configuration.source || 'configuration',
-        { status: configuration.status || 'unknown' },
-      ),
+        { status: configuration.status || 'unknown' }
+      )
     );
   }
 
@@ -348,8 +348,8 @@ function evaluateDeclaredChecks(context = {}) {
     checks.push(
       skip('authentication', {
         status: authentication ? authentication.status : 'unknown',
-        source: authentication ? authentication.source : null,
-      }),
+        source: authentication ? authentication.source : null
+      })
     );
   } else if (authentication.status === 'required') {
     checks.push(
@@ -358,15 +358,15 @@ function evaluateDeclaredChecks(context = {}) {
         'AUTHENTICATION_REQUIRED',
         `agent ${agentId} requires authentication on this host before it can run`,
         authentication.source || 'authentication',
-        'AUTH_REQUIRED',
-      ),
+        'AUTH_REQUIRED'
+      )
     );
   } else {
     checks.push(
       pass('authentication', {
         status: authentication.status,
-        source: authentication.source || null,
-      }),
+        source: authentication.source || null
+      })
     );
   }
 
@@ -379,8 +379,8 @@ function evaluateDeclaredChecks(context = {}) {
         policy.code || 'POLICY_BLOCKED',
         policy.reason || 'policy denies executing this agent',
         policy.source || 'policy',
-        'BLOCKER',
-      ),
+        'BLOCKER'
+      )
     );
   } else {
     checks.push(pass('policy', { source: policy.source || null }));
@@ -397,7 +397,7 @@ function createGenericReadinessProvider(options = {}) {
   }
   const extraChecks = (Array.isArray(options.extraChecks) ? options.extraChecks : []).filter(
     (entry) =>
-      entry && typeof entry.id === 'string' && entry.id && typeof entry.evaluate === 'function',
+      entry && typeof entry.id === 'string' && entry.id && typeof entry.evaluate === 'function'
   );
   return {
     contractVersion: contract.READINESS_CONTRACT_VERSION,
@@ -407,9 +407,9 @@ function createGenericReadinessProvider(options = {}) {
     notes: [
       ...new Set(
         (Array.isArray(options.notes) ? options.notes : []).filter(
-          (note) => typeof note === 'string' && note,
-        ),
-      ),
+          (note) => typeof note === 'string' && note
+        )
+      )
     ],
     checks: [...BASE_CHECK_IDS, ...extraChecks.map((entry) => entry.id)],
     assess(context = {}) {
@@ -419,7 +419,7 @@ function createGenericReadinessProvider(options = {}) {
         if (result) checks.push(result);
       }
       return { checks };
-    },
+    }
   };
 }
 
@@ -433,5 +433,5 @@ module.exports = {
   placeholderCheck,
   evaluateBaseChecks,
   evaluateDeclaredChecks,
-  createGenericReadinessProvider,
+  createGenericReadinessProvider
 };

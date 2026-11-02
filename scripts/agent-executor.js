@@ -40,7 +40,7 @@ function event(root, type, payload = {}) {
   fs.mkdirSync(dir, { recursive: true });
   fs.appendFileSync(
     path.join(root, '.faif', 'runtime-events.jsonl'),
-    JSON.stringify({ at: new Date().toISOString(), type, ...payload }) + '\n',
+    JSON.stringify({ at: new Date().toISOString(), type, ...payload }) + '\n'
   );
 }
 function writeArtifact(root, name, value) {
@@ -65,8 +65,8 @@ function baseResult(command, root, task) {
       package: location.packageName || agentPaths.FRAMEWORK_PACKAGE,
       version: location.version || null,
       resolvedVia: framework ? framework.via : 'not-configured',
-      locator: location.root || null,
-    },
+      locator: location.root || null
+    }
   };
 }
 
@@ -90,7 +90,7 @@ async function execute(input) {
       context: result.context,
       risk: result.risk,
       impact: result.impact,
-      constraints: result.constraints,
+      constraints: result.constraints
     };
   }
 
@@ -99,11 +99,11 @@ async function execute(input) {
     const risk = analyzeRisk(task || '', impact.changedFiles, impact.impact);
     const verification = require('./verification').buildReport(root, task || null, {
       noRun: input.noRun === true,
-      maxFiles: Number(input.maxFiles || 12),
+      maxFiles: Number(input.maxFiles || 12)
     });
     const review = selfReview(task || '', root, {
       noVerify: true,
-      maxFiles: Number(input.maxFiles || 12),
+      maxFiles: Number(input.maxFiles || 12)
     });
     const result = {
       ...baseResult(command, root, task),
@@ -112,7 +112,7 @@ async function execute(input) {
       verification,
       impact,
       risk,
-      selfReview: review,
+      selfReview: review
     };
     writeArtifact(root, 'verification.json', verification);
     event(root, 'execution.verify', { task, status: verification.status });
@@ -124,7 +124,7 @@ async function execute(input) {
       input.verification ||
       require('./verification').buildReport(root, task || null, {
         noRun: false,
-        maxFiles: Number(input.maxFiles || 12),
+        maxFiles: Number(input.maxFiles || 12)
       });
     const repository = input.repository || require('./repo-intel').collect(root);
     const diff = input.diff || '';
@@ -135,16 +135,16 @@ async function execute(input) {
         repository,
         diff,
         constraints: input.constraints || {},
-        selfReview: input.selfReview || {},
+        selfReview: input.selfReview || {}
       },
-      { provider: input.provider, model: input.model },
+      { provider: input.provider, model: input.model }
     );
     writeArtifact(root, 'judge.json', judge);
     event(root, 'execution.judge', { task, verdict: judge.verdict, score: judge.score });
     return {
       ...baseResult(command, root, task),
       status: judge.verdict === 'PASS' ? 'PASS' : 'REWORK_REQUIRED',
-      judge,
+      judge
     };
   }
 
@@ -166,7 +166,7 @@ async function execute(input) {
       status,
       command: commandLine,
       stdout: (r.stdout || '').slice(-6000),
-      stderr: (r.stderr || '').slice(-6000),
+      stderr: (r.stderr || '').slice(-6000)
     };
     writeArtifact(root, 'rework.json', result);
     event(root, 'execution.rework', { task, status });
@@ -182,7 +182,7 @@ async function execute(input) {
       provider: input.provider,
       model: input.model,
       maxAttempts: Number(input.maxAttempts || 3),
-      maxFiles: Number(input.maxFiles || 12),
+      maxFiles: Number(input.maxFiles || 12)
     });
     writeArtifact(root, 'run.json', result);
     return { ...baseResult(command, root, task), ...result };

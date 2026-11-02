@@ -14,5 +14,5 @@ module.exports = contract.createProcessCommandAdapter({
   executionMode: 'handoff',
   executionModes: ['handoff', 'process'],
   command: (input) => input.command || null,
-  detection: { detectorId: 'executable:cline', executableCandidates: ['cline'] },
+  detection: { detectorId: 'executable:cline', executableCandidates: ['cline'] }
 });

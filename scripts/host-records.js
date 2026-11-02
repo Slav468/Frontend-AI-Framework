@@ -23,15 +23,15 @@ const RECORDS = {
   'agent-registry': {
     dir: 'config',
     file: 'agent-registry-v1.json',
-    description: 'which agents exist in this project',
+    description: 'which agents exist in this project'
   },
   'agent-selection': {
     dir: 'config',
     file: 'agent-selection-v1.json',
-    description: 'how an agent is chosen among several',
+    description: 'how an agent is chosen among several'
   },
   'adr-index': { dir: 'docs', file: 'adr/README.md', description: 'the ADR index' },
-  gaps: { dir: 'docs', file: 'gaps.md', description: 'the project gap log' },
+  gaps: { dir: 'docs', file: 'gaps.md', description: 'the project gap log' }
 };
 
 function record(key) {
@@ -113,5 +113,5 @@ module.exports = {
   exists,
   existsDir,
   readJson,
-  writeJson,
+  writeJson
 };

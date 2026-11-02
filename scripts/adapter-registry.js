@@ -92,7 +92,7 @@ const ADAPTERS = {
     // they are exported globally instead of copied per project.
     skillsSubdir: null,
     layers: { policies: 'rules/policies', commands: 'commands' },
-    skipLayersPerProject: ['skills'],
+    skipLayersPerProject: ['skills']
   },
   claude: {
     id: 'claude',
@@ -103,7 +103,7 @@ const ADAPTERS = {
     runtimeRoot: '.claude/runtime',
     bootstrap: { file: 'CLAUDE.md', dir: '' },
     skillsSubdir: null,
-    layers: { policies: 'rules/policies' },
+    layers: { policies: 'rules/policies' }
   },
   cursor: {
     id: 'cursor',
@@ -123,7 +123,7 @@ const ADAPTERS = {
     // format by export-to-cursor.js (project install → <project>/.cursor/skills,
     // global install → ~/.cursor/skills) — the same "skip the raw layer,
     // export natively" contract Cline has.
-    skipLayersPerProject: ['skills'],
+    skipLayersPerProject: ['skills']
   },
   gemini: {
     id: 'gemini',
@@ -134,7 +134,7 @@ const ADAPTERS = {
     runtimeRoot: '.gemini/framework/runtime',
     bootstrap: { file: 'GEMINI.md', dir: '' },
     skillsSubdir: null,
-    layers: { policies: 'rules/policies' },
+    layers: { policies: 'rules/policies' }
   },
   codex: {
     id: 'codex',
@@ -145,7 +145,7 @@ const ADAPTERS = {
     runtimeRoot: '.agents/framework/runtime',
     bootstrap: { file: 'AGENTS.md', dir: '' },
     skillsSubdir: null,
-    layers: { policies: 'rules/policies' },
+    layers: { policies: 'rules/policies' }
   },
   copilot: {
     id: 'copilot',
@@ -172,8 +172,8 @@ const ADAPTERS = {
     // the caller's project: the project root and the Copilot home differ.
     bootstrap: { file: 'agents/faif.agent.md', dir: '.github', globalDir: '' },
     skillsSubdir: null,
-    layers: {},
-  },
+    layers: {}
+  }
 };
 
 const ADAPTER_IDS = Object.keys(ADAPTERS);
@@ -193,7 +193,7 @@ function agentsView() {
       env: a.env,
       default: a.default,
       adapterRoot: a.adapterRoot,
-      skillsSubdir: a.skillsSubdir,
+      skillsSubdir: a.skillsSubdir
     };
   }
   return out;
@@ -240,7 +240,7 @@ function e2eSpecsView() {
     out[id] = {
       name: ADAPTERS[id].name,
       env: ADAPTERS[id].env,
-      adapterRoot: ADAPTERS[id].adapterRoot,
+      adapterRoot: ADAPTERS[id].adapterRoot
     };
   }
   return out;
@@ -277,5 +277,5 @@ module.exports = {
   adapterRootsView,
   e2eSpecsView,
   layersView,
-  skipLayersPerProject,
+  skipLayersPerProject
 };

@@ -43,38 +43,38 @@ const QUESTIONS = [
   {
     key: 'Framework',
     label: 'Фреймворк (React | Vue | Next.js | Svelte | vanilla)',
-    hint: 'e.g. Next.js App Router / Vite + React / Vue',
+    hint: 'e.g. Next.js App Router / Vite + React / Vue'
   },
   {
     key: 'Language',
     label: 'Язык (TypeScript strict | TypeScript | JavaScript)',
-    hint: 'e.g. TypeScript (strict)',
+    hint: 'e.g. TypeScript (strict)'
   },
   {
     key: 'Styling',
     label: 'Стилизация (Tailwind | CSS Modules | SCSS | plain CSS)',
-    hint: 'e.g. Tailwind + CSS Modules',
+    hint: 'e.g. Tailwind + CSS Modules'
   },
   {
     key: 'State',
     label: 'Управление состоянием (локальное | Zustand | Redux | TanStack Query | none)',
-    hint: 'e.g. TanStack Query + Zustand',
+    hint: 'e.g. TanStack Query + Zustand'
   },
   {
     key: 'Testing',
     label: 'Тестирование (Vitest | Jest | Playwright | none)',
-    hint: 'e.g. Vitest + Testing Library',
+    hint: 'e.g. Vitest + Testing Library'
   },
   {
     key: 'Package manager',
     label: 'Пакетный менеджер (npm | yarn | pnpm | bun)',
-    hint: 'e.g. pnpm',
+    hint: 'e.g. pnpm'
   },
   {
     key: 'Versions policy',
     label: 'Политика версий (follow package.json | pinned by user | latest stable)',
-    hint: 'e.g. follow package.json / pinned by user: <pkg>@<version> / latest stable',
-  },
+    hint: 'e.g. follow package.json / pinned by user: <pkg>@<version> / latest stable'
+  }
 ];
 
 // ── stack.md update ─────────────────────────────────────────────────────────
@@ -159,7 +159,7 @@ async function run() {
                 q.hint +
                 ') [' +
                 (existing.includes(q.key) ? 'update' : 'set') +
-                ']: ',
+                ']: '
             )
           ).trim();
         } catch (err) {
@@ -200,7 +200,7 @@ module.exports = {
   run: run,
   updateStackLine: updateStackLine,
   ensureStackFile: ensureStackFile,
-  summary: summary,
+  summary: summary
 };
 
 if (require.main === module) {

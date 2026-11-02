@@ -53,7 +53,7 @@ function buildDelta(fmName, fmDesc, fmTags, rel) {
     '## Done-when',
     '',
     ...cat.done.map((d) => `- ${d}`),
-    '',
+    ''
   ];
   return [...fm, '', ...body].join('\n');
 }

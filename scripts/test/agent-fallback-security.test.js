@@ -49,7 +49,7 @@ function makeProject() {
   fs.writeFileSync(
     path.join(root, 'package.json'),
     JSON.stringify({ name: 'fixture', private: true }),
-    'utf8',
+    'utf8'
   );
   return root;
 }
@@ -62,16 +62,16 @@ function recordingAgent(root) {
   const argvFile = path.join(root, 'argv.txt');
   const marker = path.join(root, 'AGENT-RAN.txt');
   const script = [
-    "const fs=require('fs');",
+    'const fs=require(\'fs\');',
     'fs.writeFileSync(process.env.FAIF_ARGV_FILE, JSON.stringify(process.argv.slice(1)));',
-    "fs.writeFileSync(process.env.FAIF_MARKER, 'ran');",
-    'process.exit(0);',
+    'fs.writeFileSync(process.env.FAIF_MARKER, \'ran\');',
+    'process.exit(0);'
   ].join('');
   return {
     argvFile,
     marker,
     command: `"${NODE}" -e "${script.replace(/"/g, '\\"')}" "{task}" "{handoff}"`,
-    env: { ...process.env, FAIF_ARGV_FILE: argvFile, FAIF_MARKER: marker },
+    env: { ...process.env, FAIF_ARGV_FILE: argvFile, FAIF_MARKER: marker }
   };
 }
 
@@ -84,7 +84,7 @@ function runFallback(root, task, handoff, command) {
     'primary-command-that-failed',
     [{ id: 'secondary-agent', command: command || agent.command }],
     handoff,
-    (file, args, options) => spawnSync(file, args, { ...options, env: agent.env }),
+    (file, args, options) => spawnSync(file, args, { ...options, env: agent.env })
   );
   const received = fs.existsSync(agent.argvFile)
     ? JSON.parse(fs.readFileSync(agent.argvFile, 'utf8'))
@@ -116,13 +116,13 @@ test('S2: execute() hands the spawn a program plus argv, and no shell option', (
     (file, args, options) => {
       captured = { file, args, options };
       return { status: 0, stdout: '', stderr: '' };
-    },
+    }
   );
   assert.equal(result.status, 'PASS');
   assert.equal(
     typeof captured.file,
     'string',
-    'the spawn must receive a program, not a command string',
+    'the spawn must receive a program, not a command string'
   );
   assert.ok(Array.isArray(captured.args), 'arguments must arrive as an argv array');
   assert.equal(captured.options.shell, undefined, 'no shell flag may be set');
@@ -149,36 +149,36 @@ test('S4/S5: shell metacharacters in task and handoff are inert', () => {
     'Fix a `touch PWNED.txt` bug',
     'Fix a $(touch PWNED.txt) bug',
     'Fix a && touch PWNED.txt bug',
-    'Fix a || touch PWNED.txt bug',
+    'Fix a || touch PWNED.txt bug'
   ];
   for (const payload of payloads) {
     const { result, received, marker, root } = runFallback(
       makeProject(),
       payload,
-      'handoff; touch PWNED2.txt',
+      'handoff; touch PWNED2.txt'
     );
     assert.equal(
       result.status,
       'PASS',
-      `agent must still run for payload ${JSON.stringify(payload)}`,
+      `agent must still run for payload ${JSON.stringify(payload)}`
     );
     // The decisive assertions: the agent ran, and nothing else did.
     assert.equal(fs.existsSync(marker), true, 'the agent itself must have run');
     assert.equal(
       fs.existsSync(path.join(root, 'PWNED.txt')),
       false,
-      `payload ${JSON.stringify(payload)} must not execute a second command`,
+      `payload ${JSON.stringify(payload)} must not execute a second command`
     );
     assert.equal(
       fs.existsSync(path.join(root, 'PWNED2.txt')),
       false,
-      'handoff metacharacters must not execute a second command',
+      'handoff metacharacters must not execute a second command'
     );
     // The payload arrives verbatim, as a single argument — not split, not eaten.
     assert.deepEqual(
       received,
       [payload, 'handoff; touch PWNED2.txt'],
-      `payload ${JSON.stringify(payload)} must survive intact as one argument`,
+      `payload ${JSON.stringify(payload)} must survive intact as one argument`
     );
   }
 });
@@ -190,7 +190,7 @@ test('S4b: quotes and spaces in a task never word-split or reach a shell', () =>
   // and the host-agent adapter all render through the same tokenizer. The
   // security property under test is the one that matters: the value stays a
   // single argument and no shell ever sees it.
-  const cases = ['Fix the "login" button', 'Fix a button with spaces', "Fix 'single quoted' text"];
+  const cases = ['Fix the "login" button', 'Fix a button with spaces', 'Fix \'single quoted\' text'];
   for (const task of cases) {
     const { result, received } = runFallback(makeProject(), task, 'handoff');
     assert.equal(result.status, 'PASS', `case ${JSON.stringify(task)} must still pass`);
@@ -200,7 +200,7 @@ test('S4b: quotes and spaces in a task never word-split or reach a shell', () =>
     assert.equal(received[1], 'handoff');
     assert.ok(
       received[0].includes('Fix'),
-      `case ${JSON.stringify(task)} must survive as one argument`,
+      `case ${JSON.stringify(task)} must survive as one argument`
     );
   }
 });
@@ -224,21 +224,21 @@ test('S4c: a quote that tries to break out fails closed instead of splitting', (
     assert.match(
       refused.message,
       /UNSAFE_COMMAND_SYNTAX/,
-      'a quote-breakout payload must be refused by the tokenizer',
+      'a quote-breakout payload must be refused by the tokenizer'
     );
   } else {
     assert.equal(outcome.result.status, 'PASS');
     assert.equal(
       fs.existsSync(path.join(root, 'PWNED.txt')),
       false,
-      'a quote-breakout payload must not execute a second command',
+      'a quote-breakout payload must not execute a second command'
     );
     assert.equal(fs.existsSync(outcome.marker), true, 'the agent itself must have run');
   }
   assert.equal(
     fs.existsSync(path.join(root, 'PWNED.txt')),
     false,
-    'no second process may run under any outcome',
+    'no second process may run under any outcome'
   );
 });
 
@@ -256,9 +256,9 @@ test('S6: a command template with an unquoted metacharacter fails closed', () =>
         () => {
           spawned = true;
           return { status: 0 };
-        },
+        }
       ),
-    /UNSAFE_COMMAND_SYNTAX/,
+    /UNSAFE_COMMAND_SYNTAX/
   );
   assert.equal(spawned, false, 'nothing may be spawned when the command is rejected');
 });
@@ -271,7 +271,7 @@ test('S7: Windows resolution routes a .cmd agent through ComSpec and keeps argv'
   assert.deepEqual(
     plan.args,
     ['/d', '/c', 'C:\\tools\\faif-agent.cmd', '-p', 'a b'],
-    'arguments must stay separate argv entries across the ComSpec hop',
+    'arguments must stay separate argv entries across the ComSpec hop'
   );
   // A real .exe needs no hop and must not gain one.
   const direct = resolveSpawn('C:\\tools\\faif-agent.exe', ['-p', 'a b'], WINDOWS);
@@ -286,13 +286,13 @@ test('S7b: a metacharacter payload survives the Windows spawn plan as one argume
   const invocation = fallback.buildInvocation(
     { command: 'C:\\tools\\faif-agent.cmd -p "{task}"' },
     'task; rm -rf /',
-    '',
+    ''
   );
   if (process.platform === 'win32') {
     assert.equal(
       path.extname(invocation.file).toLowerCase() === '.cmd',
       false,
-      'a .cmd program must be resolved away, never spawned directly',
+      'a .cmd program must be resolved away, never spawned directly'
     );
   } else {
     // resolveSpawn is a deliberate no-op off Windows (secure-command.js): there
@@ -306,12 +306,12 @@ test('S7b: a metacharacter payload survives the Windows spawn plan as one argume
     assert.equal(
       invocation.file,
       'C:\\tools\\faif-agent.cmd',
-      'off Windows the program is spawned exactly as given',
+      'off Windows the program is spawned exactly as given'
     );
   }
   assert.ok(
     invocation.args.includes('task; rm -rf /'),
-    'the metacharacter payload must survive as one literal argument',
+    'the metacharacter payload must survive as one literal argument'
   );
 });
 
@@ -329,7 +329,7 @@ test('S8: the public result contract is unchanged', () => {
     'failed',
     [{ id: 'secondary-agent', command: `"${NODE}" -e "process.exit(3)"` }],
     '',
-    () => ({ status: 3, stdout: 'out', stderr: 'err' }),
+    () => ({ status: 3, stdout: 'out', stderr: 'err' })
   );
   assert.equal(result.schemaVersion, 1);
   assert.equal(result.status, 'FAIL', 'a non-zero exit is still FAIL');
@@ -341,6 +341,6 @@ test('S8: the public result contract is unchanged', () => {
   assert.equal(
     typeof result.command,
     'string',
-    'the rendered command is still reported as evidence',
+    'the rendered command is still reported as evidence'
   );
 });

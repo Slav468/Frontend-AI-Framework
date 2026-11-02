@@ -33,8 +33,8 @@ const validationOutcomeAttribution = (() => {
   const CONFIG = JSON.parse(
     fs.readFileSync(
       path.join(__dirname, '..', 'config', 'validation-outcome-attribution-v2.json'),
-      'utf8',
-    ),
+      'utf8'
+    )
   );
   function file(p) {
     return path.join(p, CONFIG.root, CONFIG.historyFile);
@@ -88,7 +88,7 @@ const validationOutcomeAttribution = (() => {
         passes: 0,
         testAdded: 0,
         prevented: 0,
-        reoccurred: 0,
+        reoccurred: 0
       };
       r.observations++;
       if (e.outcome === 'CAUGHT') r.caught++;
@@ -106,7 +106,7 @@ const validationOutcomeAttribution = (() => {
       effectiveness:
         r.prevented + r.reoccurred
           ? Number((r.prevented / (r.prevented + r.reoccurred)).toFixed(3))
-          : null,
+          : null
     }));
   }
   function validate(project) {
@@ -133,12 +133,12 @@ const validationOutcomeAttribution = (() => {
       observationsOnDisk: onDisk,
       unreadableRecords: unreadable,
       windowed: onDisk > rows.length,
-      problems: p,
+      problems: p
     };
   }
   function main(a) {
     const p = path.resolve(
-      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd(),
+      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd()
     );
     if (a[0] === 'record') {
       const e = {
@@ -148,7 +148,7 @@ const validationOutcomeAttribution = (() => {
           .filter(Boolean),
         outcome: a.find((x) => x.startsWith('--outcome='))?.slice(10) || 'PASS',
         testAdded: a.includes('--test-added'),
-        regressionOutcome: a.find((x) => x.startsWith('--regression-outcome='))?.slice(21),
+        regressionOutcome: a.find((x) => x.startsWith('--regression-outcome='))?.slice(21)
       };
       console.log(JSON.stringify(record(p, e), null, 2));
       return;
@@ -165,11 +165,11 @@ const validationOutcomeAttribution = (() => {
           schemaVersion: 1,
           engine: CONFIG.engine,
           history: read(p).length,
-          byFingerprint: aggregate(p),
+          byFingerprint: aggregate(p)
         },
         null,
-        2,
-      ),
+        2
+      )
     );
   }
   return { main, record, read, aggregate, validate };
@@ -193,28 +193,28 @@ const testEffectiveness = (() => {
             ? r.effectiveness >= 0.5
               ? 'EFFECTIVE'
               : 'INEFFECTIVE'
-            : 'INSUFFICIENT_EVIDENCE',
+            : 'INSUFFICIENT_EVIDENCE'
       })),
       summary: {
         testsObserved: rows.length,
-        effective: rows.filter((r) => r.status === 'EFFECTIVE').length,
-      },
+        effective: rows.filter((r) => r.status === 'EFFECTIVE').length
+      }
     };
   }
   function validate(project) {
     const r = build(project);
     return {
       status: r.items.every(
-        (x) => x.effectiveness === null || (x.effectiveness >= 0 && x.effectiveness <= 1),
+        (x) => x.effectiveness === null || (x.effectiveness >= 0 && x.effectiveness <= 1)
       )
         ? 'PASS'
         : 'FAIL',
-      problems: [],
+      problems: []
     };
   }
   function main(a) {
     const p = path.resolve(
-        (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd(),
+        (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd()
       ),
       r = build(p);
     if (a.includes('--validate')) console.log(JSON.stringify(validate(p), null, 2));
@@ -229,7 +229,7 @@ const causalEvidenceGraph = (() => {
   // Builds an auditable, bounded graph from runtime events and project evidence.
   // Edges describe observed sequence/association only; they are never proof of causality.
   const CONFIG = JSON.parse(
-    fs.readFileSync(path.join(__dirname, '..', 'config', 'causal-evidence-v2.json'), 'utf8'),
+    fs.readFileSync(path.join(__dirname, '..', 'config', 'causal-evidence-v2.json'), 'utf8')
   );
   function hash(s) {
     return crypto.createHash('sha256').update(String(s)).digest('hex').slice(0, 12);
@@ -309,8 +309,8 @@ const causalEvidenceGraph = (() => {
       addNode(
         node(vid, 'validation', `verification attempt ${a.attempt}`, {
           status: a.verification?.status,
-          evidenceQuality: a.evidenceQuality,
-        }),
+          evidenceQuality: a.evidenceQuality
+        })
       );
       if (taskId) addEdge(taskId, vid, 'validated-by');
       for (const file of changed) addEdge(`change:${hash(file)}`, vid, 'validated');
@@ -320,8 +320,8 @@ const causalEvidenceGraph = (() => {
       const id = `test:candidates:${hash(state.task || 'task')}`;
       addNode(
         node(id, 'test', `${synth.candidates} regression test candidate(s)`, {
-          candidates: synth.candidates,
-        }),
+          candidates: synth.candidates
+        })
       );
       if (taskId) addEdge(taskId, id, 'suggested-test');
     }
@@ -331,8 +331,8 @@ const causalEvidenceGraph = (() => {
       addNode(
         node(id, 'regression', `${regression.recurring} recurring regression finding(s)`, {
           recurring: regression.recurring,
-          profiles: regression.targetedProfiles || [],
-        }),
+          profiles: regression.targetedProfiles || []
+        })
       );
       if (taskId) addEdge(taskId, id, 'associated-regression', 'associated');
     }
@@ -361,8 +361,8 @@ const causalEvidenceGraph = (() => {
         validations: [...nodes.values()].filter((n) => n.type === 'validation').length,
         regressions: [...nodes.values()].filter((n) => n.type === 'regression').length,
         tests: [...nodes.values()].filter((n) => n.type === 'test').length,
-        preventions: [...nodes.values()].filter((n) => n.type === 'prevention').length,
-      },
+        preventions: [...nodes.values()].filter((n) => n.type === 'prevention').length
+      }
     };
   }
   function save(project, report) {
@@ -398,12 +398,12 @@ const causalEvidenceGraph = (() => {
       eventLimit: CONFIG.eventLimit,
       unreadableRecords: unreadable,
       windowed: onDisk > rows.length,
-      problems,
+      problems
     };
   }
   function main(args) {
     const project = path.resolve(
-      (args.find((a) => a.startsWith('--project=')) || '').slice(10) || process.cwd(),
+      (args.find((a) => a.startsWith('--project=')) || '').slice(10) || process.cwd()
     );
     const r = (() => {
       try {
@@ -431,7 +431,7 @@ const adaptiveValidation = (() => {
   // Learns which targeted profiles correlate with caught regressions. Recommendations only.
   const ROOT = path.resolve(__dirname, '..');
   const CONFIG = JSON.parse(
-    fs.readFileSync(path.join(ROOT, 'config', 'adaptive-validation-v2.json'), 'utf8'),
+    fs.readFileSync(path.join(ROOT, 'config', 'adaptive-validation-v2.json'), 'utf8')
   );
 
   function rootDir(project) {
@@ -478,7 +478,7 @@ const adaptiveValidation = (() => {
     fs.mkdirSync(rootDir(project), { recursive: true });
     fs.appendFileSync(
       historyFile(project),
-      JSON.stringify({ at: new Date().toISOString(), ...event }) + '\n',
+      JSON.stringify({ at: new Date().toISOString(), ...event }) + '\n'
     );
   }
   function aggregate(history) {
@@ -495,7 +495,7 @@ const adaptiveValidation = (() => {
     return [...map.values()].map((r) => ({
       ...r,
       catchRate: Number((r.caught / Math.max(1, r.caught + r.missed)).toFixed(3)),
-      confidence: r.observations >= CONFIG.minObservations ? 'observed' : 'insufficient',
+      confidence: r.observations >= CONFIG.minObservations ? 'observed' : 'insufficient'
     }));
   }
   function recommend(project, profiles = []) {
@@ -509,19 +509,19 @@ const adaptiveValidation = (() => {
           missed: 0,
           passes: 0,
           catchRate: 0,
-          confidence: 'insufficient',
-        },
+          confidence: 'insufficient'
+        }
     );
     const recommended = rows
       .filter(
-        (r) => r.observations >= CONFIG.minObservations && r.catchRate >= CONFIG.successThreshold,
+        (r) => r.observations >= CONFIG.minObservations && r.catchRate >= CONFIG.successThreshold
       )
       .sort((a, b) => b.catchRate - a.catchRate)
       .slice(0, CONFIG.maxRecommendedProfiles)
       .map((r) => r.profile);
     const review = rows
       .filter(
-        (r) => r.observations >= CONFIG.minObservations && r.catchRate < CONFIG.failureThreshold,
+        (r) => r.observations >= CONFIG.minObservations && r.catchRate < CONFIG.failureThreshold
       )
       .map((r) => r.profile);
     return { schemaVersion: 1, engine: CONFIG.engine, profiles: rows, recommended, review };
@@ -549,7 +549,7 @@ const adaptiveValidation = (() => {
       observationsOnDisk: onDisk,
       unreadableRecords: unreadable,
       windowed: onDisk > history.length,
-      problems,
+      problems
     };
   }
   function main(args) {
@@ -558,10 +558,10 @@ const adaptiveValidation = (() => {
     const profilesArg = args.find((a) => a.startsWith('--profiles='));
     const profiles = profilesArg
       ? profilesArg
-          .slice(11)
-          .split(',')
-          .map((x) => x.trim())
-          .filter(Boolean)
+        .slice(11)
+        .split(',')
+        .map((x) => x.trim())
+        .filter(Boolean)
       : ['regression'];
     const command = args[0] || 'build';
     if (command === 'record') {
@@ -587,7 +587,7 @@ const validationPortfolio = (() => {
   // FAIF v2.15 — Validation Portfolio Optimization.
   // Selects a bounded advisory portfolio. Required risk/constraint gates are immutable.
   const CONFIG = JSON.parse(
-    fs.readFileSync(path.join(__dirname, '..', 'config', 'validation-portfolio-v2.json'), 'utf8'),
+    fs.readFileSync(path.join(__dirname, '..', 'config', 'validation-portfolio-v2.json'), 'utf8')
   );
   const adaptive = adaptiveValidation;
   const regression = require('./regression').regressionRegistry;
@@ -598,12 +598,12 @@ const validationPortfolio = (() => {
     const reg = regression.buildRegistry(project);
     const requiredGates = unique(required);
     const requiredProfiles = Object.keys(CONFIG.profileGates).filter((p) =>
-      requiredGates.some((g) => CONFIG.profileGates[p].includes(g)),
+      requiredGates.some((g) => CONFIG.profileGates[p].includes(g))
     );
     const candidates = unique([
       ...requiredProfiles,
       ...reg.regressions.filter((r) => r.recurring).flatMap((r) => r.profiles),
-      ...adaptive.recommend(project, reg.summary.targetedProfiles || []).recommended,
+      ...adaptive.recommend(project, reg.summary.targetedProfiles || []).recommended
     ]);
     const history = adaptive.aggregate(adaptive.readHistory(project));
     const score = (p) => {
@@ -612,7 +612,7 @@ const validationPortfolio = (() => {
     };
     const selected = [];
     for (const p of candidates.sort(
-      (a, b) => requiredProfiles.includes(b) - requiredProfiles.includes(a) || score(b) - score(a),
+      (a, b) => requiredProfiles.includes(b) - requiredProfiles.includes(a) || score(b) - score(a)
     )) {
       if (selected.length >= CONFIG.maxProfiles) break;
       selected.push(p);
@@ -621,7 +621,7 @@ const validationPortfolio = (() => {
     for (const gate of requiredGates) {
       if (!gates.includes(gate)) {
         const profile = Object.keys(CONFIG.profileGates).find((p) =>
-          CONFIG.profileGates[p].includes(gate),
+          CONFIG.profileGates[p].includes(gate)
         );
         if (profile && !selected.includes(profile)) selected.unshift(profile);
         gates = unique(selected.flatMap((p) => CONFIG.profileGates[p] || []));
@@ -643,9 +643,9 @@ const validationPortfolio = (() => {
       rationale: boundedSelected.map((profile) => ({
         profile,
         required: requiredProfiles.includes(profile),
-        observedCatchRate: score(profile),
+        observedCatchRate: score(profile)
       })),
-      safety: { requiredGatesPreserved: missingRequired.length === 0, missingRequired },
+      safety: { requiredGatesPreserved: missingRequired.length === 0, missingRequired }
     };
   }
   function validate(project, required = []) {
@@ -657,12 +657,12 @@ const validationPortfolio = (() => {
       status: problems.length ? 'FAIL' : 'PASS',
       selected: r.selected,
       gates: r.gates,
-      problems,
+      problems
     };
   }
   function main(args) {
     const project = path.resolve(
-      (args.find((a) => a.startsWith('--project=')) || '').slice(10) || process.cwd(),
+      (args.find((a) => a.startsWith('--project=')) || '').slice(10) || process.cwd()
     );
     const required = (args.find((a) => a.startsWith('--required='))?.slice(11) || '')
       .split(',')
@@ -688,7 +688,7 @@ const validationPolicyLearning = (() => {
   // explainable validation policies. Recommendations never weaken required validation.
   const ROOT = path.resolve(__dirname, '..');
   const CONFIG = JSON.parse(
-    fs.readFileSync(path.join(ROOT, 'config', 'validation-policy-learning-v2.json'), 'utf8'),
+    fs.readFileSync(path.join(ROOT, 'config', 'validation-policy-learning-v2.json'), 'utf8')
   );
   const registry = require('./regression').regressionRegistry;
 
@@ -713,7 +713,7 @@ const validationPolicyLearning = (() => {
         title: path.basename(file, '.md'),
         frontmatter: {},
         unreadable: true,
-        reason: `read failed (${error.message})`,
+        reason: `read failed (${error.message})`
       };
     }
     const m = t.match(/^---\n([\s\S]*?)\n---(\n|$)/);
@@ -728,7 +728,7 @@ const validationPolicyLearning = (() => {
         title: (t.match(/^#\s+(.+)$/m) || [])[1] || path.basename(file, '.md'),
         frontmatter: {},
         unreadable: true,
-        reason: 'frontmatter is never closed',
+        reason: 'frontmatter is never closed'
       };
     const f = {};
     if (m)
@@ -740,7 +740,7 @@ const validationPolicyLearning = (() => {
       file,
       text: t,
       title: (t.match(/^#\s+(.+)$/m) || [])[1] || path.basename(file, '.md'),
-      frontmatter: f,
+      frontmatter: f
     };
   }
   function decisionRecords(root) {
@@ -762,18 +762,18 @@ const validationPolicyLearning = (() => {
           source: path.relative(root, d.file),
           type: 'decision',
           profiles,
-          reason: `Accepted decision: ${d.title}`,
+          reason: `Accepted decision: ${d.title}`
         });
     }
     for (const r of reg.regressions.filter(
-      (x) => x.recurring && x.occurrences >= CONFIG.minRegressionOccurrences,
+      (x) => x.recurring && x.occurrences >= CONFIG.minRegressionOccurrences
     )) {
       policies.push({
         id: `regression:${r.fingerprint}`,
         source: r.sources.slice(0, 5),
         type: 'recurring-regression',
         profiles: r.targetedValidation.slice(0, CONFIG.maxProfilesPerPolicy),
-        reason: `Recurring regression evidence (${r.occurrences} occurrences): ${r.title}`,
+        reason: `Recurring regression evidence (${r.occurrences} occurrences): ${r.title}`
       });
     }
     const merged = new Map();
@@ -783,7 +783,7 @@ const validationPolicyLearning = (() => {
       if (existing) {
         existing.sources = [
           ...(Array.isArray(existing.sources) ? existing.sources : [existing.sources]),
-          ...(Array.isArray(p.sources) ? p.sources : [p.sources]),
+          ...(Array.isArray(p.sources) ? p.sources : [p.sources])
         ].slice(0, 10);
         existing.reasons = [...(existing.reasons || [existing.reason]), p.reason];
       } else merged.set(key, { ...p, reasons: [p.reason] });
@@ -796,13 +796,13 @@ const validationPolicyLearning = (() => {
       summary: {
         acceptedDecisions: active.filter(
           (d) =>
-            !d.frontmatter.confidence || d.frontmatter.confidence === CONFIG.minDecisionConfidence,
+            !d.frontmatter.confidence || d.frontmatter.confidence === CONFIG.minDecisionConfidence
         ).length,
         recurringRegressions: reg.regressions.filter((x) => x.recurring).length,
         policies: merged.size,
         unreadableDecisionFiles: unreadable.length,
-        unreadableFiles: unreadable.map((x) => path.relative(root, x.file)),
-      },
+        unreadableFiles: unreadable.map((x) => path.relative(root, x.file))
+      }
     };
   }
   function registryProfiles(d) {
@@ -814,7 +814,7 @@ const validationPolicyLearning = (() => {
       state: /state|store|zustand|redux|context|cache/,
       api: /api|fetch|request|endpoint|mutation/,
       ui: /component|button|modal|render|accessib/,
-      styling: /css|scss|style|tailwind|responsive|layout/,
+      styling: /css|scss|style|tailwind|responsive|layout/
     };
     const p = [];
     for (const [k, re] of Object.entries(map)) if (re.test(hay)) p.push(k);
@@ -840,12 +840,12 @@ const validationPolicyLearning = (() => {
       status: problems.length ? 'FAIL' : 'PASS',
       policies: r.policies.length,
       unreadableDecisionFiles: r.summary.unreadableDecisionFiles,
-      problems,
+      problems
     };
   }
   function main(args) {
     const root = path.resolve(
-      (args.find((a) => a.startsWith('--project=')) || '').slice(10) || process.cwd(),
+      (args.find((a) => a.startsWith('--project=')) || '').slice(10) || process.cwd()
     );
     const command = args[0] || 'build';
     const report = build(root);
@@ -876,7 +876,7 @@ const ROUTES = {
   'adaptive:validate:check': (r) => adaptiveValidation.main(['validate', ...r]),
   'validation-policy:build': (r) => validationPolicyLearning.main(['build', ...r]),
   'validation-policy:save': (r) => validationPolicyLearning.main(['build', '--save', ...r]),
-  'validation-policy:validate': (r) => validationPolicyLearning.main(['validate', ...r]),
+  'validation-policy:validate': (r) => validationPolicyLearning.main(['validate', ...r])
 };
 
 function main() {
@@ -885,7 +885,7 @@ function main() {
     console.log(
       'usage: node scripts/validation-intel.js <' +
         Object.keys(ROUTES).join(' | ') +
-        '> [--project=...] [args]',
+        '> [--project=...] [args]'
     );
     process.exit(command ? 0 : 1);
   }
@@ -895,7 +895,7 @@ function main() {
     console.log(
       'usage: node scripts/validation-intel.js <' +
         Object.keys(ROUTES).join(' | ') +
-        '> [--project=...] [args]',
+        '> [--project=...] [args]'
     );
     process.exit(1);
   }
@@ -908,5 +908,5 @@ module.exports = {
   causalEvidenceGraph,
   adaptiveValidation,
   validationPortfolio,
-  validationPolicyLearning,
+  validationPolicyLearning
 };

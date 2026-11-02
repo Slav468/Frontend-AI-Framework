@@ -51,7 +51,7 @@ const GATES = {
   typecheck: 'node noop.js',
   lint: 'node lint.js',
   test: 'node check.js',
-  build: 'node noop.js',
+  build: 'node noop.js'
 };
 
 // Two independent problems at once, so a test can watch one be resolved while
@@ -64,7 +64,7 @@ function makeHost(opts = {}) {
   fs.writeFileSync(path.join(host, 'noop.js'), 'process.exit(0);\n');
   fs.writeFileSync(
     path.join(host, 'check.js'),
-    "const fs=require('fs');process.exit(fs.readFileSync('src/artifact.ts','utf8').trim()==='PASS'?0:1);\n",
+    'const fs=require(\'fs\');process.exit(fs.readFileSync(\'src/artifact.ts\',\'utf8\').trim()===\'PASS\'?0:1);\n'
   );
   // lint.js must exist either way: verification runs the gates in a fixed order
   // and stops at the first failure, so a declared-but-absent script would fail
@@ -78,11 +78,11 @@ function makeHost(opts = {}) {
       {
         name: 'host',
         version: '1.0.0',
-        scripts: { ...GATES },
+        scripts: { ...GATES }
       },
       null,
-      2,
-    ),
+      2
+    )
   );
   git('init');
   git('config', 'user.email', 'faif-rework@example.invalid');
@@ -105,9 +105,9 @@ function agentScript(host, body) {
 }
 
 const FIXES_ARTIFACT = [
-  "const fs=require('fs');",
-  "if(process.argv.find(a=>a.startsWith('--fix='))){fs.writeFileSync('src/artifact.ts','PASS\\n');}",
-  'process.exit(0);',
+  'const fs=require(\'fs\');',
+  'if(process.argv.find(a=>a.startsWith(\'--fix=\'))){fs.writeFileSync(\'src/artifact.ts\',\'PASS\\n\');}',
+  'process.exit(0);'
 ].join('\n');
 
 const FIXES_NOTHING = 'process.exit(0);\n';
@@ -119,7 +119,7 @@ async function runLoop(host, opts = {}) {
     judge: false,
     maxFiles: 12,
     maxAttempts: 3,
-    ...opts.loop,
+    ...opts.loop
   });
 }
 
@@ -138,7 +138,7 @@ test('S1: a verification FAIL yields an identified issue and requests rework', a
   const gate = first.feedback.issues.find((i) => i.checkId === 'test');
   assert.ok(
     gate,
-    `the failing gate must be represented, saw ${JSON.stringify(first.feedback.issues.map((i) => i.checkId))}`,
+    `the failing gate must be represented, saw ${JSON.stringify(first.feedback.issues.map((i) => i.checkId))}`
   );
   assert.match(gate.id, /^E\d{3}$/, 'every issue needs a stable id');
   assert.equal(gate.source, 'verification');
@@ -148,7 +148,7 @@ test('S1: a verification FAIL yields an identified issue and requests rework', a
   assert.ok(first.reworkRequest, 'a rework request was produced');
   assert.ok(
     first.reworkRequest.activeIssues.some((i) => i.id === gate.id),
-    'the failing issue must be sent to the agent as work',
+    'the failing issue must be sent to the agent as work'
   );
 });
 
@@ -158,7 +158,7 @@ test('S2: an issue the agent could not fix stays open under the same id', async 
   const host = makeHost();
   const result = await runLoop(host, {
     agentBody: FIXES_NOTHING,
-    loop: { maxAttempts: 3 },
+    loop: { maxAttempts: 3 }
   });
 
   assert.equal(result.status, 'FAIL');
@@ -166,7 +166,7 @@ test('S2: an issue the agent could not fix stays open under the same id', async 
   for (const row of result.attempts) {
     assert.ok(
       row.feedback.issues.some((i) => i.id === id),
-      'the same defect keeps one id across attempts',
+      'the same defect keeps one id across attempts'
     );
   }
   const last = result.feedback.issues.find((i) => i.id === id);
@@ -175,7 +175,7 @@ test('S2: an issue the agent could not fix stays open under the same id', async 
   assert.equal(
     result.attempts[1].decision.trigger,
     'existing_error_still_active',
-    'a carried issue is reported as still active, not as a new error',
+    'a carried issue is reported as still active, not as a new error'
   );
 });
 
@@ -199,18 +199,18 @@ test('S3: an agent claiming success does not resolve; verification does', async 
   assert.deepEqual(
     events,
     ['DETECTED', 'DISPATCHED', 'RESOLVED'],
-    'a single fix resolves on the next verification, with no intermediate retry',
+    'a single fix resolves on the next verification, with no intermediate retry'
   );
   assert.equal(issue.history.find((h) => h.event === 'DISPATCHED').attempt, 1);
   assert.equal(
     issue.history.find((h) => h.event === 'RESOLVED').attempt,
     2,
-    'only the verifying attempt may resolve an issue',
+    'only the verifying attempt may resolve an issue'
   );
   assert.equal(
     issue.history.filter((h) => h.event === 'RESOLVED').length,
     1,
-    'an issue is never resolved twice',
+    'an issue is never resolved twice'
   );
   assert.equal(result.attempts.length, 2, 'the loop stops as soon as verification is clean');
 });
@@ -235,7 +235,7 @@ test('S4: a resolved issue is absent from the next active rework payload', async
   assert.equal(byId[testId].checkId, 'test');
   assert.ok(
     ['ACTIVE', 'IN_PROGRESS', 'BLOCKED'].includes(byId[policyId].status),
-    'the untouched policy problem is still open',
+    'the untouched policy problem is still open'
   );
 
   // The next dispatch offers the open problem and names -- never re-sends --
@@ -245,11 +245,11 @@ test('S4: a resolved issue is absent from the next active rework payload', async
   assert.ok(request.resolvedIssueIds.includes(testId), 'the resolved issue is named');
   assert.ok(
     !request.activeIssues.some((i) => i.id === testId),
-    'the resolved issue must not be active work',
+    'the resolved issue must not be active work'
   );
   assert.ok(
     request.activeIssues.some((i) => i.id === policyId),
-    'the still-broken issue must still be reported as work',
+    'the still-broken issue must still be reported as work'
   );
 });
 
@@ -277,12 +277,12 @@ test('S5: the agent payload contains active issues only', async () => {
       assert.ok(!active.has(id), `${id} is resolved and must never be active work`);
     }
     const resolvedBlock = row.reworkRequest.instruction.split(
-      'Already resolved by verification',
+      'Already resolved by verification'
     )[0];
     for (const id of row.reworkRequest.resolvedIssueIds) {
       assert.ok(
         !new RegExp('^' + id + ' \\[', 'm').test(resolvedBlock),
-        `${id} must not be presented as a current failure`,
+        `${id} must not be presented as a current failure`
       );
     }
   }
@@ -302,7 +302,7 @@ test('S6: a resolved issue that returns is REGRESSED and keeps its id', async ()
   const detected = feedback.deriveIssues({
     verification: failedRow.verification,
     selfReview: null,
-    judge: failedRow.judge,
+    judge: failedRow.judge
   });
   const again = feedback.reconcile({ previous: result.feedback.issues, detected, attempt: 1 });
   const regressed = again.issues.find((i) => i.id === gate.id);
@@ -312,11 +312,11 @@ test('S6: a resolved issue that returns is REGRESSED and keeps its id', async ()
   // so assert on the gate itself rather than on the total count.
   assert.ok(
     feedback.activeIssues(again.issues).some((i) => i.id === gate.id),
-    'the regressed issue is active work again',
+    'the regressed issue is active work again'
   );
   assert.ok(
     again.issues.some((i) => i.status === 'REGRESSED'),
-    'a returning problem is marked REGRESSED, not silently restarted',
+    'a returning problem is marked REGRESSED, not silently restarted'
   );
 
   const decision = feedback.decide({
@@ -329,7 +329,7 @@ test('S6: a resolved issue that returns is REGRESSED and keeps its id', async ()
     selfReview: null,
     judge: { verdict: 'REWORK' },
     confidenceAccepted: false,
-    hasReworkCommand: true,
+    hasReworkCommand: true
   });
   assert.equal(decision.action, 'REWORK', 'a regression must be reworked');
 });
@@ -340,7 +340,7 @@ test('S7: repeated failure stops at the budget instead of looping', async () => 
   const host = makeHost();
   const result = await runLoop(host, {
     agentBody: FIXES_NOTHING,
-    loop: { maxAttempts: 3 },
+    loop: { maxAttempts: 3 }
   });
 
   assert.equal(result.status, 'FAIL');
@@ -363,13 +363,13 @@ test('S8: the documented CLI/API contract is preserved', async () => {
   const result = await runLoop(host, { loop: { maxAttempts: 2 } });
   assert.ok(
     ['PASS', 'FAIL', 'REWORK_REQUIRED'].includes(result.status),
-    `unexpected status vocabulary: ${result.status}`,
+    `unexpected status vocabulary: ${result.status}`
   );
   assert.ok(Array.isArray(result.attempts));
   assert.ok(result.attempts.every((row) => typeof row.attempt === 'number' && row.verification));
   assert.ok(
     result.attempts.every((row) => row.judge && typeof row.judge.verdict === 'string'),
-    'the original per-attempt judge field is still present',
+    'the original per-attempt judge field is still present'
   );
 
   // No rework command => REWORK_REQUIRED, exactly as before.
@@ -381,12 +381,12 @@ test('S8: the documented CLI/API contract is preserved', async () => {
   // {task} substitutes and reaches the agent verbatim.
   const capture = path.join(bare, 'capture.js');
   const sink = path.join(bare, 'captured.txt');
-  fs.writeFileSync(capture, "require('fs').writeFileSync(process.argv[2],process.argv[3]);\n");
+  fs.writeFileSync(capture, 'require(\'fs\').writeFileSync(process.argv[2],process.argv[3]);\n');
   const built = await loop.run(bare, TASK, {
     reworkCommand: `${quote(process.execPath)} ${quote(capture)} ${quote(sink)} "{task}"`,
     judge: false,
     maxFiles: 12,
-    maxAttempts: 2,
+    maxAttempts: 2
   });
 
   const command = built.attempts[0].rework.command;
@@ -420,7 +420,7 @@ test('S8: the documented CLI/API contract is preserved', async () => {
   assert.deepEqual(
     Object.keys(payload).sort(),
     ['attempt', 'feedback', 'judge', 'verification'],
-    '{evidence} keeps its original keys and gains only the canonical feedback',
+    '{evidence} keeps its original keys and gains only the canonical feedback'
   );
   assert.ok(payload.verification, '{evidence} still carries the verification record');
   assert.equal(payload.judge.verdict, 'REWORK', 'and the judge record');
@@ -437,7 +437,7 @@ test('S9: the standalone path uses the canonical module, not a private copy', ()
   assert.match(
     source,
     /require\(['"]\.\/feedback-lifecycle['"]\)/,
-    'the loop must delegate to the canonical lifecycle',
+    'the loop must delegate to the canonical lifecycle'
   );
   for (const forbidden of [
     /function\s+fingerprint/,
@@ -445,21 +445,21 @@ test('S9: the standalone path uses the canonical module, not a private copy', ()
     /sha256/,
     /'RESOLVED'|"RESOLVED"/,
     /'REGRESSED'|"REGRESSED"/,
-    /'IN_PROGRESS'|"IN_PROGRESS"/,
+    /'IN_PROGRESS'|"IN_PROGRESS"/
   ]) {
     assert.ok(
       !forbidden.test(source),
-      `rework-loop.js must not re-implement lifecycle logic (matched ${forbidden})`,
+      `rework-loop.js must not re-implement lifecycle logic (matched ${forbidden})`
     );
   }
   // The pre-existing inline acceptance test is gone; the decision is the module's.
   assert.ok(
     !/verification\.status==='PASS' && row\.judge\.verdict==='PASS'/.test(source),
-    'the old inline acceptance test must be gone',
+    'the old inline acceptance test must be gone'
   );
   assert.ok(
     !/if\(attempt===maxAttempts\)/.test(source),
-    'max-attempt handling must come from the canonical policy',
+    'max-attempt handling must come from the canonical policy'
   );
 });
 
@@ -475,7 +475,7 @@ test('S9: the standalone decisions equal the canonical decisions for the same ev
     const detected = feedback.deriveIssues({
       verification: row.verification,
       selfReview: null,
-      judge: row.judge,
+      judge: row.judge
     });
     const reconciled = feedback.reconcile({ previous, detected, attempt: row.attempt });
     const blocking = feedback.blockingIssues(reconciled.issues);
@@ -489,7 +489,7 @@ test('S9: the standalone decisions equal the canonical decisions for the same ev
       selfReview: null,
       judge: row.judge,
       confidenceAccepted: true,
-      hasReworkCommand: true,
+      hasReworkCommand: true
     });
 
     // Compare the contract, not the formatting.
@@ -498,17 +498,17 @@ test('S9: the standalone decisions equal the canonical decisions for the same ev
     assert.deepEqual(
       row.decision.issues,
       decision.issues,
-      `same issue ids (attempt ${row.attempt})`,
+      `same issue ids (attempt ${row.attempt})`
     );
     assert.deepEqual(
       row.feedback.issues.map((i) => i.id),
       reconciled.issues.map((i) => i.id),
-      `same identity from the same evidence (attempt ${row.attempt})`,
+      `same identity from the same evidence (attempt ${row.attempt})`
     );
     assert.deepEqual(
       row.feedback.activeIssueIds,
       feedback.activeIssues(reconciled.issues).map((i) => i.id),
-      `same active set (attempt ${row.attempt})`,
+      `same active set (attempt ${row.attempt})`
     );
 
     // Reproduce the loop's post-decision transitions, then require the same
@@ -526,7 +526,7 @@ test('S9: the standalone decisions equal the canonical decisions for the same ev
     assert.deepEqual(
       row.feedback.issues.map((i) => i.status),
       expected.map((i) => i.status),
-      `same lifecycle status (attempt ${row.attempt})`,
+      `same lifecycle status (attempt ${row.attempt})`
     );
 
     previous = expected;

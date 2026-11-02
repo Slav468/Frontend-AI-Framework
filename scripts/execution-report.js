@@ -41,7 +41,7 @@ function build(project, runId) {
     '## Integrity',
     `- State/events manifest check: **${i.status}**`,
     i.problems?.length ? `- Problems: ${i.problems.join('; ')}` : '- Problems: none',
-    '',
+    ''
   ];
   return lines.join('\n');
 }
@@ -49,7 +49,7 @@ function main() {
   const project = arg('--project', process.cwd());
   const out = arg(
     '--output',
-    path.join(path.resolve(project), '.faif', `execution-report-${arg('--run-id') || 'latest'}.md`),
+    path.join(path.resolve(project), '.faif', `execution-report-${arg('--run-id') || 'latest'}.md`)
   );
   const report = build(project, arg('--run-id'));
   fs.mkdirSync(path.dirname(out), { recursive: true });

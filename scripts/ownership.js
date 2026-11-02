@@ -34,7 +34,7 @@ const HASH_LENGTH = 16;
 const STATES = {
   UNCHANGED: 'UNCHANGED',
   MODIFIED: 'MODIFIED',
-  UNKNOWN: 'UNKNOWN',
+  UNKNOWN: 'UNKNOWN'
 };
 
 function hashContent(text) {
@@ -97,7 +97,7 @@ function writeManifest(file, data) {
   fs.writeFileSync(
     file,
     JSON.stringify({ manifestVersion: MANIFEST_VERSION, ...data }, null, 2) + '\n',
-    'utf8',
+    'utf8'
   );
   return file;
 }
@@ -131,5 +131,5 @@ module.exports = {
   hashTree,
   readManifest,
   writeManifest,
-  classify,
+  classify
 };

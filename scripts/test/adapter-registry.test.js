@@ -40,7 +40,7 @@ const EXPECTED = {
     adapterRoot: '.cline',
     runtimeRoot: '.cline/runtime',
     file: '00-faif-runtime.md',
-    dir: '.cline/rules',
+    dir: '.cline/rules'
   },
   claude: {
     name: 'Claude Code',
@@ -48,7 +48,7 @@ const EXPECTED = {
     adapterRoot: '.claude',
     runtimeRoot: '.claude/runtime',
     file: 'CLAUDE.md',
-    dir: '',
+    dir: ''
   },
   cursor: {
     name: 'Cursor',
@@ -56,7 +56,7 @@ const EXPECTED = {
     adapterRoot: '.cursor',
     runtimeRoot: '.cursor/runtime',
     file: '00-faif-runtime.mdc',
-    dir: '.cursor/rules',
+    dir: '.cursor/rules'
   },
   gemini: {
     name: 'Gemini CLI',
@@ -64,7 +64,7 @@ const EXPECTED = {
     adapterRoot: '.gemini/framework',
     runtimeRoot: '.gemini/framework/runtime',
     file: 'GEMINI.md',
-    dir: '',
+    dir: ''
   },
   codex: {
     name: 'Codex CLI',
@@ -72,7 +72,7 @@ const EXPECTED = {
     adapterRoot: '.agents/framework',
     runtimeRoot: '.agents/framework/runtime',
     file: 'AGENTS.md',
-    dir: '',
+    dir: ''
   },
   copilot: {
     name: 'GitHub Copilot',
@@ -80,15 +80,15 @@ const EXPECTED = {
     adapterRoot: '.github',
     runtimeRoot: '.github/runtime',
     file: 'agents/faif.agent.md',
-    dir: '.github',
-  },
+    dir: '.github'
+  }
 };
 
 test('R1: every adapter is registered with a complete descriptor', () => {
   assert.deepEqual(
     [...registry.ADAPTER_IDS].sort(),
     [...EXPECTED_IDS].sort(),
-    'the adapter set must not change silently',
+    'the adapter set must not change silently'
   );
   for (const id of registry.ADAPTER_IDS) {
     const a = registry.get(id);
@@ -101,7 +101,7 @@ test('R1: every adapter is registered with a complete descriptor', () => {
       'adapterRoot',
       'runtimeRoot',
       'bootstrap',
-      'layers',
+      'layers'
     ]) {
       assert.ok(a[field] !== undefined, `${id}: ${field} is required`);
     }
@@ -131,7 +131,7 @@ test('R2: the pre-consolidation identity of every adapter is preserved', () => {
   assert.equal(
     registry.get('copilot').bootstrap.globalDir,
     '',
-    'copilot keeps its globalDir contract',
+    'copilot keeps its globalDir contract'
   );
   // Cline is the one adapter that must not copy skills per project.
   assert.deepEqual(registry.skipLayersPerProject('cline'), ['skills']);
@@ -155,7 +155,7 @@ test('R3: every consumer is a derived view, not a restated table', () => {
     assert.equal(
       adapterRuntime.DEFAULT_ROOTS[id],
       want.runtimeRoot,
-      `${id}: adapter-runtime runtime root`,
+      `${id}: adapter-runtime runtime root`
     );
   }
 
@@ -165,16 +165,16 @@ test('R3: every consumer is a derived view, not a restated table', () => {
     [
       'adapter-runtime.js',
       /const (LABELS|DEFAULT_ROOTS|SPECS) = \{/,
-      'adapter identity must not be a literal table',
+      'adapter identity must not be a literal table'
     ],
-    ['doctor.js', /ADAPTER_ROOTS = \[/, 'ADAPTER_ROOTS must not be a literal list'],
+    ['doctor.js', /ADAPTER_ROOTS = \[/, 'ADAPTER_ROOTS must not be a literal list']
   ]) {
     const src = fs.readFileSync(path.join(SCRIPTS, file), 'utf8');
     assert.doesNotMatch(src, pattern, `${file}: ${why}`);
     assert.match(
       src,
       /require\(["']\.\/adapter-registry["']\)/,
-      `${file} must read the canonical registry`,
+      `${file} must read the canonical registry`
     );
   }
 
@@ -193,7 +193,7 @@ test('R4: config/agents/<id>.config.json agrees with the registry', () => {
     assert.equal(
       cfg.agentSettings.nativeConfigDir,
       registry.get(id).adapterRoot,
-      `${id}: nativeConfigDir has drifted from the canonical adapterRoot`,
+      `${id}: nativeConfigDir has drifted from the canonical adapterRoot`
     );
   }
 });
@@ -209,7 +209,7 @@ test('R5: installer layer overrides name a real destination and a real layer', (
     declared
       .split(',')
       .map((s) => s.trim().replace(/^"|"$/g, ''))
-      .filter(Boolean),
+      .filter(Boolean)
   );
 
   for (const id of registry.ADAPTER_IDS) {
@@ -217,11 +217,11 @@ test('R5: installer layer overrides name a real destination and a real layer', (
       assert.ok(known.has(layer), `${id}: override targets an unknown layer "${layer}"`);
       assert.ok(
         !path.isAbsolute(dest),
-        `${id}: override destination for ${layer} must stay relative`,
+        `${id}: override destination for ${layer} must stay relative`
       );
       assert.ok(
         !dest.includes('..'),
-        `${id}: override destination for ${layer} must not escape the adapter root`,
+        `${id}: override destination for ${layer} must not escape the adapter root`
       );
     }
   }
@@ -232,14 +232,14 @@ test('R5: installer layer overrides name a real destination and a real layer', (
   assert.equal(
     fs.existsSync(path.join(ROOT, 'prompts', 'commands')),
     false,
-    'prompts/commands must not reappear',
+    'prompts/commands must not reappear'
   );
   // The canonical command layer itself must exist and be non-empty.
   const cmdDir = path.join(ROOT, 'commands');
   assert.ok(fs.existsSync(cmdDir), 'commands/ must exist');
   assert.ok(
     fs.readdirSync(cmdDir).filter((f) => f.endsWith('.md')).length > 0,
-    'commands/ must contain commands',
+    'commands/ must contain commands'
   );
 });
 
@@ -255,14 +255,14 @@ test('R6: the registry holds no per-host or per-run state', () => {
     'tmp',
     'runid',
     'state',
-    'candidates',
+    'candidates'
   ];
   for (const id of registry.ADAPTER_IDS) {
     for (const key of Object.keys(registry.get(id))) {
       for (const bad of forbidden) {
         assert.ok(
           !key.toLowerCase().includes(bad),
-          `${id}: registry must not carry ${bad} state (${key})`,
+          `${id}: registry must not carry ${bad} state (${key})`
         );
       }
     }
@@ -274,7 +274,7 @@ test('R7: the E2E harness has no private adapter table', () => {
   assert.doesNotMatch(
     src,
     /const ADAPTER_SPECS = \{/,
-    'the harness must not declare its own adapter table',
+    'the harness must not declare its own adapter table'
   );
   assert.match(src, /adapter-registry\.js/, 'the harness must read the canonical registry');
   // The registry is probed in a child process on purpose: a direct require would
@@ -282,7 +282,7 @@ test('R7: the E2E harness has no private adapter table', () => {
   assert.match(
     src,
     /spawnSync\(process\.execPath/,
-    'the registry probe must run in a child process',
+    'the registry probe must run in a child process'
   );
   assert.match(src, /readAdapterSpecsFromRegistry/, 'the probe helper must be used');
 });

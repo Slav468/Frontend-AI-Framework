@@ -40,7 +40,7 @@ const flags = {
   prune: argv.includes('--prune'),
   // --tier <t> or --tier=<t>; explicit only when the user passed the flag.
   tierExplicit: false,
-  tier: 'all',
+  tier: 'all'
 };
 {
   const idx = argv.findIndex((a) => a === '--tier' || a.startsWith('--tier='));
@@ -91,7 +91,7 @@ function readSkills() {
     .readdirSync(skillsDir)
     .filter(
       (f) =>
-        fs.statSync(path.join(skillsDir, f)).isDirectory() && f !== 'CONTRACT' && f !== 'README.md',
+        fs.statSync(path.join(skillsDir, f)).isDirectory() && f !== 'CONTRACT' && f !== 'README.md'
     );
 
   const skills = [];
@@ -247,7 +247,7 @@ function main() {
 
   if (flags.dryRun) {
     console.log(
-      `[dry-run] would write ${written} skills, skip ${skipped}, filtered ${filtered} (tier: ${flags.tier})`,
+      `[dry-run] would write ${written} skills, skip ${skipped}, filtered ${filtered} (tier: ${flags.tier})`
     );
   } else {
     console.log(`written ${written} Cline UI skills to ${SKILLS_OUT}`);

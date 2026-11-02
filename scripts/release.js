@@ -61,7 +61,7 @@ function parseCommits(cwd, tag) {
     'log',
     '--pretty=format:%H|%s|%b||',
     since ? `--since=${since}` : '',
-    '--no-merges',
+    '--no-merges'
   ].filter(Boolean);
 
   const r = git(args, { cwd });
@@ -102,25 +102,25 @@ function parseCommits(cwd, tag) {
 function categorizeCommit(commit) {
   if (commit.breaking) return 'Breaking';
   switch (commit.type) {
-    case 'feat':
-      return 'Added';
-    case 'fix':
-      return 'Fixed';
-    case 'refactor':
-    case 'perf':
-    case 'ci':
-    case 'build':
-      return 'Changed';
-    case 'docs':
-      return 'Changed';
-    case 'chore':
-      return 'Changed';
-    case 'test':
-      return null;
-    case 'revert':
-      return 'Changed';
-    default:
-      return commit.type ? 'Changed' : null;
+  case 'feat':
+    return 'Added';
+  case 'fix':
+    return 'Fixed';
+  case 'refactor':
+  case 'perf':
+  case 'ci':
+  case 'build':
+    return 'Changed';
+  case 'docs':
+    return 'Changed';
+  case 'chore':
+    return 'Changed';
+  case 'test':
+    return null;
+  case 'revert':
+    return 'Changed';
+  default:
+    return commit.type ? 'Changed' : null;
   }
 }
 
@@ -176,7 +176,7 @@ function addChangelogEntries(cwd, targetSection) {
 
   if (entries.length === 0) {
     console.log(
-      `release: no commits found for section "${targetSection}"${lastTag ? ` since ${lastTag}` : ''}.`,
+      `release: no commits found for section "${targetSection}"${lastTag ? ` since ${lastTag}` : ''}.`
     );
     return;
   }
@@ -249,7 +249,7 @@ function main() {
         fail(`duplicate unreleased version ${unreleased[i].version}.`);
       if (cmp(unreleased[i].version, unreleased[i - 1].version) >= 0)
         fail(
-          `unreleased versions must descend; got ${unreleased[i - 1].version} then ${unreleased[i].version}.`,
+          `unreleased versions must descend; got ${unreleased[i - 1].version} then ${unreleased[i].version}.`
         );
     }
   }
@@ -260,10 +260,10 @@ function main() {
 
   const stamped = unreleased.map((s) => ({
     from: s.raw,
-    to: s.raw.replace('(unreleased)', `(${today})`),
+    to: s.raw.replace('(unreleased)', `(${today})`)
   }));
   console.log(
-    `releasing ${target} (package.json: ${pkg.version} -> ${target}), stamping ${stamped.length} section(s) with ${today}:`,
+    `releasing ${target} (package.json: ${pkg.version} -> ${target}), stamping ${stamped.length} section(s) with ${today}:`
   );
   stamped.forEach((s) => console.log(`  ${s.to.trim()}`));
 
@@ -304,7 +304,7 @@ function main() {
   }
   console.log(
     'CHANGELOG.md stamped, package.json and MANIFEST.json bumped' +
-      (bumpedDocs.length ? `, version mentions updated in: ${bumpedDocs.join(', ')}.` : '.'),
+      (bumpedDocs.length ? `, version mentions updated in: ${bumpedDocs.join(', ')}.` : '.')
   );
 
   if (git(['rev-parse', '--git-dir']).status !== 0) {
@@ -324,7 +324,7 @@ function main() {
   console.log(
     tag.status === 0
       ? `committed and tagged v${target}.`
-      : `committed; tag failed: ${tag.stderr.trim().split('\n')[0]}`,
+      : `committed; tag failed: ${tag.stderr.trim().split('\n')[0]}`
   );
 }
 

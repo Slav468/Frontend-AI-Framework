@@ -38,7 +38,7 @@ function record(root, input = {}) {
     task: input.task || '',
     outcome: input.outcome || 'UNKNOWN',
     selected: input.selected || [],
-    metrics: input.metrics || null,
+    metrics: input.metrics || null
   };
   fs.appendFileSync(path.join(root, FILE), JSON.stringify(entry) + '\n');
   return entry;

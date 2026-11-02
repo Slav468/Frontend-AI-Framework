@@ -5,7 +5,7 @@ const { assert, fs, path, test, ROOT, SCRIPTS, makeTmp, run } = require('./helpe
 
 test('dev.js parses without errors', () => {
   const r = spawnSync(process.execPath, ['--check', path.join(SCRIPTS, 'dev.js')], {
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(r.status, 0, `parse failed: ${r.stderr}`);
 });

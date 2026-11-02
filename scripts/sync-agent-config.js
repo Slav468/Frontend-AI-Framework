@@ -63,8 +63,8 @@ if (require.main === module) {
       JSON.stringify({
         status: 'ERROR',
         code: error.code || 'SYNC_FAILED',
-        message: error.message,
-      }),
+        message: error.message
+      })
     );
     process.exitCode = 1;
   }

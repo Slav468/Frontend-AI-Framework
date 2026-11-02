@@ -37,7 +37,7 @@ function runHostAgent({ command, task, project, handoff = '', timeoutMs = 30 * 6
     encoding: 'utf8',
     timeout: timeoutMs,
     maxBuffer: 16 * 1024 * 1024,
-    env: childEnv,
+    env: childEnv
   });
   const timedOut = result.error && result.error.code === 'ETIMEDOUT';
   return {
@@ -49,7 +49,7 @@ function runHostAgent({ command, task, project, handoff = '', timeoutMs = 30 * 6
     command: rendered,
     framework: { resolvedVia: framework ? framework.via : 'not-configured' },
     stdout: (result.stdout || '').slice(-12000),
-    stderr: (result.stderr || '').slice(-12000),
+    stderr: (result.stderr || '').slice(-12000)
   };
 }
 function main() {
@@ -58,7 +58,7 @@ function main() {
   const command = arg('--command', process.env.FAIF_HOST_AGENT_COMMAND || '');
   const handoff = arg('--handoff', '');
   const timeoutMs = Number(
-    arg('--timeout-ms', process.env.FAIF_HOST_AGENT_TIMEOUT_MS || 30 * 60 * 1000),
+    arg('--timeout-ms', process.env.FAIF_HOST_AGENT_TIMEOUT_MS || 30 * 60 * 1000)
   );
   if (!task) throw new Error('--task is required');
   if (!fs.existsSync(project)) throw new Error(`project does not exist: ${project}`);

@@ -27,7 +27,7 @@ const RICH_SKILL = [
   '# Accessibility Implementation',
   '',
   'Body text that must survive untouched.',
-  '',
+  ''
 ].join('\n');
 
 test('apply-tiers keeps every frontmatter line it does not own', () => {
@@ -47,8 +47,8 @@ test('apply-tiers adds a missing tier without disturbing folded values or the bo
     result.content,
     src.replace(
       'allowed-tools: [browser-use, cline]',
-      'allowed-tools: [browser-use, cline]\ntier: extended',
-    ),
+      'allowed-tools: [browser-use, cline]\ntier: extended'
+    )
   );
 });
 
@@ -85,7 +85,7 @@ test('apply-tiers CLI: --dry-run reports, the real run writes, then nothing is l
   fixtureScript(tmp, 'apply-tiers.js');
   fs.writeFileSync(
     path.join(tmp, 'scripts', 'tiers.json'),
-    JSON.stringify({ core: ['demo/one'], extended: ['demo/two'], pack: {} }),
+    JSON.stringify({ core: ['demo/one'], extended: ['demo/two'], pack: {} })
   );
   fs.mkdirSync(path.join(tmp, 'skills', 'demo'), { recursive: true });
   const stale = RICH_SKILL.replace('tier: core', 'tier: extended');
@@ -123,7 +123,7 @@ test('apply-tiers: every skill in tiers.json still carries name and description'
     if (!fm) return true;
     const lines = fm.lines.slice(1, fm.endIndex);
     return ['name', 'description', 'tier'].some(
-      (key) => applyTiers.keyLineIndex(lines, key) === -1,
+      (key) => applyTiers.keyLineIndex(lines, key) === -1
     );
   });
   assert.deepEqual(bare, [], 'skills missing frontmatter keys: ' + bare.join(', '));

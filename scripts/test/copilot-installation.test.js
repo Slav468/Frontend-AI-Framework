@@ -55,14 +55,14 @@ function runInstaller(args, { home, cwd } = {}) {
   return spawnSync(node, [path.join(SCRIPTS, 'install-agent.js'), ...args], {
     cwd: cwd || makeTmp('cwd'),
     encoding: 'utf8',
-    env: home ? copilotEnv(home) : { ...process.env, FAIF_COPILOT_HOME: makeTmp('home') },
+    env: home ? copilotEnv(home) : { ...process.env, FAIF_COPILOT_HOME: makeTmp('home') }
   });
 }
 
 function runDoctor(target, { home } = {}) {
   return spawnSync(node, [path.join(SCRIPTS, 'doctor.js'), target], {
     encoding: 'utf8',
-    env: home ? copilotEnv(home) : process.env,
+    env: home ? copilotEnv(home) : process.env
   });
 }
 
@@ -81,7 +81,7 @@ function descriptor(overrides = {}) {
       name: 'GitHub Copilot',
       provider: 'copilot',
       kind: 'coding-agent',
-      version: 1,
+      version: 1
     },
     capabilities: { actions: [], interactionModes: [], tools: [], configurationFeatures: [] },
     detection: { detectorId: 'copilot-cli', installationScopes: [] },
@@ -89,16 +89,16 @@ function descriptor(overrides = {}) {
     configuration: {
       globalConfigId: null,
       projectConfigId: null,
-      precedence: ['project', 'global'],
+      precedence: ['project', 'global']
     },
     installation: { installerId: null, scopes: [] },
     health: {
       preflightId: 'agent-preflight',
       readinessId: 'copilot-readiness',
       doctorId: 'doctor',
-      authentication: 'unknown',
+      authentication: 'unknown'
     },
-    ...overrides,
+    ...overrides
   };
 }
 
@@ -110,7 +110,7 @@ const AVAILABLE_DETECTION = Object.freeze({
   available: true,
   status: 'AVAILABLE',
   executable: '/usr/bin/copilot',
-  details: {},
+  details: {}
 });
 
 const MISSING_DETECTION = Object.freeze({
@@ -121,7 +121,7 @@ const MISSING_DETECTION = Object.freeze({
   available: false,
   status: 'NOT_INSTALLED',
   executable: null,
-  details: {},
+  details: {}
 });
 
 function assessCopilot(project, { detection = AVAILABLE_DETECTION } = {}) {
@@ -133,7 +133,7 @@ function assessCopilot(project, { detection = AVAILABLE_DETECTION } = {}) {
     capabilities: ['implement', 'verify', 'rework'],
     execution: { adapterId: 'copilot' },
     detection: { detectorId: 'copilot-cli' },
-    health: { status: 'healthy' },
+    health: { status: 'healthy' }
   };
   return readiness.assess(descriptor(), {
     project,
@@ -141,7 +141,7 @@ function assessCopilot(project, { detection = AVAILABLE_DETECTION } = {}) {
     agentRegistry: { version: 1, agents: [agent], fallbackPolicy: { enabled: false } },
     selectedAgent: 'copilot',
     detection,
-    command: 'copilot -p {task}',
+    command: 'copilot -p {task}'
   });
 }
 
@@ -153,16 +153,16 @@ function checkOf(report, id) {
 
 test('C1: every agent in the installation contract is accepted by the installer', () => {
   const contract = JSON.parse(
-    fs.readFileSync(path.join(ROOT, 'config', 'agent-installation-v1.json'), 'utf8'),
+    fs.readFileSync(path.join(ROOT, 'config', 'agent-installation-v1.json'), 'utf8')
   );
   const declared = Object.keys(contract.agents);
   for (const agentId of declared) {
     assert.ok(
       agentPaths.AGENTS[agentId],
-      `${agentId} is declared installable but agent-paths.AGENTS has no entry for it`,
+      `${agentId} is declared installable but agent-paths.AGENTS has no entry for it`
     );
     assert.doesNotThrow(() =>
-      agentPaths.resolveAgentHome(agentId, { global: false, cwd: makeTmp('c1') }),
+      agentPaths.resolveAgentHome(agentId, { global: false, cwd: makeTmp('c1') })
     );
   }
   // The specific historical break: copilot was declared but not installable.
@@ -178,7 +178,7 @@ test('C1b: install-agent accepts copilot and rejects a genuinely unknown agent',
   assert.doesNotMatch(
     unknown.stdout,
     /known agents:[\s\S]*\bcopilot\b[\s\S]*\n[\s\S]*copilot/,
-    'unknown-agent help must not advertise copilot as installable',
+    'unknown-agent help must not advertise copilot as installable'
   );
 });
 
@@ -188,7 +188,7 @@ test('C1c: the copilot install plan declares native config, not FAIF layer direc
   assert.deepEqual(
     plan.projectLayers,
     [],
-    'copilot consumes no FAIF layer directories per-project',
+    'copilot consumes no FAIF layer directories per-project'
   );
 });
 
@@ -220,27 +220,27 @@ test('C2: a project install writes exactly the declared artifacts under .github/
   for (const entry of report.artifacts) {
     assert.ok(
       entry.relativePath.startsWith('.github/'),
-      `${entry.relativePath} is outside .github/ and would not be discovered`,
+      `${entry.relativePath} is outside .github/ and would not be discovered`
     );
   }
 
   // The auto-loaded instruction files must be real Copilot instructions.
   const repoInstructions = fs.readFileSync(
     path.join(project, '.github', 'copilot-instructions.md'),
-    'utf8',
+    'utf8'
   );
   assert.ok(
     repoInstructions.includes(copilotInstall.MARKER),
-    'the generated instructions must carry the FAIF ownership marker',
+    'the generated instructions must carry the FAIF ownership marker'
   );
   assert.match(
     repoInstructions,
     /policies[\\/].*\.md/,
-    'the generated instructions must list real framework documents',
+    'the generated instructions must list real framework documents'
   );
   const skill = fs.readFileSync(
     path.join(project, '.github', 'skills', 'faif', 'SKILL.md'),
-    'utf8',
+    'utf8'
   );
   assert.match(skill, /^---\n/, 'a Copilot skill needs YAML frontmatter');
   assert.match(skill, /^name: faif$/m, 'the skill needs a name field');
@@ -265,11 +265,11 @@ test('C2b: FAIF layer directories are NOT copied into .github/', () => {
     'checklists',
     'triggers',
     'commands',
-    'prompts',
+    'prompts'
   ]) {
     assert.ok(
       !fs.existsSync(path.join(project, '.github', layer)),
-      `.github/${layer}/ must not exist — Copilot does not read FAIF layer directories`,
+      `.github/${layer}/ must not exist — Copilot does not read FAIF layer directories`
     );
   }
   // skills/ is a real Copilot directory, but it must hold the skill contract, not
@@ -278,7 +278,7 @@ test('C2b: FAIF layer directories are NOT copied into .github/', () => {
   assert.deepEqual(
     skillEntries,
     ['faif'],
-    '.github/skills/ must contain only the FAIF entry-point skill',
+    '.github/skills/ must contain only the FAIF entry-point skill'
   );
   assert.ok(fs.existsSync(path.join(project, '.github', 'skills', 'faif', 'SKILL.md')));
   // Every directory FAIF creates under .github/ is either a documented Copilot
@@ -293,12 +293,12 @@ test('C2b: FAIF layer directories are NOT copied into .github/', () => {
     'runtime',
     'context',
     'config',
-    'docs',
+    'docs'
   ]);
   for (const entry of fs.readdirSync(path.join(project, '.github'))) {
     assert.ok(
       documented.has(entry) || entry.endsWith('.json') || entry.endsWith('.md'),
-      `.github/${entry} is neither a documented Copilot location nor FAIF bookkeeping`,
+      `.github/${entry} is neither a documented Copilot location nor FAIF bookkeeping`
     );
   }
 });
@@ -315,21 +315,21 @@ test('C3: a global install writes only user-level artifacts and never touches th
 
   const globalReport = copilotInstall.inspect('global', {
     base: project,
-    env: { FAIF_COPILOT_HOME: home },
+    env: { FAIF_COPILOT_HOME: home }
   });
   assert.equal(globalReport.status, 'INSTALLED');
   assert.equal(globalReport.root, home);
   for (const entry of globalReport.artifacts) {
     assert.ok(
       !entry.relativePath.startsWith('.github/'),
-      `global artifact ${entry.relativePath} must not be project-scoped`,
+      `global artifact ${entry.relativePath} must not be project-scoped`
     );
   }
 
   // Scope mixing: a global install must not create project artifacts anywhere.
   assert.ok(
     !fs.existsSync(path.join(project, '.github')),
-    'a global install must not create a project .github/ tree',
+    'a global install must not create a project .github/ tree'
   );
   assert.equal(copilotInstall.inspect('project', { base: project }).status, 'NOT_INSTALLED');
 
@@ -340,7 +340,7 @@ test('C3: a global install writes only user-level artifacts and never touches th
   assert.deepEqual(
     fs.readdirSync(home).sort(),
     homeBefore,
-    'a project install must not modify the global Copilot home',
+    'a project install must not modify the global Copilot home'
   );
 });
 
@@ -356,24 +356,24 @@ test('C3c: a global install never writes the agent file into the caller project'
   const result = spawnSync(node, [path.join(SCRIPTS, 'install-agent.js'), 'copilot', '--global'], {
     cwd: project,
     encoding: 'utf8',
-    env: copilotEnv(home),
+    env: copilotEnv(home)
   });
   assert.equal(result.status, 0, result.stdout + result.stderr);
 
   // The agent belongs to the user level, inside the Copilot home.
   assert.ok(
     fs.existsSync(path.join(home, 'agents', 'faif.agent.md')),
-    'the global agent file must land in the Copilot home',
+    'the global agent file must land in the Copilot home'
   );
   // And the caller project must be untouched.
   assert.deepEqual(
     fs.readdirSync(project),
     [],
-    'a global install must not write into the caller project',
+    'a global install must not write into the caller project'
   );
   assert.ok(
     !fs.existsSync(path.join(project, '.github')),
-    'a global install must not create .github/ in the caller project',
+    'a global install must not create .github/ in the caller project'
   );
 });
 
@@ -399,7 +399,7 @@ test('C4: reinstalling is idempotent — identical content is left untouched', (
   const before = targets.map((file) => ({
     file,
     mtimeMs: fs.statSync(file).mtimeMs,
-    content: fs.readFileSync(file, 'utf8'),
+    content: fs.readFileSync(file, 'utf8')
   }));
 
   const second = installProject(project, home);
@@ -407,7 +407,7 @@ test('C4: reinstalling is idempotent — identical content is left untouched', (
   assert.match(
     second.stdout,
     /repo-instructions: unchanged/,
-    'a reinstall must report unchanged artifacts',
+    'a reinstall must report unchanged artifacts'
   );
 
   for (const entry of before) {
@@ -415,7 +415,7 @@ test('C4: reinstalling is idempotent — identical content is left untouched', (
     assert.equal(
       stat.mtimeMs,
       entry.mtimeMs,
-      `${path.basename(entry.file)} was rewritten by an idempotent reinstall`,
+      `${path.basename(entry.file)} was rewritten by an idempotent reinstall`
     );
     assert.equal(fs.readFileSync(entry.file, 'utf8'), entry.content);
   }
@@ -455,11 +455,11 @@ test('C5: a hand-written Copilot instructions file is never overwritten', () => 
   assert.equal(
     fs.readFileSync(path.join(project, '.github', 'copilot-instructions.md'), 'utf8'),
     own,
-    'a foreign file was overwritten',
+    'a foreign file was overwritten'
   );
   assert.ok(
     fs.existsSync(path.join(project, '.github', 'instructions', 'faif.instructions.md')),
-    'the remaining artifacts must still be installed',
+    'the remaining artifacts must still be installed'
   );
 });
 
@@ -490,7 +490,7 @@ test('C5c: a foreign agent definition is never overwritten by the runtime bootst
   assert.equal(bootstrap.skipped, true);
   assert.equal(
     fs.readFileSync(path.join(project, '.github', 'agents', 'faif.agent.md'), 'utf8'),
-    own,
+    own
   );
 });
 
@@ -543,7 +543,7 @@ test('C6c: an empty auto-loaded instruction file is not confirmed as discoverabl
   assert.equal(
     damaged.autoLoadedConfirmed,
     false,
-    'an empty auto-loaded file must not be confirmed as discoverable',
+    'an empty auto-loaded file must not be confirmed as discoverable'
   );
 });
 
@@ -560,7 +560,7 @@ test('C7: readiness blocks when no Copilot configuration is installed — no fal
   assert.ok(['NOT_READY', 'BLOCKED'].includes(report.status), `unexpected status ${report.status}`);
   assert.ok(
     report.blockers.some((entry) => entry.checkId === 'copilot-configuration'),
-    'the missing configuration must appear as a blocker',
+    'the missing configuration must appear as a blocker'
   );
 });
 
@@ -581,7 +581,7 @@ test('C7b: readiness is READY only once the same artifacts the installer writes 
     copilotInstall
       .artifactsFor('project')
       .map((entry) => entry.relativePath)
-      .sort(),
+      .sort()
   );
 });
 
@@ -598,7 +598,7 @@ test('C7c: readiness blocks on a partial installation and never degrades to WARN
   assert.equal(report.ready, false);
   assert.ok(
     !['READY', 'WARN'].includes(report.status),
-    `a partial install must not be ${report.status}`,
+    `a partial install must not be ${report.status}`
   );
 });
 
@@ -610,7 +610,7 @@ test('C7d: readiness blocks when the configuration exists but is not FAIF-manage
   fs.writeFileSync(
     path.join(project, '.github', 'skills', 'faif', 'SKILL.md'),
     '# not FAIF\n',
-    'utf8',
+    'utf8'
   );
 
   const report = assessCopilot(project);
@@ -646,7 +646,7 @@ test('C7f: readiness keeps the four install states distinct', () => {
         assert.equal(installProject(project, home).status, 0);
         fs.rmSync(path.join(project, '.github', 'skills', 'faif', 'SKILL.md'));
       },
-      code: 'COPILOT_CONFIGURATION_PARTIAL',
+      code: 'COPILOT_CONFIGURATION_PARTIAL'
     },
     {
       setup(project) {
@@ -654,11 +654,11 @@ test('C7f: readiness keeps the four install states distinct', () => {
         fs.writeFileSync(
           path.join(project, '.github', 'skills', 'faif', 'SKILL.md'),
           'mine\n',
-          'utf8',
+          'utf8'
         );
       },
-      code: 'COPILOT_CONFIGURATION_FOREIGN',
-    },
+      code: 'COPILOT_CONFIGURATION_FOREIGN'
+    }
   ];
   for (const { setup, code } of cases) {
     const project = makeTmp('c7f');
@@ -682,7 +682,7 @@ test('C8: a missing Copilot binary is reported by detection, not as a config pro
   assert.equal(
     detection.code,
     'AGENT_NOT_INSTALLED',
-    'the absent agent must be a detection failure',
+    'the absent agent must be a detection failure'
   );
   assert.equal(configuration.status, 'PASS', 'the configuration itself is still installed');
   assert.equal(report.ready, false, 'an absent agent must not be READY');
@@ -700,10 +700,10 @@ test('C8b: a stale loader path still blocks, alongside the configuration check',
         loader: {
           environmentVariable: 'FAIF_COPILOT_LOADER_PATH',
           configured: true,
-          present: false,
-        },
-      },
-    },
+          present: false
+        }
+      }
+    }
   });
   assert.equal(checkOf(report, 'copilot-loader').code, 'LOADER_PATH_MISSING');
   assert.equal(checkOf(report, 'copilot-configuration').status, 'PASS');
@@ -719,20 +719,20 @@ test('C9: the config adapter emits only files Copilot actually reads', () => {
     skills: ['s'],
     workflows: [],
     policies: [],
-    commands: [],
+    commands: []
   });
   assert.equal(native.targetDir, '.github');
   assert.equal(
     native.files.length,
     1,
-    'Copilot has a single auto-loaded file, not a rules file plus a settings file',
+    'Copilot has a single auto-loaded file, not a rules file plus a settings file'
   );
   assert.equal(native.files[0].relativePath, 'copilot-instructions.md');
   for (const file of native.files) {
     assert.doesNotMatch(
       file.relativePath,
       /settings/i,
-      'no Copilot settings file exists in the Copilot contract',
+      'no Copilot settings file exists in the Copilot contract'
     );
   }
 });
@@ -742,7 +742,7 @@ test('C9b: the fabricated faif.copilot.settings.json is not declared as a Copilo
   assert.doesNotMatch(
     registry,
     /settingsFileName:\s*'faif\.copilot\.settings\.json'/,
-    'the fabricated Copilot settings file must not be declared',
+    'the fabricated Copilot settings file must not be declared'
   );
   // The documentation may mention the filename only to record that it was removed;
   // it must never present it as a settings file Copilot reads.
@@ -752,12 +752,12 @@ test('C9b: the fabricated faif.copilot.settings.json is not declared as a Copilo
   assert.doesNotMatch(
     tableRow,
     /faif\.copilot\.settings\.json/,
-    'the table must not advertise a file Copilot cannot read',
+    'the table must not advertise a file Copilot cannot read'
   );
   assert.match(
     tableRow,
     /none|no settings/i,
-    'the table must state that Copilot has no settings file',
+    'the table must state that Copilot has no settings file'
   );
 });
 
@@ -782,7 +782,7 @@ test('C10: the global home honours FAIF_COPILOT_HOME and defaults to ~/.copilot'
   assert.equal(
     copilotInstall.defaultCopilotHome({ FAIF_COPILOT_HOME: path.join(home, 'nested', '..', 'x') }),
     path.join(home, 'x'),
-    'the override must be resolved to an absolute path',
+    'the override must be resolved to an absolute path'
   );
   // Default: the documented Copilot CLI user directory, for both platform shapes.
   assert.equal(path.basename(copilotInstall.defaultCopilotHome({})), '.copilot');
@@ -790,7 +790,7 @@ test('C10: the global home honours FAIF_COPILOT_HOME and defaults to ~/.copilot'
   assert.equal(
     agentPaths.AGENTS.copilot.env,
     'FAIF_COPILOT_HOME',
-    'the override must be FAIF-scoped, not a user-owned Copilot variable',
+    'the override must be FAIF-scoped, not a user-owned Copilot variable'
   );
 });
 
@@ -799,19 +799,19 @@ test('C10b: paths are built with path.join, so separators follow the platform', 
   const resolved = copilotInstall.artifactPath(
     'project',
     copilotInstall.artifactsFor('project')[0],
-    { base: project },
+    { base: project }
   );
   assert.equal(path.isAbsolute(resolved), true);
   assert.ok(resolved.startsWith(project), 'the artifact must resolve inside the project');
   // The declared paths are POSIX-style and are never used as literal separators.
   for (const entry of [
     ...copilotInstall.artifactsFor('project'),
-    ...copilotInstall.artifactsFor('global'),
+    ...copilotInstall.artifactsFor('global')
   ]) {
     assert.doesNotMatch(
       entry.relativePath,
       /\\/,
-      'declared relative paths must not hardcode a separator',
+      'declared relative paths must not hardcode a separator'
     );
     assert.equal(path.isAbsolute(entry.relativePath), false);
   }
@@ -821,7 +821,7 @@ test('C10c: the project install target is <project>/.github, and global is the h
   const project = makeTmp('c10c');
   assert.equal(
     agentPaths.resolveAgentHome('copilot', { global: false, cwd: project }),
-    path.join(project, '.github'),
+    path.join(project, '.github')
   );
 
   const home = makeTmp('c10c-home');
@@ -847,7 +847,7 @@ test('C10d: a project install is anchored to the project even when a global home
   assert.ok(fs.existsSync(path.join(project, '.github', 'copilot-instructions.md')));
   assert.ok(
     !fs.existsSync(path.join(home, 'copilot-instructions.md')),
-    'the project install leaked into the global home',
+    'the project install leaked into the global home'
   );
 });
 
@@ -866,12 +866,12 @@ test('C11: the FAIF agent file is written, marked, and matches the contract entr
   const content = fs.readFileSync(file, 'utf8');
   assert.ok(
     content.includes(copilotInstall.MARKER),
-    'the agent file must carry the contract ownership marker',
+    'the agent file must carry the contract ownership marker'
   );
   assert.match(
     content,
     /Mandatory task lifecycle/,
-    'the agent file must carry the FAIF runtime contract',
+    'the agent file must carry the FAIF runtime contract'
   );
   assert.equal(copilotInstall.inspect('project', { base: project }).status, 'INSTALLED');
 });
@@ -883,7 +883,7 @@ test('C11b: the agent entry is honestly marked as NOT auto-loaded', () => {
   assert.equal(
     agentEntry.autoLoaded,
     false,
-    'a custom agent requires `copilot --agent faif`; claiming auto-load would be false',
+    'a custom agent requires `copilot --agent faif`; claiming auto-load would be false'
   );
   assert.match(agentEntry.discovery, /NOT auto-loaded/);
   // The auto-loaded entries must point at paths Copilot documents.
@@ -891,14 +891,14 @@ test('C11b: the agent entry is honestly marked as NOT auto-loaded', () => {
     assert.match(
       entry.relativePath,
       /^\.github\/(copilot-instructions\.md|instructions\/|skills\/)/,
-      `${entry.relativePath} is not a documented auto-loaded Copilot path`,
+      `${entry.relativePath} is not a documented auto-loaded Copilot path`
     );
   }
   for (const entry of copilotInstall.artifactsFor('global').filter((item) => item.autoLoaded)) {
     assert.doesNotMatch(
       entry.relativePath,
       /^\.github\//,
-      'a global artifact must not be project-scoped',
+      'a global artifact must not be project-scoped'
     );
   }
 });
@@ -912,11 +912,11 @@ test('C11c: FAIF never writes Copilot-owned settings or config files', () => {
   // ~/.copilot/settings.json is the user's own; FAIF must leave both alone.
   assert.ok(
     !fs.existsSync(path.join(home, 'config.json')),
-    'FAIF must not write the CLI-managed config.json',
+    'FAIF must not write the CLI-managed config.json'
   );
   assert.ok(
     !fs.existsSync(path.join(home, 'settings.json')),
-    'FAIF must not write the user-owned settings.json',
+    'FAIF must not write the user-owned settings.json'
   );
 });
 
@@ -938,7 +938,7 @@ test('the contract itself is well-formed: every artifact is fully described', ()
       assert.equal(
         typeof entry.autoLoaded,
         'boolean',
-        `${entry.id} must state whether it is auto-loaded`,
+        `${entry.id} must state whether it is auto-loaded`
       );
     }
   }
@@ -949,14 +949,14 @@ test('doctor and readiness derive their verdict from one inspect() implementatio
   const source = fs.readFileSync(path.join(SCRIPTS, 'doctor.js'), 'utf8');
   const provider = fs.readFileSync(
     path.join(SCRIPTS, 'agent-readiness-provider-copilot.js'),
-    'utf8',
+    'utf8'
   );
   for (const text of [source, provider]) {
     assert.match(text, /agent-install-copilot/, 'both must use the shared Copilot contract');
     assert.match(
       text,
       /inspect\(/,
-      'both must inspect the contract rather than re-deriving the artifact list',
+      'both must inspect the contract rather than re-deriving the artifact list'
     );
   }
 });
@@ -965,11 +965,11 @@ test('the readiness provider declares the configuration check in its own contrac
   const provider = require(path.join(SCRIPTS, 'agent-readiness-provider-copilot.js'));
   assert.ok(
     provider.checks.includes('copilot-configuration'),
-    'the check must be declared on the provider',
+    'the check must be declared on the provider'
   );
   assert.ok(
     provider.checks.includes('copilot-loader'),
-    'the existing loader check must be preserved',
+    'the existing loader check must be preserved'
   );
   for (const id of [
     'agent-registered',
@@ -977,7 +977,7 @@ test('the readiness provider declares the configuration check in its own contrac
     'adapter',
     'invocation',
     'configuration',
-    'policy',
+    'policy'
   ]) {
     assert.ok(provider.checks.includes(id), `generic check ${id} must still be declared`);
   }
@@ -995,7 +995,7 @@ test('preflight looks for the copilot executable', () => {
   const preflight = require(path.join(SCRIPTS, 'agent-preflight.js'));
   assert.ok(
     preflight.names.includes('copilot'),
-    'preflight must be able to report Copilot as available',
+    'preflight must be able to report Copilot as available'
   );
   const report = preflight.build();
   const copilot = report.candidates.find((entry) => entry.id === 'copilot');

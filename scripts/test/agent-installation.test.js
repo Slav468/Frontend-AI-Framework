@@ -19,7 +19,7 @@ function envFor(home) {
     CLAUDE_HOME: path.join(home, '.claude'),
     CURSOR_HOME: path.join(home, '.cursor'),
     CODEX_HOME: path.join(home, '.agents', 'codex'),
-    GEMINI_HOME: path.join(home, '.gemini'),
+    GEMINI_HOME: path.join(home, '.gemini')
   };
 }
 
@@ -36,7 +36,7 @@ test('global Cline install exports only core skills and stamps global scope', ()
   const r = spawnSync(process.execPath, [INSTALL, 'cline', '--global'], {
     cwd: ROOT,
     env: envFor(tmp),
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
   const skills = path.join(tmp, '.cline', 'skills');
@@ -61,7 +61,7 @@ test('project Cline install never mutates the global skill catalog', () => {
   const r = spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${project}`], {
     cwd: ROOT,
     env,
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
   assert.equal(fs.readFileSync(seed, 'utf8'), '# user skill\n');
@@ -76,19 +76,19 @@ test('both scope performs global baseline then project integration', () => {
   const r = spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${project}`, '--both'], {
     cwd: ROOT,
     env: envFor(tmp),
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
   assert.ok(fs.existsSync(path.join(tmp, '.cline', 'agent-version.json')));
   assert.ok(fs.existsSync(path.join(project, '.cline', 'agent-version.json')));
   assert.equal(
     JSON.parse(fs.readFileSync(path.join(tmp, '.cline', 'agent-version.json'))).installationScope,
-    'global',
+    'global'
   );
   assert.equal(
     JSON.parse(fs.readFileSync(path.join(project, '.cline', 'agent-version.json')))
       .installationScope,
-    'project',
+    'project'
   );
 });
 
@@ -99,7 +99,7 @@ test('project install provisions the project agent registry for the installed ag
   const r = spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${project}`], {
     cwd: ROOT,
     env: envFor(tmp),
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
   // The registry is a project record, kept with the agent that registered it.
@@ -108,7 +108,7 @@ test('project install provisions the project agent registry for the installed ag
   assert.equal(registry.version, 1);
   assert.deepEqual(
     registry.agents.map((agent) => agent.id),
-    ['cline'],
+    ['cline']
   );
   assert.equal(registry.agents[0].execution.adapterId, 'cline');
   assert.equal(registry.agents[0].detection.detectorId, 'executable:cline');
@@ -136,10 +136,10 @@ test('project install appends only a missing agent and preserves the rest of the
         role: 'primary',
         enabled: true,
         capabilities: ['implement'],
-        health: { status: 'unknown' },
-      },
+        health: { status: 'unknown' }
+      }
     ],
-    fallbackPolicy: { enabled: true, statusesAllowed: ['unknown'] },
+    fallbackPolicy: { enabled: true, statusesAllowed: ['unknown'] }
   };
   const legacyFile = path.join(project, '.cline', 'config', 'agent-registry-v1.json');
   const file = path.join(project, '.cline', 'config', 'agent-registry-v1.json');
@@ -147,7 +147,7 @@ test('project install appends only a missing agent and preserves the rest of the
   const r = spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${project}`], {
     cwd: ROOT,
     env: envFor(tmp),
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
   // The legacy file is left on disk; the canonical copy is what the install writes.
@@ -155,7 +155,7 @@ test('project install appends only a missing agent and preserves the rest of the
   const registry = JSON.parse(fs.readFileSync(file, 'utf8'));
   assert.deepEqual(
     registry.agents.map((agent) => agent.id),
-    ['primary', 'cline'],
+    ['primary', 'cline']
   );
   assert.deepEqual(registry.agents[0], existing.agents[0]);
   assert.deepEqual(registry.fallbackPolicy, existing.fallbackPolicy);
@@ -164,7 +164,7 @@ test('project install appends only a missing agent and preserves the rest of the
   const again = spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${project}`], {
     cwd: ROOT,
     env: envFor(tmp),
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(again.status, 0, `${again.stdout}\n${again.stderr}`);
   assert.match(again.stdout, /agent "cline" is already registered in \.cline\/config/);
@@ -181,7 +181,7 @@ test('project install leaves a file that is not an agent registry untouched', ()
   const r = spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${project}`], {
     cwd: ROOT,
     env: envFor(tmp),
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
   assert.equal(fs.readFileSync(file, 'utf8'), untouched);
@@ -193,7 +193,7 @@ test('global install never writes project state', () => {
   const r = spawnSync(process.execPath, [INSTALL, 'cline', '--global'], {
     cwd: ROOT,
     env: envFor(tmp),
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
   assert.equal(fs.existsSync(path.join(tmp, '.cline', 'config', 'agent-registry-v1.json')), false);
@@ -210,14 +210,14 @@ function installInto(host, tag) {
     cwd: ROOT,
     encoding: 'utf8',
     timeout: 180000,
-    env: { ...process.env, CLINE_HOME: path.join(host, `.home-${tag}`) },
+    env: { ...process.env, CLINE_HOME: path.join(host, `.home-${tag}`) }
   });
 }
 function hostWith(tag) {
   const host = fs.mkdtempSync(path.join(os.tmpdir(), `faif-own-${tag}-`));
   fs.writeFileSync(
     path.join(host, 'package.json'),
-    JSON.stringify({ name: tag, version: '0.1.0', private: true }) + '\n',
+    JSON.stringify({ name: tag, version: '0.1.0', private: true }) + '\n'
   );
   return host;
 }
@@ -231,13 +231,13 @@ test('stateOf separates an absent file from a present but unstamped one', () => 
   assert.equal(
     pc.stateOf(file, undefined),
     'MISSING',
-    'an absent file must be MISSING so an install writes it',
+    'an absent file must be MISSING so an install writes it'
   );
   fs.writeFileSync(file, 'x');
   assert.equal(
     pc.stateOf(file, undefined),
     'UNKNOWN',
-    'a present, unstamped file belongs to a human',
+    'a present, unstamped file belongs to a human'
   );
   const hash = own.hashFile(file);
   assert.equal(pc.stateOf(file, hash), 'UNCHANGED');
@@ -266,7 +266,7 @@ test('faif install and faif agent commands form the documented project flow', ()
       spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${project}`], {
         cwd: ROOT,
         env,
-        encoding: 'utf8',
+        encoding: 'utf8'
       });
     assert.equal(run().status, 0);
 
@@ -277,7 +277,7 @@ test('faif install and faif agent commands form the documented project flow', ()
       assert.equal(r.status, 0, r.stdout + r.stderr);
       assert.ok(
         fs.readFileSync(RUNTIME_RULE(project), 'utf8').includes('house rule'),
-        `reinstall ${i + 1} must not overwrite a project edit`,
+        `reinstall ${i + 1} must not overwrite a project edit`
       );
     }
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -295,7 +295,7 @@ test('faif install and faif agent commands form the documented project flow', ()
       spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${project}`], {
         cwd: ROOT,
         env,
-        encoding: 'utf8',
+        encoding: 'utf8'
       });
     assert.equal(run().status, 0);
     fs.appendFileSync(RUNTIME_RULE(project), '\n<!-- edit -->\n');
@@ -303,18 +303,18 @@ test('faif install and faif agent commands form the documented project flow', ()
 
     const own = require(path.join(ROOT, 'scripts', 'ownership.js'));
     const manifest = JSON.parse(
-      fs.readFileSync(path.join(project, '.cline', 'agent-ownership.json'), 'utf8'),
+      fs.readFileSync(path.join(project, '.cline', 'agent-ownership.json'), 'utf8')
     );
     const recorded = manifest.layers.rules['general/general.md'];
     assert.equal(
       recorded,
       own.hashFile(path.join(ROOT, 'rules', 'general', 'general.md')),
-      'the manifest must describe the framework copy',
+      'the manifest must describe the framework copy'
     );
     assert.notEqual(
       recorded,
       own.hashFile(RUNTIME_RULE(project)),
-      'and must NOT describe the edited file on disk',
+      'and must NOT describe the edited file on disk'
     );
     fs.rmSync(tmp, { recursive: true, force: true });
   });
@@ -328,14 +328,14 @@ test('faif install and faif agent commands form the documented project flow', ()
       spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${project}`], {
         cwd: ROOT,
         env,
-        encoding: 'utf8',
+        encoding: 'utf8'
       });
     assert.equal(run().status, 0);
 
     const clean = spawnSync(
       process.execPath,
       [path.join(ROOT, 'scripts', 'doctor.js'), path.join(project, '.cline')],
-      { encoding: 'utf8' },
+      { encoding: 'utf8' }
     );
     assert.match(clean.stdout, /local edits: none/);
 
@@ -344,7 +344,7 @@ test('faif install and faif agent commands form the documented project flow', ()
     const dirty = spawnSync(
       process.execPath,
       [path.join(ROOT, 'scripts', 'doctor.js'), path.join(project, '.cline')],
-      { encoding: 'utf8' },
+      { encoding: 'utf8' }
     );
     assert.match(dirty.stdout, /local edits: 1 file\(s\)/);
     assert.match(dirty.stdout, /rules\/general\/general\.md/);
@@ -359,7 +359,7 @@ test('faif install and faif agent commands form the documented project flow', ()
     spawnSync(process.execPath, [cli, ...args], {
       cwd: ROOT,
       env: { ...process.env, ...env },
-      encoding: 'utf8',
+      encoding: 'utf8'
     });
   const install = spawn(['install', 'cline', `--cwd=${project}`], envFor(tmp));
   assert.equal(install.status, 0, `${install.stdout}\n${install.stderr}`);
@@ -373,8 +373,8 @@ test('faif install and faif agent commands form the documented project flow', ()
   // host-owned command is required for it to be usable in the IDE.
   const report = JSON.parse(
     spawn(['agent-readiness', `--project=${project}`, '--agent', 'cline'], {
-      FAIF_HOST_AGENT_COMMAND: '',
-    }).stdout,
+      FAIF_HOST_AGENT_COMMAND: ''
+    }).stdout
   );
   assert.equal(report.requestedAgent, 'cline');
   assert.equal(report.agent.executionMode, 'handoff');

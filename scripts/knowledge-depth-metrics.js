@@ -54,7 +54,7 @@ const rows = Object.entries(groups)
       min,
       max,
       sum,
-      files: items,
+      files: items
     };
   })
   .sort((a, b) => b.avg - a.avg);

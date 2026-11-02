@@ -13,13 +13,13 @@ const DEFAULTS = {
     maxRedundancy: 0.45,
     maxPreferredUtilization: 1,
     maxHardUtilization: 1,
-    degradationDelta: 0.15,
+    degradationDelta: 0.15
   },
   optimization: {
     maxFeedbackHints: 4,
     preserveCore: true,
-    maxExtendedSkills: 4,
-  },
+    maxExtendedSkills: 4
+  }
 };
 
 function loadConfig(root = ROOT) {
@@ -31,7 +31,7 @@ function loadConfig(root = ROOT) {
       ...DEFAULTS,
       ...parsed,
       thresholds: { ...DEFAULTS.thresholds, ...(parsed.thresholds || {}) },
-      optimization: { ...DEFAULTS.optimization, ...(parsed.optimization || {}) },
+      optimization: { ...DEFAULTS.optimization, ...(parsed.optimization || {}) }
     };
   } catch (_) {
     return DEFAULTS;
@@ -54,35 +54,35 @@ function evaluate(metrics, config = DEFAULTS) {
     value: budgetMeasured ? utilization : null,
     measured: budgetMeasured,
     threshold: limit,
-    status: !budgetMeasured ? 'UNKNOWN' : utilization <= limit ? 'PASS' : 'FAIL',
+    status: !budgetMeasured ? 'UNKNOWN' : utilization <= limit ? 'PASS' : 'FAIL'
   });
   const checks = [
     {
       id: 'task-term-coverage',
       value: Number(metrics?.coverage?.taskTermCoverage || 0),
       threshold: t.minTaskTermCoverage,
-      pass: (v) => v >= t.minTaskTermCoverage,
+      pass: (v) => v >= t.minTaskTermCoverage
     },
     {
       id: 'signal-coverage',
       value: Number(metrics?.coverage?.signalCoverage ?? 1),
       threshold: t.minSignalCoverage,
-      pass: (v) => v >= t.minSignalCoverage,
+      pass: (v) => v >= t.minSignalCoverage
     },
     {
       id: 'relevance',
       value: Number(metrics?.relevance?.score || 0),
       threshold: t.minRelevance,
-      pass: (v) => v >= t.minRelevance,
+      pass: (v) => v >= t.minRelevance
     },
     {
       id: 'redundancy',
       value: Number(metrics?.redundancy?.score || 0),
       threshold: t.maxRedundancy,
-      pass: (v) => v <= t.maxRedundancy,
+      pass: (v) => v <= t.maxRedundancy
     },
     budget('preferred-budget', t.maxPreferredUtilization),
-    budget('hard-budget', t.maxHardUtilization),
+    budget('hard-budget', t.maxHardUtilization)
   ].map((x) => (x.status ? x : { ...x, status: x.pass(x.value) ? 'PASS' : 'FAIL' }));
   const failed = checks.filter((x) => x.status === 'FAIL');
   const unmeasured = checks.filter((x) => x.status === 'UNKNOWN');
@@ -91,7 +91,7 @@ function evaluate(metrics, config = DEFAULTS) {
     status: failed.length || unmeasured.length ? 'DEGRADED' : 'HEALTHY',
     checks,
     failed: failed.map((x) => x.id),
-    unmeasured: unmeasured.map((x) => x.id),
+    unmeasured: unmeasured.map((x) => x.id)
   };
 }
 
@@ -103,17 +103,17 @@ function compare(current, previous, config = DEFAULTS) {
       'taskTermCoverage',
       previous.coverage?.taskTermCoverage,
       current.coverage?.taskTermCoverage,
-      'higher-is-better',
+      'higher-is-better'
     ],
     [
       'signalCoverage',
       previous.coverage?.signalCoverage,
       current.coverage?.signalCoverage,
-      'higher-is-better',
+      'higher-is-better'
     ],
     ['relevance', previous.relevance?.score, current.relevance?.score, 'higher-is-better'],
     ['redundancy', previous.redundancy?.score, current.redundancy?.score, 'lower-is-better'],
-    ['budgetUtilization', previous.size?.utilization, current.size?.utilization, 'lower-is-better'],
+    ['budgetUtilization', previous.size?.utilization, current.size?.utilization, 'lower-is-better']
   ];
   const changes = pairs
     .map(([id, a, b, direction]) => ({
@@ -121,11 +121,11 @@ function compare(current, previous, config = DEFAULTS) {
       previous: Number(a ?? 0),
       current: Number(b ?? 0),
       delta: Number((Number(b ?? 0) - Number(a ?? 0)).toFixed(4)),
-      direction,
+      direction
     }))
     .filter((x) => Number.isFinite(x.previous) && Number.isFinite(x.current));
   const degraded = changes.some((x) =>
-    x.direction === 'higher-is-better' ? x.delta <= -delta : x.delta >= delta,
+    x.direction === 'higher-is-better' ? x.delta <= -delta : x.delta >= delta
   );
   return { schemaVersion: 1, comparable: true, degraded, changes };
 }

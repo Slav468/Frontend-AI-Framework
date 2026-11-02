@@ -50,7 +50,7 @@ const TOOLING = [
   'build-coverage.js',
   'dependency-guardrail.js',
   'agent-adapter-smoke.js',
-  'large-repo-smoke.js',
+  'large-repo-smoke.js'
 ];
 
 // A real project, installed in a throwaway host. Never the developer's project.
@@ -59,19 +59,19 @@ function install(mode, name) {
   fs.writeFileSync(
     path.join(host, 'package.json'),
     JSON.stringify({ name: name || 'host', version: '0.1.0', private: true }, null, 2) + '\n',
-    'utf8',
+    'utf8'
   );
   const result = spawnSync(node, [INSTALL, 'cline', `--cwd=${host}`, `--mode=${mode}`], {
     cwd: ROOT,
     encoding: 'utf8',
     timeout: 180000,
-    env: { ...process.env, CLINE_HOME: path.join(host, '.cline-home') },
+    env: { ...process.env, CLINE_HOME: path.join(host, '.cline-home') }
   });
   return {
     host,
     result,
     scripts: path.join(host, '.cline', 'runtime', 'scripts'),
-    config: path.join(host, '.cline', 'runtime', 'config'),
+    config: path.join(host, '.cline', 'runtime', 'config')
   };
 }
 
@@ -88,22 +88,22 @@ test('L1: the full install is unchanged — core plus optional capabilities', ()
   assert.equal(
     present.size,
     plan.scripts.length,
-    'a full host receives exactly the planned payload',
+    'a full host receives exactly the planned payload'
   );
   // the full bootstrap still advertises the capabilities it installed
   const bootstrap = fs.readFileSync(
     path.join(host, '.cline', 'rules', '00-faif-runtime.md'),
-    'utf8',
+    'utf8'
   );
   assert.match(
     bootstrap,
     /agent-executor\.js/,
-    'the full host must still be told about the execution bridge',
+    'the full host must still be told about the execution bridge'
   );
   assert.match(
     bootstrap,
     /feedback-command\.js/,
-    'the full host must still be told about framework-level operations',
+    'the full host must still be told about framework-level operations'
   );
 });
 
@@ -117,12 +117,12 @@ test('L2/L3: a lite install succeeds and contains every core file', () => {
   assert.equal(
     present.size,
     plan.core.scripts.length,
-    'a lite host receives exactly the core closure, nothing more',
+    'a lite host receives exactly the core closure, nothing more'
   );
   assert.deepEqual(
     plan.core.missingScripts,
     [],
-    'the core closure must be complete before installing lite',
+    'the core closure must be complete before installing lite'
   );
 });
 
@@ -134,14 +134,14 @@ test('L4/L5: a lite host excludes optional capabilities and all tooling', () => 
     assert.equal(
       present.has(name),
       false,
-      `${name} is optional and must not be installed in a lite host`,
+      `${name} is optional and must not be installed in a lite host`
     );
   }
   for (const name of TOOLING) {
     assert.equal(
       present.has(name),
       false,
-      `${name} is tooling and must not be installed in a lite host`,
+      `${name} is tooling and must not be installed in a lite host`
     );
   }
   // and it is genuinely not reachable any other way: nothing left on disk requires them
@@ -170,7 +170,7 @@ test('L6/L7: a lite host receives a complete config and agent-config closure', (
     for (const match of source.matchAll(/require\(['"][^'"]*config\/([^'"]+\.json)['"]\)/g)) {
       assert.ok(
         fs.existsSync(path.join(config, match[1])),
-        `lite host: ${name} requires config/${match[1]}`,
+        `lite host: ${name} requires config/${match[1]}`
       );
     }
   }
@@ -178,7 +178,7 @@ test('L6/L7: a lite host receives a complete config and agent-config closure', (
   assert.deepEqual(
     [...plan.core.configs].sort(),
     [...plan.configs].sort(),
-    'core and full share one config closure today',
+    'core and full share one config closure today'
   );
 });
 
@@ -190,12 +190,12 @@ test('L10: both install plans are deterministic', () => {
   assert.deepEqual(
     [...listed(first.scripts)].sort(),
     [...listed(second.scripts)].sort(),
-    'two lite installs must agree',
+    'two lite installs must agree'
   );
   assert.deepEqual(
     plan.core.scripts,
     payload.coreScripts(ROOT).scripts,
-    'the plan must be reproducible',
+    'the plan must be reproducible'
   );
 });
 
@@ -224,7 +224,7 @@ test('L12: no npm script the installer wires may point at a file it did not ship
     assert.equal(
       result.status,
       0,
-      `${mode}: install must succeed\n${result.stdout}\n${result.stderr}`,
+      `${mode}: install must succeed\n${result.stdout}\n${result.stderr}`
     );
     const hostPkg = JSON.parse(fs.readFileSync(path.join(host, 'package.json'), 'utf8'));
     for (const [name, command] of Object.entries(hostPkg.scripts || {})) {
@@ -233,7 +233,7 @@ test('L12: no npm script the installer wires may point at a file it did not ship
       assert.equal(
         fs.existsSync(path.join(scripts, m[1])),
         true,
-        `${mode}: npm script "${name}" points at ${m[1]}, which the ${mode} profile did not install`,
+        `${mode}: npm script "${name}" points at ${m[1]}, which the ${mode} profile did not install`
       );
     }
     // The two profiles are genuinely different here, so the check above is not
@@ -242,18 +242,18 @@ test('L12: no npm script the installer wires may point at a file it did not ship
       assert.equal(
         fs.existsSync(path.join(scripts, 'report-gap.js')),
         false,
-        'lite must not ship the optional report-gap module',
+        'lite must not ship the optional report-gap module'
       );
       assert.equal(
         (hostPkg.scripts || {})['report-gap'],
         undefined,
-        'lite must not wire an npm script for a module it does not ship',
+        'lite must not wire an npm script for a module it does not ship'
       );
     } else {
       assert.equal(
         (hostPkg.scripts || {})['report-gap'],
         'node .cline/runtime/scripts/report-gap.js',
-        'full must keep wiring the report-gap script it ships',
+        'full must keep wiring the report-gap script it ships'
       );
     }
   }
@@ -269,8 +269,8 @@ test('L8/L9/L11: the mandatory lifecycle runs on a lite host', async () => {
   fs.writeFileSync(path.join(host, 'verify-fixture.js'), VERIFY_FIXTURE, 'utf8');
   fs.writeFileSync(
     path.join(host, 'gates.js'),
-    "'use strict';\nconsole.log(process.argv[2] + ': OK');\n",
-    'utf8',
+    '\'use strict\';\nconsole.log(process.argv[2] + \': OK\');\n',
+    'utf8'
   );
   fs.writeFileSync(
     path.join(host, 'package.json'),
@@ -283,13 +283,13 @@ test('L8/L9/L11: the mandatory lifecycle runs on a lite host', async () => {
           typecheck: 'node gates.js typecheck',
           lint: 'node gates.js lint',
           test: 'node verify-fixture.js',
-          build: 'node gates.js build',
-        },
+          build: 'node gates.js build'
+        }
       },
       null,
-      2,
+      2
     ) + '\n',
-    'utf8',
+    'utf8'
   );
   fs.writeFileSync(path.join(host, 'agent.js'), AGENT_SOURCE, 'utf8');
   fs.writeFileSync(path.join(host, '.gitignore'), '.faif/\n.cline/\nnode_modules/\n', 'utf8');
@@ -303,7 +303,7 @@ test('L8/L9/L11: the mandatory lifecycle runs on a lite host', async () => {
   spawnSync(
     'git',
     ['-c', 'user.email=faif@example.invalid', '-c', 'user.name=FAIF', 'commit', '-qm', 'fixture'],
-    { cwd: host, encoding: 'utf8' },
+    { cwd: host, encoding: 'utf8' }
   );
 
   // L9 — nothing the lite host ships is missing a dependency
@@ -319,7 +319,7 @@ test('L8/L9/L11: the mandatory lifecycle runs on a lite host', async () => {
   const runtimePath = path.join(scripts, 'runtime.js');
   assert.ok(
     require.resolve(runtimePath).startsWith(host),
-    'the runtime must resolve inside the lite host',
+    'the runtime must resolve inside the lite host'
   );
   const installedRuntime = require(runtimePath);
   const adapter = path.join(scripts, 'host-agent-adapter.js');
@@ -335,7 +335,7 @@ test('L8/L9/L11: the mandatory lifecycle runs on a lite host', async () => {
       maxAttempts: 1,
       maxFiles: 12,
       agentTimeoutMs: 120000,
-      force: true,
+      force: true
     });
   } finally {
     if (previous === undefined) delete process.env.FAIF_HOST_AGENT_COMMAND;
@@ -347,30 +347,30 @@ test('L8/L9/L11: the mandatory lifecycle runs on a lite host', async () => {
   assert.equal(
     state.status,
     'PASS',
-    `lite lifecycle failed: ${JSON.stringify(state.implementation)}`,
+    `lite lifecycle failed: ${JSON.stringify(state.implementation)}`
   );
   assert.equal(state.implementation.status, 'PASS');
   assert.equal(
     v.status,
     'PASS',
-    `verification must pass on the lite host: ${JSON.stringify(v.summary)}`,
+    `verification must pass on the lite host: ${JSON.stringify(v.summary)}`
   );
   assert.equal(
     fs.readFileSync(path.join(host, 'src', 'artifact.ts'), 'utf8').trim(),
     'PASS',
-    'the agent must have edited the workspace',
+    'the agent must have edited the workspace'
   );
   assert.ok(
     state.route.decisionTrace,
-    'the router decision trace must be persisted on a lite host',
+    'the router decision trace must be persisted on a lite host'
   );
   assert.ok(
     fs.existsSync(path.join(host, '.faif', 'runtime-integrity.json')),
-    'integrity evidence must be written',
+    'integrity evidence must be written'
   );
   assert.ok(
     fs.existsSync(path.join(host, '.faif', 'evidence-provenance')),
-    'runtime evidence must be written',
+    'runtime evidence must be written'
   );
 
   // L8 — provenance: no framework-checkout module took part in the lite lifecycle.
@@ -384,12 +384,12 @@ test('L8/L9/L11: the mandatory lifecycle runs on a lite host', async () => {
     (f) =>
       f.startsWith(path.join(ROOT, 'scripts') + path.sep) &&
       !f.startsWith(testDir) &&
-      f !== harnessOwn,
+      f !== harnessOwn
   );
   assert.deepEqual(
     foreign,
     [],
-    `the lite lifecycle must not load checkout modules: ${foreign.join(', ')}`,
+    `the lite lifecycle must not load checkout modules: ${foreign.join(', ')}`
   );
   // and the trace carries no machine-specific path
   assert.equal(JSON.stringify(state.route.decisionTrace).includes(ROOT), false);

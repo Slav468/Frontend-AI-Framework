@@ -10,6 +10,6 @@ module.exports = generic.createGenericReadinessProvider({
   description: 'cursor readiness: a host-owned command is required',
   notes: [
     'Runs in process mode: configure FAIF_HOST_AGENT_COMMAND or FAIF_CURSOR_AGENT_COMMAND.',
-    'The executable is cursor-agent; see scripts/agent-detector-cursor.js.',
-  ],
+    'The executable is cursor-agent; see scripts/agent-detector-cursor.js.'
+  ]
 });

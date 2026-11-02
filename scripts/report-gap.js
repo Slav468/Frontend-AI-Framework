@@ -112,7 +112,7 @@ function listGaps() {
         context: '',
         expected: '',
         status: '?',
-        date: '?',
+        date: '?'
       };
       entries.push(current);
     } else if (current) {
@@ -142,7 +142,7 @@ function resolveGap(id) {
   // plain "Status: open" if hand-edited. Support both.
   const variants = [
     { find: 'Status**: open', replace: 'Status**: resolved' },
-    { find: 'Status: open', replace: 'Status: resolved' },
+    { find: 'Status: open', replace: 'Status: resolved' }
   ];
   for (const v of variants) {
     const si = section.indexOf(v.find);
@@ -177,7 +177,7 @@ async function interactive() {
       task: task,
       missing: missing || '_not provided_',
       context: context,
-      expected: expected,
+      expected: expected
     });
     console.log('Recorded ' + id + ' -> ' + path.relative(ROOT, GAPS_FILE));
     return 0;
@@ -193,7 +193,7 @@ function addNonInteractive(args) {
   const expected = args[3] || '';
   if (!task || !missing) {
     console.error(
-      'Usage: node scripts/report-gap.js --add "<task>" "<missing>" ["<context>"] ["<expected>"]',
+      'Usage: node scripts/report-gap.js --add "<task>" "<missing>" ["<context>"] ["<expected>"]'
     );
     return 1;
   }
@@ -203,7 +203,7 @@ function addNonInteractive(args) {
     task: task,
     missing: missing,
     context: context,
-    expected: expected,
+    expected: expected
   });
   console.log('Recorded ' + id);
   return 0;
@@ -240,14 +240,14 @@ function hostAdd(args) {
   const expected = parsed.positional[3] || '';
   if (!task || !missing) {
     console.error(
-      'Usage: report-gap --add "<task>" "<missing>" ["<context>"] ["<expected>"] [--type=gap|lesson|incident] [--component=..] [--severity=..]',
+      'Usage: report-gap --add "<task>" "<missing>" ["<context>"] ["<expected>"] [--type=gap|lesson|incident] [--component=..] [--severity=..]'
     );
     return 1;
   }
   const storeRoot = hostStore();
   if (!storeRoot) {
     console.error(
-      'No .faif store found — install FAIF into this project first (npm run install:agent).',
+      'No .faif store found — install FAIF into this project first (npm run install:agent).'
     );
     return 1;
   }
@@ -262,7 +262,7 @@ function hostAdd(args) {
       problem: task,
       evidence: missing + (context ? ' — ' + context : ''),
       impact: parsed.flags.impact || '_not provided_',
-      proposedResolution: expected || '_not provided_',
+      proposedResolution: expected || '_not provided_'
     });
   } catch (err) {
     console.error(err.message);
@@ -272,7 +272,7 @@ function hostAdd(args) {
     'Recorded ' +
       created.entry.id +
       ' -> ' +
-      path.relative(process.cwd(), created.file).split(path.sep).join('/'),
+      path.relative(process.cwd(), created.file).split(path.sep).join('/')
   );
   // Say it here, where it is cheap: the alternative is discovering at review time
   // that the same finding was already reported and closed.
@@ -283,7 +283,7 @@ function hostAdd(args) {
         hit.id +
         ' [' +
         hit.status +
-        '] — this is very likely a duplicate.',
+        '] — this is very likely a duplicate.'
     );
     if (hit.resolvedBy && hit.resolvedBy.files) {
       console.log('  closed by: ' + hit.resolvedBy.files.join(', '));
@@ -293,7 +293,7 @@ function hostAdd(args) {
     console.log('NOTE: possibly related to ' + hit.id + ' [' + hit.status + ']: ' + hit.problem);
   }
   console.log(
-    'Export to the framework when ready: node ' + relativeScript('feedback-command.js') + ' export',
+    'Export to the framework when ready: node ' + relativeScript('feedback-command.js') + ' export'
   );
   return 0;
 }
@@ -399,7 +399,7 @@ module.exports = {
   listGaps: listGaps,
   resolveGap: resolveGap,
   nextId: nextId,
-  today: today,
+  today: today
 };
 
 if (require.main === module) {

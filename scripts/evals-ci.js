@@ -18,7 +18,7 @@ const { spawnSync } = require('node:child_process');
 
 const node = process.execPath;
 const { parseProvenance, parseScore } = require(
-  path.join(__dirname, 'shared', 'eval-provenance.js'),
+  path.join(__dirname, 'shared', 'eval-provenance.js')
 );
 
 function parseArgs(argv) {
@@ -47,14 +47,14 @@ function parseArgs(argv) {
     root: path.resolve(opts.root),
     json: opts.json,
     threshold: opts.threshold,
-    ignoreUnverified: opts.ignoreUnverified,
+    ignoreUnverified: opts.ignoreUnverified
   };
 }
 
 function runGate(root, name, args = []) {
   const r = spawnSync(node, [path.join(root, 'scripts', name), ...args], {
     cwd: root,
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   return { name, status: r.status, stdout: r.stdout || '', stderr: r.stderr || '' };
 }
@@ -63,9 +63,9 @@ function analyzeResults(root) {
   const resultsDir = path.join(root, 'docs', 'evals', 'results');
   const files = fs.existsSync(resultsDir)
     ? fs
-        .readdirSync(resultsDir)
-        .filter((f) => f.endsWith('.md'))
-        .sort()
+      .readdirSync(resultsDir)
+      .filter((f) => f.endsWith('.md'))
+      .sort()
     : [];
   const rows = [];
   for (const file of files) {
@@ -107,7 +107,7 @@ function buildReport(opts) {
       gate: 'catalog',
       file: 'scripts/evals-check.js',
       stdout: catalog.stdout,
-      stderr: catalog.stderr,
+      stderr: catalog.stderr
     });
   }
 
@@ -120,7 +120,7 @@ function buildReport(opts) {
       // must be able to name which evals need a fresh run.
       evals: staleEvalIds(staleness.stdout),
       stdout: staleness.stdout,
-      stderr: staleness.stderr,
+      stderr: staleness.stderr
     });
   }
 
@@ -137,7 +137,7 @@ function buildReport(opts) {
         eval: id,
         file: r.file,
         reason: r.reason,
-        kind: 'unverified',
+        kind: 'unverified'
       });
       continue;
     }
@@ -150,11 +150,11 @@ function buildReport(opts) {
           file: r.file,
           score: `${r.score.have}/${r.score.total}`,
           threshold: `${Math.round(opts.threshold * 100)}%`,
-          kind: 'below-threshold',
+          kind: 'below-threshold'
         });
       } else {
         notes.push(
-          `${id}: ${r.score.have}/${r.score.total} above ${Math.round(opts.threshold * 100)}% (${r.file})`,
+          `${id}: ${r.score.have}/${r.score.total} above ${Math.round(opts.threshold * 100)}% (${r.file})`
         );
       }
     } else if (r.valid) {

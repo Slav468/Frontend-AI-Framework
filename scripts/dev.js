@@ -29,7 +29,7 @@ const MIME = {
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon',
+  '.ico': 'image/x-icon'
 };
 
 const server = http.createServer((req, res) => {
@@ -51,7 +51,7 @@ const server = http.createServer((req, res) => {
   if (!fs.existsSync(filePath)) {
     res.writeHead(404);
     res.end(
-      `Not found: ${path.basename(urlPath)}\n\nRun 'npm run coverage:html' first to generate the dashboard.`,
+      `Not found: ${path.basename(urlPath)}\n\nRun 'npm run coverage:html' first to generate the dashboard.`
     );
     return;
   }

@@ -20,7 +20,7 @@ const BUILTIN_ADAPTER_IDS = Object.freeze([
   'codex',
   'claude',
   'gemini',
-  'cursor',
+  'cursor'
 ]);
 
 function builtinAdapters() {
@@ -31,7 +31,7 @@ function builtinAdapters() {
     codexAdapter,
     claudeAdapter,
     geminiAdapter,
-    cursorAdapter,
+    cursorAdapter
   ];
 }
 
@@ -50,10 +50,10 @@ if (require.main === module) {
     JSON.stringify(
       {
         adapterContractVersion: contract.ADAPTER_CONTRACT_VERSION,
-        adapters: createRegistry().list(),
+        adapters: createRegistry().list()
       },
       null,
-      2,
-    ),
+      2
+    )
   );
 }

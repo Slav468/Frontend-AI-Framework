@@ -12,7 +12,7 @@ const META = new Set([';', '&', '|', '<', '>', '`', '$', '(', ')', '{', '}', '!'
 // Filesnodejsnode.exe`), so the spawn failed with ENOENT on Windows hosts while
 // Linux CI stayed green. It also stripped `\n` inside quoted JS snippets.
 function isEscapable(next) {
-  return next === '"' || next === "'" || next === '\\' || (next !== undefined && /\s/.test(next));
+  return next === '"' || next === '\'' || next === '\\' || (next !== undefined && /\s/.test(next));
 }
 
 function tokenize(command) {
@@ -23,7 +23,7 @@ function tokenize(command) {
   const chars = [...command.trim()];
   for (let i = 0; i < chars.length; i += 1) {
     const ch = chars[i];
-    if (ch === '\\' && quote !== "'" && isEscapable(chars[i + 1])) {
+    if (ch === '\\' && quote !== '\'' && isEscapable(chars[i + 1])) {
       cur += chars[i + 1];
       i += 1;
       continue;
@@ -35,7 +35,7 @@ function tokenize(command) {
       else cur += ch;
       continue;
     }
-    if (ch === '"' || ch === "'") {
+    if (ch === '"' || ch === '\'') {
       quote = ch;
       continue;
     }
@@ -95,7 +95,7 @@ function resolveWindowsExecutable(file, deps) {
         env: deps.env,
         pathValue: deps.pathValue,
         fsApi: deps.fsApi,
-        executableProbe: deps.executableProbe,
+        executableProbe: deps.executableProbe
       }) || file
     );
   } catch (error) {

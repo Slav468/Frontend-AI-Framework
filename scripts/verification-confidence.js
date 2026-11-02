@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const CONFIG = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '..', 'config', 'verification-confidence-v1.json'), 'utf8'),
+  fs.readFileSync(path.join(__dirname, '..', 'config', 'verification-confidence-v1.json'), 'utf8')
 );
 
 function clamp(n, min = 0, max = 1) {
@@ -43,7 +43,7 @@ function calculate(verification, selfReview = null, judge = null, evidenceComple
       self * w.selfReview +
       judgeValue * w.judge +
       evidence * w.evidenceCompleteness
-    ).toFixed(3),
+    ).toFixed(3)
   );
   const reasons = [];
   if (CONFIG.minimumDeterministicPass && verification?.status === 'FAIL')
@@ -67,12 +67,12 @@ function calculate(verification, selfReview = null, judge = null, evidenceComple
       deterministic,
       selfReview: self,
       judge: judgeValue,
-      evidenceCompleteness: evidence,
+      evidenceCompleteness: evidence
     },
     thresholds: {
       minimumAcceptanceConfidence: CONFIG.minimumAcceptanceConfidence,
-      minimumEvidenceCompleteness: CONFIG.minimumEvidenceCompleteness,
-    },
+      minimumEvidenceCompleteness: CONFIG.minimumEvidenceCompleteness
+    }
   };
 }
 
@@ -82,8 +82,8 @@ if (require.main === module) {
     JSON.stringify(
       calculate(input.verification, input.selfReview, input.judge, input.evidenceCompleteness),
       null,
-      2,
-    ),
+      2
+    )
   );
 }
 module.exports = { calculate, judgeScore };

@@ -76,9 +76,9 @@ function executableSuffixes(deps = {}) {
   const pathext = hostEnvironment(deps).PATHEXT;
   const extensions = pathext
     ? String(pathext)
-        .split(';')
-        .map((entry) => entry.trim().toLowerCase())
-        .filter(Boolean)
+      .split(';')
+      .map((entry) => entry.trim().toLowerCase())
+      .filter(Boolean)
     : [...WINDOWS_EXTENSIONS];
   // A real executable extension must win over the bare name on Windows: npm
   // installs `<name>`, `<name>.cmd` and `<name>.ps1` side by side, and the
@@ -151,7 +151,7 @@ function createExecutableDetector(options = {}) {
   if (!candidates.length)
     throw detectionError(
       'DETECTOR_DEFINITION_INVALID',
-      `detector ${detectorId} requires at least one executable candidate`,
+      `detector ${detectorId} requires at least one executable candidate`
     );
   const loaderEnv = isNonEmptyString(options.loaderEnv) ? options.loaderEnv : null;
   return {
@@ -174,7 +174,7 @@ function createExecutableDetector(options = {}) {
         probed: [],
         resolvedBy: null,
         commandConfigured,
-        loader: null,
+        loader: null
       };
       let executable = null;
       for (const candidate of attempted) {
@@ -220,10 +220,10 @@ function createExecutableDetector(options = {}) {
               : 'none',
         details: {
           ...details,
-          resolvedBy: details.resolvedBy || (loadedLoader ? `loader:${resolvedLoaderEnv}` : null),
-        },
+          resolvedBy: details.resolvedBy || (loadedLoader ? `loader:${resolvedLoaderEnv}` : null)
+        }
       };
-    },
+    }
   };
 }
 // --------------------------------------------------------- validation & result
@@ -234,7 +234,7 @@ function validateDetector(detector) {
     return {
       contractVersion: DETECTION_CONTRACT_VERSION,
       status: 'FAIL',
-      problems: ['DETECTOR_REQUIRED'],
+      problems: ['DETECTOR_REQUIRED']
     };
   }
   if (!supportedDetectionContractVersion(detector.contractVersion))
@@ -252,7 +252,7 @@ function validateDetector(detector) {
   return {
     contractVersion: DETECTION_CONTRACT_VERSION,
     status: problems.length ? 'FAIL' : 'PASS',
-    problems,
+    problems
   };
 }
 
@@ -275,9 +275,9 @@ function deriveDetectionStatus(facts = {}) {
 function normalizeDetectionResult(raw = {}, context = {}) {
   const error = raw.error
     ? {
-        code: isNonEmptyString(raw.error.code) ? raw.error.code : 'DETECTOR_FAILURE',
-        message: String(raw.error.message || raw.error),
-      }
+      code: isNonEmptyString(raw.error.code) ? raw.error.code : 'DETECTOR_FAILURE',
+      message: String(raw.error.message || raw.error)
+    }
     : null;
   const commandConfigured = context.commandConfigured === true || raw.commandConfigured === true;
   const installed = raw.installed === true || isNonEmptyString(raw.executable);
@@ -292,7 +292,7 @@ function normalizeDetectionResult(raw = {}, context = {}) {
     disabled: raw.disabled === true || context.disabled === true,
     available,
     installed,
-    partial: raw.partial === true,
+    partial: raw.partial === true
   });
   const source = DETECTION_SOURCES.includes(raw.source)
     ? raw.source
@@ -322,7 +322,7 @@ function normalizeDetectionResult(raw = {}, context = {}) {
     commandConfigured,
     checkedAt: isNonEmptyString(context.checkedAt) ? context.checkedAt : null,
     details: raw.details && typeof raw.details === 'object' ? raw.details : {},
-    problems: error ? [error] : [],
+    problems: error ? [error] : []
   };
 }
 // ------------------------------------------------------------ detector registry
@@ -336,13 +336,13 @@ function createDetectorRegistry(detectors = []) {
       if (validation.status !== 'PASS') {
         throw detectionError(
           'DETECTOR_INVALID',
-          `detector ${detector && detector.detectorId ? detector.detectorId : '<unknown>'} failed validation: ${validation.problems.join(', ')}`,
+          `detector ${detector && detector.detectorId ? detector.detectorId : '<unknown>'} failed validation: ${validation.problems.join(', ')}`
         );
       }
       if (entries.has(detector.detectorId))
         throw detectionError(
           'DETECTOR_DUPLICATE',
-          `detector is already registered: ${detector.detectorId}`,
+          `detector is already registered: ${detector.detectorId}`
         );
       entries.set(detector.detectorId, detector);
       return detector;
@@ -363,7 +363,7 @@ function createDetectorRegistry(detectors = []) {
         kind: detector.kind || 'custom',
         description: detector.description || '',
         candidates: stringList(detector.candidates),
-        loaderEnv: detector.loaderEnv || null,
+        loaderEnv: detector.loaderEnv || null
       }));
     },
     resolve(detectorId) {
@@ -379,7 +379,7 @@ function createDetectorRegistry(detectors = []) {
           return createExecutableDetector({
             detectorId,
             candidates: [name],
-            description: `Generic shell-free executable detection for ${name}`,
+            description: `Generic shell-free executable detection for ${name}`
           });
         }
       }
@@ -392,10 +392,10 @@ function createDetectorRegistry(detectors = []) {
       if (!isNonEmptyString(detectorId))
         throw detectionError(
           'DETECTION_DETECTOR_ID_REQUIRED',
-          'descriptor.detection.detectorId is required',
+          'descriptor.detection.detectorId is required'
         );
       return registry.resolve(detectorId);
-    },
+    }
   };
   for (const detector of detectors) registry.register(detector);
   return registry;
@@ -411,7 +411,7 @@ function detectDescriptor(descriptor, options = {}) {
   if (!isNonEmptyString(detectorId))
     throw detectionError(
       'DETECTION_DETECTOR_ID_REQUIRED',
-      'descriptor.detection.detectorId is required',
+      'descriptor.detection.detectorId is required'
     );
   const registry = options.registry || require('./agent-detector-registry').createRegistry();
   const detector = registry.forDescriptor(descriptor);
@@ -419,7 +419,7 @@ function detectDescriptor(descriptor, options = {}) {
   if (validation.status !== 'PASS')
     throw detectionError(
       'DETECTOR_INVALID',
-      `detector ${detectorId} failed validation: ${validation.problems.join(', ')}`,
+      `detector ${detectorId} failed validation: ${validation.problems.join(', ')}`
     );
   const deps = options.deps || {};
   const now = typeof deps.now === 'function' ? deps.now : Date.now;
@@ -435,7 +435,7 @@ function detectDescriptor(descriptor, options = {}) {
     commandConfigured: options.commandConfigured === true,
     command: isNonEmptyString(options.command) ? options.command : null,
     hints,
-    deps,
+    deps
   };
   let raw;
   try {
@@ -444,7 +444,7 @@ function detectDescriptor(descriptor, options = {}) {
     raw = {
       installed: false,
       available: false,
-      error: { code: error.code || 'DETECTOR_FAILURE', message: error.message },
+      error: { code: error.code || 'DETECTOR_FAILURE', message: error.message }
     };
   }
   return normalizeDetectionResult(raw, {
@@ -452,7 +452,7 @@ function detectDescriptor(descriptor, options = {}) {
     detectorId,
     commandConfigured: context.commandConfigured,
     disabled: Boolean(descriptor.detection && descriptor.detection.disabled === true),
-    checkedAt: new Date(now()).toISOString(),
+    checkedAt: new Date(now()).toISOString()
   });
 }
 
@@ -475,7 +475,7 @@ module.exports = {
   deriveDetectionStatus,
   normalizeDetectionResult,
   createDetectorRegistry,
-  detectDescriptor,
+  detectDescriptor
 };
 
 if (require.main === module) {
@@ -494,15 +494,15 @@ if (require.main === module) {
     return detectDescriptor(descriptor, {
       project,
       commandConfigured: Boolean(agent && agent.commandConfigured),
-      command: agent ? agent.command : null,
+      command: agent ? agent.command : null
     });
   });
   console.log(
     JSON.stringify(
       { detectionContractVersion: DETECTION_CONTRACT_VERSION, project, agents: results },
       null,
-      2,
-    ),
+      2
+    )
   );
   process.exitCode = results.some((result) => result.status === 'AVAILABLE') ? 0 : 2;
 }

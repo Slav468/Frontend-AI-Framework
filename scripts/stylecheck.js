@@ -39,7 +39,7 @@ const RULES = [
   'lf-only',
   'final-newline',
   'no-bom',
-  'require-quote-consistency',
+  'require-quote-consistency'
 ];
 
 function walk(dir, arr) {
@@ -80,7 +80,7 @@ const REGEX_AFTER = new Set([
   '<',
   '>',
   '^',
-  '~',
+  '~'
 ]);
 const REGEX_KEYWORDS = new Set([
   'return',
@@ -96,7 +96,7 @@ const REGEX_KEYWORDS = new Set([
   'void',
   'throw',
   'yield',
-  'await',
+  'await'
 ]);
 
 function isRegexPosition(lastSig, word) {
@@ -166,7 +166,7 @@ function scanSpecifierQuotes(src) {
       continue;
     }
     if (mode === 'sq' || mode === 'dq') {
-      const quote = mode === 'sq' ? "'" : '"';
+      const quote = mode === 'sq' ? '\'' : '"';
       if (c === '\\') {
         if (n === '\n') line += 1;
         i += 2;
@@ -214,9 +214,9 @@ function scanSpecifierQuotes(src) {
         continue;
       }
     }
-    if (c === "'" || c === '"') {
-      if (isSpecifierQuote(src, i)) (c === "'" ? sq : dq).push(line);
-      mode = c === "'" ? 'sq' : 'dq';
+    if (c === '\'' || c === '"') {
+      if (isSpecifierQuote(src, i)) (c === '\'' ? sq : dq).push(line);
+      mode = c === '\'' ? 'sq' : 'dq';
       lastSig = c;
       word = '';
       i += 1;
@@ -275,7 +275,7 @@ function checkFile(rel, src, problems) {
       rel,
       line: firstCr,
       rule: 'lf-only',
-      detail: 'CR byte — .gitattributes pins eol=lf',
+      detail: 'CR byte — .gitattributes pins eol=lf'
     });
   }
   const lines = src.split('\n');
@@ -286,7 +286,7 @@ function checkFile(rel, src, problems) {
         rel,
         line: idx + 1,
         rule: 'no-tabs-in-indent',
-        detail: 'tab in leading whitespace',
+        detail: 'tab in leading whitespace'
       });
     }
     if (/[ \t]+$/.test(text)) {
@@ -294,7 +294,7 @@ function checkFile(rel, src, problems) {
         rel,
         line: idx + 1,
         rule: 'no-trailing-whitespace',
-        detail: 'trailing whitespace',
+        detail: 'trailing whitespace'
       });
     }
   });
@@ -304,14 +304,14 @@ function checkFile(rel, src, problems) {
         rel,
         line: lines.length,
         rule: 'final-newline',
-        detail: 'missing final newline',
+        detail: 'missing final newline'
       });
     } else if (src.endsWith('\n\n')) {
       problems.push({
         rel,
         line: lines.length,
         rule: 'final-newline',
-        detail: 'multiple trailing newlines',
+        detail: 'multiple trailing newlines'
       });
     }
   }
@@ -321,7 +321,7 @@ function checkFile(rel, src, problems) {
       rel,
       line: sq[0],
       rule: 'require-quote-consistency',
-      detail: `mixed specifier quotes — ${sq.length}×' (first at line ${sq[0]}) vs ${dq.length}×" (first at line ${dq[0]})`,
+      detail: `mixed specifier quotes — ${sq.length}×' (first at line ${sq[0]}) vs ${dq.length}×" (first at line ${dq[0]})`
     });
   }
 }
@@ -382,6 +382,6 @@ for (const p of problems) {
   console.log(`  ${at}  [${p.rule}]${p.detail ? ` — ${p.detail}` : ''}`);
 }
 console.log(
-  'stylecheck: --fix repairs trailing whitespace, line endings, the final newline and the BOM; tabs and mixed quotes stay manual.',
+  'stylecheck: --fix repairs trailing whitespace, line endings, the final newline and the BOM; tabs and mixed quotes stay manual.'
 );
 process.exit(1);

@@ -32,7 +32,7 @@ function input(project, overrides = {}) {
     agentId: 'fixture-agent',
     project,
     task: 'Fix the adapter contract fixture',
-    ...overrides,
+    ...overrides
   };
 }
 
@@ -56,7 +56,7 @@ test('valid built-in adapters pass adapter validation and stay shell-free', () =
     assert.equal(
       validation.status,
       'PASS',
-      `${adapter.adapterId}: ${validation.problems.join(', ')}`,
+      `${adapter.adapterId}: ${validation.problems.join(', ')}`
     );
     assert.deepEqual(validation.problems, []);
     assert.equal(adapter.contractVersion, contract.ADAPTER_CONTRACT_VERSION);
@@ -82,7 +82,7 @@ test('invalid adapters fail validation deterministically, including shell polici
     agentId: 'fixture',
     executionMode: 'process',
     processPolicy: 'shell-free',
-    capabilities: { executionModes: ['process'], cancellation: false, timeout: true },
+    capabilities: { executionModes: ['process'], cancellation: false, timeout: true }
   });
   assert.ok(noMethods.problems.includes('ADAPTER_METHOD_BUILDCOMMAND_REQUIRED'));
   assert.ok(noMethods.problems.includes('ADAPTER_METHOD_BUILDENVIRONMENT_REQUIRED'));
@@ -90,21 +90,21 @@ test('invalid adapters fail validation deterministically, including shell polici
 
   const undeclared = contract.validateAdapter({
     ...processCommandAdapter,
-    capabilities: { executionModes: ['handoff'], cancellation: false, timeout: true },
+    capabilities: { executionModes: ['handoff'], cancellation: false, timeout: true }
   });
   assert.ok(undeclared.problems.includes('ADAPTER_EXECUTION_MODE_NOT_DECLARED'));
 
   assert.throws(() => adapterRegistry.createRegistry([{}]), throwsWithCode('ADAPTER_INVALID'));
   assert.throws(
     () => contract.createProcessCommandAdapter({ adapterId: 'x' }),
-    throwsWithCode('ADAPTER_DEFINITION_INVALID'),
+    throwsWithCode('ADAPTER_DEFINITION_INVALID')
   );
 });
 test('adapter identity and the supported agent are exposed by the built-in registry', () => {
   const registry = adapterRegistry.createRegistry();
   assert.deepEqual(
     registry.list().map((entry) => entry.adapterId),
-    ['process-command', 'cline', 'copilot', 'codex', 'claude', 'gemini', 'cursor'],
+    ['process-command', 'cline', 'copilot', 'codex', 'claude', 'gemini', 'cursor']
   );
   assert.equal(registry.resolve('cline').agentId, 'cline');
   assert.equal(registry.resolve('copilot').agentId, 'copilot');
@@ -121,7 +121,7 @@ test('adapter identity and the supported agent are exposed by the built-in regis
   assert.equal(copilotAdapter.capabilities.timeout, true);
   assert.equal(
     registry.list().every((entry) => entry.processPolicy === 'shell-free'),
-    true,
+    true
   );
 });
 
@@ -132,47 +132,47 @@ test('execution input validation accepts a complete input and rejects malformed 
   assert.deepEqual(contract.validateExecutionInput({}).problems, [
     'AGENT_ID_REQUIRED',
     'PROJECT_REQUIRED',
-    'TASK_REQUIRED',
+    'TASK_REQUIRED'
   ]);
   assert.ok(
     contract
       .validateExecutionInput(input(project, { timeoutMs: 0 }))
-      .problems.includes('TIMEOUT_MS_MUST_BE_POSITIVE'),
+      .problems.includes('TIMEOUT_MS_MUST_BE_POSITIVE')
   );
   assert.ok(
     contract
       .validateExecutionInput(input(project, { environment: { FIXTURE: 1 } }))
-      .problems.includes('ENVIRONMENT_FIXTURE_MUST_BE_A_STRING'),
+      .problems.includes('ENVIRONMENT_FIXTURE_MUST_BE_A_STRING')
   );
   assert.ok(
     contract
       .validateExecutionInput(input(project, { executionMode: 'streaming' }))
-      .problems.includes('EXECUTION_MODE_INVALID'),
+      .problems.includes('EXECUTION_MODE_INVALID')
   );
   assert.ok(
     contract
       .validateExecutionInput(input(project, { cancellation: { requested: 'yes' } }))
-      .problems.includes('CANCELLATION_MUST_DECLARE_REQUESTED_BOOLEAN'),
+      .problems.includes('CANCELLATION_MUST_DECLARE_REQUESTED_BOOLEAN')
   );
   assert.ok(
     contract
       .validateExecutionInput(input(project, { command: '  ' }))
-      .problems.includes('COMMAND_MUST_BE_A_NON_EMPTY_STRING'),
+      .problems.includes('COMMAND_MUST_BE_A_NON_EMPTY_STRING')
   );
   await assert.rejects(
     () => contract.executeAdapter(processCommandAdapter, { agentId: '', project, task: '' }),
-    throwsWithCode('ADAPTER_INPUT_INVALID'),
+    throwsWithCode('ADAPTER_INPUT_INVALID')
   );
 });
 
 test('successful process execution returns the normalized result envelope', async () => {
   const project = makeProject();
   const command = nodeCommand(
-    "require('fs').writeFileSync('adapter.txt', process.env.FAIF_ADAPTER_FIXTURE || 'missing')",
+    'require(\'fs\').writeFileSync(\'adapter.txt\', process.env.FAIF_ADAPTER_FIXTURE || \'missing\')'
   );
   const result = await contract.executeAdapter(
     processCommandAdapter,
-    input(project, { command, environment: { FAIF_ADAPTER_FIXTURE: 'normalized' } }),
+    input(project, { command, environment: { FAIF_ADAPTER_FIXTURE: 'normalized' } })
   );
   assert.deepEqual(Object.keys(result).sort(), [
     'adapterContractVersion',
@@ -190,7 +190,7 @@ test('successful process execution returns the normalized result envelope', asyn
     'stderr',
     'stdout',
     'success',
-    'timedOut',
+    'timedOut'
   ]);
   assert.equal(result.adapterContractVersion, contract.ADAPTER_CONTRACT_VERSION);
   assert.equal(result.adapterId, 'process-command');
@@ -216,13 +216,13 @@ test('exit code normalization maps zero to PASS and non-zero to a provider failu
   const project = makeProject();
   const ok = await contract.executeAdapter(
     processCommandAdapter,
-    input(project, { command: nodeCommand('process.exit(0)') }),
+    input(project, { command: nodeCommand('process.exit(0)') })
   );
   assert.equal(ok.status, 'PASS');
   assert.equal(ok.exitCode, 0);
   const bad = await contract.executeAdapter(
     processCommandAdapter,
-    input(project, { command: nodeCommand('process.exit(3)') }),
+    input(project, { command: nodeCommand('process.exit(3)') })
   );
   assert.equal(bad.status, 'FAIL');
   assert.equal(bad.success, false);
@@ -235,7 +235,7 @@ test('timeout normalization marks TIMEOUT with a bounded timeout', async () => {
   const project = makeProject();
   const result = await contract.executeAdapter(
     processCommandAdapter,
-    input(project, { command: nodeCommand('setTimeout(() => {}, 60000)'), timeoutMs: 500 }),
+    input(project, { command: nodeCommand('setTimeout(() => {}, 60000)'), timeoutMs: 500 })
   );
   assert.equal(result.status, 'TIMEOUT');
   assert.equal(result.timedOut, true);
@@ -247,10 +247,10 @@ test('timeout normalization marks TIMEOUT with a bounded timeout', async () => {
 
 test('cancellation normalization honors a pre-execution request and never spawns', async () => {
   const project = makeProject();
-  const command = nodeCommand("require('fs').writeFileSync('cancelled.txt', 'ran')");
+  const command = nodeCommand('require(\'fs\').writeFileSync(\'cancelled.txt\', \'ran\')');
   const result = await contract.executeAdapter(
     processCommandAdapter,
-    input(project, { command, cancellation: { requested: true, reason: 'fixture cancellation' } }),
+    input(project, { command, cancellation: { requested: true, reason: 'fixture cancellation' } })
   );
   assert.equal(result.status, 'CANCELLED');
   assert.equal(result.cancelled, true);
@@ -266,14 +266,14 @@ test('error classification covers installation, syntax, configuration, project a
   const project = makeProject();
   const missingBinary = await contract.executeAdapter(
     processCommandAdapter,
-    input(project, { command: 'definitely-not-a-real-agent-binary-7f3a' }),
+    input(project, { command: 'definitely-not-a-real-agent-binary-7f3a' })
   );
   assert.equal(missingBinary.status, 'UNAVAILABLE');
   assert.equal(missingBinary.errorClass, 'NOT_INSTALLED');
 
   const unsafe = await contract.executeAdapter(
     processCommandAdapter,
-    input(project, { command: `${nodeCommand('process.exit(0)')} && echo unsafe` }),
+    input(project, { command: `${nodeCommand('process.exit(0)')} && echo unsafe` })
   );
   assert.equal(unsafe.status, 'UNAVAILABLE');
   assert.equal(unsafe.errorClass, 'INVALID_ARGUMENT');
@@ -286,7 +286,7 @@ test('error classification covers installation, syntax, configuration, project a
 
   const missingProject = await contract.executeAdapter(
     processCommandAdapter,
-    input(path.join(project, 'does-not-exist'), { command: nodeCommand('process.exit(0)') }),
+    input(path.join(project, 'does-not-exist'), { command: nodeCommand('process.exit(0)') })
   );
   assert.equal(missingProject.status, 'UNAVAILABLE');
   assert.equal(missingProject.errorClass, 'CONFIGURATION');
@@ -295,21 +295,21 @@ test('error classification covers installation, syntax, configuration, project a
   const denied = await contract.executeAdapter(
     processCommandAdapter,
     input(project, {
-      command: nodeCommand("console.error('Access denied by policy settings'); process.exit(1)"),
-    }),
+      command: nodeCommand('console.error(\'Access denied by policy settings\'); process.exit(1)')
+    })
   );
   assert.equal(denied.status, 'FAIL');
   assert.equal(denied.errorClass, 'AUTHENTICATION');
 
   assert.equal(
     contract.classifyAdapterError({ exitCode: 2, stderr: 'boom' }).errorClass,
-    'PROVIDER_FAILURE',
+    'PROVIDER_FAILURE'
   );
   assert.equal(contract.classifyAdapterError({ cancelled: true }).errorClass, 'CANCELLED');
   assert.equal(contract.classifyAdapterError({ timedOut: true }).errorClass, 'TIMEOUT');
   assert.equal(
     contract.classifyAdapterError({ spawnError: { code: 'EPERM', message: 'denied' } }).errorClass,
-    'NOT_AVAILABLE',
+    'NOT_AVAILABLE'
   );
   assert.equal(contract.classifyAdapterError({ exitCode: null }).errorClass, 'PROCESS_FAILURE');
   assert.equal(contract.classifyAdapterError({ exitCode: 0 }).errorClass, null);
@@ -326,8 +326,8 @@ test('stdout and stderr are normalized to a documented tail and never null', () 
     { exitCode: 0, stdout: big, stderr: null },
     {
       adapter: { adapterId: 'fixture', agentId: 'fixture', executionMode: 'process' },
-      input: { agentId: 'fixture-agent' },
-    },
+      input: { agentId: 'fixture-agent' }
+    }
   );
   assert.equal(normalized.stdout.length, contract.DEFAULT_OUTPUT_TAIL);
   assert.equal(normalized.stderr, '');
@@ -337,12 +337,12 @@ test('adapter resolution maps descriptor.execution.adapterId to an implementatio
   const registry = adapterRegistry.createRegistry();
   const copilotDescriptor = agentContract.createDescriptor({
     id: 'copilot',
-    execution: { adapterId: 'copilot', cwdPolicy: 'project', timeoutPolicy: 'bounded' },
+    execution: { adapterId: 'copilot', cwdPolicy: 'project', timeoutPolicy: 'bounded' }
   });
   assert.equal(registry.forDescriptor(copilotDescriptor), copilotAdapter);
   const clineDescriptor = agentContract.createDescriptor({
     id: 'cline',
-    execution: { adapterId: 'cline', cwdPolicy: 'project', timeoutPolicy: 'bounded' },
+    execution: { adapterId: 'cline', cwdPolicy: 'project', timeoutPolicy: 'bounded' }
   });
   assert.equal(registry.forDescriptor(clineDescriptor), clineAdapter);
   const defaultDescriptor = agentContract.createDescriptor({ id: 'primary' });
@@ -350,7 +350,7 @@ test('adapter resolution maps descriptor.execution.adapterId to an implementatio
   assert.equal(registry.forDescriptor(defaultDescriptor), processCommandAdapter);
   assert.equal(adapterRegistry.resolveForDescriptor(copilotDescriptor).adapterId, 'copilot');
   const extended = adapterRegistry.createRegistry([
-    { ...processCommandAdapter, adapterId: 'fixture-adapter' },
+    { ...processCommandAdapter, adapterId: 'fixture-adapter' }
   ]);
   assert.equal(extended.resolve('fixture-adapter').adapterId, 'fixture-adapter');
 });
@@ -362,15 +362,15 @@ test('unknown adapters and unregistered ids fail deterministically', () => {
   assert.throws(() => registry.resolve(''), throwsWithCode('ADAPTER_ID_MISSING'));
   assert.throws(
     () => registry.forDescriptor({ execution: {} }),
-    throwsWithCode('ADAPTER_ID_MISSING'),
+    throwsWithCode('ADAPTER_ID_MISSING')
   );
   assert.throws(
     () => registry.register(processCommandAdapter),
-    throwsWithCode('ADAPTER_DUPLICATE'),
+    throwsWithCode('ADAPTER_DUPLICATE')
   );
   assert.equal(
     adapterRegistry.BUILTIN_ADAPTER_IDS.every((id) => registry.get(id)),
-    true,
+    true
   );
 });
 
@@ -381,7 +381,7 @@ test('adapter execution does not mutate the project active-agent selection', asy
   const stateFile = path.join(stateDir, 'active-agent.json');
   fs.writeFileSync(
     stateFile,
-    `${JSON.stringify({ schemaVersion: 1, contractVersion: agentContract.CONTRACT_VERSION, activeAgent: 'cline' }, null, 2)}\n`,
+    `${JSON.stringify({ schemaVersion: 1, contractVersion: agentContract.CONTRACT_VERSION, activeAgent: 'cline' }, null, 2)}\n`
   );
   const before = fs.readFileSync(stateFile, 'utf8');
   const result = await contract.executeAdapter(
@@ -389,8 +389,8 @@ test('adapter execution does not mutate the project active-agent selection', asy
     input(project, {
       agentId: 'cline',
       executionMode: 'process',
-      command: nodeCommand('process.exit(0)'),
-    }),
+      command: nodeCommand('process.exit(0)')
+    })
   );
   assert.equal(result.status, 'PASS');
   assert.equal(fs.readFileSync(stateFile, 'utf8'), before);
@@ -398,13 +398,13 @@ test('adapter execution does not mutate the project active-agent selection', asy
 
 test('adapter execution performs no fallback and returns a single normalized outcome', async () => {
   const project = makeProject();
-  const fallbackMarker = nodeCommand("require('fs').writeFileSync('fallback-ran.txt', 'ran')");
+  const fallbackMarker = nodeCommand('require(\'fs\').writeFileSync(\'fallback-ran.txt\', \'ran\')');
   const result = await contract.executeAdapter(
     processCommandAdapter,
     input(project, {
       command: nodeCommand('process.exit(9)'),
-      fallbackCommands: [{ id: 'shadow', command: fallbackMarker }],
-    }),
+      fallbackCommands: [{ id: 'shadow', command: fallbackMarker }]
+    })
   );
   assert.equal(result.status, 'FAIL');
   assert.equal(result.exitCode, 9);
@@ -415,10 +415,10 @@ test('adapter execution performs no fallback and returns a single normalized out
 
 test('handoff execution normalizes without spawning and never writes runtime lifecycle state', async () => {
   const project = makeProject();
-  const marker = nodeCommand("require('fs').writeFileSync('handoff-ran.txt', 'ran')");
+  const marker = nodeCommand('require(\'fs\').writeFileSync(\'handoff-ran.txt\', \'ran\')');
   const result = await contract.executeAdapter(
     clineAdapter,
-    input(project, { agentId: 'cline', command: marker }),
+    input(project, { agentId: 'cline', command: marker })
   );
   assert.equal(result.status, 'HANDOFF');
   assert.equal(result.success, true);
@@ -436,22 +436,22 @@ test('execution modes are rejected when the adapter does not declare them', asyn
     () =>
       contract.executeAdapter(
         copilotAdapter,
-        input(project, { agentId: 'copilot', executionMode: 'handoff' }),
+        input(project, { agentId: 'copilot', executionMode: 'handoff' })
       ),
-    throwsWithCode('ADAPTER_MODE_UNSUPPORTED'),
+    throwsWithCode('ADAPTER_MODE_UNSUPPORTED')
   );
 });
 
 test('placeholder substitution is single-pass and user text cannot re-expand placeholders', () => {
   assert.equal(
     contract.renderTemplate('run {task} in {project}', { task: '{project}', project: '/p' }),
-    'run {project} in /p',
+    'run {project} in /p'
   );
   assert.equal(contract.renderTemplate('no placeholders', { task: 't' }), 'no placeholders');
   // Unquoted braces remain unsafe under the pre-existing secure-command policy.
   assert.throws(
     () => contract.buildInvocation('node -e "x" {task}', { task: '{handoff}' }),
-    /UNSAFE_COMMAND_SYNTAX/,
+    /UNSAFE_COMMAND_SYNTAX/
   );
   assert.throws(() => contract.buildInvocation('node x; rm -rf y', {}), /UNSAFE_COMMAND_SYNTAX/);
 });
@@ -462,7 +462,7 @@ test('adapter modules stay outside selection, fallback, installer and runtime bo
     'agent-adapter-process-command.js',
     'agent-adapter-cline.js',
     'agent-adapter-copilot.js',
-    'agent-adapter-registry.js',
+    'agent-adapter-registry.js'
   ];
   const forbidden = [
     './active-agent',
@@ -472,7 +472,7 @@ test('adapter modules stay outside selection, fallback, installer and runtime bo
     './install-agent',
     './verification',
     './rework-loop',
-    './agent-executor',
+    './agent-executor'
   ];
   for (const name of files) {
     const source = fs.readFileSync(path.join(SCRIPTS, name), 'utf8');
@@ -480,7 +480,7 @@ test('adapter modules stay outside selection, fallback, installer and runtime bo
       assert.equal(
         source.includes(`require('${target}')`) || source.includes(`require("${target}")`),
         false,
-        `${name} must not require ${target}`,
+        `${name} must not require ${target}`
       );
     }
     assert.equal(/shell\s*:\s*true/.test(source), false, `${name} must stay shell-free`);

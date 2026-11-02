@@ -27,7 +27,7 @@ const STATUS = {
   IN_PROGRESS: 'IN_PROGRESS',
   RESOLVED: 'RESOLVED',
   BLOCKED: 'BLOCKED',
-  REGRESSED: 'REGRESSED',
+  REGRESSED: 'REGRESSED'
 };
 
 // Statuses that still represent an unresolved problem. These, and only these,
@@ -51,7 +51,7 @@ const TRIGGER = {
   // MANUAL never dispatches on its own; recovery needs an explicit trigger.
   MANUAL: 'manual',
   // An explicit manual trigger authorised one dispatch out of a parked state.
-  MANUAL_TRIGGER: 'manual_trigger',
+  MANUAL_TRIGGER: 'manual_trigger'
 };
 
 const ACTION = {
@@ -62,7 +62,7 @@ const ACTION = {
   // Continuable, but only by an explicit trigger. Deliberately NOT BLOCKED:
   // BLOCKED means a safety limit forbids further progress, while this state
   // means the work is still reworkable and a manual trigger releases it.
-  WAITING_FOR_REWORK: 'WAITING_FOR_REWORK',
+  WAITING_FOR_REWORK: 'WAITING_FOR_REWORK'
 };
 
 // Rework trigger modes. The mode decides ONE thing only: whether a dispatchable
@@ -75,7 +75,7 @@ const MODE = {
   // Exactly one automatic rework; a second failure parks.
   AUTO_ONCE: 'AUTO_ONCE',
   // Never automatic; always parked for an explicit trigger.
-  MANUAL: 'MANUAL',
+  MANUAL: 'MANUAL'
 };
 
 const MODES = new Set([MODE.AUTO, MODE.AUTO_ONCE, MODE.MANUAL]);
@@ -157,7 +157,7 @@ function makeIssue(input) {
       input.checkId,
       summary,
       located.file,
-      located.line,
+      located.line
     ]),
     status: STATUS.ACTIVE,
     source: input.source,
@@ -175,7 +175,7 @@ function makeIssue(input) {
     attempts: 0,
     detections: 0,
     reworks: 0,
-    history: [],
+    history: []
   };
 }
 // -- PHASE 2/4: derive structured feedback from verification evidence -------
@@ -214,9 +214,9 @@ function deriveIssues(input = {}) {
           code,
           durationMs: gate.durationMs || null,
           stderr: tail(gate.stderr),
-          stdout: tail(gate.stdout),
-        },
-      }),
+          stdout: tail(gate.stdout)
+        }
+      })
     );
   }
 
@@ -230,8 +230,8 @@ function deriveIssues(input = {}) {
         checkId: 'changed-files',
         summary: problem,
         message: problem,
-        evidence: { changedFiles: diff.changedFiles, maxFiles: diff.maxFiles },
-      }),
+        evidence: { changedFiles: diff.changedFiles, maxFiles: diff.maxFiles }
+      })
     );
   }
 
@@ -245,8 +245,8 @@ function deriveIssues(input = {}) {
         checkId: 'task-signal',
         summary: signal.reason || 'task signal check failed',
         message: signal.reason || '',
-        evidence: { hints: signal.hints || [], matched: signal.matched || [] },
-      }),
+        evidence: { hints: signal.hints || [], matched: signal.matched || [] }
+      })
     );
   }
 
@@ -264,8 +264,8 @@ function deriveIssues(input = {}) {
         checkId: 'self-review',
         summary: text,
         message: text,
-        evidence: { changedFiles: selfReview.changedFiles || [], risk: selfReview.risk || null },
-      }),
+        evidence: { changedFiles: selfReview.changedFiles || [], risk: selfReview.risk || null }
+      })
     );
   }
 
@@ -286,8 +286,8 @@ function deriveIssues(input = {}) {
             normalizeText(judge.reasoning_summary) ||
             'judge requested rework without naming an issue',
           message: judge.reasoning_summary || '',
-          evidence: { verdict: judge.verdict, score: judge.score },
-        }),
+          evidence: { verdict: judge.verdict, score: judge.score }
+        })
       );
     }
     for (const text of named) {
@@ -299,8 +299,8 @@ function deriveIssues(input = {}) {
           checkId: 'judge',
           summary: text,
           message: text,
-          evidence: { verdict: judge.verdict, score: judge.score },
-        }),
+          evidence: { verdict: judge.verdict, score: judge.score }
+        })
       );
     }
   }
@@ -361,7 +361,7 @@ function reconcile(input = {}) {
       summary: raw.summary,
       message: raw.message,
       evidence: raw.evidence || prior.evidence,
-      severity: raw.severity,
+      severity: raw.severity
     };
     issue.attempts = Number(prior.attempts || 0) + 1;
     issue.detections = Number(prior.detections || 0) + 1;
@@ -397,7 +397,7 @@ function reconcile(input = {}) {
         attempt,
         event: 'RESOLVED',
         from: prior.status,
-        to: STATUS.RESOLVED,
+        to: STATUS.RESOLVED
       });
     }
     issues.push(issue);
@@ -419,7 +419,7 @@ function markInProgress(issues, context = {}) {
       attempt,
       event: 'DISPATCHED',
       from: issue.status,
-      to: STATUS.IN_PROGRESS,
+      to: STATUS.IN_PROGRESS
     });
     return next;
   });
@@ -453,7 +453,7 @@ function hasBeenDispatched(issues) {
   return activeIssues(issues).some(
     (issue) =>
       issue.status === STATUS.IN_PROGRESS ||
-      (Array.isArray(issue.history) && issue.history.some((entry) => entry.event === 'DISPATCHED')),
+      (Array.isArray(issue.history) && issue.history.some((entry) => entry.event === 'DISPATCHED'))
   );
 }
 
@@ -475,7 +475,7 @@ function decide(input = {}) {
     issues: blocking.map((issue) => issue.id),
     attempt,
     maxAttempts,
-    mode,
+    mode
   };
 
   // Acceptance mirrors the runtime's own compound condition exactly, so adding
@@ -497,7 +497,7 @@ function decide(input = {}) {
       reason:
         all.length > 0
           ? 'all feedback issues resolved by verification'
-          : 'verification passed with no open issues',
+          : 'verification passed with no open issues'
     };
   }
 
@@ -509,7 +509,7 @@ function decide(input = {}) {
       ...base,
       trigger: TRIGGER.MAX_REWORK_ATTEMPTS,
       action: ACTION.BLOCKED,
-      reason: `rework attempt budget exhausted (${attempt}/${maxAttempts}) with ${blocking.length} active issue(s)`,
+      reason: `rework attempt budget exhausted (${attempt}/${maxAttempts}) with ${blocking.length} active issue(s)`
     };
   }
 
@@ -520,7 +520,7 @@ function decide(input = {}) {
       ...base,
       trigger: TRIGGER.BLOCKED,
       action: ACTION.REWORK_REQUIRED,
-      reason: `rework required but no rework command is configured (${blocking.length} active issue(s))`,
+      reason: `rework required but no rework command is configured (${blocking.length} active issue(s))`
     };
   }
 
@@ -542,7 +542,7 @@ function decide(input = {}) {
           : `MANUAL mode never dispatches automatically; ${blocking.length} issue(s) need a manual trigger`,
       // A parked state is not a resolution and not a safety stop: the issues
       // stay active, so a trigger still has work to hand to the agent.
-      waiting: true,
+      waiting: true
     };
   }
 
@@ -562,7 +562,7 @@ function decide(input = {}) {
     ...base,
     trigger,
     action: ACTION.REWORK,
-    reason: `${blocking.length} active feedback issue(s)`,
+    reason: `${blocking.length} active feedback issue(s)`
   };
 }
 
@@ -580,7 +580,7 @@ function triggerRework(input = {}) {
     manualTrigger: true,
     // True only when the trigger actually released a dispatch. A refused
     // trigger (budget spent, nothing outstanding) says so instead of pretending.
-    released: decision.action === ACTION.REWORK,
+    released: decision.action === ACTION.REWORK
   };
 }
 
@@ -618,7 +618,7 @@ function renderReworkRequest(input = {}) {
   if (resolved.length > 0) {
     lines.push('');
     lines.push(
-      `Already resolved by verification - do not rework: ${resolved.map((issue) => issue.id).join(', ')}`,
+      `Already resolved by verification - do not rework: ${resolved.map((issue) => issue.id).join(', ')}`
     );
   }
   lines.push('');
@@ -638,7 +638,7 @@ function renderReworkRequest(input = {}) {
     maxAttempts: decision.maxAttempts || 1,
     activeIssues: active,
     resolvedIssueIds: resolved.map((issue) => issue.id),
-    instruction: lines.join('\n'),
+    instruction: lines.join('\n')
   };
 }
 
@@ -658,7 +658,7 @@ function summarize(reconciled, decision, extra = {}) {
       reason: decision.reason,
       issues: decision.issues,
       attempt: decision.attempt,
-      maxAttempts: decision.maxAttempts,
+      maxAttempts: decision.maxAttempts
     },
     summary: {
       total: issues.length,
@@ -668,12 +668,12 @@ function summarize(reconciled, decision, extra = {}) {
       regressed: byStatus[STATUS.REGRESSED] || 0,
       blocked: byStatus[STATUS.BLOCKED] || 0,
       inProgress: byStatus[STATUS.IN_PROGRESS] || 0,
-      byStatus,
+      byStatus
     },
     activeIssueIds: active.map((issue) => issue.id),
     blockingIssueIds: blocking.map((issue) => issue.id),
     issues,
-    ...extra,
+    ...extra
   };
 }
 
@@ -700,5 +700,5 @@ module.exports = {
   decide,
   triggerRework,
   renderReworkRequest,
-  summarize,
+  summarize
 };

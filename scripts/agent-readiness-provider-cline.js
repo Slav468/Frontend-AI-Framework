@@ -16,6 +16,6 @@ module.exports = generic.createGenericReadinessProvider({
   description: 'Cline readiness: handoff-first, with an optional host-owned CLI command',
   notes: [
     'Cline is a host agent: handoff readiness needs no command, and a missing CLI is not a blocker in handoff mode.',
-    'Installation diagnostics belong to doctor.js, not to readiness.',
-  ],
+    'Installation diagnostics belong to doctor.js, not to readiness.'
+  ]
 });

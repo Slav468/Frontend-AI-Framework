@@ -7,7 +7,7 @@ const gates = [
   ['resource', 'resource-limits.js'],
   ['architecture', 'architecture-audit.js'],
   ['large-repo', 'large-repo-smoke.js'],
-  ['integration', 'integration-suite.js'],
+  ['integration', 'integration-suite.js']
 ];
 // A gate that crashed and a gate that ran and legitimately failed both exit 1, so
 // "status: FAIL" alone could not tell them apart — the only trace was a stack
@@ -20,7 +20,7 @@ const results = [];
 for (const [name, script] of gates) {
   const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', script)], {
     cwd: ROOT,
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   const couldNotRun = Boolean(r.error) || Boolean(r.signal) || crashedStderr(r.stderr);
   results.push({
@@ -28,11 +28,11 @@ for (const [name, script] of gates) {
     status: couldNotRun ? 'ERROR' : r.status === 0 ? 'PASS' : 'FAIL',
     ran: !couldNotRun,
     stdout: r.stdout.trim().slice(-4000),
-    stderr: r.stderr.trim().slice(-2000),
+    stderr: r.stderr.trim().slice(-2000)
   });
 }
 const pass = results.every((x) => x.status === 'PASS');
 console.log(
-  JSON.stringify({ schemaVersion: 1, status: pass ? 'PASS' : 'FAIL', gates: results }, null, 2),
+  JSON.stringify({ schemaVersion: 1, status: pass ? 'PASS' : 'FAIL', gates: results }, null, 2)
 );
 process.exit(pass ? 0 : 1);

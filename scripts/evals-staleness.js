@@ -151,7 +151,7 @@ function padTable(header, body) {
   return [
     render(header),
     '| ' + width.map((w) => '-'.repeat(w)).join(' | ') + ' |',
-    ...body.map(render),
+    ...body.map(render)
   ];
 }
 
@@ -170,7 +170,7 @@ function renderTrend(root, analysis) {
     '',
     `> Сгенерировано \`scripts/evals-staleness.js --trend\` — последний релиз: **${analysis.releaseDate || 'n/a'}**.`,
     '',
-    ...padTable(header, body),
+    ...padTable(header, body)
   ].join('\n');
 }
 
@@ -187,7 +187,7 @@ function main() {
   const stale = analysis.rows.filter((r) => r.missing || r.ageDays > args.maxAgeDays);
 
   console.log(
-    `evals-staleness: latest release ${analysis.releaseDate}, max age ${args.maxAgeDays}d`,
+    `evals-staleness: latest release ${analysis.releaseDate}, max age ${args.maxAgeDays}d`
   );
   for (const r of analysis.rows) {
     const age = r.missing ? r.reason || 'no results' : `${r.ageDays}d old`;
@@ -205,7 +205,7 @@ function main() {
   if (args.strict && stale.length > 0) {
     console.error(
       `evals-staleness: FAIL — ${stale.length} eval(s) stale or missing results: ` +
-        stale.map((r) => r.id).join(', '),
+        stale.map((r) => r.id).join(', ')
     );
     process.exit(1);
   }

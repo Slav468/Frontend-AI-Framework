@@ -19,7 +19,7 @@ const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'routing-v2.
 const TRIGGER_DIR = path.join(LAYER_ROOT, 'triggers');
 const MEMORY_ROOT = path.join(LAYER_ROOT, 'memory');
 const MEMORY_CONFIG = JSON.parse(
-  fs.readFileSync(path.join(ROOT, 'config', 'memory-v2.json'), 'utf8'),
+  fs.readFileSync(path.join(ROOT, 'config', 'memory-v2.json'), 'utf8')
 );
 // Skill limits from config v2
 const MAX_SKILLS_PER_TRIGGER = CONFIG.tiering.maxSkillsPerTrigger;
@@ -58,7 +58,7 @@ function retrieveMemory(task) {
       records.push({
         ref: path.relative(LAYER_ROOT, file).replace(/\\/g, '/'),
         score,
-        excerpt: body.replace(/\s+/g, ' ').trim().slice(0, 180),
+        excerpt: body.replace(/\s+/g, ' ').trim().slice(0, 180)
       });
   }
   return records
@@ -85,7 +85,7 @@ function parseTrigger(file) {
       continue;
     }
     m = line.match(
-      /^\s{2}(persona|personas|policies|rules|skills|standards|workflows|commands|playbooks):\s*$/,
+      /^\s{2}(persona|personas|policies|rules|skills|standards|workflows|commands|playbooks):\s*$/
     );
     if (m) {
       subsection = m[1];
@@ -136,7 +136,7 @@ function classifyTask(task) {
     scores[type] = words.reduce(
       (n, w) =>
         n + (lower.includes(w.toLowerCase()) ? (w.includes(' ') || w.length > 8 ? 2 : 1) : 0),
-      0,
+      0
     );
   }
   const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
@@ -233,7 +233,7 @@ function refPath(ref, type) {
     behavior: 'workflows',
     commands: 'commands',
     playbooks: 'playbooks',
-    personas: 'personas',
+    personas: 'personas'
   };
   let p = ref;
   if (type === 'persona' || type === 'personas') p = p.replace(/\.md$/, '');
@@ -241,7 +241,7 @@ function refPath(ref, type) {
   return path.join(
     LAYER_ROOT,
     roots[type === 'persona' || type === 'personas' ? 'personas' : type],
-    p + '.md',
+    p + '.md'
   );
 }
 
@@ -310,7 +310,7 @@ function activeSkillGroup(triggerName, task, taskType) {
     ux: /ux|usability|форма|form|interaction/,
     refactor: /refactor|cleanup|restructure|рефактор|вынеси|перепиши/,
     theme: /theme|token|design system|тема|токен/,
-    responsive: /responsive|mobile|breakpoint|адаптив|мобиль/,
+    responsive: /responsive|mobile|breakpoint|адаптив|мобиль/
   };
   for (const [name, pattern] of Object.entries(rules))
     if (groups[name] && pattern.test(lower)) return name;
@@ -331,7 +331,7 @@ function selectTaskSkills(trigger, task, alreadyLoaded, taskType) {
   const lower = task.toLowerCase();
   const group = activeSkillGroup(trigger.name, task, taskType);
   const groupRefs = new Set(
-    (CONFIG.tiering?.skillGroups?.[trigger.name]?.[group] || []).map((x) => x.replace(/\.md$/, '')),
+    (CONFIG.tiering?.skillGroups?.[trigger.name]?.[group] || []).map((x) => x.replace(/\.md$/, ''))
   );
   const scored = candidates
     .map((ref) => {
@@ -360,7 +360,7 @@ function selectTaskSkills(trigger, task, alreadyLoaded, taskType) {
     })
     .filter(Boolean)
     .sort(
-      (a, b) => b.score - a.score || (a.tier === 'core' ? -1 : 1) || a.ref.localeCompare(b.ref),
+      (a, b) => b.score - a.score || (a.tier === 'core' ? -1 : 1) || a.ref.localeCompare(b.ref)
     );
   const positive = scored.filter((x) => x.score > 0);
   const pool = positive.length ? positive : scored;
@@ -420,9 +420,9 @@ function selectPersonaSkills(persona, task, taskType, complexity) {
   const extended =
     complexity === 'high'
       ? scored
-          .filter((x) => x.tier !== 'core')
-          .sort((a, b) => b.score - a.score)
-          .slice(0, CONFIG.tiering?.maxExtendedSkillsPerTrigger || 3)
+        .filter((x) => x.tier !== 'core')
+        .sort((a, b) => b.score - a.score)
+        .slice(0, CONFIG.tiering?.maxExtendedSkillsPerTrigger || 3)
       : [];
   return [...core, ...extended].map((x) => x.ref);
 }
@@ -441,22 +441,22 @@ function buildDecisionTrace({
   memory,
   tokens,
   budget,
-  versionDecisions,
+  versionDecisions
 }) {
   const candidateTriggers = scored.slice(0, 8).map((x) => ({
     name: x.trigger.name,
     score: x.score,
-    reasons: [...x.reasons],
+    reasons: [...x.reasons]
   }));
   const selectedTriggers = selected.map((x) => ({
     name: x.trigger.name,
     score: x.score,
-    reasons: [...x.reasons],
+    reasons: [...x.reasons]
   }));
   const loadedTriggers = selectedForLoad.map((x) => ({
     name: x.trigger.name,
     score: x.score,
-    reasons: [...x.reasons],
+    reasons: [...x.reasons]
   }));
   // Version decisions are the resolver's own output, passed through unchanged, so
   // the trace shows what actually drove rule selection — declared vs resolved
@@ -472,27 +472,27 @@ function buildDecisionTrace({
       decision: versionEntries.map((x) => `${x.technology}->${x.ruleFamily || 'none'}`),
       evidence: versionEntries.map(
         (x) =>
-          `${x.technology}: major=${x.major ?? 'unknown'} source=${x.majorSource ?? 'unknown'} status=${x.status ?? 'unknown'}`,
+          `${x.technology}: major=${x.major ?? 'unknown'} source=${x.majorSource ?? 'unknown'} status=${x.status ?? 'unknown'}`
       ),
-      rule: 'resolved major (lockfile) wins over the declared range; an unknown major keeps the generic family and never guesses',
+      rule: 'resolved major (lockfile) wins over the declared range; an unknown major keeps the generic family and never guesses'
     },
     {
       stage: 'classification',
       decision: taskType,
       evidence: [`task-type-score:${taskType}`],
-      rule: 'highest positive task-type score; fallback=edit',
+      rule: 'highest positive task-type score; fallback=edit'
     },
     {
       stage: 'trigger-selection',
       decision: primary,
       evidence: selected.length ? selected[0].reasons : [],
-      rule: `top ${CONFIG.maxTriggers} scored triggers; zero-evidence triggers are excluded`,
+      rule: `top ${CONFIG.maxTriggers} scored triggers; zero-evidence triggers are excluded`
     },
     {
       stage: 'secondary-triggers',
       decision: loadedTriggers.map((x) => x.name),
       evidence: loadedTriggers.flatMap((x) => x.reasons),
-      rule: `score >= primary*${CONFIG.secondaryTriggerRatio} plus keyword or strong-path evidence`,
+      rule: `score >= primary*${CONFIG.secondaryTriggerRatio} plus keyword or strong-path evidence`
     },
     {
       stage: 'persona-selection',
@@ -501,23 +501,23 @@ function buildDecisionTrace({
         .filter((x) => (x.trigger.include.persona || x.trigger.include.personas || []).length)
         .flatMap((x) =>
           (x.trigger.include.persona || x.trigger.include.personas).map(
-            (r) => `trigger:${x.trigger.name}->${r.replace(/\.md$/, '')}`,
-          ),
+            (r) => `trigger:${x.trigger.name}->${r.replace(/\.md$/, '')}`
+          )
         ),
-      rule: 'primary trigger persona plus qualifying secondary personas; fallback=defaultPersona',
+      rule: 'primary trigger persona plus qualifying secondary personas; fallback=defaultPersona'
     },
     {
       stage: 'skill-selection',
       decision: include.skills || [],
       evidence: (include.skills || []).map((skill) => `selected:${skill}`),
-      rule: 'persona kit + trigger candidates scored by task/group/tags/tier',
+      rule: 'persona kit + trigger candidates scored by task/group/tags/tier'
     },
     {
       stage: 'context-selection',
       decision: Object.fromEntries(Object.entries(include).map(([k, v]) => [k, v.length])),
       evidence: [`estimatedTokens:${tokens}`, `budgetStatus:${budget.status}`],
-      rule: 'relevant includes + always-on policies + resolved version rules + bounded memory',
-    },
+      rule: 'relevant includes + always-on policies + resolved version rules + bounded memory'
+    }
   ];
 
   return {
@@ -528,12 +528,12 @@ function buildDecisionTrace({
     classification: { taskType, complexity },
     versions: {
       decisions: versionEntries,
-      appliedRules: [...(include.rules || [])],
+      appliedRules: [...(include.rules || [])]
     },
     signals: {
       candidateTriggers,
       taskPaths: [...paths],
-      memoryMatches: memory.map((x) => ({ ref: x.ref, score: x.score })),
+      memoryMatches: memory.map((x) => ({ ref: x.ref, score: x.score }))
     },
     decisions: {
       primaryTrigger: primary,
@@ -541,14 +541,14 @@ function buildDecisionTrace({
       loadedTriggers,
       personas: [...personas],
       skills: [...(include.skills || [])],
-      context: Object.fromEntries(Object.entries(include).map(([k, v]) => [k, [...v]])),
+      context: Object.fromEntries(Object.entries(include).map(([k, v]) => [k, [...v]]))
     },
     context: {
       estimatedTokens: tokens,
       budget: { ...budget },
-      memory: memory.map((x) => ({ ref: x.ref, score: x.score })),
+      memory: memory.map((x) => ({ ref: x.ref, score: x.score }))
     },
-    rationale,
+    rationale
   };
 }
 
@@ -585,7 +585,7 @@ function main() {
   const primary = selected[0]?.trigger.name || 'default';
   const complexity = complexityForTask(task);
   const primaryPersonaTrigger = selected.find(
-    (x) => (x.trigger.include.persona || x.trigger.include.personas || []).length,
+    (x) => (x.trigger.include.persona || x.trigger.include.personas || []).length
   );
   const primaryPersonaName = primaryPersonaTrigger
     ? (primaryPersonaTrigger.trigger.include.persona ||
@@ -598,7 +598,7 @@ function main() {
     if (item === selected[0]) return true;
     const hasKeywordEvidence = item.reasons.some((r) => r.startsWith('keyword:'));
     const strongPath = item.reasons.some(
-      (r) => r.startsWith('path:') && (CONFIG.pathWeight[item.trigger.name] || 40) >= 50,
+      (r) => r.startsWith('path:') && (CONFIG.pathWeight[item.trigger.name] || 40) >= 50
     );
     return (
       item.score >= (selected[0]?.score || 1) * CONFIG.secondaryTriggerRatio &&
@@ -630,7 +630,7 @@ function main() {
       item.trigger,
       task,
       new Set([...personaSkillSet, ...include.skills]),
-      taskType,
+      taskType
     ))
       include.skills.push(skill);
   }
@@ -685,7 +685,7 @@ function main() {
     loadedTriggers: selectedForLoad.map((x) => ({
       name: x.trigger.name,
       score: x.score,
-      reasons: x.reasons,
+      reasons: x.reasons
     })),
     personas: [...personas],
     memory,
@@ -698,9 +698,9 @@ function main() {
           ? 'within-preferred'
           : tokens <= CONFIG.hardBudgetTokens
             ? 'within-hard'
-            : 'over-hard',
+            : 'over-hard'
     },
-    include,
+    include
   };
   result.decisionTrace = buildDecisionTrace({
     task,
@@ -716,11 +716,11 @@ function main() {
     memory,
     tokens,
     budget: result.budget,
-    versionDecisions: versionRouting.decisions,
+    versionDecisions: versionRouting.decisions
   });
   if (json) console.log(JSON.stringify(result, null, 2));
   else {
-    console.log(`FAIF v2 route`);
+    console.log('FAIF v2 route');
     console.log(`Task: ${task}`);
     console.log(`Type: ${taskType}`);
     console.log(`Complexity: ${complexity}`);
@@ -731,10 +731,10 @@ function main() {
           .slice(0, 5)
           .map((x) => `${x.trigger.name} (${x.score})`)
           .join(', ') || 'default'
-      }`,
+      }`
     );
     console.log(
-      `Loaded: ${selectedForLoad.map((x) => `${x.trigger.name} (${x.score})`).join(', ') || 'default'}`,
+      `Loaded: ${selectedForLoad.map((x) => `${x.trigger.name} (${x.score})`).join(', ') || 'default'}`
     );
     console.log(`Personas: ${[...personas].join(', ')}`);
     console.log(`Memory: ${memory.map((x) => `${x.ref} (${x.score})`).join(', ') || 'none'}`);
@@ -753,5 +753,5 @@ module.exports = {
   parseTrigger,
   resolveVersionRules,
   resolveVersionRulesFromBaseline,
-  resolveVersionRouting,
+  resolveVersionRouting
 };

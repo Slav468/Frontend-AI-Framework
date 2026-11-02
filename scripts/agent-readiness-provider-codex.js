@@ -10,6 +10,6 @@ module.exports = generic.createGenericReadinessProvider({
   description: 'codex readiness: a host-owned command is required',
   notes: [
     'Runs in process mode: configure FAIF_HOST_AGENT_COMMAND or FAIF_CODEX_COMMAND.',
-    'The executable is codex; see scripts/agent-detector-codex.js.',
-  ],
+    'The executable is codex; see scripts/agent-detector-codex.js.'
+  ]
 });

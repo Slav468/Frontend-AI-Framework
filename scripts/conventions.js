@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const CONFIG = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '..', 'config', 'conventions-v2.json'), 'utf8'),
+  fs.readFileSync(path.join(__dirname, '..', 'config', 'conventions-v2.json'), 'utf8')
 );
 const EXT = new Set(CONFIG.sourceExtensions);
 const IGNORED = new Set(CONFIG.ignoredDirectories);
@@ -52,12 +52,12 @@ function classifyNames(files) {
     dominant:
       dominant && dominant[1]
         ? {
-            style: dominant[0],
-            count: dominant[1],
-            ratio: ratio(dominant[1], total),
-            confidence: confidence(dominant[1], total),
-          }
-        : null,
+          style: dominant[0],
+          count: dominant[1],
+          ratio: ratio(dominant[1], total),
+          confidence: confidence(dominant[1], total)
+        }
+        : null
   };
 }
 function mine(root) {
@@ -86,7 +86,7 @@ function mine(root) {
     imports.push(
       ...[...text.matchAll(/(?:import|export)\s+(?:[\s\S]*?\s+from\s+)?['"]([^'"]+)['"]/g)]
         .map((m) => m[1])
-        .filter(Boolean),
+        .filter(Boolean)
     );
   }
   const named = exports.filter((x) => x.style === 'named').length,
@@ -108,28 +108,28 @@ function mine(root) {
       kind: 'file-naming',
       value: naming.dominant.style,
       confidence: naming.dominant.confidence,
-      evidence: { counts: naming.counts },
+      evidence: { counts: naming.counts }
     });
   if (hooks.length)
     convention.push({
       kind: 'hooks',
       value: 'useX naming',
       confidence: 'high',
-      evidence: { count: hooks.length, samples: hooks.slice(0, CONFIG.maxSamplesPerConvention) },
+      evidence: { count: hooks.length, samples: hooks.slice(0, CONFIG.maxSamplesPerConvention) }
     });
   if (tests.length)
     convention.push({
       kind: 'tests',
       value: 'test/spec suffix',
       confidence: 'high',
-      evidence: { count: tests.length, samples: tests.slice(0, CONFIG.maxSamplesPerConvention) },
+      evidence: { count: tests.length, samples: tests.slice(0, CONFIG.maxSamplesPerConvention) }
     });
   if (exportTotal)
     convention.push({
       kind: 'exports',
       value: named >= defaults ? 'named' : 'default',
       confidence: confidence(Math.max(named, defaults), exportTotal),
-      evidence: { named, defaults },
+      evidence: { named, defaults }
     });
   if (styles.length)
     convention.push({
@@ -138,7 +138,7 @@ function mine(root) {
         ? 'CSS Modules signal'
         : 'style files present',
       confidence: 'medium',
-      evidence: { count: styles.length, samples: styles.slice(0, CONFIG.maxSamplesPerConvention) },
+      evidence: { count: styles.length, samples: styles.slice(0, CONFIG.maxSamplesPerConvention) }
     });
   return {
     schemaVersion: 1,
@@ -152,10 +152,10 @@ function mine(root) {
       topDirectories: topDirs,
       importStyle: {
         relative: imports.filter((x) => x.startsWith('.')).length,
-        package: imports.filter((x) => !x.startsWith('.')).length,
-      },
+        package: imports.filter((x) => !x.startsWith('.')).length
+      }
     },
-    evidence: { filesScanned: files.length, bounded: true },
+    evidence: { filesScanned: files.length, bounded: true }
   };
 }
 function main() {
@@ -165,7 +165,7 @@ function main() {
     fs.mkdirSync(path.join(root, '.faif'), { recursive: true });
     fs.writeFileSync(
       path.join(root, '.faif', 'conventions.json'),
-      JSON.stringify(r, null, 2) + '\n',
+      JSON.stringify(r, null, 2) + '\n'
     );
   }
   if (process.argv.includes('--json')) console.log(JSON.stringify(r, null, 2));

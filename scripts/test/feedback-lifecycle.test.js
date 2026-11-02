@@ -37,12 +37,12 @@ function failingVerification(stderr) {
           code: 1,
           durationMs: 12,
           stderr: stderr || 'Expected 200, received 401 at src/auth/login.js:42',
-          stdout: '',
-        },
+          stdout: ''
+        }
       ],
       changedFiles: { status: 'PASS', changedFiles: 1, maxFiles: 12, problems: [] },
-      taskSignal: { status: 'PASS', hints: ['src/auth/login.js'], matched: ['src/auth/login.js'] },
-    },
+      taskSignal: { status: 'PASS', hints: ['src/auth/login.js'], matched: ['src/auth/login.js'] }
+    }
   };
 }
 
@@ -51,8 +51,8 @@ const cleanVerification = {
   checks: {
     qualityGates: [{ id: 'test', status: 'PASS', script: 'test' }],
     changedFiles: { status: 'PASS', changedFiles: 1, maxFiles: 12, problems: [] },
-    taskSignal: { status: 'PASS', hints: ['src/auth/login.js'], matched: ['src/auth/login.js'] },
-  },
+    taskSignal: { status: 'PASS', hints: ['src/auth/login.js'], matched: ['src/auth/login.js'] }
+  }
 };
 
 function reconcileStep(previous, verification, attempt) {
@@ -60,7 +60,7 @@ function reconcileStep(previous, verification, attempt) {
     previous,
     detected: feedback.deriveIssues({ verification, selfReview: { status: 'PASS', issues: [] } }),
     attempt,
-    at: `2026-01-0${attempt}T00:00:00.000Z`,
+    at: `2026-01-0${attempt}T00:00:00.000Z`
   });
 }
 
@@ -70,7 +70,7 @@ test('L1: the same defect keeps one id across attempts, despite different output
   const first = reconcileStep(
     [],
     failingVerification('Expected 200, received 401 at src/auth/login.js:42'),
-    1,
+    1
   );
   assert.equal(first.issues.length, 1);
   const id = first.issues[0].id;
@@ -84,7 +84,7 @@ test('L1: the same defect keeps one id across attempts, despite different output
   const second = reconcileStep(
     first.issues,
     failingVerification('Expected 200, received 403 at src/auth/login.js:42 (took 91ms)'),
-    2,
+    2
   );
   assert.equal(second.issues.length, 1);
   assert.equal(second.issues[0].id, id, 'identity must survive changed output');
@@ -93,7 +93,7 @@ test('L1: the same defect keeps one id across attempts, despite different output
 
   // A genuinely different defect is a different id.
   const other = feedback.deriveIssues({
-    verification: failingVerification("Cannot find module 'x' at src/other.js:7"),
+    verification: failingVerification('Cannot find module \'x\' at src/other.js:7')
   });
   assert.notEqual(other[0].fingerprint, first.issues[0].fingerprint);
 });
@@ -109,7 +109,7 @@ test('L2: an issue resolves only when verification no longer reports it', () => 
   assert.equal(
     typeof feedback.resolve,
     'undefined',
-    'there must be no agent-driven resolve entry point',
+    'there must be no agent-driven resolve entry point'
   );
 
   const inFlight = feedback.markInProgress(active.issues, { attempt: 1 });
@@ -138,16 +138,16 @@ test('L3: a resolved issue that returns is REGRESSED and becomes active again', 
   assert.equal(
     regressed.issues[0].id,
     active.issues[0].id,
-    'a regression is the same defect, not a new one',
+    'a regression is the same defect, not a new one'
   );
   assert.equal(
     feedback.activeIssues(regressed.issues).length,
     1,
-    'a regression must be actionable again',
+    'a regression must be actionable again'
   );
   assert.ok(
     regressed.issues[0].history.some((h) => h.event === 'REGRESSED'),
-    'the regression must be visible in history',
+    'the regression must be visible in history'
   );
 });
 
@@ -165,7 +165,7 @@ test('L4: a resolved issue is never sent to the agent as active work', () => {
     selfReview: { status: 'PASS' },
     judge: { verdict: 'REWORK' },
     confidenceAccepted: false,
-    hasReworkCommand: true,
+    hasReworkCommand: true
   });
   const request = feedback.renderReworkRequest({ decision, issues: active.issues });
   assert.equal(request.activeIssues.length, 1);
@@ -181,7 +181,7 @@ test('L4: a resolved issue is never sent to the agent as active work', () => {
   assert.deepEqual(
     next.resolvedIssueIds,
     ['E001'],
-    'it is named, so the agent knows to leave it alone',
+    'it is named, so the agent knows to leave it alone'
   );
   assert.match(next.instruction, /do not rework/i);
 });
@@ -199,7 +199,7 @@ test('L5: Rule 1 -- accepted with nothing outstanding is DONE', () => {
     selfReview: { status: 'PASS' },
     judge: { verdict: 'PASS' },
     confidenceAccepted: true,
-    hasReworkCommand: true,
+    hasReworkCommand: true
   });
   assert.equal(decision.action, 'DONE');
   assert.equal(decision.trigger, 'verification.passed');
@@ -218,7 +218,7 @@ test('L5: Rule 5 -- everything resolved by verification reports all_errors_resol
     selfReview: { status: 'PASS' },
     judge: { verdict: 'PASS' },
     confidenceAccepted: true,
-    hasReworkCommand: true,
+    hasReworkCommand: true
   });
   assert.equal(decision.action, 'DONE');
   assert.equal(decision.trigger, 'all_errors_resolved');
@@ -236,7 +236,7 @@ test('L5: Rule 2/3 -- a failing verification with budget left triggers rework', 
     selfReview: { status: 'PASS' },
     judge: { verdict: 'REWORK' },
     confidenceAccepted: false,
-    hasReworkCommand: true,
+    hasReworkCommand: true
   });
   assert.equal(first.action, 'REWORK');
   assert.equal(first.trigger, 'new_error_detected');
@@ -254,7 +254,7 @@ test('L5: Rule 2/3 -- a failing verification with budget left triggers rework', 
     selfReview: { status: 'PASS' },
     judge: { verdict: 'REWORK' },
     confidenceAccepted: false,
-    hasReworkCommand: true,
+    hasReworkCommand: true
   });
   assert.equal(second.trigger, 'existing_error_still_active');
 });
@@ -271,7 +271,7 @@ test('L5: Rule 6 -- the attempt budget blocks instead of looping forever', () =>
     selfReview: { status: 'PASS' },
     judge: { verdict: 'REWORK' },
     confidenceAccepted: false,
-    hasReworkCommand: true,
+    hasReworkCommand: true
   });
   assert.equal(decision.action, 'BLOCKED');
   assert.equal(decision.trigger, 'max_rework_attempts');
@@ -289,7 +289,7 @@ test('L5: no rework command is reported as rework-required, never silently dropp
     selfReview: { status: 'PASS' },
     judge: { verdict: 'REWORK' },
     confidenceAccepted: false,
-    hasReworkCommand: false,
+    hasReworkCommand: false
   });
   assert.equal(decision.action, 'REWORK_REQUIRED');
   assert.deepEqual(decision.issues, ['E001'], 'the outstanding issues must still be reported');
@@ -307,7 +307,7 @@ test('L5: the policy fails closed when a PASS coexists with a blocking issue', (
     selfReview: { status: 'PASS' },
     judge: { verdict: 'PASS' },
     confidenceAccepted: true,
-    hasReworkCommand: true,
+    hasReworkCommand: true
   });
   assert.notEqual(decision.action, 'DONE', 'an outstanding error must not be accepted away');
 });
@@ -324,7 +324,7 @@ test('L5: the decision is a pure function of its input', () => {
     selfReview: { status: 'PASS' },
     judge: { verdict: 'REWORK' },
     confidenceAccepted: false,
-    hasReworkCommand: true,
+    hasReworkCommand: true
   };
   assert.deepEqual(feedback.decide(input), feedback.decide(input));
 });
@@ -335,7 +335,7 @@ test('L6: history is retained across detect, rework, resolve and regression', ()
   let step = reconcileStep([], failingVerification(), 1);
   step = {
     ...step,
-    issues: feedback.markInProgress(step.issues, { attempt: 1, at: '2026-01-01T00:00:00.000Z' }),
+    issues: feedback.markInProgress(step.issues, { attempt: 1, at: '2026-01-01T00:00:00.000Z' })
   };
   step = reconcileStep(step.issues, failingVerification(), 2);
   step = reconcileStep(step.issues, cleanVerification, 3);
@@ -352,13 +352,13 @@ test('L6: BLOCKED parks unresolved issues without erasing them', () => {
   const active = reconcileStep([], failingVerification(), 3);
   const blocked = feedback.markBlocked(active.issues, {
     attempt: 3,
-    at: '2026-01-03T00:00:00.000Z',
+    at: '2026-01-03T00:00:00.000Z'
   });
   assert.equal(blocked[0].status, 'BLOCKED');
   assert.equal(
     feedback.activeIssues(blocked).length,
     0,
-    'a blocked issue is not offered as reworkable work',
+    'a blocked issue is not offered as reworkable work'
   );
   assert.equal(blocked[0].summary, active.issues[0].summary, 'the evidence is preserved');
 });

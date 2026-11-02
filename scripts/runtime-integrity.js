@@ -8,7 +8,7 @@ const CONFIG = {
   root: '.faif',
   stateFile: 'runtime-state.json',
   eventsFile: 'runtime-events.jsonl',
-  manifestFile: 'runtime-integrity.json',
+  manifestFile: 'runtime-integrity.json'
 };
 function file(root, name) {
   return path.join(root, CONFIG.root, name);
@@ -40,9 +40,9 @@ function finalize(root, runId) {
     generatedAt: new Date().toISOString(),
     files: {
       state: { name: CONFIG.stateFile, sha256: hashFile(root, CONFIG.stateFile) },
-      events: { name: CONFIG.eventsFile, sha256: hashFile(root, CONFIG.eventsFile) },
+      events: { name: CONFIG.eventsFile, sha256: hashFile(root, CONFIG.eventsFile) }
     },
-    algorithm: 'sha256',
+    algorithm: 'sha256'
   };
   fs.mkdirSync(path.dirname(file(root, CONFIG.manifestFile)), { recursive: true });
   fs.writeFileSync(file(root, CONFIG.manifestFile), JSON.stringify(manifest, null, 2) + '\n');
@@ -80,7 +80,7 @@ function check(root) {
         read.state === 'missing'
           ? 'INTEGRITY_MANIFEST_MISSING'
           : `INTEGRITY_MANIFEST_${read.state.toUpperCase()}`,
-      manifestState: read.state,
+      manifestState: read.state
     };
   }
   const manifest = read.value;
@@ -106,7 +106,7 @@ function check(root) {
     status: problems.length ? 'FAIL' : 'PASS',
     runId: manifest.runId,
     problems,
-    checked: ['state', 'events'],
+    checked: ['state', 'events']
   };
 }
 function invalidate(root) {

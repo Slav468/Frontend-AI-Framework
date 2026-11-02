@@ -24,7 +24,7 @@ const DEFAULT_DIRS = [
   'workflows',
   'commands',
   'checklists',
-  'personas',
+  'personas'
 ];
 const BOILERPLATE_SENTINEL = '1. Inspect the relevant existing implementation';
 const LAZY_DESC = /description:\s*Skill reference for:|Skill reference for:/;

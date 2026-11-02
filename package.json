@@ -4,7 +4,7 @@
 	"private": true,
 	"description": "Canonical frontend engineering rules, standards, skills and workflows for AI coding agents (agent-agnostic).",
 	"scripts": {
-		"validate": "npx markdownlint-cli '**/*.md' --config .markdownlint.json --ignore **/node_modules/ && node scripts/fmcheck.js && node scripts/refscheck.js . root && node scripts/yamlcheck.js && node scripts/simcheck.js && node scripts/lint-eslint.js && node scripts/lint-stylelint.js && node scripts/format:check",  
+		"validate": "npx markdownlint-cli '**/*.md' --config .markdownlint.json --ignore **/node_modules/ && node scripts/fmcheck.js && node scripts/refscheck.js . root && node scripts/yamlcheck.js && node scripts/simcheck.js && node scripts/lint-eslint.js && node scripts/lint-stylelint.js && node scripts/format:check",
 		"validate:fast": "node scripts/validate-parallel.js --check",
 		"lint:eslint": "node scripts/lint-eslint.js",
 		"lint:stylelint": "node scripts/lint-stylelint.js",
@@ -108,6 +108,9 @@
 		]
 	},
 	"devDependencies": {
-		"markdownlint-cli": "^0.49.1"
+		"eslint": "^10.14.0",
+		"markdownlint-cli": "^0.49.1",
+		"stylelint": "^17.16.0",
+		"stylelint-prettier": "^5.0.3"
 	}
 }

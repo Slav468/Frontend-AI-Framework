@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const CONFIG = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '..', 'config', 'risk-v2.json'), 'utf8'),
+  fs.readFileSync(path.join(__dirname, '..', 'config', 'risk-v2.json'), 'utf8')
 );
 function arg(name, fallback = '') {
   const hit = process.argv.find((a) => a.startsWith(`${name}=`));
@@ -62,7 +62,7 @@ function analyze(task, files = [], impact = 'LOW') {
     impact,
     evidence: hits,
     requiredValidation: required,
-    deterministic: true,
+    deterministic: true
   };
 }
 function main() {
@@ -71,7 +71,7 @@ function main() {
     process.argv
       .slice(2)
       .filter((x) => !x.startsWith('--'))
-      .join(' '),
+      .join(' ')
   );
   const files = arg('--files', '')
     .split(',')
@@ -82,7 +82,7 @@ function main() {
   if (process.argv.includes('--json')) console.log(JSON.stringify(report, null, 2));
   else
     console.log(
-      `FAIF Risk Engine v2.7\nrisk: ${report.risk}\nimpact: ${report.impact}\nvalidation: ${report.requiredValidation.join(', ')}`,
+      `FAIF Risk Engine v2.7\nrisk: ${report.risk}\nimpact: ${report.impact}\nvalidation: ${report.requiredValidation.join(', ')}`
     );
 }
 if (require.main === module) main();

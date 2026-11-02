@@ -95,7 +95,7 @@ function loadEval(file) {
     skills: skillsLine ? parseSkills(skillsLine[1]) : [],
     complexity: complexity.trim(),
     task: task.trim(),
-    checklist: parseChecklist(text),
+    checklist: parseChecklist(text)
   };
 }
 
@@ -127,7 +127,7 @@ function scoreFromFile(f) {
 function gitHead() {
   const r = spawnSync('git', ['rev-parse', 'HEAD'], {
     cwd: ROOT,
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
   return r.status === 0 ? r.stdout.trim() : 'unknown';
 }
@@ -145,33 +145,33 @@ function emitResult(ev) {
     `eval: ${ev.id}`,
     `date: ${runDate}`,
     `commit: ${gitHead()}`,
-    `agent: "<заполнить>"`,
-    `model: "<заполнить>"`,
-    `validated_by: "<заполнить>"`,
+    'agent: "<заполнить>"',
+    'model: "<заполнить>"',
+    'validated_by: "<заполнить>"',
     '---',
     '',
     `# Результат ${ev.id} — ${runDate}`,
     '',
     `- **Eval**: ${ev.title}`,
     `- **Сложность**: ${ev.complexity}`,
-    `- **Агент / модель**: <заполнить>`,
-    `- **Проект**: <путь>`,
-    `- **Скиллы** (что должен был применить агент):`,
+    '- **Агент / модель**: <заполнить>',
+    '- **Проект**: <путь>',
+    '- **Скиллы** (что должен был применить агент):',
     skillsLine,
-    `- **Задача**:`,
+    '- **Задача**:',
     '',
     ev.task || '_нет текста задачи_',
     '',
-    `## Чек-лист`,
+    '## Чек-лист',
     '',
     boxes,
     '',
-    `## Итог`,
+    '## Итог',
     '',
     `- **Счёт**: 0/${ev.checklist.length}`,
-    `- **Провалы**: <пункты, которые не прошёл агент — это кандидаты в /report-gap>`,
-    `- **Заметки**: <что-то необычное, контекст>`,
-    '',
+    '- **Провалы**: <пункты, которые не прошёл агент — это кандидаты в /report-gap>',
+    '- **Заметки**: <что-то необычное, контекст>',
+    ''
   ].join('\n');
   fs.writeFileSync(out, content);
   return out;
@@ -210,7 +210,7 @@ function main() {
       const last = latestFiles.length ? scoreFromFile(latestFiles[0]) : null;
       const score = last ? `  [last: ${last.have}/${last.total}]` : '';
       console.log(
-        `  ${ev.id}  (${ev.complexity}, ${ev.checklist.length} checks)  ${ev.title}${score}`,
+        `  ${ev.id}  (${ev.complexity}, ${ev.checklist.length} checks)  ${ev.title}${score}`
       );
     }
     console.log('\nusage: node scripts/run-evals.js EVAL-01   # start a run / emit result file');
@@ -226,7 +226,7 @@ function main() {
   const ev = loadEval(match);
   const out = emitResult(ev);
   console.log(`result file: ${path.relative(ROOT, out)}`);
-  console.log(`fill the checkboxes after the agent run, then commit.`);
+  console.log('fill the checkboxes after the agent run, then commit.');
 }
 
 main();

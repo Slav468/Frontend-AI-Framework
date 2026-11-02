@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const CONFIG = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '..', 'config', 'resource-limits-v1.json'), 'utf8'),
+  fs.readFileSync(path.join(__dirname, '..', 'config', 'resource-limits-v1.json'), 'utf8')
 );
 // A limit nobody could read is not a limit that was met. `Number('abc')` is NaN
 // and every comparison against NaN is false, so a garbage value passed a module
@@ -29,17 +29,17 @@ function validate(opts = {}) {
     if (String(p).length > CONFIG.maxPathChars)
       problems.push(`PATH_TOO_LARGE:${String(p).length}>${CONFIG.maxPathChars}`);
   problems.push(
-    ...bounded(opts.agentTimeoutMs, 'AGENT_TIMEOUT_EXCEEDED', CONFIG.maxAgentTimeoutMs),
+    ...bounded(opts.agentTimeoutMs, 'AGENT_TIMEOUT_EXCEEDED', CONFIG.maxAgentTimeoutMs)
   );
   problems.push(...bounded(opts.maxAttempts, 'REWORK_ATTEMPTS_EXCEEDED', CONFIG.maxReworkAttempts));
   problems.push(...bounded(opts.maxFiles, 'MAX_FILES_EXCEEDED', CONFIG.maxFiles));
   if (opts.implementCommand && String(opts.implementCommand).length > CONFIG.maxCommandChars)
     problems.push(
-      `COMMAND_TOO_LARGE:${String(opts.implementCommand).length}>${CONFIG.maxCommandChars}`,
+      `COMMAND_TOO_LARGE:${String(opts.implementCommand).length}>${CONFIG.maxCommandChars}`
     );
   if (opts.reworkCommand && String(opts.reworkCommand).length > CONFIG.maxCommandChars)
     problems.push(
-      `REWORK_COMMAND_TOO_LARGE:${String(opts.reworkCommand).length}>${CONFIG.maxCommandChars}`,
+      `REWORK_COMMAND_TOO_LARGE:${String(opts.reworkCommand).length}>${CONFIG.maxCommandChars}`
     );
   return { status: problems.length ? 'FAIL' : 'PASS', problems, config: CONFIG };
 }
@@ -60,7 +60,7 @@ if (require.main === module) {
       .map((x) => {
         const [k, ...v] = x.slice(2).split('=');
         return [k, v.join('=') || true];
-      }),
+      })
   );
   const result = validate(args);
   console.log(JSON.stringify(result, null, 2));

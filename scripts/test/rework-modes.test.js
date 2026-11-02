@@ -41,12 +41,12 @@ function failingVerification() {
           code: 1,
           durationMs: 12,
           stderr: 'Expected 200, received 401 at src/auth/login.js:42',
-          stdout: '',
-        },
+          stdout: ''
+        }
       ],
       changedFiles: { status: 'PASS', changedFiles: 1, maxFiles: 12, problems: [] },
-      taskSignal: { status: 'PASS', hints: ['src/auth/login.js'], matched: ['src/auth/login.js'] },
-    },
+      taskSignal: { status: 'PASS', hints: ['src/auth/login.js'], matched: ['src/auth/login.js'] }
+    }
   };
 }
 
@@ -55,8 +55,8 @@ const cleanVerification = {
   checks: {
     qualityGates: [{ id: 'test', status: 'PASS', script: 'test' }],
     changedFiles: { status: 'PASS', changedFiles: 1, maxFiles: 12, problems: [] },
-    taskSignal: { status: 'PASS', hints: ['src/auth/login.js'], matched: ['src/auth/login.js'] },
-  },
+    taskSignal: { status: 'PASS', hints: ['src/auth/login.js'], matched: ['src/auth/login.js'] }
+  }
 };
 
 function reconcileStep(previous, verification, attempt) {
@@ -64,7 +64,7 @@ function reconcileStep(previous, verification, attempt) {
     previous,
     detected: feedback.deriveIssues({ verification, selfReview: { status: 'PASS', issues: [] } }),
     attempt,
-    at: `2026-01-0${Math.min(attempt, 9)}T00:00:00.000Z`,
+    at: `2026-01-0${Math.min(attempt, 9)}T00:00:00.000Z`
   });
 }
 
@@ -83,7 +83,7 @@ function decide(overrides = {}) {
     judge: { verdict: 'REWORK' },
     confidenceAccepted: false,
     hasReworkCommand: true,
-    ...overrides,
+    ...overrides
   });
 }
 
@@ -98,7 +98,7 @@ test('M1: AUTO keeps dispatching while verification fails, and never past the bu
   assert.equal(decide({ mode: MODE.AUTO, issues: first.issues, attempt: 1 }).action, ACTION.REWORK);
   assert.equal(
     decide({ mode: MODE.AUTO, issues: second.issues, attempt: 2 }).action,
-    ACTION.REWORK,
+    ACTION.REWORK
   );
 
   // Budget spent: stop. This is what prevents an infinite loop.
@@ -115,7 +115,7 @@ test('M1: AUTO accepts only when verification passes and nothing is outstanding'
     attempt: 1,
     verification: cleanVerification,
     judge: { verdict: 'PASS' },
-    confidenceAccepted: true,
+    confidenceAccepted: true
   });
   assert.equal(decision.action, ACTION.DONE);
 });
@@ -129,7 +129,7 @@ test('M1: AUTO does not accept a PASS that coexists with an outstanding error', 
     issues: broken.issues,
     verification: cleanVerification,
     judge: { verdict: 'PASS' },
-    confidenceAccepted: true,
+    confidenceAccepted: true
   });
   assert.notEqual(decision.action, ACTION.DONE);
 });
@@ -145,7 +145,7 @@ test('M2: AUTO_ONCE dispatches exactly once, then parks on the second failure', 
   // what makes the allowance survive a resume instead of silently resetting.
   const dispatched = feedback.markInProgress(first.issues, {
     attempt: 1,
-    at: '2026-01-01T00:00:00.000Z',
+    at: '2026-01-01T00:00:00.000Z'
   });
   assert.equal(feedback.hasBeenDispatched(dispatched), true);
 
@@ -159,7 +159,7 @@ test('M2: AUTO_ONCE accepts a verification that passes after its single rework',
   const first = reconcileStep([], failingVerification(), 1);
   const dispatched = feedback.markInProgress(first.issues, {
     attempt: 1,
-    at: '2026-01-01T00:00:00.000Z',
+    at: '2026-01-01T00:00:00.000Z'
   });
   const fixed = reconcileStep(dispatched, cleanVerification, 2);
   const decision = decide({
@@ -168,7 +168,7 @@ test('M2: AUTO_ONCE accepts a verification that passes after its single rework',
     attempt: 2,
     verification: cleanVerification,
     judge: { verdict: 'PASS' },
-    confidenceAccepted: true,
+    confidenceAccepted: true
   });
   assert.equal(decision.action, ACTION.DONE);
 });
@@ -177,7 +177,7 @@ test('M2: a parked AUTO_ONCE run keeps its issues active rather than blocking th
   const first = reconcileStep([], failingVerification(), 1);
   const dispatched = feedback.markInProgress(first.issues, {
     attempt: 1,
-    at: '2026-01-01T00:00:00.000Z',
+    at: '2026-01-01T00:00:00.000Z'
   });
   const second = reconcileStep(dispatched, failingVerification(), 2);
   const decision = decide({ mode: MODE.AUTO_ONCE, issues: second.issues, attempt: 2 });
@@ -201,7 +201,7 @@ test('M3: MANUAL never dispatches on its own, however many attempts remain', () 
   const untouched = reconcileStep([], failingVerification(), 1);
   assert.equal(
     decide({ mode: MODE.MANUAL, issues: untouched.issues, attempt: 1, maxAttempts: 99 }).action,
-    ACTION.WAITING_FOR_REWORK,
+    ACTION.WAITING_FOR_REWORK
   );
 });
 
@@ -212,7 +212,7 @@ test('M3: MANUAL still accepts a genuinely clean verification', () => {
     issues: clean.issues,
     verification: cleanVerification,
     judge: { verdict: 'PASS' },
-    confidenceAccepted: true,
+    confidenceAccepted: true
   });
   assert.equal(decision.action, ACTION.DONE, 'MANUAL gates rework, not acceptance');
 });
@@ -223,7 +223,7 @@ test('M4: a manual trigger releases exactly one parked dispatch', () => {
   const first = reconcileStep([], failingVerification(), 1);
   const dispatched = feedback.markInProgress(first.issues, {
     attempt: 1,
-    at: '2026-01-01T00:00:00.000Z',
+    at: '2026-01-01T00:00:00.000Z'
   });
   const second = reconcileStep(dispatched, failingVerification(), 2);
   const input = {
@@ -236,7 +236,7 @@ test('M4: a manual trigger releases exactly one parked dispatch', () => {
     selfReview: { status: 'PASS' },
     judge: { verdict: 'REWORK' },
     confidenceAccepted: false,
-    hasReworkCommand: true,
+    hasReworkCommand: true
   };
 
   // Parked without a trigger...
@@ -265,7 +265,7 @@ test('M4: a manual trigger cannot buy attempts past the budget', () => {
     judge: { verdict: 'REWORK' },
     confidenceAccepted: false,
     hasReworkCommand: true,
-    mode: MODE.MANUAL,
+    mode: MODE.MANUAL
   });
   assert.equal(released.action, ACTION.BLOCKED, 'the budget outranks the trigger');
   assert.equal(released.released, false, 'and the refusal is reported, not hidden');
@@ -287,7 +287,7 @@ test('M4: a manual trigger cannot force a run with nothing outstanding to rework
     judge: { verdict: 'PASS' },
     confidenceAccepted: true,
     hasReworkCommand: true,
-    mode: MODE.MANUAL,
+    mode: MODE.MANUAL
   });
   assert.equal(released.action, ACTION.DONE);
   assert.equal(released.released, false);
@@ -306,7 +306,7 @@ test('M4: a manual trigger never resolves an issue -- it only authorises work', 
     judge: { verdict: 'REWORK' },
     confidenceAccepted: false,
     hasReworkCommand: true,
-    mode: MODE.MANUAL,
+    mode: MODE.MANUAL
   });
   // The issue is untouched: still ACTIVE, still unresolved. markInProgress (the
   // DISPATCHED record) is applied by the caller, and only a later verification
@@ -328,12 +328,12 @@ test('M5: an agent claiming success resolves nothing in any mode', () => {
       previous: step.issues,
       detected: [],
       attempt: 2,
-      at: '2026-01-02T00:00:00.000Z',
+      at: '2026-01-02T00:00:00.000Z'
     });
     assert.equal(
       reconciled.issues[0].status,
       STATUS.RESOLVED,
-      `${mode}: only verification resolves`,
+      `${mode}: only verification resolves`
     );
 
     // And until that verification runs, every mode still sees an open issue.
@@ -354,20 +354,20 @@ test('M5: the budget and acceptance rules are identical across all three modes',
     selfReview: { status: 'PASS' },
     judge: { verdict: 'REWORK' },
     confidenceAccepted: false,
-    hasReworkCommand: true,
+    hasReworkCommand: true
   };
 
   for (const mode of [MODE.AUTO, MODE.AUTO_ONCE, MODE.MANUAL]) {
     assert.equal(
       feedback.decide({ ...common, mode, attempt: 3, maxAttempts: 3 }).action,
       ACTION.BLOCKED,
-      `${mode} budget`,
+      `${mode} budget`
     );
     assert.equal(
       feedback.decide({ ...common, mode, attempt: 1, maxAttempts: 3, hasReworkCommand: false })
         .action,
       ACTION.REWORK_REQUIRED,
-      `${mode} no command`,
+      `${mode} no command`
     );
   }
 });
@@ -379,7 +379,7 @@ test('M6: the three modes are the whole documented set, and unknown ones degrade
   assert.equal(
     feedback.normalizeMode(undefined),
     MODE.AUTO,
-    "an absent mode keeps today's behaviour",
+    'an absent mode keeps today\'s behaviour'
   );
   assert.equal(feedback.normalizeMode('AUTO_ONCE'), MODE.AUTO_ONCE);
   // A typo must not hand itself AUTO's privileges.
@@ -400,7 +400,7 @@ test('M6: the decision stays a pure function of its input, mode included', () =>
     judge: { verdict: 'REWORK' },
     confidenceAccepted: false,
     hasReworkCommand: true,
-    mode: MODE.AUTO_ONCE,
+    mode: MODE.AUTO_ONCE
   };
   assert.deepEqual(feedback.decide(input), feedback.decide(input));
   assert.deepEqual(feedback.triggerRework(input), feedback.triggerRework(input));

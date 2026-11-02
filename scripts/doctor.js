@@ -85,14 +85,14 @@ function main() {
   if (!stampDir) {
     console.log(`no agent-version.json found under ${base}`);
     console.log(
-      'install first: npm run install:agent -- <cline|cursor|codex|claude|gemini|copilot>',
+      'install first: npm run install:agent -- <cline|cursor|codex|claude|gemini|copilot>'
     );
     process.exit(1);
   }
 
   const stamp = JSON.parse(fs.readFileSync(path.join(stampDir, 'agent-version.json'), 'utf8'));
   console.log(
-    `stamp: framework ${stamp.framework} (adapter: ${stamp.adapter}, installed ${stamp.installedAt})`,
+    `stamp: framework ${stamp.framework} (adapter: ${stamp.adapter}, installed ${stamp.installedAt})`
   );
 
   // A stale install is not "broken", but the user should know it's behind the
@@ -137,7 +137,7 @@ function main() {
         bootstrapVersion +
         (bootstrapVersion === stamp.framework
           ? ''
-          : ` — STALE (installed framework ${stamp.framework}; regenerate: FAIF_RUNTIME_FORCE=1 npm run install:agent -- ${stamp.adapter})`),
+          : ` — STALE (installed framework ${stamp.framework}; regenerate: FAIF_RUNTIME_FORCE=1 npm run install:agent -- ${stamp.adapter})`)
     );
   } else if (stamp.adapter === 'cline' && stamp.runtimeBootstrap === true) {
     problems.push('rules/00-faif-runtime.md: runtime bootstrap missing');
@@ -157,11 +157,11 @@ function main() {
     const report = copilotInstall.inspect(level, { base: projectBase, env: process.env });
     console.log(
       `copilot configuration: ${report.status} — ${report.statusMeaning} ` +
-        `(${report.counts.managed}/${report.counts.total} FAIF-managed, ${report.counts.foreign} foreign, ${report.counts.missing} missing; root ${report.root})`,
+        `(${report.counts.managed}/${report.counts.total} FAIF-managed, ${report.counts.foreign} foreign, ${report.counts.missing} missing; root ${report.root})`
     );
     if (report.status === 'NOT_INSTALLED') {
       problems.push(
-        'copilot configuration: no FAIF Copilot configuration found (reinstall: npm run install:agent -- copilot)',
+        'copilot configuration: no FAIF Copilot configuration found (reinstall: npm run install:agent -- copilot)'
       );
     } else if (report.status === 'PARTIAL') {
       problems.push(
@@ -169,7 +169,7 @@ function main() {
           report.artifacts
             .filter((entry) => !entry.exists)
             .map((entry) => entry.relativePath)
-            .join(', '),
+            .join(', ')
       );
     } else if (report.status === 'FOREIGN_CONTENT') {
       problems.push(
@@ -177,12 +177,12 @@ function main() {
           report.artifacts
             .filter((entry) => entry.exists && !entry.managed)
             .map((entry) => entry.relativePath)
-            .join(', '),
+            .join(', ')
       );
     }
     if (report.status === 'INSTALLED' && !report.autoLoadedConfirmed) {
       problems.push(
-        'copilot configuration: installed, but the auto-loaded instruction files are empty or incomplete — Copilot discovery is not confirmed',
+        'copilot configuration: installed, but the auto-loaded instruction files are empty or incomplete — Copilot discovery is not confirmed'
       );
     }
     const copilotStamp = copilotInstall.readStamp(level, { base: projectBase, env: process.env });
@@ -190,7 +190,7 @@ function main() {
       'copilot stamp: ' +
         (copilotStamp
           ? `OK (${copilotStamp.status}, autoLoadedConfirmed=${copilotStamp.autoLoadedConfirmed})`
-          : 'MISSING (reinstall to regenerate)'),
+          : 'MISSING (reinstall to regenerate)')
     );
   }
 
@@ -199,14 +199,14 @@ function main() {
   // not in the per-project .cline/ directory.
   if (stamp.adapter === 'cline' && stamp.skillsInstalled !== false) {
     const r = spawnSync(process.execPath, [path.join(SCRIPTS, 'refscheck.js'), stampDir, 'cline'], {
-      encoding: 'utf8',
+      encoding: 'utf8'
     });
     if (r.status !== 0)
       problems.push(
         ...r.stdout
           .split('\n')
           .filter((l) => l.startsWith(' - '))
-          .map((l) => `unresolved ref ${l.trim()}`),
+          .map((l) => `unresolved ref ${l.trim()}`)
       );
   }
 
@@ -217,13 +217,13 @@ function main() {
   // state — that coupling made doctor non-hermetic for outside installs.
   const candidateProjectRoots = [path.resolve(base), path.resolve(path.dirname(stampDir))];
   const projectRoot = candidateProjectRoots.find((candidate) =>
-    fs.existsSync(path.join(candidate, '.faif', 'runtime-state.json')),
+    fs.existsSync(path.join(candidate, '.faif', 'runtime-state.json'))
   );
   if (projectRoot) {
     const diagnostics = require('./diagnostics');
     const diag = diagnostics.diagnose(projectRoot);
     console.log(
-      `diagnostics: ${diag.status} (${diag.summary.total} findings; ${diag.summary.blocked} blocked, ${diag.summary.error} errors, ${diag.summary.warn} warnings)`,
+      `diagnostics: ${diag.status} (${diag.summary.total} findings; ${diag.summary.blocked} blocked, ${diag.summary.error} errors, ${diag.summary.warn} warnings)`
     );
     if (diag.status === 'BLOCKED' || diag.status === 'ERROR')
       problems.push(`unified diagnostics: ${diag.status}`);
@@ -239,7 +239,7 @@ function main() {
       (layout.layerRoot || 'NOT FOUND') +
       ' | runtime ' +
       layout.runtimeRoot +
-      (layout.diagnostic ? ' (' + layout.diagnostic + ')' : ''),
+      (layout.diagnostic ? ' (' + layout.diagnostic + ')' : '')
   );
 
   // A9: feedback capability — informational only. A missing store or an
@@ -253,7 +253,7 @@ function main() {
     'feedback storage: ' +
       (feedbackRoot
         ? 'OK (' + feedbackRoot + ')'
-        : 'MISSING (reinstall to provision .faif/feedback)'),
+        : 'MISSING (reinstall to provision .faif/feedback)')
   );
   const reportGapScript = path.join(feedbackScriptsDir, 'report-gap.js');
   const hostPkg = candidateProjectRoots
@@ -273,14 +273,14 @@ function main() {
     'report-gap: ' +
       (fs.existsSync(reportGapScript)
         ? 'OK (runtime/scripts/report-gap.js, ' + npmNote + ')'
-        : 'MISSING (runtime scripts predate feedback loop; reinstall)'),
+        : 'MISSING (runtime scripts predate feedback loop; reinstall)')
   );
   const exportScript = path.join(feedbackScriptsDir, 'feedback-command.js');
   console.log(
     'export capability: ' +
       (fs.existsSync(exportScript)
         ? 'OK (runtime/scripts/feedback-command.js)'
-        : 'WARN unavailable (reinstall)'),
+        : 'WARN unavailable (reinstall)')
   );
   // Canonical FAIF source: one resolver, one answer — env overrides, then the
   // relative locator file, then legacy feedback.json, then discovery. The
@@ -295,7 +295,7 @@ function main() {
     'framework source: ' +
       (framework
         ? 'OK (' + framework.root + ') via ' + framework.via
-        : 'NOT CONFIGURED (valid; set FAIF_ROOT or reinstall)'),
+        : 'NOT CONFIGURED (valid; set FAIF_ROOT or reinstall)')
   );
   // The review queue. Informational by design: a backlog is a process problem,
   // not a broken install, so it never changes the exit code. It is printed
@@ -315,7 +315,7 @@ function main() {
         archived.entries.length > 0 ? ', ' + archived.entries.length + ' archived' : '';
       if (open.length === 0) {
         console.log(
-          'feedback queue: OK (' + listed.entries.length + ' record(s), none open' + memory + ')',
+          'feedback queue: OK (' + listed.entries.length + ' record(s), none open' + memory + ')'
         );
       } else {
         const oldest = open.reduce((a, b) => (!a || b.createdAt < a.createdAt ? b : a), null);
@@ -336,7 +336,7 @@ function main() {
             (oldest ? oldest.id : '') +
             memory +
             ')' +
-            ' — review: node scripts/feedback-command.js triage --inbox',
+            ' — review: node scripts/feedback-command.js triage --inbox'
         );
       }
     } catch (err) {

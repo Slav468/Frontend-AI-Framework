@@ -27,7 +27,7 @@ function pick(m) {
     configFiles: m.configFiles || null,
     contextSnapshot: m.contextSnapshot || null,
     task: m.task || null,
-    state: m.state || null,
+    state: m.state || null
   };
 }
 function diff(a, b, prefix = '') {
@@ -51,7 +51,7 @@ function diff(a, b, prefix = '') {
         out.push({
           path: p,
           left: av === undefined ? null : av,
-          right: bv === undefined ? null : bv,
+          right: bv === undefined ? null : bv
         });
     }
   }
@@ -70,7 +70,7 @@ function compare(leftRef, rightRef) {
     contextSnapshot: [],
     task: [],
     state: [],
-    other: [],
+    other: []
   };
   for (const c of changes) {
     const g =
@@ -86,7 +86,7 @@ function compare(leftRef, rightRef) {
     comparable: changes.length === 0,
     driftCount: changes.length,
     driftGroups: Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length])),
-    drift: changes,
+    drift: changes
   };
 }
 function main() {

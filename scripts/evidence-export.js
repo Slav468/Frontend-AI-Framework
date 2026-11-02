@@ -32,14 +32,14 @@ function build(project, runId = null) {
     'runtime-events.jsonl',
     'runtime-integrity.json',
     `runtime-trace-${id}.json`,
-    `reproducibility-${id}.json`,
+    `reproducibility-${id}.json`
   ].map((name) => {
     const p = path.join(project, '.faif', name);
     return {
       name,
       exists: fs.existsSync(p),
       sha256: hashFile(p),
-      bytes: fs.existsSync(p) ? fs.statSync(p).size : 0,
+      bytes: fs.existsSync(p) ? fs.statSync(p).size : 0
     };
   });
   return {
@@ -58,8 +58,8 @@ function build(project, runId = null) {
       readOnly: true,
       rerunAgent: false,
       includeSourceCode: false,
-      includeSecrets: false,
-    },
+      includeSecrets: false
+    }
   };
 }
 function main() {
@@ -67,7 +67,7 @@ function main() {
   const id = arg('--run-id');
   const out = arg(
     '--output',
-    path.join(path.resolve(project), '.faif', `evidence-export-${id || 'latest'}.json`),
+    path.join(path.resolve(project), '.faif', `evidence-export-${id || 'latest'}.json`)
   );
   const r = build(project, id);
   fs.mkdirSync(path.dirname(out), { recursive: true });

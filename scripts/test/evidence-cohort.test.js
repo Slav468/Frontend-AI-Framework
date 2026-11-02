@@ -35,7 +35,7 @@ const COHORT = [
   'replication.js',
   'validation-intel.js',
   'regression.js',
-  'learning-loop.js',
+  'learning-loop.js'
 ];
 
 // Benchmark / eval / audit / measurement tooling that must never reach a host.
@@ -57,7 +57,7 @@ const NOT_RUNTIME = [
   'layer-audit.js',
   'runtime-final-audit.js',
   'coverage.js',
-  'build-coverage.js',
+  'build-coverage.js'
 ];
 
 // Artifacts the runtime owns; a cohort subsystem may read them, never overwrite them.
@@ -65,7 +65,7 @@ const RUNTIME_OWNED = [
   'runtime-state.json',
   'runtime-events.jsonl',
   'runtime-integrity.json',
-  'runtime.lock',
+  'runtime.lock'
 ];
 
 // Configs that describe an evidence store: a root under `.faif/` plus record files.
@@ -84,7 +84,7 @@ test('EC 1: the evidence cohort is a production runtime dependency', () => {
   for (const mod of COHORT) {
     assert.ok(
       core.has(mod),
-      `${mod} runs inside the runtime, so it must stay in the runtime core closure`,
+      `${mod} runs inside the runtime, so it must stay in the runtime core closure`
     );
   }
   // the orchestrator really requires them — the classification is a fact, not a label
@@ -93,7 +93,7 @@ test('EC 1: the evidence cohort is a production runtime dependency', () => {
     assert.match(
       runtime,
       new RegExp(`require\\(['"]\\./${mod.replace('.js', '')}['"]\\)`),
-      `runtime.js must keep requiring ${mod}`,
+      `runtime.js must keep requiring ${mod}`
     );
   }
   assert.deepEqual(plan.core.missingScripts, [], 'the core closure stays complete');
@@ -119,7 +119,7 @@ test('EC 3: cohort storage is config-declared, never hardcoded, and never runtim
   const declared = new Set();
   for (const { data } of cohortConfigs) {
     const files = Object.entries(data).filter(
-      ([k]) => /(file|File)$/.test(k) && typeof data[k] === 'string' && data[k].includes('.'),
+      ([k]) => /(file|File)$/.test(k) && typeof data[k] === 'string' && data[k].includes('.')
     );
     for (const [, value] of files) declared.add(`${data.root}/${path.basename(value)}`);
   }
@@ -128,7 +128,7 @@ test('EC 3: cohort storage is config-declared, never hardcoded, and never runtim
     assert.equal(
       RUNTIME_OWNED.includes(key.split('/').pop()),
       false,
-      `the cohort must not write the runtime-owned ${key}`,
+      `the cohort must not write the runtime-owned ${key}`
     );
   }
 
@@ -143,7 +143,7 @@ test('EC 3: cohort storage is config-declared, never hardcoded, and never runtim
       assert.equal(
         cohortRoots.includes(literal),
         false,
-        `${mod} hardcodes .faif/${literal} instead of reading its config`,
+        `${mod} hardcodes .faif/${literal} instead of reading its config`
       );
     }
   }
@@ -176,7 +176,7 @@ test('EC 5: the documented record-status vocabulary still matches the configs', 
     'STALE',
     'EXPIRED',
     'ARCHIVED',
-    'UNKNOWN',
+    'UNKNOWN'
   ]);
   assert.deepEqual(read('replication-queue-v2.json').eligibleStatuses, ['DUE']);
   assert.deepEqual(read('replication-queue-v2.json').blockedStatuses, ['BLOCKED']);
@@ -188,6 +188,6 @@ test('EC 5: the documented record-status vocabulary still matches the configs', 
     'runtime:',
     'manual:',
     'exp-',
-    'design:',
+    'design:'
   ]);
 });

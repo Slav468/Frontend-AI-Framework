@@ -41,7 +41,7 @@ function cmdList(args) {
   const storeRoot = store.resolveStoreRoot(process.cwd());
   if (!storeRoot || !fs.existsSync(storeRoot)) {
     console.log(
-      'No feedback store found — install FAIF into this project first (npm run install:agent).',
+      'No feedback store found — install FAIF into this project first (npm run install:agent).'
     );
     return 0;
   }
@@ -77,14 +77,14 @@ function cmdExport() {
     console.log('export: DEFERRED — framework target not configured.');
     console.log('  records stay local: ' + storeRoot);
     console.log(
-      '  configure FAIF_HOME=<framework-root>, or reinstall so install-agent writes .faif/config/feedback.json, then rerun export.',
+      '  configure FAIF_HOME=<framework-root>, or reinstall so install-agent writes .faif/config/feedback.json, then rerun export.'
     );
     return 0;
   }
   const result = store.exportEntries(
     storeRoot,
     target.inboxDir,
-    store.archiveOf(target.frameworkRoot),
+    store.archiveOf(target.frameworkRoot)
   );
   for (const c of result.corrupt) {
     console.log('WARNING: corrupt record skipped: ' + c.file + ' (' + c.error + ')');
@@ -93,13 +93,13 @@ function cmdExport() {
     console.log(
       'WARNING: ' +
         id +
-        ' already in inbox with different content — not overwritten (human review resolves it)',
+        ' already in inbox with different content — not overwritten (human review resolves it)'
     );
   }
   const parts = [
     'exported ' + result.exported.length,
     'skipped ' + result.skipped.length + ' (already in inbox)',
-    'conflicts ' + result.conflicts.length,
+    'conflicts ' + result.conflicts.length
   ];
   // A record the reviewer already closed must not reappear as open work on the
   // next routine export, so the count is reported rather than passed over in
@@ -125,14 +125,14 @@ function resolveLocation(args) {
     if (!target) {
       return {
         error: 1,
-        message: 'Framework root is not resolvable (FAIF_ROOT / FAIF_HOME / the project locator).',
+        message: 'Framework root is not resolvable (FAIF_ROOT / FAIF_HOME / the project locator).'
       };
     }
     return {
       inbox: true,
       dir: target.inboxDir,
       root: target.frameworkRoot,
-      archiveDir: store.archiveOf(target.frameworkRoot),
+      archiveDir: store.archiveOf(target.frameworkRoot)
     };
   }
   const storeRoot = store.resolveStoreRoot(process.cwd());
@@ -140,7 +140,7 @@ function resolveLocation(args) {
     return {
       error: 0,
       message:
-        'No feedback store found — install FAIF into this project first (npm run install:agent).',
+        'No feedback store found — install FAIF into this project first (npm run install:agent).'
     };
   }
   return { inbox: false, dir: storeRoot, root: storeRoot };
@@ -163,7 +163,7 @@ function printEntry(e) {
       ') ' +
       (e.component || '-') +
       ': ' +
-      e.problem,
+      e.problem
   );
 }
 
@@ -195,7 +195,7 @@ function cmdTriage(args) {
     'open: ' +
       entries.length +
       ', terminal: ' +
-      listed.entries.filter((e) => e.status !== 'open').length,
+      listed.entries.filter((e) => e.status !== 'open').length
   );
   for (const e of entries) {
     printEntry(e);
@@ -212,7 +212,7 @@ function cmdTriage(args) {
           ']' +
           (hit.resolvedBy && hit.resolvedBy.files
             ? ' fixed in ' + hit.resolvedBy.files.join(', ')
-            : ''),
+            : '')
       );
     }
     for (const hit of similar.related) {
@@ -230,7 +230,7 @@ function cmdResolve(args) {
   const id = positional[0];
   if (!id) {
     console.error(
-      'Usage: feedback resolve <id> [--inbox] [--status=resolved|rejected|duplicate|deferred] [--note="..."] [--file=<path>] [--duplicate-of=<id>]',
+      'Usage: feedback resolve <id> [--inbox] [--status=resolved|rejected|duplicate|deferred] [--note="..."] [--file=<path>] [--duplicate-of=<id>]'
     );
     return 1;
   }
@@ -257,7 +257,7 @@ function cmdResolve(args) {
   // the note rule already prevents for rejections.
   if (status === 'duplicate' && duplicateOf === '') {
     console.error(
-      '--duplicate-of=<id> is required with --status=duplicate: a duplicate must point at the record it repeats.',
+      '--duplicate-of=<id> is required with --status=duplicate: a duplicate must point at the record it repeats.'
     );
     return 1;
   }
@@ -271,7 +271,7 @@ function cmdResolve(args) {
         // Closing an inbox record hands it to the archive: the live queue shrinks
         // to what still needs a decision, and the record itself is kept.
         archive: Boolean(loc.archiveDir),
-        archiveDir: loc.archiveDir,
+        archiveDir: loc.archiveDir
       }) === false
     ) {
       console.error('No record found: ' + id + ' in ' + loc.dir);
@@ -294,7 +294,7 @@ function main() {
   if (command === 'resolve') return cmdResolve(args.slice(1));
   if (command === 'export') return cmdExport();
   console.error(
-    'Usage: node scripts/feedback-command.js <list|triage|resolve|export> [--inbox] [--type=…] [--status=…] [--note=…]',
+    'Usage: node scripts/feedback-command.js <list|triage|resolve|export> [--inbox] [--type=…] [--status=…] [--note=…]'
   );
   return 1;
 }

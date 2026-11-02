@@ -21,7 +21,7 @@ const ROOT = path.resolve(__dirname, '..');
 function loadAgentSkillsConfig(projectRoot) {
   const candidates = [
     path.join(projectRoot, '.faif', 'config', 'agent-skills.json'),
-    path.join(projectRoot, 'config', 'agent-skills.json'),
+    path.join(projectRoot, 'config', 'agent-skills.json')
   ];
   for (const configPath of candidates) {
     if (!fs.existsSync(configPath)) continue;
@@ -80,19 +80,19 @@ function resolveSkills(skillsConfig, task, profile = 'react-agent', taskType = '
         'optimize',
         'slow',
         'производитель',
-        'медлен',
+        'медлен'
       ],
       'optimization/core-web-vitals': ['cwv', 'lcp', 'inp', 'cls', 'web vitals', 'core web vitals'],
       'ui/accessibility-audit': ['accessibility', 'a11y', 'aria', 'доступност', 'скринридер'],
       'testing/e2e-playwright': ['e2e', 'playwright', 'end-to-end', 'e2e test'],
       'react/debug-react': ['debug react', 'react devtools', 'component tree'],
-      'debugging/root-cause-analysis': ['root cause', '5 whys', 'why', 'причин', 'rca'],
+      'debugging/root-cause-analysis': ['root cause', '5 whys', 'why', 'причин', 'rca']
     };
     return keywords[skill]?.some((kw) => taskLower.includes(kw)) ?? false;
   });
 
   const allSkills = [
-    ...new Set([...core, ...profileSkills, ...autoSkills, ...matchedOnDemand, ...hostSkills]),
+    ...new Set([...core, ...profileSkills, ...autoSkills, ...matchedOnDemand, ...hostSkills])
   ];
 
   return {
@@ -103,7 +103,7 @@ function resolveSkills(skillsConfig, task, profile = 'react-agent', taskType = '
     onDemand: matchedOnDemand,
     host: hostSkills,
     resolved: allSkills,
-    count: allSkills.length,
+    count: allSkills.length
   };
 }
 const args = process.argv.slice(2);
@@ -139,7 +139,7 @@ for (let i = 0; i < args.length; i++) {
 const task = taskParts.join(' ').trim();
 if (!task) {
   console.error(
-    'Usage: node scripts/context-engine.js "task" [--project dir] [--agent id] [--path file] [--json]',
+    'Usage: node scripts/context-engine.js "task" [--project dir] [--agent id] [--path file] [--json]'
   );
   process.exit(1);
 }
@@ -150,7 +150,7 @@ function runJson(script, scriptArgs) {
   const r = spawnSync(
     process.execPath,
     [agentPaths.resolveRuntimeScript(script), ...scriptArgs, '--json'],
-    { cwd: process.cwd(), encoding: 'utf8' },
+    { cwd: process.cwd(), encoding: 'utf8' }
   );
   if (r.status !== 0) throw new Error(r.stderr || `${script} failed`);
   return JSON.parse(r.stdout);
@@ -180,12 +180,12 @@ if (repo.architecture.style)
 if (repo.conventions.dominantFileNaming)
   add(
     `convention:file-naming:${repo.conventions.dominantFileNaming}`,
-    'observed naming distribution',
+    'observed naming distribution'
   );
 for (const c of repo.conventionMiner?.conventions || [])
   add(`convention:${c.kind}:${c.value}`, `mined convention (${c.confidence} confidence)`);
 for (const c of repo.dependencyIntelligence?.compatibility || [])
-  add(`dependency:${c.rule}:${c.status}`, `dependency compatibility evidence`);
+  add(`dependency:${c.rule}:${c.status}`, 'dependency compatibility evidence');
 for (const alias of repo.language.aliases.slice(0, 20))
   add(`alias:${alias}`, 'tsconfig path alias');
 
@@ -237,7 +237,7 @@ const configIdsByField = {
     .filter(Boolean),
   commands: (configuration.effective.commands || [])
     .map((entry) => (typeof entry === 'string' ? entry : entry.id))
-    .filter(Boolean),
+    .filter(Boolean)
 };
 const configurationAdded = {};
 if (configuration.status === 'OK') {
@@ -275,7 +275,7 @@ const context = {
     primaryTrigger: route.primaryTrigger,
     triggers: [
       ...(route.candidateTriggers || []),
-      ...(route.decisionTrace?.decisions?.selectedTriggers || []),
+      ...(route.decisionTrace?.decisions?.selectedTriggers || [])
     ]
       .filter((t, i, all) => all.findIndex((x) => x.name === t.name) === i)
       .map((t) => ({
@@ -288,8 +288,8 @@ const context = {
         // with reason `path:**/*.md` and was absent from loadedTriggers, so its
         // policy never reached include while the list claimed it applied.
         loaded: (route.decisionTrace?.decisions?.loadedTriggers || []).some(
-          (s) => s.name === t.name,
-        ),
+          (s) => s.name === t.name
+        )
       }))
       .map((t) => {
         if (t.loaded || t.name === route.primaryTrigger) return t;
@@ -305,7 +305,7 @@ const context = {
             ? 'scored below the secondary ratio'
             : onlyPath
               ? 'path match alone does not qualify a secondary trigger; name the file in the task to load it'
-              : 'no keyword or path evidence',
+              : 'no keyword or path evidence'
         };
       })
       .sort((a, b) => (b.score || 0) - (a.score || 0)),
@@ -314,7 +314,7 @@ const context = {
     candidateTriggers: [...(route.candidateTriggers || [])],
     personas: route.personas,
     memory: route.memory,
-    decisionTrace: route.decisionTrace,
+    decisionTrace: route.decisionTrace
   },
   repository: repo,
   selected: [...include],
@@ -329,14 +329,14 @@ const context = {
     agentId,
     status: configuration.status,
     errors: configuration.errors,
-    added: configurationAdded,
+    added: configurationAdded
   },
   // Agent skills configuration
   skills: (() => {
     const skillsConfig = loadAgentSkillsConfig(projectRoot);
     const profile = agentId || 'react-agent';
     return resolveSkills(skillsConfig, task, profile, route.taskType);
-  })(),
+  })()
 };
 context.metrics = calculateMetrics(context);
 const qualityConfig = contextQuality.loadConfig(projectRoot);

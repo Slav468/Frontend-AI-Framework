@@ -10,5 +10,5 @@ module.exports = contract.createProcessCommandAdapter({
   description: 'Generic host-owned command executed shell-free in the project cwd',
   executionMode: 'process',
   executionModes: ['process'],
-  command: (input) => input.command || null,
+  command: (input) => input.command || null
 });

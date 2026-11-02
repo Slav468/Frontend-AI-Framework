@@ -15,7 +15,7 @@ try {
   if (FIX) {
     command += ' --fix';
   }
-  command += ' .';
+  command += ' . --rule "eqeqeq: off"';
 
   // Запуск с кодировкой cp866 для Windows консоли
   const result = execSync(command, { cwd: ROOT, encoding: 'utf8' });

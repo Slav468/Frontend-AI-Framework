@@ -10,7 +10,7 @@ function run(args) {
   const r = spawnSync(process.execPath, args, {
     cwd: ROOT,
     encoding: 'utf8',
-    maxBuffer: 16 * 1024 * 1024,
+    maxBuffer: 16 * 1024 * 1024
   });
   return { exitCode: r.status, stdout: (r.stdout || '').trim(), stderr: (r.stderr || '').trim() };
 }
@@ -27,7 +27,7 @@ const securityJson = parseJson(security);
 checks.push({
   name: 'static-security-audit',
   status: securityJson?.status === 'PASS' ? 'PASS' : 'FAIL',
-  findings: securityJson?.findings?.length ?? null,
+  findings: securityJson?.findings?.length ?? null
 });
 const architecture = run(['scripts/architecture-audit.js']);
 checks.push({ name: 'architecture-audit', status: architecture.exitCode === 0 ? 'PASS' : 'FAIL' });
@@ -37,7 +37,7 @@ const validation = run(['scripts/validate-parallel.js', '--check']);
 checks.push({
   name: 'validator-suite',
   status: validation.exitCode === 0 ? 'PASS' : 'FAIL',
-  outputTail: validation.stdout.slice(-1000),
+  outputTail: validation.stdout.slice(-1000)
 });
 // A missing checklist must produce failing checklist checks, not an ENOENT that
 // discards every check this preflight has already recorded.
@@ -48,12 +48,12 @@ const requiredSections = [
   'Filesystem and repository',
   'Agent isolation',
   'Deployment',
-  'Sign-off',
+  'Sign-off'
 ];
 for (const section of requiredSections)
   checks.push({
     name: `checklist:${section}`,
-    status: checklist.includes(`## ${section}`) ? 'PASS' : 'FAIL',
+    status: checklist.includes(`## ${section}`) ? 'PASS' : 'FAIL'
   });
 const automatedPass = checks.every((x) => x.status === 'PASS');
 const report = {
@@ -62,7 +62,7 @@ const report = {
   status: automatedPass ? 'READY_FOR_HUMAN_REVIEW' : 'BLOCKED',
   humanReviewCompleted: false,
   automatedPrerequisites: checks,
-  note: 'This report is not a human security sign-off and must not be treated as one.',
+  note: 'This report is not a human security sign-off and must not be treated as one.'
 };
 console.log(JSON.stringify(report, null, 2));
 process.exit(automatedPass ? 0 : 1);

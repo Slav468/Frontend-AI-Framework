@@ -20,8 +20,8 @@ function diagnose(project = process.cwd(), opts = {}) {
   if (!exists(statePath)) {
     out.push(
       item('RUNTIME_STATE_MISSING', 'BLOCKED', 'Runtime state is missing', {}, [
-        'Run a FAIF runtime task first.',
-      ]),
+        'Run a FAIF runtime task first.'
+      ])
     );
     return result(project, out);
   }
@@ -31,16 +31,16 @@ function diagnose(project = process.cwd(), opts = {}) {
   } catch (e) {
     out.push(
       item('RUNTIME_STATE_INVALID', 'BLOCKED', 'Runtime state is invalid', { error: e.message }, [
-        'Repair or recreate runtime state.',
-      ]),
+        'Repair or recreate runtime state.'
+      ])
     );
     return result(project, out);
   }
   out.push(
     item('RUNTIME_STATE_PRESENT', 'INFO', 'Runtime state is present', {
       runId: state.runId,
-      status: state.status,
-    }),
+      status: state.status
+    })
   );
   const ev = eventSchema.validateEvents(eventSchema.read(project));
   if (ev.status === 'FAIL')
@@ -50,15 +50,15 @@ function diagnose(project = process.cwd(), opts = {}) {
         'ERROR',
         'Runtime events fail schema validation',
         { problems: ev.problems },
-        ['Inspect runtime-events.jsonl and rerun evidence:events.'],
-      ),
+        ['Inspect runtime-events.jsonl and rerun evidence:events.']
+      )
     );
   else
     out.push(
       item('EVENT_SCHEMA_VALID', 'INFO', 'Runtime event evidence is schema-valid', {
         runId: state.runId,
-        eventCount: ev.count,
-      }),
+        eventCount: ev.count
+      })
     );
   const integ = integrity.check(project);
   if (integ.status === 'FAIL')
@@ -68,14 +68,14 @@ function diagnose(project = process.cwd(), opts = {}) {
         'BLOCKED',
         'Evidence integrity check failed',
         { problems: integ.problems || [integ.reason] },
-        ['Do not treat the run as reproducible; inspect or regenerate terminal evidence.'],
-      ),
+        ['Do not treat the run as reproducible; inspect or regenerate terminal evidence.']
+      )
     );
   else
     out.push(
       item('EVIDENCE_INTEGRITY_PASS', 'INFO', 'Evidence integrity is valid', {
-        runId: integ.runId,
-      }),
+        runId: integ.runId
+      })
     );
   const reproPath = path.join(faif, `reproducibility-${state.runId}.json`);
   if (exists(reproPath)) {
@@ -88,14 +88,14 @@ function diagnose(project = process.cwd(), opts = {}) {
             'ERROR',
             'Reproducibility manifest audit failed',
             { problems: ra.problems },
-            ['Regenerate the reproducibility manifest and rerun the audit.'],
-          ),
+            ['Regenerate the reproducibility manifest and rerun the audit.']
+          )
         );
       else
         out.push(
           item('REPRODUCIBILITY_AUDIT_PASS', 'INFO', 'Reproducibility manifest is valid', {
-            runId: ra.runId,
-          }),
+            runId: ra.runId
+          })
         );
     } catch (e) {
       out.push(
@@ -104,8 +104,8 @@ function diagnose(project = process.cwd(), opts = {}) {
           'ERROR',
           'Reproducibility manifest cannot be parsed',
           { error: e.message },
-          ['Regenerate the reproducibility manifest.'],
-        ),
+          ['Regenerate the reproducibility manifest.']
+        )
       );
     }
   } else
@@ -115,8 +115,8 @@ function diagnose(project = process.cwd(), opts = {}) {
         'WARN',
         'Reproducibility manifest is missing',
         { runId: state.runId },
-        ['Run the reproducibility command for this run.'],
-      ),
+        ['Run the reproducibility command for this run.']
+      )
     );
   if (state.acceptanceGate?.status === 'FAIL')
     out.push(
@@ -125,8 +125,8 @@ function diagnose(project = process.cwd(), opts = {}) {
         'BLOCKED',
         'Acceptance gate is failed',
         { reason: state.acceptanceGate.reason || null },
-        ['Resolve verification failures before accepting the run.'],
-      ),
+        ['Resolve verification failures before accepting the run.']
+      )
     );
   if (state.agentSelection?.status === 'NO_ELIGIBLE_AGENT')
     out.push(
@@ -135,8 +135,8 @@ function diagnose(project = process.cwd(), opts = {}) {
         'BLOCKED',
         'No eligible coding agent was selected',
         { agentSelection: state.agentSelection },
-        ['Configure an eligible host agent or provide an explicit implementation command.'],
-      ),
+        ['Configure an eligible host agent or provide an explicit implementation command.']
+      )
     );
   return result(project, out, state.runId);
 }
@@ -155,7 +155,7 @@ function result(project, diagnostics, runId = null) {
   const classified = diagnostics.map((d) => ({ diagnostic: d, severity: severityOf(d.severity) }));
   const max = Math.max(
     ...classified.map((x) => (x.severity === null ? 2 : SEVERITY[x.severity])),
-    0,
+    0
   );
   const status = max >= 3 ? 'BLOCKED' : max >= 2 ? 'ERROR' : max >= 1 ? 'WARN' : 'PASS';
   const buckets = { info: 0, warn: 0, error: 0, blocked: 0, unclassified: 0 };
@@ -174,7 +174,7 @@ function result(project, diagnostics, runId = null) {
     unclassified: classified
       .filter((x) => x.severity === null)
       .map((x) => ({ id: x.diagnostic.id, severity: x.diagnostic.severity ?? null })),
-    diagnostics,
+    diagnostics
   };
 }
 function main() {

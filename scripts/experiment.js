@@ -30,13 +30,13 @@ const design = (() => {
   // FAIF v2.17 — Experiment Design.
   // Produces explicit experiment plans; it never runs experiments or claims causality.
   const CONFIG = JSON.parse(
-    fs.readFileSync(path.join(__dirname, '..', 'config', 'experiment-design-v2.json'), 'utf8'),
+    fs.readFileSync(path.join(__dirname, '..', 'config', 'experiment-design-v2.json'), 'utf8')
   );
   const registry = require('./regression').regressionRegistry;
   const portfolio = require('./validation-intel').validationPortfolio;
   function projectOf(a) {
     return path.resolve(
-      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd(),
+      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd()
     );
   }
   function hash(s) {
@@ -69,7 +69,7 @@ const design = (() => {
       const pf = portfolio.optimize(p, []);
       const selected = [...new Set([...profiles, ...(pf.selected || [])])].slice(
         0,
-        CONFIG.maxProfiles,
+        CONFIG.maxProfiles
       );
       out.push({
         schemaVersion: 1,
@@ -82,20 +82,20 @@ const design = (() => {
         control: {
           taskIdentity: taskLabel,
           repositoryState: 'capture-before-and-after',
-          requiredProfiles: profiles,
+          requiredProfiles: profiles
         },
         variants: [
           { name: 'A', profiles: [], role: 'control' },
-          { name: 'B', profiles: selected, role: 'treatment' },
+          { name: 'B', profiles: selected, role: 'treatment' }
         ],
         randomization: {
           required: true,
           policy: CONFIG.randomizationPolicy,
-          executor: 'host-agent',
+          executor: 'host-agent'
         },
         outcome: 'PENDING',
         causalClaim: 'NONE',
-        notes: 'Design only; execute and record variants separately.',
+        notes: 'Design only; execute and record variants separately.'
       });
     }
     if (!out.length) {
@@ -110,24 +110,24 @@ const design = (() => {
         control: {
           taskIdentity: taskLabel,
           repositoryState: 'capture-before-and-after',
-          requiredProfiles: [],
+          requiredProfiles: []
         },
         variants: [
           { name: 'A', profiles: [], role: 'control' },
           {
             name: 'B',
             profiles: (pf.selected || []).slice(0, CONFIG.maxProfiles),
-            role: 'treatment',
-          },
+            role: 'treatment'
+          }
         ],
         randomization: {
           required: true,
           policy: CONFIG.randomizationPolicy,
-          executor: 'host-agent',
+          executor: 'host-agent'
         },
         outcome: 'PENDING',
         causalClaim: 'NONE',
-        notes: 'Design only; no experiment is executed by FAIF.',
+        notes: 'Design only; no experiment is executed by FAIF.'
       });
     }
     return {
@@ -135,7 +135,7 @@ const design = (() => {
       engine: CONFIG.engine,
       generatedAt: new Date().toISOString(),
       designs: out,
-      summary: { designs: out.length, recurring: recurring.length, causalClaims: 0 },
+      summary: { designs: out.length, recurring: recurring.length, causalClaims: 0 }
     };
   }
   function save(p, r) {
@@ -178,11 +178,11 @@ const execution = (() => {
   // FAIF v2.18 — Experiment Execution Evidence.
   // Stores host-executed experiment observations with reproducibility evidence.
   const CONFIG = JSON.parse(
-    fs.readFileSync(path.join(__dirname, '..', 'config', 'experiment-execution-v2.json'), 'utf8'),
+    fs.readFileSync(path.join(__dirname, '..', 'config', 'experiment-execution-v2.json'), 'utf8')
   );
   function projectOf(a) {
     return path.resolve(
-      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd(),
+      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd()
     );
   }
   function file(p) {
@@ -210,7 +210,7 @@ const execution = (() => {
       problems:
         unreadable > 0
           ? [`${unreadable} of ${onDisk} execution record line(s) are unreadable JSON`]
-          : [],
+          : []
     };
   }
   function read(p) {
@@ -253,7 +253,7 @@ const execution = (() => {
       sourceId: String(x.sourceId || ''),
       designId: String(x.designId || ''),
       validationStatus: String(x.validationStatus || x.outcome),
-      notes: String(x.notes || ''),
+      notes: String(x.notes || '')
     };
     fs.mkdirSync(path.dirname(file(p)), { recursive: true });
     fs.appendFileSync(file(p), JSON.stringify(r) + '\n');
@@ -289,7 +289,7 @@ const execution = (() => {
       recordsOnDisk: onDisk,
       unreadableRecords: unreadable,
       windowed: onDisk > rows.length,
-      problems,
+      problems
     };
   }
   function summary(p) {
@@ -301,8 +301,8 @@ const execution = (() => {
       experiments: [...new Set(rows.map((r) => r.experimentId))].length,
       variants: [...new Set(rows.map((r) => r.variant))].length,
       outcomes: Object.fromEntries(
-        CONFIG.allowedOutcomes.map((o) => [o, rows.filter((r) => r.outcome === o).length]),
-      ),
+        CONFIG.allowedOutcomes.map((o) => [o, rows.filter((r) => r.outcome === o).length])
+      )
     };
   }
   function main(a) {
@@ -325,11 +325,11 @@ const execution = (() => {
             sourceId: get('source-id'),
             designId: get('design-id'),
             validationStatus: get('validation-status'),
-            notes: get('notes'),
+            notes: get('notes')
           }),
           null,
-          2,
-        ),
+          2
+        )
       );
       return;
     }
@@ -349,11 +349,11 @@ const stats = (() => {
   // FAIF v2.18 — Statistical Outcome Analysis.
   // Descriptive binary-outcome statistics only; never identifies causal effects.
   const CONFIG = JSON.parse(
-    fs.readFileSync(path.join(__dirname, '..', 'config', 'statistical-outcome-v2.json'), 'utf8'),
+    fs.readFileSync(path.join(__dirname, '..', 'config', 'statistical-outcome-v2.json'), 'utf8')
   );
   function projectOf(a) {
     return path.resolve(
-      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd(),
+      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd()
     );
   }
   function wilson(success, n, z) {
@@ -364,7 +364,7 @@ const stats = (() => {
       spread = z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n));
     return {
       low: Math.max(0, (center - spread) / den),
-      high: Math.min(1, (center + spread) / den),
+      high: Math.min(1, (center + spread) / den)
     };
   }
   function groups(rows) {
@@ -386,13 +386,13 @@ const stats = (() => {
         const n = rs.filter(
           (r) =>
             CONFIG.successOutcomes.includes(r.outcome) ||
-            CONFIG.failureOutcomes.includes(r.outcome),
+            CONFIG.failureOutcomes.includes(r.outcome)
         ).length;
         const success = rs.filter((r) => CONFIG.successOutcomes.includes(r.outcome)).length;
         const inconclusive = rs.filter(
           (r) =>
             !CONFIG.successOutcomes.includes(r.outcome) &&
-            !CONFIG.failureOutcomes.includes(r.outcome),
+            !CONFIG.failureOutcomes.includes(r.outcome)
         ).length;
         const rate = n ? success / n : null;
         stats.push({
@@ -403,7 +403,7 @@ const stats = (() => {
           inconclusive,
           successRate: rate,
           confidence95: wilson(success, n, CONFIG.confidenceZ),
-          sufficient: n >= CONFIG.minObservationsPerVariant,
+          sufficient: n >= CONFIG.minObservationsPerVariant
         });
       }
       let comparison = null;
@@ -414,7 +414,7 @@ const stats = (() => {
           successRateDifference:
             a.successRate === null || b.successRate === null ? null : b.successRate - a.successRate,
           absoluteDifferenceDefined: a.successRate !== null && b.successRate !== null,
-          interpretation: 'descriptive difference only; not a causal effect',
+          interpretation: 'descriptive difference only; not a causal effect'
         };
       }
       experiments.push({ experimentId, variants: stats, comparison, causalClaim: 'NONE' });
@@ -428,10 +428,10 @@ const stats = (() => {
         experiments: experiments.length,
         observations: rows.length,
         sufficientExperiments: experiments.filter(
-          (e) => e.variants.length >= 2 && e.variants.every((v) => v.sufficient),
+          (e) => e.variants.length >= 2 && e.variants.every((v) => v.sufficient)
         ).length,
-        causalClaims: 0,
-      },
+        causalClaims: 0
+      }
     };
   }
   function validate(p) {
@@ -454,7 +454,7 @@ const stats = (() => {
       recordsOnDisk: w.recordsOnDisk,
       unreadableRecords: w.unreadableRecords,
       windowed: w.windowed,
-      problems,
+      problems
     };
   }
   function main(a) {
@@ -475,11 +475,11 @@ const reproducibility = (() => {
   // FAIF v2.19 — Experiment Reproducibility.
   // Reconciles execution records into replication groups without claiming causality.
   const CONFIG = JSON.parse(
-    fs.readFileSync(path.join(__dirname, '..', 'config', 'reproducibility-v2.json'), 'utf8'),
+    fs.readFileSync(path.join(__dirname, '..', 'config', 'reproducibility-v2.json'), 'utf8')
   );
   function projectOf(a) {
     return path.resolve(
-      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd(),
+      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd()
     );
   }
   function hash(s) {
@@ -494,8 +494,8 @@ const reproducibility = (() => {
         r.repositoryStateHash,
         r.environmentId,
         r.commandFingerprint,
-        r.inputFingerprint,
-      ].join('|'),
+        r.inputFingerprint
+      ].join('|')
     );
   }
   function analyse(p) {
@@ -514,7 +514,7 @@ const reproducibility = (() => {
         for (const [k, flag] of [
           ['repositoryStateHash', 'requireSameRepositoryStateForReplication'],
           ['task', 'requireSameTaskForReplication'],
-          ['commandFingerprint', 'requireSameCommandFingerprintForReplication'],
+          ['commandFingerprint', 'requireSameCommandFingerprintForReplication']
         ])
           if (CONFIG[flag] && r[k] !== base[k]) mismatches.push(`${r.id}: ${k} differs`);
       }
@@ -526,7 +526,7 @@ const reproducibility = (() => {
         runIds: [...new Set(rs.map((r) => r.runId))],
         replicationFingerprint: fingerprint(base),
         reproducible: mismatches.length === 0 && rs.length > 0,
-        mismatches,
+        mismatches
       });
     }
     return {
@@ -537,9 +537,9 @@ const reproducibility = (() => {
         groups: replications.length,
         reproducibleGroups: replications.filter((x) => x.reproducible).length,
         nonReproducibleGroups: replications.filter((x) => !x.reproducible).length,
-        observations: rows.length,
+        observations: rows.length
       },
-      causalClaim: 'NONE',
+      causalClaim: 'NONE'
     };
   }
   function validate(p) {
@@ -557,7 +557,7 @@ const reproducibility = (() => {
       recordsOnDisk: w.recordsOnDisk,
       unreadableRecords: w.unreadableRecords,
       windowed: w.windowed,
-      problems,
+      problems
     };
   }
   function main(a) {
@@ -578,11 +578,11 @@ const lifecycle = (() => {
   // FAIF v2.20 — Replication Scheduling + Evidence Lifecycle Management.
   // Lifecycle metadata is advisory. It never executes experiments or infers causality.
   const CONFIG = JSON.parse(
-    fs.readFileSync(path.join(__dirname, '..', 'config', 'experiment-lifecycle-v2.json'), 'utf8'),
+    fs.readFileSync(path.join(__dirname, '..', 'config', 'experiment-lifecycle-v2.json'), 'utf8')
   );
   function projectOf(a) {
     return path.resolve(
-      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd(),
+      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd()
     );
   }
   function file(p, n) {
@@ -636,7 +636,7 @@ const lifecycle = (() => {
         latestOutcome: latest.outcome,
         reproducibleGroups: rep.filter((x) => x.reproducible).length,
         replicationGroups: rep.length,
-        causalClaim: 'NONE',
+        causalClaim: 'NONE'
       });
     }
     return {
@@ -648,9 +648,9 @@ const lifecycle = (() => {
         fresh: items.filter((x) => x.status === 'FRESH').length,
         stale: items.filter((x) => x.status === 'STALE').length,
         expired: items.filter((x) => x.status === 'EXPIRED').length,
-        archived: 0,
+        archived: 0
       },
-      causalClaim: 'NONE',
+      causalClaim: 'NONE'
     };
   }
   function schedule(p, now = Date.now()) {
@@ -671,7 +671,7 @@ const lifecycle = (() => {
             intervalDays: CONFIG.defaultReplicationIntervalDays,
             reason: 'latest evidence timestamp is not a readable date — human review required',
             execution: 'HOST_OWNED',
-            causalClaim: 'NONE',
+            causalClaim: 'NONE'
           };
         const due = d >= CONFIG.defaultReplicationIntervalDays;
         return {
@@ -686,7 +686,7 @@ const lifecycle = (() => {
                 ? 'replication interval elapsed'
                 : 'replication interval not elapsed',
           execution: 'HOST_OWNED',
-          causalClaim: 'NONE',
+          causalClaim: 'NONE'
         };
       });
     return {
@@ -697,10 +697,10 @@ const lifecycle = (() => {
       summary: {
         due: out.filter((x) => x.status === 'DUE').length,
         notDue: out.filter((x) => x.status === 'NOT_DUE').length,
-        blocked: out.filter((x) => x.status === 'BLOCKED').length,
+        blocked: out.filter((x) => x.status === 'BLOCKED').length
       },
       executionPolicy: 'HOST_OWNED',
-      causalClaim: 'NONE',
+      causalClaim: 'NONE'
     };
   }
   function save(p, r, n) {
@@ -731,7 +731,7 @@ const lifecycle = (() => {
       recordsOnDisk: w.recordsOnDisk,
       unreadableRecords: w.unreadableRecords,
       windowed: w.windowed,
-      problems,
+      problems
     };
   }
   function main(a) {
@@ -767,7 +767,7 @@ const ROUTES = {
   lifecycle: (r) => lifecycle.main(r),
   'lifecycle:save': (r) => lifecycle.main(['--save', ...r]),
   'lifecycle:validate': (r) => lifecycle.main(['--validate', ...r]),
-  schedule: (r) => lifecycle.main(r),
+  schedule: (r) => lifecycle.main(r)
 };
 function main() {
   const [command, ...rest] = process.argv.slice(2);
@@ -775,7 +775,7 @@ function main() {
   if (!route) {
     console.log(`experiment: unknown subcommand '${command || ''}'`);
     console.log(
-      'usage: node scripts/experiment.js <' + Object.keys(ROUTES).join(' | ') + '> [--project=...]',
+      'usage: node scripts/experiment.js <' + Object.keys(ROUTES).join(' | ') + '> [--project=...]'
     );
     process.exit(1);
   }

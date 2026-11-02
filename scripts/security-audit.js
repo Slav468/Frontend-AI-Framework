@@ -19,8 +19,8 @@ const patterns = [
   { id: 'AWS_ACCESS_KEY', re: /\bAKIA[0-9A-Z]{16}\b/ },
   {
     id: 'GENERIC_SECRET_ASSIGNMENT',
-    re: /\b(?:api[_-]?key|secret|token|password)\s*[:=]\s*["'][^"']{12,}["']/i,
-  },
+    re: /\b(?:api[_-]?key|secret|token|password)\s*[:=]\s*["'][^"']{12,}["']/i
+  }
 ];
 function walk(root, dir, out = []) {
   for (const name of fs.readdirSync(dir)) {
@@ -74,7 +74,7 @@ function audit(root = ROOT) {
       : findings.length
         ? 'WARN'
         : 'PASS',
-    findings,
+    findings
   };
 }
 if (require.main === module) {

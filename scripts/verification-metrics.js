@@ -33,11 +33,11 @@ function calculate(verification, selfReview = null, judge = null, rework = null)
     verification?.checks?.qualityGates ? 1 : 0,
     verification?.checks?.changedFiles ? 1 : 0,
     verification?.checks?.taskSignal ? 1 : 0,
-    selfReview ? 1 : 0,
+    selfReview ? 1 : 0
   ];
   const evidenceCompleteness = rate(
     evidenceComponents.reduce((a, b) => a + b, 0),
-    evidenceComponents.length,
+    evidenceComponents.length
   );
 
   return {
@@ -62,9 +62,9 @@ function calculate(verification, selfReview = null, judge = null, rework = null)
       verification,
       selfReview,
       judge,
-      evidenceCompleteness,
+      evidenceCompleteness
     ),
-    remediation: remediationPlan.build(verification, selfReview, judge),
+    remediation: remediationPlan.build(verification, selfReview, judge)
   };
 }
 

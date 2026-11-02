@@ -27,12 +27,12 @@ const replicationQueue = (() => {
   // FAIF v2.21 — Replication Queue.
   // Produces a bounded advisory queue from v2.20 scheduling evidence. It never executes work.
   const CONFIG = JSON.parse(
-    fs.readFileSync(path.join(__dirname, '..', 'config', 'replication-queue-v2.json'), 'utf8'),
+    fs.readFileSync(path.join(__dirname, '..', 'config', 'replication-queue-v2.json'), 'utf8')
   );
   const lifecycle = require('./experiment').lifecycle;
   function projectOf(a) {
     return path.resolve(
-      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd(),
+      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd()
     );
   }
   function queue(p, now = Date.now()) {
@@ -42,7 +42,7 @@ const replicationQueue = (() => {
       .sort(
         (a, b) =>
           CONFIG.priorityOrder.indexOf(a.status) - CONFIG.priorityOrder.indexOf(b.status) ||
-          b.ageDays - a.ageDays,
+          b.ageDays - a.ageDays
       )
       .slice(0, CONFIG.maxQueueItems)
       .map((x, i) => ({
@@ -50,7 +50,7 @@ const replicationQueue = (() => {
         queueId: `rep-${x.experimentId}-${i + 1}`,
         eligible: CONFIG.eligibleStatuses.includes(x.status),
         execution: CONFIG.executionPolicy,
-        causalClaim: 'NONE',
+        causalClaim: 'NONE'
       }));
     return {
       schemaVersion: 1,
@@ -60,10 +60,10 @@ const replicationQueue = (() => {
       summary: {
         items: items.length,
         eligible: items.filter((x) => x.eligible).length,
-        blocked: items.filter((x) => CONFIG.blockedStatuses.includes(x.status)).length,
+        blocked: items.filter((x) => CONFIG.blockedStatuses.includes(x.status)).length
       },
       executionPolicy: CONFIG.executionPolicy,
-      causalClaim: 'NONE',
+      causalClaim: 'NONE'
     };
   }
   function save(p, r) {
@@ -108,13 +108,13 @@ const replicationWorker = (() => {
   // FAIF v2.22 — Replication Worker Contract.
   // Produces a host-owned execution contract from eligible replication queue items.
   const CONFIG = JSON.parse(
-    fs.readFileSync(path.join(__dirname, '..', 'config', 'replication-worker-v2.json'), 'utf8'),
+    fs.readFileSync(path.join(__dirname, '..', 'config', 'replication-worker-v2.json'), 'utf8')
   );
   const queue = replicationQueue;
   const execution = require('./experiment').execution;
   function projectOf(a) {
     return path.resolve(
-      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd(),
+      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd()
     );
   }
   function hash(v) {
@@ -147,15 +147,15 @@ const replicationWorker = (() => {
               repositoryStateHash: base.repositoryStateHash,
               environmentId: base.environmentId,
               commandFingerprint: base.commandFingerprint,
-              inputFingerprint: base.inputFingerprint,
+              inputFingerprint: base.inputFingerprint
             },
             requirements: {
               freshEvidence: CONFIG.requiredFreshEvidence,
-              sourceEdits: CONFIG.sourceEditPolicy,
+              sourceEdits: CONFIG.sourceEditPolicy
             },
             executionPolicy: CONFIG.executionPolicy,
-            causalClaim: 'NONE',
-          },
+            causalClaim: 'NONE'
+          }
         ];
       });
     return {
@@ -167,7 +167,7 @@ const replicationWorker = (() => {
       summary: { items: items.length },
       executionPolicy: CONFIG.executionPolicy,
       sourceEditPolicy: CONFIG.sourceEditPolicy,
-      causalClaim: 'NONE',
+      causalClaim: 'NONE'
     };
   }
   function validate(p) {
@@ -204,14 +204,14 @@ const workerResultReconciliation = (() => {
   const CONFIG = JSON.parse(
     fs.readFileSync(
       path.join(__dirname, '..', 'config', 'worker-result-reconciliation-v2.json'),
-      'utf8',
-    ),
+      'utf8'
+    )
   );
   const worker = replicationWorker;
   const execution = require('./experiment').execution;
   function projectOf(a) {
     return path.resolve(
-      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd(),
+      (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd()
     );
   }
   function file(p) {
@@ -272,7 +272,7 @@ const workerResultReconciliation = (() => {
         runId: r.runId,
         outcome: r.outcome,
         reconciled: true,
-        causalClaim: 'NONE',
+        causalClaim: 'NONE'
       });
     }
     return {
@@ -284,10 +284,10 @@ const workerResultReconciliation = (() => {
       summary: {
         results: rows.length,
         matched: matched.length,
-        unknownContracts: problems.filter((x) => x.includes('unknown contract')).length,
+        unknownContracts: problems.filter((x) => x.includes('unknown contract')).length
       },
       problems,
-      causalClaim: 'NONE',
+      causalClaim: 'NONE'
     };
   }
   function record(p, x) {
@@ -300,7 +300,7 @@ const workerResultReconciliation = (() => {
       at: new Date().toISOString(),
       ...Object.fromEntries(CONFIG.requiredFields.map((k) => [k, String(x[k])])),
       causalClaim: 'NONE',
-      notes: String(x.notes || ''),
+      notes: String(x.notes || '')
     };
     fs.mkdirSync(path.dirname(file(p)), { recursive: true });
     fs.appendFileSync(file(p), JSON.stringify(r) + '\n');
@@ -345,7 +345,7 @@ const workerResultReconciliation = (() => {
       recordsOnDisk: onDisk,
       unreadableRecords: unreadable,
       windowed: onDisk > rows.length,
-      problems,
+      problems
     };
   }
   function main(a) {
@@ -365,11 +365,11 @@ const workerResultReconciliation = (() => {
             commandFingerprint: get('command-fingerprint'),
             inputFingerprint: get('input-fingerprint'),
             outcome: get('outcome'),
-            notes: get('notes'),
+            notes: get('notes')
           }),
           null,
-          2,
-        ),
+          2
+        )
       );
       return;
     }
@@ -400,7 +400,7 @@ const ROUTES = {
   result: (r) => workerResultReconciliation.main(r),
   'result:record': (r) => workerResultReconciliation.main(['record', ...r]),
   'result:reconcile': (r) => workerResultReconciliation.main(['reconcile', ...r]),
-  'result:validate': (r) => workerResultReconciliation.main(['--validate', ...r]),
+  'result:validate': (r) => workerResultReconciliation.main(['--validate', ...r])
 };
 function main() {
   const [command, ...rest] = process.argv.slice(2);
@@ -410,7 +410,7 @@ function main() {
     console.log(
       'usage: node scripts/replication.js <' +
         Object.keys(ROUTES).join(' | ') +
-        '> [--project=...]',
+        '> [--project=...]'
     );
     process.exit(1);
   }

@@ -59,12 +59,12 @@ test('C1: no document states a payload size the planner contradicts', () => {
     assert.equal(
       claim.stated,
       plan.scripts.length,
-      `${claim.file} states ${claim.stated} payload scripts, but the planner computes ${plan.scripts.length}`,
+      `${claim.file} states ${claim.stated} payload scripts, but the planner computes ${plan.scripts.length}`
     );
   }
 });
 
-test("C2: the current-state install doc quotes the plan's own numbers", () => {
+test('C2: the current-state install doc quotes the plan\'s own numbers', () => {
   const doc = read(path.join(ROOT, 'docs', 'LITE-HOST-INSTALL.md'));
   // Its status line is the summary a reader trusts first.
   const status = doc.match(/full host (\d+) scripts[^\n]*lite host (\d+) scripts/);
@@ -73,7 +73,7 @@ test("C2: the current-state install doc quotes the plan's own numbers", () => {
   assert.equal(
     Number(status[2]),
     plan.core.scripts.length,
-    'the lite host size must match the core closure',
+    'the lite host size must match the core closure'
   );
   // and the core closure it describes must be the one the planner computes
   const core = doc.match(/(\d+) modules: lifecycle/);
@@ -81,7 +81,7 @@ test("C2: the current-state install doc quotes the plan's own numbers", () => {
   assert.equal(
     Number(core[1]),
     plan.core.scripts.length,
-    'the stated core closure must match the plan',
+    'the stated core closure must match the plan'
   );
 });
 
@@ -118,7 +118,7 @@ test('C5: technology-baseline pins no version numbers', () => {
       assert.equal(
         tech[pinned],
         undefined,
-        `technology-baseline must not pin ${pinned} for ${name} (policies/dependencies/version-policy)`,
+        `technology-baseline must not pin ${pinned} for ${name} (policies/dependencies/version-policy)`
       );
     }
   }
@@ -165,7 +165,7 @@ test('C8: byMajor families cover exactly the supported majors', () => {
     assert.deepEqual(
       byMajor.sort(),
       supported.slice().sort(),
-      `${name}: byMajor families and supportedMajors must describe the same majors`,
+      `${name}: byMajor families and supportedMajors must describe the same majors`
     );
   }
 });
@@ -178,20 +178,20 @@ test('C9: every technology declares the fields the resolver reads', () => {
     assert.ok(tech.package.length > 0, `${name}: package must not be empty`);
     assert.ok(
       Array.isArray(tech.supportedMajors) && tech.supportedMajors.length > 0,
-      `${name}: supportedMajors must be a non-empty list`,
+      `${name}: supportedMajors must be a non-empty list`
     );
     assert.ok(
       tech.supportedMajors.every((m) => Number.isInteger(m)),
-      `${name}: supportedMajors must be integers`,
+      `${name}: supportedMajors must be integers`
     );
     assert.ok(
       tech.detection && Array.isArray(tech.detection.sources) && tech.detection.sources.length > 0,
-      `${name}: detection.sources must be a non-empty list`,
+      `${name}: detection.sources must be a non-empty list`
     );
     assert.equal(
       typeof tech.ruleFamily,
       'object',
-      `${name}: ruleFamily must be declared (may be empty)`,
+      `${name}: ruleFamily must be declared (may be empty)`
     );
   }
 });
@@ -202,15 +202,15 @@ test('C10: a known conflict names a real technology and stays self-explaining', 
   for (const conflict of baselineConfig.knownConflicts || []) {
     assert.ok(
       Object.prototype.hasOwnProperty.call(baselineConfig.technologies, conflict.technology),
-      `knownConflicts entry ${conflict.id} names unknown technology "${conflict.technology}"`,
+      `knownConflicts entry ${conflict.id} names unknown technology "${conflict.technology}"`
     );
     assert.ok(
       Array.isArray(conflict.blockedMajors) && conflict.blockedMajors.length > 0,
-      `knownConflicts entry ${conflict.id} must list the blocked majors`,
+      `knownConflicts entry ${conflict.id} must list the blocked majors`
     );
     assert.ok(
       typeof conflict.reason === 'string' || typeof conflict.note === 'string',
-      `knownConflicts entry ${conflict.id} must carry a human-readable reason`,
+      `knownConflicts entry ${conflict.id} must carry a human-readable reason`
     );
   }
   // The example fixture is allowed to sit outside supportedMajors only when the
@@ -230,7 +230,7 @@ test('C10: a known conflict names a real technology and stays self-explaining', 
     assert.ok(
       blocked.has(`${name}@${major}`),
       `examples/ uses ${tech.package}@${major}, which is outside supportedMajors ` +
-        `and is not listed in knownConflicts`,
+        'and is not listed in knownConflicts'
     );
   }
 });

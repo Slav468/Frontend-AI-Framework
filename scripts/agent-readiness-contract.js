@@ -27,7 +27,7 @@ const READINESS_STATUSES = Object.freeze([
   'NOT_READY',
   'AUTH_REQUIRED',
   'BLOCKED',
-  'ERROR',
+  'ERROR'
 ]);
 const READINESS_MODES = Object.freeze(['DRY_RUN']);
 const CHECK_STATUSES = Object.freeze(['PASS', 'WARN', 'FAIL', 'SKIP']);
@@ -42,7 +42,7 @@ const NEXT_ACTIONS = Object.freeze({
   NOT_READY: 'Provide the missing project configuration for this agent.',
   AUTH_REQUIRED: 'Authenticate the agent host before execution.',
   BLOCKED: 'Resolve the blocking readiness codes before execution.',
-  ERROR: 'Fix the readiness or detection failure and re-run readiness.',
+  ERROR: 'Fix the readiness or detection failure and re-run readiness.'
 });
 
 function readinessError(code, message) {
@@ -93,7 +93,7 @@ function normalizeCheck(check = {}, providerId = null) {
         : `readiness check "${id}" reported ${status}`
       : null,
     source: isNonEmptyString(check.source) ? check.source : providerId,
-    detail: check.detail === undefined ? null : check.detail,
+    detail: check.detail === undefined ? null : check.detail
   };
 }
 
@@ -104,7 +104,7 @@ function normalizeBlocker(check = {}) {
     code: entry.code,
     message: entry.message,
     source: entry.source,
-    severity: BLOCKING_SEVERITIES.includes(entry.severity) ? entry.severity : 'BLOCKER',
+    severity: BLOCKING_SEVERITIES.includes(entry.severity) ? entry.severity : 'BLOCKER'
   };
 }
 
@@ -115,7 +115,7 @@ function normalizeWarning(check = {}) {
     code: entry.code,
     message: entry.message,
     source: entry.source,
-    severity: 'WARNING',
+    severity: 'WARNING'
   };
 }
 
@@ -134,7 +134,7 @@ function validateReadinessProvider(provider) {
     return {
       contractVersion: READINESS_CONTRACT_VERSION,
       status: 'FAIL',
-      problems: ['READINESS_PROVIDER_REQUIRED'],
+      problems: ['READINESS_PROVIDER_REQUIRED']
     };
   }
   if (!supportedReadinessContractVersion(provider.contractVersion))
@@ -144,7 +144,7 @@ function validateReadinessProvider(provider) {
   return {
     contractVersion: READINESS_CONTRACT_VERSION,
     status: problems.length ? 'FAIL' : 'PASS',
-    problems,
+    problems
   };
 }
 
@@ -157,13 +157,13 @@ function createReadinessRegistry(providers = []) {
       if (validation.status !== 'PASS') {
         throw readinessError(
           'READINESS_PROVIDER_INVALID',
-          `provider ${provider && provider.readinessId ? provider.readinessId : '<unknown>'} failed validation: ${validation.problems.join(', ')}`,
+          `provider ${provider && provider.readinessId ? provider.readinessId : '<unknown>'} failed validation: ${validation.problems.join(', ')}`
         );
       }
       if (entries.has(provider.readinessId))
         throw readinessError(
           'READINESS_PROVIDER_DUPLICATE',
-          `provider is already registered: ${provider.readinessId}`,
+          `provider is already registered: ${provider.readinessId}`
         );
       entries.set(provider.readinessId, provider);
       return provider;
@@ -182,7 +182,7 @@ function createReadinessRegistry(providers = []) {
         readinessId: provider.readinessId,
         agentId: provider.agentId,
         description: provider.description || '',
-        checks: stringList(provider.checks),
+        checks: stringList(provider.checks)
       }));
     },
     resolve(readinessId) {
@@ -192,7 +192,7 @@ function createReadinessRegistry(providers = []) {
       if (!provider)
         throw readinessError(
           'READINESS_PROVIDER_UNKNOWN',
-          `unknown readiness provider: ${readinessId}`,
+          `unknown readiness provider: ${readinessId}`
         );
       return provider;
     },
@@ -202,7 +202,7 @@ function createReadinessRegistry(providers = []) {
       if (!isNonEmptyString(readinessId))
         throw readinessError('READINESS_ID_REQUIRED', 'descriptor.health.readinessId is required');
       return registry.resolve(readinessId);
-    },
+    }
   };
   for (const provider of providers) registry.register(provider);
   return registry;
@@ -218,7 +218,7 @@ function readSelection(project, options) {
       selectedAgent,
       explicit: Boolean(selectedAgent),
       source: 'explicit-input',
-      problem: null,
+      problem: null
     };
   }
   try {
@@ -227,14 +227,14 @@ function readSelection(project, options) {
       selectedAgent: isNonEmptyString(selectedAgent) ? selectedAgent : null,
       explicit: Boolean(selectedAgent),
       source: 'project-state',
-      problem: null,
+      problem: null
     };
   } catch (error) {
     return {
       selectedAgent: null,
       explicit: false,
       source: 'project-state',
-      problem: { code: error.code || 'AGENT_SELECTION_STATE_INVALID', message: error.message },
+      problem: { code: error.code || 'AGENT_SELECTION_STATE_INVALID', message: error.message }
     };
   }
 }
@@ -263,7 +263,7 @@ function resolveDetection({ descriptor, options, deps, project, command }) {
       project,
       commandConfigured: Boolean(command.command),
       command: command.command,
-      deps,
+      deps
     });
   } catch (error) {
     // A detector failure is a readiness ERROR, not a crash: readiness is a
@@ -272,12 +272,12 @@ function resolveDetection({ descriptor, options, deps, project, command }) {
       {
         installed: false,
         available: false,
-        error: { code: error.code || 'DETECTION_ERROR', message: error.message },
+        error: { code: error.code || 'DETECTION_ERROR', message: error.message }
       },
       {
         agentId: descriptor.identity ? descriptor.identity.id : null,
-        detectorId: descriptor.detection ? descriptor.detection.detectorId : null,
-      },
+        detectorId: descriptor.detection ? descriptor.detection.detectorId : null
+      }
     );
   }
 }
@@ -292,7 +292,7 @@ function resolveAdapter({ descriptor, options }) {
   } catch (error) {
     return {
       adapter: null,
-      problem: { code: error.code || 'ADAPTER_UNKNOWN', message: error.message },
+      problem: { code: error.code || 'ADAPTER_UNKNOWN', message: error.message }
     };
   }
 }
@@ -321,7 +321,7 @@ function resolveConfiguration({ descriptor, options, project }) {
   return {
     projectConfigId,
     status: CONFIGURATION_STATUSES.includes(probed) ? probed : 'unknown',
-    source: `${source}:${projectConfigId}`,
+    source: `${source}:${projectConfigId}`
   };
 }
 
@@ -338,14 +338,14 @@ function resolveAuthentication({ descriptor, options, detection }) {
   if (isNonEmptyString(declared)) {
     return {
       status: AUTHENTICATION_STATUSES.includes(declared) ? declared : 'unknown',
-      source: 'descriptor.health.authentication',
+      source: 'descriptor.health.authentication'
     };
   }
   const reported = detection && detection.details ? detection.details.authentication : null;
   if (isNonEmptyString(reported)) {
     return {
       status: AUTHENTICATION_STATUSES.includes(reported) ? reported : 'unknown',
-      source: `detection:${detection.detectorId}`,
+      source: `detection:${detection.detectorId}`
     };
   }
   return { status: 'unknown', source: 'undetermined' };
@@ -360,7 +360,7 @@ function resolvePolicy({ options, agent, registry }) {
   const allowed = require('./agent-registry').canUse(
     agent,
     registry.fallbackPolicy || {},
-    agent.health || { status: 'unknown' },
+    agent.health || { status: 'unknown' }
   );
   return {
     allowed,
@@ -368,7 +368,7 @@ function resolvePolicy({ options, agent, registry }) {
     reason: allowed
       ? null
       : `the project policy does not allow agent ${agent.id} in health state ${agent.health ? agent.health.status : 'unknown'}`,
-    source: 'agent-registry:canUse',
+    source: 'agent-registry:canUse'
   };
 }
 // ------------------------------------------------------------- sanctioned entry
@@ -396,7 +396,7 @@ function assess(descriptor, options = {}) {
   if (validation.status !== 'PASS')
     throw readinessError(
       'READINESS_PROVIDER_INVALID',
-      `provider ${readinessId} failed validation: ${validation.problems.join(', ')}`,
+      `provider ${readinessId} failed validation: ${validation.problems.join(', ')}`
     );
   const agent = options.agent && typeof options.agent === 'object' ? options.agent : null;
   const selection = readSelection(project, options);
@@ -432,7 +432,7 @@ function assess(descriptor, options = {}) {
       options.budget && Number.isFinite(options.budget.maxDurationMs)
         ? { maxDurationMs: options.budget.maxDurationMs }
         : null,
-    deps,
+    deps
   };
   let assessment = {};
   let providerError = null;
@@ -442,7 +442,7 @@ function assess(descriptor, options = {}) {
     providerError = { code: error.code || 'READINESS_PROVIDER_FAILURE', message: error.message };
   }
   const checks = (Array.isArray(assessment.checks) ? assessment.checks : []).map((check) =>
-    normalizeCheck(check, readinessId),
+    normalizeCheck(check, readinessId)
   );
   if (providerError) {
     checks.push(
@@ -452,10 +452,10 @@ function assess(descriptor, options = {}) {
           status: 'FAIL',
           code: providerError.code,
           message: providerError.message,
-          source: readinessId,
+          source: readinessId
         },
-        readinessId,
-      ),
+        readinessId
+      )
     );
   }
   if (context.budget) {
@@ -468,10 +468,10 @@ function assess(descriptor, options = {}) {
           code: exceeded ? 'READINESS_BUDGET_EXCEEDED' : null,
           message: exceeded ? `readiness took longer than ${context.budget.maxDurationMs}ms` : null,
           source: readinessId,
-          detail: { maxDurationMs: context.budget.maxDurationMs },
+          detail: { maxDurationMs: context.budget.maxDurationMs }
         },
-        readinessId,
-      ),
+        readinessId
+      )
     );
   } else {
     checks.push(
@@ -479,10 +479,10 @@ function assess(descriptor, options = {}) {
         {
           id: 'readiness-budget',
           status: 'SKIP',
-          detail: { reason: 'no readiness budget was provided' },
+          detail: { reason: 'no readiness budget was provided' }
         },
-        readinessId,
-      ),
+        readinessId
+      )
     );
   }
   const blockers = checks
@@ -507,7 +507,7 @@ function assess(descriptor, options = {}) {
       explicit: selection.explicit,
       source: selection.source,
       matches: selection.selectedAgent === agentId,
-      problem: selection.problem,
+      problem: selection.problem
     },
     detection,
     adapterId: adapter ? adapter.adapterId : null,
@@ -519,10 +519,10 @@ function assess(descriptor, options = {}) {
       mutatesSelection: false,
       fallbackAttempted: false,
       installsAgent: false,
-      writesConfiguration: false,
+      writesConfiguration: false
     },
     nextAction: NEXT_ACTIONS[status] || NEXT_ACTIONS.ERROR,
-    durationMs: Math.max(0, now() - startedAt),
+    durationMs: Math.max(0, now() - startedAt)
   };
 }
 module.exports = {
@@ -544,7 +544,7 @@ module.exports = {
   deriveReadinessStatus,
   validateReadinessProvider,
   createReadinessRegistry,
-  assess,
+  assess
 };
 
 if (require.main === module) {
@@ -590,22 +590,22 @@ if (require.main === module) {
               code: 'AGENT_UNKNOWN',
               message: `agent ${requested} is not registered in the project agent registry`,
               source: 'agent-registry',
-              severity: 'BLOCKER',
-            },
+              severity: 'BLOCKER'
+            }
           ],
           warnings: [],
           effects: {
             mutatesSelection: false,
             fallbackAttempted: false,
             installsAgent: false,
-            writesConfiguration: false,
+            writesConfiguration: false
           },
           nextAction: `Register agent ${requested} in the project agent registry (config/agent-registry-v1.json) or pass a registered agent id.`,
-          durationMs: 0,
+          durationMs: 0
         },
         null,
-        2,
-      ),
+        2
+      )
     );
     process.exitCode = 2;
   } else if (!descriptor) {
@@ -618,7 +618,7 @@ if (require.main === module) {
       agent,
       agentRegistry: registry,
       selectedAgent,
-      executionMode,
+      executionMode
     });
     console.log(JSON.stringify(report, null, 2));
     process.exitCode = report.status === 'READY' || report.status === 'WARN' ? 0 : 2;

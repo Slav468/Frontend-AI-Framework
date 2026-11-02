@@ -63,8 +63,8 @@ function contextFor(task) {
     [path.join(SCRIPTS, 'context-engine.js'), task, '--project', ROOT, '--json'],
     {
       cwd: ROOT,
-      encoding: 'utf8',
-    },
+      encoding: 'utf8'
+    }
   );
   assert.equal(r.status, 0, r.stderr);
   return JSON.parse(r.stdout);
@@ -84,7 +84,7 @@ test('A5 policy forbids unauthorised upgrades and package swaps', () => {
     assert.match(
       text,
       new RegExp(dep.replace('.', '\\.')),
-      `policy must name ${dep} among protected dependencies`,
+      `policy must name ${dep} among protected dependencies`
     );
   }
   assert.match(text, /on its own initiative/i);
@@ -134,7 +134,7 @@ test('A5 the version policy reaches the resolved context for a dependency task',
   const policies = (context.include && context.include.policies) || [];
   assert.ok(
     policies.includes(POLICY),
-    `version policy missing from the resolved context slice: ${policies.join(', ')}`,
+    `version policy missing from the resolved context slice: ${policies.join(', ')}`
   );
 });
 
@@ -156,7 +156,7 @@ test('A5 runtime and design tokens are routed to custom properties', () => {
   assert.match(
     text,
     /not\*\* a substitute for a runtime custom property/i,
-    'a Sass variable must not be presented as a replacement for a runtime token',
+    'a Sass variable must not be presented as a replacement for a runtime token'
   );
 });
 
@@ -182,7 +182,7 @@ test('A5 duplicating token values is forbidden', () => {
   for (const token of ['$color-*', '$spacing-*', '$font-*']) {
     assert.ok(
       ownership.includes(token),
-      `ownership must name ${token} as a forbidden local duplicate`,
+      `ownership must name ${token} as a forbidden local duplicate`
     );
   }
   assert.match(ownership, /Do not duplicate a token's value/);
@@ -212,7 +212,7 @@ test('A5 no styling rule contradicts the canonical split', () => {
   assert.doesNotMatch(
     item,
     /shadows, breakpoints/,
-    'css.md must not claim custom properties for breakpoints',
+    'css.md must not claim custom properties for breakpoints'
   );
   assert.match(item, /breakpoints are the documented exception/i);
 
@@ -228,7 +228,7 @@ test('A5 the scss trigger still routes the styling rules', () => {
     assert.match(
       trigger,
       new RegExp(ref.replace(/[./]/g, '\\$&')),
-      `triggers/scss.yaml must route ${ref}`,
+      `triggers/scss.yaml must route ${ref}`
     );
   }
   // No rule file may dangle from the trigger.
@@ -236,7 +236,7 @@ test('A5 the scss trigger still routes the styling rules', () => {
     'styling/scss.md',
     'styling/css.md',
     'styling/scss-architecture.md',
-    'styling/design-tokens.md',
+    'styling/design-tokens.md'
   ]) {
     assert.equal(fs.existsSync(path.join(ROOT, 'rules', ref)), true, `missing ${ref}`);
   }

@@ -31,7 +31,7 @@ function defaultConfigurationProbe(projectConfigId, context = {}) {
   const projectLayer = resolver.layerByName(result, 'project');
   const projectAgentLayer = resolver.layerByName(result, 'project-agent');
   const hasProjectLevelConfig = Boolean(
-    (projectLayer && projectLayer.present) || (projectAgentLayer && projectAgentLayer.present),
+    (projectLayer && projectLayer.present) || (projectAgentLayer && projectAgentLayer.present)
   );
   return hasProjectLevelConfig ? 'configured' : 'not-configured';
 }

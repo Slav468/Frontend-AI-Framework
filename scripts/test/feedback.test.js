@@ -58,7 +58,7 @@ function run(script, args, opts) {
   return spawnSync(node, [script, ...args], {
     cwd: opts.cwd || ISOLATED,
     encoding: 'utf8',
-    env: envFor(opts.env),
+    env: envFor(opts.env)
   });
 }
 
@@ -77,8 +77,8 @@ function addGap(storeRoot, label) {
     REPORT,
     ['--add', label || 'task under test', 'missing piece', 'some context', 'expected fix'],
     {
-      env: { FAIF_FEEDBACK_DIR: storeRoot },
-    },
+      env: { FAIF_FEEDBACK_DIR: storeRoot }
+    }
   );
 }
 
@@ -114,12 +114,12 @@ test('feedback: ids are unique, sequential and type-prefixed', () => {
   addGap(storeRoot, 'second gap');
   addGap(storeRoot, 'third gap');
   const lesson = run(REPORT, ['--add', 'a lesson', 'a lesson detail', '', '', '--type=lesson'], {
-    env: { FAIF_FEEDBACK_DIR: storeRoot },
+    env: { FAIF_FEEDBACK_DIR: storeRoot }
   });
   assert.equal(lesson.status, 0, lesson.stderr);
   const files = [
     ...fs.readdirSync(path.join(storeRoot, 'gaps')),
-    ...fs.readdirSync(path.join(storeRoot, 'lessons')),
+    ...fs.readdirSync(path.join(storeRoot, 'lessons'))
   ];
   assert.deepEqual(
     files.sort(),
@@ -127,8 +127,8 @@ test('feedback: ids are unique, sequential and type-prefixed', () => {
       `GAP-${today()}-001.json`,
       `GAP-${today()}-002.json`,
       `GAP-${today()}-003.json`,
-      `LES-${today()}-001.json`,
-    ].sort(),
+      `LES-${today()}-001.json`
+    ].sort()
   );
   assert.equal(new Set(files).size, files.length, 'ids must never repeat');
 });
@@ -163,7 +163,7 @@ test('feedback: export delivers records to the framework inbox', () => {
   const inboxFile = path.join(fw, 'feedback', 'inbox', `GAP-${today()}-001.json`);
   assert.equal(fs.existsSync(inboxFile), true);
   const source = JSON.parse(
-    fs.readFileSync(path.join(storeRoot, 'gaps', `GAP-${today()}-001.json`), 'utf8'),
+    fs.readFileSync(path.join(storeRoot, 'gaps', `GAP-${today()}-001.json`), 'utf8')
   );
   const delivered = JSON.parse(fs.readFileSync(inboxFile, 'utf8'));
   assert.deepEqual(delivered, source);
@@ -179,7 +179,7 @@ test('feedback: export defers without data loss when framework is unavailable', 
   assert.equal(
     fs.existsSync(path.join(storeRoot, 'gaps', `GAP-${today()}-001.json`)),
     true,
-    'local record must survive',
+    'local record must survive'
   );
 });
 
@@ -254,7 +254,7 @@ test('feedback: a genuinely changed inbox record stays a conflict', () => {
   assert.equal(
     kept.problem,
     'a reviewer edited this record',
-    'the inbox copy must never be overwritten',
+    'the inbox copy must never be overwritten'
   );
 });
 
@@ -293,7 +293,7 @@ test('feedback: ids never collide with records already in the framework inbox', 
   fs.writeFileSync(
     path.join(inbox, `GAP-${today()}-001.json`),
     JSON.stringify({ id: `GAP-${today()}-001`, type: 'gap' }, null, 2) + '\n',
-    'utf8',
+    'utf8'
   );
   // The host resolves the framework from cwd (framework-location.json in a real
   // host; the FAIF_HOME fixture here), so numbering sees the shared inbox.
@@ -301,14 +301,14 @@ test('feedback: ids never collide with records already in the framework inbox', 
     REPORT,
     ['--add', 'second host report', 'missing piece', 'some context', 'expected fix'],
     {
-      env: { FAIF_FEEDBACK_DIR: storeRoot, FAIF_HOME: fw },
-    },
+      env: { FAIF_FEEDBACK_DIR: storeRoot, FAIF_HOME: fw }
+    }
   );
   assert.equal(r.status, 0, r.stderr);
   // The local store must continue numbering instead of reissuing the id.
   assert.match(r.stdout, new RegExp(`Recorded GAP-${today()}-002`));
   const exported = run(COMMAND, ['export'], {
-    env: { FAIF_FEEDBACK_DIR: storeRoot, FAIF_HOME: fw },
+    env: { FAIF_FEEDBACK_DIR: storeRoot, FAIF_HOME: fw }
   });
   assert.equal(exported.status, 0, exported.stderr);
   assert.match(exported.stdout, /exported 1/);
@@ -322,7 +322,7 @@ test('feedback E2E: install → report-gap → store → export → framework in
   fs.writeFileSync(
     path.join(host, 'package.json'),
     JSON.stringify({ name: 'feedback-e2e-host', version: '0.0.0', private: true }, null, 2) + '\n',
-    'utf8',
+    'utf8'
   );
   const fw = path.join(tmp, 'framework-fixture');
   fs.mkdirSync(path.join(fw, 'feedback', 'inbox'), { recursive: true });
@@ -332,14 +332,14 @@ test('feedback E2E: install → report-gap → store → export → framework in
     CLAUDE_HOME: path.join(tmp, 'claude-home'),
     CURSOR_HOME: path.join(tmp, 'cursor-home'),
     CODEX_HOME: path.join(tmp, 'codex-home'),
-    GEMINI_HOME: path.join(tmp, 'gemini-home'),
+    GEMINI_HOME: path.join(tmp, 'gemini-home')
   });
 
   // 1. clean project install
   const install = spawnSync(node, [INSTALL, 'cline', `--cwd=${host}`], {
     cwd: ROOT,
     encoding: 'utf8',
-    env,
+    env
   });
   assert.equal(install.status, 0, install.stdout + install.stderr);
 
@@ -347,50 +347,50 @@ test('feedback E2E: install → report-gap → store → export → framework in
   const pkg = JSON.parse(fs.readFileSync(path.join(host, 'package.json'), 'utf8'));
   assert.ok(
     pkg.scripts && pkg.scripts['report-gap'],
-    'report-gap npm script must be added by the installer',
+    'report-gap npm script must be added by the installer'
   );
   assert.match(pkg.scripts['report-gap'], /^node\s+\S*runtime\/scripts\/report-gap\.js$/);
   for (const name of [
     'report-gap.js',
     'feedback-store.js',
     'feedback-command.js',
-    'agent-paths.js',
+    'agent-paths.js'
   ]) {
     assert.equal(
       fs.existsSync(path.join(host, '.cline', 'runtime', 'scripts', name)),
       true,
-      name + ' must be shipped',
+      name + ' must be shipped'
     );
   }
   for (const dir of ['gaps', 'lessons', 'incidents']) {
     assert.equal(
       fs.existsSync(path.join(host, '.faif', 'feedback', dir)),
       true,
-      dir + ' store must be provisioned',
+      dir + ' store must be provisioned'
     );
   }
   // The framework target lives only in framework-location.json (one fact, one
   // place) and never as an absolute path — hosts stay portable.
   const fbConfig = JSON.parse(
-    fs.readFileSync(path.join(host, '.faif', 'config', 'feedback.json'), 'utf8'),
+    fs.readFileSync(path.join(host, '.faif', 'config', 'feedback.json'), 'utf8')
   );
   assert.equal(
     fbConfig.frameworkRoot,
     undefined,
-    'feedback.json must not carry the framework target',
+    'feedback.json must not carry the framework target'
   );
   const location = JSON.parse(
-    fs.readFileSync(path.join(host, '.faif', 'config', 'framework-location.json'), 'utf8'),
+    fs.readFileSync(path.join(host, '.faif', 'config', 'framework-location.json'), 'utf8')
   );
   assert.equal(location.packageName, 'frontend-ai-framework');
   assert.equal(
     location.version,
-    JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version,
+    JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version
   );
   assert.equal(
     location.root === null || !/[A-Za-z]:[\\/]/.test(location.root),
     true,
-    'framework-location.json must not persist an absolute path',
+    'framework-location.json must not persist an absolute path'
   );
 
   // 3. create a GAP through the wired npm script command line
@@ -401,8 +401,8 @@ test('feedback E2E: install → report-gap → store → export → framework in
     {
       cwd: host,
       encoding: 'utf8',
-      env,
-    },
+      env
+    }
   );
   assert.equal(add.status, 0, add.stderr);
   assert.match(add.stdout, /Recorded GAP-\d{8}-001/);
@@ -427,7 +427,7 @@ test('feedback E2E: install → report-gap → store → export → framework in
   const doctor = spawnSync(node, [path.join(SCRIPTS, 'doctor.js'), path.join(host, '.cline')], {
     cwd: host,
     encoding: 'utf8',
-    env,
+    env
   });
   assert.equal(doctor.status, 0, doctor.stdout + doctor.stderr);
   assert.match(doctor.stdout, /feedback storage: OK/);
@@ -467,9 +467,9 @@ function inboxRecord(id, over) {
       evidence: 'e',
       impact: 'i',
       proposedResolution: 'r',
-      status: 'open',
+      status: 'open'
     },
-    over || {},
+    over || {}
   );
 }
 
@@ -482,7 +482,7 @@ test('feedback: triage lists the inbox worst-first and hides nothing silently', 
     inboxRecord('GAP-20260901-001', { severity: 'low', component: 'c1' }),
     inboxRecord('GAP-20260901-002', { severity: 'critical', component: 'c2' }),
     inboxRecord('GAP-20260901-003', { severity: 'high', component: 'c3' }),
-    inboxRecord('GAP-20260901-004', { status: 'resolved', component: 'c4' }),
+    inboxRecord('GAP-20260901-004', { status: 'resolved', component: 'c4' })
   ]);
   const r = run(COMMAND, ['triage', '--inbox'], { env: envFor({ FAIF_HOME: fw }) });
   assert.equal(r.status, 0, r.stderr);
@@ -498,15 +498,15 @@ test('feedback: triage points at a finding that was already closed', () => {
   // reviewer must be told, because that pair is exactly how the repository ended
   // up with three duplicate gaps closed by hand.
   seedInbox(path.join(fw, 'feedback', 'inbox'), [
-    inboxRecord('GAP-20260901-002', { component: 'policies/deps', problem: 'no rule for ranges' }),
+    inboxRecord('GAP-20260901-002', { component: 'policies/deps', problem: 'no rule for ranges' })
   ]);
   seedInbox(path.join(fw, 'feedback', 'archive'), [
     inboxRecord('GAP-20260901-001', {
       component: 'policies/deps',
       problem: 'no rule for ranges',
       status: 'resolved',
-      resolvedBy: { files: ['policies/dependencies/version-policy.md'] },
-    }),
+      resolvedBy: { files: ['policies/dependencies/version-policy.md'] }
+    })
   ]);
   const r = run(COMMAND, ['triage', '--inbox'], { env: envFor({ FAIF_HOME: fw }) });
   assert.equal(r.status, 0, r.stderr);
@@ -523,7 +523,7 @@ test('feedback: a resolved record moves to the archive instead of vanishing', ()
   const r = run(
     COMMAND,
     ['resolve', 'GAP-20260901-001', '--inbox', '--note=fixed', '--file=rules/a.md'],
-    { env: envFor({ FAIF_HOME: fw }) },
+    { env: envFor({ FAIF_HOME: fw }) }
   );
   assert.equal(r.status, 0, r.stderr);
   assert.equal(store.listInbox(inboxDir).entries.length, 0, 'the live queue keeps only open work');
@@ -537,12 +537,12 @@ test('feedback: a resolved record moves to the archive instead of vanishing', ()
 test('feedback: a duplicate must name the record it repeats', () => {
   const fw = tmpDir('faif-fb-duporig-');
   seedInbox(path.join(fw, 'feedback', 'inbox'), [
-    inboxRecord('GAP-20260901-001', { component: 'c1' }),
+    inboxRecord('GAP-20260901-001', { component: 'c1' })
   ]);
   const r = run(
     COMMAND,
     ['resolve', 'GAP-20260901-001', '--inbox', '--status=duplicate', '--note=dup'],
-    { env: envFor({ FAIF_HOME: fw }) },
+    { env: envFor({ FAIF_HOME: fw }) }
   );
   assert.equal(r.status, 1, 'a duplicate with no original is an untraceable decision');
   assert.match(r.stderr, /--duplicate-of/);
@@ -553,12 +553,12 @@ test('feedback: a record in the flat inbox can be resolved', () => {
   const store = require(path.join(ROOT, 'scripts', 'feedback-store.js'));
   const archiveDir = path.join(fw, 'feedback', 'archive');
   seedInbox(path.join(fw, 'feedback', 'inbox'), [
-    inboxRecord('GAP-20260901-001', { component: 'c1' }),
+    inboxRecord('GAP-20260901-001', { component: 'c1' })
   ]);
   const r = run(
     COMMAND,
     ['resolve', 'GAP-20260901-001', '--inbox', '--note=fixed in rules/styling.md'],
-    { env: envFor({ FAIF_HOME: fw }) },
+    { env: envFor({ FAIF_HOME: fw }) }
   );
   assert.equal(r.status, 0, r.stderr);
   // A closed record leaves the queue for the archive; the decision it carries is
@@ -570,7 +570,7 @@ test('feedback: a record in the flat inbox can be resolved', () => {
   assert.deepEqual(
     after.resolvedBy.files,
     ['rules/styling.md'],
-    'a file named in the note becomes a pointer',
+    'a file named in the note becomes a pointer'
   );
   assert.equal(store.listInbox(path.join(fw, 'feedback', 'inbox')).entries.length, 0);
 });
@@ -582,25 +582,25 @@ test('feedback: a non-resolved outcome refuses to happen without a reason', () =
   seedInbox(inbox, [inboxRecord('GAP-20260901-001', { component: 'c1' })]);
   const env = envFor({ FAIF_HOME: fw });
   const bare = run(COMMAND, ['resolve', 'GAP-20260901-001', '--inbox', '--status=rejected'], {
-    env,
+    env
   });
   assert.equal(bare.status, 1, 'a rejection without a note must be refused');
   assert.match(bare.stderr, /FEEDBACK_NOTE_REQUIRED/);
   // A refused call must write nothing at all.
   assert.equal(
     JSON.parse(fs.readFileSync(path.join(inbox, 'GAP-20260901-001.json'), 'utf8')).status,
-    'open',
+    'open'
   );
 
   const withNote = run(
     COMMAND,
     ['resolve', 'GAP-20260901-001', '--inbox', '--status=rejected', '--note=not reproducible'],
-    { env },
+    { env }
   );
   assert.equal(withNote.status, 0, withNote.stderr);
   assert.equal(
     JSON.parse(fs.readFileSync(path.join(archiveDir, 'GAP-20260901-001.json'), 'utf8')).status,
-    'rejected',
+    'rejected'
   );
 });
 
@@ -609,7 +609,7 @@ test('feedback: resolve rejects an unknown status and an unknown id', () => {
   seedInbox(path.join(fw, 'feedback', 'inbox'), [inboxRecord('GAP-20260901-001')]);
   const env = envFor({ FAIF_HOME: fw });
   const badStatus = run(COMMAND, ['resolve', 'GAP-20260901-001', '--inbox', '--status=banana'], {
-    env,
+    env
   });
   assert.equal(badStatus.status, 1);
   assert.match(badStatus.stderr, /FEEDBACK_BAD_STATUS/);
@@ -652,12 +652,12 @@ test('feedback: re-export does not resurrect a record that was closed upstream',
   assert.match(
     r.stdout,
     /already closed upstream 1/,
-    'the closed record must be reported, not silently dropped',
+    'the closed record must be reported, not silently dropped'
   );
   assert.equal(
     store.listInbox(inboxDir).entries.length,
     0,
-    'a closed record must not re-enter the queue',
+    'a closed record must not re-enter the queue'
   );
 });
 
@@ -668,7 +668,7 @@ test('feedback: a fresh host does not reuse an id that only exists in the archiv
   fs.mkdirSync(store.archiveOf(fw), { recursive: true });
   fs.writeFileSync(
     path.join(store.archiveOf(fw), `GAP-${today()}-001.json`),
-    JSON.stringify(inboxRecord(`GAP-${today()}-001`, { component: 'c', status: 'resolved' })),
+    JSON.stringify(inboxRecord(`GAP-${today()}-001`, { component: 'c', status: 'resolved' }))
   );
   // A host with no local records must not mint an id the archive already holds.
   // nextId reads the framework from the process environment, so point it at the
@@ -681,7 +681,7 @@ test('feedback: a fresh host does not reuse an id that only exists in the archiv
     made = store.createEntry(storeRoot, 'gap', {
       component: 'c',
       problem: 'a different finding',
-      severity: 'low',
+      severity: 'low'
     });
   } finally {
     if (previous === undefined) delete process.env.FAIF_HOME;
@@ -708,16 +708,16 @@ test('feedback: report-gap warns that a finding is already on record', () => {
         component: 'policies/deps',
         problem: 'no rule for ranges',
         status: 'resolved',
-        resolvedBy: { files: ['policies/dependencies/version-policy.md'] },
-      }),
-    ),
+        resolvedBy: { files: ['policies/dependencies/version-policy.md'] }
+      })
+    )
   );
   const r = run(
     REPORT,
     ['--add', 'no rule for ranges', 'missing', 'ctx', 'exp', '--component=policies/deps'],
     {
-      env: { FAIF_FEEDBACK_DIR: storeRoot, FAIF_HOME: fw },
-    },
+      env: { FAIF_FEEDBACK_DIR: storeRoot, FAIF_HOME: fw }
+    }
   );
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /already recorded as GAP-/);
@@ -731,7 +731,7 @@ test('feedback: a duplicate is recorded as one, not deleted', () => {
   const archiveDir = path.join(fw, 'feedback', 'archive');
   seedInbox(inboxDir, [
     inboxRecord('GAP-20260901-002', { problem: 'same finding', component: 'c2' }),
-    inboxRecord('GAP-20260901-003', { problem: 'same finding', component: 'c3' }),
+    inboxRecord('GAP-20260901-003', { problem: 'same finding', component: 'c3' })
   ]);
   const r = run(
     COMMAND,
@@ -741,9 +741,9 @@ test('feedback: a duplicate is recorded as one, not deleted', () => {
       '--inbox',
       '--status=duplicate',
       '--note=duplicate of GAP-20260901-002',
-      '--duplicate-of=GAP-20260901-002',
+      '--duplicate-of=GAP-20260901-002'
     ],
-    { env: envFor({ FAIF_HOME: fw }) },
+    { env: envFor({ FAIF_HOME: fw }) }
   );
   assert.equal(r.status, 0, r.stderr);
   // The record is still there — in the archive, pointing at what it repeats. A
@@ -773,9 +773,9 @@ function hostWithStamp(tag) {
       gitSha: 'x',
       layers: {},
       installationScope: 'project',
-      canonicalRoot: '.agent',
+      canonicalRoot: '.agent'
     }),
-    'utf8',
+    'utf8'
   );
   return host;
 }
@@ -783,11 +783,11 @@ function hostWithStamp(tag) {
 function queueLine(fw, host) {
   const r = spawnSync(node, [DOCTOR, path.join(host, '.cline')], {
     encoding: 'utf8',
-    env: envFor({ FAIF_ROOT: fw }),
+    env: envFor({ FAIF_ROOT: fw })
   });
   return {
     status: r.status,
-    line: r.stdout.split('\n').find((l) => l.includes('feedback queue')) || '',
+    line: r.stdout.split('\n').find((l) => l.includes('feedback queue')) || ''
   };
 }
 
@@ -795,7 +795,7 @@ test('doctor: a clean feedback queue says so, and never fails the install', () =
   const fw = tmpDir('faif-doc-fw-');
   fs.writeFileSync(
     path.join(fw, 'package.json'),
-    JSON.stringify({ name: 'frontend-ai-framework' }),
+    JSON.stringify({ name: 'frontend-ai-framework' })
   );
   seedInbox(path.join(fw, 'feedback', 'inbox'), []);
   const host = hostWithStamp('clean');
@@ -808,15 +808,15 @@ test('doctor: a backlog is reported with its age, and stays non-fatal', () => {
   const fw = tmpDir('faif-doc-fw-');
   fs.writeFileSync(
     path.join(fw, 'package.json'),
-    JSON.stringify({ name: 'frontend-ai-framework' }),
+    JSON.stringify({ name: 'frontend-ai-framework' })
   );
   const inbox = seedInbox(path.join(fw, 'feedback', 'inbox'), [
     inboxRecord('GAP-20260901-001', {
-      createdAt: new Date(Date.now() - 2 * 86400000).toISOString(),
+      createdAt: new Date(Date.now() - 2 * 86400000).toISOString()
     }),
     inboxRecord('GAP-20260101-001', {
-      createdAt: new Date(Date.now() - 240 * 86400000).toISOString(),
-    }),
+      createdAt: new Date(Date.now() - 240 * 86400000).toISOString()
+    })
   ]);
   const host = hostWithStamp('backlog');
   const out = queueLine(fw, host);
@@ -834,7 +834,7 @@ test('doctor: a backlog is reported with its age, and stays non-fatal', () => {
   closed.status = 'resolved';
   fs.writeFileSync(
     path.join(inbox, 'GAP-20260101-001.json'),
-    JSON.stringify(closed, null, 2) + '\n',
+    JSON.stringify(closed, null, 2) + '\n'
   );
   const after = queueLine(fw, host);
   assert.match(after.line, /1 open of 2/);

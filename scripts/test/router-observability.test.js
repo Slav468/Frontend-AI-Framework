@@ -36,7 +36,7 @@ function fixture({ dependencies = {}, resolved = {} } = {}) {
   fs.writeFileSync(
     path.join(dir, 'package.json'),
     JSON.stringify({ name: 'host', version: '1.0.0', private: true, dependencies }, null, 2) + '\n',
-    'utf8',
+    'utf8'
   );
   const packages = { '': { dependencies } };
   for (const [pkg, version] of Object.entries(resolved))
@@ -44,7 +44,7 @@ function fixture({ dependencies = {}, resolved = {} } = {}) {
   fs.writeFileSync(
     path.join(dir, 'package-lock.json'),
     JSON.stringify({ name: 'host', lockfileVersion: 3, packages }, null, 2) + '\n',
-    'utf8',
+    'utf8'
   );
   return dir;
 }
@@ -57,7 +57,7 @@ function routeTrace(task, { cwd = ROOT, env = {} } = {}) {
     cwd,
     encoding: 'utf8',
     timeout: 120000,
-    env: { ...process.env, ...env },
+    env: { ...process.env, ...env }
   });
   assert.equal(result.status, 0, result.stderr);
   return JSON.parse(result.stdout).decisionTrace;
@@ -71,14 +71,14 @@ test('RO 1: the trace carries task -> signals -> route -> persona -> skills -> r
   assert.ok(Array.isArray(trace.signals.candidateTriggers), 'candidate routes must be reported');
   assert.ok(
     trace.signals.candidateTriggers.length > 0,
-    'the router considered at least one candidate',
+    'the router considered at least one candidate'
   );
   for (const candidate of trace.signals.candidateTriggers) {
     assert.equal(typeof candidate.name, 'string');
     assert.equal(typeof candidate.score, 'number');
     assert.ok(
       Array.isArray(candidate.reasons),
-      'each candidate must carry machine-readable reasons',
+      'each candidate must carry machine-readable reasons'
     );
   }
   assert.equal(typeof trace.decisions.primaryTrigger, 'string');
@@ -91,7 +91,7 @@ test('RO 1: the trace carries task -> signals -> route -> persona -> skills -> r
     'trigger-selection',
     'persona-selection',
     'skill-selection',
-    'context-selection',
+    'context-selection'
   ]) {
     assert.ok(stages.includes(required), `the trace must explain the ${required} stage`);
   }
@@ -102,11 +102,11 @@ test('RO 1: the trace carries task -> signals -> route -> persona -> skills -> r
   }
 });
 
-test("RO 2: a version-aware decision is explained from the resolver's own result", () => {
+test('RO 2: a version-aware decision is explained from the resolver\'s own result', () => {
   // React 18 — the resolved major wins and selects the matching rule family
   const eighteen = routeTrace('add react form state', {
     cwd: fixture({ dependencies: { react: '^18.3.1' }, resolved: { react: '18.3.1' } }),
-    env: { FAIF_ROOT: ROOT },
+    env: { FAIF_ROOT: ROOT }
   });
   const r18 = eighteen.versions.decisions.find((d) => d.technology === 'react');
   assert.ok(r18, 'the trace must report the react decision');
@@ -117,13 +117,13 @@ test("RO 2: a version-aware decision is explained from the resolver's own result
   assert.ok(r18.reason && r18.reason.length > 0, 'a version decision needs a reason');
   assert.ok(
     eighteen.versions.appliedRules.includes('frontend/react-18'),
-    'the selected family must reach the context',
+    'the selected family must reach the context'
   );
 
   // React 19 — a different major, a different family
   const nineteen = routeTrace('add react form state', {
     cwd: fixture({ dependencies: { react: '^19.0.0' }, resolved: { react: '19.2.8' } }),
-    env: { FAIF_ROOT: ROOT },
+    env: { FAIF_ROOT: ROOT }
   });
   const r19 = nineteen.versions.decisions.find((d) => d.technology === 'react');
   assert.equal(r19.major, 19);
@@ -131,13 +131,13 @@ test("RO 2: a version-aware decision is explained from the resolver's own result
   assert.notEqual(
     r18.ruleFamily,
     r19.ruleFamily,
-    'the trace must reflect the version-aware difference',
+    'the trace must reflect the version-aware difference'
   );
 
   // Unknown version — generic family, no inferred major
   const unknown = routeTrace('add react form state', {
     cwd: fixture({}),
-    env: { FAIF_ROOT: ROOT },
+    env: { FAIF_ROOT: ROOT }
   });
   const rNone = unknown.versions.decisions.find((d) => d.technology === 'react');
   assert.equal(rNone.major, null, 'an unknown version must not gain a major');
@@ -150,7 +150,7 @@ test("RO 2: a version-aware decision is explained from the resolver's own result
   assert.ok(stage, 'the trace must explain version routing as a stage');
   assert.ok(
     stage.evidence.some((e) => e.startsWith('react:')),
-    'the stage must cite the technology evidence',
+    'the stage must cite the technology evidence'
   );
 });
 
@@ -163,7 +163,7 @@ test('RO 3: the trace contains no machine-specific path', () => {
   assert.doesNotMatch(
     text,
     /(^|[^A-Za-z0-9])\/(home|Users|root|tmp|var|opt|mnt|private)\//,
-    'no POSIX absolute path',
+    'no POSIX absolute path'
   );
   assert.equal(text.includes(ROOT), false, 'the framework checkout path must not appear');
   assert.equal(text.includes(project), false, 'the project path must not appear');
@@ -194,11 +194,11 @@ test('RO 5: the router trace does not depend on a host agent', () => {
     ['cline', 'cline --version'],
     ['copilot', 'copilot --version'],
     ['claude', 'claude --version'],
-    ['cursor', 'cursor-agent --version'],
+    ['cursor', 'cursor-agent --version']
   ]) {
     const withAgent = routeTrace('add react form state', {
       cwd,
-      env: { FAIF_ROOT: ROOT, FAIF_REAL_AGENT_ID: id, FAIF_HOST_AGENT_COMMAND: command },
+      env: { FAIF_ROOT: ROOT, FAIF_REAL_AGENT_ID: id, FAIF_HOST_AGENT_COMMAND: command }
     });
     assert.deepEqual(withAgent, plain, `the router decision must not depend on ${id}`);
   }
@@ -209,7 +209,7 @@ test('RO 5: the router trace does not depend on a host agent', () => {
     assert.doesNotMatch(
       match[1],
       /agent-(adapter|detector|selection|executor)|^host-agent/,
-      `route-task must not require ${match[1]}`,
+      `route-task must not require ${match[1]}`
     );
   }
   // the trace describes a routing decision, not a host agent

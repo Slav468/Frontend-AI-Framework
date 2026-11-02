@@ -48,7 +48,7 @@ const ARTIFACTS = Object.freeze({
       format: 'markdown',
       discovery: 'auto-loaded: ~/.copilot/copilot-instructions.md (personal instructions)',
       autoLoaded: true,
-      write: 'create-or-update',
+      write: 'create-or-update'
     },
     {
       id: 'global-skills',
@@ -57,7 +57,7 @@ const ARTIFACTS = Object.freeze({
       format: 'markdown + YAML frontmatter (name, description)',
       discovery: 'auto-loaded: ~/.copilot/skills/ (personal agent skills)',
       autoLoaded: true,
-      write: 'create-or-update',
+      write: 'create-or-update'
     },
     {
       id: 'global-agent',
@@ -69,8 +69,8 @@ const ARTIFACTS = Object.freeze({
       // agent it is selected explicitly, never auto-loaded.
       discovery: 'NOT auto-loaded: selected explicitly via `copilot --agent faif`',
       autoLoaded: false,
-      write: 'create-or-update',
-    },
+      write: 'create-or-update'
+    }
   ]),
   project: Object.freeze([
     {
@@ -80,7 +80,7 @@ const ARTIFACTS = Object.freeze({
       format: 'markdown',
       discovery: 'auto-loaded: .github/copilot-instructions.md (repository-wide)',
       autoLoaded: true,
-      write: 'create-if-absent',
+      write: 'create-if-absent'
     },
     {
       id: 'project-instructions',
@@ -90,7 +90,7 @@ const ARTIFACTS = Object.freeze({
       format: 'markdown + YAML frontmatter (name, description, applyTo)',
       discovery: 'auto-loaded: .github/instructions/**/*.instructions.md (git root & cwd)',
       autoLoaded: true,
-      write: 'create-or-update',
+      write: 'create-or-update'
     },
     {
       id: 'project-skills',
@@ -99,7 +99,7 @@ const ARTIFACTS = Object.freeze({
       format: 'markdown + YAML frontmatter (name, description)',
       discovery: 'auto-loaded: .github/skills/ (project agent skills)',
       autoLoaded: true,
-      write: 'create-or-update',
+      write: 'create-or-update'
     },
     {
       id: 'faif-agent',
@@ -108,9 +108,9 @@ const ARTIFACTS = Object.freeze({
       format: 'markdown + YAML frontmatter (name, description)',
       discovery: 'NOT auto-loaded: selected explicitly via `copilot --agent faif`',
       autoLoaded: false,
-      write: 'create-or-update',
-    },
-  ]),
+      write: 'create-or-update'
+    }
+  ])
 });
 
 // FAIF marks every file it owns. A file without this marker is a human's file and is
@@ -182,7 +182,7 @@ function readArtifact(level, artifact, options = {}) {
     exists,
     readable,
     managed: isManaged(content),
-    bytes: content === null ? 0 : Buffer.byteLength(content, 'utf8'),
+    bytes: content === null ? 0 : Buffer.byteLength(content, 'utf8')
   };
 }
 
@@ -224,7 +224,7 @@ function inspect(level, options = {}) {
       PARTIAL: 'the declared artifacts are incomplete or unreadable — the install is broken',
       FOREIGN_CONTENT:
         'the artifacts exist but are not FAIF-managed (hand-written files); FAIF did not write them',
-      INSTALLED: 'all declared artifacts are present and FAIF-managed',
+      INSTALLED: 'all declared artifacts are present and FAIF-managed'
     }[status],
     autoLoadedConfirmed: autoLoadedReady,
     counts: {
@@ -234,16 +234,16 @@ function inspect(level, options = {}) {
       foreign: foreign.length,
       empty: empty.length,
       unreadable: unreadable.length,
-      missing: missing.length,
+      missing: missing.length
     },
-    artifacts,
+    artifacts
   };
 }
 
 function stampPath(level, options = {}) {
   return path.join(
     resolveRoot(level, options),
-    level === 'global' ? STAMP_FILE : path.join('.github', STAMP_FILE),
+    level === 'global' ? STAMP_FILE : path.join('.github', STAMP_FILE)
   );
 }
 
@@ -296,7 +296,7 @@ function renderInstructions({ title, intro, sources, frameworkRoot, applyTo }) {
     `# ${title}`,
     '',
     intro,
-    '',
+    ''
   ];
   if (!sources.length) {
     lines.push('> No framework sources were resolved for this installation.', '');
@@ -337,7 +337,7 @@ function renderSkill({ name, description, frameworkRoot, scope }) {
     'Run FAIF verification after implementation. A deterministic FAIL is authoritative and cannot be overridden by an LLM Judge.',
     '',
     `Canonical framework: ${frameworkRoot}`,
-    '',
+    ''
   ].join('\n');
 }
 
@@ -351,7 +351,7 @@ function buildArtifactContents(level, artifact, { frameworkRoot, project }) {
       intro:
         'FAIF engineering rules, policies and workflows apply to this project. Treat them as binding constraints before writing code.',
       sources,
-      frameworkRoot,
+      frameworkRoot
     });
   }
   if (artifact.id === 'project-instructions') {
@@ -364,14 +364,14 @@ function buildArtifactContents(level, artifact, { frameworkRoot, project }) {
       'playbooks',
       'checklists',
       'commands',
-      'triggers',
+      'triggers'
     ]);
     return renderInstructions({
       title: 'FAIF framework documents (project)',
       intro: 'FAIF framework documents that apply to this repository.',
       sources,
       frameworkRoot,
-      applyTo: '**',
+      applyTo: '**'
     });
   }
   if (artifact.id === 'global-skills' || artifact.id === 'project-skills') {
@@ -380,7 +380,7 @@ function buildArtifactContents(level, artifact, { frameworkRoot, project }) {
       description:
         'FAIF framework rules, skills and standards. Use when planning, implementing, reviewing or verifying frontend work that must follow the project engineering contract.',
       frameworkRoot,
-      scope: level,
+      scope: level
     });
   }
   return null; // faif-agent is produced by adapter-runtime.js, not here
@@ -402,7 +402,7 @@ function installLevel(level, options = {}) {
         id: artifact.id,
         relativePath: artifact.relativePath,
         path: file,
-        action: 'delegated',
+        action: 'delegated'
       });
       continue;
     }
@@ -414,7 +414,7 @@ function installLevel(level, options = {}) {
         path: file,
         action: 'skipped-foreign',
         reason:
-          'the file exists and is not FAIF-managed; FAIF never overwrites hand-written Copilot configuration',
+          'the file exists and is not FAIF-managed; FAIF never overwrites hand-written Copilot configuration'
       });
       continue;
     }
@@ -433,7 +433,7 @@ function installLevel(level, options = {}) {
         id: artifact.id,
         relativePath: artifact.relativePath,
         path: file,
-        action: 'unchanged',
+        action: 'unchanged'
       });
       continue;
     }
@@ -443,7 +443,7 @@ function installLevel(level, options = {}) {
       id: artifact.id,
       relativePath: artifact.relativePath,
       path: file,
-      action: current.exists ? 'updated' : 'created',
+      action: current.exists ? 'updated' : 'created'
     });
   }
   return { level, root: resolveRoot(level, base), results };
@@ -467,8 +467,8 @@ function writeStamp(level, options = {}) {
       id: entry.id,
       relativePath: entry.relativePath,
       autoLoaded: entry.autoLoaded,
-      discovery: entry.discovery,
-    })),
+      discovery: entry.discovery
+    }))
   };
   const file = stampPath(level, base);
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -505,7 +505,7 @@ module.exports = {
   buildArtifactContents,
   listSources,
   renderInstructions,
-  renderSkill,
+  renderSkill
 };
 
 if (require.main === module) {

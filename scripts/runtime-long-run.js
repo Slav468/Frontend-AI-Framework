@@ -9,10 +9,10 @@ const { run } = require('./runtime');
 
 const ROOT = path.resolve(__dirname, '..');
 const durationMs = Number(
-  (process.argv.find((a) => a.startsWith('--duration-ms=')) || '').split('=')[1] || 2500,
+  (process.argv.find((a) => a.startsWith('--duration-ms=')) || '').split('=')[1] || 2500
 );
 const staleMs = Number(
-  (process.argv.find((a) => a.startsWith('--stale-ms=')) || '').split('=')[1] || 500,
+  (process.argv.find((a) => a.startsWith('--stale-ms=')) || '').split('=')[1] || 500
 );
 const task = 'Long-running runtime ownership fixture';
 
@@ -29,7 +29,7 @@ async function main() {
   const startedAt = Date.now();
   const first = require('child_process').spawn(process.execPath, ['-e', childScript], {
     cwd: ROOT,
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: ['ignore', 'pipe', 'pipe']
   });
   let stdout = '';
   let stderr = '';
@@ -52,14 +52,14 @@ async function main() {
       implementCommand: `"${process.execPath}" ${fixture} --duration-ms=1`,
       lockStaleMs: staleMs,
       maxAttempts: 1,
-      force: true,
+      force: true
     });
   } catch (e) {
     contenderError = e;
   }
   assert(
     contenderError && /RUNTIME_BUSY/.test(contenderError.message),
-    `expected RUNTIME_BUSY, got ${contenderError?.message || 'no error'}`,
+    `expected RUNTIME_BUSY, got ${contenderError?.message || 'no error'}`
   );
 
   const exitCode = await new Promise((resolve) => first.on('close', resolve));
@@ -74,7 +74,7 @@ async function main() {
   assert(!fs.existsSync(lockFile), 'runtime lock remained after long-running completion');
   assert(
     fs.existsSync(path.join(tmp, '.faif', 'runtime-integrity.json')),
-    'runtime integrity manifest missing',
+    'runtime integrity manifest missing'
   );
 
   const report = {
@@ -90,8 +90,8 @@ async function main() {
       'concurrent contender is blocked with RUNTIME_BUSY',
       'owner completes successfully after prolonged command execution',
       'runtime lock is released after completion',
-      'terminal integrity manifest is produced',
-    ],
+      'terminal integrity manifest is produced'
+    ]
   };
   console.log(JSON.stringify(report, null, 2));
 }

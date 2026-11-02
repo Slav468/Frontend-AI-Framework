@@ -50,10 +50,10 @@ function main() {
     status: run.status,
     failureClass: classify(run),
     runId: run.runtimeEvidence?.runId || null,
-    evidence: run.runtimeEvidence || null,
+    evidence: run.runtimeEvidence || null
   }));
   const output = path.resolve(
-    arg('--output', path.join(path.dirname(input), 'failure-taxonomy.json')),
+    arg('--output', path.join(path.dirname(input), 'failure-taxonomy.json'))
   );
   const result = {
     schemaVersion: 1,
@@ -62,7 +62,7 @@ function main() {
     totalRuns: rows.length,
     summary: summarize(rows),
     byVariant: {},
-    rows,
+    rows
   };
   for (const variant of ['baseline', 'faif']) {
     const subset = rows.filter((x) => x.variant === variant);

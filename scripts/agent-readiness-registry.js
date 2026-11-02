@@ -13,7 +13,7 @@ const genericProvider =
     readinessId: 'agent-readiness',
     agentId: '*',
     description:
-      'Generic readiness: detection, adapter, host-owned command, configuration, authentication and policy',
+      'Generic readiness: detection, adapter, host-owned command, configuration, authentication and policy'
   });
 
 const clineProvider = require('./agent-readiness-provider-cline');
@@ -30,7 +30,7 @@ const BUILTIN_READINESS_IDS = Object.freeze([
   'codex-readiness',
   'claude-readiness',
   'gemini-readiness',
-  'cursor-readiness',
+  'cursor-readiness'
 ]);
 
 function builtinProviders() {
@@ -41,7 +41,7 @@ function builtinProviders() {
     codexProvider,
     claudeProvider,
     geminiProvider,
-    cursorProvider,
+    cursorProvider
   ];
 }
 
@@ -60,10 +60,10 @@ if (require.main === module) {
     JSON.stringify(
       {
         readinessContractVersion: contract.READINESS_CONTRACT_VERSION,
-        providers: createRegistry().list(),
+        providers: createRegistry().list()
       },
       null,
-      2,
-    ),
+      2
+    )
   );
 }

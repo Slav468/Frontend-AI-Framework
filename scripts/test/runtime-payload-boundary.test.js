@@ -47,7 +47,7 @@ test('P1: runtime.js depends on experiment.js as a first-class module', () => {
   assert.match(
     runtimeSrc,
     /require\(['"]\.\/experiment['"]\)/,
-    'runtime.js must require the experiment module directly',
+    'runtime.js must require the experiment module directly'
   );
   // The named exports runtime.js destructures are the contract.
   for (const name of ['design', 'execution', 'stats', 'reproducibility']) {
@@ -60,18 +60,18 @@ test('P2: experiment-derived state is written on both the initial and resume pat
   // that is the initial path and the resume path respectively.
   const assignments =
     runtimeSrc.match(
-      /state\.(experimentDesign|experimentExecution|statisticalOutcome|experimentReproducibility)\s*=/g,
+      /state\.(experimentDesign|experimentExecution|statisticalOutcome|experimentReproducibility)\s*=/g
     ) || [];
   assert.equal(
     assignments.length,
     8,
-    `expected 4 experiment-derived state writes on each of the two paths, saw ${assignments.length}`,
+    `expected 4 experiment-derived state writes on each of the two paths, saw ${assignments.length}`
   );
   for (const field of [
     'experimentDesign',
     'experimentExecution',
     'statisticalOutcome',
-    'experimentReproducibility',
+    'experimentReproducibility'
   ]) {
     const n = (runtimeSrc.match(new RegExp(`state\\.${field}\\s*=`, 'g')) || []).length;
     assert.equal(n, 2, `${field} must be computed on both the initial and the resume path`);
@@ -83,11 +83,11 @@ test('P3: the experiment evidence is rendered into the agent handoff', () => {
     'Experiment designs',
     'Statistical outcomes',
     'Experiment reproducibility',
-    'Experiment execution evidence',
+    'Experiment execution evidence'
   ]) {
     assert.ok(
       runtimeSrc.includes(label),
-      `the handoff must report "${label}", otherwise the runtime computed it for nothing`,
+      `the handoff must report "${label}", otherwise the runtime computed it for nothing`
     );
   }
 });
@@ -96,18 +96,18 @@ test('P4: experiment.js and its config are in the runtime payload closure', () =
   const scripts = plan.scripts.map(base);
   assert.ok(
     scripts.includes('experiment.js'),
-    'experiment.js belongs in the payload: the runtime requires it',
+    'experiment.js belongs in the payload: the runtime requires it'
   );
   // Its config files travel with it, or the analyser cannot load its limits.
   const configs = plan.configs.map(base);
   assert.ok(
     configs.some((c) => c.startsWith('experiment-')),
-    'the experiment config layer must ship with the payload',
+    'the experiment config layer must ship with the payload'
   );
   assert.ok(
     configs.includes('counterfactual-validation-v2.json') ||
       configs.some((c) => c.includes('counterfactual')),
-    'the counterfactual validation config must ship with the payload',
+    'the counterfactual validation config must ship with the payload'
   );
 });
 
@@ -117,12 +117,12 @@ test('P5: every script in the payload resolves on disk', () => {
   const missing = plan.scripts.filter((p) => !fs.existsSync(path.join(ROOT, 'scripts', base(p))));
   assert.deepEqual(missing, [], 'the payload closure must be complete');
   const missingConfigs = plan.configs.filter(
-    (p) => !fs.existsSync(path.join(ROOT, 'config', base(p))),
+    (p) => !fs.existsSync(path.join(ROOT, 'config', base(p)))
   );
   assert.deepEqual(missingConfigs, [], 'every payload config must exist');
   assert.equal(
     plan.unknownConfigReads.length,
     0,
-    'no unresolvable config read may reach the installed host',
+    'no unresolvable config read may reach the installed host'
   );
 });

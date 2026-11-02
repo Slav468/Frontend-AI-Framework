@@ -12,10 +12,10 @@ test('evidence quality scores strong deterministic evidence as high', () => {
   const r = eq.scoreEvidence({
     verification: {
       status: 'PASS',
-      checks: { taskSignal: { status: 'PASS' } },
+      checks: { taskSignal: { status: 'PASS' } }
     },
     selfReview: { status: 'PASS' },
-    judge: { verdict: 'PASS' },
+    judge: { verdict: 'PASS' }
   });
   assert.equal(r.level, 'HIGH');
   assert.ok(r.score >= 0.75);
@@ -27,12 +27,12 @@ test('adaptive validation recommends profiles with repeated catches', () => {
   adaptive.record(tmp, {
     profiles: ['forms'],
     outcome: 'CAUGHT',
-    task: 'form regression',
+    task: 'form regression'
   });
   adaptive.record(tmp, {
     profiles: ['forms'],
     outcome: 'CAUGHT',
-    task: 'form regression',
+    task: 'form regression'
   });
   const r = adaptive.recommend(tmp, ['forms', 'routing']);
   assert.ok(r.recommended.includes('forms'));
@@ -67,7 +67,7 @@ test('adaptive validation validate fails on history lines it cannot read', () =>
     JSON.stringify({
       at: '2026-01-01T00:00:00.000Z',
       profiles: ['forms'],
-      outcome: 'CAUGHT',
+      outcome: 'CAUGHT'
     }) + '\n';
   const truncated = '{"profiles":["forms"\n';
 
@@ -81,7 +81,7 @@ test('adaptive validation validate fails on history lines it cannot read', () =>
   assert.equal(
     healthyReport.status,
     'PASS',
-    'a readable history still passes: ' + JSON.stringify(healthyReport),
+    'a readable history still passes: ' + JSON.stringify(healthyReport)
   );
   assert.equal(healthyReport.unreadableRecords, 0);
 
@@ -90,13 +90,13 @@ test('adaptive validation validate fails on history lines it cannot read', () =>
   assert.equal(
     bad.status,
     'FAIL',
-    'a history file with no readable record must not validate as PASS',
+    'a history file with no readable record must not validate as PASS'
   );
   assert.equal(bad.unreadableRecords, 1);
   assert.equal(bad.observations, 0);
   assert.ok(
     bad.problems.some((p) => /history line\(s\) are unreadable JSON/.test(p)),
-    `the shortfall must be named: ${JSON.stringify(bad.problems)}`,
+    `the shortfall must be named: ${JSON.stringify(bad.problems)}`
   );
 
   const mixed = fixture(good + truncated);

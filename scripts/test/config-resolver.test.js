@@ -21,13 +21,13 @@ function makeFramework(globalConfig, agentConfigs = {}) {
   if (globalConfig !== undefined) {
     fs.writeFileSync(
       path.join(root, 'config', 'agents', 'global.config.json'),
-      typeof globalConfig === 'string' ? globalConfig : JSON.stringify(globalConfig),
+      typeof globalConfig === 'string' ? globalConfig : JSON.stringify(globalConfig)
     );
   }
   for (const [agentId, value] of Object.entries(agentConfigs)) {
     fs.writeFileSync(
       path.join(root, 'config', 'agents', `${agentId}.config.json`),
-      typeof value === 'string' ? value : JSON.stringify(value),
+      typeof value === 'string' ? value : JSON.stringify(value)
     );
   }
   return root;
@@ -71,7 +71,7 @@ test('ConfigResolver: precedence is framework < agent-defaults < project < proje
     project,
     agentId: 'cline',
     frameworkRoot: framework,
-    task: { config: { label: 'task' } },
+    task: { config: { label: 'task' } }
   });
   assert.equal(result.effective.label, 'task');
   assert.deepEqual(result.provenance.label, [
@@ -79,7 +79,7 @@ test('ConfigResolver: precedence is framework < agent-defaults < project < proje
     'agent-defaults',
     'project',
     'project-agent',
-    'task',
+    'task'
   ]);
 });
 
@@ -112,7 +112,7 @@ test('ConfigResolver: array fields are concatenated and de-duplicated by id, det
   assert.deepEqual(result.effective.rules, [
     { id: 'a' },
     { id: 'b', note: 'overridden' },
-    { id: 'c' },
+    { id: 'c' }
   ]);
 });
 
@@ -131,7 +131,7 @@ test('ConfigResolver: merge result does not depend on which layer file happens t
   const first = resolver.resolve({
     project: projectA,
     agentId: 'cline',
-    frameworkRoot: frameworkA,
+    frameworkRoot: frameworkA
   });
 
   const frameworkB = makeFramework({ x: 1, list: [{ id: 'one' }] }, { cline: { x: 2 } });
@@ -140,7 +140,7 @@ test('ConfigResolver: merge result does not depend on which layer file happens t
   const second = resolver.resolve({
     project: projectB,
     agentId: 'cline',
-    frameworkRoot: frameworkB,
+    frameworkRoot: frameworkB
   });
 
   assert.deepEqual(first.effective, second.effective);
@@ -213,9 +213,9 @@ test('Readiness: the configuration check uses the Config Resolver by default whe
     configuration: {
       globalConfigId: null,
       projectConfigId: 'fixture-agent',
-      precedence: ['project', 'global'],
+      precedence: ['project', 'global']
     },
-    health: { readinessId: 'generic-readiness' },
+    health: { readinessId: 'generic-readiness' }
   };
   const provider = {
     contractVersion: readinessContract.READINESS_CONTRACT_VERSION,
@@ -230,11 +230,11 @@ test('Readiness: the configuration check uses the Config Resolver by default whe
             status:
               context.configuration && context.configuration.status === 'configured'
                 ? 'PASS'
-                : 'WARN',
-          },
-        ],
+                : 'WARN'
+          }
+        ]
       };
-    },
+    }
   };
   const registry = readinessContract.createReadinessRegistry([provider]);
   const project = makeProject();
@@ -250,9 +250,9 @@ test('Readiness: an explicit configurationProbe still overrides the Config Resol
     configuration: {
       globalConfigId: null,
       projectConfigId: 'fixture-agent',
-      precedence: ['project', 'global'],
+      precedence: ['project', 'global']
     },
-    health: { readinessId: 'generic-readiness' },
+    health: { readinessId: 'generic-readiness' }
   };
   const provider = {
     contractVersion: readinessContract.READINESS_CONTRACT_VERSION,
@@ -264,11 +264,11 @@ test('Readiness: an explicit configurationProbe still overrides the Config Resol
         checks: [
           {
             id: 'configuration',
-            status: context.configuration.status === 'configured' ? 'PASS' : 'WARN',
-          },
-        ],
+            status: context.configuration.status === 'configured' ? 'PASS' : 'WARN'
+          }
+        ]
       };
-    },
+    }
   };
   const registry = readinessContract.createReadinessRegistry([provider]);
   const project = makeProject();
@@ -276,7 +276,7 @@ test('Readiness: an explicit configurationProbe still overrides the Config Resol
   const report = readinessContract.assess(descriptor, {
     project,
     readinessRegistry: registry,
-    configurationProbe: () => 'configured',
+    configurationProbe: () => 'configured'
   });
   const check = report.checks.find((entry) => entry.id === 'configuration');
   assert.equal(check.status, 'PASS');
@@ -287,7 +287,7 @@ test('Readiness: an explicit configurationProbe still overrides the Config Resol
 test('Config Adapter: renders a native rules file and a native settings file without touching disk', () => {
   const adapter = configAdapterContract.createGenericConfigAdapter({
     agentId: 'fixture',
-    nativeConfigDir: '.fixture',
+    nativeConfigDir: '.fixture'
   });
   const native = adapter.toNative({ rules: [{ id: 'rules/a' }], agentSettings: { x: 1 } });
   assert.equal(native.targetDir, '.fixture');
@@ -308,7 +308,7 @@ test('Config Adapter registry: an unknown agent id is a reported error, never a 
   const registry = configAdapters.createRegistry();
   assert.throws(
     () => registry.resolve('not-a-real-agent'),
-    (error) => error.code === 'CONFIG_ADAPTER_UNKNOWN',
+    (error) => error.code === 'CONFIG_ADAPTER_UNKNOWN'
   );
 });
 
@@ -336,11 +336,11 @@ test('sync-agent-config: REAL_RUN (--write) writes exactly the rendered files', 
 
 // ------------------------------------------------------- runtime.js integration
 
-test("runtime.run() resolves the selected agent's Effective Configuration into state.configuration", async () => {
+test('runtime.run() resolves the selected agent\'s Effective Configuration into state.configuration', async () => {
   const project = makeProject();
   fs.writeFileSync(
     path.join(project, 'package.json'),
-    JSON.stringify({ name: 'fixture', dependencies: { react: '^19.0.0' } }),
+    JSON.stringify({ name: 'fixture', dependencies: { react: '^19.0.0' } })
   );
   fs.mkdirSync(path.join(project, 'config'));
   fs.writeFileSync(
@@ -353,11 +353,11 @@ test("runtime.run() resolves the selected agent's Effective Configuration into s
           role: 'primary',
           enabled: true,
           capabilities: ['implement'],
-          health: { status: 'healthy' },
-        },
+          health: { status: 'healthy' }
+        }
       ],
-      fallbackPolicy: { enabled: false },
-    }),
+      fallbackPolicy: { enabled: false }
+    })
   );
   writeProjectConfig(project, { rules: [{ id: 'rules/from-project' }] }, 'primary');
 
@@ -390,11 +390,11 @@ test('runtime.run() surfaces an INVALID configuration without failing the run', 
           role: 'primary',
           enabled: true,
           capabilities: ['implement'],
-          health: { status: 'healthy' },
-        },
+          health: { status: 'healthy' }
+        }
       ],
-      fallbackPolicy: { enabled: false },
-    }),
+      fallbackPolicy: { enabled: false }
+    })
   );
   writeProjectConfig(project, 'not valid json', 'primary');
 
@@ -409,7 +409,7 @@ test('runtime.run() surfaces an INVALID configuration without failing the run', 
 
 // -------------------------------------------------- context-engine.js integration
 
-test("context-engine.js --agent merges the Configuration Layer's rules into the router's include list", () => {
+test('context-engine.js --agent merges the Configuration Layer\'s rules into the router\'s include list', () => {
   const { execFileSync } = require('node:child_process');
   const project = makeProject();
   fs.writeFileSync(path.join(project, 'package.json'), JSON.stringify({ name: 'fixture' }));
@@ -424,9 +424,9 @@ test("context-engine.js --agent merges the Configuration Layer's rules into the 
       project,
       '--agent',
       'cline',
-      '--json',
+      '--json'
     ],
-    { encoding: 'utf8' },
+    { encoding: 'utf8' }
   );
   const context = JSON.parse(stdout);
 
@@ -445,7 +445,7 @@ test('context-engine.js without --agent still applies project-wide (agent-less) 
   const stdout = execFileSync(
     process.execPath,
     [path.join(SCRIPTS, 'context-engine.js'), 'Fix login form', '--project', project, '--json'],
-    { encoding: 'utf8' },
+    { encoding: 'utf8' }
   );
   const context = JSON.parse(stdout);
 
@@ -453,7 +453,7 @@ test('context-engine.js without --agent still applies project-wide (agent-less) 
   assert.ok(context.include.skills.includes('skills/project-wide'));
 });
 
-test("context-engine.js never lets a Configuration Layer id override a trigger-matched entry's position", () => {
+test('context-engine.js never lets a Configuration Layer id override a trigger-matched entry\'s position', () => {
   const { execFileSync } = require('node:child_process');
   const project = makeProject();
   fs.writeFileSync(path.join(project, 'package.json'), JSON.stringify({ name: 'fixture' }));
@@ -465,7 +465,7 @@ test("context-engine.js never lets a Configuration Layer id override a trigger-m
   const stdout = execFileSync(
     process.execPath,
     [path.join(SCRIPTS, 'context-engine.js'), 'Fix login form', '--project', project, '--json'],
-    { encoding: 'utf8' },
+    { encoding: 'utf8' }
   );
   const context = JSON.parse(stdout);
   const occurrences = context.include.rules.filter((id) => id === 'rules/architecture').length;

@@ -28,7 +28,7 @@ function normalize(commands = []) {
     .map((entry, index) =>
       typeof entry === 'string'
         ? { id: `fallback-${index + 1}`, command: entry }
-        : { id: entry.id || `fallback-${index + 1}`, command: entry.command },
+        : { id: entry.id || `fallback-${index + 1}`, command: entry.command }
     );
 }
 
@@ -58,7 +58,7 @@ function execute(root, task, failedCommand, commands, handoff, spawn) {
       attempted: false,
       reason: 'EXPLICIT_AGENT_SELECTION',
       selected: selectedAgentId,
-      candidates: [],
+      candidates: []
     };
   const selected = select(commands, failedCommand);
   if (!selected)
@@ -66,7 +66,7 @@ function execute(root, task, failedCommand, commands, handoff, spawn) {
       schemaVersion,
       status: 'NO_FALLBACK',
       attempted: false,
-      candidates: normalize(commands).map((x) => x.id),
+      candidates: normalize(commands).map((x) => x.id)
     };
   const { command, file, args } = buildInvocation(selected, task, handoff);
   const result = spawn(file, args, { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
@@ -78,7 +78,7 @@ function execute(root, task, failedCommand, commands, handoff, spawn) {
     command,
     exitCode: result.status,
     stdout: (result.stdout || '').slice(-6000),
-    stderr: (result.stderr || '').slice(-6000),
+    stderr: (result.stderr || '').slice(-6000)
   };
 }
 

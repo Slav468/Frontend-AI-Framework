@@ -37,7 +37,7 @@ const scriptChecks = [
   ['lint:eslint', 'node scripts/lint-eslint.js'],
   ['lint:stylelint', 'node scripts/lint-stylelint.js'],
   ['format:check', 'node scripts/format-check.js'],
-  ['format:fix', 'node scripts/format-fix.js'],
+  ['format:fix', 'node scripts/format-fix.js']
 ];
 
 scriptChecks.forEach(([scriptName, scriptPath]) => {
@@ -51,12 +51,12 @@ const prettierrc = JSON.parse(fs.readFileSync(path.join(ROOT, '.prettierrc.json'
 check(prettierrc.useTabs === true, `Prettier useTabs: ${prettierrc.useTabs} (expected true)`);
 check(
   prettierrc.singleQuote === true,
-  `Prettier singleQuote: ${prettierrc.singleQuote} (expected true)`,
+  `Prettier singleQuote: ${prettierrc.singleQuote} (expected true)`
 );
 check(prettierrc.semi === true, `Prettier semi: ${prettierrc.semi} (expected true)`);
 check(
   prettierrc.arrowParens === 'always',
-  `Prettier arrowParens: ${prettierrc.arrowParens} (expected "always")`,
+  `Prettier arrowParens: ${prettierrc.arrowParens} (expected "always")`
 );
 
 // 5. Check key rules in ESLint are consistent with Prettier
@@ -64,11 +64,11 @@ console.log('\n--- ESLint Rules Consistency ---');
 const esLintRules = eslintrc.rules;
 check(
   esLintRules.quotes?.[1] === 'single',
-  `ESLint quotes rule: ${esLintRules.quotes?.[1]} (expected "single")`,
+  `ESLint quotes rule: ${esLintRules.quotes?.[1]} (expected "single")`
 );
 check(
   esLintRules.semi?.[1] === 'always',
-  `ESLint semi rule: ${esLintRules.semi?.[1]} (expected "always")`,
+  `ESLint semi rule: ${esLintRules.semi?.[1]} (expected "always")`
 );
 
 // Summary

@@ -14,9 +14,9 @@ function strings(value) {
   return [
     ...new Set(
       (Array.isArray(value) ? value : []).filter(
-        (item) => typeof item === 'string' && item.length > 0,
-      ),
-    ),
+        (item) => typeof item === 'string' && item.length > 0
+      )
+    )
   ];
 }
 
@@ -51,7 +51,7 @@ function createDescriptor(agent, registry = {}) {
     installerId: agent.installerId,
     preflightId: agent.preflightId,
     readinessId: agent.readinessId,
-    doctorId: agent.doctorId,
+    doctorId: agent.doctorId
   };
   return {
     contractVersion: CONTRACT_VERSION,
@@ -60,33 +60,33 @@ function createDescriptor(agent, registry = {}) {
       name: metadata.name || agent.id,
       provider: metadata.provider || agent.id,
       kind: metadata.kind || 'coding-agent',
-      version: metadata.version || CONTRACT_VERSION,
+      version: metadata.version || CONTRACT_VERSION
     },
     capabilities: {
       actions: strings(agent.capabilities || agent.actions),
       interactionModes: strings(agent.interactionModes),
       tools: strings(agent.tools),
-      configurationFeatures: strings(agent.configurationFeatures),
+      configurationFeatures: strings(agent.configurationFeatures)
     },
     detection: {
       detectorId: metadata.detectorId || detection.detectorId || `executable:${agent.id}`,
-      installationScopes: strings(detection.installationScopes || agent.installationScopes),
+      installationScopes: strings(detection.installationScopes || agent.installationScopes)
     },
     execution: {
       adapterId: metadata.adapterId || execution.adapterId || 'process-command',
       cwdPolicy: metadata.cwdPolicy || execution.cwdPolicy || 'project',
-      timeoutPolicy: metadata.timeoutPolicy || execution.timeoutPolicy || 'bounded',
+      timeoutPolicy: metadata.timeoutPolicy || execution.timeoutPolicy || 'bounded'
     },
     configuration: {
       globalConfigId: metadata.globalConfigId || configuration.globalConfigId || null,
       projectConfigId: metadata.projectConfigId || configuration.projectConfigId || null,
       precedence: strings(configuration.precedence).length
         ? strings(configuration.precedence)
-        : ['project', 'global'],
+        : ['project', 'global']
     },
     installation: {
       installerId: metadata.installerId || installation.installerId || null,
-      scopes: strings(installation.scopes || agent.installationScopes),
+      scopes: strings(installation.scopes || agent.installationScopes)
     },
     health: {
       preflightId: metadata.preflightId || health.preflightId || 'agent-preflight',
@@ -94,8 +94,8 @@ function createDescriptor(agent, registry = {}) {
       doctorId: metadata.doctorId || health.doctorId || 'doctor',
       // Declared authentication status only — never a credential. Readiness turns
       // 'required' into AUTH_REQUIRED; detection never probes authentication.
-      authentication: firstString(agent.authentication, health.authentication) || 'unknown',
-    },
+      authentication: firstString(agent.authentication, health.authentication) || 'unknown'
+    }
   };
 }
 
@@ -119,12 +119,12 @@ function validateDescriptor(descriptor) {
   for (const field of ['actions', 'interactionModes', 'tools', 'configurationFeatures'])
     requiredArray(
       descriptor?.capabilities?.[field],
-      `CAPABILITIES_${field.toUpperCase()}_REQUIRED`,
+      `CAPABILITIES_${field.toUpperCase()}_REQUIRED`
     );
   requiredString(descriptor?.detection?.detectorId, 'DETECTION_DETECTOR_ID_REQUIRED');
   requiredArray(
     descriptor?.detection?.installationScopes,
-    'DETECTION_INSTALLATION_SCOPES_REQUIRED',
+    'DETECTION_INSTALLATION_SCOPES_REQUIRED'
   );
   for (const field of ['adapterId', 'cwdPolicy', 'timeoutPolicy'])
     requiredString(descriptor?.execution?.[field], `EXECUTION_${field.toUpperCase()}_REQUIRED`);
@@ -139,13 +139,13 @@ function projectRegistry(registry) {
   return {
     contractVersion: CONTRACT_VERSION,
     registryVersion: registry?.version || registry?.schemaVersion || 1,
-    agents: (registry?.agents || []).map((agent) => createDescriptor(agent, registry)),
+    agents: (registry?.agents || []).map((agent) => createDescriptor(agent, registry))
   };
 }
 
 function projectDescriptor(registry, agentId) {
   const descriptor = projectRegistry(registry).agents.find(
-    (agent) => agent.identity.id === agentId,
+    (agent) => agent.identity.id === agentId
   );
   if (!descriptor) throw selectionError('AGENT_UNKNOWN', `unknown agent: ${agentId}`);
   return descriptor;
@@ -173,7 +173,7 @@ function detectAgent(agentId, options = {}) {
     commandConfigured: Boolean(agent && agent.commandConfigured),
     command: agent ? agent.command : null,
     registry: options.detectorRegistry,
-    deps,
+    deps
   });
   return {
     contractVersion: CONTRACT_VERSION,
@@ -188,7 +188,7 @@ function detectAgent(agentId, options = {}) {
           ? 'AVAILABLE'
           : 'COMMAND_CONFIGURED'
         : 'NOT_DETECTED',
-    detection,
+    detection
   };
 }
 
@@ -200,5 +200,5 @@ module.exports = {
   validateDescriptor,
   projectRegistry,
   projectDescriptor,
-  detectAgent,
+  detectAgent
 };

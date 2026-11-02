@@ -20,7 +20,7 @@ const policyIndex = require(path.join(SCRIPTS, 'policy-index.js'));
 function run(script, args) {
   return spawnSync(process.execPath, [path.join(SCRIPTS, script), ...args], {
     cwd: ROOT,
-    encoding: 'utf8',
+    encoding: 'utf8'
   });
 }
 
@@ -29,7 +29,7 @@ test('every registered rule points at a policy document that exists', () => {
   assert.deepEqual(
     report.findings,
     [],
-    'the registry and the repository disagree: ' + JSON.stringify(report.findings),
+    'the registry and the repository disagree: ' + JSON.stringify(report.findings)
   );
   assert.ok(report.ruleCount > 0, 'the registry must not be empty');
 });
@@ -66,7 +66,7 @@ test('security findings carry the canonical document of the rule they violate', 
   // is still a hard-coded secret: `npm run security:audit` flags this very file,
   // which is the rule the fixture is supposed to demonstrate.
   const fakeKey = 'sk-' + 'abcdefghijklmnop';
-  fs.writeFileSync(path.join(dir, 'leak.js'), "const apiKey = '" + fakeKey + "';\n");
+  fs.writeFileSync(path.join(dir, 'leak.js'), 'const apiKey = \'' + fakeKey + '\';\n');
   const audit = require(path.join(SCRIPTS, 'security-audit.js')).audit(dir);
   const hit = audit.findings.find((f) => f.rule === 'GENERIC_SECRET_ASSIGNMENT');
   assert.ok(hit, 'the fixture must trigger the rule under test');
@@ -78,13 +78,13 @@ test('a task about secrets pulls the secrets policy into the context selection',
     'fix the leaked API key in auth',
     '--project',
     ROOT,
-    '--json',
+    '--json'
   ]);
   assert.equal(r.status, 0, r.stderr);
   const ctx = JSON.parse(r.stdout);
   assert.ok(
     ctx.selected.includes('policy:policies/security/secrets-policy.md'),
-    'the governing document must arrive with the task, not be looked up later',
+    'the governing document must arrive with the task, not be looked up later'
   );
 });
 
@@ -94,7 +94,7 @@ test('a task unrelated to any rule adds no policy', () => {
   const ctx = JSON.parse(r.stdout);
   assert.deepEqual(
     ctx.selected.filter((x) => String(x).startsWith('policy:')),
-    [],
+    []
   );
 });
 

@@ -57,7 +57,7 @@ function frontmatter(record) {
     `# ${record.title}`,
     '',
     record.body,
-    '',
+    ''
   ].join('\n');
 }
 function readMemory(root) {
@@ -96,7 +96,7 @@ function classify(task, review, verification) {
         body: `Observed during task: ${task}\n\nIssue: ${issue}\n\nRisk: ${risk}\nImpact: ${impact}\n\nThis is a candidate only. Promote to a project constraint or decision only after recurrence/approval evidence.`,
         confidence: 'medium',
         priority: risk === 'CRITICAL' ? 'critical' : risk === 'HIGH' ? 'high' : 'medium',
-        tags: ['learning', 'review-finding'],
+        tags: ['learning', 'review-finding']
       });
       if (/regression|test|bug|failure|incorrect|broken|does not|doesn't/i.test(issue)) {
         candidates.push({
@@ -106,7 +106,7 @@ function classify(task, review, verification) {
           body: `Task: ${task}\n\nFailure/finding: ${issue}\n\nSuggested protection: add or strengthen a focused regression test where feasible.\n\nPromotion policy: recurring regression patterns may be promoted after evidence review; do not create global rules from one occurrence.`,
           confidence: risk === 'HIGH' || impact === 'HIGH' ? 'high' : 'medium',
           priority: risk === 'CRITICAL' ? 'critical' : 'high',
-          tags: ['learning', 'regression'],
+          tags: ['learning', 'regression']
         });
       }
     }
@@ -120,7 +120,7 @@ function classify(task, review, verification) {
       body: `Task completed with deterministic verification and self-review PASS.\n\nRisk: ${risk}\nImpact: ${impact}\n\nThis record is historical evidence, not a rule or guarantee.`,
       confidence: 'medium',
       priority: 'low',
-      tags: ['learning', 'success'],
+      tags: ['learning', 'success']
     });
   }
   if (
@@ -135,7 +135,7 @@ function classify(task, review, verification) {
       body: `Proposed decision derived from completed task: ${task}\n\nEvidence: deterministic verification=${verification?.status || 'unknown'}, self-review=${review.status}, risk=${risk}, impact=${impact}.\n\nRequires explicit approval before becoming an accepted project decision.`,
       confidence: 'medium',
       priority: 'high',
-      tags: ['learning', 'decision-candidate'],
+      tags: ['learning', 'decision-candidate']
     });
   }
   return candidates;
@@ -147,7 +147,7 @@ function analyze(task, root, opts = {}) {
   const candidates = classify(task, review, verification).map((c) => ({
     ...c,
     recurrence: recurrence(root, c.fingerprint),
-    status: 'candidate',
+    status: 'candidate'
   }));
   return {
     schemaVersion: 1,
@@ -157,7 +157,7 @@ function analyze(task, root, opts = {}) {
     reviewStatus: review.status,
     verificationStatus: verification.status,
     candidates,
-    evidence: { risk: review.risk, impact: review.impact, changedFiles: review.changedFiles || [] },
+    evidence: { risk: review.risk, impact: review.impact, changedFiles: review.changedFiles || [] }
   };
 }
 function saveCandidates(root, report) {
@@ -183,7 +183,7 @@ function capture(root, file, opts = {}) {
       path.join(root, file),
       path.join(root, file + '.md'),
       path.join(root, 'candidates', file),
-      path.join(root, 'candidates', file + '.md'),
+      path.join(root, 'candidates', file + '.md')
     ];
     for (const p of candidates) {
       if (fs.existsSync(p)) {
@@ -213,7 +213,7 @@ function capture(root, file, opts = {}) {
           ? 'known-issues'
           : type === 'lesson'
             ? 'lessons'
-            : 'history',
+            : 'history'
   );
   fs.mkdirSync(dir, { recursive: true });
   const dest = path.join(dir, `${slug(title)}-${hash(id)}.md`);
@@ -227,7 +227,7 @@ function capture(root, file, opts = {}) {
 function main() {
   const [command, ...args] = process.argv.slice(2);
   const root = path.resolve(
-    (args.find((a) => a.startsWith('--project=')) || '').slice(10) || process.cwd(),
+    (args.find((a) => a.startsWith('--project=')) || '').slice(10) || process.cwd()
   );
   const task =
     (args.find((a) => a.startsWith('--task=')) || '').slice(7) ||
@@ -235,14 +235,14 @@ function main() {
   if (command === 'analyze') {
     if (!task)
       throw new Error(
-        'Usage: learning-loop.js analyze --task="..." [--project=dir] [--save] [--json]',
+        'Usage: learning-loop.js analyze --task="..." [--project=dir] [--save] [--json]'
       );
     const report = analyze(task, root);
     if (args.includes('--save')) saveCandidates(root, report);
     if (args.includes('--json')) console.log(JSON.stringify(report, null, 2));
     else
       report.candidates.forEach((c) =>
-        console.log(`[${c.type}] ${c.title} recurrence=${c.recurrence}`),
+        console.log(`[${c.type}] ${c.title} recurrence=${c.recurrence}`)
       );
     return;
   }

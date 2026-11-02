@@ -36,7 +36,7 @@ function run(script, args = [], opts = {}) {
     cwd: opts.cwd || ROOT,
     encoding: 'utf8',
     input: opts.input,
-    env: opts.env || process.env,
+    env: opts.env || process.env
   });
 }
 
@@ -45,7 +45,7 @@ function runServer(script, env = {}) {
     detached: true,
     stdio: 'ignore',
     cwd: ROOT,
-    env: { ...process.env, ...env },
+    env: { ...process.env, ...env }
   });
   child.unref();
   return child;
@@ -92,7 +92,7 @@ function copyScriptDeps(tmp, script, seen) {
     const found = candidates.find((c) => fs.existsSync(path.join(SCRIPTS, c)));
     if (!found) continue;
     fs.mkdirSync(path.dirname(path.join(tmp, 'scripts', found)), {
-      recursive: true,
+      recursive: true
     });
     fs.copyFileSync(path.join(SCRIPTS, found), path.join(tmp, 'scripts', found));
     copyScriptDeps(tmp, found, visited);
@@ -144,5 +144,5 @@ module.exports = {
   copyScriptDeps,
   initMdFixture,
   isolatedHomeEnv,
-  releaseFixture,
+  releaseFixture
 };

@@ -42,7 +42,7 @@ const LAYERS = [
   'examples',
   'prompts',
   'docs',
-  'adapters',
+  'adapters'
 ];
 
 function countFiles(dir) {
@@ -126,7 +126,7 @@ function syncUsage(text, content) {
   // document (e.g. the adapters table).
   let countWidth = null;
   const firstDataIdx = lines.findIndex((l) =>
-    LAYERS.some((layer) => l.trim().startsWith(`| \`${layer}/\``)),
+    LAYERS.some((layer) => l.trim().startsWith(`| \`${layer}/\``))
   );
   if (firstDataIdx > 0) {
     const sepParts = lines[firstDataIdx - 1].split('|');

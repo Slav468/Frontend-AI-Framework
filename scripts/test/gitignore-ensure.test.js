@@ -17,7 +17,7 @@ const SCRIPTS = path.join(ROOT, 'scripts');
 
 const registry = require(path.join(SCRIPTS, 'adapter-registry.js'));
 const { patternsFor, ensureGitignore, BEGIN, END } = require(
-  path.join(SCRIPTS, 'gitignore-ensure.js'),
+  path.join(SCRIPTS, 'gitignore-ensure.js')
 );
 
 function host() {
@@ -40,14 +40,14 @@ test('G2: patterns are project-relative, never absolute or rooted', () => {
     for (const pattern of patternsFor(id)) {
       assert.ok(
         !/^[A-Za-z]:/.test(pattern),
-        `${id}: absolute path in .gitignore pattern: ${pattern}`,
+        `${id}: absolute path in .gitignore pattern: ${pattern}`
       );
       assert.ok(!pattern.startsWith('/'), `${id}: rooted pattern: ${pattern}`);
     }
   }
 });
 
-test("G3: directories end in '/', files do not", () => {
+test('G3: directories end in \'/\', files do not', () => {
   // git will not match a plain file under a pattern that ends in '/'.
   for (const id of registry.ADAPTER_IDS) {
     for (const pattern of patternsFor(id)) {
@@ -69,7 +69,7 @@ test('G4: the transient runtime state is always ignored', () => {
   for (const id of registry.ADAPTER_IDS) {
     assert.ok(
       patternsFor(id).some((p) => p.replace(/\/$/, '') === '.faif'),
-      `${id}: .faif must be ignored`,
+      `${id}: .faif must be ignored`
     );
   }
 });
@@ -86,7 +86,7 @@ test('G5: project-owned context is never ignored by the granular adapter', () =>
     if (pattern.startsWith('!')) continue;
     assert.ok(
       !/(^|\/)context\/$/.test(pattern),
-      `copilot: project-owned context must stay tracked: ${pattern}`,
+      `copilot: project-owned context must stay tracked: ${pattern}`
     );
   }
 });
@@ -100,7 +100,7 @@ test('G6: Copilot must not ignore .github wholesale', () => {
   for (const forbidden of ['.github/workflows/', '.github/ISSUE_TEMPLATE/']) {
     assert.ok(
       patterns.includes(forbidden) === false,
-      `${forbidden} is the project's own configuration and must stay tracked`,
+      `${forbidden} is the project's own configuration and must stay tracked`
     );
   }
 });
@@ -113,7 +113,7 @@ test('G7: Copilot ignores only the artifacts the framework owns', () => {
     assert.equal(
       patterns.includes(artifact.relativePath),
       owned,
-      `${artifact.relativePath}: write=${artifact.write} implies ignore=${owned}`,
+      `${artifact.relativePath}: write=${artifact.write} implies ignore=${owned}`
     );
   }
 });
@@ -124,7 +124,7 @@ test('G8: bootstrap entrypoints that the user may own stay tracked', () => {
     for (const id of registry.ADAPTER_IDS) {
       assert.ok(
         patternsFor(id).includes(file) === false,
-        `${id} must not ignore ${file} — it may be user-authored`,
+        `${id} must not ignore ${file} — it may be user-authored`
       );
     }
   }
@@ -163,7 +163,7 @@ test('G11: an existing .gitignore is extended, never rewritten', () => {
   ensureGitignore(dir, 'cline');
   const after = fs.readFileSync(file, 'utf8');
 
-  assert.ok(after.startsWith(original), "the project's own entries must be preserved verbatim");
+  assert.ok(after.startsWith(original), 'the project\'s own entries must be preserved verbatim');
   for (const kept of ['node_modules/', 'dist/', '*.log']) {
     assert.ok(after.includes(kept), `lost existing entry: ${kept}`);
   }
@@ -187,7 +187,7 @@ test('G12: a hand-written rule is not duplicated', () => {
   assert.equal(
     result.added.includes('.cline/'),
     false,
-    'an existing equivalent rule must not be re-added',
+    'an existing equivalent rule must not be re-added'
   );
 });
 
@@ -237,11 +237,11 @@ test('G15: an unknown adapter fails loudly instead of writing nothing silently',
 // ADR index out of version control with a green install and a diff that looks
 // right. That is the one outcome the header calls worse than ignoring nothing,
 // and the only way it surfaces is a teammate finding their records gone.
-test("G16: the granular adapter keeps the project's own records tracked", () => {
+test('G16: the granular adapter keeps the project\'s own records tracked', () => {
   for (const pattern of patternsFor('copilot')) {
     assert.ok(
       /(^|\/)(docs|config)\/$/.test(pattern) === false,
-      `copilot: ${pattern} would drop the project's own records from git`,
+      `copilot: ${pattern} would drop the project's own records from git`
     );
   }
   // Blanket-root adapters deliberately ignore their root outright (see the
