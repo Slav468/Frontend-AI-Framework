@@ -20,7 +20,7 @@ makes this mechanical — use it instead of hand-rolled `<head>` tags.
 ## Method
 
 1. **Static where possible, dynamic where data-driven**: `export const
-   metadata` for fixed pages; `generateMetadata` for entity pages, pulling
+metadata` for fixed pages; `generateMetadata` for entity pages, pulling
    the same data the page uses (one fetch — Next dedupes). Title templates
    (`%s | Site`) in the root layout; every child gets a real title, never
    the template default.

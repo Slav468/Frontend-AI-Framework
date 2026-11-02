@@ -11,8 +11,8 @@ tags:
 
 # Performance Profiling
 
-Lab baselines (`skills/performance/measurement.md`) and production instrumentation (`skills/performance/instrumentation.md`) tell you *that* something is slow. Profiling
-tells you *where* — which function, which component, which asset, and why. Use it to turn "slow" into a specific, fixable root cause.
+Lab baselines (`skills/performance/measurement.md`) and production instrumentation (`skills/performance/instrumentation.md`) tell you _that_ something is slow. Profiling
+tells you _where_ — which function, which component, which asset, and why. Use it to turn "slow" into a specific, fixable root cause.
 
 ## When To Use
 
@@ -32,13 +32,13 @@ tells you *where* — which function, which component, which asset, and why. Use
 
 ### 1. Choose the right tool for the workload
 
-| Workload | Primary tool |
-| --- | --- |
-| Rendering, layout, scripting, paint | Chrome DevTools **Performance** panel (record, read flamegraph) |
+| Workload                              | Primary tool                                                              |
+| ------------------------------------- | ------------------------------------------------------------------------- |
+| Rendering, layout, scripting, paint   | Chrome DevTools **Performance** panel (record, read flamegraph)           |
 | Network loading, TTFB, asset transfer | DevTools **Network** tab + `skills/performance/measurement.md` waterfalls |
-| Memory leaks, GC pressure | **Memory** tab: heap snapshots, allocation profiling |
-| Node.js server logic | `node --inspect`, Chrome DevTools **Node.js** target |
-| Automated PR checks | **Lighthouse CI** (`npm run lhci`) — local or CI run |
+| Memory leaks, GC pressure             | **Memory** tab: heap snapshots, allocation profiling                      |
+| Node.js server logic                  | `node --inspect`, Chrome DevTools **Node.js** target                      |
+| Automated PR checks                   | **Lighthouse CI** (`npm run lhci`) — local or CI run                      |
 
 ### 2. Reproduce reliably
 

@@ -1,39 +1,39 @@
 name: security
 match:
-  keywords:
-    - 'уязвимост'
-    - 'безопасност'
-    - 'токен'
-    - 'сессия'
-    - 'аутентиц'
-    - 'авторизац'
-    - ' секрет'
-    - '역'
-    - 'контекст доступа'
-    - 'защита'
-    - 'принцип минимальн'
+    keywords:
+        - 'уязвимост'
+        - 'безопасност'
+        - 'токен'
+        - 'сессия'
+        - 'аутентиц'
+        - 'авторизац'
+        - ' секрет'
+        - '역'
+        - 'контекст доступа'
+        - 'защита'
+        - 'принцип минимальн'
 include:
-  persona:
-    - security-reviewer
-  policies:
-    - security/security-policy
-    - security/data-handling-policy
-  rules:
-    - frontend/security.md
-  skills:
-    - quality/security-review
-    - security/secure-error-handling
-    - security/rate-limiting
-    - security/oauth-oidc
-    - security/oauth-security
-    - security/dependency-scanning
-    - security/secure-session
-    - security/client-side-logic
-    - security/dom-and-js-hardening
-    - security/session-lifecycle
-  standards:
-    - security/security
-  playbooks:
-    - authentication
-    - authorization
-    - role-management
+    persona:
+        - security-reviewer
+    policies:
+        - security/security-policy
+        - security/data-handling-policy
+    rules:
+        - frontend/security.md
+    skills:
+        - quality/security-review
+        - security/secure-error-handling
+        - security/rate-limiting
+        - security/oauth-oidc
+        - security/oauth-security
+        - security/dependency-scanning
+        - security/secure-session
+        - security/client-side-logic
+        - security/dom-and-js-hardening
+        - security/session-lifecycle
+    standards:
+        - security/security
+    playbooks:
+        - authentication
+        - authorization
+        - role-management

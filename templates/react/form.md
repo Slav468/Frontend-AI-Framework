@@ -1,15 +1,24 @@
 # Form Template
 
 ```tsx
-<form onSubmit={handleSubmit} noValidate>
-  <label htmlFor="field">Field</label>
-  <input id="field" name="field" />
+<form
+    onSubmit={handleSubmit}
+    noValidate
+>
+    <label htmlFor='field'>Field</label>
+    <input
+        id='field'
+        name='field'
+    />
 
-  {error ? <p role="alert">{error}</p> : null}
+    {error ? <p role='alert'>{error}</p> : null}
 
-  <button type="submit" disabled={isSubmitting}>
-    {isSubmitting ? "Submitting..." : "Submit"}
-  </button>
+    <button
+        type='submit'
+        disabled={isSubmitting}
+    >
+        {isSubmitting ? 'Submitting...' : 'Submit'}
+    </button>
 </form>
 ```
 

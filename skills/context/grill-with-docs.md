@@ -3,24 +3,24 @@ name: Grill With Docs
 description: Verifies your plan against project documents and code. Finds contradictions and omissions before the AI agent starts work. Pass the skill your plan and project materials. The skill will show where the plan diverges from facts and what's missing in it.
 tier: extended
 tags:
-  - verification
-  - plan-review
-  - documentation
-  - consistency
+    - verification
+    - plan-review
+    - documentation
+    - consistency
 category: context
 allowed-tools: [browser-use, cline]
 composes: [rules/*/general.yml]
 requires: [rules/*/markdown.yml]
 globs:
-  - '**/*.{md,txt,ts,tsx}'
+    - '**/*.{md,txt,ts,tsx}'
 alwaysApply: false
 anti-patterns:
-  - 'Do NOT skip document review — assumptions without verification cause drift.'
-  - 'Do NOT accept plan at face value — verify against actual code and docs.'
+    - 'Do NOT skip document review — assumptions without verification cause drift.'
+    - 'Do NOT accept plan at face value — verify against actual code and docs.'
 examples:
-  - label: 'Validate multi-stage implementation plan'
-    input: 'Plan with 5 tasks for new feature'
-    output: 'Contradictions found: Task 3 assumes API that does not exist; Task 5 missing auth integration'
+    - label: 'Validate multi-stage implementation plan'
+      input: 'Plan with 5 tasks for new feature'
+      output: 'Contradictions found: Task 3 assumes API that does not exist; Task 5 missing auth integration'
 ---
 
 # Grill With Docs

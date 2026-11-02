@@ -3,10 +3,10 @@ name: Session Lifecycle Management
 description: Secure session ID generation, entropy, fixation protection, timeouts, reauthentication, and session termination.
 tier: extended
 tags:
-  - security
-  - session
-  - auth
-  - cookies
+    - security
+    - session
+    - auth
+    - cookies
 ---
 
 # Session Lifecycle Management
@@ -48,11 +48,11 @@ res.cookie('sessionid', sessionId);
 import crypto from 'crypto';
 const sessionId = crypto.randomBytes(16).toString('base64url');
 res.cookie('__Host-session', sessionId, {
-  httpOnly: true,
-  secure: true,
-  sameSite: 'strict',
-  path: '/',
-  maxAge: 1000 * 60 * 60 * 8, // 8 hours absolute
+    httpOnly: true,
+    secure: true,
+    sameSite: 'strict',
+    path: '/',
+    maxAge: 1000 * 60 * 60 * 8, // 8 hours absolute
 });
 ```
 
@@ -60,16 +60,16 @@ res.cookie('__Host-session', sessionId, {
 
 ```ts
 async function login(userId: string, credentials: Credentials) {
-  const oldSessionId = getCurrentSessionId();
-  await validateCredentials(credentials);
+    const oldSessionId = getCurrentSessionId();
+    await validateCredentials(credentials);
 
-  // Destroy the pre-auth session to prevent fixation
-  await redis.del(`sess:${oldSessionId}`);
+    // Destroy the pre-auth session to prevent fixation
+    await redis.del(`sess:${oldSessionId}`);
 
-  // Issue a brand-new session ID after successful auth
-  const newSessionId = crypto.randomBytes(16).toString('base64url');
-  await redis.setex(`sess:${newSessionId}`, 60 * 60 * 8, userId);
-  setSessionCookie(newSessionId);
+    // Issue a brand-new session ID after successful auth
+    const newSessionId = crypto.randomBytes(16).toString('base64url');
+    await redis.setex(`sess:${newSessionId}`, 60 * 60 * 8, userId);
+    setSessionCookie(newSessionId);
 }
 ```
 

@@ -9,8 +9,11 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 
 try {
-  execSync('prettier --write .', { cwd: ROOT, encoding: 'utf8' });
-  process.exit(0);
+    execSync(path.join(ROOT, 'node_modules/.bin/prettier'), '--write . --config .prettierrc.json', {
+        cwd: ROOT,
+        encoding: 'utf8',
+    });
+    process.exit(0);
 } catch (err) {
-  process.exit(1);
+    process.exit(1);
 }

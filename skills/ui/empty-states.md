@@ -21,14 +21,14 @@ breakage.
 ## Method
 
 1. **Name the emptiness — they are different problems**:
-   - *First use*: no data ever existed → onboard: what this will show, how
-     to create the first item (CTA).
-   - *No results*: filters/search matched nothing → say which filters are
-     active, offer "clear filters".
-   - *Emptied by action*: user deleted everything → confirm-and-undo
-     context, restore affordance.
-   - *Can't load / no access*: distinct from empty — error or permission
-     state, not a "nothing here" (that lies about what happened).
+    - _First use_: no data ever existed → onboard: what this will show, how
+      to create the first item (CTA).
+    - _No results_: filters/search matched nothing → say which filters are
+      active, offer "clear filters".
+    - _Emptied by action_: user deleted everything → confirm-and-undo
+      context, restore affordance.
+    - _Can't load / no access_: distinct from empty — error or permission
+      state, not a "nothing here" (that lies about what happened).
 2. **One line of orientation + one action**: what would normally be here,
    why it isn't (briefly), and the button that fixes it. An empty state
    without an action is a dead end; with three actions it's a maze.

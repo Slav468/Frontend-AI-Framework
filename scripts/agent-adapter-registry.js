@@ -14,46 +14,46 @@ const geminiAdapter = require('./agent-adapter-gemini');
 const cursorAdapter = require('./agent-adapter-cursor');
 
 const BUILTIN_ADAPTER_IDS = Object.freeze([
-  'process-command',
-  'cline',
-  'copilot',
-  'codex',
-  'claude',
-  'gemini',
-  'cursor'
+    'process-command',
+    'cline',
+    'copilot',
+    'codex',
+    'claude',
+    'gemini',
+    'cursor',
 ]);
 
 function builtinAdapters() {
-  return [
-    processCommandAdapter,
-    clineAdapter,
-    copilotAdapter,
-    codexAdapter,
-    claudeAdapter,
-    geminiAdapter,
-    cursorAdapter
-  ];
+    return [
+        processCommandAdapter,
+        clineAdapter,
+        copilotAdapter,
+        codexAdapter,
+        claudeAdapter,
+        geminiAdapter,
+        cursorAdapter,
+    ];
 }
 
 function createRegistry(extraAdapters = []) {
-  return contract.createAdapterRegistry([...builtinAdapters(), ...extraAdapters]);
+    return contract.createAdapterRegistry([...builtinAdapters(), ...extraAdapters]);
 }
 
 function resolveForDescriptor(descriptor) {
-  return createRegistry().forDescriptor(descriptor);
+    return createRegistry().forDescriptor(descriptor);
 }
 
 module.exports = { BUILTIN_ADAPTER_IDS, builtinAdapters, createRegistry, resolveForDescriptor };
 
 if (require.main === module) {
-  console.log(
-    JSON.stringify(
-      {
-        adapterContractVersion: contract.ADAPTER_CONTRACT_VERSION,
-        adapters: createRegistry().list()
-      },
-      null,
-      2
-    )
-  );
+    console.log(
+        JSON.stringify(
+            {
+                adapterContractVersion: contract.ADAPTER_CONTRACT_VERSION,
+                adapters: createRegistry().list(),
+            },
+            null,
+            2,
+        ),
+    );
 }

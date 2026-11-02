@@ -1,44 +1,44 @@
 .card {
-	.header {
-		.title {
-			color: #ff5722;
-			font-size: 1.25rem;
-			margin-bottom: 16px;
-		}
-		.subtitle {
-			color: #ff5722;
-			font-size: 0.875rem;
-			margin-bottom: 16px;
-		}
-	}
-	.body {
-		padding: 24px;
-		background: #fafafa;
-		.content {
-			color: #333;
-			line-height: 1.5;
-		}
-	}
-	.actions {
-		display: flex;
-		gap: 8px;
-		button {
-			background: #ff5722;
-			color: #fff;
-			border: none;
-			padding: 8px 16px;
-			&:hover {
-				background: #e64a19;
-			}
-			&:focus {
-				background: #e64a19;
-			}
-			&:hover:focus {
-				outline: 2px solid #ff5722 !important;
-			}
-		}
-		button.primary {
-			background: #ff5722 !important;
-		}
-	}
+    .header {
+        .title {
+            color: #ff5722;
+            font-size: 1.25rem;
+            margin-bottom: 16px;
+        }
+        .subtitle {
+            color: #ff5722;
+            font-size: 0.875rem;
+            margin-bottom: 16px;
+        }
+    }
+    .body {
+        padding: 24px;
+        background: #fafafa;
+        .content {
+            color: #333;
+            line-height: 1.5;
+        }
+    }
+    .actions {
+        display: flex;
+        gap: 8px;
+        button {
+            background: #ff5722;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            &:hover {
+                background: #e64a19;
+            }
+            &:focus {
+                background: #e64a19;
+            }
+            &:hover:focus {
+                outline: 2px solid #ff5722 !important;
+            }
+        }
+        button.primary {
+            background: #ff5722 !important;
+        }
+    }
 }

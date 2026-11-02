@@ -18,5 +18,6 @@ Document naming, exports, component patterns, styling, API, error handling and t
 - Always applied for new code in the repo.
 
 ---
+
 > Sourcing: confirm from lint/format configs + representative files; do not invent
 > conventions the codebase does not show.

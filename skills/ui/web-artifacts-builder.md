@@ -6,9 +6,9 @@ source: anthropics/skills
 license: source-available - verify
 modified: 2026-10-31
 tags:
-  - ui
-  - react
-  - nextjs
+    - ui
+    - react
+    - nextjs
 category: ui
 ---
 
@@ -40,10 +40,10 @@ category: ui
 
 ```tsx
 enum ArtifactState {
-Idle = 'idle',
-Building = 'building',
-Complete = 'complete',
-Error = 'error',
+    Idle = 'idle',
+    Building = 'building',
+    Complete = 'complete',
+    Error = 'error',
 }
 ```
 
@@ -51,75 +51,75 @@ Error = 'error',
 
 ```tsx
 interface BundleState {
-  status: 'idle' | 'building' | 'complete' | 'error';
-  progress: number;
-  message: string;
-  error?: Error;
+    status: 'idle' | 'building' | 'complete' | 'error';
+    progress: number;
+    message: string;
+    error?: Error;
 }
 
 const INITIAL_STATE: BundleState = {
-  status: 'idle',
-  progress: 0,
-  message: 'Ready to build',
+    status: 'idle',
+    progress: 0,
+    message: 'Ready to build',
 };
 
 function useBundleBuilder(config: ArtifactConfig) {
-  const [state, setState] = useState<BundleState>(INITIAL_STATE);
+    const [state, setState] = useState<BundleState>(INITIAL_STATE);
 
-  const triggerBuild = useCallback(async () => {
-    setState({
-      status: 'building',
-      progress: 0,
-      message: 'Initializing build...',
-    });
+    const triggerBuild = useCallback(async () => {
+        setState({
+            status: 'building',
+            progress: 0,
+            message: 'Initializing build...',
+        });
 
-    try {
-      // Step 1: Initialize project
-      setState(prev => ({
-        ...prev,
-        progress: 20,
-        message: 'Setting up project...',
-      }));
-      await initializeProject(config.stack);
+        try {
+            // Step 1: Initialize project
+            setState((prev) => ({
+                ...prev,
+                progress: 20,
+                message: 'Setting up project...',
+            }));
+            await initializeProject(config.stack);
 
-      // Step 2: Develop artifacts
-      setState(prev => ({
-        ...prev,
-        progress: 50,
-        message: 'Developing artifacts...',
-      }));
-      await developArtifacts(config);
+            // Step 2: Develop artifacts
+            setState((prev) => ({
+                ...prev,
+                progress: 50,
+                message: 'Developing artifacts...',
+            }));
+            await developArtifacts(config);
 
-      // Step 3: Bundle
-      setState(prev => ({
-        ...prev,
-        progress: 80,
-        message: 'Bundling...',
-      }));
-      const bundle = await bundleArtifact(config);
+            // Step 3: Bundle
+            setState((prev) => ({
+                ...prev,
+                progress: 80,
+                message: 'Bundling...',
+            }));
+            const bundle = await bundleArtifact(config);
 
-      // Step 4: Finalize
-      setState({
-        status: 'complete',
-        progress: 100,
-        message: 'Build complete',
-      });
+            // Step 4: Finalize
+            setState({
+                status: 'complete',
+                progress: 100,
+                message: 'Build complete',
+            });
 
-      return bundle;
-    } catch (error) {
-      setState(prev => ({
-        status: 'error',
-        progress: prev.progress,
-        message: 'Build failed',
-        error: error as Error,
-      }));
-      throw error;
-    }
-  }, [config]);
+            return bundle;
+        } catch (error) {
+            setState((prev) => ({
+                status: 'error',
+                progress: prev.progress,
+                message: 'Build failed',
+                error: error as Error,
+            }));
+            throw error;
+        }
+    }, [config]);
 
-  const reset = useCallback(() => setState(INITIAL_STATE), []);
+    const reset = useCallback(() => setState(INITIAL_STATE), []);
 
-  return { state, triggerBuild, reset };
+    return { state, triggerBuild, reset };
 }
 ```
 

@@ -7,16 +7,16 @@
 const contract = require('./agent-adapter-contract');
 
 module.exports = contract.createProcessCommandAdapter({
-  adapterId: 'copilot',
-  agentId: 'copilot',
-  description: 'GitHub Copilot CLI (host-owned command template, shell-free execution)',
-  executionMode: 'process',
-  executionModes: ['process'],
-  command: (input, deps) =>
-    input.command || (deps.env || process.env).FAIF_HOST_AGENT_COMMAND || null,
-  detection: {
-    detectorId: 'copilot-cli',
-    executableCandidates: ['copilot', 'copilot.cmd', 'copilot.exe'],
-    loaderEnv: 'FAIF_COPILOT_LOADER_PATH'
-  }
+    adapterId: 'copilot',
+    agentId: 'copilot',
+    description: 'GitHub Copilot CLI (host-owned command template, shell-free execution)',
+    executionMode: 'process',
+    executionModes: ['process'],
+    command: (input, deps) =>
+        input.command || (deps.env || process.env).FAIF_HOST_AGENT_COMMAND || null,
+    detection: {
+        detectorId: 'copilot-cli',
+        executableCandidates: ['copilot', 'copilot.cmd', 'copilot.exe'],
+        loaderEnv: 'FAIF_COPILOT_LOADER_PATH',
+    },
 });

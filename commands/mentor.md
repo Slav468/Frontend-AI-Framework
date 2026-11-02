@@ -11,18 +11,18 @@ and how it works. One step at a time, never a batch.
    `context/*.md` and inspect the code being touched; no assumptions about
    project state (`policies/behavior/read-context-before-work.md`).
 2. **Teaching loop per step** — explain → execute → verify → confirm:
-   - **Explain** to the user, in plain language, before touching code:
-     - **Что** — what this step is (one step, never a batch);
-     - **Зачем** — why the step exists in the overall plan;
-     - **Где** — which files/dirs it touches and why exactly those;
-     - **Как работает** — the mechanism of the code/tool/pattern introduced.
-   - **Execute** the smallest change for this step only.
-   - **Verify** with the project's real check scoped to the step
-     (`policies/behavior/verification-before-completion.md`) and report the
-     result honestly (lint / tests / dev server as applicable).
-   - **Confirm** with the user («дальше», «продолжай») before the next step;
-     record the decision in `context/task-state.md` (Goal / Done / Next)
-     (`policies/behavior/task-checkpoint.md`).
+    - **Explain** to the user, in plain language, before touching code:
+        - **Что** — what this step is (one step, never a batch);
+        - **Зачем** — why the step exists in the overall plan;
+        - **Где** — which files/dirs it touches and why exactly those;
+        - **Как работает** — the mechanism of the code/tool/pattern introduced.
+    - **Execute** the smallest change for this step only.
+    - **Verify** with the project's real check scoped to the step
+      (`policies/behavior/verification-before-completion.md`) and report the
+      result honestly (lint / tests / dev server as applicable).
+    - **Confirm** with the user («дальше», «продолжай») before the next step;
+      record the decision in `context/task-state.md` (Goal / Done / Next)
+      (`policies/behavior/task-checkpoint.md`).
 3. Do not chain steps; do not skip the explanation even when the fix is
    obvious. A fix without an explanation is half the work.
 4. When something breaks — run the mentor teaching output: symptom → proven

@@ -3,8 +3,8 @@ name: Configure Path Aliases
 description: Synchronize TypeScript path aliases (`@components/*, @features/*, @lib/*, @data/*, @styles/*`) across tsconfig.json, next.config.ts and eslint.config.js (flat config) so imports resolve in the compiler, the bundler and the linter — then validate with tsc, build and lint.
 tier: extended
 tags:
-  - typescript
-  - nextjs
+    - typescript
+    - nextjs
 ---
 
 # Configure Path Aliases
@@ -40,16 +40,16 @@ mapping consistent across all three files.
 
 ```jsonc
 {
-  "compilerOptions": {
-    "baseUrl": ".",
-    "paths": {
-      "@components/*": ["./src/components/*"],
-      "@features/*":  ["./src/features/*"],
-      "@lib/*":       ["./src/lib/*"],
-      "@data/*":      ["./src/data/*"],
-      "@styles/*":    ["./src/styles/*"]
-    }
-  }
+    "compilerOptions": {
+        "baseUrl": ".",
+        "paths": {
+            "@components/*": ["./src/components/*"],
+            "@features/*": ["./src/features/*"],
+            "@lib/*": ["./src/lib/*"],
+            "@data/*": ["./src/data/*"],
+            "@styles/*": ["./src/styles/*"],
+        },
+    },
 }
 ```
 
@@ -63,12 +63,12 @@ automatically, but SCSS `@use`/`@import` needs an explicit `includePaths`
 so `@styles/...` resolves in `.scss` files:
 
 ```ts
-import { NextConfig } from "next";
+import { NextConfig } from 'next';
 
 const config: NextConfig = {
-  sassOptions: {
-    includePaths: ["./src/styles", "./src/components", "./src/features"],
-  },
+    sassOptions: {
+        includePaths: ['./src/styles', './src/components', './src/features'],
+    },
 };
 
 export default config;
@@ -84,20 +84,20 @@ resolver plugin must be pointed at the project's tsconfig so
 `import/no-unresolved` and auto-import rules agree with the compiler:
 
 ```js
-import tseslint from "typescript-eslint";
+import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  {
-    files: ["**/*.ts", "**/*.tsx"],
-    settings: {
-      "import/resolver": {
-        typescript: {
-          tsconfigPath: "./tsconfig.json",
+    {
+        files: ['**/*.ts', '**/*.tsx'],
+        settings: {
+            'import/resolver': {
+                typescript: {
+                    tsconfigPath: './tsconfig.json',
+                },
+            },
         },
-      },
     },
-  },
-  // ...other shared configs
+    // ...other shared configs
 );
 ```
 

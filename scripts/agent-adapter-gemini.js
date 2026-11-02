@@ -7,15 +7,15 @@
 const contract = require('./agent-adapter-contract');
 
 module.exports = contract.createProcessCommandAdapter({
-  adapterId: 'gemini',
-  agentId: 'gemini',
-  description: 'Gemini CLI (host-owned command template, shell-free execution)',
-  executionMode: 'process',
-  executionModes: ['process'],
-  command: (input, deps) =>
-    input.command ||
-    (deps.env || process.env).FAIF_GEMINI_COMMAND ||
-    (deps.env || process.env).FAIF_HOST_AGENT_COMMAND ||
-    null,
-  detection: { detectorId: 'executable:gemini', executableCandidates: ['gemini'] }
+    adapterId: 'gemini',
+    agentId: 'gemini',
+    description: 'Gemini CLI (host-owned command template, shell-free execution)',
+    executionMode: 'process',
+    executionModes: ['process'],
+    command: (input, deps) =>
+        input.command ||
+        (deps.env || process.env).FAIF_GEMINI_COMMAND ||
+        (deps.env || process.env).FAIF_HOST_AGENT_COMMAND ||
+        null,
+    detection: { detectorId: 'executable:gemini', executableCandidates: ['gemini'] },
 });

@@ -1,13 +1,13 @@
 {
-	"version": 1,
-	"engine": "replication-queue-v2.21",
-	"root": ".faif/experiments",
-	"queueFile": "replication-queue.jsonl",
-	"maxRecords": 1000,
-	"maxQueueItems": 100,
-	"priorityOrder": ["BLOCKED", "DUE", "NOT_DUE"],
-	"eligibleStatuses": ["DUE"],
-	"blockedStatuses": ["BLOCKED"],
-	"executionPolicy": "HOST_OWNED",
-	"causalClaimPolicy": "queue-never-infers-causality"
+    "version": 1,
+    "engine": "replication-queue-v2.21",
+    "root": ".faif/experiments",
+    "queueFile": "replication-queue.jsonl",
+    "maxRecords": 1000,
+    "maxQueueItems": 100,
+    "priorityOrder": ["BLOCKED", "DUE", "NOT_DUE"],
+    "eligibleStatuses": ["DUE"],
+    "blockedStatuses": ["BLOCKED"],
+    "executionPolicy": "HOST_OWNED",
+    "causalClaimPolicy": "queue-never-infers-causality"
 }

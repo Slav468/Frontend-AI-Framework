@@ -6,8 +6,8 @@
 const contract = require('./agent-detection');
 
 module.exports = contract.createExecutableDetector({
-  detectorId: 'executable:gemini',
-  agentId: 'gemini',
-  description: 'Gemini CLI executable detection (shell-free PATH lookup)',
-  candidates: ['gemini']
+    detectorId: 'executable:gemini',
+    agentId: 'gemini',
+    description: 'Gemini CLI executable detection (shell-free PATH lookup)',
+    candidates: ['gemini'],
 });

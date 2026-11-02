@@ -1,9 +1,9 @@
 it('moves focus to the expected element', async () => {
-	const user = userEvent.setup();
+    const user = userEvent.setup();
 
-	render(<Component />);
+    render(<Component />);
 
-	await user.tab();
+    await user.tab();
 
-	expect(document.activeElement).toHaveAttribute('data-testid', 'target');
+    expect(document.activeElement).toHaveAttribute('data-testid', 'target');
 });

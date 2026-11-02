@@ -1,19 +1,19 @@
 {
-	"version": 1,
-	"engine": "replication-worker-contract-v2.22",
-	"root": ".faif/experiments",
-	"maxItems": 50,
-	"contractVersion": 1,
-	"eligibleStatuses": ["DUE"],
-	"workerAction": "REPLICATE",
-	"executionPolicy": "HOST_OWNED",
-	"sourceEditPolicy": "HOST_OWNED",
-	"requiredFreshEvidence": [
-		"runId",
-		"repositoryStateHash",
-		"environmentId",
-		"commandFingerprint",
-		"inputFingerprint"
-	],
-	"causalClaimPolicy": "worker-contract-never-infers-causality"
+    "version": 1,
+    "engine": "replication-worker-contract-v2.22",
+    "root": ".faif/experiments",
+    "maxItems": 50,
+    "contractVersion": 1,
+    "eligibleStatuses": ["DUE"],
+    "workerAction": "REPLICATE",
+    "executionPolicy": "HOST_OWNED",
+    "sourceEditPolicy": "HOST_OWNED",
+    "requiredFreshEvidence": [
+        "runId",
+        "repositoryStateHash",
+        "environmentId",
+        "commandFingerprint",
+        "inputFingerprint"
+    ],
+    "causalClaimPolicy": "worker-contract-never-infers-causality"
 }

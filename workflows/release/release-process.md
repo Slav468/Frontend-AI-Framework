@@ -21,7 +21,7 @@ category: release
   user-visible change; the changelog is written for users, not as a commit
   list.
 - Staging before production when it exists: verify critical flows there, and
-  know the rollback path *before* promoting — a release without a rollback
+  know the rollback path _before_ promoting — a release without a rollback
   plan is a bet, not a process.
 - Tag the release in git after the version bump; the tag is the identity the
   changelog and rollbacks refer to.

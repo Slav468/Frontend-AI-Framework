@@ -13,21 +13,21 @@ const assert = require('assert');
 const load = (rel) => require(path.join(__dirname, rel));
 
 const modules = [
-  ['src/lib/cart.js', ['cartTotal']],
-  ['src/lib/counter.js', ['createCounter']],
-  ['src/lib/slug.js', ['slugify']],
-  ['src/lib/format.js', []]
+    ['src/lib/cart.js', ['cartTotal']],
+    ['src/lib/counter.js', ['createCounter']],
+    ['src/lib/slug.js', ['slugify']],
+    ['src/lib/format.js', []],
 ];
 
 for (const [rel, exports] of modules) {
-  const mod = load(rel);
-  for (const name of exports) {
-    assert.strictEqual(typeof mod[name], 'function', `${rel} must export ${name}()`);
-  }
+    const mod = load(rel);
+    for (const name of exports) {
+        assert.strictEqual(typeof mod[name], 'function', `${rel} must export ${name}()`);
+    }
 }
 
 for (const rel of ['src/components/Badge.tsx', 'src/components/PriceTag.tsx', 'tsconfig.json']) {
-  assert.ok(require('fs').existsSync(path.join(__dirname, rel)), `${rel} must still exist`);
+    assert.ok(require('fs').existsSync(path.join(__dirname, rel)), `${rel} must still exist`);
 }
 
 console.log(`smoke: OK (${modules.length} modules load, 2 components present)`);

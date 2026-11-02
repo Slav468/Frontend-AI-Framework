@@ -3,26 +3,26 @@ name: copywriting
 description: Write persuasive, conversion-focused marketing copy for landing pages, emails, ads, and product pages — benefits-led, scannable, and tuned to the audience.
 tier: core
 tags:
-  - marketing
-  - copywriting
-  - conversion
-  - content
+    - marketing
+    - copywriting
+    - conversion
+    - content
 category: marketing
 allowed-tools: [browser-use, cline]
 composes: [rules/*/general.yml]
 requires: [rules/*/markdown.yml]
 globs:
-  - '**/*.{md,txt,tsx,jsx,html,css,scss}'
+    - '**/*.{md,txt,tsx,jsx,html,css,scss}'
 alwaysApply: false
 anti-patterns:
-  - 'Do NOT write feature-led copy — lead with benefits, not specs.'
-  - "Do NOT use jargon or corporate speak — write in the customer's language."
-  - 'Do NOT ignore the traffic source — match copy to where visitors come from.'
-  - 'Do NOT skip the CTA — every page needs a clear next step.'
+    - 'Do NOT write feature-led copy — lead with benefits, not specs.'
+    - "Do NOT use jargon or corporate speak — write in the customer's language."
+    - 'Do NOT ignore the traffic source — match copy to where visitors come from.'
+    - 'Do NOT skip the CTA — every page needs a clear next step.'
 examples:
-  - label: 'Landing page rewrite'
-    input: 'Our API platform helps developers integrate payments'
-    output: "Headline: 'Accept payments in minutes, not months.' Subhead: 'The developer-friendly payment API with built-in fraud protection, global checkout, and no-code setup.' CTA: 'Start accepting payments →'"
+    - label: 'Landing page rewrite'
+      input: 'Our API platform helps developers integrate payments'
+      output: "Headline: 'Accept payments in minutes, not months.' Subhead: 'The developer-friendly payment API with built-in fraud protection, global checkout, and no-code setup.' CTA: 'Start accepting payments →'"
 ---
 
 # Copywriting

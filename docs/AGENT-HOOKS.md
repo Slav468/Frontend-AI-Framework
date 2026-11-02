@@ -39,10 +39,10 @@ unselected candidate rather than a lost rule.
 
 The task text the hook sends matters more than it looks. For the same file:
 
-| task text | `markdown` selected | `markdown/markdown-policy` in output |
-| --- | --- | --- |
-| `review the changes in this commit` | no | **no** |
-| `edit docs/MODULE-AUDIT.md` | yes | yes |
+| task text                           | `markdown` selected | `markdown/markdown-policy` in output |
+| ----------------------------------- | ------------------- | ------------------------------------ |
+| `review the changes in this commit` | no                  | **no**                               |
+| `edit docs/MODULE-AUDIT.md`         | yes                 | yes                                  |
 
 The trigger scores identically either way, but the policy reaches the output only
 for the second phrasing. So the hook names the changed paths in the task. A generic

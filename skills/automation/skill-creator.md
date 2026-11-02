@@ -10,16 +10,16 @@ categories: [automation, agent-work]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-  - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx,yaml,yml}'
+    - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx,yaml,yml}'
 alwaysApply: false
 anti-patterns:
-  - 'Do NOT create skills for one-off tasks — skills should be reusable patterns.'
-  - 'Do NOT write vague prompts — specificity enables reliable execution.'
-  - 'Do NOT skip testing — validate skill behavior across edge cases.'
+    - 'Do NOT create skills for one-off tasks — skills should be reusable patterns.'
+    - 'Do NOT write vague prompts — specificity enables reliable execution.'
+    - 'Do NOT skip testing — validate skill behavior across edge cases.'
 examples:
-  - label: 'Create a skill for generating API clients'
-    input: 'Need a skill that generates typed API clients from OpenAPI specs'
-    output: "1. Define skill metadata (name, description, tier, tags)\n2. Write prompt with clear steps and examples\n3. Add anti-patterns and examples\n4. Test with multiple OpenAPI specs\n5. Package and publish"
+    - label: 'Create a skill for generating API clients'
+      input: 'Need a skill that generates typed API clients from OpenAPI specs'
+      output: "1. Define skill metadata (name, description, tier, tags)\n2. Write prompt with clear steps and examples\n3. Add anti-patterns and examples\n4. Test with multiple OpenAPI specs\n5. Package and publish"
 ---
 
 # Skill Creator
@@ -50,14 +50,14 @@ categories: [cat1, cat2] # Organizational grouping
 composes: [rules/...] # Rules this skill composes
 requires: [rules/...] # Rules required for execution
 globs:
-  - '**/*.{ts,tsx}' # File patterns this skill applies to
+    - '**/*.{ts,tsx}' # File patterns this skill applies to
 alwaysApply: false # true = auto-apply, false = explicit invocation
 anti-patterns: # Common mistakes to avoid
-  - 'Do NOT...'
+    - 'Do NOT...'
 examples: # Input/output pairs for validation
-  - label: 'Description'
-    input: 'User request'
-    output: 'Expected result'
+    - label: 'Description'
+      input: 'User request'
+      output: 'Expected result'
 ---
 ```
 

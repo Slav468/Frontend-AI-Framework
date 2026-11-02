@@ -10,16 +10,16 @@ categories: [behavior, learning]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-  - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
+    - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
 alwaysApply: false
 anti-patterns:
-  - 'Do NOT assume prior knowledge — explicitly state prerequisites.'
-  - 'Do NOT overwhelm with detail — layer information progressively.'
-  - "Do NOT skip the 'why' — context enables transfer to new situations."
+    - 'Do NOT assume prior knowledge — explicitly state prerequisites.'
+    - 'Do NOT overwhelm with detail — layer information progressively.'
+    - "Do NOT skip the 'why' — context enables transfer to new situations."
 examples:
-  - label: 'Onboard a new team member to the codebase'
-    input: 'New developer needs to understand the authentication flow'
-    output: "1. High-level architecture diagram\n2. Walk through key files with 'why' explanations\n3. Hands-on exercise: add a new auth endpoint\n4. Code review with teaching focus"
+    - label: 'Onboard a new team member to the codebase'
+      input: 'New developer needs to understand the authentication flow'
+      output: "1. High-level architecture diagram\n2. Walk through key files with 'why' explanations\n3. Hands-on exercise: add a new auth endpoint\n4. Code review with teaching focus"
 ---
 
 # Teaching & Knowledge Transfer

@@ -6,9 +6,9 @@ priority: medium
 confidence: high
 status: active
 tags:
-  - lesson
-  - dev-notes
-  - tooling
+    - lesson
+    - dev-notes
+    - tooling
 ---
 
 # Test the tool, not a proxy signal for it

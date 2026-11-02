@@ -19,16 +19,16 @@ so that coding agents (Cline, Copilot, Cursor, Claude, Codex, Gemini) produce pr
 
 **Baseline health (all re-run during this audit, read-only):**
 
-| Check | Result |
-| --- | --- |
-| `npm test` | **236 pass / 0 fail / 0 skipped** (~320 s) |
-| `npm run validate` | **exit 0** — mdcheck, fmcheck, refscheck, yamlcheck, simcheck, linkcheck, stylecheck (169 files, OK), coverage --check, count --check (README/MANIFEST in sync), usage-sync-check, evals-check, evals-staleness, regression validate, dependency-guardrail (CLEAN) |
-| `npm run lint` | **not defined** (framework, not an app) |
-| `npm run typecheck` | **not defined** |
-| `npm run build` | **not defined** (no compile step; root `runtime/` and `adapters/` are doc-layer only) |
-| `npm run stylecheck` | covered by `validate` — **OK** |
-| Circular dependencies | **0** |
-| Production `dependencies` / `devDependencies` | **none** (fully zero-dep) |
+| Check                                         | Result                                                                                                                                                                                                                                                             |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm test`                                    | **236 pass / 0 fail / 0 skipped** (~320 s)                                                                                                                                                                                                                         |
+| `npm run validate`                            | **exit 0** — mdcheck, fmcheck, refscheck, yamlcheck, simcheck, linkcheck, stylecheck (169 files, OK), coverage --check, count --check (README/MANIFEST in sync), usage-sync-check, evals-check, evals-staleness, regression validate, dependency-guardrail (CLEAN) |
+| `npm run lint`                                | **not defined** (framework, not an app)                                                                                                                                                                                                                            |
+| `npm run typecheck`                           | **not defined**                                                                                                                                                                                                                                                    |
+| `npm run build`                               | **not defined** (no compile step; root `runtime/` and `adapters/` are doc-layer only)                                                                                                                                                                              |
+| `npm run stylecheck`                          | covered by `validate` — **OK**                                                                                                                                                                                                                                     |
+| Circular dependencies                         | **0**                                                                                                                                                                                                                                                              |
+| Production `dependencies` / `devDependencies` | **none** (fully zero-dep)                                                                                                                                                                                                                                          |
 
 **Architecturally, FAIF is in a stronger state than a typical 1000-file governance framework.** The generic runtime is genuinely agent-agnostic: provider literals appear
 almost exclusively inside provider-specific adapter/detector/readiness/installer modules and a shared path table — not in the generic core. The event schema is complete
@@ -58,66 +58,66 @@ Total tracked files: **1004** (~3.3 MB on disk; git pack 1.86 MiB). One untracke
 
 ### By top-level bucket
 
-| Bucket | Files | Size | Role |
-| --- | --- | --- | --- |
-| `skills/` | 163 | 335 KB | Agent-invocable skill layer |
-| `docs/` | 158 | 564 KB | Documentation |
-| `scripts/` | 142 | 853 KB | All executable logic (production) |
-| root (`*.md`, `package.json`, …) | 78 | 288 KB | Package metadata + top-level docs |
-| `rules/` | 56 | 82 KB | Persistent engineering rules |
-| `config/` | 52 | 35 KB | Machine config (`*.config.json`, schemas) |
-| `workflows/` | 50 | 52 KB | Workflow definitions |
-| `templates/` | 43 | 29 KB | Doc/scaffold templates |
-| `examples/` | 42 | 160 KB | Example consumer projects |
-| `playbooks/` | 31 | 32 KB | Operational playbooks |
-| `scripts/test/` | 26 | 553 KB | Test suite + harness |
-| `policies/` | 23 | 39 KB | Policy layer |
-| `triggers/` | 23 | 18 KB | Router trigger index |
-| `commands/` | 21 | 30 KB | Canonical slash commands |
-| `benchmarks/` | 20 | 28 KB | Benchmark harness + fixture |
-| `personas/` | 19 | 55 KB | Agent personas |
-| `standards/` | 14 | 25 KB | Domain standards |
-| `context/` | 13 | 22 KB | Context definitions |
-| `checklists/` | 11 | 14 KB | Review checklists |
-| `memory/` | 9 | 2 KB | Memory records |
-| `prompts/` | 9 | 3 KB | **Legacy** prompt layer (see В§20) |
-| `profiles/` | 1 | 2 KB | Runtime profile |
+| Bucket                           | Files | Size   | Role                                      |
+| -------------------------------- | ----- | ------ | ----------------------------------------- |
+| `skills/`                        | 163   | 335 KB | Agent-invocable skill layer               |
+| `docs/`                          | 158   | 564 KB | Documentation                             |
+| `scripts/`                       | 142   | 853 KB | All executable logic (production)         |
+| root (`*.md`, `package.json`, …) | 78    | 288 KB | Package metadata + top-level docs         |
+| `rules/`                         | 56    | 82 KB  | Persistent engineering rules              |
+| `config/`                        | 52    | 35 KB  | Machine config (`*.config.json`, schemas) |
+| `workflows/`                     | 50    | 52 KB  | Workflow definitions                      |
+| `templates/`                     | 43    | 29 KB  | Doc/scaffold templates                    |
+| `examples/`                      | 42    | 160 KB | Example consumer projects                 |
+| `playbooks/`                     | 31    | 32 KB  | Operational playbooks                     |
+| `scripts/test/`                  | 26    | 553 KB | Test suite + harness                      |
+| `policies/`                      | 23    | 39 KB  | Policy layer                              |
+| `triggers/`                      | 23    | 18 KB  | Router trigger index                      |
+| `commands/`                      | 21    | 30 KB  | Canonical slash commands                  |
+| `benchmarks/`                    | 20    | 28 KB  | Benchmark harness + fixture               |
+| `personas/`                      | 19    | 55 KB  | Agent personas                            |
+| `standards/`                     | 14    | 25 KB  | Domain standards                          |
+| `context/`                       | 13    | 22 KB  | Context definitions                       |
+| `checklists/`                    | 11    | 14 KB  | Review checklists                         |
+| `memory/`                        | 9     | 2 KB   | Memory records                            |
+| `prompts/`                       | 9     | 3 KB   | **Legacy** prompt layer (see В§20)        |
+| `profiles/`                      | 1     | 2 KB   | Runtime profile                           |
 
 The top-level doc-layer dirs `runtime/`, `adapters/`, `snippets/` are all tracked (60 files total; mostly `.ts`/`.tsx` snippets that are documentation examples, not compiled).
 
 ### Largest files
 
-| File | Size |
-| --- | --- |
-| `scripts/test/run-tests.js` | 186 KB |
-| `CHANGELOG.md` | 114 KB |
-| `examples/package-lock.json` | 83 KB |
-| `USAGE.md` | 57 KB |
-| `docs/FAIF-V2-CHANGES.md` | 56 KB |
-| `USAGE.en.md` | 45 KB |
-| `docs/VERSION-RESOLUTION-AUDIT.md` | 43 KB |
-| `scripts/test/agent-detection-readiness.test.js` | 41 KB |
-| `scripts/test/copilot-installation.test.js` | 38 KB |
-| `scripts/runtime.js` | 37 KB |
-| `scripts/test/e2e-real-agent.js` | 26 KB |
-| `scripts/evidence.js` | 25 KB |
-| `scripts/route-task.js` | 25 KB |
-| `scripts/test/e2e-runtime-flow.test.js` | 25 KB |
-| `scripts/install-agent.js` | 24 KB |
+| File                                             | Size   |
+| ------------------------------------------------ | ------ |
+| `scripts/test/run-tests.js`                      | 186 KB |
+| `CHANGELOG.md`                                   | 114 KB |
+| `examples/package-lock.json`                     | 83 KB  |
+| `USAGE.md`                                       | 57 KB  |
+| `docs/FAIF-V2-CHANGES.md`                        | 56 KB  |
+| `USAGE.en.md`                                    | 45 KB  |
+| `docs/VERSION-RESOLUTION-AUDIT.md`               | 43 KB  |
+| `scripts/test/agent-detection-readiness.test.js` | 41 KB  |
+| `scripts/test/copilot-installation.test.js`      | 38 KB  |
+| `scripts/runtime.js`                             | 37 KB  |
+| `scripts/test/e2e-real-agent.js`                 | 26 KB  |
+| `scripts/evidence.js`                            | 25 KB  |
+| `scripts/route-task.js`                          | 25 KB  |
+| `scripts/test/e2e-runtime-flow.test.js`          | 25 KB  |
+| `scripts/install-agent.js`                       | 24 KB  |
 
 ### By extension
 
-| Ext | Count |
-| --- | --- |
-| `.md` | 637 |
-| `.js` | 178 |
-| `.json` | 74 |
-| `.ts` | 48 |
-| `.tsx` | 32 |
-| `.yaml` | 22 |
-| (none) | 5 |
-| `.scss` | 5 |
-| `.yml` | 3 |
+| Ext     | Count |
+| ------- | ----- |
+| `.md`   | 637   |
+| `.js`   | 178   |
+| `.json` | 74    |
+| `.ts`   | 48    |
+| `.tsx`  | 32    |
+| `.yaml` | 22    |
+| (none)  | 5     |
+| `.scss` | 5     |
+| `.yml`  | 3     |
 
 ---
 
@@ -126,36 +126,36 @@ The top-level doc-layer dirs `runtime/`, `adapters/`, `snippets/` are all tracke
 Production executable logic lives entirely in `scripts/*.js` (142 files). `scripts/test/*` (26) is test/harness. The remaining ~836 files are data/doc layers consumed by
 scripts, not imported.
 
-| File / Group | Responsibility | Layer | Used by | Tests | Status | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| `scripts/runtime.js` | Orchestrator: taskв†’contextв†’routeв†’agentв†’verifyв†’rework | Runtime | `runtime` npm script, `agent-executor` | e2e-runtime-flow, run-tests | ACTIVE | 37 KB monolith |
-| `scripts/context-engine.js` | Assembles project context from layers | Context | runtime, route-task | run-tests | ACTIVE | |
-| `scripts/route-task.js` | Deterministic taskв†’route selection | Router | runtime, `route-task` script | run-tests | ACTIVE | |
-| `scripts/agent-selection.js` | Capabilityв†’agent selection | Agent | runtime | agent-contract, run-tests | ACTIVE | |
-| `agent-registry.js`, `agent-adapter-registry.js`, `agent-detector-registry.js`, `agent-readiness-registry.js`, `config-adapter-registry.js` | Per-concern provider registries | Agent | adapters/detectors/readiness | agent-contract | ACTIVE | See FAIF-ARCH-001 |
-| `scripts/agent-adapter-{cline,copilot,cursor,claude,codex,gemini}.js` | Provider adapters | Adapter | registries, runtime | agent-adapter-contract | ACTIVE | provider-specific by design |
-| `scripts/agent-detector-*.js` | Provider detection (fs-only) | Detection | agent-detection | agent-detection-readiness | ACTIVE | shell-free by contract |
-| `scripts/agent-readiness-provider-*.js` | Provider readiness | Readiness | agent-readiness | agent-detection-readiness | ACTIVE | |
-| `scripts/agent-paths.js` | **Source of truth**: AGENTS table, home/root resolution | Agent | install-agent, copilot-install, doctor, adapters | copilot-installation, framework-location | ACTIVE | duplicated elsewhere (FAIF-ARCH-001) |
-| `scripts/adapter-runtime.js` | Runtime bootstrap + DEFAULT_ROOTS/SPECS/LABELS | Agent | install-agent | run-tests | ACTIVE | duplicates path data (FAIF-ARCH-001) |
-| `scripts/agent-install-copilot.js` | Copilot native install (stamp, markers) | Installation | install-agent, doctor | copilot-installation | ACTIVE | provider-specific |
-| `scripts/config-adapter-copilot.js` | Copilot config-adapter | Config | config-adapter-registry | copilot-installation | ACTIVE | provider-specific |
-| `scripts/install-agent.js` | Installer entry | Installation | `install:agent` etc. | agent-installation | ACTIVE | stale Cline mapping (FAIF-CFG-001) |
-| `scripts/doctor.js` | Readiness/diagnostics | Detection | `doctor` script, `commands/doctor.md` | copilot-installation | ACTIVE | ADAPTER_ROOTS duplicate (FAIF-ARCH-001) |
-| `scripts/agent-preflight.js` | Executable preflight | Detection | runtime | run-tests | ACTIVE | |
-| `scripts/host-agent-adapter.js` | Provider-neutral process-command adapter | Agent | agent-executor, e2e | lite-host, run-tests | ACTIVE | |
-| `scripts/agent-executor.js` | Execution contract bridge (prepare/run/verify) | Agent | `agent:*` scripts | run-tests | ACTIVE | |
-| `scripts/verification.js`, `verification-judge.js` | Deterministic verification + judge | Verification | `verify*` scripts, runtime | run-tests | ACTIVE | |
-| `scripts/rework-loop.js` | Rework loop | Rework | `verify:loop` | run-tests | ACTIVE | |
-| `scripts/evidence.js` | Evidence/event ledger | Observability | runtime | evidence-cohort, run-tests | ACTIVE | |
-| `scripts/secure-command.js` | Shell-free arg validation + ComSpec hop | Security | package-manager, agent paths | windows-bare-command | ACTIVE | documented `shell:true` avoidance |
-| `scripts/agent-fallback.js` | Deterministic fallback selector + exec | Agent | runtime fallback | (indirect) | **PARTIALLY_USED** | shell-free since 1.5.2 (FAIF-SEC-001 fixed) |
-| `scripts/test/e2e-real-agent.js` | Real-agent E2E harness | Test | `test:e2e:real-agent` | e2e-real-agent.test | TEST_ONLY | ADAPTER_SPECS duplicate |
-| `scripts/test/run-tests.js` | Test orchestrator (186 KB) | Test | `npm test` | self | TEST_ONLY | |
-| `prompts/*.md` (9) | Legacy prompt layer | Commands | — (install maps to non-existent `prompts/commands`) | mdcheck | **LEGACY / DEAD** | superseded by `commands/` |
-| `cleanup-standards.js` | One-off migration helper | Tooling | — | — | **REMOVED** | deleted in 1.5.3; 0 references (FAIF-DEAD-002) |
-| `scripts/experiment.js`, `benchmark*.js`, `run-evals.js` | Research/eval tooling | Experimental | `experiment`, `benchmark*` scripts | benchmark-harness | EXPERIMENTAL | `experiment.js` in runtime payload |
-| `snippets/`, `adapters/`, `runtime/` (root) | Documentation example code / README | Docs | — | — | DOC_ONLY | not compiled |
+| File / Group                                                                                                                                | Responsibility                                                 | Layer         | Used by                                             | Tests                                    | Status             | Notes                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------- | --------------------------------------------------- | ---------------------------------------- | ------------------ | ---------------------------------------------- |
+| `scripts/runtime.js`                                                                                                                        | Orchestrator: taskв†’contextв†’routeв†’agentв†’verifyв†’rework | Runtime       | `runtime` npm script, `agent-executor`              | e2e-runtime-flow, run-tests              | ACTIVE             | 37 KB monolith                                 |
+| `scripts/context-engine.js`                                                                                                                 | Assembles project context from layers                          | Context       | runtime, route-task                                 | run-tests                                | ACTIVE             |                                                |
+| `scripts/route-task.js`                                                                                                                     | Deterministic taskв†’route selection                           | Router        | runtime, `route-task` script                        | run-tests                                | ACTIVE             |                                                |
+| `scripts/agent-selection.js`                                                                                                                | Capabilityв†’agent selection                                   | Agent         | runtime                                             | agent-contract, run-tests                | ACTIVE             |                                                |
+| `agent-registry.js`, `agent-adapter-registry.js`, `agent-detector-registry.js`, `agent-readiness-registry.js`, `config-adapter-registry.js` | Per-concern provider registries                                | Agent         | adapters/detectors/readiness                        | agent-contract                           | ACTIVE             | See FAIF-ARCH-001                              |
+| `scripts/agent-adapter-{cline,copilot,cursor,claude,codex,gemini}.js`                                                                       | Provider adapters                                              | Adapter       | registries, runtime                                 | agent-adapter-contract                   | ACTIVE             | provider-specific by design                    |
+| `scripts/agent-detector-*.js`                                                                                                               | Provider detection (fs-only)                                   | Detection     | agent-detection                                     | agent-detection-readiness                | ACTIVE             | shell-free by contract                         |
+| `scripts/agent-readiness-provider-*.js`                                                                                                     | Provider readiness                                             | Readiness     | agent-readiness                                     | agent-detection-readiness                | ACTIVE             |                                                |
+| `scripts/agent-paths.js`                                                                                                                    | **Source of truth**: AGENTS table, home/root resolution        | Agent         | install-agent, copilot-install, doctor, adapters    | copilot-installation, framework-location | ACTIVE             | duplicated elsewhere (FAIF-ARCH-001)           |
+| `scripts/adapter-runtime.js`                                                                                                                | Runtime bootstrap + DEFAULT_ROOTS/SPECS/LABELS                 | Agent         | install-agent                                       | run-tests                                | ACTIVE             | duplicates path data (FAIF-ARCH-001)           |
+| `scripts/agent-install-copilot.js`                                                                                                          | Copilot native install (stamp, markers)                        | Installation  | install-agent, doctor                               | copilot-installation                     | ACTIVE             | provider-specific                              |
+| `scripts/config-adapter-copilot.js`                                                                                                         | Copilot config-adapter                                         | Config        | config-adapter-registry                             | copilot-installation                     | ACTIVE             | provider-specific                              |
+| `scripts/install-agent.js`                                                                                                                  | Installer entry                                                | Installation  | `install:agent` etc.                                | agent-installation                       | ACTIVE             | stale Cline mapping (FAIF-CFG-001)             |
+| `scripts/doctor.js`                                                                                                                         | Readiness/diagnostics                                          | Detection     | `doctor` script, `commands/doctor.md`               | copilot-installation                     | ACTIVE             | ADAPTER_ROOTS duplicate (FAIF-ARCH-001)        |
+| `scripts/agent-preflight.js`                                                                                                                | Executable preflight                                           | Detection     | runtime                                             | run-tests                                | ACTIVE             |                                                |
+| `scripts/host-agent-adapter.js`                                                                                                             | Provider-neutral process-command adapter                       | Agent         | agent-executor, e2e                                 | lite-host, run-tests                     | ACTIVE             |                                                |
+| `scripts/agent-executor.js`                                                                                                                 | Execution contract bridge (prepare/run/verify)                 | Agent         | `agent:*` scripts                                   | run-tests                                | ACTIVE             |                                                |
+| `scripts/verification.js`, `verification-judge.js`                                                                                          | Deterministic verification + judge                             | Verification  | `verify*` scripts, runtime                          | run-tests                                | ACTIVE             |                                                |
+| `scripts/rework-loop.js`                                                                                                                    | Rework loop                                                    | Rework        | `verify:loop`                                       | run-tests                                | ACTIVE             |                                                |
+| `scripts/evidence.js`                                                                                                                       | Evidence/event ledger                                          | Observability | runtime                                             | evidence-cohort, run-tests               | ACTIVE             |                                                |
+| `scripts/secure-command.js`                                                                                                                 | Shell-free arg validation + ComSpec hop                        | Security      | package-manager, agent paths                        | windows-bare-command                     | ACTIVE             | documented `shell:true` avoidance              |
+| `scripts/agent-fallback.js`                                                                                                                 | Deterministic fallback selector + exec                         | Agent         | runtime fallback                                    | (indirect)                               | **PARTIALLY_USED** | shell-free since 1.5.2 (FAIF-SEC-001 fixed)    |
+| `scripts/test/e2e-real-agent.js`                                                                                                            | Real-agent E2E harness                                         | Test          | `test:e2e:real-agent`                               | e2e-real-agent.test                      | TEST_ONLY          | ADAPTER_SPECS duplicate                        |
+| `scripts/test/run-tests.js`                                                                                                                 | Test orchestrator (186 KB)                                     | Test          | `npm test`                                          | self                                     | TEST_ONLY          |                                                |
+| `prompts/*.md` (9)                                                                                                                          | Legacy prompt layer                                            | Commands      | — (install maps to non-existent `prompts/commands`) | mdcheck                                  | **LEGACY / DEAD**  | superseded by `commands/`                      |
+| `cleanup-standards.js`                                                                                                                      | One-off migration helper                                       | Tooling       | —                                                   | —                                        | **REMOVED**        | deleted in 1.5.3; 0 references (FAIF-DEAD-002) |
+| `scripts/experiment.js`, `benchmark*.js`, `run-evals.js`                                                                                    | Research/eval tooling                                          | Experimental  | `experiment`, `benchmark*` scripts                  | benchmark-harness                        | EXPERIMENTAL       | `experiment.js` in runtime payload             |
+| `snippets/`, `adapters/`, `runtime/` (root)                                                                                                 | Documentation example code / README                            | Docs          | —                                                   | —                                        | DOC_ONLY           | not compiled                                   |
 
 ---
 
@@ -208,13 +208,13 @@ Readiness: scripts/doctor.js (ADAPTER_ROOTS) + agent-readiness.js + agent-readin
 
 ## 5. Runtime/Core Separation
 
-| Candidate | Verdict | Evidence |
-| --- | --- | --- |
-| `scripts/experiment.js` in runtime payload | **SUSPICIOUS** | `runtime-payload.js` plan lists it among 61 shipped scripts; it is research tooling, not runtime. FAIF-ARCH-002. |
-| production в†’ `scripts/test/*` | SAFE | No production `require` into `scripts/test/`. |
-| production в†’ `benchmarks/fixture` | SAFE | Only the benchmark harness references it. |
-| production в†’ `docs/` content | SAFE (by design) | Doc layers are data, read by context/rules, not code-coupled. |
-| `prompts/` referenced by installer | **ARCHITECTURAL VIOLATION (stale)** | `install-agent.js:45` maps to `prompts/commands`, which does not exist. FAIF-CFG-001. |
+| Candidate                                  | Verdict                             | Evidence                                                                                                         |
+| ------------------------------------------ | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `scripts/experiment.js` in runtime payload | **SUSPICIOUS**                      | `runtime-payload.js` plan lists it among 61 shipped scripts; it is research tooling, not runtime. FAIF-ARCH-002. |
+| production в†’ `scripts/test/*`            | SAFE                                | No production `require` into `scripts/test/`.                                                                    |
+| production в†’ `benchmarks/fixture`        | SAFE                                | Only the benchmark harness references it.                                                                        |
+| production в†’ `docs/` content             | SAFE (by design)                    | Doc layers are data, read by context/rules, not code-coupled.                                                    |
+| `prompts/` referenced by installer         | **ARCHITECTURAL VIOLATION (stale)** | `install-agent.js:45` maps to `prompts/commands`, which does not exist. FAIF-CFG-001.                            |
 
 **Payload closure** (`scripts/runtime-payload.js`): 62 scripts, 42 configs, 7 agent configs, **0 missing scripts, 0 unknown config reads**. The payload contract is
 self-verifying and clean. (61/55 before the adapter registry landed; the registry is a core dependency, so the closure scanner picked it up automatically and
@@ -231,13 +231,13 @@ were found in the generic core** (`context-engine.js`, `route-task.js`, `verific
 
 ### Generic modules that legitimately hold provider data — INTENTIONAL ADAPTER-SPECIFIC
 
-| File | Provider data | Verdict |
-| --- | --- | --- |
-| `scripts/agent-paths.js:24-101,182,200` | `AGENTS` table (name, home, env, adapterRoot) + `resolveAgentHome`/`resolveSkillsDir`; branches for cline/claude/cursor skills | INTENTIONAL — this is the path source of truth |
-| `scripts/adapter-runtime.js:8-23,97` | `LABELS`, `DEFAULT_ROOTS`, `SPECS`; cursor front-matter + copilot marker branch | INTENTIONAL — adapter layer |
-| `scripts/install-agent.js:45-54,198,275,414-415,484-487` | `LAYERS`, `SKIP_LAYERS_PER_PROJECT`, copilot/cline branches | INTENTIONAL — installer |
-| `scripts/doctor.js:28,99-156` | `ADAPTER_ROOTS`, per-adapter checks | INTENTIONAL — detection |
-| `scripts/agent-preflight.js:7` | `const names = ['codex','claude','cline','cursor-agent','gemini','copilot']` | INTENTIONAL — preflight |
+| File                                                     | Provider data                                                                                                                  | Verdict                                        |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| `scripts/agent-paths.js:24-101,182,200`                  | `AGENTS` table (name, home, env, adapterRoot) + `resolveAgentHome`/`resolveSkillsDir`; branches for cline/claude/cursor skills | INTENTIONAL — this is the path source of truth |
+| `scripts/adapter-runtime.js:8-23,97`                     | `LABELS`, `DEFAULT_ROOTS`, `SPECS`; cursor front-matter + copilot marker branch                                                | INTENTIONAL — adapter layer                    |
+| `scripts/install-agent.js:45-54,198,275,414-415,484-487` | `LAYERS`, `SKIP_LAYERS_PER_PROJECT`, copilot/cline branches                                                                    | INTENTIONAL — installer                        |
+| `scripts/doctor.js:28,99-156`                            | `ADAPTER_ROOTS`, per-adapter checks                                                                                            | INTENTIONAL — detection                        |
+| `scripts/agent-preflight.js:7`                           | `const names = ['codex','claude','cline','cursor-agent','gemini','copilot']`                                                   | INTENTIONAL — preflight                        |
 
 ### Hardcoded provider executable names
 
@@ -259,13 +259,13 @@ The agent contract spans: descriptor в†’ registry в†’ selection в†�
 - **Descriptor / source of truth:** `scripts/agent-paths.js` `AGENTS` is the canonical table (name, home, env, adapterRoot). `config/agents/<id>.config.json` provides
   runtime-effective config consumed by `config-resolver.js` and the payload (fixed 6-file set + global).
 - **Duplication of the same descriptor data (FAIF-ARCH-001, HIGH):** adapter identity is independently redeclared in at least four places:
-  1. `scripts/agent-paths.js` `AGENTS` (canonical)
-  2. `scripts/adapter-runtime.js` `DEFAULT_ROOTS` / `SPECS` / `LABELS`
-  3. `scripts/doctor.js` `ADAPTER_ROOTS` (line 28)
-  4. `scripts/test/e2e-real-agent.js` `ADAPTER_SPECS` (line 14) — the test harness keeps its **own** copy
+    1. `scripts/agent-paths.js` `AGENTS` (canonical)
+    2. `scripts/adapter-runtime.js` `DEFAULT_ROOTS` / `SPECS` / `LABELS`
+    3. `scripts/doctor.js` `ADAPTER_ROOTS` (line 28)
+    4. `scripts/test/e2e-real-agent.js` `ADAPTER_SPECS` (line 14) — the test harness keeps its **own** copy
 
-  Evidence: each defines an adapter-root/name table. Adding a 7th adapter requires editing all four plus a matching `config/agents/<id>.config.json` and an
-`agent-detector-<id>.js` / `agent-adapter-<id>.js`. Copilot's absence from `adapters/` (FAIF-ARCH-003) shows the tables already disagree.
+    Evidence: each defines an adapter-root/name table. Adding a 7th adapter requires editing all four plus a matching `config/agents/<id>.config.json` and an
+    `agent-detector-<id>.js` / `agent-adapter-<id>.js`. Copilot's absence from `adapters/` (FAIF-ARCH-003) shows the tables already disagree.
 
 - **Agent id vs adapter id:** kept distinct (`process-command` is a provider-neutral execution adapter; `cursor` (adapter) vs `cursor-agent` (executable) differ). Not a
   bug, but a documented asymmetry.
@@ -329,23 +329,23 @@ adapter/detector/readiness contract tests.
 
 26 files under `scripts/test/`, orchestrated by `run-tests.js`. **236 pass / 0 fail.** Zero-dep custom harness (no Jest/Mocha — `dependencies` and `devDependencies` are empty).
 
-| Area | Covered by | Criticality |
-| --- | --- | --- |
-| Runtime end-to-end | `e2e-runtime-flow.test.js`, run-tests | high |
-| Agent contract/adapter | `agent-contract`, `agent-adapter-contract`, `agent-adapters-extended` | high |
-| Installation / detection / readiness | `agent-installation`, `agent-detection-readiness`, `copilot-installation`, `framework-location`, `host-layer`, `lite-host` | high |
-| Config resolution / closure | `config-resolver`, `config-closure` | high |
-| Evidence / observability | `evidence-cohort`, `router-observability` | med |
-| Real-agent E2E | `e2e-real-agent.js` + `e2e-real-agent.test.js` | high (gated) |
-| Windows / bare command | `windows-bare-command` | high |
-| Isolation | `context-isolation` | med |
-| Version resolution | `version-resolver` | med |
-| Dependency guardrails | `dependency-guardrail`, `dependency-sass-policy` | med |
-| Real-agent resolution | `real-agent-resolution` | med |
-| Example baseline | `example-baseline-consistency` | low |
+| Area                                 | Covered by                                                                                                                 | Criticality  |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Runtime end-to-end                   | `e2e-runtime-flow.test.js`, run-tests                                                                                      | high         |
+| Agent contract/adapter               | `agent-contract`, `agent-adapter-contract`, `agent-adapters-extended`                                                      | high         |
+| Installation / detection / readiness | `agent-installation`, `agent-detection-readiness`, `copilot-installation`, `framework-location`, `host-layer`, `lite-host` | high         |
+| Config resolution / closure          | `config-resolver`, `config-closure`                                                                                        | high         |
+| Evidence / observability             | `evidence-cohort`, `router-observability`                                                                                  | med          |
+| Real-agent E2E                       | `e2e-real-agent.js` + `e2e-real-agent.test.js`                                                                             | high (gated) |
+| Windows / bare command               | `windows-bare-command`                                                                                                     | high         |
+| Isolation                            | `context-isolation`                                                                                                        | med          |
+| Version resolution                   | `version-resolver`                                                                                                         | med          |
+| Dependency guardrails                | `dependency-guardrail`, `dependency-sass-policy`                                                                           | med          |
+| Real-agent resolution                | `real-agent-resolution`                                                                                                    | med          |
+| Example baseline                     | `example-baseline-consistency`                                                                                             | low          |
 
 **Tests that could give false confidence:** the real-agent E2E (`e2e-real-agent.js`) is **gated on a real provider and has not produced a full PASS** (blocked by Copilot
-quota, В§12). Its unit tests (`e2e-real-agent.test.js`) validate the *classifier* and resolver logic, not a real agent run — the suite passing does **not** mean the
+quota, В§12). Its unit tests (`e2e-real-agent.test.js`) validate the _classifier_ and resolver logic, not a real agent run — the suite passing does **not** mean the
 real-agent lifecycle is proven. Recorded as NOT PROVEN rather than as a defect.
 
 ---
@@ -374,13 +374,13 @@ Evidence classification:
 
 Static review only; no exploitation, no destructive testing.
 
-| ID | File:Line | Risk | Attack surface | Existing mitigation | Severity |
-| --- | --- | --- | --- | --- | --- |
-| FAIF-SEC-001 | `scripts/agent-fallback.js` | **RESOLVED in 1.5.2** — was: command injection | `spawn(command, { shell: true })` where `command = selected.command.replaceAll('{task}', task).replaceAll('{handoff}', handoff)` (line 25) — a host-configured command string is executed through the shell with task/handoff text interpolated unescaped. Task text containing shell metacharacters reaches `cmd.exe`/`sh`. | None — no escaping. Contradicts the framework's own shell-free contract. | **HIGH** |
-| FAIF-SEC-002 | `scripts/agent-detection.js:19` | Contract-vs-code risk | Comments and `docs/AGENT-DETECTION-READINESS.md:65,152` assert detection is shell-free and never uses `shell: true`. | Code confirmed shell-free. | INFO (contract upheld) |
-| FAIF-SEC-003 | `scripts/secure-command.js:47`, `package-manager.js:6` | `.cmd` spawn on Windows | `.cmd`/`.bat` cannot be spawned without a shell post CVE-2024-27980. | Deliberate: explicit `comspec /d /c` hop with argv kept separate, no concatenation; `package-manager.js` locates `npm-cli.js` and runs it via `node` (no shell). Documented. | INFO (mitigated) |
-| FAIF-SEC-004 | `scripts/dev.js:20` | `exec(cmd)` | Runs a fixed, developer-local browser-open command. | The interpolated `url` is built from the constant `PORT`; **no untrusted input reaches the shell**, and the only call site is the server-listen callback. | INFO — **NOT APPLICABLE**, not a vulnerability |
-| FAIF-SEC-005 | `scripts/knowledge-depth-metrics.js` | POSIX `grep` dependency | The script piped `git ls-files` into `grep "\\.md$"`. | **RESOLVED in 1.5.3**: the filter now runs in JS, so only `git` is invoked. It previously died on Windows with "not recognized" (exit 255). | LOW, fixed |
+| ID           | File:Line                                              | Risk                                           | Attack surface                                                                                                                                                                                                                                                                                                               | Existing mitigation                                                                                                                                                          | Severity                                       |
+| ------------ | ------------------------------------------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| FAIF-SEC-001 | `scripts/agent-fallback.js`                            | **RESOLVED in 1.5.2** — was: command injection | `spawn(command, { shell: true })` where `command = selected.command.replaceAll('{task}', task).replaceAll('{handoff}', handoff)` (line 25) — a host-configured command string is executed through the shell with task/handoff text interpolated unescaped. Task text containing shell metacharacters reaches `cmd.exe`/`sh`. | None — no escaping. Contradicts the framework's own shell-free contract.                                                                                                     | **HIGH**                                       |
+| FAIF-SEC-002 | `scripts/agent-detection.js:19`                        | Contract-vs-code risk                          | Comments and `docs/AGENT-DETECTION-READINESS.md:65,152` assert detection is shell-free and never uses `shell: true`.                                                                                                                                                                                                         | Code confirmed shell-free.                                                                                                                                                   | INFO (contract upheld)                         |
+| FAIF-SEC-003 | `scripts/secure-command.js:47`, `package-manager.js:6` | `.cmd` spawn on Windows                        | `.cmd`/`.bat` cannot be spawned without a shell post CVE-2024-27980.                                                                                                                                                                                                                                                         | Deliberate: explicit `comspec /d /c` hop with argv kept separate, no concatenation; `package-manager.js` locates `npm-cli.js` and runs it via `node` (no shell). Documented. | INFO (mitigated)                               |
+| FAIF-SEC-004 | `scripts/dev.js:20`                                    | `exec(cmd)`                                    | Runs a fixed, developer-local browser-open command.                                                                                                                                                                                                                                                                          | The interpolated `url` is built from the constant `PORT`; **no untrusted input reaches the shell**, and the only call site is the server-listen callback.                    | INFO — **NOT APPLICABLE**, not a vulnerability |
+| FAIF-SEC-005 | `scripts/knowledge-depth-metrics.js`                   | POSIX `grep` dependency                        | The script piped `git ls-files` into `grep "\\.md$"`.                                                                                                                                                                                                                                                                        | **RESOLVED in 1.5.3**: the filter now runs in JS, so only `git` is invoked. It previously died on Windows with "not recognized" (exit 255).                                  | LOW, fixed                                     |
 
 No other `exec`-family execution interpolating untrusted input was found, and no path-traversal sink or arbitrary-path agent execution beyond documented `os.tmpdir()`
 usage in the E2E harness.
@@ -410,7 +410,7 @@ Failure categories present: configuration, detection, readiness, command, agent,
 - **Provider refusal classification** is explicit and tested: `REAL_AGENT_UNAVAILABLE` for `402` + quota/billing context, `quota_exceeded`, and `free usage limit`; a bare
   `402` is NOT classified as provider refusal. Auth/policy/free-model/rate-limit categories are preserved distinctly.
 - Agent timeout: `runtime.js` enforces an agent timeout and records `TIMEOUT` evidence (exercised by run-tests).
-- **False-positive risk:** the classifier change is recent and uncommitted; behavior against a *real* provider response is validated only by unit tests, not a live run (В§12).
+- **False-positive risk:** the classifier change is recent and uncommitted; behavior against a _real_ provider response is validated only by unit tests, not a live run (В§12).
 
 ---
 
@@ -466,10 +466,10 @@ Failure categories present: configuration, detection, readiness, command, agent,
 
 Evidence-based; nothing is labeled DEAD without a caller/reference search across `package.json`, all code, all tests, and all docs.
 
-| ID | File | Evidence | Verdict |
-| --- | --- | --- | --- |
+| ID            | File                                                          | Evidence                                                                                                                                                                                                                 | Verdict                                                                                                                                                                                   |
+| ------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | FAIF-DEAD-001 | `prompts/accessibility-check.md`, `prompts/security-check.md` | Zero framework references (only the audit documents mention them). `prompts/` is not in `install-agent.js` `LAYERS`, so it is never shipped; but it IS a documented, counted layer (`MANIFEST.json` has `"prompts": 9`). | **DEFERRED** — not a safe deletion: removing files changes the counted layer, so `npm run manifest` would have to regenerate `MANIFEST.json` and `README.md`. That is a content decision. |
-| FAIF-DEAD-002 | `scripts/cleanup-standards.js` | 0 references in code, `package.json`, CI, docs or tests; its own header calls it a one-off helper; it would delete 0 files today. | **RESOLVED in 1.5.3** — file removed (`f08f651`). |
+| FAIF-DEAD-002 | `scripts/cleanup-standards.js`                                | 0 references in code, `package.json`, CI, docs or tests; its own header calls it a one-off helper; it would delete 0 files today.                                                                                        | **RESOLVED in 1.5.3** — file removed (`f08f651`).                                                                                                                                         |
 
 **LEGACY (not dead, but superseded):** the remaining 7 `prompts/*.md` still exist alongside the canonical `commands/`, and the installer still references the non-existent
 `prompts/commands` path (FAIF-CFG-001).
@@ -484,14 +484,14 @@ through the installer/context layers rather than by `require`.
 
 ## 21. Hardcoded Values
 
-| Value | Location | Class |
-| --- | --- | --- |
-| Adapter names/roots/env | `agent-paths.js`, `adapter-runtime.js`, `doctor.js`, `e2e-real-agent.js` | architectural coupling (FAIF-ARCH-001) |
-| Provider executables incl. `cursor-agent` | `agent-preflight.js:7` | legitimate constant (detection candidate list) |
-| Timeouts `30*60*1000` | `agent-adapter-contract.js:43`, `host-agent-adapter.js:14,44`, `benchmark.js:46`, `benchmark-matrix.js:101` | legitimate constant (host path overridable via `FAIF_HOST_AGENT_TIMEOUT_MS`) |
-| Lock staleness `15*60*1000` | `runtime.js:78` | legitimate constant |
-| Max buffer `8*1024*1024` | `runtime.js:307,431`, `agent-fallback.js:26` | legitimate constant |
-| Config filenames, marker strings (`faif-managed: …`) | various | legitimate constant (contract) |
+| Value                                                | Location                                                                                                    | Class                                                                        |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Adapter names/roots/env                              | `agent-paths.js`, `adapter-runtime.js`, `doctor.js`, `e2e-real-agent.js`                                    | architectural coupling (FAIF-ARCH-001)                                       |
+| Provider executables incl. `cursor-agent`            | `agent-preflight.js:7`                                                                                      | legitimate constant (detection candidate list)                               |
+| Timeouts `30*60*1000`                                | `agent-adapter-contract.js:43`, `host-agent-adapter.js:14,44`, `benchmark.js:46`, `benchmark-matrix.js:101` | legitimate constant (host path overridable via `FAIF_HOST_AGENT_TIMEOUT_MS`) |
+| Lock staleness `15*60*1000`                          | `runtime.js:78`                                                                                             | legitimate constant                                                          |
+| Max buffer `8*1024*1024`                             | `runtime.js:307,431`, `agent-fallback.js:26`                                                                | legitimate constant                                                          |
+| Config filenames, marker strings (`faif-managed: …`) | various                                                                                                     | legitimate constant (contract)                                               |
 
 No magic numbers materially affecting correctness were found beyond these documented timeout/buffer constants.
 
@@ -595,13 +595,13 @@ Consolidated list, expanded in В§26–§30 with file/line evidence.
 
 ### Severity counts
 
-| Severity | Count |
-| --- | --- |
-| CRITICAL | 0 |
-| HIGH | 0 open, 2 resolved |
-| MEDIUM | 0 open, 1 not applicable, 1 resolved |
-| LOW | 0 open, 2 resolved, 2 deferred, 1 not applicable |
-| INFO | 0 open, 2 not applicable |
+| Severity  | Count                                                     |
+| --------- | --------------------------------------------------------- |
+| CRITICAL  | 0                                                         |
+| HIGH      | 0 open, 2 resolved                                        |
+| MEDIUM    | 0 open, 1 not applicable, 1 resolved                      |
+| LOW       | 0 open, 2 resolved, 2 deferred, 1 not applicable          |
+| INFO      | 0 open, 2 not applicable                                  |
 | **Total** | **13** (0 open, 8 resolved, 4 not applicable, 2 deferred) |
 
 ---
@@ -611,7 +611,7 @@ Consolidated list, expanded in В§26–§30 with file/line evidence.
 Each entry records only what was actually verified. A finding is marked RESOLVED
 or NOT APPLICABLE only with concrete evidence.
 
-### FAIF-ARCH-001  —  Adapter identity duplicated across four tables — **RESOLVED**
+### FAIF-ARCH-001 — Adapter identity duplicated across four tables — **RESOLVED**
 
 - **Status:** RESOLVED
 - **Resolution:** `scripts/adapter-registry.js` is now the single canonical
@@ -658,7 +658,7 @@ or NOT APPLICABLE only with concrete evidence.
   override equals `commands`, that `prompts/commands` does not exist, and that
   the canonical `commands/` directory is non-empty.
 
-### FAIF-ARCH-002  —  `experiment.js` in runtime payload — **NOT APPLICABLE (finding incorrect)**
+### FAIF-ARCH-002 — `experiment.js` in runtime payload — **NOT APPLICABLE (finding incorrect)**
 
 - **Status:** NOT APPLICABLE — the audit finding was incorrect
 - **Resolution:** no code was changed. `scripts/experiment.js` is a mandatory
@@ -698,7 +698,7 @@ or NOT APPLICABLE only with concrete evidence.
 - **Status:** NOT APPLICABLE — the directory is not architecturally required
 - **Resolution:** no directory was created. `adapters/` is a documentation layer
   (`git ls-files adapters` returns five `README.md` files and no code), and
-  those READMEs document a *layer placement* — where FAIF layer directories land
+  those READMEs document a _layer placement_ — where FAIF layer directories land
   inside `<project>/.<agent>/`. Copilot is deliberately exempt from that model:
   `install-agent.js:204` sets `nativeConfigOnly` for Copilot and installs an
   empty layer list, because Copilot auto-loads only the instruction and agent
@@ -710,8 +710,8 @@ or NOT APPLICABLE only with concrete evidence.
 - **Files:** none created.
 - **Verification:** an isolated install of each adapter shows the difference is
   real, not a documentation gap — Cline produces nine layer directories (`rules,
-  standards, personas, workflows, playbooks, checklists, commands, triggers,
-  context`) while Copilot produces none of them and instead writes
+standards, personas, workflows, playbooks, checklists, commands, triggers,
+context`) while Copilot produces none of them and instead writes
   `copilot-instructions.md`, `instructions/`, `agents/`, `skills/`,
   `faif-copilot-install.json` and `agent-version.json`. The adapter is fully
   wired everywhere identity matters: it is in the canonical registry, has
@@ -774,7 +774,7 @@ framework itself.
   diverges silently. The E2E harness keeping a private copy means it can disagree with production.
 - **Why it matters:** This is the primary structural obstacle to a clean, extensible agent-agnostic architecture — it is where the cost of "add a provider" lives.
 - **Recommended action:** Make `agent-paths.js AGENTS` (or `config/agents/*.config.json`) the single source of truth; have `adapter-runtime.js`, `doctor.js`, and the E2E
-  harness derive from it. *(Not performed.)*
+  harness derive from it. _(Not performed.)_
 
 ---
 
@@ -786,7 +786,7 @@ framework itself.
 - **File:** `scripts/experiment.js`, included by `scripts/runtime-payload.js` in the 61-script plan
 - **Evidence:** The payload plan lists `experiment.js` among shipped scripts; it is experimental tooling, not runtime.
 - **Impact:** Payload bloat; blurs the runtime/core boundary; risks pulling research tooling into consumer installs.
-- **Recommended action:** Exclude research/eval scripts from the payload allow-list, or document why `experiment.js` is required. *(Not performed.)*
+- **Recommended action:** Exclude research/eval scripts from the payload allow-list, or document why `experiment.js` is required. _(Not performed.)_
 
 ### FAIF-CFG-001 — Stale Cline command-layer mapping
 
@@ -797,7 +797,7 @@ framework itself.
 - **Impact:** The Cline install maps its `commands` slot to a non-existent path; the real `commands/` are not wired to Cline. Functional Cline slash-command install is
   likely broken or silently a no-op.
 - **Why it matters:** DOCUMENTATION_DRIFT / stale configuration — code still points at the pre-consolidation layout.
-- **Recommended action:** Point the Cline `commands` mapping at `commands/` (verify against `export-to-cline.js` / Cline convention), then retire `prompts/`. *(Not performed.)*
+- **Recommended action:** Point the Cline `commands` mapping at `commands/` (verify against `export-to-cline.js` / Cline convention), then retire `prompts/`. _(Not performed.)_
 
 ---
 

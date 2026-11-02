@@ -2,8 +2,8 @@
 name: Accessibility Audit
 description: Audit a UI implementation for accessibility with a keyboard-first pass, semantic checks and axe verification, producing severity-rated fixes.
 tags:
-  - ui
-  - accessibility
+    - ui
+    - accessibility
 ---
 
 # Accessibility Audit

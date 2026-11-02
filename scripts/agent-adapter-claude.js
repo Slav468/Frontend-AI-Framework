@@ -7,15 +7,15 @@
 const contract = require('./agent-adapter-contract');
 
 module.exports = contract.createProcessCommandAdapter({
-  adapterId: 'claude',
-  agentId: 'claude',
-  description: 'Claude Code (host-owned command template, shell-free execution)',
-  executionMode: 'process',
-  executionModes: ['process'],
-  command: (input, deps) =>
-    input.command ||
-    (deps.env || process.env).FAIF_CLAUDE_COMMAND ||
-    (deps.env || process.env).FAIF_HOST_AGENT_COMMAND ||
-    null,
-  detection: { detectorId: 'executable:claude', executableCandidates: ['claude'] }
+    adapterId: 'claude',
+    agentId: 'claude',
+    description: 'Claude Code (host-owned command template, shell-free execution)',
+    executionMode: 'process',
+    executionModes: ['process'],
+    command: (input, deps) =>
+        input.command ||
+        (deps.env || process.env).FAIF_CLAUDE_COMMAND ||
+        (deps.env || process.env).FAIF_HOST_AGENT_COMMAND ||
+        null,
+    detection: { detectorId: 'executable:claude', executableCandidates: ['claude'] },
 });

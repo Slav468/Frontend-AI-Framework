@@ -57,12 +57,12 @@ consumes: typed in/out, one error taxonomy, one place to change headers.
 
 - Contract types come from the schema, single source (`rules/frontend/api.md`).
 - Errors normalized to the project taxonomy (`snippets/api/normalize-error.ts`);
-   transport/validation/business distinguishable.
+  transport/validation/business distinguishable.
 - No secrets or environment logic inside service methods.
 - Hyrum's law respected: every observable behavior (error text, field order,
-   timing) becomes a de facto contract once consumers depend on it — don't
-   leak internal shapes. Domain ids are branded types (`UserId` vs `TaskId`)
-   so one id can't be passed where another is expected.
+  timing) becomes a de facto contract once consumers depend on it — don't
+  leak internal shapes. Domain ids are branded types (`UserId` vs `TaskId`)
+  so one id can't be passed where another is expected.
 
 ## Done-when
 

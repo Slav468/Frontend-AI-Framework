@@ -30,15 +30,15 @@ A document starts with frontmatter when it is a skill, standard, rule or
 template — `name` and `description` are mandatory there and `fmcheck` rejects the
 file without them. Plain documentation may omit it:
 
-````yaml
+```yaml
 ---
 name: Example
 description: One or two lines saying what this file is for.
 tier: extended
 tags:
-  - example
+    - example
 ---
-````
+```
 
 Then one H1, and headings that never skip a level. GFM renders H1 through H6,
 and six is the maximum.
@@ -111,13 +111,13 @@ this repository already does.
 
 - A bullet.
 - Another bullet.
-  - A nested bullet, indented two spaces.
-  - Second nested bullet.
+    - A nested bullet, indented two spaces.
+    - Second nested bullet.
 
 1. First step.
 2. Second step.
-   1. Nested ordered item.
-   2. Second nested item.
+    1. Nested ordered item.
+    2. Second nested item.
 
 - [ ] An open task.
 - [x] A finished task.
@@ -193,8 +193,8 @@ Colons align the column — left, centre, right:
 
 | Left | Centre | Right |
 | :--- | :----: | ----: |
-| a    | b      |     1 |
-| c    | d      |     2 |
+| a    |   b    |     1 |
+| c    |   d    |     2 |
 
 Pipes at either end are optional, cells need not be the same width, and
 formatting works inside cells. Alignment is a house convention, not a Markdown
@@ -208,7 +208,7 @@ requirement — `mdcheck` checks column _count_, not padding.
 
 Three or more asterisks, dashes or underscores on a line of their own:
 
-***
+---
 
 ## 12. Footnotes
 
@@ -216,6 +216,7 @@ Reference in the text[^why], defined anywhere in the file[^how]. Not supported
 in GitHub wikis.
 
 [^why]: Footnotes collect a detail that would interrupt the prose.
+
 [^how]: A definition may span lines; end each with two spaces for a break.
 
 ## 13. Raw HTML and comments
@@ -229,10 +230,9 @@ balance.
 <kbd>Ctrl</kbd> + <kbd>P</kbd>
 
 <details>
-<summary>Collapsible section</summary>
+    <summary>Collapsible section</summary>
 
-The body is ordinary Markdown.
-
+    The body is ordinary Markdown.
 </details>
 ```
 

@@ -20,10 +20,10 @@ Choose a proportionate testing plan for a feature and keep it healthy over time.
 ## Decisions
 
 1. **Place each behavior in the cheapest layer that catches its failures:**
-   - Pure logic (validation, formatting, reducers, date math, permission checks) → **unit**.
-   - Component behavior through user-visible output → **component/React Testing Library**.
-   - Cross-module flows with the network layer real or at the boundary → **integration**.
-   - The few critical end-to-end journeys → **E2E (Playwright)**.
+    - Pure logic (validation, formatting, reducers, date math, permission checks) → **unit**.
+    - Component behavior through user-visible output → **component/React Testing Library**.
+    - Cross-module flows with the network layer real or at the boundary → **integration**.
+    - The few critical end-to-end journeys → **E2E (Playwright)**.
 2. **Test the contract, not the implementation.** Assert on behavior the user can
    observe (roles, accessible names, output, side effects), not on internal state,
    class names or function calls.

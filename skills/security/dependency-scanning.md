@@ -3,10 +3,10 @@ name: Dependency Vulnerability Scanning
 description: Continuously scan third-party dependencies for known vulnerabilities and block high/critical issues before merge.
 tier: core
 tags:
-  - security
-  - supply-chain
-  - dependencies
-  - npm
+    - security
+    - supply-chain
+    - dependencies
+    - npm
 ---
 
 # Dependency Vulnerability Scanning
@@ -39,15 +39,15 @@ continuously and block dangerous versions before they reach production.
 
 ```json
 {
-  "dependencies": {
-    "some-vulnerable-pkg": "2.4.1"
-  },
-  "overrides": {
-    "some-vulnerable-pkg": "2.4.1"
-  },
-  "scripts": {
-    "postinstall": "node -e \"console.log('no postinstall scripts allowed')\""
-  }
+    "dependencies": {
+        "some-vulnerable-pkg": "2.4.1"
+    },
+    "overrides": {
+        "some-vulnerable-pkg": "2.4.1"
+    },
+    "scripts": {
+        "postinstall": "node -e \"console.log('no postinstall scripts allowed')\""
+    }
 }
 ```
 

@@ -10,8 +10,8 @@ tags:
 # Remove Any
 
 Every `any` switches off the compiler for everything downstream of it. The
-goal isn't zero (some are justified) — it's *every remaining `any` has a
-written reason*.
+goal isn't zero (some are justified) — it's _every remaining `any` has a
+written reason_.
 
 ## When To Use
 
@@ -30,7 +30,7 @@ written reason*.
    (`snippets/typescript/brand-type.ts` for the id-pattern). The narrowing
    code you're forced to write is often the bug the `any` was hiding.
 3. **Type guards for repeated narrowing**: `function isUser(x: unknown): x
-   is User` — but the guard must actually check (a `x is User` returning
+is User` — but the guard must actually check (a `x is User` returning
    `true` unconditionally is an `any` with a nicer name). Schema-parse
    where a validator exists.
 4. **Catch is `unknown`**: `catch (e)` in modern TS is `unknown` — handle

@@ -22,7 +22,7 @@ Baseline CSS conventions, framework-independent.
 - **Group custom properties on `:root` / theme scopes** — never redefine per component unless the value is truly component-local. Component-local custom properties still
   get fallbacks when consumed in calculations.
 - **Derived values reference other custom properties with fallbacks**: `var(--color-primary, #0066dd)` → `var(--color-primary-hover, color-mix(in srgb,
-  var(--color-primary, #0066dd) 80%, black))`.
+var(--color-primary, #0066dd) 80%, black))`.
 
 ## Layout
 

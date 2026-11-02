@@ -31,7 +31,7 @@ meta-framework). Adapt to the project's actual stack from `context/stack.md`.
 - **401 vs 403**: unauthorized → redirect to login; forbidden → "you can't
   access this", not another login screen.
 - **State machine, not flags**: components branch on `session / null /
-  loading / error`, never on `isAuthenticated && !isRefreshing`.
+loading / error`, never on `isAuthenticated && !isRefreshing`.
 
 - **Cookies ride with fetch automatically** — no manual header/auth wiring
   needed for the session probe.

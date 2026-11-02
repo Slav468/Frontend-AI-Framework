@@ -3,26 +3,26 @@ name: diagnosing-superpowers
 description: Debugging and retrospective for development sessions — trace what went wrong, identify patterns, and prevent recurrence. Use for post-incident reviews and process improvement.
 tier: extended
 tags:
-  - debugging
-  - retrospective
-  - post-incident
-  - process-improvement
+    - debugging
+    - retrospective
+    - post-incident
+    - process-improvement
 category: debugging
 allowed-tools: [browser-use, cline]
 composes: [rules/*/debugging.yml]
 requires: [rules/*/general.yml]
 globs:
-  - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
+    - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
 alwaysApply: false
 anti-patterns:
-  - "Do NOT blame individuals — focus on process and systems."
-  - "Do NOT skip the action items — insights without action are useless."
-  - "Do NOT limit to technical causes — consider communication, planning, context issues."
-  - "Do NOT forget to share findings with the broader team."
+    - 'Do NOT blame individuals — focus on process and systems.'
+    - 'Do NOT skip the action items — insights without action are useless.'
+    - 'Do NOT limit to technical causes — consider communication, planning, context issues.'
+    - 'Do NOT forget to share findings with the broader team.'
 examples:
-  - label: 'Post-incident review'
-    input: "Production outage from bad deploy — what happened and how to prevent?"
-    output: "Root cause: missing env var in staging config. Action items: add env validation, add pre-deploy checklist, improve monitoring alerts"
+    - label: 'Post-incident review'
+      input: 'Production outage from bad deploy — what happened and how to prevent?'
+      output: 'Root cause: missing env var in staging config. Action items: add env validation, add pre-deploy checklist, improve monitoring alerts'
 ---
 
 # Diagnosing Superpowers

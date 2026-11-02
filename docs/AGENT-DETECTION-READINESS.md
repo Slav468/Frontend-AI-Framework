@@ -16,12 +16,12 @@ Tests: `scripts/test/agent-detection-readiness.test.js`, `scripts/test/agent-ada
 
 The contracts must not be merged; each answers exactly one question and keeps its own version constant:
 
-| Contract                   | Question                                           | Version constant               | Module                                  |
-| -------------------------- | -------------------------------------------------- | ------------------------------ | --------------------------------------- |
-| Agent Contract             | What an agent is                                   | `CONTRACT_VERSION`             | `scripts/agent-contract.js`             |
-| Agent Adapter Contract     | How an agent is executed                           | `ADAPTER_CONTRACT_VERSION`     | `scripts/agent-adapter-contract.js`     |
-| Agent Detection Contract   | Whether an agent technically exists here           | `DETECTION_CONTRACT_VERSION`   | `scripts/agent-detection.js`            |
-| Agent Readiness Contract   | Whether the selected agent can be used right now   | `READINESS_CONTRACT_VERSION`   | `scripts/agent-readiness-contract.js`   |
+| Contract                 | Question                                         | Version constant             | Module                                |
+| ------------------------ | ------------------------------------------------ | ---------------------------- | ------------------------------------- |
+| Agent Contract           | What an agent is                                 | `CONTRACT_VERSION`           | `scripts/agent-contract.js`           |
+| Agent Adapter Contract   | How an agent is executed                         | `ADAPTER_CONTRACT_VERSION`   | `scripts/agent-adapter-contract.js`   |
+| Agent Detection Contract | Whether an agent technically exists here         | `DETECTION_CONTRACT_VERSION` | `scripts/agent-detection.js`          |
+| Agent Readiness Contract | Whether the selected agent can be used right now | `READINESS_CONTRACT_VERSION` | `scripts/agent-readiness-contract.js` |
 
 All four currently use numeric version `1`, but they are separate constants in separate modules. The join points are single descriptor fields:
 
@@ -57,13 +57,13 @@ Every detector result passes through `normalizeDetectionResult()` and comes back
   executable, version, source, commandConfigured, checkedAt, details, problems }
 ```
 
-| Field         | Values                                                         | Meaning                                          |
-| ------------- | -------------------------------------------------------------- | ------------------------------------------------ |
-| `status`      | `AVAILABLE` \| `NOT_INSTALLED` \| `NOT_AVAILABLE` \| `ERROR`   | derived by the contract, never by a detector     |
-| `source`      | `executable` \| `loader` \| `configuration` \| `none`          | how availability was established                 |
-| `installed`   | boolean                                                        | an entry point (executable or loader) exists     |
-| `available`   | boolean                                                        | `status === "AVAILABLE"`                         |
-| `problems`    | `[{ code, message }]`                                          | detector errors only; never environment echoes   |
+| Field       | Values                                                       | Meaning                                        |
+| ----------- | ------------------------------------------------------------ | ---------------------------------------------- |
+| `status`    | `AVAILABLE` \| `NOT_INSTALLED` \| `NOT_AVAILABLE` \| `ERROR` | derived by the contract, never by a detector   |
+| `source`    | `executable` \| `loader` \| `configuration` \| `none`        | how availability was established               |
+| `installed` | boolean                                                      | an entry point (executable or loader) exists   |
+| `available` | boolean                                                      | `status === "AVAILABLE"`                       |
+| `problems`  | `[{ code, message }]`                                        | detector errors only; never environment echoes |
 
 Status derivation is deterministic and lives in the contract: an explicit `error` yields `ERROR`; a disabled descriptor yields `NOT_AVAILABLE`; `available` yields
 `AVAILABLE`; `installed` or a partial install yields `NOT_AVAILABLE`; anything else yields `NOT_INSTALLED`. A detector that reports `installed` without an explicit
@@ -81,14 +81,14 @@ installed", because the host configured this agent and the entry point disappear
 
 ### Built-in detectors
 
-| Detector id           | Agent       | Candidates                                | Loader                       |
-| --------------------- | ----------- | ----------------------------------------- | ---------------------------- |
-| `executable:cline`    | `cline`     | `cline`                                   | —                            |
-| `copilot-cli`         | `copilot`   | `copilot`, `copilot.cmd`, `copilot.exe`   | `FAIF_COPILOT_LOADER_PATH`   |
-| `executable:codex`    | `codex`     | `codex`                                   | —                            |
-| `executable:claude`   | `claude`    | `claude`                                  | —                            |
-| `executable:gemini`   | `gemini`    | `gemini`                                  | —                            |
-| `executable:cursor`   | `cursor`    | `cursor-agent`                            | —                            |
+| Detector id         | Agent     | Candidates                              | Loader                     |
+| ------------------- | --------- | --------------------------------------- | -------------------------- |
+| `executable:cline`  | `cline`   | `cline`                                 | —                          |
+| `copilot-cli`       | `copilot` | `copilot`, `copilot.cmd`, `copilot.exe` | `FAIF_COPILOT_LOADER_PATH` |
+| `executable:codex`  | `codex`   | `codex`                                 | —                          |
+| `executable:claude` | `claude`  | `claude`                                | —                          |
+| `executable:gemini` | `gemini`  | `gemini`                                | —                          |
+| `executable:cursor` | `cursor`  | `cursor-agent`                          | —                          |
 
 Any unregistered `executable:<name>` id resolves to the generic shell-free executable detector, so a future agent needs only a descriptor; any other id fails
 deterministically with `DETECTOR_UNKNOWN`.
@@ -112,13 +112,13 @@ configuration or project state.
   checks, blockers, warnings, effects, nextAction, durationMs }
 ```
 
-| Field        | Values                                                                                                             |
-| ------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `status`     | `READY` \| `WARN` \| `NOT_READY` \| `AUTH_REQUIRED` \| `BLOCKED` \| `ERROR`                                        |
-| `ready`      | `true` when `blockers` is empty and `status` is not `ERROR`                                                        |
-| `blockers`   | `[{ checkId, code, message, source, severity }]`, severity: `BLOCKER` \| `AUTH_REQUIRED` \| `NOT_READY`            |
-| `warnings`   | `[{ checkId, code, message, source, severity: "WARNING" }]`                                                        |
-| `effects`    | always `{ mutatesSelection: false, fallbackAttempted: false, installsAgent: false, writesConfiguration: false }`   |
+| Field      | Values                                                                                                           |
+| ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| `status`   | `READY` \| `WARN` \| `NOT_READY` \| `AUTH_REQUIRED` \| `BLOCKED` \| `ERROR`                                      |
+| `ready`    | `true` when `blockers` is empty and `status` is not `ERROR`                                                      |
+| `blockers` | `[{ checkId, code, message, source, severity }]`, severity: `BLOCKER` \| `AUTH_REQUIRED` \| `NOT_READY`          |
+| `warnings` | `[{ checkId, code, message, source, severity: "WARNING" }]`                                                      |
+| `effects`  | always `{ mutatesSelection: false, fallbackAttempted: false, installsAgent: false, writesConfiguration: false }` |
 
 Status precedence: `ERROR` > `BLOCKED` > `AUTH_REQUIRED` > `NOT_READY` > `WARN` > `READY`. `ready` therefore means "no blockers"; `WARN` is ready-with-warnings, and
 consumers that need strictness should read `status`.
@@ -141,15 +141,15 @@ Key semantics:
 
 ### Built-in readiness providers
 
-| Readiness id          | Agent                   | Extra notes                                                                                                             |
-| --------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `agent-readiness`     | `*` (generic default)   | provider-neutral base checks                                                                                            |
-| `cline-readiness`     | `cline`                 | handoff-first: no command required for host-agent readiness                                                             |
-| `copilot-readiness`   | `copilot`               | process-mode: requires a host command; surfaces `copilot-loader` diagnostics from detection                             |
-| `codex-readiness`     | `codex`                 | process-mode: requires a host command (`FAIF_CODEX_COMMAND` or `FAIF_HOST_AGENT_COMMAND`)                               |
-| `claude-readiness`    | `claude`                | process-mode: requires a host command (`FAIF_CLAUDE_COMMAND` or `FAIF_HOST_AGENT_COMMAND`)                              |
-| `gemini-readiness`    | `gemini`                | process-mode: requires a host command (`FAIF_GEMINI_COMMAND` or `FAIF_HOST_AGENT_COMMAND`)                              |
-| `cursor-readiness`    | `cursor`                | process-mode (`cursor-agent` CLI): requires a host command (`FAIF_CURSOR_AGENT_COMMAND` or `FAIF_HOST_AGENT_COMMAND`)   |
+| Readiness id        | Agent                 | Extra notes                                                                                                           |
+| ------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `agent-readiness`   | `*` (generic default) | provider-neutral base checks                                                                                          |
+| `cline-readiness`   | `cline`               | handoff-first: no command required for host-agent readiness                                                           |
+| `copilot-readiness` | `copilot`             | process-mode: requires a host command; surfaces `copilot-loader` diagnostics from detection                           |
+| `codex-readiness`   | `codex`               | process-mode: requires a host command (`FAIF_CODEX_COMMAND` or `FAIF_HOST_AGENT_COMMAND`)                             |
+| `claude-readiness`  | `claude`              | process-mode: requires a host command (`FAIF_CLAUDE_COMMAND` or `FAIF_HOST_AGENT_COMMAND`)                            |
+| `gemini-readiness`  | `gemini`              | process-mode: requires a host command (`FAIF_GEMINI_COMMAND` or `FAIF_HOST_AGENT_COMMAND`)                            |
+| `cursor-readiness`  | `cursor`              | process-mode (`cursor-agent` CLI): requires a host command (`FAIF_CURSOR_AGENT_COMMAND` or `FAIF_HOST_AGENT_COMMAND`) |
 
 A descriptor without an explicit `health.readinessId` resolves to `agent-readiness`, so every agent has a deterministic provider without a provider-name branch in core.
 

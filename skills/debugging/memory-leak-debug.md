@@ -3,7 +3,7 @@ name: Memory Leak Debug
 description: Diagnose frontend memory growth — heap snapshot comparison, detached nodes, listeners, timers, and subscriptions.
 tier: extended
 tags:
-  - debugging
+    - debugging
 ---
 
 # Memory Leak Debug

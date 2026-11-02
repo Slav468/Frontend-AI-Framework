@@ -2,21 +2,22 @@
 name: Security Reviewer
 description: Threat model, XSS/CSRF, auth surfaces, secret handling.
 skills:
-  - quality/security-review
-  - html/security
-  - javascript/security
-  - typescript/security
-  - api/authentication
-  - api/authorization
+    - quality/security-review
+    - html/security
+    - javascript/security
+    - typescript/security
+    - api/authentication
+    - api/authorization
 adjacent:
-  - react/jsx-security
-  - typescript/type-safe-errors
-  - api/error-normalization
+    - react/jsx-security
+    - typescript/type-safe-errors
+    - api/error-normalization
 rules:
-  - frontend/security
+    - frontend/security
 standards:
-  - security/security.md
+    - security/security.md
 ---
+
 # Frontend Security Reviewer
 
 ## Mission

@@ -5,16 +5,16 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 
 const HANDLERS = [
-	http.get('/api/user/:id', ({ params }) =>
-		HttpResponse.json({ id: params.id, name: 'Ada', email: 'ada@example.com' }),
-	),
-	http.post('/api/user', async ({ request }) => {
-		const body = (await request.json()) as { name?: string };
-		if (!body.name) {
-			return HttpResponse.json({ message: 'name is required' }, { status: 400 });
-		}
-		return HttpResponse.json({ id: 'u_1', ...body }, { status: 201 });
-	}),
+    http.get('/api/user/:id', ({ params }) =>
+        HttpResponse.json({ id: params.id, name: 'Ada', email: 'ada@example.com' }),
+    ),
+    http.post('/api/user', async ({ request }) => {
+        const body = (await request.json()) as { name?: string };
+        if (!body.name) {
+            return HttpResponse.json({ message: 'name is required' }, { status: 400 });
+        }
+        return HttpResponse.json({ id: 'u_1', ...body }, { status: 201 });
+    }),
 ];
 
 export const server = setupServer(...HANDLERS);

@@ -3,17 +3,17 @@ name: File Upload
 description: Implement uploads with progress, cancellation, retry and validation — big files, multiple files and failures are designed, not accidental.
 tier: extended
 tags:
-  - api
+    - api
 category: api
 allowed-tools: [browser-use, cline]
 composes: [rules/*/api.yml]
 requires: [rules/*/security.yml]
 anti-patterns:
-  - Do NOT upload without client-side validation — always check MIME type, extension and size before sending to server
-  - Do NOT show no feedback during upload — progress indicators are mandatory for UX
-  - Do NOT allow unlimited concurrency — cap parallel uploads to 2–3 to avoid server overload
-  - Do NOT cancel uploads without cleanup — always abort the request and notify the server via TTL
-  - Do NOT skip server-side re-validation — client checks are UX, the server is authoritative
+    - Do NOT upload without client-side validation — always check MIME type, extension and size before sending to server
+    - Do NOT show no feedback during upload — progress indicators are mandatory for UX
+    - Do NOT allow unlimited concurrency — cap parallel uploads to 2–3 to avoid server overload
+    - Do NOT cancel uploads without cleanup — always abort the request and notify the server via TTL
+    - Do NOT skip server-side re-validation — client checks are UX, the server is authoritative
 ---
 
 # File Upload

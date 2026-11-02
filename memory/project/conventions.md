@@ -6,7 +6,7 @@ priority: medium
 confidence: medium
 status: active
 tags:
-  - conventions
+    - conventions
 ---
 
 # Conventions Memory

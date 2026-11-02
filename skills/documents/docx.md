@@ -10,16 +10,16 @@ categories: [documents, automation]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-  - '**/*.{ts,tsx,jsx,js,css,scss,docx}'
+    - '**/*.{ts,tsx,jsx,js,css,scss,docx}'
 alwaysApply: false
 anti-patterns:
-  - 'Do NOT hardcode formatting — use styles and template placeholders.'
-  - 'Do NOT ignore pagination — test page breaks in generated output.'
-  - 'Do NOT skip accessibility — heading styles, alt text, table headers.'
+    - 'Do NOT hardcode formatting — use styles and template placeholders.'
+    - 'Do NOT ignore pagination — test page breaks in generated output.'
+    - 'Do NOT skip accessibility — heading styles, alt text, table headers.'
 examples:
-  - label: 'Generate contract from template'
-    input: 'Template .docx with placeholders + JSON contract data'
-    output: 'Filled .docx with proper styles, page breaks, table of contents'
+    - label: 'Generate contract from template'
+      input: 'Template .docx with placeholders + JSON contract data'
+      output: 'Filled .docx with proper styles, page breaks, table of contents'
 ---
 
 # DOCX Automation
@@ -95,8 +95,7 @@ const table = new Table({
     rows: [
         new TableRow({
             children: ['Metric', 'Value', 'Change'].map(
-                (h) =>
-                    new TableCell({ children: [new Paragraph({ text: h, bold: true })] }),
+                (h) => new TableCell({ children: [new Paragraph({ text: h, bold: true })] }),
             ),
         }),
         ...rows,

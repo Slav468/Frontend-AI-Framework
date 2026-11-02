@@ -1,112 +1,112 @@
 name: behavior
 match:
-  keywords:
-    - 'понятно'
-    - 'наверное'
-    - 'скорее всего'
-    - 'возможно'
-    - 'непонятно'
-    - 'важное'
-    - 'срочно'
-    - 'быстро'
-    - 'медленно'
-    - 'главное'
-    - 'главные моменты'
-    - 'суть'
-    - 'решение'
-    - 'решения'
-    - 'выбор'
-    - 'опция'
-    - 'вариант'
-    - 'альтернатива'
-    - 'уточнение'
-    - 'точнее'
-    - 'точнее всего'
-    - 'кратко'
-    - 'подробнее'
-    - 'пример'
-    - 'примеры'
-    - 'случай'
-    - 'случаи'
-    - 'контекст'
-    - 'фреймворк'
-    - 'библиотека'
-    - 'версия'
-    - 'обновление'
-    - 'деплой'
-    - 'выкладка'
-    - 'откат'
-    - 'ошибка'
-    - 'исправление'
-    - 'баг'
-    - 'баги'
-    - 'ошибка'
-    - 'исправление'
-    - 'тест'
-    - 'тестирование'
-    - 'проверка'
-    - 'результат'
-    - 'результаты'
-    - 'успех'
-    - 'провал'
-    - 'достижение'
-    - 'цель'
-    - 'задача'
-    - 'задачи'
-    - 'шаги'
-    - 'фаза'
-    - 'фазы'
-    - 'этап'
-    - 'этапы'
-    - 'материал'
-    - 'материалы'
-    - 'источник'
-    - 'источники'
-    - 'behave'
-    - 'process'
-    - 'plan this'
-    - 'before you start'
-    - 'over-engineer'
-    - 'keep it simple'
-    - 'test first'
-    - 'verify'
-    - 'is this correct'
-    - 'does it work'
-    - 'continue'
-    - 'resume'
-    - 'where were we'
-    - 'checkpoint'
-    - 'продолжай'
-    - 'milestone'
-    - 'break this down'
-    - 'large feature'
-    - 'ментор'
-    - 'объясни'
-    - 'пошагово'
-    - 'teach me'
-    - 'walk me through'
+    keywords:
+        - 'понятно'
+        - 'наверное'
+        - 'скорее всего'
+        - 'возможно'
+        - 'непонятно'
+        - 'важное'
+        - 'срочно'
+        - 'быстро'
+        - 'медленно'
+        - 'главное'
+        - 'главные моменты'
+        - 'суть'
+        - 'решение'
+        - 'решения'
+        - 'выбор'
+        - 'опция'
+        - 'вариант'
+        - 'альтернатива'
+        - 'уточнение'
+        - 'точнее'
+        - 'точнее всего'
+        - 'кратко'
+        - 'подробнее'
+        - 'пример'
+        - 'примеры'
+        - 'случай'
+        - 'случаи'
+        - 'контекст'
+        - 'фреймворк'
+        - 'библиотека'
+        - 'версия'
+        - 'обновление'
+        - 'деплой'
+        - 'выкладка'
+        - 'откат'
+        - 'ошибка'
+        - 'исправление'
+        - 'баг'
+        - 'баги'
+        - 'ошибка'
+        - 'исправление'
+        - 'тест'
+        - 'тестирование'
+        - 'проверка'
+        - 'результат'
+        - 'результаты'
+        - 'успех'
+        - 'провал'
+        - 'достижение'
+        - 'цель'
+        - 'задача'
+        - 'задачи'
+        - 'шаги'
+        - 'фаза'
+        - 'фазы'
+        - 'этап'
+        - 'этапы'
+        - 'материал'
+        - 'материалы'
+        - 'источник'
+        - 'источники'
+        - 'behave'
+        - 'process'
+        - 'plan this'
+        - 'before you start'
+        - 'over-engineer'
+        - 'keep it simple'
+        - 'test first'
+        - 'verify'
+        - 'is this correct'
+        - 'does it work'
+        - 'continue'
+        - 'resume'
+        - 'where were we'
+        - 'checkpoint'
+        - 'продолжай'
+        - 'milestone'
+        - 'break this down'
+        - 'large feature'
+        - 'ментор'
+        - 'объясни'
+        - 'пошагово'
+        - 'teach me'
+        - 'walk me through'
 include:
-  personas:
-    - frontend-mentor
-  workflows:
-    - development/teaching
-  policies:
-    - behavior/anti-sycophancy
-    - behavior/ask-when-blocked
-    - behavior/complexity-minimalism
-    - behavior/escape-the-loop
-    - behavior/read-context-before-work
-    - behavior/verification-before-completion
-    - behavior/workspace-cleanliness
-    - behavior/test-driven
-    - behavior/task-checkpoint
-    - behavior/incremental-delivery
-    - context/lessons-loop
-  skills:
-    - behavior/test-driven
-    - behavior/incremental-delivery
-    - behavior/review-cycle
-  commands:
-    - clarify-task
-    - mentor
-    - report-gap
+    personas:
+        - frontend-mentor
+    workflows:
+        - development/teaching
+    policies:
+        - behavior/anti-sycophancy
+        - behavior/ask-when-blocked
+        - behavior/complexity-minimalism
+        - behavior/escape-the-loop
+        - behavior/read-context-before-work
+        - behavior/verification-before-completion
+        - behavior/workspace-cleanliness
+        - behavior/test-driven
+        - behavior/task-checkpoint
+        - behavior/incremental-delivery
+        - context/lessons-loop
+    skills:
+        - behavior/test-driven
+        - behavior/incremental-delivery
+        - behavior/review-cycle
+    commands:
+        - clarify-task
+        - mentor
+        - report-gap

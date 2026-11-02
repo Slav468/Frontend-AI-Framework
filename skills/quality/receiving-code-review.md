@@ -3,9 +3,9 @@ name: Receiving Code Review
 description: Respond to code-review feedback with technical rigor — verify before implementing, ask when unclear, and push back with evidence instead of agreeing blindly.
 tier: core
 tags:
-  - review
-  - code-review
-  - collaboration
+    - review
+    - code-review
+    - collaboration
 category: quality
 ---
 

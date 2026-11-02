@@ -6,9 +6,9 @@ priority: high
 confidence: high
 status: active
 tags:
-  - lesson
-  - dev-notes
-  - gates
+    - lesson
+    - dev-notes
+    - gates
 ---
 
 # An absent check is indistinguishable from a passing one
@@ -36,7 +36,7 @@ exists to catch. The gate is only as wide as the tree it walks.
 ## What this implies
 
 - A degraded gate is not a soft failure; it can be louder than the bug it
-  guards. Check that a gate is still *doing* something, not merely passing.
+  guards. Check that a gate is still _doing_ something, not merely passing.
 - Verify the mechanism, never the status: read the step list, read the exit
   path, read what the tool actually ran.
 - When a tool's scope is the repository, anything authored outside it needs the

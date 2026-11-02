@@ -3,8 +3,8 @@ name: SEO Content Optimization
 description: Optimize page content for search engines and users — keyword targeting, content structure, E-E-A-T signals, freshness, internal linking, and content audits.
 tier: extended
 tags:
-  - seo
-  - content
+    - seo
+    - content
 ---
 
 # SEO Content Optimization
@@ -61,13 +61,15 @@ Authoritativeness, Trustworthiness), and stay fresh — otherwise it won't hold 
 ```tsx
 // Targets "how to choose running shoes" but the page is just a product list
 export default function Page() {
-  return (
-    <>
-      <h1>Buy Running Shoes</h1>
-      <p>We sell shoes. <Link href="/products">Shop now</Link></p>
-      <ProductGrid />
-    </>
-  );
+    return (
+        <>
+            <h1>Buy Running Shoes</h1>
+            <p>
+                We sell shoes. <Link href='/products'>Shop now</Link>
+            </p>
+            <ProductGrid />
+        </>
+    );
 }
 ```
 
@@ -75,21 +77,21 @@ export default function Page() {
 
 ```tsx
 export default function Page() {
-  return (
-    <>
-      <h1>How to Choose Running Shoes: A 2026 Guide</h1>
-      <p>
-        The right running shoe depends on your foot type, running surface, and
-        distance. Here's how to pick — and which models fit each case.
-      </p>
-      <h2>1. Determine your foot type</h2>
-      {/* ... content ... */}
-      <h2>2. Match shoe to surface</h2>
-      {/* ... content ... */}
-      <h2>Recommended models</h2>
-      <ProductGrid />
-    </>
-  );
+    return (
+        <>
+            <h1>How to Choose Running Shoes: A 2026 Guide</h1>
+            <p>
+                The right running shoe depends on your foot type, running surface, and distance.
+                Here's how to pick — and which models fit each case.
+            </p>
+            <h2>1. Determine your foot type</h2>
+            {/* ... content ... */}
+            <h2>2. Match shoe to surface</h2>
+            {/* ... content ... */}
+            <h2>Recommended models</h2>
+            <ProductGrid />
+        </>
+    );
 }
 ```
 

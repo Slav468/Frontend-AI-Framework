@@ -14,7 +14,7 @@ Record the canonical framework, language, styling, testing, validation, package 
 | Forms / validation | e.g. react-hook-form + zod                             | confirmed from: `package.json`                                                                 |
 | Testing            | e.g. Vitest + Testing Library + Playwright             | confirmed from: `package.json`                                                                 |
 | Package manager    | e.g. pnpm (see `package.json` if uncertain)            | confirmed from: `package.json`/lockfile                                                        |
-| Runtime / target   | Node >=22.13.0 (confirmed from: package.json engines) | confirmed from: `.nvmrc`/config                                                                |
+| Runtime / target   | Node >=22.13.0 (confirmed from: package.json engines)  | confirmed from: `.nvmrc`/config                                                                |
 | Versions policy    | follow `package.json` / pinned by user / latest stable | provided by user; default: follow `package.json` (`rules/general/tech-versions.md`)            |
 | Auth               | e.g. NextAuth / custom JWT                             | confirmed from: config/usage; else needs human                                                 |
 

@@ -3,24 +3,24 @@ name: Handoff
 description: Documents and manages task handoffs between AI agents or between human and AI. Ensures context, goals, and requirements are clearly transferred so work can continue seamlessly.
 tier: core
 tags:
-  - handoff
-  - delegation
-  - context-transfer
+    - handoff
+    - delegation
+    - context-transfer
 category: context
 allowed-tools: [browser-use, cline]
 composes: [rules/*/general.yml]
 requires: [rules/*/markdown.yml]
 globs:
-  - '**/*.{md,txt}'
+    - '**/*.{md,txt}'
 alwaysApply: false
 anti-patterns:
-  - 'Do NOT skip blockers — unresolved issues block the next agent.'
-  - 'Do NOT omit decisions — rationale prevents rework.'
-  - 'Do NOT hand off without next steps — leaves the receiver stuck.'
+    - 'Do NOT skip blockers — unresolved issues block the next agent.'
+    - 'Do NOT omit decisions — rationale prevents rework.'
+    - 'Do NOT hand off without next steps — leaves the receiver stuck.'
 examples:
-  - label: 'Handoff from Agent A to Agent B'
-    input: '3/5 pages implemented, auth integration pending'
-    output: 'Handoff doc: progress, blockers (auth), decision (JWT per ADR-003), next steps, references'
+    - label: 'Handoff from Agent A to Agent B'
+      input: '3/5 pages implemented, auth integration pending'
+      output: 'Handoff doc: progress, blockers (auth), decision (JWT per ADR-003), next steps, references'
 ---
 
 # Handoff

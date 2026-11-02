@@ -3,28 +3,28 @@ name: ai-seo
 description: Optimize content for AI search engines (AEO, GEO, LLMO) — featured snippets, AI Overviews, and LLM citations. Make content machine-readable and citation-worthy.
 tier: extended
 tags:
-  - seo
-  - ai-seo
-  - aeo
-  - geo
-  - llmo
-  - ai-search
+    - seo
+    - ai-seo
+    - aeo
+    - geo
+    - llmo
+    - ai-search
 category: seo
 allowed-tools: [browser-use, cline]
 composes: [rules/*/general.yml]
 requires: [rules/*/markdown.yml]
 globs:
-  - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx,html}'
+    - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx,html}'
 alwaysApply: false
 anti-patterns:
-  - 'Do NOT optimize only for Google — AI search uses different ranking signals.'
-  - 'Do NOT ignore structured data — AI engines rely on schema for understanding.'
-  - 'Do NOT write fluff — AI citations favor concise, factual, well-sourced content.'
-  - 'Do NOT skip author/entity signals — AI search values authority and provenance.'
+    - 'Do NOT optimize only for Google — AI search uses different ranking signals.'
+    - 'Do NOT ignore structured data — AI engines rely on schema for understanding.'
+    - 'Do NOT write fluff — AI citations favor concise, factual, well-sourced content.'
+    - 'Do NOT skip author/entity signals — AI search values authority and provenance.'
 examples:
-  - label: 'Featured snippet optimization'
-    input: 'How do I implement dark mode in React?'
-    output: 'Rewrote answer with clear H2 question, 40-60 word direct answer, code example, and schema markup — captured featured snippet position 0'
+    - label: 'Featured snippet optimization'
+      input: 'How do I implement dark mode in React?'
+      output: 'Rewrote answer with clear H2 question, 40-60 word direct answer, code example, and schema markup — captured featured snippet position 0'
 ---
 
 # AI SEO (AEO / GEO / LLMO)

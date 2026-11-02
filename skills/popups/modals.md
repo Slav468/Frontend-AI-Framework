@@ -3,18 +3,18 @@ name: Popups & Modals
 description: Building accessible popup, modal, and overlay components for frontend applications. Covers keyboard navigation, focus trapping, ARIA patterns, and responsive behavior.
 tier: extended
 tags:
-  - popup
-  - modal
-  - overlay
-  - accessibility
-  - a11y
+    - popup
+    - modal
+    - overlay
+    - accessibility
+    - a11y
 category: interaction
 composes: [rules/*/a11y.yml]
 requires: [rules/*/keyboard.yml]
 anti-patterns:
-  - 'Do NOT trap focus without a way to escape (ESC key).'
-  - 'Do NOT modals without proper ARIA roles and labels.'
-  - 'Do NOT open multiple modals simultaneously without clear dismissal.'
+    - 'Do NOT trap focus without a way to escape (ESC key).'
+    - 'Do NOT modals without proper ARIA roles and labels.'
+    - 'Do NOT open multiple modals simultaneously without clear dismissal.'
 ---
 
 # Popups & Modals
@@ -40,11 +40,11 @@ Use for critical actions that need user confirmation:
 
 ```html
 <Modal>
-  <ModalTitle>Delete item?</ModalTitle>
-  <ModalActions>
-    <button>Cancel</button>
-    <button destructive>Delete</button>
-  </ModalActions>
+    <ModalTitle>Delete item?</ModalTitle>
+    <ModalActions>
+        <button>Cancel</button>
+        <button destructive>Delete</button>
+    </ModalActions>
 </Modal>
 ```
 
@@ -54,10 +54,13 @@ Use for displaying images, forms, or additional content:
 
 ```html
 <Modal>
-  <ModalCloseButton />
-  <ModalContent>
-    <img src="image.jpg" alt="Description" />
-  </ModalContent>
+    <ModalCloseButton />
+    <ModalContent>
+        <img
+            src="image.jpg"
+            alt="Description"
+        />
+    </ModalContent>
 </Modal>
 ```
 
@@ -67,11 +70,11 @@ Use for inline editing or new item creation:
 
 ```html
 <Modal>
-  <form>
-    <input placeholder="Name" />
-    <textarea placeholder="Description" />
-    <button type="submit">Save</button>
-  </form>
+    <form>
+        <input placeholder="Name" />
+        <textarea placeholder="Description" />
+        <button type="submit">Save</button>
+    </form>
 </Modal>
 ```
 

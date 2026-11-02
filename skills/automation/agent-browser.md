@@ -6,25 +6,25 @@ source: browser-use/browser-use
 license: unknown - verify
 modified: 2026-10-31
 tags:
-  - automation
-  - browser
-  - agent
-  - testing
+    - automation
+    - browser
+    - agent
+    - testing
 category: automation
 allowed-tools: [browser-use, cline]
 composes: [rules/*/testing.yml]
 requires: [rules/*/general.yml]
 globs:
-  - '**/*.{ts,tsx,jsx,js,css,scss}'
+    - '**/*.{ts,tsx,jsx,js,css,scss}'
 alwaysApply: false
 anti-patterns:
-  - 'Do NOT run browser actions without an AbortController to ensure clean teardown.'
-  - 'Do NOT mix imperative and declarative browser control in the same scope.'
-  - 'Do NOT ignore wait conditions — actions must be verifiable before proceeding.'
+    - 'Do NOT run browser actions without an AbortController to ensure clean teardown.'
+    - 'Do NOT mix imperative and declarative browser control in the same scope.'
+    - 'Do NOT ignore wait conditions — actions must be verifiable before proceeding.'
 examples:
-  - label: 'Load a page and take a screenshot'
-    input: 'about:blank'
-    output: 'await page.goto("about:blank"); await page.screenshot({ path: "screenshot.png" })'
+    - label: 'Load a page and take a screenshot'
+      input: 'about:blank'
+      output: 'await page.goto("about:blank"); await page.screenshot({ path: "screenshot.png" })'
 ---
 
 # Agent Browser

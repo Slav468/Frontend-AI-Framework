@@ -1,11 +1,12 @@
 ---
 name: React Performance
-description: Optimize React with the compiler in mind — measure first, let the React Compiler auto-memoize, reach for manual memoization, virtualization and
-  code-splitting only where a profiler receipt proves they earn their keep.
+description:
+    Optimize React with the compiler in mind — measure first, let the React Compiler auto-memoize, reach for manual memoization, virtualization and
+    code-splitting only where a profiler receipt proves they earn their keep.
 tier: extended
 tags:
-  - react
-  - performance
+    - react
+    - performance
 ---
 
 # React Performance
@@ -23,8 +24,8 @@ before/after measurement, and none contradicts what the compiler already does.
 
 1. **Profile before touching code**: React DevTools Profiler (record the
    interaction) or `performance` marks; read render counts and durations.
-   Classify what the number says — *too often* (unstable inputs, over-broad
-   subscriptions), *too expensive* (heavy work in render), *too much at once*
+   Classify what the number says — _too often_ (unstable inputs, over-broad
+   subscriptions), _too expensive_ (heavy work in render), _too much at once_
    (giant lists/trees). Different cause, different fix
    (`skills/react/optimize-rendering.md` has the full method).
 2. **Let the React Compiler own memoization**: with the compiler engaged

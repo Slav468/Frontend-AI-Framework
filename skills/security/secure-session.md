@@ -3,10 +3,10 @@ name: Secure Session Management
 description: Harden cookie-based sessions — HttpOnly, Secure, SameSite, __Host- prefixes, short lifetimes, rotation, and invalidation.
 tier: extended
 tags:
-  - security
-  - session
-  - cookies
-  - auth
+    - security
+    - session
+    - cookies
+    - auth
 ---
 
 # Secure Session Management
@@ -53,19 +53,19 @@ res.setHeader('Set-Cookie', cookie);
 
 // Refresh rotation: issue new token + new refresh cookie, invalidate old
 async function refresh(refreshToken: string) {
-  const existing = await redis.get(`refresh:${refreshToken}`);
-  if (!existing) {
-    // Reuse detected — possible theft
+    const existing = await redis.get(`refresh:${refreshToken}`);
+    if (!existing) {
+        // Reuse detected — possible theft
+        await redis.del(`refresh:${refreshToken}`);
+        await revokeAllSessions(existing?.userId);
+        throw new Error('Invalid refresh token');
+    }
+
+    const newRefresh = crypto.randomBytes(32).toString('hex');
+    await redis.setex(`refresh:${newRefresh}`, 60 * 60 * 24 * 7, existing.userId);
     await redis.del(`refresh:${refreshToken}`);
-    await revokeAllSessions(existing?.userId);
-    throw new Error('Invalid refresh token');
-  }
 
-  const newRefresh = crypto.randomBytes(32).toString('hex');
-  await redis.setex(`refresh:${newRefresh}`, 60 * 60 * 24 * 7, existing.userId);
-  await redis.del(`refresh:${refreshToken}`);
-
-  return { accessToken: signAccessToken(existing.userId), refreshToken: newRefresh };
+    return { accessToken: signAccessToken(existing.userId), refreshToken: newRefresh };
 }
 ```
 

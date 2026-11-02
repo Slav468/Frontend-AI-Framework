@@ -10,14 +10,14 @@ project's actual stack from `context/stack.md`.
 
 ## Files (read in order)
 
-| File | Layer | What it demonstrates |
-| --- | --- | --- |
-| [`schema.ts`](./schema.ts) | contract | zod schemas + inferred types |
-| [`api/cart-service.ts`](./api/cart-service.ts) | service | one request core, typed errors, timeout+cancellation wiring |
-| [`hooks/use-cart.tsx`](./hooks/use-cart.tsx) | data/context | read-heavy/write-rare context provider over a query |
-| [`components/cart-summary.tsx`](./components/cart-summary.tsx) | UI | loading / error / empty-with-next-action / items+total |
-| [`components/product-catalog.tsx`](./components/product-catalog.tsx) | UI | catalog states; optimistic add-to-cart writing the cart cache |
-| [`components/catalog.test.tsx`](./components/catalog.test.tsx) | tests | empty state; optimistic add + reconcile from response |
+| File                                                                 | Layer        | What it demonstrates                                          |
+| -------------------------------------------------------------------- | ------------ | ------------------------------------------------------------- |
+| [`schema.ts`](./schema.ts)                                           | contract     | zod schemas + inferred types                                  |
+| [`api/cart-service.ts`](./api/cart-service.ts)                       | service      | one request core, typed errors, timeout+cancellation wiring   |
+| [`hooks/use-cart.tsx`](./hooks/use-cart.tsx)                         | data/context | read-heavy/write-rare context provider over a query           |
+| [`components/cart-summary.tsx`](./components/cart-summary.tsx)       | UI           | loading / error / empty-with-next-action / items+total        |
+| [`components/product-catalog.tsx`](./components/product-catalog.tsx) | UI           | catalog states; optimistic add-to-cart writing the cart cache |
+| [`components/catalog.test.tsx`](./components/catalog.test.tsx)       | tests        | empty state; optimistic add + reconcile from response         |
 
 ## The rules this feature obeys (trace them)
 

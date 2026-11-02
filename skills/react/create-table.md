@@ -29,7 +29,7 @@ scope now, build the states, and keep row identity airtight.
 3. **States per table**: loading (skeleton rows matching layout), empty
    (differentiated: no data vs no results for filters — with a "clear
    filters" action), error (retry), and the happy path.
-4. **Selection semantics decided**: `header checkbox` = all *filtered* rows
+4. **Selection semantics decided**: `header checkbox` = all _filtered_ rows
    or all pages? Selection survives refetch/sort or resets? Both are valid —
    pick and make it observable.
 5. **Scale**: sorting/filtering client-side only under a threshold (a few

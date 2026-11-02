@@ -3,7 +3,7 @@ name: Context Synchronization
 description: Keep project context (stack, decisions, conventions) current — update when stack changes, decisions are made, or conventions drift.
 tier: core
 tags:
-  - context
+    - context
 ---
 
 # Context Synchronization
@@ -63,10 +63,10 @@ When you change something, update the context **in the same PR**:
 ```json
 // package.json
 {
-  "scripts": {
-    "context:check": "node scripts/context-drift-check.js",
-    "context:update": "node scripts/context-update.js"
-  }
+    "scripts": {
+        "context:check": "node scripts/context-drift-check.js",
+        "context:update": "node scripts/context-update.js"
+    }
 }
 ```
 

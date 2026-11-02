@@ -1,21 +1,21 @@
 {
-	"version": 1,
-	"engine": "experiment-execution-evidence-v2.18",
-	"root": ".faif/experiments",
-	"executionFile": "execution.jsonl",
-	"maxRecords": 1000,
-	"maxProfiles": 8,
-	"allowedOutcomes": ["PASS", "FAIL", "INCONCLUSIVE"],
-	"requiredFields": [
-		"experimentId",
-		"task",
-		"variant",
-		"outcome",
-		"runId",
-		"repositoryStateHash",
-		"environmentId",
-		"commandFingerprint",
-		"inputFingerprint"
-	],
-	"causalClaimPolicy": "never-infer-causality-from-execution-records"
+    "version": 1,
+    "engine": "experiment-execution-evidence-v2.18",
+    "root": ".faif/experiments",
+    "executionFile": "execution.jsonl",
+    "maxRecords": 1000,
+    "maxProfiles": 8,
+    "allowedOutcomes": ["PASS", "FAIL", "INCONCLUSIVE"],
+    "requiredFields": [
+        "experimentId",
+        "task",
+        "variant",
+        "outcome",
+        "runId",
+        "repositoryStateHash",
+        "environmentId",
+        "commandFingerprint",
+        "inputFingerprint"
+    ],
+    "causalClaimPolicy": "never-infer-causality-from-execution-records"
 }

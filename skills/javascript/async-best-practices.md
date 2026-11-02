@@ -3,7 +3,7 @@ name: Async Best Practices
 description: Patterns for predictable, cancellable async code — AbortController scoping, throttling vs debouncing, parallel vs sequential execution, race-free state updates.
 tier: core
 tags:
-  - javascript
+    - javascript
 ---
 
 # Async Best Practices
@@ -30,11 +30,11 @@ path, and only go sequential when there is a real ordering constraint.
 const controller = new AbortController();
 
 fetch('/api/data', { signal: controller.signal })
-  .then(handleResponse)
-  .catch((error) => {
-    if (error.name === 'AbortError') return; // expected cancellation
-    throw error;
-  });
+    .then(handleResponse)
+    .catch((error) => {
+        if (error.name === 'AbortError') return; // expected cancellation
+        throw error;
+    });
 
 // Teardown: controller.abort() — kills request + listeners wired to the signal
 ```

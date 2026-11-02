@@ -2,7 +2,7 @@
 name: Scss Architecture
 description: Organize SCSS with 7-1 structure and modern @use/@forward modules — no deprecated @import, abstracts produce no CSS, components stay context-free.
 tags:
-  - scss
+    - scss
 tier: extended
 ---
 

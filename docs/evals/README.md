@@ -168,26 +168,26 @@ EVAL-11/12/13 прогнаны с
 
 ```json
 {
-  "ok": false,
-  "threshold": 0.8,
-  "failures": [
-    {
-      "gate": "staleness",
-      "kind": "stale-or-unverified",
-      "evals": ["EVAL-01", "EVAL-02"],
-      "stdout": "...",
-      "stderr": "..."
-    },
-    {
-      "gate": "score",
-      "eval": "EVAL-07",
-      "file": "EVAL-07-2026-10-12.md",
-      "score": "5/6",
-      "threshold": "80%",
-      "kind": "below-threshold"
-    }
-  ],
-  "notes": ["EVAL-01: 7/7 above 80% (EVAL-01-2026-10-12.md)"]
+    "ok": false,
+    "threshold": 0.8,
+    "failures": [
+        {
+            "gate": "staleness",
+            "kind": "stale-or-unverified",
+            "evals": ["EVAL-01", "EVAL-02"],
+            "stdout": "...",
+            "stderr": "..."
+        },
+        {
+            "gate": "score",
+            "eval": "EVAL-07",
+            "file": "EVAL-07-2026-10-12.md",
+            "score": "5/6",
+            "threshold": "80%",
+            "kind": "below-threshold"
+        }
+    ],
+    "notes": ["EVAL-01: 7/7 above 80% (EVAL-01-2026-10-12.md)"]
 }
 ```
 

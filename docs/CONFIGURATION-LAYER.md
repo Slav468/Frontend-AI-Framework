@@ -37,13 +37,13 @@ Agent Adapter                       scripts/config-adapter-*.js -> native format
 Cline / Copilot / Codex / Cursor / Gemini / ...
 ```
 
-| Layer | Scope | Location | Example |
-| --- | --- | --- | --- |
-| Framework Global | every agent, every project | `config/agents/global.config.json` (this repo) | baseline rules, safety policies, verification defaults |
-| Agent Global | one agent, every project | `config/agents/<agentId>.config.json` (this repo) | Cline defaults to `handoff` execution mode |
-| Project | every agent, one project | `<project>/.faif/config/project.config.json` | this project's architecture conventions |
-| Project + Agent | one agent, one project | `<project>/.faif/config/agents/<agentId>.config.json` | extra Copilot-only rules for this project |
-| Task / Runtime | one invocation | `task.config` passed to `resolve()` | a one-off override for a single run |
+| Layer            | Scope                      | Location                                              | Example                                                |
+| ---------------- | -------------------------- | ----------------------------------------------------- | ------------------------------------------------------ |
+| Framework Global | every agent, every project | `config/agents/global.config.json` (this repo)        | baseline rules, safety policies, verification defaults |
+| Agent Global     | one agent, every project   | `config/agents/<agentId>.config.json` (this repo)     | Cline defaults to `handoff` execution mode             |
+| Project          | every agent, one project   | `<project>/.faif/config/project.config.json`          | this project's architecture conventions                |
+| Project + Agent  | one agent, one project     | `<project>/.faif/config/agents/<agentId>.config.json` | extra Copilot-only rules for this project              |
+| Task / Runtime   | one invocation             | `task.config` passed to `resolve()`                   | a one-off override for a single run                    |
 
 A missing layer is not an error: it resolves to an empty, `present: false` layer. A layer that exists but is not valid JSON, or is not a JSON object, is reported as an
 error and contributes nothing to the merge — ConfigResolver never guesses at a malformed layer's intent.
@@ -79,14 +79,14 @@ A configuration layer file is a JSON object. The fields FAIF's own tooling under
 
 ```json
 {
-  "rules": [{ "id": "rules/security" }],
-  "skills": [{ "id": "skills/testing/unit" }],
-  "workflows": [{ "id": "workflows/development/create-feature" }],
-  "policies": [{ "id": "policies/security/security-policy" }],
-  "commands": [{ "id": "commands/create-component" }],
-  "verification": { "requireBeforeCompletion": true },
-  "agentSettings": { "defaultExecutionMode": "handoff" },
-  "runtimeSettings": { "maxReworkAttempts": 2 }
+    "rules": [{ "id": "rules/security" }],
+    "skills": [{ "id": "skills/testing/unit" }],
+    "workflows": [{ "id": "workflows/development/create-feature" }],
+    "policies": [{ "id": "policies/security/security-policy" }],
+    "commands": [{ "id": "commands/create-component" }],
+    "verification": { "requireBeforeCompletion": true },
+    "agentSettings": { "defaultExecutionMode": "handoff" },
+    "runtimeSettings": { "maxReworkAttempts": 2 }
 }
 ```
 
@@ -98,7 +98,7 @@ project or a future adapter to introduce its own fields without a ConfigResolver
 `scripts/config-resolver.js` exports:
 
 ```js
-const resolver = require("./scripts/config-resolver");
+const resolver = require('./scripts/config-resolver');
 const result = resolver.resolve({ project, agentId, task, frameworkRoot });
 ```
 
@@ -106,14 +106,17 @@ const result = resolver.resolve({ project, agentId, task, frameworkRoot });
 
 ```json
 {
-  "configLayerVersion": 1,
-  "project": "...",
-  "agentId": "cline",
-  "layers": [{ "layer": "framework", "path": "...", "present": true, "valid": true, "errors": [] }, "..."],
-  "effective": { "...": "..." },
-  "provenance": { "rules": ["framework", "project"] },
-  "errors": [],
-  "status": "OK"
+    "configLayerVersion": 1,
+    "project": "...",
+    "agentId": "cline",
+    "layers": [
+        { "layer": "framework", "path": "...", "present": true, "valid": true, "errors": [] },
+        "..."
+    ],
+    "effective": { "...": "..." },
+    "provenance": { "rules": ["framework", "project"] },
+    "errors": [],
+    "status": "OK"
 }
 ```
 
@@ -145,8 +148,8 @@ the `configuration` check's `PASS` / `WARN` / `FAIL` outcome.
 A Config Adapter turns the canonical `effective` configuration into one agent's native files. It never touches the filesystem itself:
 
 ```js
-const configAdapters = require("./scripts/config-adapter-registry");
-const adapter = configAdapters.createRegistry().resolve("cline");
+const configAdapters = require('./scripts/config-adapter-registry');
+const adapter = configAdapters.createRegistry().resolve('cline');
 const native = adapter.toNative(effectiveConfig);
 // native = { targetDir: ".cline", files: [{ relativePath, content }, ...] }
 ```
@@ -155,14 +158,14 @@ const native = adapter.toNative(effectiveConfig);
 file plus a settings file in one directory". Built-in instances (`scripts/config-adapter-registry.js`) exist for every agent this framework knows about, using the same
 native directories already established by `scripts/agent-paths.js`:
 
-| Agent | Native directory | Rules file | Settings file |
-| --- | --- | --- | --- |
-| `cline` | `.cline` | `faif.rules.md` | `faif.settings.json` |
-| `copilot` | `.github` | `copilot-instructions.md` | *(none — see below)* |
-| `codex` | `.agents/framework` | `faif.rules.md` | `faif.settings.json` |
-| `cursor` | `.cursor` | `faif.rules.md` | `faif.settings.json` |
-| `gemini` | `.gemini/framework` | `faif.rules.md` | `faif.settings.json` |
-| `claude` | `.claude` | `faif.rules.md` | `faif.settings.json` |
+| Agent     | Native directory    | Rules file                | Settings file        |
+| --------- | ------------------- | ------------------------- | -------------------- |
+| `cline`   | `.cline`            | `faif.rules.md`           | `faif.settings.json` |
+| `copilot` | `.github`           | `copilot-instructions.md` | _(none — see below)_ |
+| `codex`   | `.agents/framework` | `faif.rules.md`           | `faif.settings.json` |
+| `cursor`  | `.cursor`           | `faif.rules.md`           | `faif.settings.json` |
+| `gemini`  | `.gemini/framework` | `faif.rules.md`           | `faif.settings.json` |
+| `claude`  | `.claude`           | `faif.rules.md`           | `faif.settings.json` |
 
 **Copilot has no settings file in its contract.** It therefore uses a dedicated adapter (`scripts/config-adapter-copilot.js`) that emits only
 `.github/copilot-instructions.md` — the single file Copilot actually auto-loads. This entry previously declared a `faif.copilot.settings.json` file; no such mechanism
@@ -191,8 +194,8 @@ Create `.faif/config/project.config.json` in the consuming project:
 
 ```json
 {
-  "rules": [{ "id": "rules/architecture" }],
-  "verification": { "requireBeforeCompletion": true }
+    "rules": [{ "id": "rules/architecture" }],
+    "verification": { "requireBeforeCompletion": true }
 }
 ```
 
@@ -204,8 +207,8 @@ Create `.faif/config/agents/<agentId>.config.json`, for example `.faif/config/ag
 
 ```json
 {
-  "skills": [{ "id": "skills/react/hooks" }],
-  "agentSettings": { "defaultExecutionMode": "process" }
+    "skills": [{ "id": "skills/react/hooks" }],
+    "agentSettings": { "defaultExecutionMode": "process" }
 }
 ```
 
@@ -215,20 +218,20 @@ Once this file exists, `scripts/agent-config-probe.js` reports this agent's `con
 
 1. Add `config/agents/<agentId>.config.json` in this repo (Agent Global Configuration) — even an empty `{}` is valid; it documents that the layer exists.
 2. Register a Config Adapter in `scripts/config-adapter-registry.js`, reusing `createGenericConfigAdapter` unless the agent's native format needs a structurally different
-  renderer (in which case implement the same `{ contractVersion, agentId, nativeConfigDir, toNative(effectiveConfig) }` shape by hand).
+   renderer (in which case implement the same `{ contractVersion, agentId, nativeConfigDir, toNative(effectiveConfig) }` shape by hand).
 3. For real execution (not just configuration sync), also implement an Execution Adapter (`docs/AGENT-ADAPTER-CONTRACT.md`) and a detector, and register them in
-  `scripts/agent-adapter-registry.js` / `scripts/agent-detector-registry.js`. None of this requires a change to `scripts/agent-readiness-contract.js`,
-  `scripts/config-resolver.js` or any other Core Runtime module — the whole point of the layer is that adding an agent is additive.
+   `scripts/agent-adapter-registry.js` / `scripts/agent-detector-registry.js`. None of this requires a change to `scripts/agent-readiness-contract.js`,
+   `scripts/config-resolver.js` or any other Core Runtime module — the whole point of the layer is that adding an agent is additive.
 
 ## Wiring into the Task Runtime
 
 `scripts/runtime.js` resolves the selected agent's Effective Configuration right after agent selection, additively:
 
 ```js
-state.configuration = require("./config-resolver").resolve({
-  project: root,
-  agentId: selection.selected.id,
-  task: { config: opts.taskConfig || null },
+state.configuration = require('./config-resolver').resolve({
+    project: root,
+    agentId: selection.selected.id,
+    task: { config: opts.taskConfig || null },
 });
 ```
 

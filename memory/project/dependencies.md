@@ -6,7 +6,7 @@ priority: high
 confidence: high
 status: active
 tags:
-  - dependencies
+    - dependencies
 ---
 
 # Dependency Memory

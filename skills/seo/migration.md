@@ -1,18 +1,19 @@
 ---
 name: SEO Migration & Redesign
 description: >-
-  Preserve search visibility during a site migration, redesign, or URL restructure
-  — URL mapping, 301 redirects, sitemap updates, and post-migration monitoring.
+    Preserve search visibility during a site migration, redesign, or URL restructure
+    — URL mapping, 301 redirects, sitemap updates, and post-migration monitoring.
 tags:
-  - seo
-  - migration
+    - seo
+    - migration
 tier: extended
 ---
+
 # SEO Migration & Redesign
 
 Technical SEO gets a page crawled; a migration done wrong gets it de-indexed.
 Changing URLs, domains, or platforms without a redirect map throws away ranking
-signals and sends users to 404s. The redirect map is built *before* any change
+signals and sends users to 404s. The redirect map is built _before_ any change
 goes live, not after traffic drops.
 
 ## When To Use

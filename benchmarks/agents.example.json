@@ -1,13 +1,13 @@
 {
-	"schemaVersion": 1,
-	"description": "Command profiles for real baseline-vs-FAIF benchmark runs. Copy to agents.json and replace commands with the exact coding-agent invocation used in the environment.",
-	"repetitions": 3,
-	"agents": {
-		"baseline": {
-			"command": "YOUR_BASELINE_AGENT_COMMAND --task {task} --project {project}"
-		},
-		"faif": {
-			"command": "YOUR_FAIF_AGENT_COMMAND --task {task} --project {project}"
-		}
-	}
+    "schemaVersion": 1,
+    "description": "Command profiles for real baseline-vs-FAIF benchmark runs. Copy to agents.json and replace commands with the exact coding-agent invocation used in the environment.",
+    "repetitions": 3,
+    "agents": {
+        "baseline": {
+            "command": "YOUR_BASELINE_AGENT_COMMAND --task {task} --project {project}"
+        },
+        "faif": {
+            "command": "YOUR_FAIF_AGENT_COMMAND --task {task} --project {project}"
+        }
+    }
 }

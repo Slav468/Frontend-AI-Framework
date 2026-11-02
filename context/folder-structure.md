@@ -24,4 +24,5 @@ Document the actual repository structure and responsibility of each major direct
 - Policies: `policies/architecture/architecture-policy.md`
 
 ---
+
 > Sourcing: confirmed from the actual directory tree; note deviations from template.

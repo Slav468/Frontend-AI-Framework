@@ -1,7 +1,7 @@
 ---
 name: Bug report
 about: Report a defect in the framework (scripts, content, install, CI).
-title: "[bug] "
+title: '[bug] '
 labels: bug
 ---
 

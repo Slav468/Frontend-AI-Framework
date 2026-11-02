@@ -39,7 +39,7 @@ analysis-paralysis or needless interrogation.
 - Activated at task start via `/clarify-task`.
 - Applies to all non-trivial tasks (feature, refactor, fix, review, docs).
 - Works with `context-truthfulness` — answers are recorded only if confirmed.
-- At task *start*, a reasonable default may be confirmed rather than interrogated
+- At task _start_, a reasonable default may be confirmed rather than interrogated
   (rule 4). That release does **not** extend to a blocking unknown rising
-  *during* execution — there the agent must stop and ask per
+  _during_ execution — there the agent must stop and ask per
   `policies/behavior/ask-when-blocked.md`.

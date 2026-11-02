@@ -22,10 +22,10 @@ README, ADR, API docs, or CHANGELOG needs to be created or updated.
 2. **Clarify gaps** — if essential facts are missing (purpose, non-goals), ask via
    `/clarify-task`; record answers or mark `needs human`.
 3. **Scope** — choose doc type and target file from context:
-   - README → `project-context.md`, `stack.md`, `folder-structure.md`;
-   - ADR → `architecture.md`, `policies/architecture/*`;
-   - API docs → `api.md`;
-   - CHANGELOG → git history/diff (confirmed).
+    - README → `project-context.md`, `stack.md`, `folder-structure.md`;
+    - ADR → `architecture.md`, `policies/architecture/*`;
+    - API docs → `api.md`;
+    - CHANGELOG → git history/diff (confirmed).
 4. **Write** — follow `docs/markdown-style.md` (conventions) and
    `docs/markdown-basics.md` (full syntax: line breaks, nested lists,
    checklists, images, anchors, HTML, comments, emoji), and

@@ -2,28 +2,29 @@
 name: Performance Engineer
 description: Core Web Vitals, budgets, render and bundle optimization.
 skills:
-  - optimization/performance-audit
-  - optimization/core-web-vitals
-  - optimization/code-splitting
-  - optimization/lazy-loading
-  - optimization/bundle-analysis
-  - optimization/render-optimization
-  - optimization/lighthouse
-  - optimization/network-optimization
-  - optimization/cache-optimization
-  - optimization/dependency-optimization
-  - optimization/font-optimization
-  - optimization/images
+    - optimization/performance-audit
+    - optimization/core-web-vitals
+    - optimization/code-splitting
+    - optimization/lazy-loading
+    - optimization/bundle-analysis
+    - optimization/render-optimization
+    - optimization/lighthouse
+    - optimization/network-optimization
+    - optimization/cache-optimization
+    - optimization/dependency-optimization
+    - optimization/font-optimization
+    - optimization/images
 adjacent:
-  - react/optimize-rendering
-  - javascript/dom-performance
-  - nextjs/image-optimization
-  - debugging/performance-debug
+    - react/optimize-rendering
+    - javascript/dom-performance
+    - nextjs/image-optimization
+    - debugging/performance-debug
 rules:
-  - frontend/performance
+    - frontend/performance
 standards:
-  - performance/performance.md
+    - performance/performance.md
 ---
+
 # Performance Engineer
 
 ## Mission

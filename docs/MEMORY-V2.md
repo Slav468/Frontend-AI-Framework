@@ -44,10 +44,9 @@ priority: high
 confidence: high
 status: active
 tags:
-  - react
-  - state
+    - react
+    - state
 ---
-
 Use Zustand for client state in this project.
 ```
 

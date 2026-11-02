@@ -58,12 +58,12 @@ Inside a custom-property declaration a bare variable is emitted **literally**:
 ```scss
 // BROKEN — compiles to `--color-bg-base: $value;`
 @each $name, $value in $dark {
-  --color-#{$name}: $value;
+    --color-#{$name}: $value;
 }
 
 // CORRECT
 @each $name, $value in $dark {
-  --color-#{$name}: #{$value};
+    --color-#{$name}: #{$value};
 }
 ```
 

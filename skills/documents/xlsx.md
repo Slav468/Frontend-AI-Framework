@@ -10,16 +10,16 @@ categories: [documents, automation, data]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-  - '**/*.{ts,tsx,jsx,js,css,scss,xlsx,csv}'
+    - '**/*.{ts,tsx,jsx,js,css,scss,xlsx,csv}'
 alwaysApply: false
 anti-patterns:
-  - "Do NOT use Excel as a database — it's not ACID compliant."
-  - 'Do NOT hardcode cell references — use named ranges or structured tables.'
-  - 'Do NOT ignore number formatting — locale affects display.'
+    - "Do NOT use Excel as a database — it's not ACID compliant."
+    - 'Do NOT hardcode cell references — use named ranges or structured tables.'
+    - 'Do NOT ignore number formatting — locale affects display.'
 examples:
-  - label: 'Generate monthly sales report'
-    input: 'Sales data array + template with formulas and charts'
-    output: 'Formatted .xlsx with pivot tables, charts, conditional formatting'
+    - label: 'Generate monthly sales report'
+      input: 'Sales data array + template with formulas and charts'
+      output: 'Formatted .xlsx with pivot tables, charts, conditional formatting'
 ---
 
 # XLSX Automation
@@ -207,8 +207,7 @@ await wb.csv.writeFile('output.csv');
 // XLSX → JSON
 const data = [];
 ws.eachRow((row, rowNum) => {
-    if (rowNum > 1)
-        data.push({ id: row.getCell(1).value, name: row.getCell(2).value });
+    if (rowNum > 1) data.push({ id: row.getCell(1).value, name: row.getCell(2).value });
 });
 ```
 

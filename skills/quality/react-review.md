@@ -3,8 +3,8 @@ name: React Review
 description: Review React changes for correctness bugs hooks/rules/state — the class of issues that compiles fine and breaks in the browser.
 tier: extended
 tags:
-  - quality
-  - react
+    - quality
+    - react
 ---
 
 # React Review

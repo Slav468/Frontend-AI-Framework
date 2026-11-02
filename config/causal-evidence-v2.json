@@ -1,12 +1,12 @@
 {
-	"version": 1,
-	"engine": "causal-evidence-v2.15",
-	"root": ".faif/causal-evidence",
-	"graphFile": "graph.json",
-	"maxNodes": 1000,
-	"maxEdges": 2500,
-	"eventLimit": 500,
-	"minEffectivenessObservations": 3,
-	"causalLabels": ["observed", "associated", "unresolved"],
-	"nodeTypes": ["task", "change", "validation", "regression", "test", "prevention"]
+    "version": 1,
+    "engine": "causal-evidence-v2.15",
+    "root": ".faif/causal-evidence",
+    "graphFile": "graph.json",
+    "maxNodes": 1000,
+    "maxEdges": 2500,
+    "eventLimit": 500,
+    "minEffectivenessObservations": 3,
+    "causalLabels": ["observed", "associated", "unresolved"],
+    "nodeTypes": ["task", "change", "validation", "regression", "test", "prevention"]
 }

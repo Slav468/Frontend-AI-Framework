@@ -2,7 +2,7 @@
 name: Create Client Component
 description: Build a Next.js client component with the smallest possible client boundary — interactivity isolated in leaves, server data passed as serializable props.
 tags:
-  - nextjs
+    - nextjs
 tier: extended
 ---
 

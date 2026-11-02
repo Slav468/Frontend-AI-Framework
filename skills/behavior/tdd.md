@@ -10,16 +10,16 @@ categories: [behavior, testing, development]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-  - '**/*.{ts,tsx,jsx,js,css,scss}'
+    - '**/*.{ts,tsx,jsx,js,css,scss}'
 alwaysApply: false
 anti-patterns:
-  - 'Do NOT write implementation before the test — the test defines the API.'
-  - "Do NOT skip the refactor step — it's where design improvements happen."
-  - 'Do NOT test implementation details — test behavior and outcomes.'
+    - 'Do NOT write implementation before the test — the test defines the API.'
+    - "Do NOT skip the refactor step — it's where design improvements happen."
+    - 'Do NOT test implementation details — test behavior and outcomes.'
 examples:
-  - label: 'TDD cycle for a new function'
-    input: 'Need a function to calculate cart total with discounts'
-    output: "1. Write test: expect(calculateTotal(items, discount)).toBe(expected)\n2. Run test — fails\n3. Implement minimal calculateTotal\n4. Run test — passes\n5. Refactor for clarity/performance\n6. Run test — still passes"
+    - label: 'TDD cycle for a new function'
+      input: 'Need a function to calculate cart total with discounts'
+      output: "1. Write test: expect(calculateTotal(items, discount)).toBe(expected)\n2. Run test — fails\n3. Implement minimal calculateTotal\n4. Run test — passes\n5. Refactor for clarity/performance\n6. Run test — still passes"
 ---
 
 # Test-Driven Development (TDD)

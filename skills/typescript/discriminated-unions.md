@@ -2,7 +2,7 @@
 name: Discriminated Unions
 description: Model multi-state domains as discriminated unions with exhaustive switches — the type system becomes the checklist for every new state.
 tags:
-  - typescript
+    - typescript
 tier: extended
 ---
 
@@ -21,7 +21,7 @@ it's handled.
 ## Method
 
 1. **One literal discriminant per member**: `{ status: "loading" } |
-   { status: "success"; data: User[] } | { status: "error"; error: ApiError }`.
+{ status: "success"; data: User[] } | { status: "error"; error: ApiError }`.
    The discriminant (`status`/`type`/`kind`) is a literal — booleans as
    discriminants multiply into impossible combinations.
 2. **Data lives on its member only**: `error` exists when status is
@@ -32,7 +32,7 @@ it's handled.
    — adding a member then fails compilation, not production. Returning
    `undefined` from an unhandled case is the bug this replaces.
 4. **Narrow with the discriminant, not casts**: `if (res.status ===
-   "success")` narrows for free; `as SuccessResponse` dodging the check is
+"success")` narrows for free; `as SuccessResponse` dodging the check is
    the escape the union exists to remove.
 5. **Build helpers at the edges**: constructors per state
    (`loading()`, `success(data)`, `failure(err)`) so producers can't forge

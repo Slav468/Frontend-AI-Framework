@@ -20,5 +20,6 @@ Document important dependencies, their purpose and project-specific constraints.
 - Policy: `policies/dependencies/*`
 
 ---
+
 > Sourcing: `package.json` (deps + purpose); versions confirmed from lockfile;
 > missing purpose → `needs human`.

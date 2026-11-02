@@ -11,7 +11,7 @@ const ROOT = path.resolve(__dirname, '..');
 const FIX = process.argv.includes('--fix');
 
 try {
-  let command = 'eslint';
+  let command = path.join(ROOT, 'node_modules/.bin/eslint');
   if (FIX) {
     command += ' --fix';
   }

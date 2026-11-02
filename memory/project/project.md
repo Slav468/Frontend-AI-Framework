@@ -6,7 +6,7 @@ priority: high
 confidence: high
 status: active
 tags:
-  - project
+    - project
 ---
 
 # Project Memory

@@ -46,8 +46,8 @@ required.
 // Minimal inline assertion pattern
 const result = computeSomething(input);
 if (result !== expected) {
-  console.error(`FAIL: expected ${expected}, got ${result}`);
-  process.exit(1);
+    console.error(`FAIL: expected ${expected}, got ${result}`);
+    process.exit(1);
 }
 ```
 

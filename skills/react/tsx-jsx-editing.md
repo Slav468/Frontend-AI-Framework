@@ -53,7 +53,7 @@ Follow `skills/CONTRACT.md`. Apply the checkpoints below inside each step.
   side is a number — use ternary or `Boolean(cond) &&`; complex branching →
   early return before JSX, not nested ternaries in markup.
 - Lists: stable semantic `key` (ID), never array index for reorderable
-  lists; keys go on the outermost element *inside* `map`, not on fragments
+  lists; keys go on the outermost element _inside_ `map`, not on fragments
   that wrap siblings (use `key` on `<Fragment key=>`).
 - Prop spreading: `{...rest}` last so explicit props win — and name it
   deliberately (`rest`/`buttonProps`), spreading everything blindly leaks

@@ -43,16 +43,16 @@ equivalent to real-agent E2E or a `CONFIG_CONSUMED` signal.
 
 ## Current status
 
-| Task | Status |
-| --- | --- |
-| Six isolated adapter projections | PASS |
-| Config resolver precedence (code/tests) | PASS; provider consumption unverified |
-| Inventory count sync | PASS |
-| Full `npm test` | INCOMPLETE; timeout before final summary |
-| `.agent` as canonical host layer | IN PROGRESS; scaffold removed, migration underway |
-| Real-agent E2E / `CONFIG_CONSUMED` | BLOCKED / not run |
-| `FAIF-GIT-001` tmp diagnostic cleanup | N/A in this archive; file absent |
-| `FAIF-DEAD-001` orphan prompts | NOT PROVEN dead; tracked, retained |
+| Task                                    | Status                                            |
+| --------------------------------------- | ------------------------------------------------- |
+| Six isolated adapter projections        | PASS                                              |
+| Config resolver precedence (code/tests) | PASS; provider consumption unverified             |
+| Inventory count sync                    | PASS                                              |
+| Full `npm test`                         | INCOMPLETE; timeout before final summary          |
+| `.agent` as canonical host layer        | IN PROGRESS; scaffold removed, migration underway |
+| Real-agent E2E / `CONFIG_CONSUMED`      | BLOCKED / not run                                 |
+| `FAIF-GIT-001` tmp diagnostic cleanup   | N/A in this archive; file absent                  |
+| `FAIF-DEAD-001` orphan prompts          | NOT PROVEN dead; tracked, retained                |
 
 ## Scope
 
@@ -67,7 +67,7 @@ removed, and its exit criteria are preserved below — this report is the task t
 so the criteria belong here rather than in an unversioned folder.
 
 The scaffold also became actively wrong once the migration started: it instructed readers
-*not* to author content in `.agent`, which is the opposite of the target model. Its
+_not_ to author content in `.agent`, which is the opposite of the target model. Its
 placeholder layout (`instructions/`, `agents/`, `runtime/`) also did not match the
 designed layout (`config/`, `feedback/`, `state/`, `docs/`).
 

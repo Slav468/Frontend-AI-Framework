@@ -9,13 +9,13 @@ project's actual stack from `context/stack.md`.
 
 ## Files (read in order)
 
-| File | Layer | What it demonstrates |
-| --- | --- | --- |
-| [`schema.ts`](./schema.ts) | contract | zod schemas + inferred types; one `status` enum source |
-| [`api/orders-service.ts`](./api/orders-service.ts) | service | typed service, error taxonomy, timeout+cancellation wiring |
-| [`hooks/use-orders.ts`](./hooks/use-orders.ts) | data | derived query key from a domain constant, staleTime decision |
-| [`components/dashboard.tsx`](./components/dashboard.tsx) | UI | derived stats (never duplicated state), finite filter state, skeleton + error + empty states |
-| [`components/dashboard.test.tsx`](./components/dashboard.test.tsx) | tests | behavior-focused (states, filter, no extra fetch) |
+| File                                                               | Layer    | What it demonstrates                                                                         |
+| ------------------------------------------------------------------ | -------- | -------------------------------------------------------------------------------------------- |
+| [`schema.ts`](./schema.ts)                                         | contract | zod schemas + inferred types; one `status` enum source                                       |
+| [`api/orders-service.ts`](./api/orders-service.ts)                 | service  | typed service, error taxonomy, timeout+cancellation wiring                                   |
+| [`hooks/use-orders.ts`](./hooks/use-orders.ts)                     | data     | derived query key from a domain constant, staleTime decision                                 |
+| [`components/dashboard.tsx`](./components/dashboard.tsx)           | UI       | derived stats (never duplicated state), finite filter state, skeleton + error + empty states |
+| [`components/dashboard.test.tsx`](./components/dashboard.test.tsx) | tests    | behavior-focused (states, filter, no extra fetch)                                            |
 
 ## The rules this feature obeys (trace them)
 

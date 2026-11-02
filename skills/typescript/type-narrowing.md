@@ -3,7 +3,7 @@ name: Type Narrowing
 description: Narrow TypeScript types soundly — type guards, exhaustiveness checks and discriminated unions — replacing assertions with proofs the compiler can verify.
 tier: extended
 tags:
-  - typescript
+    - typescript
 ---
 
 # Type Narrowing
@@ -22,7 +22,7 @@ narrowing — not with casts that silence the compiler.
   cleanly. If you're casting instead, the union is missing its discriminant —
   fix the model, not the call site.
 - **Exhaustiveness**: end switches with `default: return assertNever(value)`
-  (a function accepting `never`). Adding a variant then becomes a *compile*
+  (a function accepting `never`). Adding a variant then becomes a _compile_
   error, not a runtime bug.
 - **Type guards**: `function isUser(x: unknown): x is User` with real runtime
   checks — for data crossing untyped boundaries. A guard that only casts

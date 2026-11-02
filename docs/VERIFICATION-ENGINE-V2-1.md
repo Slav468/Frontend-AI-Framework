@@ -114,7 +114,7 @@ These are deliberately different states, and the distinction is the whole point:
 - **`WAITING_FOR_REWORK`** — continuable, but nothing runs until an explicit
   trigger. The issues stay **active**, so there is real work to hand to an
   agent. The loop stops dispatching; it does not give up.
-- **`BLOCKED`** — a safety limit forbids further automatic *or* manual
+- **`BLOCKED`** — a safety limit forbids further automatic _or_ manual
   progress. The attempt budget is spent, so no trigger can release it.
 
 Only a genuinely terminal run marks its issues `BLOCKED`. A parked run never

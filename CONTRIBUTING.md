@@ -96,7 +96,7 @@ conventions: [docs/markdown-style.md](docs/markdown-style.md).
 README/USAGE are mirrors — `npm run health` fails on any drift.
 
 1. Land work under an unreleased section of `CHANGELOG.md` — `## X.Y.Z
-   (unreleased)`, newest first, strictly descending, no duplicates.
+(unreleased)`, newest first, strictly descending, no duplicates.
    `npm run release -- --changelog Added` (also `Changed` | `Fixed` |
    `Removed` | `Breaking`) folds conventional commits since the last tag into
    that section.

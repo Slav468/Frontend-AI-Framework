@@ -15,12 +15,12 @@ The primary architectural risk is no longer missing infrastructure. It is **syst
 
 1. The core execution path is relatively clear: repository intelligence → task routing → context selection → agent handoff → verification → judge/rework.
 2. A large advisory/research layer is also attached to the runtime: impact, risk, constraints, self-review, learning, regression, evidence, experiments, replication and
-  validation intelligence.
+   validation intelligence.
 3. The advisory layer is not orphaned; existing tests and runtime imports demonstrate that it is intentionally integrated. The concern is therefore not deletion by
-  default, but **runtime criticality and cost discipline**.
+   default, but **runtime criticality and cost discipline**.
 4. The knowledge catalog is much larger than the executable example surface. This makes real-world effectiveness harder to demonstrate than structural completeness.
 5. Current deterministic gates are strong, but they do not yet measure the central product question: **does FAIF materially improve coding-agent outcomes compared with an
-  equivalent agent without FAIF?**
+   equivalent agent without FAIF?**
 
 ### Main conclusion
 
@@ -119,21 +119,21 @@ an ordinary frontend task.
 
 ## 4. Layer classification
 
-| Layer | Primary responsibility | Runtime criticality | Current disposition |
-| --- | --- | ---: | --- |
-| Repository Intelligence | Detect framework, language, tooling, architecture and conventions | High | **Keep** |
-| Task Router | Classify task and select bounded triggers/persona/skills | High | **Keep** |
-| Context Engine | Produce explainable, bounded context | High | **Keep** |
-| Knowledge catalog | Rules, skills, standards, policies, templates, snippets | High | **Keep** |
-| Agent adapters | Integrate FAIF with external coding agents | High | **Keep** |
-| Verification | Deterministic implementation checks | Critical | **Keep / strengthen** |
-| Judge / Rework | Semantic review and corrective loop | High | **Keep** |
-| Project Memory | Durable project-specific facts and lessons | Medium | **Keep, tightly scoped** |
-| Impact / Risk / Constraints / Self-review | Advisory task intelligence | Medium | **Keep, measure value** |
-| Regression / Learning | Capture and reuse failure knowledge | Medium | **Keep, isolate from hot path where possible** |
-| Evidence / Experiment / Replication | Research and validation intelligence | Low-to-medium for ordinary coding; high for research workflows | **Keep, isolate as optional evaluation layer** |
-| Examples | Demonstrate actual end-to-end behavior | High for product credibility | **Expand** |
-| Documentation | Human/agent operational contract | High | **Keep, reduce drift** |
+| Layer                                     | Primary responsibility                                            |                                            Runtime criticality | Current disposition                            |
+| ----------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------: | ---------------------------------------------- |
+| Repository Intelligence                   | Detect framework, language, tooling, architecture and conventions |                                                           High | **Keep**                                       |
+| Task Router                               | Classify task and select bounded triggers/persona/skills          |                                                           High | **Keep**                                       |
+| Context Engine                            | Produce explainable, bounded context                              |                                                           High | **Keep**                                       |
+| Knowledge catalog                         | Rules, skills, standards, policies, templates, snippets           |                                                           High | **Keep**                                       |
+| Agent adapters                            | Integrate FAIF with external coding agents                        |                                                           High | **Keep**                                       |
+| Verification                              | Deterministic implementation checks                               |                                                       Critical | **Keep / strengthen**                          |
+| Judge / Rework                            | Semantic review and corrective loop                               |                                                           High | **Keep**                                       |
+| Project Memory                            | Durable project-specific facts and lessons                        |                                                         Medium | **Keep, tightly scoped**                       |
+| Impact / Risk / Constraints / Self-review | Advisory task intelligence                                        |                                                         Medium | **Keep, measure value**                        |
+| Regression / Learning                     | Capture and reuse failure knowledge                               |                                                         Medium | **Keep, isolate from hot path where possible** |
+| Evidence / Experiment / Replication       | Research and validation intelligence                              | Low-to-medium for ordinary coding; high for research workflows | **Keep, isolate as optional evaluation layer** |
+| Examples                                  | Demonstrate actual end-to-end behavior                            |                                   High for product credibility | **Expand**                                     |
+| Documentation                             | Human/agent operational contract                                  |                                                           High | **Keep, reduce drift**                         |
 
 No component is recommended for deletion solely from this audit. The repository already contains direct tests and runtime dependencies for the major advisory modules.
 
@@ -442,25 +442,25 @@ If yes, define what decision the evidence enables. Do not add telemetry or evide
 
 ## 15. Keep / Simplify / Move / Remove matrix
 
-| Area | Action | Rationale |
-| --- | --- | --- |
-| Repository Intelligence | **Keep** | Core input to deterministic routing |
-| Task Router | **Keep** | Central context-selection mechanism |
-| Context Engine | **Keep** | Core value proposition; explainable selection |
-| Rules / Skills / Standards | **Keep** | Primary knowledge layer |
-| Personas | **Keep** | Stable execution profiles |
-| Playbooks | **Keep** | Scenario-level guidance; avoid default loading |
-| Adapters | **Keep** | Agent portability |
-| Verification | **Strengthen** | Deterministic truth boundary |
-| Judge / Rework | **Keep** | Semantic quality loop |
-| Memory | **Keep / constrain** | Project-specific state, not duplicate knowledge base |
-| Impact / Risk / Constraints | **Keep / measure** | Useful advisory inputs; prove value |
-| Learning / Regression | **Keep / isolate** | Useful feedback loop; avoid unnecessary hot-path cost |
-| Evidence / Experiments | **Move to evaluation plane conceptually** | Valuable for framework validation, not every coding task |
-| Replication / Archive | **Evaluation plane** | Research lifecycle, not minimum implementation path |
-| Documentation | **Simplify / derive** | Reduce stale duplicated facts |
-| Examples | **Expand** | Highest-value missing evidence |
-| New intelligence modules | **Defer** | Current problem is validation of value, not capability shortage |
+| Area                        | Action                                    | Rationale                                                       |
+| --------------------------- | ----------------------------------------- | --------------------------------------------------------------- |
+| Repository Intelligence     | **Keep**                                  | Core input to deterministic routing                             |
+| Task Router                 | **Keep**                                  | Central context-selection mechanism                             |
+| Context Engine              | **Keep**                                  | Core value proposition; explainable selection                   |
+| Rules / Skills / Standards  | **Keep**                                  | Primary knowledge layer                                         |
+| Personas                    | **Keep**                                  | Stable execution profiles                                       |
+| Playbooks                   | **Keep**                                  | Scenario-level guidance; avoid default loading                  |
+| Adapters                    | **Keep**                                  | Agent portability                                               |
+| Verification                | **Strengthen**                            | Deterministic truth boundary                                    |
+| Judge / Rework              | **Keep**                                  | Semantic quality loop                                           |
+| Memory                      | **Keep / constrain**                      | Project-specific state, not duplicate knowledge base            |
+| Impact / Risk / Constraints | **Keep / measure**                        | Useful advisory inputs; prove value                             |
+| Learning / Regression       | **Keep / isolate**                        | Useful feedback loop; avoid unnecessary hot-path cost           |
+| Evidence / Experiments      | **Move to evaluation plane conceptually** | Valuable for framework validation, not every coding task        |
+| Replication / Archive       | **Evaluation plane**                      | Research lifecycle, not minimum implementation path             |
+| Documentation               | **Simplify / derive**                     | Reduce stale duplicated facts                                   |
+| Examples                    | **Expand**                                | Highest-value missing evidence                                  |
+| New intelligence modules    | **Defer**                                 | Current problem is validation of value, not capability shortage |
 
 ---
 

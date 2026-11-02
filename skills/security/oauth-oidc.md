@@ -3,11 +3,11 @@ name: OAuth 2.0 / OIDC Integration
 description: Implement secure third-party authentication flows — authorization code with PKCE, state parameter, token handling, and logout.
 tier: extended
 tags:
-  - security
-  - auth
-  - oauth
-  - oidc
-  - nextjs
+    - security
+    - auth
+    - oauth
+    - oidc
+    - nextjs
 ---
 
 # OAuth 2.0 / OIDC Integration
@@ -69,55 +69,55 @@ return redirect(authUrl.toString());
 
 // 2. Callback — verify state, exchange code for tokens, set httpOnly cookies
 export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
-  const code = searchParams.get('code');
-  const returnedState = searchParams.get('state');
-  const error = searchParams.get('error');
+    const { searchParams } = new URL(req.url);
+    const code = searchParams.get('code');
+    const returnedState = searchParams.get('state');
+    const error = searchParams.get('error');
 
-  if (error) {
-    return redirect('/auth/error?code=' + encodeURIComponent(error));
-  }
+    if (error) {
+        return redirect('/auth/error?code=' + encodeURIComponent(error));
+    }
 
-  const session = await getSession();
-  if (returnedState !== session.oauth?.state) {
-    return new Response(JSON.stringify({ error: 'Invalid state' }), { status: 400 });
-  }
+    const session = await getSession();
+    if (returnedState !== session.oauth?.state) {
+        return new Response(JSON.stringify({ error: 'Invalid state' }), { status: 400 });
+    }
 
-  const tokenResponse = await fetch('https://provider.com/oauth/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      grant_type: 'authorization_code',
-      code,
+    const tokenResponse = await fetch('https://provider.com/oauth/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+            grant_type: 'authorization_code',
+            code,
 
-      redirect_uri: process.env.OAUTH_REDIRECT_URI,
-      client_id: process.env.OAUTH_CLIENT_ID,
-      code_verifier: session.oauth.codeVerifier,
-    }),
-  });
+            redirect_uri: process.env.OAUTH_REDIRECT_URI,
+            client_id: process.env.OAUTH_CLIENT_ID,
+            code_verifier: session.oauth.codeVerifier,
+        }),
+    });
 
-  const tokens = await tokenResponse.json();
+    const tokens = await tokenResponse.json();
 
-  // Validate ID token signature, iss, aud here (omitted for brevity)
+    // Validate ID token signature, iss, aud here (omitted for brevity)
 
-  // Set httpOnly cookies — JS cannot read them
-  const cookieOpts = {
-    httpOnly: true,
-    secure: true,
-    sameSite: 'lax' as const,
-    path: '/',
-  };
+    // Set httpOnly cookies — JS cannot read them
+    const cookieOpts = {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax' as const,
+        path: '/',
+    };
 
-  return new Response(null, {
-    status: 302,
-    headers: {
-      Location: session.oauth.returnTo ?? '/',
-      'Set-Cookie': [
-        `access_token=${tokens.access_token}; ${serializeCookie(cookieOpts)}`,
-        `refresh_token=${tokens.refresh_token}; ${serializeCookie({ ...cookieOpts, maxAge: 60 * 60 * 24 * 7 })}`,
-      ].join(', '),
-    },
-  });
+    return new Response(null, {
+        status: 302,
+        headers: {
+            Location: session.oauth.returnTo ?? '/',
+            'Set-Cookie': [
+                `access_token=${tokens.access_token}; ${serializeCookie(cookieOpts)}`,
+                `refresh_token=${tokens.refresh_token}; ${serializeCookie({ ...cookieOpts, maxAge: 60 * 60 * 24 * 7 })}`,
+            ].join(', '),
+        },
+    });
 }
 ```
 

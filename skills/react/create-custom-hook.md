@@ -2,7 +2,7 @@
 name: Create Custom Hook
 description: Extract a reusable custom hook with a typed, minimal API — correct cleanup, referentially stable returns and no hidden state duplication.
 tags:
-  - react
+    - react
 tier: extended
 ---
 
@@ -23,7 +23,7 @@ API — without changing component behavior. Scaffold from
 - Name it `useX`; parameters are the minimal inputs, return value is a typed
   tuple for 1–2 values, object otherwise. Document the contract in the type,
   not a comment: discriminated states (`{ status: "loading" } | { status:
-  "success", data }`) beat boolean pairs (`{ loading, data, error }`) where
+"success", data }`) beat boolean pairs (`{ loading, data, error }`) where
   states are mutually exclusive.
 - Return **referentially stable** values: `useCallback`/`useMemo` for returned
   functions/objects so consumers can safely put them in deps.
@@ -34,7 +34,7 @@ API — without changing component behavior. Scaffold from
   in-flight async ignored via `AbortController`/flag after unmount — no
   setState-after-unmount warnings.
 - Respect the Rules of Hooks — no conditional calls, no hooks in loops or
-  callbacks. If you need conditional behavior, branch *inside* the hook.
+  callbacks. If you need conditional behavior, branch _inside_ the hook.
 - Don't sync props into state with an effect ("derived state" bug); derive in
   render or restructure. If a "self" state must reset on a prop change, use a
   key on the consumer or compare-with-previous pattern deliberately.

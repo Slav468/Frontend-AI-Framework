@@ -10,17 +10,17 @@ FAIF owns routing, context construction, verification, evidence, reproducibility
 
 ## Runtime boundaries
 
-| Layer | Responsibility | Mutates source? |
-| --- | --- | ---: |
-| Task | Defines requested work | No |
-| Context | Builds bounded task context | No |
-| Router | Selects deterministic route/triggers/persona/skills | No |
-| Agent adapter | Executes host coding-agent command | **Yes, host-owned** |
-| Verification | Runs deterministic quality/acceptance checks | No |
-| Rework planner | Produces remediation actions | No |
-| Rework agent | Applies remediation through host adapter | **Yes, host-owned** |
-| Evidence | Persists runtime facts and hashes | No |
-| Diagnostics | Aggregates health findings | No |
+| Layer          | Responsibility                                      |     Mutates source? |
+| -------------- | --------------------------------------------------- | ------------------: |
+| Task           | Defines requested work                              |                  No |
+| Context        | Builds bounded task context                         |                  No |
+| Router         | Selects deterministic route/triggers/persona/skills |                  No |
+| Agent adapter  | Executes host coding-agent command                  | **Yes, host-owned** |
+| Verification   | Runs deterministic quality/acceptance checks        |                  No |
+| Rework planner | Produces remediation actions                        |                  No |
+| Rework agent   | Applies remediation through host adapter            | **Yes, host-owned** |
+| Evidence       | Persists runtime facts and hashes                   |                  No |
+| Diagnostics    | Aggregates health findings                          |                  No |
 
 ## Evidence model
 

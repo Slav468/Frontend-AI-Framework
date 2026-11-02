@@ -19,5 +19,6 @@ Document authentication, error shapes, pagination, validation, caching, cancella
 - Command: `/create-feature`, `/debug`
 
 ---
+
 > Sourcing: extract from code (`services/`, `api/types.ts`, `.env.example` keys only);
 > never record secret values; ambiguous parts → `needs human`.

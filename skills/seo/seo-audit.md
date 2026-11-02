@@ -66,7 +66,7 @@ findings with evidence, not vague advice.
 ### Tools
 
 | Tool                      | Use                                            |
-|---------------------------|------------------------------------------------|
+| ------------------------- | ---------------------------------------------- |
 | Google Search Console     | Crawl errors, index coverage, manual actions   |
 | Google PageSpeed Insights | Core Web Vitals, mobile usability              |
 | Rich Results Test         | Schema/JSON-LD validation (renders JavaScript) |

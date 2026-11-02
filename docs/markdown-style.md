@@ -31,7 +31,7 @@ four, and misreading that desynchronises every block after it.
 
 ```ts
 export function cn(...inputs: string[]) {
-  return inputs.filter(Boolean).join(' ');
+    return inputs.filter(Boolean).join(' ');
 }
 ```
 

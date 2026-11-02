@@ -17,5 +17,6 @@ Document feature boundaries, shared modules, data access, state management and s
 - Policies: `policies/architecture/*`
 
 ---
+
 > Sourcing: feature boundaries/folder layout confirmed from code; design rationale
 > & trade-offs → `needs human`.

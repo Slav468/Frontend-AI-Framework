@@ -1,13 +1,13 @@
 ---
 name: Markdown Documentation
 description: >-
-  Write useful technical documentation — user guides, tutorials, API references,
-  and READMEs — with clear audience, purpose, examples, prerequisites, and next
-  steps. Pairs with skills/markdown/format-markdown.md (syntax) and
-  skills/markdown/structure.md (document structure).
+    Write useful technical documentation — user guides, tutorials, API references,
+    and READMEs — with clear audience, purpose, examples, prerequisites, and next
+    steps. Pairs with skills/markdown/format-markdown.md (syntax) and
+    skills/markdown/structure.md (document structure).
 tags:
-  - markdown
-  - documentation
+    - markdown
+    - documentation
 tier: extended
 ---
 
@@ -93,22 +93,22 @@ Frontend developers integrating the analytics SDK.
 
 1. Install the package:
 
-   ```bash
-   npm install @example/analytics
-   ```
+    ```bash
+    npm install @example/analytics
+    ```
 
 2. Initialize the client:
 
-   ```ts
-   import { Analytics } from '@example/analytics';
-   const analytics = new Analytics({ apiKey: 'YOUR_KEY' });
-   ```
+    ```ts
+    import { Analytics } from '@example/analytics';
+    const analytics = new Analytics({ apiKey: 'YOUR_KEY' });
+    ```
 
 3. Send an event:
 
-   ```ts
-   analytics.track('button_clicked', { button: 'checkout' });
-   ```
+    ```ts
+    analytics.track('button_clicked', { button: 'checkout' });
+    ```
 
 ## See also
 

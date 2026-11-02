@@ -6,8 +6,8 @@
 const contract = require('./agent-detection');
 
 module.exports = contract.createExecutableDetector({
-  detectorId: 'executable:codex',
-  agentId: 'codex',
-  description: 'Codex CLI executable detection (shell-free PATH lookup)',
-  candidates: ['codex']
+    detectorId: 'executable:codex',
+    agentId: 'codex',
+    description: 'Codex CLI executable detection (shell-free PATH lookup)',
+    candidates: ['codex'],
 });

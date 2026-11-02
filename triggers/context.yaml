@@ -1,93 +1,93 @@
 name: context
 match:
-  keywords:
-    - 'понятно'
-    - 'наверное'
-    - 'скорее всего'
-    - 'возможно'
-    - 'непонятно'
-    - 'важное'
-    - 'срочно'
-    - 'быстро'
-    - 'медленно'
-    - 'главное'
-    - 'главные моменты'
-    - 'суть'
-    - 'решение'
-    - 'решения'
-    - 'выбор'
-    - 'опция'
-    - 'вариант'
-    - 'альтернатива'
-    - 'уточнение'
-    - 'точнее'
-    - 'точнее всего'
-    - 'кратко'
-    - 'подробнее'
-    - 'пример'
-    - 'примеры'
-    - 'случай'
-    - 'случаи'
-    - 'контекст'
-    - 'фреймворк'
-    - 'библиотека'
-    - 'версия'
-    - 'обновление'
-    - 'деплой'
-    - 'выкладка'
-    - 'откат'
-    - 'ошибка'
-    - 'исправление'
-    - 'баг'
-    - 'баги'
-    - 'ошибка'
-    - 'исправление'
-    - 'тест'
-    - 'тестирование'
-    - 'проверка'
-    - 'результат'
-    - 'результаты'
-    - 'успех'
-    - 'провал'
-    - 'достижение'
-    - 'цель'
-    - 'задача'
-    - 'задачи'
-    - 'шаг'
-    - 'шаги'
-    - 'фаза'
-    - 'фазы'
-    - 'этап'
-    - 'этапы'
-    - 'материал'
-    - 'материалы'
-    - 'источник'
-    - 'источники'
-    - 'context'
-    - 'understand the project'
-    - 'documentation'
-    - 'onboarding'
-    - 'scan the repo'
-    - 'what is this project'
-    - 'clarify'
-    - 'requirements'
+    keywords:
+        - 'понятно'
+        - 'наверное'
+        - 'скорее всего'
+        - 'возможно'
+        - 'непонятно'
+        - 'важное'
+        - 'срочно'
+        - 'быстро'
+        - 'медленно'
+        - 'главное'
+        - 'главные моменты'
+        - 'суть'
+        - 'решение'
+        - 'решения'
+        - 'выбор'
+        - 'опция'
+        - 'вариант'
+        - 'альтернатива'
+        - 'уточнение'
+        - 'точнее'
+        - 'точнее всего'
+        - 'кратко'
+        - 'подробнее'
+        - 'пример'
+        - 'примеры'
+        - 'случай'
+        - 'случаи'
+        - 'контекст'
+        - 'фреймворк'
+        - 'библиотека'
+        - 'версия'
+        - 'обновление'
+        - 'деплой'
+        - 'выкладка'
+        - 'откат'
+        - 'ошибка'
+        - 'исправление'
+        - 'баг'
+        - 'баги'
+        - 'ошибка'
+        - 'исправление'
+        - 'тест'
+        - 'тестирование'
+        - 'проверка'
+        - 'результат'
+        - 'результаты'
+        - 'успех'
+        - 'провал'
+        - 'достижение'
+        - 'цель'
+        - 'задача'
+        - 'задачи'
+        - 'шаг'
+        - 'шаги'
+        - 'фаза'
+        - 'фазы'
+        - 'этап'
+        - 'этапы'
+        - 'материал'
+        - 'материалы'
+        - 'источник'
+        - 'источники'
+        - 'context'
+        - 'understand the project'
+        - 'documentation'
+        - 'onboarding'
+        - 'scan the repo'
+        - 'what is this project'
+        - 'clarify'
+        - 'requirements'
 include:
-  policies:
-    - context/context-truthfulness
-    - context/clarify-policy
-  commands:
-    - init-context
-    - sync-context
-    - clarify-task
-    - write-docs
-    - onboard
-  skills:
-    - architecture/analyze-project
-    - context/project-analysis
-    - context/sync
-    - context/decision-making
-  workflows:
-    - analysis/init-context
-    - analysis/sync-context
-    - analysis/clarify-task
-    - writing/write-docs
+    policies:
+        - context/context-truthfulness
+        - context/clarify-policy
+    commands:
+        - init-context
+        - sync-context
+        - clarify-task
+        - write-docs
+        - onboard
+    skills:
+        - architecture/analyze-project
+        - context/project-analysis
+        - context/sync
+        - context/decision-making
+    workflows:
+        - analysis/init-context
+        - analysis/sync-context
+        - analysis/clarify-task
+        - writing/write-docs

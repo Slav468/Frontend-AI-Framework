@@ -2,8 +2,8 @@
 name: Render Optimization
 description: Fix actual re-render cost found in the React Profiler — memo at proven hot spots, keys and identity fixes first, memoization last.
 tags:
-  - optimization
-  - react
+    - optimization
+    - react
 ---
 
 # Render Optimization

@@ -1,12 +1,12 @@
 {
-	"version": 1,
-	"engine": "evidence-quality-gates-v2.19",
-	"minObservationsPerVariant": 3,
-	"requiredProvenanceStatus": "PASS",
-	"requiredReproducibilityStatus": "PASS",
-	"requiredEvidenceLabels": ["observed"],
-	"allowInconclusive": true,
-	"maxUnresolved": 0,
-	"causalClaimPolicy": "quality-gates-never-estimate-causality",
-	"promotionPolicy": "advisory-only"
+    "version": 1,
+    "engine": "evidence-quality-gates-v2.19",
+    "minObservationsPerVariant": 3,
+    "requiredProvenanceStatus": "PASS",
+    "requiredReproducibilityStatus": "PASS",
+    "requiredEvidenceLabels": ["observed"],
+    "allowInconclusive": true,
+    "maxUnresolved": 0,
+    "causalClaimPolicy": "quality-gates-never-estimate-causality",
+    "promotionPolicy": "advisory-only"
 }

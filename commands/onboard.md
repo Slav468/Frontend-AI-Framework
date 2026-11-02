@@ -16,11 +16,11 @@
 
 1. Выполните:
 
-   ```bash
-   node <framework>/scripts/onboard.js <project-root>
-   ```
+    ```bash
+    node <framework>/scripts/onboard.js <project-root>
+    ```
 
-   (или из фреймворка: `npm run onboard -- <project-root>`).
+    (или из фреймворка: `npm run onboard -- <project-root>`).
 
 2. Скрипт задаёт вопросы по: фреймворку, языку, стилизации, состоянию,
    тестированию и пакетному менеджеру. Пропущенный ответ (Enter) оставляет

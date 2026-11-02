@@ -1,10 +1,11 @@
 ---
 name: TypeScript Testing
-description: Type-safe testing in TypeScript — typed fixtures and mock factories, type-level tests with Expect/IsExact, async rejection assertions,
-  ts-expect-error negative cases.
+description:
+    Type-safe testing in TypeScript — typed fixtures and mock factories, type-level tests with Expect/IsExact, async rejection assertions,
+    ts-expect-error negative cases.
 tags:
-  - typescript
-  - testing
+    - typescript
+    - testing
 tier: extended
 ---
 
@@ -59,9 +60,7 @@ const mockUser = { id: 1 } as any;
 type IsExact<T, U> = T extends U ? (U extends T ? true : false) : false;
 type Expect<T extends true> = T;
 
-type Cases = [
-    Expect<IsExact<DeepPartial<User>, { id?: string; name?: string; email?: string }>>,
-];
+type Cases = [Expect<IsExact<DeepPartial<User>, { id?: string; name?: string; email?: string }>>];
 ```
 
 1. **Async rejections asserted, not swallowed**:

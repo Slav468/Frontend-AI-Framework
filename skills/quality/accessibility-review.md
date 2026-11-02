@@ -2,8 +2,8 @@
 name: Accessibility Review
 description: Audit UI for WCAG-grade accessibility — semantics, keyboard, focus management, contrast, ARIA correctness, motion — with severity-rated findings and fixes.
 tags:
-  - quality
-  - accessibility
+    - quality
+    - accessibility
 tier: core
 ---
 

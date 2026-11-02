@@ -3,25 +3,25 @@ name: Brand Kit
 description: Defines and maintains a brand's visual identity — logo, color palette, typography, and visual assets. Ensures consistency across all touchpoints and materials.
 tier: core
 tags:
-  - brand
-  - design
-  - identity
-  - visual-assets
+    - brand
+    - design
+    - identity
+    - visual-assets
 category: design
 allowed-tools: [browser-use, cline]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-  - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
+    - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
 alwaysApply: false
 anti-patterns:
-  - 'Do NOT skip contrast verification — inaccessible colors exclude users.'
-  - 'Do NOT use inconsistent color naming — causes implementation drift.'
-  - 'Do NOT omit clearspace rules — logo integrity requires protected space.'
+    - 'Do NOT skip contrast verification — inaccessible colors exclude users.'
+    - 'Do NOT use inconsistent color naming — causes implementation drift.'
+    - 'Do NOT omit clearspace rules — logo integrity requires protected space.'
 examples:
-  - label: 'Eco-friendly startup brand kit'
-    input: 'Green primary, earth tones, system font stack'
-    output: 'Complete brand kit: palette, typography, logo variations, usage guidelines, web/print specs'
+    - label: 'Eco-friendly startup brand kit'
+      input: 'Green primary, earth tones, system font stack'
+      output: 'Complete brand kit: palette, typography, logo variations, usage guidelines, web/print specs'
 ---
 
 # Brand Kit

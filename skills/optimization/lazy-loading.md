@@ -2,7 +2,7 @@
 name: Lazy Loading
 description: Defer non-critical assets, components and data until needed — with triggers that match user intent and states that don't shift layout.
 tags:
-  - optimization
+    - optimization
 tier: extended
 ---
 

@@ -43,7 +43,7 @@ redirect.
 ## Guards
 
 - Do not fragment small tasks into ceremony; if it fits in one verified pass,
-  just do it (this policy is about *large* tasks).
+  just do it (this policy is about _large_ tasks).
 - Do not count "phases of one file edit" as milestones — milestones are
   user-visible value increments.
 - Interrupt-driven small fixes requested mid-task are handled immediately;

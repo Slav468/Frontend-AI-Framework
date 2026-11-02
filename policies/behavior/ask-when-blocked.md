@@ -15,8 +15,8 @@ During execution, when you lack information that materially changes the outcome
 and cannot be derived from the visible request, `context/`, or the code, **stop
 and ask** — do not guess and do not silently proceed.
 
-This is distinct from `/clarify-task`: that clarifies the task *before* start.
-This policy governs an *in-flight* task that hits a blocking unknown mid-way.
+This is distinct from `/clarify-task`: that clarifies the task _before_ start.
+This policy governs an _in-flight_ task that hits a blocking unknown mid-way.
 
 ## When to stop (any of these)
 
@@ -45,8 +45,8 @@ This policy governs an *in-flight* task that hits a blocking unknown mid-way.
 1. **Pause** — stop the current implementation step; do not write further
    changing code until resolved. Deliver what is already safely done.
 2. **One batch, ≤5 questions**, ordered by impact. For each question give:
-   - the **default** you would use, and
-   - the **cost of guessing** ("if you don't answer, I'll do X").
+    - the **default** you would use, and
+    - the **cost of guessing** ("if you don't answer, I'll do X").
 3. **Wait for the answer.** End your turn with the questions; do not proceed and
    do not answer them yourself.
 4. **On reply** — apply the answer, note any assumption it replaces, and

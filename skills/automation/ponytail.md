@@ -10,16 +10,16 @@ categories: [automation, frontend, styling, build]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-  - '**/*.{ts,tsx,jsx,js,css,scss}'
+    - '**/*.{ts,tsx,jsx,js,css,scss}'
 alwaysApply: false
 anti-patterns:
-  - 'Do NOT use for global styles — use CSS modules or global CSS instead.'
-  - 'Do NOT skip the build step — runtime extraction defeats the purpose.'
-  - 'Do NOT mix with other CSS-in-JS solutions — pick one approach.'
+    - 'Do NOT use for global styles — use CSS modules or global CSS instead.'
+    - 'Do NOT skip the build step — runtime extraction defeats the purpose.'
+    - 'Do NOT mix with other CSS-in-JS solutions — pick one approach.'
 examples:
-  - label: 'Style a button component with Ponytail'
-    input: 'Component needing scoped styles with hover/active states'
-    output: 'Unique class names generated, critical CSS extracted, zero runtime overhead'
+    - label: 'Style a button component with Ponytail'
+      input: 'Component needing scoped styles with hover/active states'
+      output: 'Unique class names generated, critical CSS extracted, zero runtime overhead'
 ---
 
 # Ponytail (CSS-in-JS)

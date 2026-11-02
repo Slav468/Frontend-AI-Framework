@@ -11,14 +11,14 @@ const ROOT = path.resolve(__dirname, '..');
 const FIX = process.argv.includes('--fix');
 
 try {
-  let command = 'stylelint';
-  if (FIX) {
-    command += ' --fix';
-  }
-  command += ' "**/*.css" "**/*.scss" "**/*.sass" "**/*.less"';
+    let command = path.join(ROOT, 'node_modules/.bin/stylelint');
+    if (FIX) {
+        command += ' --fix';
+    }
+    command += ' "**.css" "**.scss" "**.sass" "**.less" --custom-syntax postcss-scss';
 
-  execSync(command, { cwd: ROOT, encoding: 'utf8' });
-  process.exit(0);
+    execSync(command, { cwd: ROOT, encoding: 'utf8' });
+    process.exit(0);
 } catch (err) {
-  process.exit(1);
+    process.exit(1);
 }

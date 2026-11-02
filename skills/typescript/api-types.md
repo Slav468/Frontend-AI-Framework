@@ -1,9 +1,9 @@
 ---
 name: Type API Requests and Responses
 description: Type every endpoint contract explicitly, keep DTOs separate
-  from domain models, and back static types with runtime validation.
+    from domain models, and back static types with runtime validation.
 tags:
-  - typescript
+    - typescript
 tier: extended
 ---
 

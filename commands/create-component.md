@@ -12,9 +12,9 @@ frontend rules and the matching skill.
 4. Apply accessibility + UI policies from `policies/` and `standards/ui/*`
    (v0.3) — semantic HTML, accessible states, responsive behavior.
 5. Build the smallest coherent component:
-   - explicit typed props (`interface`, native HTML attrs when wrapping);
-   - `children` as `React.ReactNode`; no `any` without justification;
-   - do not copy server data into local state (query owns the data).
+    - explicit typed props (`interface`, native HTML attrs when wrapping);
+    - `children` as `React.ReactNode`; no `any` without justification;
+    - do not copy server data into local state (query owns the data).
 6. Validate: type-check scope, lint/edit scope, a11y + responsive review.
 7. Report files changed, decisions, and anything left open.
 

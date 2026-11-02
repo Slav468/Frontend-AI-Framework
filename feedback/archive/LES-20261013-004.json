@@ -1,24 +1,24 @@
 {
-	"schemaVersion": 1,
-	"id": "LES-20261013-004",
-	"createdAt": "2026-10-13T15:09:30.521Z",
-	"source": "mentor-session",
-	"project": "YoutubeClone",
-	"type": "lesson",
-	"severity": "medium",
-	"component": "dependencies",
-	"problem": "Массовый апгрейд всех зависимостей до latest ломает peer-резолв; --legacy-peer-deps маскирует проблему",
-	"evidence": "YoutubeClone: TypeScript 7.0.2 конфликтует с typescript-eslint@8.71.2 (peer typescript между 4.8.4 и 6.1.0); eslint-config-next@16.4.0 тянет typescript-eslint 8.56.0. Конфликт обходился через --legacy-peer-deps. Также caret-диапазоны в package.json маскируют реально установленные версии — npm outdated расходится с содержимым package.json — Серия апгрейда: несколько итераций обновления пакетов, конфликт резолва ERESOLVE, снятие через --legacy-peer-deps; билд/тесты зелёные",
-	"impact": "Апгрейд до последних версий даёт ложное чувство завершённости; конфликты решаются силой вместо понимания; риск сломанного резолва в чистой установке или CI",
-	"proposedResolution": "ЦЕЛЕВОЙ СЛОЙ: СКИЛЛ dependency-management (процедура). Шаги: npm outdated --depth=100 выявить конфликт peer, понять реальный constrain (не force), развилка: ждать совместимый релиз / временный pin / осознанный --legacy-peer-deps с фиксацией причины. Опц. правило: не обновлять до latest одной командой слепо; апдейт по группам с прогоном gates; учитывать маскировку caret-диапазонов",
-	"status": "resolved",
-	"resolution": "Новый core-скилл dependency-upgrade: outdated --depth, апгрейд группами с гейтами, осознанный legacy-peer-deps с фиксацией причины",
-	"resolvedAt": "2026-10-14T08:48:24.520Z",
-	"resolvedBy": {
-		"files": [
-			"skills/architecture/dependency-upgrade.md",
-			"triggers/architecture.yaml",
-			"triggers/INDEX.md"
-		]
-	}
+    "schemaVersion": 1,
+    "id": "LES-20261013-004",
+    "createdAt": "2026-10-13T15:09:30.521Z",
+    "source": "mentor-session",
+    "project": "YoutubeClone",
+    "type": "lesson",
+    "severity": "medium",
+    "component": "dependencies",
+    "problem": "Массовый апгрейд всех зависимостей до latest ломает peer-резолв; --legacy-peer-deps маскирует проблему",
+    "evidence": "YoutubeClone: TypeScript 7.0.2 конфликтует с typescript-eslint@8.71.2 (peer typescript между 4.8.4 и 6.1.0); eslint-config-next@16.4.0 тянет typescript-eslint 8.56.0. Конфликт обходился через --legacy-peer-deps. Также caret-диапазоны в package.json маскируют реально установленные версии — npm outdated расходится с содержимым package.json — Серия апгрейда: несколько итераций обновления пакетов, конфликт резолва ERESOLVE, снятие через --legacy-peer-deps; билд/тесты зелёные",
+    "impact": "Апгрейд до последних версий даёт ложное чувство завершённости; конфликты решаются силой вместо понимания; риск сломанного резолва в чистой установке или CI",
+    "proposedResolution": "ЦЕЛЕВОЙ СЛОЙ: СКИЛЛ dependency-management (процедура). Шаги: npm outdated --depth=100 выявить конфликт peer, понять реальный constrain (не force), развилка: ждать совместимый релиз / временный pin / осознанный --legacy-peer-deps с фиксацией причины. Опц. правило: не обновлять до latest одной командой слепо; апдейт по группам с прогоном gates; учитывать маскировку caret-диапазонов",
+    "status": "resolved",
+    "resolution": "Новый core-скилл dependency-upgrade: outdated --depth, апгрейд группами с гейтами, осознанный legacy-peer-deps с фиксацией причины",
+    "resolvedAt": "2026-10-14T08:48:24.520Z",
+    "resolvedBy": {
+        "files": [
+            "skills/architecture/dependency-upgrade.md",
+            "triggers/architecture.yaml",
+            "triggers/INDEX.md"
+        ]
+    }
 }

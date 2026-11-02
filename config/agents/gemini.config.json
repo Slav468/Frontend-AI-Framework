@@ -1,15 +1,15 @@
 {
-	"configLayer": "agent-defaults",
-	"agentId": "gemini",
-	"description": "Gemini CLI: process-mode agent executed via a host-owned command (FAIF_GEMINI_COMMAND or FAIF_HOST_AGENT_COMMAND). See scripts/agent-adapter-gemini.js.",
-	"rules": [],
-	"skills": [],
-	"workflows": [],
-	"policies": [],
-	"commands": [],
-	"agentSettings": {
-		"defaultExecutionMode": "process",
-		"nativeConfigDir": ".gemini/framework"
-	},
-	"runtimeSettings": {}
+    "configLayer": "agent-defaults",
+    "agentId": "gemini",
+    "description": "Gemini CLI: process-mode agent executed via a host-owned command (FAIF_GEMINI_COMMAND or FAIF_HOST_AGENT_COMMAND). See scripts/agent-adapter-gemini.js.",
+    "rules": [],
+    "skills": [],
+    "workflows": [],
+    "policies": [],
+    "commands": [],
+    "agentSettings": {
+        "defaultExecutionMode": "process",
+        "nativeConfigDir": ".gemini/framework"
+    },
+    "runtimeSettings": {}
 }

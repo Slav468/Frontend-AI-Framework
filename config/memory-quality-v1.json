@@ -1,8 +1,8 @@
 {
-	"schemaVersion": 1,
-	"engine": "memory-quality-v1",
-	"decay": {
-		"staleAfterDays": 180,
-		"minimumUsefulness": 0.2
-	}
+    "schemaVersion": 1,
+    "engine": "memory-quality-v1",
+    "decay": {
+        "staleAfterDays": 180,
+        "minimumUsefulness": 0.2
+    }
 }

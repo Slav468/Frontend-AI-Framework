@@ -22,7 +22,7 @@ but shows old data". Use the tools that see the tree, not console.log luck.
 ## Method
 
 1. **See the renders**: React DevTools Profiler / "highlight updates" —
-   confirm *whether* the expected render happens before theorizing. Half of
+   confirm _whether_ the expected render happens before theorizing. Half of
    React bugs die at this step (it renders fine, the data is wrong — that's
    a different bug).
 2. **Stale closure suspects**: effect/callback reading state without listing

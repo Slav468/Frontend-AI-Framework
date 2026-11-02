@@ -5,11 +5,11 @@
 const generic = require('./agent-readiness-provider-generic');
 
 module.exports = generic.createGenericReadinessProvider({
-  readinessId: 'claude-readiness',
-  agentId: 'claude',
-  description: 'claude readiness: a host-owned command is required',
-  notes: [
-    'Runs in process mode: configure FAIF_HOST_AGENT_COMMAND or FAIF_CLAUDE_COMMAND.',
-    'The executable is claude; see scripts/agent-detector-claude.js.'
-  ]
+    readinessId: 'claude-readiness',
+    agentId: 'claude',
+    description: 'claude readiness: a host-owned command is required',
+    notes: [
+        'Runs in process mode: configure FAIF_HOST_AGENT_COMMAND or FAIF_CLAUDE_COMMAND.',
+        'The executable is claude; see scripts/agent-detector-claude.js.',
+    ],
 });

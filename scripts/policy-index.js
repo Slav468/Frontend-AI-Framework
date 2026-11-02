@@ -26,32 +26,32 @@ const REGISTRY_REL = path.join('config', 'audit-rules-v1.json');
 let cached = null;
 
 function load() {
-  if (cached) return cached;
-  const file = path.join(ROOT, REGISTRY_REL);
-  cached = { file: file, rules: {}, errors: [] };
-  let parsed;
-  try {
-    parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
-  } catch (err) {
-    cached.errors.push('cannot read ' + REGISTRY_REL + ': ' + err.message);
+    if (cached) return cached;
+    const file = path.join(ROOT, REGISTRY_REL);
+    cached = { file: file, rules: {}, errors: [] };
+    let parsed;
+    try {
+        parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch (err) {
+        cached.errors.push('cannot read ' + REGISTRY_REL + ': ' + err.message);
+        return cached;
+    }
+    for (const [id, entry] of Object.entries(parsed.rules || {})) {
+        cached.rules[id] = {
+            id: id,
+            policy: entry.policy,
+            title: entry.title || id,
+            exists: entry.policy ? fs.existsSync(path.join(ROOT, entry.policy)) : false,
+        };
+    }
     return cached;
-  }
-  for (const [id, entry] of Object.entries(parsed.rules || {})) {
-    cached.rules[id] = {
-      id: id,
-      policy: entry.policy,
-      title: entry.title || id,
-      exists: entry.policy ? fs.existsSync(path.join(ROOT, entry.policy)) : false
-    };
-  }
-  return cached;
 }
 
 /** The canonical document for a rule id, or null when nothing declares it. */
 function policyFor(ruleId) {
-  if (!ruleId) return null;
-  const hit = load().rules[ruleId];
-  return hit ? hit : null;
+    if (!ruleId) return null;
+    const hit = load().rules[ruleId];
+    return hit ? hit : null;
 }
 
 /**
@@ -60,23 +60,24 @@ function policyFor(ruleId) {
  * there is nothing to read — silence would read as "no rule applies".
  */
 function annotate(finding) {
-  if (!finding || !finding.rule) return finding;
-  const hit = policyFor(finding.rule);
-  if (!hit) {
-    finding.policy = null;
-    finding.policyNote = 'no canonical policy is registered for this rule id';
+    if (!finding || !finding.rule) return finding;
+    const hit = policyFor(finding.rule);
+    if (!hit) {
+        finding.policy = null;
+        finding.policyNote = 'no canonical policy is registered for this rule id';
+        return finding;
+    }
+    finding.policy = hit.policy;
+    finding.policyTitle = hit.title;
+    if (hit.exists === false)
+        finding.policyNote = 'registered policy file is missing: ' + hit.policy;
     return finding;
-  }
-  finding.policy = hit.policy;
-  finding.policyTitle = hit.title;
-  if (hit.exists === false) finding.policyNote = 'registered policy file is missing: ' + hit.policy;
-  return finding;
 }
 
 /** Annotate a list of findings, returning the same array. */
 function annotateAll(findings) {
-  for (const finding of findings || []) annotate(finding);
-  return findings;
+    for (const finding of findings || []) annotate(finding);
+    return findings;
 }
 
 /**
@@ -84,12 +85,12 @@ function annotateAll(findings) {
  * actually govern the current task, rather than all of them.
  */
 function policyFilesFor(ruleIds) {
-  const out = [];
-  for (const id of ruleIds || []) {
-    const hit = policyFor(id);
-    if (hit && hit.exists && out.includes(hit.policy) === false) out.push(hit.policy);
-  }
-  return out;
+    const out = [];
+    for (const id of ruleIds || []) {
+        const hit = policyFor(id);
+        if (hit && hit.exists && out.includes(hit.policy) === false) out.push(hit.policy);
+    }
+    return out;
 }
 
 /**
@@ -97,34 +98,34 @@ function policyFilesFor(ruleIds) {
  * Returns findings rather than throwing, so a caller decides how loudly to fail.
  */
 function audit() {
-  const { rules, errors } = load();
-  const findings = [];
-  for (const err of errors)
-    findings.push({ severity: 'ERROR', rule: 'POLICY_INDEX_UNREADABLE', reason: err });
-  for (const [id, entry] of Object.entries(rules)) {
-    if (!entry.policy) {
-      findings.push({
-        severity: 'ERROR',
-        rule: 'POLICY_NO_DOCUMENT',
-        reason: id + ' has no policy path'
-      });
-      continue;
+    const { rules, errors } = load();
+    const findings = [];
+    for (const err of errors)
+        findings.push({ severity: 'ERROR', rule: 'POLICY_INDEX_UNREADABLE', reason: err });
+    for (const [id, entry] of Object.entries(rules)) {
+        if (!entry.policy) {
+            findings.push({
+                severity: 'ERROR',
+                rule: 'POLICY_NO_DOCUMENT',
+                reason: id + ' has no policy path',
+            });
+            continue;
+        }
+        if (entry.exists === false) {
+            findings.push({
+                severity: 'ERROR',
+                rule: 'POLICY_FILE_MISSING',
+                reason: id + ' -> ' + entry.policy,
+            });
+        }
     }
-    if (entry.exists === false) {
-      findings.push({
-        severity: 'ERROR',
-        rule: 'POLICY_FILE_MISSING',
-        reason: id + ' -> ' + entry.policy
-      });
-    }
-  }
-  return {
-    schemaVersion: 1,
-    engine: 'policy-index-v1',
-    registry: REGISTRY_REL.replace(/\\/g, '/'),
-    ruleCount: Object.keys(rules).length,
-    findings: findings
-  };
+    return {
+        schemaVersion: 1,
+        engine: 'policy-index-v1',
+        registry: REGISTRY_REL.replace(/\\/g, '/'),
+        ruleCount: Object.keys(rules).length,
+        findings: findings,
+    };
 }
 
 /**
@@ -141,43 +142,43 @@ function audit() {
 // "majority" and "minority", and a context engine that pulls the version policy
 // for a majority bug is a context engine nobody trusts.
 const TASK_SIGNALS = [
-  {
-    re: /\b(secrets?|credentials?|passwords?|tokens?|api[ -]?keys?|private key|leaks?|redact|exfiltrat)/i,
-    rules: ['PRIVATE_KEY', 'AWS_ACCESS_KEY', 'GENERIC_SECRET_ASSIGNMENT']
-  },
-  {
-    re: /\b(shell|spawn|exec|execute|command line|injection|child_process|subprocess)\b/i,
-    rules: ['SHELL_TRUE_REVIEW']
-  },
-  {
-    re: /\b(versions?|outdated|dependencies|dependency|upgrade|downgrade|bump|major|minor|patch|semver|react 19|next\.js 15)\b/i,
-    rules: ['react-next', 'declared-vs-resolved']
-  }
+    {
+        re: /\b(secrets?|credentials?|passwords?|tokens?|api[ -]?keys?|private key|leaks?|redact|exfiltrat)/i,
+        rules: ['PRIVATE_KEY', 'AWS_ACCESS_KEY', 'GENERIC_SECRET_ASSIGNMENT'],
+    },
+    {
+        re: /\b(shell|spawn|exec|execute|command line|injection|child_process|subprocess)\b/i,
+        rules: ['SHELL_TRUE_REVIEW'],
+    },
+    {
+        re: /\b(versions?|outdated|dependencies|dependency|upgrade|downgrade|bump|major|minor|patch|semver|react 19|next\.js 15)\b/i,
+        rules: ['react-next', 'declared-vs-resolved'],
+    },
 ];
 
 function policiesForTask(task) {
-  const text = String(task || '');
-  // Always the same shape, so a caller can read `.files` without guarding.
-  const ids = [];
-  for (const signal of TASK_SIGNALS) {
-    if (text === '' || !signal.re.test(text)) continue;
-    for (const id of signal.rules) if (ids.includes(id) === false) ids.push(id);
-  }
-  return { ruleIds: ids, files: policyFilesFor(ids) };
+    const text = String(task || '');
+    // Always the same shape, so a caller can read `.files` without guarding.
+    const ids = [];
+    for (const signal of TASK_SIGNALS) {
+        if (text === '' || !signal.re.test(text)) continue;
+        for (const id of signal.rules) if (ids.includes(id) === false) ids.push(id);
+    }
+    return { ruleIds: ids, files: policyFilesFor(ids) };
 }
 
 module.exports = {
-  load,
-  policyFor,
-  annotate,
-  annotateAll,
-  policyFilesFor,
-  policiesForTask,
-  audit
+    load,
+    policyFor,
+    annotate,
+    annotateAll,
+    policyFilesFor,
+    policiesForTask,
+    audit,
 };
 
 if (require.main === module) {
-  const report = audit();
-  console.log(JSON.stringify(report, null, 2));
-  process.exit(report.findings.length === 0 ? 0 : 1);
+    const report = audit();
+    console.log(JSON.stringify(report, null, 2));
+    process.exit(report.findings.length === 0 ? 0 : 1);
 }

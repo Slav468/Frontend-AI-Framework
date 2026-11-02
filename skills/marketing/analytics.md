@@ -64,7 +64,7 @@ question, trace it to measurable signals, validate the data, then iterate.
 ### Validation checklist
 
 | Step                 | Check                                                          |
-|----------------------|----------------------------------------------------------------|
+| -------------------- | -------------------------------------------------------------- |
 | 1. Metric definition | Can you explain it in one sentence without jargon?             |
 | 2. Data source       | Is the source reliable and the processing documented?          |
 | 3. Query logic       | Can another person reproduce the number from raw data?         |

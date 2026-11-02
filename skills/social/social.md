@@ -58,7 +58,7 @@ mechanics amplify a good story; they never replace one. Keep this at the center 
 ### Platform specs
 
 | Platform  | Best For                           | Frequency                 | Key Format          |
-|-----------|------------------------------------|---------------------------|---------------------|
+| --------- | ---------------------------------- | ------------------------- | ------------------- |
 | LinkedIn  | B2B, thought leadership            | 3–5x/week                 | Carousel, story     |
 | Twitter/X | Tech, real-time, community         | 3–10x/day                 | Thread, hot take    |
 | Instagram | Visual brands, lifestyle           | 1–2 posts + Stories daily | Reel, carousel      |

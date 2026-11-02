@@ -3,8 +3,8 @@ name: JSX Security
 description: Writing secure JSX/TSX — sanitized dangerouslySetInnerHTML, URL validation for links and images, form and credential hygiene in React apps.
 tier: extended
 tags:
-  - react
-  - security
+    - react
+    - security
 ---
 
 # JSX Security

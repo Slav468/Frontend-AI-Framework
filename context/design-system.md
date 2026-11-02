@@ -21,5 +21,6 @@ Document typography, colors, spacing, radii, primitives, states, breakpoints and
 One toast, tooltip, form, modal, button per project — reuse over rebuild.
 
 ---
+
 > Sourcing: tokens/primitives confirmed from design tokens/code; interaction-spec
 > meaning → `needs human`.

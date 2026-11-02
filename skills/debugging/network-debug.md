@@ -2,7 +2,7 @@
 name: Network Debug
 description: Diagnose failed or wrong frontend network traffic — request, response, timing, cache, and race conditions with Network-panel evidence.
 tags:
-  - debugging
+    - debugging
 tier: core
 ---
 

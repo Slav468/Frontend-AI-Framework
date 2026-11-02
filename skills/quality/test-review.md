@@ -3,8 +3,8 @@ name: Test Review
 description: Review tests for what actually protects the product — behavior coverage, resilient selectors, meaningful assertions, no false confidence from mocks.
 tier: core
 tags:
-  - quality
-  - testing
+    - quality
+    - testing
 ---
 
 # Test Review
@@ -19,8 +19,8 @@ suite can be green and useless; find where it lies.
 
 ## What to check
 
-- **Coverage vs confidence**: does each test map to a *user-visible
-  behavior*? Tests asserting implementation details (internal state, mock
+- **Coverage vs confidence**: does each test map to a _user-visible
+  behavior_? Tests asserting implementation details (internal state, mock
   call counts for everything) break on refactor and catch nothing. Missing
   coverage of error/empty/loading paths is a major finding — happy-path-only
   suites are the norm, and the norm is insufficient.

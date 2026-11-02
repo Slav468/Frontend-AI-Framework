@@ -10,16 +10,16 @@ categories: [documents, automation]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-  - '**/*.{ts,tsx,jsx,js,css,scss,pdf}'
+    - '**/*.{ts,tsx,jsx,js,css,scss,pdf}'
 alwaysApply: false
 anti-patterns:
-  - "Do NOT treat PDF as editable layout — it's a final-form format."
-  - 'Do NOT ignore font embedding — subset fonts to reduce size.'
-  - 'Do NOT skip accessibility — tagged PDF, alt text, reading order.'
+    - "Do NOT treat PDF as editable layout — it's a final-form format."
+    - 'Do NOT ignore font embedding — subset fonts to reduce size.'
+    - 'Do NOT skip accessibility — tagged PDF, alt text, reading order.'
 examples:
-  - label: 'Generate invoice PDF from template'
-    input: 'HTML template + JSON invoice data'
-    output: 'PDF with filled data, embedded fonts, print-ready'
+    - label: 'Generate invoice PDF from template'
+      input: 'HTML template + JSON invoice data'
+      output: 'PDF with filled data, embedded fonts, print-ready'
 ---
 
 # PDF Automation

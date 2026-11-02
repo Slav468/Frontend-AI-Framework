@@ -3,8 +3,8 @@ name: Production Policy
 description: Production-facing changes must account for error handling, observability, accessibility, performance, security, recovery and user-visible failure states.
 tier: core
 tags:
-  - production
-  - quality
+    - production
+    - quality
 ---
 
 # Production Policy

@@ -2,7 +2,7 @@
 name: Grid Layout
 description: Build two-dimensional layouts with CSS grid — named areas, repeatable tracks, auto-fit card grids, subgrid for aligned children — without magic numbers.
 tags:
-  - scss
+    - scss
 tier: extended
 ---
 
@@ -20,7 +20,7 @@ with aligned labels. Define tracks by intent, not by pixel archaeology.
 ## Method
 
 1. **Track patterns over magic numbers**: `repeat(auto-fill, minmax(240px,
-   1fr))` for responsive card grids (no media queries needed), explicit
+1fr))` for responsive card grids (no media queries needed), explicit
    `grid-template-columns` for fixed shells, `minmax()` for sidebar/content
    splits (`snippets/scss/container.scss` for page frames).
 

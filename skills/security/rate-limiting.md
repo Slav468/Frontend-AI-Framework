@@ -3,10 +3,10 @@ name: Rate Limiting
 description: Protect authentication, password reset, and mutation endpoints from brute-force and abuse with per-client and per-user limits.
 tier: extended
 tags:
-  - security
-  - api
-  - nextjs
-  - node
+    - security
+    - api
+    - nextjs
+    - node
 ---
 
 # Rate Limiting
@@ -41,7 +41,7 @@ Apply rate limits at the edge (middleware, API gateway, or route handler) so att
 ```ts
 // Next.js middleware: no rate limiting at all
 export function middleware(request: NextRequest) {
-  return NextResponse.next();
+    return NextResponse.next();
 }
 ```
 
@@ -52,31 +52,28 @@ import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
 
 const ratelimit = new Ratelimit({
-  redis: new Redis({ url: process.env.UPSTASH_REDIS_REST_URL }),
-  limiter: Ratelimit.slidingWindow(10, '15 m'),
+    redis: new Redis({ url: process.env.UPSTASH_REDIS_REST_URL }),
+    limiter: Ratelimit.slidingWindow(10, '15 m'),
 });
 
 export async function POST(req: Request) {
-  const ip = req.headers.get('x-forwarded-for') ?? 'unknown';
-  const body = await req.json();
-  const identifier = `${ip}:${body.email}`; // per IP + per email
+    const ip = req.headers.get('x-forwarded-for') ?? 'unknown';
+    const body = await req.json();
+    const identifier = `${ip}:${body.email}`; // per IP + per email
 
-  const { success, limit, remaining, reset } = await ratelimit.limit(identifier);
+    const { success, limit, remaining, reset } = await ratelimit.limit(identifier);
 
-  if (!success) {
-    return new Response(
-      JSON.stringify({ error: 'Too many requests. Try again later.' }),
-      {
-        status: 429,
-        headers: {
-          'Content-Type': 'application/json',
-          'Retry-After': String(Math.max(0, (reset - Date.now()) / 1000)),
-        },
-      }
-    );
-  }
+    if (!success) {
+        return new Response(JSON.stringify({ error: 'Too many requests. Try again later.' }), {
+            status: 429,
+            headers: {
+                'Content-Type': 'application/json',
+                'Retry-After': String(Math.max(0, (reset - Date.now()) / 1000)),
+            },
+        });
+    }
 
-  // ... proceed
+    // ... proceed
 }
 ```
 

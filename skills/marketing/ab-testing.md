@@ -61,12 +61,12 @@ clear stopping criteria. Without it, you're just guessing with a fancier name.
 
 For a baseline conversion rate of 3%:
 
-| MDE              | Power | Significance                | Visitors per variant  |
-|------------------|-------|-----------------------------|-----------------------|
-| 5% (0.15pp)      | 80%   | α=0.05 (two-sided)          | ~28,000               |
-| 5% (0.15pp)      | 80%   | α=0.05 (one-sided)          | ~22,000               |
-| 10% (0.30pp)     | 80%   | α=0.05                      | ~7,200                |
-| 15% (0.45pp)     | 80%   | α=0.05                      | ~3,200                |
+| MDE          | Power | Significance       | Visitors per variant |
+| ------------ | ----- | ------------------ | -------------------- |
+| 5% (0.15pp)  | 80%   | α=0.05 (two-sided) | ~28,000              |
+| 5% (0.15pp)  | 80%   | α=0.05 (one-sided) | ~22,000              |
+| 10% (0.30pp) | 80%   | α=0.05             | ~7,200               |
+| 15% (0.45pp) | 80%   | α=0.05             | ~3,200               |
 
 ### Common mistakes
 

@@ -1,13 +1,13 @@
 {
-	"version": 1,
-	"engine": "evidence-retention-v2.21",
-	"root": ".faif/experiments",
-	"executionFile": "execution.jsonl",
-	"retentionFile": "retention.jsonl",
-	"maxRecords": 1000,
-	"archiveAfterDays": 365,
-	"retainRecentRecords": 100,
-	"states": ["ACTIVE", "RETAINED", "STALE", "EXPIRED", "SUPERSEDED", "ARCHIVED"],
-	"mutationPolicy": "EXPLICIT_APPROVAL_ONLY",
-	"causalClaimPolicy": "retention-never-infers-causality"
+    "version": 1,
+    "engine": "evidence-retention-v2.21",
+    "root": ".faif/experiments",
+    "executionFile": "execution.jsonl",
+    "retentionFile": "retention.jsonl",
+    "maxRecords": 1000,
+    "archiveAfterDays": 365,
+    "retainRecentRecords": 100,
+    "states": ["ACTIVE", "RETAINED", "STALE", "EXPIRED", "SUPERSEDED", "ARCHIVED"],
+    "mutationPolicy": "EXPLICIT_APPROVAL_ONLY",
+    "causalClaimPolicy": "retention-never-infers-causality"
 }

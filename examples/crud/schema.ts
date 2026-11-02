@@ -4,12 +4,12 @@ import { z } from 'zod';
 export const postStatus = z.enum(['draft', 'published', 'archived']);
 
 export const postSchema = z.object({
-	id: z.string().min(1),
-	title: z.string().min(1).max(120),
-	body: z.string().min(1),
-	status: postStatus,
-	authorId: z.string().min(1),
-	createdAt: z.iso.datetime(),
+    id: z.string().min(1),
+    title: z.string().min(1).max(120),
+    body: z.string().min(1),
+    status: postStatus,
+    authorId: z.string().min(1),
+    createdAt: z.iso.datetime(),
 });
 
 export const createPostInput = postSchema.omit({ id: true, createdAt: true });
@@ -23,6 +23,6 @@ export type UpdatePostInput = z.infer<typeof updatePostInput>;
 
 // Rejects anything the backend might add or drift on — parsed at the boundary.
 export const postListResponse = z.object({
-	items: z.array(postSchema),
-	nextCursor: z.string().nullable(),
+    items: z.array(postSchema),
+    nextCursor: z.string().nullable(),
 });

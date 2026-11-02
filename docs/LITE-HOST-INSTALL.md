@@ -163,7 +163,7 @@ Re-run unchanged: `e2e-runtime-flow` 5/5, `host-layer` 13/13, Router Observabili
 - A lite host loses the `/report-gap` command and framework-level feedback export
   by construction. That is the trade, and it is opt-in.
 - A fixture without git history cannot verify a task-path signal: `git status
-  --short` collapses a fully untracked directory to `?? src/`. Real projects have
+--short` collapses a fully untracked directory to `?? src/`. Real projects have
   commits, and the lite test commits its fixture for that reason.
 
 ## 12. Migration / usage

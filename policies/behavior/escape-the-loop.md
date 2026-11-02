@@ -15,8 +15,8 @@ A looping agent is the most expensive failure mode: repeated attempts at the
 same failure consume the context window and end in a wild-guess "fix". This
 policy sets a hard stop on that loop and a protocol to leave it.
 
-This complements `ask-when-blocked`: that policy governs missing *information*;
-this one governs *repeated failed attempts*.
+This complements `ask-when-blocked`: that policy governs missing _information_;
+this one governs _repeated failed attempts_.
 
 ## Trigger (any of these, 2–3 times)
 
@@ -37,14 +37,14 @@ this one governs *repeated failed attempts*.
 
 1. **Stop.** Do not attempt another variation of the same class of fix.
 2. **Write the loop summary** (this is the deliverable, not another attempt):
-   - hypotheses tested and **excluded** (with the evidence that excluded them);
-   - what the loop established (a narrowed range, a non-cause);
-   - why the same strategy will not converge.
+    - hypotheses tested and **excluded** (with the evidence that excluded them);
+    - what the loop established (a narrowed range, a non-cause);
+    - why the same strategy will not converge.
 3. **Switch strategy class** — not a variation of the same. Examples:
-   - adding logs → replacing the component / binary-searching inputs;
-   - tweaking the fix → reproducing in isolation and tracing the data flow;
-   - patching in place → rewriting the offending unit against a characterization
-     test.
+    - adding logs → replacing the component / binary-searching inputs;
+    - tweaking the fix → reproducing in isolation and tracing the data flow;
+    - patching in place → rewriting the offending unit against a characterization
+      test.
 4. If the new class fails **once** more: escalate via `ask-when-blocked` —
    hand the loop summary to the user with a batched question (default + cost),
    e.g. "try approach X, or do you know what changed recently?".
@@ -60,7 +60,7 @@ this one governs *repeated failed attempts*.
 ## Contradiction guard
 
 - This is not permission to give up after one failure — it triggers after 2–3
-  *non-progressing* attempts, and always requires evidence to exclude a
+  _non-progressing_ attempts, and always requires evidence to exclude a
   hypothesis.
 
 ## Checkpoints

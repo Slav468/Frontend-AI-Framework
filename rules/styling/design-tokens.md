@@ -22,13 +22,13 @@ include a fallback") and the SCSS mechanics in `rules/styling/scss.md`
 ## Architecture (3 Layers)
 
 1. **Primitive tokens** — raw, context-free values (e.g. `blue-500 = #0066dd`, `space-lg = 1rem`). The canonical source for hex/px values. Never referenced by components
-  directly.
+   directly.
 
 2. **Semantic tokens (alias layer)** — map primitives to roles (e.g. `--color-primary = blue-500`, `--space-card-padding = space-lg`). These are usually CSS custom
-  properties for runtime theming capability.
+   properties for runtime theming capability.
 
 3. **Component tokens** — per-component overrides (e.g. `--button-padding-y`). Components reference semantic tokens, never primitives, enabling theme swaps without
-  touching component code.
+   touching component code.
 
 - Name semantic tokens by role, not by value: `color-danger`, not `color-red` — the value may change, the role won't.
 - Scales are finite: spacing steps (4/8/16…), type ramp, radii, shadows. A new value must fit the scale or extend it deliberately.
@@ -47,14 +47,14 @@ include a fallback") and the SCSS mechanics in `rules/styling/scss.md`
 @layer tokens, base, components, utilities;
 
 @layer tokens {
-  :root {
-    --color-primary: #0066dd;
-    --color-background: #ffffff;
-  }
-  [data-theme='dark'] {
-    --color-primary: #66aaff;
-    --color-background: #1a1a1a;
-  }
+    :root {
+        --color-primary: #0066dd;
+        --color-background: #ffffff;
+    }
+    [data-theme='dark'] {
+        --color-primary: #66aaff;
+        --color-background: #1a1a1a;
+    }
 }
 ```
 

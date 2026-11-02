@@ -10,16 +10,16 @@ categories: [architecture, development]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-  - '**/*.{ts,tsx,jsx,js,css,scss}'
+    - '**/*.{ts,tsx,jsx,js,css,scss}'
 alwaysApply: false
 anti-patterns:
-  - "Do NOT refactor without first understanding the current architecture and dependencies."
-  - "Do NOT make sweeping changes without a migration plan and rollback strategy."
-  - "Do NOT ignore test coverage when modifying core architectural components."
+    - 'Do NOT refactor without first understanding the current architecture and dependencies.'
+    - 'Do NOT make sweeping changes without a migration plan and rollback strategy.'
+    - 'Do NOT ignore test coverage when modifying core architectural components.'
 examples:
-  - label: "Identify tightly coupled modules"
-    input: "Analyze the payment processing module for architectural issues"
-    output: "Found circular dependency between PaymentService and OrderService. Recommend extracting shared interfaces."
+    - label: 'Identify tightly coupled modules'
+      input: 'Analyze the payment processing module for architectural issues'
+      output: 'Found circular dependency between PaymentService and OrderService. Recommend extracting shared interfaces.'
 ---
 
 # Improve Codebase Architecture

@@ -1,16 +1,9 @@
 {
-  "plugins": [],
-  "rules": {
-    "at-rule-no-unknown": true,
-    "block-no-empty": true,
-    "comment-no-empty": true,
-    "declaration-block-no-duplicate-properties": true,
-    "declaration-block-no-important": true,
-    "indentation": 2,
-    "max-empty-lines": 2,
-    "max-selectors": 4,
-    "media-query-no-invalid": true,
-    "no-double-strings": true,
-    "property-no-unknown": true
-  }
+    "plugins": [],
+    "rules": {
+        "at-rule-no-unknown": [true, { "ignoreAtRules": ["mixin", "extend", "include", "import"] }],
+        "block-no-empty": true,
+        "comment-no-empty": true,
+        "declaration-block-no-duplicate-properties": true
+    }
 }

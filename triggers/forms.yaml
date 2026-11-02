@@ -1,36 +1,36 @@
 name: forms
 match:
-  paths:
-    - '**/{form,forms,Form,Forms}/**/*'
-    - '**/*form*.tsx'
-    - '**/*Form*.tsx'
-  keywords:
-    - 'форм'
-    - 'валидац'
-    - 'инпут'
-    - 'submit'
-    - 'поле'
-    - 'проверк'
-    - 'результат'
-    - 'ошибк'
-    - 'сообщ'
-    - 'ввод'
-    - 'извлечк'
-    - 'добавлен'
+    paths:
+        - '**/{form,forms,Form,Forms}/**/*'
+        - '**/*form*.tsx'
+        - '**/*Form*.tsx'
+    keywords:
+        - 'форм'
+        - 'валидац'
+        - 'инпут'
+        - 'submit'
+        - 'поле'
+        - 'проверк'
+        - 'результат'
+        - 'ошибк'
+        - 'сообщ'
+        - 'ввод'
+        - 'извлечк'
+        - 'добавлен'
 include:
-  rules:
-    - ui/forms.md
-  skills:
-    - forms/patterns
-    - forms/validation
-    - forms/multi-step
-    - react/create-form
-    - ui/form-ux
-  standards:
-    - accessibility/accessibility
-    - ui/ui
-  playbooks:
-    - forms
-    - multi-step-form
-    - settings
-    - file-upload
+    rules:
+        - ui/forms.md
+    skills:
+        - forms/patterns
+        - forms/validation
+        - forms/multi-step
+        - react/create-form
+        - ui/form-ux
+    standards:
+        - accessibility/accessibility
+        - ui/ui
+    playbooks:
+        - forms
+        - multi-step-form
+        - settings
+        - file-upload

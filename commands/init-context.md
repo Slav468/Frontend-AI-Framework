@@ -10,27 +10,27 @@ what the script could not detect → user reviews the result.
 
 1. Run the detector against the project root:
 
-   ```bash
-   node <framework>/scripts/detect-context.js <project-root> --deep
-   ```
+    ```bash
+    node <framework>/scripts/detect-context.js <project-root> --deep
+    ```
 
 2. It fills, with `detected from:` tags and without overwriting human edits:
-   - `stack.md` — framework, language, styling, state, forms, testing, auth,
-     package manager, runtime (from `package.json`, lockfiles, `tsconfig.json`)
-   - `dependencies.md` — summary header from `package.json`
-   - `folder-structure.md` — appended "Auto-detected" section: directory scan
-   - `conventions.md` — appended "Auto-detected" section: tsconfig strictness,
-     path aliases, ESLint/Prettier/Stylelint/Husky, quality npm scripts
+    - `stack.md` — framework, language, styling, state, forms, testing, auth,
+      package manager, runtime (from `package.json`, lockfiles, `tsconfig.json`)
+    - `dependencies.md` — summary header from `package.json`
+    - `folder-structure.md` — appended "Auto-detected" section: directory scan
+    - `conventions.md` — appended "Auto-detected" section: tsconfig strictness,
+      path aliases, ESLint/Prettier/Stylelint/Husky, quality npm scripts
 3. Everything it could not detect stays `needs human`.
 
 ### Phase 2 — interview (only the gaps)
 
 1. Read the generated files; collect every `needs human` / blank field.
 2. Ask the user **only about those gaps** (one batch, ≤7 questions), e.g.:
-   - state management, if not present in deps
-   - naming methodology (BEM / ITCSS / CSS Modules / utility-first)
-   - folder-structure responsibilities ("what lives in `src/features/`?")
-   - design tokens (yes / no)
+    - state management, if not present in deps
+    - naming methodology (BEM / ITCSS / CSS Modules / utility-first)
+    - folder-structure responsibilities ("what lives in `src/features/`?")
+    - design tokens (yes / no)
 3. Do NOT invent what the user did not state. Record answers with
    `confirmed from: user (<date>)` tags.
 4. For major choices (framework, styling, state, folder structure) create ADR

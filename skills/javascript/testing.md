@@ -3,8 +3,8 @@ name: JavaScript Testing
 description: Strategies for testing JavaScript — pyramid shape, behavior-named units, mocking only boundaries, isolation discipline, when snapshots help and when they hide bugs.
 tier: extended
 tags:
-  - javascript
-  - testing
+    - javascript
+    - testing
 ---
 
 # JavaScript Testing
@@ -27,7 +27,7 @@ green run you are allowed to trust.
    flaky; zero integration coverage trusts wiring nobody tested
    (`skills/testing/test-strategy.md`).
 2. **One behavior per test, named in domain language**: `it('returns zero for
-   empty input')`, not `it('works')`. Arrange–Act–Assert with a single
+empty input')`, not `it('works')`. Arrange–Act–Assert with a single
    assertion theme; a failing name must localize the bug before the stack
    trace does. Test through the public surface; testing private helpers locks
    implementation.

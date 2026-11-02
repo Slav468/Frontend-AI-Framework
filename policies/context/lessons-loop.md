@@ -11,7 +11,7 @@ tags:
 # Lessons Loop Policy
 
 Project facts live in `context/*.md` (synced from code). But the lessons
-learned *while working* — a preference the user stated, a gotcha the tests
+learned _while working_ — a preference the user stated, a gotcha the tests
 revealed, a tool the repo actually requires — are not facts of the codebase
 and are lost between sessions unless recorded. Record them once, reuse them
 forever.
@@ -21,7 +21,7 @@ forever.
 1. **Where.** Confirmed lessons go to `context/lessons.md` — one line each:
    date, the lesson, and the source (`user:`, `code:`, `evidence:`).
 
-2. **What qualifies.** A lesson is *confirmed* only by an explicit user
+2. **What qualifies.** A lesson is _confirmed_ only by an explicit user
    statement or by code/test evidence. "I think the user prefers pnpm" is not
    a lesson; "user: tests run via pnpm, not npm" is.
 

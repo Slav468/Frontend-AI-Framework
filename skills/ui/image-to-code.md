@@ -10,16 +10,16 @@ categories: [ui, automation, development]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-  - '**/*.{ts,tsx,jsx,js,css,scss}'
+    - '**/*.{ts,tsx,jsx,js,css,scss}'
 alwaysApply: false
 anti-patterns:
-  - 'Do NOT copy pixel values directly — map to design tokens.'
-  - 'Do NOT ignore responsive behavior — design for all breakpoints.'
-  - 'Do NOT skip accessibility — semantic HTML, alt text, focus order.'
+    - 'Do NOT copy pixel values directly — map to design tokens.'
+    - 'Do NOT ignore responsive behavior — design for all breakpoints.'
+    - 'Do NOT skip accessibility — semantic HTML, alt text, focus order.'
 examples:
-  - label: 'Convert a landing page screenshot to React'
-    input: 'Figma frame export of hero section'
-    output: 'Semantic HTML structure, CSS variables for colors/spacing, responsive breakpoints, accessible heading hierarchy, optimized images'
+    - label: 'Convert a landing page screenshot to React'
+      input: 'Figma frame export of hero section'
+      output: 'Semantic HTML structure, CSS variables for colors/spacing, responsive breakpoints, accessible heading hierarchy, optimized images'
 ---
 
 # Image to Code

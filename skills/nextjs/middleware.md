@@ -26,7 +26,7 @@ blast radius: a bug here breaks the whole app, silently.
    Auth checks via session cookie verification or a fast JWKS check; heavy
    authorization belongs in the page/handler.
 3. **Fail in the designed direction**: expired session → redirect to login
-   with `?from=` for return; but a *middleware error itself* should fail open
+   with `?from=` for return; but a _middleware error itself_ should fail open
    (let the page's own guards handle it) unless the route is truly private —
    decide and document per route group.
 4. **Redirects don't loop**: middleware redirect + page redirect to each

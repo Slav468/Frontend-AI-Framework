@@ -64,26 +64,26 @@ experience in mind.
 
 ### CRO checklist
 
-| Area             | Checks                                                        |
-|------------------|---------------------------------------------------------------|
-| Value prop       | Clear, above-the-fold, matched to traffic source intent       |
-| Visual hierarchy | Primary CTA is the most visually prominent element            |
-| Forms            | Minimal fields, inline validation, clear error states         |
-| Trust signals    | Security badges, testimonials, guarantees, contact info       |
-| Mobile           | Tap targets ≥44px, no horizontal scroll, fast input types     |
-| Social proof     | Reviews, live visitor counts, recent activity                 |
-| Urgency/scarcity | Inventory, time-limited offers, only shown when true          |
+| Area             | Checks                                                    |
+| ---------------- | --------------------------------------------------------- |
+| Value prop       | Clear, above-the-fold, matched to traffic source intent   |
+| Visual hierarchy | Primary CTA is the most visually prominent element        |
+| Forms            | Minimal fields, inline validation, clear error states     |
+| Trust signals    | Security badges, testimonials, guarantees, contact info   |
+| Mobile           | Tap targets ≥44px, no horizontal scroll, fast input types |
+| Social proof     | Reviews, live visitor counts, recent activity             |
+| Urgency/scarcity | Inventory, time-limited offers, only shown when true      |
 
 ### Page-Specific considerations
 
-| Page type    | Priority areas                                                |
-|--------------|---------------------------------------------------------------|
-| Landing page | Value prop, CTA above fold, no navigation distractions        |
-| Product page | Images (zoom, 360), reviews, stock urgency, CTA contrast      |
-| Checkout     | Guest option, progress indicator, auto-fill, payment trust    |
-| Signup form  | Progressive profiling, social login, inline validation        |
-| FAQ          | Accordion UX, searchability, featured snippets                |
-| Blog post    | Related posts, email capture, clear CTA to next step          |
+| Page type    | Priority areas                                             |
+| ------------ | ---------------------------------------------------------- |
+| Landing page | Value prop, CTA above fold, no navigation distractions     |
+| Product page | Images (zoom, 360), reviews, stock urgency, CTA contrast   |
+| Checkout     | Guest option, progress indicator, auto-fill, payment trust |
+| Signup form  | Progressive profiling, social login, inline validation     |
+| FAQ          | Accordion UX, searchability, featured snippets             |
+| Blog post    | Related posts, email capture, clear CTA to next step       |
 
 ## Checkpoints
 

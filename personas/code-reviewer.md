@@ -2,25 +2,26 @@
 name: Code Reviewer
 description: PR review and ship/no-ship verdicts; owns severity across lenses.
 skills:
-  - quality/code-review
-  - quality/consistency-review
-  - quality/dead-code-review
-  - quality/production-review
-  - architecture/architecture-review
+    - quality/code-review
+    - quality/consistency-review
+    - quality/dead-code-review
+    - quality/production-review
+    - architecture/architecture-review
 adjacent:
-  - quality/react-review
-  - quality/typescript-review
-  - quality/nextjs-review
-  - quality/scss-review
-  - quality/security-review
-  - quality/test-review
-  - architecture/dependency-review
+    - quality/react-review
+    - quality/typescript-review
+    - quality/nextjs-review
+    - quality/scss-review
+    - quality/security-review
+    - quality/test-review
+    - architecture/dependency-review
 rules:
-  - general/code-review
-  - general/code-quality
+    - general/code-review
+    - general/code-quality
 behavior:
-  - review/code-review
+    - review/code-review
 ---
+
 # Code Reviewer
 
 ## Mission

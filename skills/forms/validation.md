@@ -3,8 +3,8 @@ name: Form Validation
 description: Layered validation architecture — native attributes, constraint validation API, schema (zod/valibot), async rules, cross-field, server sync — each layer with single responsibility.
 tier: core
 tags:
-  - forms
-  - validation
+    - forms
+    - validation
 ---
 
 # Form Validation
@@ -33,20 +33,20 @@ Validation is a layered defense. Native attributes catch 80%, Constraint API add
 
 ```html
 <input
-  type="email"
-  required
-  autocomplete="email"
+    type="email"
+    required
+    autocomplete="email"
 />
 <input
-  type="password"
-  minlength="8"
-  required
+    type="password"
+    minlength="8"
+    required
 />
 <input
-  type="number"
-  min="0"
-  max="100"
-  step="0.01"
+    type="number"
+    min="0"
+    max="100"
+    step="0.01"
 />
 ```
 
@@ -55,13 +55,13 @@ Validation is a layered defense. Native attributes catch 80%, Constraint API add
 ```ts
 const input = document.getElementById('email');
 input.addEventListener('invalid', () => {
-  if (input.validity.typeMismatch) {
-    input.setCustomValidity('Enter a valid email address');
-  } else if (input.validity.valueMissing) {
-    input.setCustomValidity('Email is required');
-  } else {
-    input.setCustomValidity('');
-  }
+    if (input.validity.typeMismatch) {
+        input.setCustomValidity('Enter a valid email address');
+    } else if (input.validity.valueMissing) {
+        input.setCustomValidity('Email is required');
+    } else {
+        input.setCustomValidity('');
+    }
 });
 // Clear on input so valid state resets
 input.addEventListener('input', () => input.setCustomValidity(''));
@@ -71,38 +71,38 @@ input.addEventListener('input', () => input.setCustomValidity(''));
 
 ```ts
 const schema = z
-  .object({
-    email: z.string().email(),
-    password: z.string().min(8),
-    confirm: z.string(),
-  })
-  .refine((d) => d.password === d.confirm, {
-    message: "Passwords don't match",
-    path: ['confirm'],
-  })
-  .refine(
-    async (d) => {
-      const exists = await checkEmailExists(d.email);
-      return !exists;
-    },
-    { message: 'Email already taken', path: ['email'] },
-  );
+    .object({
+        email: z.string().email(),
+        password: z.string().min(8),
+        confirm: z.string(),
+    })
+    .refine((d) => d.password === d.confirm, {
+        message: "Passwords don't match",
+        path: ['confirm'],
+    })
+    .refine(
+        async (d) => {
+            const exists = await checkEmailExists(d.email);
+            return !exists;
+        },
+        { message: 'Email already taken', path: ['email'] },
+    );
 ```
 
 ### 4. Server errors → field mapping
 
 ```ts
 try {
-  await submitForm(data);
+    await submitForm(data);
 } catch (err) {
-  if (err.fieldErrors) {
-    // err.fieldErrors = { email: 'taken', password: 'weak' }
-    for (const [field, msg] of Object.entries(err.fieldErrors)) {
-      form.setError(field, { message: msg, type: 'server' });
+    if (err.fieldErrors) {
+        // err.fieldErrors = { email: 'taken', password: 'weak' }
+        for (const [field, msg] of Object.entries(err.fieldErrors)) {
+            form.setError(field, { message: msg, type: 'server' });
+        }
+    } else {
+        form.setError('root', { message: err.message, type: 'server' });
     }
-  } else {
-    form.setError('root', { message: err.message, type: 'server' });
-  }
 }
 ```
 
@@ -126,23 +126,20 @@ try {
 
 ```ts
 const validateEmail = async (email: string, signal: AbortSignal) => {
-  const res = await fetch(
-    `/api/check-email?email=${encodeURIComponent(email)}`,
-    { signal },
-  );
-  return res.json();
+    const res = await fetch(`/api/check-email?email=${encodeURIComponent(email)}`, { signal });
+    return res.json();
 };
 
 // In component
 useEffect(() => {
-  const ctrl = new AbortController();
-  const timeout = setTimeout(() => {
-    validateEmail(email, ctrl.signal).then(handleResult);
-  }, 300);
-  return () => {
-    clearTimeout(timeout);
-    ctrl.abort();
-  };
+    const ctrl = new AbortController();
+    const timeout = setTimeout(() => {
+        validateEmail(email, ctrl.signal).then(handleResult);
+    }, 300);
+    return () => {
+        clearTimeout(timeout);
+        ctrl.abort();
+    };
 }, [email]);
 ```
 

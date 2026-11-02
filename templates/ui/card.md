@@ -2,10 +2,10 @@
 
 ```tsx
 <article>
-  <header>
-    <h2>{title}</h2>
-  </header>
+    <header>
+        <h2>{title}</h2>
+    </header>
 
-  <div>{children}</div>
+    <div>{children}</div>
 </article>
 ```

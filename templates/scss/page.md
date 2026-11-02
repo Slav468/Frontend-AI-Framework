@@ -10,20 +10,20 @@ Shows proper `@use` imports and `var()` with fallbacks.
 @use '../abstracts/mixins' as *;
 
 .page {
-  min-block-size: 100%;
-  background-color: var(--color-bg, $color-bg);
-  color: var(--color-text, $color-text);
+    min-block-size: 100%;
+    background-color: var(--color-bg, $color-bg);
+    color: var(--color-text, $color-text);
 
-  &__container {
-    inline-size: min(100% - 2rem, var(--container-max-width, 75rem));
-    margin-inline: auto;
-  }
-
-  @include respond-to($breakpoint-md) {
     &__container {
-      inline-size: min(100% - 4rem, var(--container-max-width, 75rem));
+        inline-size: min(100% - 2rem, var(--container-max-width, 75rem));
+        margin-inline: auto;
     }
-  }
+
+    @include respond-to($breakpoint-md) {
+        &__container {
+            inline-size: min(100% - 4rem, var(--container-max-width, 75rem));
+        }
+    }
 }
 ```
 

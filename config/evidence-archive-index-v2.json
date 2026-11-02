@@ -1,10 +1,10 @@
 {
-	"version": 1,
-	"engine": "evidence-archive-index-v2.22",
-	"root": ".faif/experiments",
-	"retentionFile": "retention.jsonl",
-	"executionFile": "execution.jsonl",
-	"indexFile": "archive-index.jsonl",
-	"maxRecords": 1000,
-	"causalClaimPolicy": "archive-index-never-infers-causality"
+    "version": 1,
+    "engine": "evidence-archive-index-v2.22",
+    "root": ".faif/experiments",
+    "retentionFile": "retention.jsonl",
+    "executionFile": "execution.jsonl",
+    "indexFile": "archive-index.jsonl",
+    "maxRecords": 1000,
+    "causalClaimPolicy": "archive-index-never-infers-causality"
 }

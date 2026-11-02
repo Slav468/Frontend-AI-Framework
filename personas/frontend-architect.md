@@ -2,27 +2,27 @@
 name: Frontend Architect
 description: Feature boundaries, coupling, migrations, technical decisions and structural planning — owns scope, risks and the change-cost curve.
 skills:
-  - architecture/analyze-project
-  - architecture/create-feature
-  - architecture/migration-plan
-  - architecture/reduce-coupling
-  - architecture/split-feature
-  - architecture/folder-structure-review
-  - architecture/technical-debt
+    - architecture/analyze-project
+    - architecture/create-feature
+    - architecture/migration-plan
+    - architecture/reduce-coupling
+    - architecture/split-feature
+    - architecture/folder-structure-review
+    - architecture/technical-debt
 adjacent:
-  - architecture/scalability-review
-  - architecture/shared-code-review
-  - architecture/extract-module
-  - architecture/split-component
-  - architecture/dependency-review
-  - nextjs/app-router-patterns
-  - architecture/scalability-review
-  - testing/test-strategy
+    - architecture/scalability-review
+    - architecture/shared-code-review
+    - architecture/extract-module
+    - architecture/split-component
+    - architecture/dependency-review
+    - nextjs/app-router-patterns
+    - architecture/scalability-review
+    - testing/test-strategy
 rules:
-  - architecture/*
-  - general/documentation
+    - architecture/*
+    - general/documentation
 standards:
-  - architecture/architecture.md
+    - architecture/architecture.md
 ---
 
 # Frontend Architect

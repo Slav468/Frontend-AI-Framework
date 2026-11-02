@@ -39,7 +39,7 @@ the visual baseline, then restructure with proof at each step.
    change and goes to a separate PR.
 5. **Prove each step**: run the visual check after every commit; revert the
    step, don't debug forward, when something shifts. When the goal includes
-   specificity reduction, compare per *subject + applied states* (rightmost
+   specificity reduction, compare per _subject + applied states_ (rightmost
    compound + its pseudo-classes, `:is()` expanded), not full selector
    strings — flattening `.card .icon` to `.icon` changes the selector chain
    by design, and a full-string diff will "fail" a correct refactor.

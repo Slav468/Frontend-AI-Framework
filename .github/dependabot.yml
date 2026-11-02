@@ -1,17 +1,17 @@
 version: 2
 updates:
-  # Examples workspace: keep the showcase stack current (this is where the
-  # pinned dependency set lives; the repo root stays zero-dependency).
-  - package-ecosystem: npm
-    directory: /examples
-    schedule:
-      interval: weekly
-    groups:
-      minor-and-patch:
-        update-types:
-          - 'minor'
-          - 'patch'
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
+    # Examples workspace: keep the showcase stack current (this is where the
+    # pinned dependency set lives; the repo root stays zero-dependency).
+    - package-ecosystem: npm
+      directory: /examples
+      schedule:
+          interval: weekly
+      groups:
+          minor-and-patch:
+              update-types:
+                  - 'minor'
+                  - 'patch'
+    - package-ecosystem: github-actions
+      directory: /
+      schedule:
+          interval: weekly

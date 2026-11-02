@@ -3,8 +3,8 @@ name: Security Review
 description: Audit a changeset for web security defects — XSS vectors, exposed secrets, broken authz, unsafe data flows — with severity-rated, evidence-backed findings.
 tier: core
 tags:
-  - quality
-  - security
+    - quality
+    - security
 ---
 
 # Security Review

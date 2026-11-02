@@ -2,7 +2,7 @@
 name: Type Review
 description: Review TypeScript for real type safety — sound boundaries, honest types (no unsound casts), discriminated unions and generic usage that earns its complexity.
 tags:
-  - typescript
+    - typescript
 tier: extended
 ---
 
@@ -24,7 +24,7 @@ protect the runtime, or is it decoration over `any`?
   severity — the compiler being told to shut up is where bugs breed.
 - **Boundaries**: external data (API, localStorage, URL params, postMessage)
   validated at the edge (zod/valibot or guards) before it's typed as trusted.
-  The *absence* of a boundary is a high-severity finding even if tsc passes.
+  The _absence_ of a boundary is a high-severity finding even if tsc passes.
 - **Modeling**: states as discriminated unions vs loose optional fields
   (`{ error?: string; data?: T }` allows impossible states); mutually
   exclusive props as unions; literal types instead of `string` where the set

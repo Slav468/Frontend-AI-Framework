@@ -13,21 +13,21 @@ const { spawnSync } = require('child_process');
 
 // Package managers whose CLI entry can be located next to the Node binary.
 const CLI_ENTRY = {
-  npm: ['node_modules', 'npm', 'bin', 'npm-cli.js']
+    npm: ['node_modules', 'npm', 'bin', 'npm-cli.js'],
 };
 
 function resolve(pm, args = []) {
-  const entry = CLI_ENTRY[pm];
-  if (entry) {
-    const cli = path.join(path.dirname(process.execPath), ...entry);
-    if (fs.existsSync(cli)) return [process.execPath, cli, ...args];
-  }
-  return [pm, ...args];
+    const entry = CLI_ENTRY[pm];
+    if (entry) {
+        const cli = path.join(path.dirname(process.execPath), ...entry);
+        if (fs.existsSync(cli)) return [process.execPath, cli, ...args];
+    }
+    return [pm, ...args];
 }
 
 function run(pm, args = [], options = {}) {
-  const [file, ...rest] = resolve(pm, args);
-  return spawnSync(file, rest, options);
+    const [file, ...rest] = resolve(pm, args);
+    return spawnSync(file, rest, options);
 }
 
 module.exports = { resolve, run, CLI_ENTRY };

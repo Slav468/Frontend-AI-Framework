@@ -9,20 +9,19 @@ import { type ReactNode, useMemo } from 'react';
 import { ThingContext } from './ThingContext';
 
 interface ThingProviderProps {
-  children: ReactNode;
+    children: ReactNode;
 }
 
 export function ThingProvider({ children }: ThingProviderProps) {
-  // state/logic here
+    // state/logic here
 
-  const value = useMemo(() => ({
-    // context value
-  }), [/* deps */]);
+    const value = useMemo(
+        () => ({
+            // context value
+        }),
+        [/* deps */],
+    );
 
-  return (
-    <ThingContext.Provider value={value}>
-      {children}
-    </ThingContext.Provider>
-  );
+    return <ThingContext.Provider value={value}>{children}</ThingContext.Provider>;
 }
 ```

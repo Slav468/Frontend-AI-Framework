@@ -1,15 +1,15 @@
 {
-	"configLayer": "agent-defaults",
-	"agentId": "codex",
-	"description": "Codex CLI: process-mode agent executed via a host-owned command (FAIF_CODEX_COMMAND or FAIF_HOST_AGENT_COMMAND). See scripts/agent-adapter-codex.js.",
-	"rules": [],
-	"skills": [],
-	"workflows": [],
-	"policies": [],
-	"commands": [],
-	"agentSettings": {
-		"defaultExecutionMode": "process",
-		"nativeConfigDir": ".agents/framework"
-	},
-	"runtimeSettings": {}
+    "configLayer": "agent-defaults",
+    "agentId": "codex",
+    "description": "Codex CLI: process-mode agent executed via a host-owned command (FAIF_CODEX_COMMAND or FAIF_HOST_AGENT_COMMAND). See scripts/agent-adapter-codex.js.",
+    "rules": [],
+    "skills": [],
+    "workflows": [],
+    "policies": [],
+    "commands": [],
+    "agentSettings": {
+        "defaultExecutionMode": "process",
+        "nativeConfigDir": ".agents/framework"
+    },
+    "runtimeSettings": {}
 }

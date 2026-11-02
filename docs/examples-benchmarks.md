@@ -19,36 +19,36 @@
 
 ```json
 {
-  "runId": "EVAL-01-2026-10-12-001",
-  "date": "2026-10-12",
-  "agent": "<заполнить>",
-  "model": "<заполнить>",
-  "agentCommand": "<команда агента>",
-  "projectDir": "/tmp/gf-<run-id>",
-  "profile": "lite|full",
-  "baseline": {
-    "verification": "PASS|FAIL",
-    "attempts": 1,
-    "changedFiles": 3,
-    "riskImpact": "LOW|MEDIUM|HIGH",
-    "contextTokens": 1234,
-    "durationMs": 45678
-  },
-  "faif": {
-    "verification": "PASS|FAIL",
-    "attempts": 2,
-    "changedFiles": 3,
-    "riskImpact": "LOW|MEDIUM|HIGH",
-    "contextTokens": 1234,
-    "durationMs": 40000
-  },
-  "comparison": {
-    "verificationDelta": 0,
-    "attemptsDelta": 1,
-    "changedFilesDelta": 0,
-    "contextTokensDelta": 0
-  },
-  "artifacts": ["src/button.ts", "docs/...", "..."]
+    "runId": "EVAL-01-2026-10-12-001",
+    "date": "2026-10-12",
+    "agent": "<заполнить>",
+    "model": "<заполнить>",
+    "agentCommand": "<команда агента>",
+    "projectDir": "/tmp/gf-<run-id>",
+    "profile": "lite|full",
+    "baseline": {
+        "verification": "PASS|FAIL",
+        "attempts": 1,
+        "changedFiles": 3,
+        "riskImpact": "LOW|MEDIUM|HIGH",
+        "contextTokens": 1234,
+        "durationMs": 45678
+    },
+    "faif": {
+        "verification": "PASS|FAIL",
+        "attempts": 2,
+        "changedFiles": 3,
+        "riskImpact": "LOW|MEDIUM|HIGH",
+        "contextTokens": 1234,
+        "durationMs": 40000
+    },
+    "comparison": {
+        "verificationDelta": 0,
+        "attemptsDelta": 1,
+        "changedFilesDelta": 0,
+        "contextTokensDelta": 0
+    },
+    "artifacts": ["src/button.ts", "docs/...", "..."]
 }
 ```
 

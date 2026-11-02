@@ -1,104 +1,104 @@
 {
-	"schemaVersion": 1,
-	"description": "Canonical supported-technology baseline. Declares which majors FAIF recognises, how to detect a project's version, which rule family to route to, and which combinations are known to conflict. It deliberately pins no version numbers: a project's installed versions win (policies/dependencies/version-policy).",
-	"derivedFrom": {
-		"compatibility": "config/dependencies-v2.json",
-		"routing": "config/routing-v2.json"
-	},
-	"technologies": {
-		"react": {
-			"package": "react",
-			"supportedMajors": [18, 19],
-			"detection": { "sources": ["lockfile", "manifest"] },
-			"ruleFamily": {
-				"generic": "frontend/react",
-				"byMajor": {
-					"18": "frontend/react-18",
-					"19": "frontend/react-19"
-				}
-			}
-		},
-		"next": {
-			"package": "next",
-			"supportedMajors": [14, 15, 16],
-			"detection": { "sources": ["lockfile", "manifest"] },
-			"ruleFamily": { "generic": "frontend/nextjs" }
-		},
-		"typescript": {
-			"package": "typescript",
-			"supportedMajors": [5, 6],
-			"detection": { "sources": ["lockfile", "manifest"] },
-			"ruleFamily": { "generic": "frontend/typescript" }
-		},
-		"vite": {
-			"package": "vite",
-			"supportedMajors": [5, 6, 7, 8],
-			"detection": { "sources": ["lockfile", "manifest"] },
-			"ruleFamily": {}
-		},
-		"vitest": {
-			"package": "vitest",
-			"supportedMajors": [4, 5],
-			"detection": { "sources": ["lockfile", "manifest"] },
-			"ruleFamily": {}
-		},
-		"eslint": {
-			"package": "eslint",
-			"supportedMajors": [9, 10],
-			"detection": { "sources": ["lockfile", "manifest"] },
-			"ruleFamily": {}
-		},
-		"sass": {
-			"package": "sass",
-			"supportedMajors": [1],
-			"detection": { "sources": ["lockfile", "manifest"] },
-			"ruleFamily": {}
-		},
-		"@tanstack/react-query": {
-			"package": "@tanstack/react-query",
-			"supportedMajors": [5],
-			"detection": { "sources": ["lockfile", "manifest"] },
-			"ruleFamily": {}
-		},
-		"zustand": {
-			"package": "zustand",
-			"supportedMajors": [5],
-			"detection": { "sources": ["lockfile", "manifest"] },
-			"ruleFamily": {}
-		}
-	},
-	"compatGroups": [
-		{
-			"id": "react-next",
-			"members": ["react", "next"],
-			"rules": [
-				{
-					"when": { "reactMajor": 19, "nextMajorMin": 15 },
-					"status": "compatible-signal",
-					"reason": "React 19 with Next.js 15+"
-				},
-				{
-					"when": { "reactMajor": 19, "nextMajorMax": 14 },
-					"status": "review",
-					"reason": "React 19 with an older Next.js major requires compatibility review"
-				}
-			]
-		}
-	],
-	"knownConflicts": [
-		{
-			"id": "typescript-7-typescript-eslint",
-			"technology": "typescript",
-			"blockedMajors": [7],
-			"conflictsWith": "typescript-eslint (peer range excludes the next major)",
-			"status": "blocked",
-			"evidence": "docs/feedback/inbox/GAP-20260927-005",
-			"note": "A real host could not install this major and held the previous one with a documented reason. Recognising the block is what lets the resolver report an honest status instead of guessing."
-		}
-	],
-	"exampleFixture": {
-		"path": "examples/package.json",
-		"role": "fixture-only",
-		"note": "Example dependency versions demonstrate and test the framework; they are not the framework's universal technology baseline and must not be read as one. A version present only here may still be listed under knownConflicts."
-	}
+    "schemaVersion": 1,
+    "description": "Canonical supported-technology baseline. Declares which majors FAIF recognises, how to detect a project's version, which rule family to route to, and which combinations are known to conflict. It deliberately pins no version numbers: a project's installed versions win (policies/dependencies/version-policy).",
+    "derivedFrom": {
+        "compatibility": "config/dependencies-v2.json",
+        "routing": "config/routing-v2.json"
+    },
+    "technologies": {
+        "react": {
+            "package": "react",
+            "supportedMajors": [18, 19],
+            "detection": { "sources": ["lockfile", "manifest"] },
+            "ruleFamily": {
+                "generic": "frontend/react",
+                "byMajor": {
+                    "18": "frontend/react-18",
+                    "19": "frontend/react-19"
+                }
+            }
+        },
+        "next": {
+            "package": "next",
+            "supportedMajors": [14, 15, 16],
+            "detection": { "sources": ["lockfile", "manifest"] },
+            "ruleFamily": { "generic": "frontend/nextjs" }
+        },
+        "typescript": {
+            "package": "typescript",
+            "supportedMajors": [5, 6],
+            "detection": { "sources": ["lockfile", "manifest"] },
+            "ruleFamily": { "generic": "frontend/typescript" }
+        },
+        "vite": {
+            "package": "vite",
+            "supportedMajors": [5, 6, 7, 8],
+            "detection": { "sources": ["lockfile", "manifest"] },
+            "ruleFamily": {}
+        },
+        "vitest": {
+            "package": "vitest",
+            "supportedMajors": [4, 5],
+            "detection": { "sources": ["lockfile", "manifest"] },
+            "ruleFamily": {}
+        },
+        "eslint": {
+            "package": "eslint",
+            "supportedMajors": [9, 10],
+            "detection": { "sources": ["lockfile", "manifest"] },
+            "ruleFamily": {}
+        },
+        "sass": {
+            "package": "sass",
+            "supportedMajors": [1],
+            "detection": { "sources": ["lockfile", "manifest"] },
+            "ruleFamily": {}
+        },
+        "@tanstack/react-query": {
+            "package": "@tanstack/react-query",
+            "supportedMajors": [5],
+            "detection": { "sources": ["lockfile", "manifest"] },
+            "ruleFamily": {}
+        },
+        "zustand": {
+            "package": "zustand",
+            "supportedMajors": [5],
+            "detection": { "sources": ["lockfile", "manifest"] },
+            "ruleFamily": {}
+        }
+    },
+    "compatGroups": [
+        {
+            "id": "react-next",
+            "members": ["react", "next"],
+            "rules": [
+                {
+                    "when": { "reactMajor": 19, "nextMajorMin": 15 },
+                    "status": "compatible-signal",
+                    "reason": "React 19 with Next.js 15+"
+                },
+                {
+                    "when": { "reactMajor": 19, "nextMajorMax": 14 },
+                    "status": "review",
+                    "reason": "React 19 with an older Next.js major requires compatibility review"
+                }
+            ]
+        }
+    ],
+    "knownConflicts": [
+        {
+            "id": "typescript-7-typescript-eslint",
+            "technology": "typescript",
+            "blockedMajors": [7],
+            "conflictsWith": "typescript-eslint (peer range excludes the next major)",
+            "status": "blocked",
+            "evidence": "docs/feedback/inbox/GAP-20260927-005",
+            "note": "A real host could not install this major and held the previous one with a documented reason. Recognising the block is what lets the resolver report an honest status instead of guessing."
+        }
+    ],
+    "exampleFixture": {
+        "path": "examples/package.json",
+        "role": "fixture-only",
+        "note": "Example dependency versions demonstrate and test the framework; they are not the framework's universal technology baseline and must not be read as one. A version present only here may still be listed under knownConflicts."
+    }
 }

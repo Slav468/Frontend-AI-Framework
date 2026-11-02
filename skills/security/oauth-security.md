@@ -3,10 +3,10 @@ name: OAuth and OpenID Security Best Practices
 description: Deep-dive into OAuth 2.0 and OpenID Connect security considerations for frontend applications
 tier: extended
 tags:
-  - security
-  - oauth
-  - openid
-  - authentication
+    - security
+    - oauth
+    - openid
+    - authentication
 ---
 
 # OAuth and OpenID Security Best Practices
@@ -73,19 +73,19 @@ PKCE (Proof Key for Code Exchange) prevents authorization code interception atta
 ```javascript
 // Generate code verifier
 const verifier = randomBytes(32)
-  .toString('base64')
-  .replace(/+/g, '-')
-  .replace(/\//g, '_')
-  .replace(/=+$/, '');
+    .toString('base64')
+    .replace(/+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
 
 // Generate code challenge
 const challenge = await (
-  await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))
+    await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))
 )
-  .then((h) => Buffer.from(h).toString('base64'))
-  .replace(/+/g, '-')
-  .replace(/\//g, '_')
-  .replace(/=+$/, '');
+    .then((h) => Buffer.from(h).toString('base64'))
+    .replace(/+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
 
 // Use in authorization request
 authorizeUrl += `&code_challenge=${challenge}&code_challenge_method=S256`;

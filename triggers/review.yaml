@@ -1,90 +1,90 @@
 name: review
 match:
-  keywords:
-    - 'понятно'
-    - 'наверное'
-    - 'скорее всего'
-    - 'возможно'
-    - 'непонятно'
-    - 'важное'
-    - 'срочно'
-    - 'быстро'
-    - 'медленно'
-    - 'главное'
-    - 'главные моменты'
-    - 'суть'
-    - 'решение'
-    - 'решения'
-    - 'выбор'
-    - 'опция'
-    - 'вариант'
-    - 'альтернатива'
-    - 'уточнение'
-    - 'точнее'
-    - 'точнее всего'
-    - 'кратко'
-    - 'подробнее'
-    - 'пример'
-    - 'примеры'
-    - 'случай'
-    - 'случаи'
-    - 'контекст'
-    - 'фреймворк'
-    - 'библиотека'
-    - 'версия'
-    - 'обновление'
-    - 'деплой'
-    - 'выкладка'
-    - 'откат'
-    - 'ошибка'
-    - 'исправление'
-    - 'баг'
-    - 'баги'
-    - 'ошибка'
-    - 'исправление'
-    - 'тест'
-    - 'тестирование'
-    - 'проверка'
-    - 'результат'
-    - 'результаты'
-    - 'успех'
-    - 'провал'
-    - 'достижение'
-    - 'цель'
-    - 'задача'
-    - 'задачи'
-    - 'шаг'
-    - 'шаги'
-    - 'фаза'
-    - 'фазы'
-    - 'этап'
-    - 'этапы'
-    - 'материал'
-    - 'материалы'
-    - 'источник'
-    - 'источники'
-    - 'review'
-    - 'audit'
-    - 'code review'
+    keywords:
+        - 'понятно'
+        - 'наверное'
+        - 'скорее всего'
+        - 'возможно'
+        - 'непонятно'
+        - 'важное'
+        - 'срочно'
+        - 'быстро'
+        - 'медленно'
+        - 'главное'
+        - 'главные моменты'
+        - 'суть'
+        - 'решение'
+        - 'решения'
+        - 'выбор'
+        - 'опция'
+        - 'вариант'
+        - 'альтернатива'
+        - 'уточнение'
+        - 'точнее'
+        - 'точнее всего'
+        - 'кратко'
+        - 'подробнее'
+        - 'пример'
+        - 'примеры'
+        - 'случай'
+        - 'случаи'
+        - 'контекст'
+        - 'фреймворк'
+        - 'библиотека'
+        - 'версия'
+        - 'обновление'
+        - 'деплой'
+        - 'выкладка'
+        - 'откат'
+        - 'ошибка'
+        - 'исправление'
+        - 'баг'
+        - 'баги'
+        - 'ошибка'
+        - 'исправление'
+        - 'тест'
+        - 'тестирование'
+        - 'проверка'
+        - 'результат'
+        - 'результаты'
+        - 'успех'
+        - 'провал'
+        - 'достижение'
+        - 'цель'
+        - 'задача'
+        - 'задачи'
+        - 'шаг'
+        - 'шаги'
+        - 'фаза'
+        - 'фазы'
+        - 'этап'
+        - 'этапы'
+        - 'материал'
+        - 'материалы'
+        - 'источник'
+        - 'источники'
+        - 'review'
+        - 'audit'
+        - 'code review'
 include:
-  persona:
-    - code-reviewer
-  skills:
-    - quality/code-review
-    - quality/receiving-code-review
-    - quality/requesting-code-review
-    - quality/consistency-review
-    - quality/react-review
-    - quality/typescript-review
-    - quality/nextjs-review
-    - architecture/architecture-review
-    - architecture/dependency-review
-    - quality/dead-code-review
-    - quality/production-review
-    - quality/scss-review
-    - quality/accessibility-review
-    - quality/seo-review
-    - quality/test-review
-    - quality/security-review
-  workflows:
-    - review/code-review
+    persona:
+        - code-reviewer
+    skills:
+        - quality/code-review
+        - quality/receiving-code-review
+        - quality/requesting-code-review
+        - quality/consistency-review
+        - quality/react-review
+        - quality/typescript-review
+        - quality/nextjs-review
+        - architecture/architecture-review
+        - architecture/dependency-review
+        - quality/dead-code-review
+        - quality/production-review
+        - quality/scss-review
+        - quality/accessibility-review
+        - quality/seo-review
+        - quality/test-review
+        - quality/security-review
+    workflows:
+        - review/code-review

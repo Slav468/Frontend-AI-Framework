@@ -28,7 +28,7 @@
    `detect-context.js --deep` помечает устаревшие `stack.md` как
    `⚠ CONFLICTS with package.json`.
 4. **Источник — в строке.** Каждый факт несёт источник: `confirmed from:
-   user|package.json|detect-context|docs`. Факт без источника — не факт.
+user|package.json|detect-context|docs`. Факт без источника — не факт.
 
 5. **Устаревший факт → обнови или удали.** Не оставляй рядом старый и новый
    вариант — это путь к «хаосу памяти».

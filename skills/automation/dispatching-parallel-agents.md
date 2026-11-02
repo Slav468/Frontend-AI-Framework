@@ -3,11 +3,11 @@ name: dispatching-parallel-agents
 description: Dispatch multiple independent sub-agents in parallel for separable work, then aggregate and verify results. Use when tasks have low interdependency and can run concurrently.
 tier: extended
 tags:
-  - parallel-agents
-  - dispatch
-  - subagents
-  - concurrency
-  - orchestration
+    - parallel-agents
+    - dispatch
+    - subagents
+    - concurrency
+    - orchestration
 category: automation
 allowed-tools: [browser-use, cline]
 composes: [rules/*/planning.yml]
@@ -15,14 +15,14 @@ requires: [rules/*/general.yml]
 globs:
 alwaysApply: false
 anti-patterns:
-  - "Do NOT dispatch agents for tightly coupled tasks — they'll conflict."
-  - 'Do NOT skip aggregation — verify all sub-task outputs before completion.'
-  - 'Do NOT spawn unlimited agents — resource constraints exist.'
-  - 'Do NOT delegate without clear success criteria and acceptance tests.'
+    - "Do NOT dispatch agents for tightly coupled tasks — they'll conflict."
+    - 'Do NOT skip aggregation — verify all sub-task outputs before completion.'
+    - 'Do NOT spawn unlimited agents — resource constraints exist.'
+    - 'Do NOT delegate without clear success criteria and acceptance tests.'
 examples:
-  - label: 'Feature with parallel sub-tasks'
-    input: 'Build checkout flow: cart API, UI components, payment integration, email confirmation'
-    output: '4 agents dispatched in parallel (cart API, UI, payments, email), results aggregated, integration tests run, all verified'
+    - label: 'Feature with parallel sub-tasks'
+      input: 'Build checkout flow: cart API, UI components, payment integration, email confirmation'
+      output: '4 agents dispatched in parallel (cart API, UI, payments, email), results aggregated, integration tests run, all verified'
 ---
 
 # Dispatching Parallel Agents
@@ -63,14 +63,14 @@ Create a shared context file so all agents work from the same baseline:
 # .faif/subagent-context.yml
 project: '<project-name>'
 shared:
-  types: '<path-to-shared-types>'
-  api-contract: '<path-to-api-contracts>'
-  design-tokens: '<path-to-design-tokens>'
+    types: '<path-to-shared-types>'
+    api-contract: '<path-to-api-contracts>'
+    design-tokens: '<path-to-design-tokens>'
 subtasks:
-  - id: '<subtask-id>'
-    agent: '<agent-role>'
-    depends-on: []
-    deliverables: ['<file1>', '<file2>']
+    - id: '<subtask-id>'
+      agent: '<agent-role>'
+      depends-on: []
+      deliverables: ['<file1>', '<file2>']
 ```
 
 ### Step 3: Dispatch Agents in Parallel
@@ -158,4 +158,4 @@ Orchestrator runs:
 - `automation/executing-plans.md` — native sequential execution
 - `planning/writing-plans.md` — create plans for parallel execution
 - `quality/verification-before-completion.md` — quality gate after aggregation
-  - '\*_/_.{ts,tsx,jsx,js,css,scss,md,mdx}'
+    - '\*_/_.{ts,tsx,jsx,js,css,scss,md,mdx}'

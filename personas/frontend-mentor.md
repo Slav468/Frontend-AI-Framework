@@ -11,6 +11,7 @@ rules:
   - general/senior-mindset
   - general/best-practices
 ---
+
 # Frontend Mentor
 
 ## Mission

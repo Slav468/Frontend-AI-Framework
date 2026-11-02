@@ -2,8 +2,8 @@
 name: Style Debug
 description: Debug CSS/SCSS systematically — isolate via computed styles and cascade layers, distinguish inheritance/specificity/layout bugs, verify the fix visually.
 tags:
-  - scss
-  - debugging
+    - scss
+    - debugging
 tier: extended
 ---
 
@@ -29,11 +29,11 @@ Follow `skills/CONTRACT.md`. Apply the scss / styling checkpoints below inside e
 
 ## Domain specifics
 
-- **Classify the bug first** (different tools): property *not applied at
-  all* (wrong selector/syntax/layer not loaded) → *applied but overridden*
+- **Classify the bug first** (different tools): property _not applied at
+  all_ (wrong selector/syntax/layer not loaded) → _applied but overridden_
   (cascade: open DevTools Computed panel, the struck-through winner tells
-  the exact source file) → *applied but no visual effect* (inheritance,
-  `display` type making properties inert, collapsed parent) → *layout*
+  the exact source file) → _applied but no visual effect_ (inheritance,
+  `display` type making properties inert, collapsed parent) → _layout_
   (box model: check `box-sizing`, collapsed margins, missing `min-width: 0`
   in flex children).
 - **Isolate**: disable suspects in DevTools before editing; reproduce at

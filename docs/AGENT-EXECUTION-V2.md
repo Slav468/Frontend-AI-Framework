@@ -21,12 +21,12 @@ Input:
 
 ```json
 {
-  "command": "prepare | verify | judge | rework | run",
-  "project": "/path/to/project",
-  "task": "Fix login form validation",
-  "paths": ["src/features/auth/LoginForm.tsx"],
-  "judge": true,
-  "maxAttempts": 3
+    "command": "prepare | verify | judge | rework | run",
+    "project": "/path/to/project",
+    "task": "Fix login form validation",
+    "paths": ["src/features/auth/LoginForm.tsx"],
+    "judge": true,
+    "maxAttempts": 3
 }
 ```
 
@@ -34,11 +34,11 @@ Output always contains:
 
 ```json
 {
-  "contractVersion": 1,
-  "command": "prepare",
-  "status": "IMPLEMENTATION_HANDOFF",
-  "root": "/path/to/project",
-  "task": "..."
+    "contractVersion": 1,
+    "command": "prepare",
+    "status": "IMPLEMENTATION_HANDOFF",
+    "root": "/path/to/project",
+    "task": "..."
 }
 ```
 

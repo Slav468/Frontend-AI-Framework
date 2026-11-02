@@ -6,10 +6,10 @@ priority: high
 confidence: high
 status: active
 tags:
-  - lesson
-  - dev-notes
-  - tooling
-  - discipline
+    - lesson
+    - dev-notes
+    - tooling
+    - discipline
 ---
 
 # Work nobody can see accumulates, and a temp file without a deletion is not a temp file

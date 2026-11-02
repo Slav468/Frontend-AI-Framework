@@ -22,7 +22,7 @@ cleanup.
 ## Error breakdown (before fix)
 
 | Rule                                    | Count   | Fix approach      |
-|-----------------------------------------|---------|-------------------|
+| --------------------------------------- | ------- | ----------------- |
 | MD013 (line-length > 170)               | 124     | manual/prose wrap |
 | MD029 (ordered list prefix)             | 38      | auto-fix          |
 | MD038 (spaces inside code spans)        | 6       | auto-fix / manual |

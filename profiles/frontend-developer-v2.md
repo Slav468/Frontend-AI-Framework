@@ -2,6 +2,7 @@
 name: Frontend Developer v2
 version: 2
 ---
+
 # Frontend Developer v2 Profile
 
 This profile is the recommended execution mode for day-to-day frontend work.

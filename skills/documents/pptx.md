@@ -10,16 +10,16 @@ categories: [documents, automation]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-  - '**/*.{ts,tsx,jsx,js,css,scss,pptx}'
+    - '**/*.{ts,tsx,jsx,js,css,scss,pptx}'
 alwaysApply: false
 anti-patterns:
-  - 'Do NOT hardcode slide layouts — use template placeholders.'
-  - 'Do NOT ignore font embedding — specify fallback fonts.'
-  - 'Do NOT create huge files — optimize images and limit slide count.'
+    - 'Do NOT hardcode slide layouts — use template placeholders.'
+    - 'Do NOT ignore font embedding — specify fallback fonts.'
+    - 'Do NOT create huge files — optimize images and limit slide count.'
 examples:
-  - label: 'Generate quarterly report presentation'
-    input: 'JSON data with metrics, charts config, template file'
-    output: 'pptx file with 15 slides: title, agenda, metrics charts, commentary, appendix'
+    - label: 'Generate quarterly report presentation'
+      input: 'JSON data with metrics, charts config, template file'
+      output: 'pptx file with 15 slides: title, agenda, metrics charts, commentary, appendix'
 ---
 
 # PPTX Automation

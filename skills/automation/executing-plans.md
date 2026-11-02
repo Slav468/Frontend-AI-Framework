@@ -3,26 +3,26 @@ name: executing-plans
 description: Execute an implementation plan task-by-task — read each task, implement, verify, commit, then move to the next. Native execution method for plans created with writing-plans.
 tier: extended
 tags:
-  - execution
-  - plan-implementation
-  - task-by-task
-  - native
+    - execution
+    - plan-implementation
+    - task-by-task
+    - native
 category: automation
 allowed-tools: [browser-use, cline]
 composes: [rules/*/planning.yml]
 requires: [rules/*/general.yml]
 globs:
-  - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
+    - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
 alwaysApply: false
 anti-patterns:
-  - 'Do NOT skip task verification — each task must pass its own tests before moving on.'
-  - 'Do NOT implement multiple tasks at once — finish one before starting the next.'
-  - 'Do NOT deviate from the plan without updating it — changes need re-approval.'
-  - 'Do NOT skip commits — each task deserves its own commit.'
+    - 'Do NOT skip task verification — each task must pass its own tests before moving on.'
+    - 'Do NOT implement multiple tasks at once — finish one before starting the next.'
+    - 'Do NOT deviate from the plan without updating it — changes need re-approval.'
+    - 'Do NOT skip commits — each task deserves its own commit.'
 examples:
-  - label: 'Execute feature plan'
-    input: 'Implement the user profile plan from docs/superpowers/plans/2024-01-15-user-profile.md'
-    output: 'Executed 6 tasks sequentially, each verified and committed, plan marked complete with all checkboxes checked'
+    - label: 'Execute feature plan'
+      input: 'Implement the user profile plan from docs/superpowers/plans/2024-01-15-user-profile.md'
+      output: 'Executed 6 tasks sequentially, each verified and committed, plan marked complete with all checkboxes checked'
 ---
 
 # Executing Plans

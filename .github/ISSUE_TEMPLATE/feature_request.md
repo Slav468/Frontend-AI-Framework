@@ -1,7 +1,7 @@
 ---
 name: Feature request
 about: Suggest an improvement for the framework or the agent behaviour.
-title: "[feat] "
+title: '[feat] '
 labels: enhancement
 ---
 

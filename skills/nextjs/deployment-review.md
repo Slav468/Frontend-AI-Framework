@@ -39,7 +39,7 @@ holes. Walk the list before shipping.
   not assumed.
 - **Post-deploy smoke**: one canary request per critical path (page render,
   API health, auth flow) after every deploy — the monitoring tells you what
-  broke, the smoke test tells you *that* it broke within minutes, not the
+  broke, the smoke test tells you _that_ it broke within minutes, not the
   first complaint.
 
 ## Checkpoints

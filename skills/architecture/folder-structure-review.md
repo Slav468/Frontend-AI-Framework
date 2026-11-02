@@ -2,7 +2,7 @@
 name: Folder Structure Review
 description: Audit where code lives vs what it does — misnamed/misplaced files, orphan files, structure drift between features — and propose the minimal re-sorting.
 tags:
-  - architecture
+    - architecture
 tier: core
 ---
 

@@ -28,10 +28,7 @@ Advanced App Router architecture beyond the basics: streaming, route types
 
 ```tsx
 // ✅ Parallel — no waterfall
-const [posts, profile] = await Promise.all([
-  getPosts(),
-  getProfile(userId),
-]);
+const [posts, profile] = await Promise.all([getPosts(), getProfile(userId)]);
 
 // ❌ Sequential — each await blocks the next
 const profile = await getProfile(userId);
@@ -45,9 +42,9 @@ const posts = await getPosts();
 
 ```tsx
 <section>
-  <Suspense fallback={<Skeleton count={3} />}>
-    <RecentPosts />
-  </Suspense>
+    <Suspense fallback={<Skeleton count={3} />}>
+        <RecentPosts />
+    </Suspense>
 </section>
 ```
 
@@ -62,16 +59,19 @@ const posts = await getPosts();
 
 ```tsx
 // app/layout.tsx
-export default function DashboardLayout({ feed, sidebar }: {
-  feed: React.ReactNode;
-  sidebar: React.ReactNode;
+export default function DashboardLayout({
+    feed,
+    sidebar,
+}: {
+    feed: React.ReactNode;
+    sidebar: React.ReactNode;
 }) {
-  return (
-    <div className="dashboard">
-      <div>{feed}</div>
-      <aside>{sidebar}</aside>
-    </div>
-  );
+    return (
+        <div className='dashboard'>
+            <div>{feed}</div>
+            <aside>{sidebar}</aside>
+        </div>
+    );
 }
 ```
 

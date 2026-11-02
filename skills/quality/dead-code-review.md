@@ -3,7 +3,7 @@ name: Dead Code Review
 description: Find and remove unreachable, unused and commented-out code with evidence — every removal backed by a search, every "maybe used" case verified, not guessed.
 tier: extended
 tags:
-  - quality
+    - quality
 ---
 
 # Dead Code Review
@@ -22,7 +22,7 @@ hunch — and keep git as the archive.
   sites (grep per symbol, including dynamic imports and string-based
   references in configs/routes — the reason "maybe used" needs a check).
 - **Commented-out code**: delete; the git history holds it better. A
-  comment explaining *why* code is absent stays; the code itself goes.
+  comment explaining _why_ code is absent stays; the code itself goes.
 - **Zombie files**: components/hooks/utils imported by nothing; empty or
   near-empty utility files; deprecated folders with one orphan inside.
 - **Disabled flags**: code behind feature flags fully rolled out (or

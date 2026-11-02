@@ -6,10 +6,10 @@ import { OrdersServiceError, ordersService, ORDER_FETCH_KEY } from '../api/order
 import type { OrderRow } from '../schema';
 
 export function useOrders() {
-	return useQuery<{ items: OrderRow[] }, OrdersServiceError>({
-		queryKey: [ORDER_FETCH_KEY],
-		queryFn: ({ signal }) => ordersService.list(signal),
-		// The list rarely changes while sitting on the dashboard.
-		staleTime: 30_000,
-	});
+    return useQuery<{ items: OrderRow[] }, OrdersServiceError>({
+        queryKey: [ORDER_FETCH_KEY],
+        queryFn: ({ signal }) => ordersService.list(signal),
+        // The list rarely changes while sitting on the dashboard.
+        staleTime: 30_000,
+    });
 }

@@ -3,7 +3,7 @@ name: Create Types
 description: Design types for a domain — unions over booleans, derived over duplicated, minimal exports — types that make invalid states unrepresentable.
 tier: extended
 tags:
-  - typescript
+    - typescript
 ---
 
 # Create Types

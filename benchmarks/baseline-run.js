@@ -23,9 +23,9 @@ const { spawnSync } = require('child_process');
 const { tokenize, resolveSpawn } = require('../scripts/secure-command');
 
 const arg = (name, fallback = null) => {
-  const p = `${name}=`;
-  const hit = process.argv.find((a) => a.startsWith(p));
-  return hit ? hit.slice(p.length) : fallback;
+    const p = `${name}=`;
+    const hit = process.argv.find((a) => a.startsWith(p));
+    return hit ? hit.slice(p.length) : fallback;
 };
 const task = process.argv[2];
 const project = path.resolve(arg('--project', '.'));
@@ -34,44 +34,45 @@ const resultPath = arg('--result', null);
 const agentArgvRaw = arg('--agent-command-argv');
 
 function fail(message, detail) {
-  console.error(`baseline-run: ${message}`);
-  if (detail) console.error(String(detail).slice(0, 2000));
-  process.exit(1);
+    console.error(`baseline-run: ${message}`);
+    if (detail) console.error(String(detail).slice(0, 2000));
+    process.exit(1);
 }
 if (!task) fail('no task given');
 if (!agentArgvRaw) fail('no --agent-command-argv given');
 
 let agentArgv;
 try {
-  agentArgv = JSON.parse(agentArgvRaw);
-  if (!Array.isArray(agentArgv) || !agentArgv.length) throw new Error('expected a non-empty array');
+    agentArgv = JSON.parse(agentArgvRaw);
+    if (!Array.isArray(agentArgv) || !agentArgv.length)
+        throw new Error('expected a non-empty array');
 } catch (err) {
-  fail('--agent-command-argv is not a valid JSON array', err.message);
+    fail('--agent-command-argv is not a valid JSON array', err.message);
 }
 
 const TASK_MARKER = '__FAIF_TASK__';
 agentArgv = agentArgv
-  .map((part) => (String(part) === TASK_MARKER ? task : String(part)))
-  .map((part) => part.replaceAll('{project}', project));
+    .map((part) => (String(part) === TASK_MARKER ? task : String(part)))
+    .map((part) => part.replaceAll('{project}', project));
 
 // Same PATH resolution the FAIF arm uses, for the same reason: a bare `cline`
 // never starts on Windows — the npm global dir holds an extensionless shim and
 // cline.cmd, and CreateProcess runs neither as a bare name.
 function resolveOnPath(file, env = process.env) {
-  if (file.includes('/') || file.includes('\\') || path.extname(file)) return file;
-  const dirs = (env.PATH || env.Path || '').split(path.delimiter).filter(Boolean);
-  const exts = (env.PATHEXT || '.COM;.EXE;.BAT;.CMD').split(';').filter(Boolean);
-  const candidates =
-		process.platform === 'win32' ? [...exts.map((e) => file + e.toLowerCase()), file] : [file];
-  for (const dir of dirs) {
-    for (const candidate of candidates) {
-      const full = path.join(dir, candidate);
-      try {
-        if (fs.statSync(full).isFile()) return full;
-      } catch {}
+    if (file.includes('/') || file.includes('\\') || path.extname(file)) return file;
+    const dirs = (env.PATH || env.Path || '').split(path.delimiter).filter(Boolean);
+    const exts = (env.PATHEXT || '.COM;.EXE;.BAT;.CMD').split(';').filter(Boolean);
+    const candidates =
+        process.platform === 'win32' ? [...exts.map((e) => file + e.toLowerCase()), file] : [file];
+    for (const dir of dirs) {
+        for (const candidate of candidates) {
+            const full = path.join(dir, candidate);
+            try {
+                if (fs.statSync(full).isFile()) return full;
+            } catch {}
+        }
     }
-  }
-  return file;
+    return file;
 }
 agentArgv[0] = resolveOnPath(agentArgv[0]);
 
@@ -85,9 +86,9 @@ agentArgv[0] = resolveOnPath(agentArgv[0]);
 // (`safeName` -> "b1-baseline"), while the gate matches the manifest id exactly
 // (`node gate.js B1`). Upper-casing restores the manifest form.
 const derivedTaskId = path
-  .basename(project)
-  .replace(/-(baseline|faif)$/, '')
-  .toUpperCase();
+    .basename(project)
+    .replace(/-(baseline|faif)$/, '')
+    .toUpperCase();
 const gateCommand = gate || `node gate.js ${derivedTaskId}`;
 
 // ── 0. snapshot the starting state ────────────────────────────────────────
@@ -97,17 +98,17 @@ const gateCommand = gate || `node gate.js ${derivedTaskId}`;
 const gitOpts = ['-c', 'user.email=benchmark@faif.invalid', '-c', 'user.name=FAIF Benchmark'];
 let haveGit = false;
 try {
-  haveGit = spawnSync('git', ['init', '-q'], { cwd: project, encoding: 'utf8' }).status === 0;
-  if (haveGit) {
-    fs.writeFileSync(path.join(project, '.gitignore'), '.faif/\nnode_modules/\n', 'utf8');
-    spawnSync('git', ['add', '-A'], { cwd: project, encoding: 'utf8' });
-    spawnSync('git', [...gitOpts, 'commit', '-qm', 'baseline pre-run'], {
-      cwd: project,
-      encoding: 'utf8'
-    });
-  }
+    haveGit = spawnSync('git', ['init', '-q'], { cwd: project, encoding: 'utf8' }).status === 0;
+    if (haveGit) {
+        fs.writeFileSync(path.join(project, '.gitignore'), '.faif/\nnode_modules/\n', 'utf8');
+        spawnSync('git', ['add', '-A'], { cwd: project, encoding: 'utf8' });
+        spawnSync('git', [...gitOpts, 'commit', '-qm', 'baseline pre-run'], {
+            cwd: project,
+            encoding: 'utf8',
+        });
+    }
 } catch {
-  haveGit = false;
+    haveGit = false;
 }
 
 // ── 1. Task -> Agent ──────────────────────────────────────────────────────
@@ -123,18 +124,18 @@ const agentStarted = Date.now();
 // identically and the comparison stays fair.
 const spawnPlan = resolveSpawn(agentArgv[0], agentArgv.slice(1));
 const agent = spawnSync(spawnPlan.file, spawnPlan.args, {
-  cwd: project,
-  encoding: 'utf8',
-  timeout: 10 * 60 * 1000,
-  maxBuffer: 16 * 1024 * 1024
+    cwd: project,
+    encoding: 'utf8',
+    timeout: 10 * 60 * 1000,
+    maxBuffer: 16 * 1024 * 1024,
 });
 const agentMs = Date.now() - agentStarted;
 // A failed spawn reports `error` and leaves status null; without this the record
 // would read as "the agent ran and did nothing".
 if (agent.error) {
-  console.error(
-    `baseline-run: agent could not be spawned (${spawnPlan.file}): ${agent.error.message}`
-  );
+    console.error(
+        `baseline-run: agent could not be spawned (${spawnPlan.file}): ${agent.error.message}`,
+    );
 }
 
 // ── 2. Tests: the acceptance gate, identical for both arms ─────────────────
@@ -143,87 +144,89 @@ let gateStatus = 'SKIPPED';
 let gateExit = null;
 let gateOutput = '';
 if (gateCommand) {
-  const argv = tokenize(gateCommand);
-  const r = spawnSync(argv[0], argv.slice(1), {
-    cwd: project,
-    encoding: 'utf8',
-    timeout: 5 * 60 * 1000,
-    maxBuffer: 16 * 1024 * 1024
-  });
-  gateExit = r.status;
-  gateStatus = r.status === 0 ? 'PASS' : 'FAIL';
-  gateOutput = `${r.stdout || ''}\n${r.stderr || ''}`.slice(-4000);
+    const argv = tokenize(gateCommand);
+    const r = spawnSync(argv[0], argv.slice(1), {
+        cwd: project,
+        encoding: 'utf8',
+        timeout: 5 * 60 * 1000,
+        maxBuffer: 16 * 1024 * 1024,
+    });
+    gateExit = r.status;
+    gateStatus = r.status === 0 ? 'PASS' : 'FAIL';
+    gateOutput = `${r.stdout || ''}\n${r.stderr || ''}`.slice(-4000);
 }
 const gateMs = Date.now() - gateStarted;
 
 // ── 3. what the agent actually changed ─────────────────────────────────────
 let changedFiles = [];
 if (haveGit) {
-  const diff = spawnSync('git', ['diff', '--name-only', 'HEAD'], {
-    cwd: project,
-    encoding: 'utf8'
-  });
-  const untracked = spawnSync('git', ['ls-files', '--others', '--exclude-standard'], {
-    cwd: project,
-    encoding: 'utf8'
-  });
-  const names = `${diff.stdout || ''}\n${untracked.stdout || ''}`
-    .split('\n')
-    .map((s) => s.trim())
-    .filter(Boolean);
-  changedFiles = [...new Set(names)].filter((f) => !f.startsWith('.faif/') && f !== '.gitignore');
+    const diff = spawnSync('git', ['diff', '--name-only', 'HEAD'], {
+        cwd: project,
+        encoding: 'utf8',
+    });
+    const untracked = spawnSync('git', ['ls-files', '--others', '--exclude-standard'], {
+        cwd: project,
+        encoding: 'utf8',
+    });
+    const names = `${diff.stdout || ''}\n${untracked.stdout || ''}`
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    changedFiles = [...new Set(names)].filter((f) => !f.startsWith('.faif/') && f !== '.gitignore');
 }
 
 const status = gateStatus === 'PASS' ? 'PASS' : gateStatus === 'FAIL' ? 'FAIL' : 'UNKNOWN';
 const record = {
-  mode: 'baseline',
-  status,
-  attempts: 1,
-  agentExitCode: agent.status,
-  agentSpawnError: agent.error ? agent.error.message : null,
-  agentCommand: spawnPlan.file,
-  agentMs,
-  gate: {
-    command: gateCommand,
-    status: gateStatus,
-    exitCode: gateExit,
-    ms: gateMs,
-    output: gateOutput
-  },
-  changedFiles,
-  durationMs: Date.now() - started,
-  stdout: (agent.stdout || '').slice(-4000),
-  stderr: (agent.stderr || '').slice(-4000)
+    mode: 'baseline',
+    status,
+    attempts: 1,
+    agentExitCode: agent.status,
+    agentSpawnError: agent.error ? agent.error.message : null,
+    agentCommand: spawnPlan.file,
+    agentMs,
+    gate: {
+        command: gateCommand,
+        status: gateStatus,
+        exitCode: gateExit,
+        ms: gateMs,
+        output: gateOutput,
+    },
+    changedFiles,
+    durationMs: Date.now() - started,
+    stdout: (agent.stdout || '').slice(-4000),
+    stderr: (agent.stderr || '').slice(-4000),
 };
 
 if (resultPath) {
-  fs.mkdirSync(path.dirname(resultPath), { recursive: true });
-  fs.writeFileSync(
-    resultPath,
-    JSON.stringify(
-      {
-        schemaVersion: 4,
-        runId: `baseline-${Date.now()}`,
-        status,
-        // The shape scripts/benchmark.js reads. Verification is the acceptance gate —
-        // the only thing that decides this arm's success. No context stage ran, so the
-        // budget and routing fields stay null rather than being invented.
-        attempts: [
-          {
-            verification: {
-              status: gateStatus,
-              summary: { problems: gateStatus === 'PASS' ? [] : ['acceptance gate failed'] }
-            }
-          }
-        ],
-        impact: { changedFiles },
-        route: { taskType: null, budget: { estimatedTokens: null } },
-        benchmark: record
-      },
-      null,
-      2
-    ) + '\n',
-    'utf8'
-  );
+    fs.mkdirSync(path.dirname(resultPath), { recursive: true });
+    fs.writeFileSync(
+        resultPath,
+        JSON.stringify(
+            {
+                schemaVersion: 4,
+                runId: `baseline-${Date.now()}`,
+                status,
+                // The shape scripts/benchmark.js reads. Verification is the acceptance gate —
+                // the only thing that decides this arm's success. No context stage ran, so the
+                // budget and routing fields stay null rather than being invented.
+                attempts: [
+                    {
+                        verification: {
+                            status: gateStatus,
+                            summary: {
+                                problems: gateStatus === 'PASS' ? [] : ['acceptance gate failed'],
+                            },
+                        },
+                    },
+                ],
+                impact: { changedFiles },
+                route: { taskType: null, budget: { estimatedTokens: null } },
+                benchmark: record,
+            },
+            null,
+            2,
+        ) + '\n',
+        'utf8',
+    );
 }
 console.log(JSON.stringify(record, null, 2));

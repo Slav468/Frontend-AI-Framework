@@ -3,7 +3,7 @@ name: Render Debug
 description: Diagnose wrong output or excessive React re-renders — profiler evidence, memoization, keys, and effect dependencies.
 tier: extended
 tags:
-  - debugging
+    - debugging
 ---
 
 # Render Debug

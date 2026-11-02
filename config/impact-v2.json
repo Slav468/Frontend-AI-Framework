@@ -1,20 +1,20 @@
 {
-	"schemaVersion": 1,
-	"maxScannedFiles": 5000,
-	"maxImportersPerFile": 200,
-	"sourceExtensions": [".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".vue", ".svelte"],
-	"ignoredDirectories": [
-		".git",
-		"node_modules",
-		"dist",
-		"build",
-		".next",
-		".nuxt",
-		"coverage",
-		".turbo",
-		".cache",
-		"out",
-		".vercel",
-		".faif"
-	]
+    "schemaVersion": 1,
+    "maxScannedFiles": 5000,
+    "maxImportersPerFile": 200,
+    "sourceExtensions": [".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".vue", ".svelte"],
+    "ignoredDirectories": [
+        ".git",
+        "node_modules",
+        "dist",
+        "build",
+        ".next",
+        ".nuxt",
+        "coverage",
+        ".turbo",
+        ".cache",
+        "out",
+        ".vercel",
+        ".faif"
+    ]
 }

@@ -2,13 +2,13 @@
 
 ```tsx
 type Props = {
-  // server-safe props
+    // server-safe props
 };
 
 export default async function ServerComponent({}: Props) {
-  const data = await getData();
+    const data = await getData();
 
-  return <section>{/* render data */}</section>;
+    return <section>{/* render data */}</section>;
 }
 ```
 

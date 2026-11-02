@@ -3,8 +3,8 @@ name: Forms And Validation
 description: Build HTML forms with labels, semantic types, native-then-JS validation, accessible errors and safe submit lifecycle.
 tier: extended
 tags:
-  - html
-  - forms
+    - html
+    - forms
 ---
 
 # Forms And Validation

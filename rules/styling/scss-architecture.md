@@ -58,9 +58,9 @@ two files cannot drift apart. For 7-1 specifically:
 
 - `@use` instead of `@import` — `@import` is deprecated and removed in
   Dart Sass 3; never introduce it.
-  - Namespaced access: `@use 'abstracts/variables' as v;` then `v.$color`.
-    Default namespace = file name; alias with `as v` / drop with `as *`
-    (sparingly — defeats namespace clarity).
+    - Namespaced access: `@use 'abstracts/variables' as v;` then `v.$color`.
+      Default namespace = file name; alias with `as v` / drop with `as *`
+      (sparingly — defeats namespace clarity).
 - `@forward` in entry/partial files to re-export modules:
   `abstracts/_index.scss` forwards variables, mixins, functions so
   components need a single `@use 'abstracts'`.

@@ -3,17 +3,17 @@ name: Websocket Integration
 description: Integrate realtime messaging (WebSocket/SSE) with reconnect/backoff, heartbeats, outbox ordering and a UI that degrades gracefully when the socket dies.
 tier: extended
 tags:
-  - api
+    - api
 category: api
 allowed-tools: [browser-use, cline]
 composes: [rules/*/api.yml]
 requires: [rules/*/security.yml]
 anti-patterns:
-  - Do NOT rely on browser `close` event for socket death on mobile — networks switch silently; always use heartbeats
-  - Do NOT reconnect without backoff + jitter — rapid reconnect loops crash servers and drain battery
-  - Do NOT version-less protocol — unknown message types must be ignored safely, not crash the dispatch
-  - Do NOT have per-component sockets — one app-scoped connection avoids leaks and state inconsistency
-  - Do NOT forget to clean up on unmount — stale handler arrays cause memory leaks and security smells
+    - Do NOT rely on browser `close` event for socket death on mobile — networks switch silently; always use heartbeats
+    - Do NOT reconnect without backoff + jitter — rapid reconnect loops crash servers and drain battery
+    - Do NOT version-less protocol — unknown message types must be ignored safely, not crash the dispatch
+    - Do NOT have per-component sockets — one app-scoped connection avoids leaks and state inconsistency
+    - Do NOT forget to clean up on unmount — stale handler arrays cause memory leaks and security smells
 ---
 
 # Websocket Integration
@@ -29,7 +29,7 @@ and never let the UI claim "live" while the socket is closed.
 ## Method
 
 1. **Model connection states explicitly**: `connecting / open / reconnecting /
-   closed` — the UI reflects them (badge, banner, retry affordance). A silent
+closed` — the UI reflects them (badge, banner, retry affordance). A silent
    dead socket presenting stale data as live is the worst failure mode.
 2. **Reconnect with backoff + jitter**, capped, with a reset after a healthy
    period. On reconnect, resync: refetch current state (query invalidation) —

@@ -41,23 +41,23 @@ const MODULES = path.join(__dirname, 'modules');
 // individual suites are registered once. The test runner then executes all of
 // them in parallel across the available CPU cores.
 for (const entry of fs.readdirSync(MODULES)) {
-  if (!entry.endsWith('.test.js')) continue;
-  require(path.join(MODULES, entry));
+    if (!entry.endsWith('.test.js')) continue;
+    require(path.join(MODULES, entry));
 }
 
 // ------------------------------------------------------------ smoke: entry guards
 
 test('run-tests.js entry point: every module registered its tests', () => {
-  const dirs = fs.readdirSync(MODULES).filter((f) => f.endsWith('.test.js'));
-  assert.ok(dirs.length > 0, 'no test modules found');
+    const dirs = fs.readdirSync(MODULES).filter((f) => f.endsWith('.test.js'));
+    assert.ok(dirs.length > 0, 'no test modules found');
 });
 
 test('run-tests.js entry point: every test module parses cleanly', () => {
-  for (const entry of fs.readdirSync(MODULES)) {
-    if (!entry.endsWith('.test.js')) continue;
-    const r = spawnSync(process.execPath, ['--check', path.join(MODULES, entry)], {
-      encoding: 'utf8'
-    });
-    assert.equal(r.status, 0, `parse failed: ${entry}\n${r.stderr}`);
-  }
+    for (const entry of fs.readdirSync(MODULES)) {
+        if (!entry.endsWith('.test.js')) continue;
+        const r = spawnSync(process.execPath, ['--check', path.join(MODULES, entry)], {
+            encoding: 'utf8',
+        });
+        assert.equal(r.status, 0, `parse failed: ${entry}\n${r.stderr}`);
+    }
 });

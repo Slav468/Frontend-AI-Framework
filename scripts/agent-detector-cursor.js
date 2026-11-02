@@ -8,8 +8,8 @@
 const contract = require('./agent-detection');
 
 module.exports = contract.createExecutableDetector({
-  detectorId: 'executable:cursor',
-  agentId: 'cursor',
-  description: 'Cursor executable detection (shell-free PATH lookup for cursor-agent)',
-  candidates: ['cursor-agent']
+    detectorId: 'executable:cursor',
+    agentId: 'cursor',
+    description: 'Cursor executable detection (shell-free PATH lookup for cursor-agent)',
+    candidates: ['cursor-agent'],
 });

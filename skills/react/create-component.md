@@ -2,7 +2,7 @@
 name: Create Component
 description: Build a React component that follows project conventions — typed props, colocated state, accessible markup and designed loading/empty/error states.
 tags:
-  - react
+    - react
 tier: extended
 ---
 
@@ -23,7 +23,7 @@ typed, accessible, state-local, and covering its data states.
   build. One component per file; co-locate truly private subcomponents.
 - Type props explicitly (interface/type); destructure in the signature; no
   `React.FC`, no `props: any`. Variants are a union prop (`variant: "primary" |
-  "ghost"`), not boolean soup (`isPrimary`, `isGhost`).
+"ghost"`), not boolean soup (`isPrimary`, `isGhost`).
 - Composition over configuration: accept `children`/render props instead of
   accumulating `renderX`/boolean flags.
 

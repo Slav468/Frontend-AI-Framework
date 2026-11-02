@@ -1,100 +1,100 @@
 name: debugging
 match:
-  keywords:
-    - 'понятно'
-    - 'наверное'
-    - 'скорее всего'
-    - 'возможно'
-    - 'непонятно'
-    - 'важное'
-    - 'срочно'
-    - 'быстро'
-    - 'медленно'
-    - 'главное'
-    - 'главные моменты'
-    - 'суть'
-    - 'решение'
-    - 'решения'
-    - 'выбор'
-    - 'опция'
-    - 'вариант'
-    - 'альтернатива'
-    - 'уточнение'
-    - 'точнее'
-    - 'точнее всего'
-    - 'кратко'
-    - 'подробнее'
-    - 'пример'
-    - 'примеры'
-    - 'случай'
-    - 'случаи'
-    - 'контекст'
-    - 'фреймворк'
-    - 'библиотека'
-    - 'версия'
-    - 'обновление'
-    - 'деплой'
-    - 'выкладка'
-    - 'откат'
-    - 'исправление'
-    - 'баг'
-    - 'баги'
-    - 'исправление'
-    - 'тест'
-    - 'тестирование'
-    - 'проверка'
-    - 'результат'
-    - 'результаты'
-    - 'успех'
-    - 'провал'
-    - 'достижение'
-    - 'цель'
-    - 'задача'
-    - 'задачи'
-    - 'шаг'
-    - 'шаги'
-    - 'фаза'
-    - 'фазы'
-    - 'этап'
-    - 'этапы'
-    - 'материал'
-    - 'материалы'
-    - 'источник'
-    - 'источники'
-    - 'debug'
-    - 'bug'
-    - 'fix'
-    - 'error'
-    - 'не работает'
-    - 'ошибка'
-    - 'почему'
-    - 'regression'
-    - 'reproduce'
-    - 'error monitoring'
-    - 'Sentry'
+    keywords:
+        - 'понятно'
+        - 'наверное'
+        - 'скорее всего'
+        - 'возможно'
+        - 'непонятно'
+        - 'важное'
+        - 'срочно'
+        - 'быстро'
+        - 'медленно'
+        - 'главное'
+        - 'главные моменты'
+        - 'суть'
+        - 'решение'
+        - 'решения'
+        - 'выбор'
+        - 'опция'
+        - 'вариант'
+        - 'альтернатива'
+        - 'уточнение'
+        - 'точнее'
+        - 'точнее всего'
+        - 'кратко'
+        - 'подробнее'
+        - 'пример'
+        - 'примеры'
+        - 'случай'
+        - 'случаи'
+        - 'контекст'
+        - 'фреймворк'
+        - 'библиотека'
+        - 'версия'
+        - 'обновление'
+        - 'деплой'
+        - 'выкладка'
+        - 'откат'
+        - 'исправление'
+        - 'баг'
+        - 'баги'
+        - 'исправление'
+        - 'тест'
+        - 'тестирование'
+        - 'проверка'
+        - 'результат'
+        - 'результаты'
+        - 'успех'
+        - 'провал'
+        - 'достижение'
+        - 'цель'
+        - 'задача'
+        - 'задачи'
+        - 'шаг'
+        - 'шаги'
+        - 'фаза'
+        - 'фазы'
+        - 'этап'
+        - 'этапы'
+        - 'материал'
+        - 'материалы'
+        - 'источник'
+        - 'источники'
+        - 'debug'
+        - 'bug'
+        - 'fix'
+        - 'error'
+        - 'не работает'
+        - 'ошибка'
+        - 'почему'
+        - 'regression'
+        - 'reproduce'
+        - 'error monitoring'
+        - 'Sentry'
 include:
-  rules:
-    - general/senior-mindset.md
-    - frontend/error-handling.md
-  skills:
-    - debugging/debug-process
-    - debugging/root-cause-analysis
-    - debugging/debug-explainer
-    - debugging/css-debug
-    - react/debug-react
-    - debugging/state-debug
-    - debugging/network-debug
-    - debugging/production-debug
-    - typescript/typescript-debug
-    - debugging/bug-investigation
-    - debugging/build-debug
-    - debugging/hydration-debug
-    - debugging/memory-leak-debug
-    - debugging/performance-debug
-    - debugging/regression-analysis
-    - debugging/render-debug
-  personas:
-    - frontend-mentor.md
-    - debugging-expert.md
-  playbooks:
-    - error-monitoring
+    rules:
+        - general/senior-mindset.md
+        - frontend/error-handling.md
+    skills:
+        - debugging/debug-process
+        - debugging/root-cause-analysis
+        - debugging/debug-explainer
+        - debugging/css-debug
+        - react/debug-react
+        - debugging/state-debug
+        - debugging/network-debug
+        - debugging/production-debug
+        - typescript/typescript-debug
+        - debugging/bug-investigation
+        - debugging/build-debug
+        - debugging/hydration-debug
+        - debugging/memory-leak-debug
+        - debugging/performance-debug
+        - debugging/regression-analysis
+        - debugging/render-debug
+    personas:
+        - frontend-mentor.md
+        - debugging-expert.md
+    playbooks:
+        - error-monitoring

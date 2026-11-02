@@ -3,26 +3,26 @@ name: Design Taste Frontend
 description: Evaluates frontend design quality — visual hierarchy, spacing, typography, color usage, and component consistency. Helps develop design intuition and ensures UI decisions earn their complexity.
 tier: extended
 tags:
-  - design
-  - ui
-  - typography
-  - visual
-  - evaluation
+    - design
+    - ui
+    - typography
+    - visual
+    - evaluation
 category: design
 allowed-tools: [browser-use, cline]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-  - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
+    - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
 alwaysApply: false
 anti-patterns:
-  - 'Do NOT evaluate subjectively — use measurable criteria (contrast ratios, spacing scales, type scales).'
-  - 'Do NOT skip accessibility — visual appeal without accessibility is incomplete design.'
-  - 'Do NOT ignore component consistency — inconsistency signals design debt.'
+    - 'Do NOT evaluate subjectively — use measurable criteria (contrast ratios, spacing scales, type scales).'
+    - 'Do NOT skip accessibility — visual appeal without accessibility is incomplete design.'
+    - 'Do NOT ignore component consistency — inconsistency signals design debt.'
 examples:
-  - label: 'Evaluate login page UI'
-    input: 'Login page with CTA button, form fields, spacing'
-    output: 'Report: hierarchy issues (CTA not prominent), inconsistent spacing (8px-20px), tight line height, low contrast'
+    - label: 'Evaluate login page UI'
+      input: 'Login page with CTA button, form fields, spacing'
+      output: 'Report: hierarchy issues (CTA not prominent), inconsistent spacing (8px-20px), tight line height, low contrast'
 ---
 
 # Design Taste Frontend

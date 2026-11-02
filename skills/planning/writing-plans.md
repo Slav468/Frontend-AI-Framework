@@ -7,11 +7,11 @@ category: planning
 composes: [rules/*/planning.yml]
 requires: [rules/*/markdown.yml]
 anti-patterns:
-  - Do NOT write tasks without clear "done when" criteria — each task must have checkable results
-  - Do NOT create tasks that are too large — each task should be the smallest unit with its own test cycle
-  - Do NOT skip documenting file responsibilities — map out which files are created/modified before defining tasks
-  - Do NOT ignore step granularity — each step should be one action with a checkable result
-  - Do NOT ignore DRY and YAGNI — tasks should avoid duplication and not implement what's not needed
+    - Do NOT write tasks without clear "done when" criteria — each task must have checkable results
+    - Do NOT create tasks that are too large — each task should be the smallest unit with its own test cycle
+    - Do NOT skip documenting file responsibilities — map out which files are created/modified before defining tasks
+    - Do NOT ignore step granularity — each step should be one action with a checkable result
+    - Do NOT ignore DRY and YAGNI — tasks should avoid duplication and not implement what's not needed
 ---
 
 # Writing Plans
@@ -86,7 +86,7 @@ reject one task while approving its neighbor. Each task ends with an independent
 # [Feature Name] Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use `automation/subagent-driven-development.md` (recommended) or `automation/executing-plans.md` to implement this plan
-task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** [One sentence describing what this builds]
 
@@ -150,7 +150,7 @@ an execution method before implementation.
   Cheapest and fastest; no independent review until the end. Runs well with a mid-tier session model, since the plan carries the design.
 
 > For this plan I recommend <one of the two>, because <one sentence from the plan: how much the tasks depend on each other's interfaces, how many there are, what a
-shipped mistake would cost>. Does the plan capture what you want, and which approach should we use?"
+> shipped mistake would cost>. Does the plan capture what you want, and which approach should we use?"
 
 ### When an execution method has already been supplied
 

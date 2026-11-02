@@ -8,50 +8,50 @@ $card-body-padding: 24px;
 
 /* Единые стили состояний через placeholder-селектор */
 %button-state {
-	background: $card-accent-hover;
+    background: $card-accent-hover;
 }
 
 .card {
-	/* Вложенность снижена до 1–2 уровней */
-	&__header {
-		&__title {
-			color: $card-accent-color;
-			font-size: 1.25rem;
-			margin-bottom: $card-spacing;
-		}
-		&__subtitle {
-			color: $card-accent-color;
-			font-size: 0.875rem;
-			margin-bottom: $card-spacing;
-		}
-	}
-	&__body {
-		padding: $card-body-padding;
-		background: $card-bg;
-		&__content {
-			color: $card-text-color;
-			line-height: 1.5;
-		}
-	}
-	&__actions {
-		display: flex;
-		gap: 8px;
-		&__button {
-			background: $card-accent-color;
-			color: #fff;
-			border: none;
-			padding: 8px 16px;
-			&:hover,
-			&:focus {
-				@extend %button-state;
-			}
-			&:hover:focus {
-				outline: 2px solid $card-accent-color;
-			}
-		}
-		&__button--primary {
-			/* !important устранён специфичностью через модификатор БЭМ, а не большим !important */
-			background: $card-accent-color;
-		}
-	}
+    /* Вложенность снижена до 1–2 уровней */
+    &__header {
+        &__title {
+            color: $card-accent-color;
+            font-size: 1.25rem;
+            margin-bottom: $card-spacing;
+        }
+        &__subtitle {
+            color: $card-accent-color;
+            font-size: 0.875rem;
+            margin-bottom: $card-spacing;
+        }
+    }
+    &__body {
+        padding: $card-body-padding;
+        background: $card-bg;
+        &__content {
+            color: $card-text-color;
+            line-height: 1.5;
+        }
+    }
+    &__actions {
+        display: flex;
+        gap: 8px;
+        &__button {
+            background: $card-accent-color;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            &:hover,
+            &:focus {
+                @extend %button-state;
+            }
+            &:hover:focus {
+                outline: 2px solid $card-accent-color;
+            }
+        }
+        &__button--primary {
+            /* !important устранён специфичностью через модификатор БЭМ, а не большим !important */
+            background: $card-accent-color;
+        }
+    }
 }

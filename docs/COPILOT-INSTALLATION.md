@@ -20,36 +20,36 @@ file extension.
    (<https://docs.github.com/en/copilot/reference/custom-instructions-support>).
    For **Copilot CLI** it lists exactly these auto-loaded instruction sources:
 
-   | Type | Path |
-   | --- | --- |
-   | 📦 Repository-wide | `.github/copilot-instructions.md` |
-   | 📂 Path-specific | `.github/instructions/**/*.instructions.md` (git root & cwd) |
-   | 🤖 Agent instructions | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` (git root & cwd) |
-   | 👤 Personal | `~/.copilot/copilot-instructions.md`, `~/.copilot/instructions/**/*.instructions.md` |
+    | Type                  | Path                                                                                 |
+    | --------------------- | ------------------------------------------------------------------------------------ |
+    | 📦 Repository-wide    | `.github/copilot-instructions.md`                                                    |
+    | 📂 Path-specific      | `.github/instructions/**/*.instructions.md` (git root & cwd)                         |
+    | 🤖 Agent instructions | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` (git root & cwd)                               |
+    | 👤 Personal           | `~/.copilot/copilot-instructions.md`, `~/.copilot/instructions/**/*.instructions.md` |
 
 2. **The installed Copilot CLI** (`@github/copilot` 1.0.43, `app.js`) enumerates the same
    locations in its own help output, and states for skills:
 
-   > Project: `.github/skills/`, `.agents/skills/`, or `.claude/skills/`
-   > Personal: `~/.copilot/skills/`, `~/.agents/skills/`, or `~/.claude/skills/`
+    > Project: `.github/skills/`, `.agents/skills/`, or `.claude/skills/`
+    > Personal: `~/.copilot/skills/`, `~/.agents/skills/`, or `~/.claude/skills/`
 
-   It also exposes `copilot init` ("Initialize Copilot instructions") and
-   `--no-custom-instructions` ("Disable loading of custom instructions from `AGENTS.md`
-   and related files"), and its agent picker offers "Project (.github/agents/)" and
-   "User (~/.copilot/agents/)" — confirming that a custom agent is **selected explicitly**.
+    It also exposes `copilot init` ("Initialize Copilot instructions") and
+    `--no-custom-instructions` ("Disable loading of custom instructions from `AGENTS.md`
+    and related files"), and its agent picker offers "Project (.github/agents/)" and
+    "User (~/.copilot/agents/)" — confirming that a custom agent is **selected explicitly**.
 
 3. **The live user directory** (`~/.copilot`) contains `instructions/*.instructions.md`,
    `agents/*.agent.md` and `skills/<name>/SKILL.md`, matching those paths.
 
 ### What is deliberately NOT written
 
-| Path | Why not |
-| --- | --- |
-| `.github/faif.copilot.settings.json` | **Removed.** This file was previously declared by `config-adapter-registry.js`. No such mechanism exists in the Copilot CLI; writing it proved nothing. |
-| `~/.copilot/config.json` | The CLI manages it automatically ("This file is managed automatically"). |
-| `~/.copilot/settings.json` | The user's own Copilot settings. Not FAIF's to write. |
-| `.github/policies/`, `.github/rules/`, `.github/standards/`, … | FAIF *layer* directories. Copilot never reads them; copying them would be fabricated support. |
-| `.github/prompts/`, `.github/chatmodes/` | IDE features with no CLI discovery path (`0` occurrences in the CLI bundle). |
+| Path                                                           | Why not                                                                                                                                                 |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.github/faif.copilot.settings.json`                           | **Removed.** This file was previously declared by `config-adapter-registry.js`. No such mechanism exists in the Copilot CLI; writing it proved nothing. |
+| `~/.copilot/config.json`                                       | The CLI manages it automatically ("This file is managed automatically").                                                                                |
+| `~/.copilot/settings.json`                                     | The user's own Copilot settings. Not FAIF's to write.                                                                                                   |
+| `.github/policies/`, `.github/rules/`, `.github/standards/`, … | FAIF _layer_ directories. Copilot never reads them; copying them would be fabricated support.                                                           |
+| `.github/prompts/`, `.github/chatmodes/`                       | IDE features with no CLI discovery path (`0` occurrences in the CLI bundle).                                                                            |
 
 ## The contract
 
@@ -59,22 +59,22 @@ below, not through FAIF layer directories.
 
 ### Global — `~/.copilot/` (override: `FAIF_COPILOT_HOME`)
 
-| Artifact | Path | Format | Discovery | Auto-loaded |
-| --- | --- | --- | --- | --- |
-| `personal-instructions` | `copilot-instructions.md` | markdown | `~/.copilot/copilot-instructions.md` | ✅ |
-| `global-skills` | `skills/faif/SKILL.md` | markdown + `name`/`description` frontmatter | `~/.copilot/skills/` | ✅ |
+| Artifact                | Path                      | Format                                      | Discovery                            | Auto-loaded |
+| ----------------------- | ------------------------- | ------------------------------------------- | ------------------------------------ | ----------- |
+| `personal-instructions` | `copilot-instructions.md` | markdown                                    | `~/.copilot/copilot-instructions.md` | ✅          |
+| `global-skills`         | `skills/faif/SKILL.md`    | markdown + `name`/`description` frontmatter | `~/.copilot/skills/`                 | ✅          |
 
 ### Project — `<project>/.github/`
 
-| Artifact | Path | Format | Discovery | Auto-loaded |
-| --- | --- | --- | --- | --- |
-| `repo-instructions` | `.github/copilot-instructions.md` | markdown | repository-wide instructions | ✅ |
-| `project-instructions` | `.github/instructions/faif.instructions.md` | markdown + frontmatter with `applyTo` | `.github/instructions/**/*.instructions.md` | ✅ |
-| `project-skills` | `.github/skills/faif/SKILL.md` | markdown + `name`/`description` frontmatter | `.github/skills/` | ✅ |
-| `faif-agent` | `.github/agents/faif.agent.md` | markdown + `name`/`description` frontmatter | **not auto-loaded** — `copilot --agent faif` | ❌ |
+| Artifact               | Path                                        | Format                                      | Discovery                                    | Auto-loaded |
+| ---------------------- | ------------------------------------------- | ------------------------------------------- | -------------------------------------------- | ----------- |
+| `repo-instructions`    | `.github/copilot-instructions.md`           | markdown                                    | repository-wide instructions                 | ✅          |
+| `project-instructions` | `.github/instructions/faif.instructions.md` | markdown + frontmatter with `applyTo`       | `.github/instructions/**/*.instructions.md`  | ✅          |
+| `project-skills`       | `.github/skills/faif/SKILL.md`              | markdown + `name`/`description` frontmatter | `.github/skills/`                            | ✅          |
+| `faif-agent`           | `.github/agents/faif.agent.md`              | markdown + `name`/`description` frontmatter | **not auto-loaded** — `copilot --agent faif` | ❌          |
 
 The two instruction files are separate on purpose: `.github/copilot-instructions.md` is the
-file Copilot treats as *the* repository-wide instructions and is frequently hand-authored,
+file Copilot treats as _the_ repository-wide instructions and is frequently hand-authored,
 so FAIF treats it as **create-if-absent**. The FAIF-owned documents live in
 `.github/instructions/faif.instructions.md`, which FAIF fully owns and may update.
 
@@ -91,12 +91,12 @@ even when `FAIF_COPILOT_HOME` is set in the environment.
 installer, `doctor` and readiness all call it — they can never disagree about what is
 installed. It reports four states, kept distinct on purpose:
 
-| State | Meaning | `doctor` | readiness |
-| --- | --- | --- | --- |
-| `NOT_INSTALLED` | no FAIF Copilot configuration at this level | `DRIFT DETECTED` | `FAIL` — `COPILOT_CONFIGURATION_MISSING` |
-| `PARTIAL` | some artifacts missing | `DRIFT DETECTED` | `FAIL` — `COPILOT_CONFIGURATION_PARTIAL` |
-| `FOREIGN_CONTENT` | files exist but are hand-written | `DRIFT DETECTED` | `FAIL` — `COPILOT_CONFIGURATION_FOREIGN` |
-| `INSTALLED` | all artifacts present and FAIF-managed | `OK` | `PASS` |
+| State             | Meaning                                     | `doctor`         | readiness                                |
+| ----------------- | ------------------------------------------- | ---------------- | ---------------------------------------- |
+| `NOT_INSTALLED`   | no FAIF Copilot configuration at this level | `DRIFT DETECTED` | `FAIL` — `COPILOT_CONFIGURATION_MISSING` |
+| `PARTIAL`         | some artifacts missing                      | `DRIFT DETECTED` | `FAIL` — `COPILOT_CONFIGURATION_PARTIAL` |
+| `FOREIGN_CONTENT` | files exist but are hand-written            | `DRIFT DETECTED` | `FAIL` — `COPILOT_CONFIGURATION_FOREIGN` |
+| `INSTALLED`       | all artifacts present and FAIF-managed      | `OK`             | `PASS`                                   |
 
 On top of that, `autoLoadedConfirmed` is `true` only when every **auto-loaded** artifact
 exists, is FAIF-managed and is non-empty. An installation that is present but whose

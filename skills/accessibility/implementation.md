@@ -3,17 +3,17 @@ name: Accessibility Implementation
 description: Build accessible UI from markup up — semantic HTML, ARIA only as patch, keyboard focus, color contrast, skip links, live regions — verified against WCAG.
 tier: core
 tags:
-  - accessibility
+    - accessibility
 category: accessibility
 allowed-tools: [browser-use, cline]
 composes: [rules/*/a11y.yml]
 requires: [rules/*/keyboard.yml]
 anti-patterns:
-  - Do NOT use ARIA as a substitute for native HTML semantics — always prefer native elements over ARIA roles
-  - Do NOT apply ARIA roles without associated keyboard behavior — a `<div role="button">` without keyboard support is an anti-pattern
-  - Do NOT use `color` as the only means of conveying information — always provide text alternatives
-  - Do NOT skip heading hierarchy levels — screen readers rely on proper heading structure for navigation
-  - Do NOT use `outline: none` without a focus-visible replacement — accessibility requires visible focus indicators
+    - Do NOT use ARIA as a substitute for native HTML semantics — always prefer native elements over ARIA roles
+    - Do NOT apply ARIA roles without associated keyboard behavior — a `<div role="button">` without keyboard support is an anti-pattern
+    - Do NOT use `color` as the only means of conveying information — always provide text alternatives
+    - Do NOT skip heading hierarchy levels — screen readers rely on proper heading structure for navigation
+    - Do NOT use `outline: none` without a focus-visible replacement — accessibility requires visible focus indicators
 ---
 
 # Accessibility Implementation
@@ -75,10 +75,10 @@ express.
 ```tsx
 // NEVER DO THIS — no keyboard, no screen-reader role, no focus
 <div
-  onClick={handleClick}
-  className='btn'
+    onClick={handleClick}
+    className='btn'
 >
-  Submit
+    Submit
 </div>
 ```
 
@@ -86,11 +86,11 @@ express.
 
 ```tsx
 <button
-  type='button'
-  onClick={handleClick}
-  className='btn'
+    type='button'
+    onClick={handleClick}
+    className='btn'
 >
-  Submit
+    Submit
 </button>
 ```
 
@@ -99,7 +99,7 @@ express.
 ```css
 /* NEVER DO THIS */
 :focus {
-  outline: none;
+    outline: none;
 }
 ```
 
@@ -114,21 +114,21 @@ express.
 
 ```css
 .skip-link {
-  position: absolute;
-  left: -9999px;
-  top: auto;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
+    position: absolute;
+    left: -9999px;
+    top: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
 }
 .skip-link:focus {
-  position: static;
-  width: auto;
-  height: auto;
+    position: static;
+    width: auto;
+    height: auto;
 }
 :focus-visible {
-  outline: 2px solid #005fcc;
-  outline-offset: 2px;
+    outline: 2px solid #005fcc;
+    outline-offset: 2px;
 }
 ```
 
@@ -137,11 +137,11 @@ express.
 ```tsx
 // NEVER DO THIS — role is redundant, keyboard missing
 <div
-  role='button'
-  onClick={onClick}
-  tabIndex={0}
+    role='button'
+    onClick={onClick}
+    tabIndex={0}
 >
-  Click
+    Click
 </div>
 ```
 

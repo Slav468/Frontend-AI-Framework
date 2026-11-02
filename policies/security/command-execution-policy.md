@@ -26,7 +26,7 @@ for src/login.js; then deploy" becomes two commands instead of one odd filename.
 ## The correct form
 
 ```js
-spawnSync(process.execPath, [scriptPath, "--cwd", dir, task], { encoding: "utf8" });
+spawnSync(process.execPath, [scriptPath, '--cwd', dir, task], { encoding: 'utf8' });
 ```
 
 Each value stays one argument. A path with a space, a quote or a semicolon is

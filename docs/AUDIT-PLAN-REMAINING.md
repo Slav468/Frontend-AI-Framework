@@ -53,8 +53,8 @@ substitutes the ideal `1` when the metric was never measured. With
 `minSignalCoverage = 0.8`, `1 < 0.8` is false, which would make
 `increase-signal-coverage` never fire on an unmeasured metric.
 
-> **Resolved: not a defect.** See *Negative result — `context-quality.js`
-> `signalCoverage ?? 1`* under Progress below. `context-metrics.js` never emits
+> **Resolved: not a defect.** See _Negative result — `context-quality.js`
+> `signalCoverage ?? 1`_ under Progress below. `context-metrics.js` never emits
 > `undefined` (lines 106/112/115/118/124 all return numbers), `?? 1` mirrors the
 > producer's own `domainSignals.length ? … : 1` (line 115), and the reproduction
 > that fired used a synthetic `{}` the producer never produces. No fix, no test.
@@ -66,21 +66,21 @@ findings are appended to `docs/MODULE-AUDIT.md` (Open Issues).
 
 - `replication.js` — regression test: **already shipped** in `2cb8f67`, before
   this plan was written. Confirmed in the suite: `replication reconciliation
-  validates the large fixture as a bounded window` reads
+validates the large fixture as a bounded window` reads
   `tests/fixtures/large-replication.jsonl` (2000 records) in-process — no
   subprocess capture to truncate — and pins PASS, `records=1000`,
   `recordsOnDisk=2000`, `windowed=true`. The plan note ("fixed by hand, not
   machine-checked") was stale; no code change needed.
 - `validation-intel.js` — causal-graph bound + counterfactual: **fixed**, both
   reproduced first:
-  - counterfactual `validate` passed on a file whose every line was unreadable
-    (records 0, recordsOnDisk 1) — the family's false-PASS. It now FAILs with
-    the shortfall named and reports `maxRecords`/`recordsOnDisk`/
-    `unreadableRecords`/`windowed`. Red first, then green.
-  - causal `validate` was already fixed in D1 (`84aa45f`); what stayed open was
-    the `build` report — the saved graph and the runtime handoff counted nodes
-    over the last `eventLimit` events with no disclosure. The summary now
-    carries `events`/`eventsOnDisk`/`eventLimit`/`windowed`.
+    - counterfactual `validate` passed on a file whose every line was unreadable
+      (records 0, recordsOnDisk 1) — the family's false-PASS. It now FAILs with
+      the shortfall named and reports `maxRecords`/`recordsOnDisk`/
+      `unreadableRecords`/`windowed`. Red first, then green.
+    - causal `validate` was already fixed in D1 (`84aa45f`); what stayed open was
+      the `build` report — the saved graph and the runtime handoff counted nodes
+      over the last `eventLimit` events with no disclosure. The summary now
+      carries `events`/`eventsOnDisk`/`eventLimit`/`windowed`.
 - `experiment.js` — four info methods: the by-design half **recorded** — their
   numbers feed only runtime handoff lines and CLI output, no gate consumes
   them, so a windowed count there loses a number, never a PASS. Verifying that
