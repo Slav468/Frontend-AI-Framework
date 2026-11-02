@@ -3,18 +3,18 @@ name: MCP Builder
 description: Builds Model Context Protocol (MCP) servers and clients. Defines context, prompts, and tool integration for AI agent communication and system integration.
 tier: core
 tags:
-    - mcp
-    - ai-agents
-    - backend
-    - protocol
+  - mcp
+  - ai-agents
+  - backend
+  - protocol
 category: api
 allowed-tools: [browser-use, cline]
 composes: [rules/*/api.yml]
 requires: [rules/*/general.yml]
 anti-patterns:
-    - 'Do NOT expose raw database access — wrap with business logic and validation.'
-    - 'Do NOT skip input validation — agents can send malformed requests.'
-    - 'Do NOT omit tool descriptions — they are the agent documentation.'
+  - 'Do NOT expose raw database access — wrap with business logic and validation.'
+  - 'Do NOT skip input validation — agents can send malformed requests.'
+  - 'Do NOT omit tool descriptions — they are the agent documentation.'
 ---
 
 # MCP Builder
@@ -33,17 +33,17 @@ anti-patterns:
 
 ```typescript
 interface MCPServerConfig {
-    name: string;
-    version: string;
-    description: string;
-    capabilities: {
-        roots?: boolean;
-        sampling?: boolean;
-        logging?: boolean;
-    };
-    transport: 'stdio' | 'sse' | 'websocket';
-    port?: number;
-    host?: string;
+  name: string;
+  version: string;
+  description: string;
+  capabilities: {
+    roots?: boolean;
+    sampling?: boolean;
+    logging?: boolean;
+  };
+  transport: 'stdio' | 'sse' | 'websocket';
+  port?: number;
+  host?: string;
 }
 ```
 
@@ -51,14 +51,14 @@ interface MCPServerConfig {
 
 ```typescript
 interface MCPClientConfig {
-    serverName: string;
-    serverUrl: string;
-    authentication?: {
-        type: 'none' | 'api_key' | 'personal_access_token';
-        token?: string;
-    };
-    defaultTimeout: number;
-    maxRetries: number;
+  serverName: string;
+  serverUrl: string;
+  authentication?: {
+    type: 'none' | 'api_key' | 'personal_access_token';
+    token?: string;
+  };
+  defaultTimeout: number;
+  maxRetries: number;
 }
 ```
 
@@ -66,13 +66,13 @@ interface MCPClientConfig {
 
 ```typescript
 interface MCPTool {
-    name: string;
-    description: string;
-    parameters: {
-        type: 'object';
-        properties: Record<string, unknown>;
-        required?: string[];
-    };
+  name: string;
+  description: string;
+  parameters: {
+    type: 'object';
+    properties: Record<string, unknown>;
+    required?: string[];
+  };
 }
 ```
 
@@ -80,22 +80,22 @@ interface MCPTool {
 
 ```json
 {
-    "name": "get_weather",
-    "description": "Get weather information for a location",
-    "parameters": {
-        "type": "object",
-        "properties": {
-            "location": {
-                "type": "string",
-                "description": "City and country code"
-            },
-            "units": {
-                "type": "string",
-                "enum": ["celsius", "fahrenheit"]
-            }
-        },
-        "required": ["location"]
-    }
+  "name": "get_weather",
+  "description": "Get weather information for a location",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "location": {
+        "type": "string",
+        "description": "City and country code"
+      },
+      "units": {
+        "type": "string",
+        "enum": ["celsius", "fahrenheit"]
+      }
+    },
+    "required": ["location"]
+  }
 }
 ```
 
@@ -103,10 +103,10 @@ interface MCPTool {
 
 ```typescript
 enum MCPServerState {
-    Initializing = 'initializing',
-    Running = 'running',
-    Stopped = 'stopped',
-    Error = 'error',
+  Initializing = 'initializing',
+  Running = 'running',
+  Stopped = 'stopped',
+  Error = 'error',
 }
 ```
 
@@ -122,11 +122,11 @@ enum MCPServerState {
 
 ```typescript
 async function sendMCPMessage(message: unknown): Promise<unknown> {
-    // Serialize message following MCP protocol
-    // Send to server
-    // Parse response
-    // Return normalized result
-    return message;
+  // Serialize message following MCP protocol
+  // Send to server
+  // Parse response
+  // Return normalized result
+  return message;
 }
 ```
 
@@ -145,11 +145,11 @@ async function sendMCPMessage(message: unknown): Promise<unknown> {
 
 ```typescript
 interface MCPServerStatus {
-    isConnected: boolean;
-    serverName: string;
-    connectedAt: Date | null;
-    lastError: string | null;
-    capabilities: string[];
+  isConnected: boolean;
+  serverName: string;
+  connectedAt: Date | null;
+  lastError: string | null;
+  capabilities: string[];
 }
 ```
 
@@ -165,13 +165,13 @@ interface MCPServerStatus {
 
 ```json
 {
-    "jsonrpc": "2.0",
-    "id": 1,
-    "method": "tools/call",
-    "params": {
-        "name": "get_weather",
-        "arguments": { "location": "New York" }
-    }
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "get_weather",
+    "arguments": { "location": "New York" }
+  }
 }
 ```
 

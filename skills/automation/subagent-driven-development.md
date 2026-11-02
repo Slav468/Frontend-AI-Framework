@@ -10,14 +10,14 @@ categories: [automation, agent-work, workflow]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-    - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx,yaml,yml}'
+  - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx,yaml,yml}'
 alwaysApply: false
 anti-patterns:
-    - 'Do NOT delegate without clear success criteria and acceptance tests.'
-    - 'Do NOT spawn unlimited agents — resource constraints exist.'
-    - 'Do NOT skip aggregation — verify all sub-task outputs before completion.'
+  - 'Do NOT delegate without clear success criteria and acceptance tests.'
+  - 'Do NOT spawn unlimited agents — resource constraints exist.'
+  - 'Do NOT skip aggregation — verify all sub-task outputs before completion.'
 examples:
-    - label: 'Build a feature with sub-agents'
+  - label: 'Build a feature with sub-agents'
       input: 'Implement user dashboard with analytics, settings, notifications'
       output: "1. Planner agent: break into 3 sub-tasks\n2. Agent A: analytics components + tests\n3. Agent B: settings page + tests\n4. Agent C: notifications + tests\n5. Orchestrator: integrate, run e2e, verify"
 ---
@@ -94,11 +94,11 @@ shared:
     api-contract: 'packages/api/contracts/checkout.yaml'
     design-tokens: 'packages/design/tokens'
 subtasks:
-    - id: 'cart-api'
+  - id: 'cart-api'
       agent: 'backend-engineer'
       depends-on: []
       deliverables: ['src/api/cart.ts', 'tests/cart.test.ts']
-    - id: 'checkout-ui'
+  - id: 'checkout-ui'
       agent: 'frontend-engineer'
       depends-on: ['cart-api'] # Needs types
       deliverables: ['src/components/checkout/', 'stories/']

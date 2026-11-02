@@ -2,16 +2,16 @@
 name: Planner
 description: Architectural planning, dependency mapping, and project scaffolding.
 skills:
-    - planning/wayfinder
-    - planning/finishing-a-development-branch
-    - planning/writing-plans
+  - planning/wayfinder
+  - planning/finishing-a-development-branch
+  - planning/writing-plans
 adjacent:
-    - architecture/analyze-project
-    - architecture/codebase-design
-    - architecture/dependency-review
+  - architecture/analyze-project
+  - architecture/codebase-design
+  - architecture/dependency-review
 rules:
-    - general/best-practices
-    - styling/naming-methodology
+  - general/best-practices
+  - styling/naming-methodology
 ---
 
 # Planner

@@ -62,11 +62,11 @@ matter how good the content.
 ```tsx
 // NEVER DO THIS — crawler sees an empty shell
 export default function Page() {
-    const [data, setData] = useState(null);
-    useEffect(() => {
-        fetch('/api/data').then(setData);
-    }, []);
-    return <div>{data?.title}</div>;
+  const [data, setData] = useState(null);
+  useEffect(() => {
+    fetch('/api/data').then(setData);
+  }, []);
+  return <div>{data?.title}</div>;
 }
 ```
 
@@ -75,8 +75,8 @@ export default function Page() {
 ```tsx
 // Crawler sees rendered HTML immediately
 export default async function Page() {
-    const data = await db.getContent(); // server-side
-    return <h1>{data.title}</h1>;
+  const data = await db.getContent(); // server-side
+  return <h1>{data.title}</h1>;
 }
 ```
 
@@ -90,8 +90,8 @@ export default async function Page() {
 
 ```tsx
 export const metadata = {
-    title: 'Product Name · Store',
-    alternates: { canonical: 'https://store.example.com/products/slug' },
+  title: 'Product Name · Store',
+  alternates: { canonical: 'https://store.example.com/products/slug' },
 };
 
 // sitemap.ts includes this URL; robots.txt allows /app

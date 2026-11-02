@@ -1,20 +1,20 @@
 {
-    "schemaVersion": 1,
-    "id": "GAP-20260927-009",
-    "createdAt": "2026-09-27T11:03:44.110Z",
-    "source": "architecture-audit",
-    "project": "Frontend-AI-Framework",
-    "type": "gap",
-    "severity": "high",
-    "component": "policies/dependencies",
-    "problem": "Dependency policy has no rule to keep package.json ranges in sync with installed versions",
-    "evidence": "policies/dependencies/dependency-policy.md covers only the decision to add a dependency (4 checks); a real host was found with 6 majors behind in package.json (eslint 9 vs 10, zod 3 vs 4, jsdom 26 vs 30, jest-dom 6 vs 7, types/node 22 vs 26, typescript 5 vs 7 blocked by peer) — silent version drift; the fix required a rollback plus an ADR",
-    "impact": "_not provided_",
-    "proposedResolution": "Add a version-discipline section: run npm outdated after installs, ranges must match node_modules, any intentional pin is documented in an ADR with the blocking reason",
-    "status": "duplicate",
-    "resolution": "duplicate of GAP-20260927-005: same finding, same component",
-    "resolvedAt": "2026-09-29T13:00:18.307Z",
-    "resolvedBy": {
-        "duplicateOf": "GAP-20260927-005"
-    }
+  "schemaVersion": 1,
+  "id": "GAP-20260927-009",
+  "createdAt": "2026-09-27T11:03:44.110Z",
+  "source": "architecture-audit",
+  "project": "Frontend-AI-Framework",
+  "type": "gap",
+  "severity": "high",
+  "component": "policies/dependencies",
+  "problem": "Dependency policy has no rule to keep package.json ranges in sync with installed versions",
+  "evidence": "policies/dependencies/dependency-policy.md covers only the decision to add a dependency (4 checks); a real host was found with 6 majors behind in package.json (eslint 9 vs 10, zod 3 vs 4, jsdom 26 vs 30, jest-dom 6 vs 7, types/node 22 vs 26, typescript 5 vs 7 blocked by peer) — silent version drift; the fix required a rollback plus an ADR",
+  "impact": "_not provided_",
+  "proposedResolution": "Add a version-discipline section: run npm outdated after installs, ranges must match node_modules, any intentional pin is documented in an ADR with the blocking reason",
+  "status": "duplicate",
+  "resolution": "duplicate of GAP-20260927-005: same finding, same component",
+  "resolvedAt": "2026-09-29T13:00:18.307Z",
+  "resolvedBy": {
+    "duplicateOf": "GAP-20260927-005"
+  }
 }

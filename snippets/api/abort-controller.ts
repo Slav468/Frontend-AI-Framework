@@ -1,7 +1,7 @@
 const controller = new AbortController();
 
 fetch('/api/resource', {
-    signal: controller.signal,
+  signal: controller.signal,
 });
 
 // controller.abort();

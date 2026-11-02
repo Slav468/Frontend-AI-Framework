@@ -10,14 +10,14 @@ categories: [debugging, development]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-    - '**/*.{ts,tsx,jsx,js,css,scss}'
+  - '**/*.{ts,tsx,jsx,js,css,scss}'
 alwaysApply: false
 anti-patterns:
-    - 'Do NOT guess — form hypotheses and test them systematically.'
-    - 'Do NOT fix symptoms — find and fix the root cause.'
-    - 'Do NOT debug in production without safety nets (feature flags, rollback).'
+  - 'Do NOT guess — form hypotheses and test them systematically.'
+  - 'Do NOT fix symptoms — find and fix the root cause.'
+  - 'Do NOT debug in production without safety nets (feature flags, rollback).'
 examples:
-    - label: 'Diagnose a race condition in data fetching'
+  - label: 'Diagnose a race condition in data fetching'
       input: "Intermittent 'undefined' errors when loading user dashboard"
       output: "1. Reproduce with network throttling\n2. Add logging to trace request order\n3. Identify: useEffect cleanup not cancelling previous request\n4. Fix: AbortController in cleanup function\n5. Verify: stress test with rapid navigation"
 ---

@@ -1,23 +1,23 @@
 {
-    "version": 1,
-    "engine": "evidence-quality-v2.12",
-    "weights": {
-        "deterministicPass": 0.35,
-        "deterministicFail": 0.4,
-        "selfReviewPass": 0.2,
-        "selfReviewFail": 0.25,
-        "taskSignalPass": 0.1,
-        "taskSignalWarn": 0.02,
-        "judgePass": 0.2,
-        "judgeRework": 0.2,
-        "judgeInsufficient": 0.05,
-        "targetedProfileHit": 0.25,
-        "targetedProfileMiss": 0.15,
-        "recurrence": 0.1
-    },
-    "levels": {
-        "high": 0.75,
-        "medium": 0.5
-    },
-    "maxHistory": 200
+  "version": 1,
+  "engine": "evidence-quality-v2.12",
+  "weights": {
+    "deterministicPass": 0.35,
+    "deterministicFail": 0.4,
+    "selfReviewPass": 0.2,
+    "selfReviewFail": 0.25,
+    "taskSignalPass": 0.1,
+    "taskSignalWarn": 0.02,
+    "judgePass": 0.2,
+    "judgeRework": 0.2,
+    "judgeInsufficient": 0.05,
+    "targetedProfileHit": 0.25,
+    "targetedProfileMiss": 0.15,
+    "recurrence": 0.1
+  },
+  "levels": {
+    "high": 0.75,
+    "medium": 0.5
+  },
+  "maxHistory": 200
 }

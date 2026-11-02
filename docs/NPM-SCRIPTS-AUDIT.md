@@ -1326,12 +1326,12 @@ change.
    at most ~1.4 s of validator speedup.
 
 2. **Order the work by defect class, not by convenience:**
-    1. the regression test from 13.3 (closes 9.2 permanently),
-    2. the P0 install-alias fix (9.1),
-    3. the four validators restored to `validate:fast` (9.2),
-    4. `hardening:audit` into CI (9.3),
-    5. `--skip-tests` for CI step 7 (9.4),
-    6. the documentation corrections (9.6).
+   1. the regression test from 13.3 (closes 9.2 permanently),
+   2. the P0 install-alias fix (9.1),
+   3. the four validators restored to `validate:fast` (9.2),
+   4. `hardening:audit` into CI (9.3),
+   5. `--skip-tests` for CI step 7 (9.4),
+   6. the documentation corrections (9.6).
 
 3. **Do not optimise the validators for speed.** Measurement says `validate` is 2.74 s of
    a 178 s local check. Renaming `validate-parallel.js` to match what it actually does is

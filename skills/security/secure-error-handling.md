@@ -3,10 +3,10 @@ name: Secure Error Handling
 description: Prevent information leakage through error messages, stack traces, and unhandled exceptions; fail safely without exposing internals.
 tier: core
 tags:
-    - security
-    - javascript
-    - typescript
-    - node
+  - security
+  - javascript
+  - typescript
+  - node
 category: security
 allowed-tools: [browser-use, cline]
 ---
@@ -38,9 +38,9 @@ context server-side; return only what the user needs.
 
 ```ts
 app.get('/api/user/:id', async (req, res) => {
-    const user = await db.query(`SELECT * FROM users WHERE id = ${req.params.id}`);
-    // If query throws, Express sends the raw stack trace with SQL and table names
-    res.json(user);
+  const user = await db.query(`SELECT * FROM users WHERE id = ${req.params.id}`);
+  // If query throws, Express sends the raw stack trace with SQL and table names
+  res.json(user);
 });
 ```
 
@@ -48,17 +48,17 @@ app.get('/api/user/:id', async (req, res) => {
 
 ```ts
 app.get('/api/user/:id', async (req, res) => {
-    try {
-        const user = await db.getUserById(req.params.id);
-        if (!user) {
-            return res.status(404).json({ error: 'User not found' });
-        }
-        res.json(user);
-    } catch (err) {
-        const requestId = req.headers['x-request-id'] as string;
-        logger.error({ requestId, err, path: req.path }, 'user lookup failed');
-        res.status(500).json({ error: 'Something went wrong' });
+  try {
+    const user = await db.getUserById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
     }
+    res.json(user);
+  } catch (err) {
+    const requestId = req.headers['x-request-id'] as string;
+    logger.error({ requestId, err, path: req.path }, 'user lookup failed');
+    res.status(500).json({ error: 'Something went wrong' });
+  }
 });
 ```
 
@@ -66,9 +66,9 @@ app.get('/api/user/:id', async (req, res) => {
 
 ```ts
 if (userExists(email)) {
-    res.status(400).json({ error: 'Email already registered' }); // attacker learns email exists
+  res.status(400).json({ error: 'Email already registered' }); // attacker learns email exists
 } else {
-    res.status(200).json({ error: 'OK' });
+  res.status(200).json({ error: 'OK' });
 }
 ```
 

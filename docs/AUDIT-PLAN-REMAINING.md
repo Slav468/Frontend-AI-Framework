@@ -73,14 +73,14 @@ validates the large fixture as a bounded window` reads
   machine-checked") was stale; no code change needed.
 - `validation-intel.js` — causal-graph bound + counterfactual: **fixed**, both
   reproduced first:
-    - counterfactual `validate` passed on a file whose every line was unreadable
-      (records 0, recordsOnDisk 1) — the family's false-PASS. It now FAILs with
-      the shortfall named and reports `maxRecords`/`recordsOnDisk`/
-      `unreadableRecords`/`windowed`. Red first, then green.
-    - causal `validate` was already fixed in D1 (`84aa45f`); what stayed open was
-      the `build` report — the saved graph and the runtime handoff counted nodes
-      over the last `eventLimit` events with no disclosure. The summary now
-      carries `events`/`eventsOnDisk`/`eventLimit`/`windowed`.
+  - counterfactual `validate` passed on a file whose every line was unreadable
+    (records 0, recordsOnDisk 1) — the family's false-PASS. It now FAILs with
+    the shortfall named and reports `maxRecords`/`recordsOnDisk`/
+    `unreadableRecords`/`windowed`. Red first, then green.
+  - causal `validate` was already fixed in D1 (`84aa45f`); what stayed open was
+    the `build` report — the saved graph and the runtime handoff counted nodes
+    over the last `eventLimit` events with no disclosure. The summary now
+    carries `events`/`eventsOnDisk`/`eventLimit`/`windowed`.
 - `experiment.js` — four info methods: the by-design half **recorded** — their
   numbers feed only runtime handoff lines and CLI output, no gate consumes
   them, so a windowed count there loses a number, never a PASS. Verifying that

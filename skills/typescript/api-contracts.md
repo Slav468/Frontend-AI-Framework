@@ -2,8 +2,8 @@
 name: Api Contracts
 description: Derive frontend types from the real API contract — schema-first, single source, versioned drift detection — so client types stop lying about the server.
 tags:
-    - typescript
-    - api
+  - typescript
+  - api
 tier: extended
 ---
 

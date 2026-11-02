@@ -2,13 +2,13 @@
 
 ```ts
 export interface ApiError {
-    code: string;
-    message: string;
+  code: string;
+  message: string;
 }
 
 export interface ApiResponse<T> {
-    data: T;
-    error?: ApiError;
+  data: T;
+  error?: ApiError;
 }
 ```
 

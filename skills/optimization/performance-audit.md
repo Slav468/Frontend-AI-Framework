@@ -26,13 +26,15 @@ is a finding, not a contribution.
    (what's in the JS?), network waterfall (what blocks?), React profiler
    (what re-renders?), performance panel (long tasks, layout shifts).
 3. **Fix the biggest cost first**, smallest change that moves the number:
-    - _Bundle_: dedupe deps, dynamic-import heavy widgets/routes, drop
-      moment/lodash-style imports for native/tree-shakable equivalents.
-    - _Network_: image formats + sizes (`next/image`-style), font
-      `font-display` + preload, defer non-critical third-parties.
-    - _Render_: memoize only profiler-proven hot paths, stabilize keys/props,
-      virtualize long lists.
-    - _Caching_: see `optimization/cache-optimization`.
+
+- _Bundle_: dedupe deps, dynamic-import heavy widgets/routes, drop
+  moment/lodash-style imports for native/tree-shakable equivalents.
+- _Network_: image formats + sizes (`next/image`-style), font
+  `font-display` + preload, defer non-critical third-parties.
+- _Render_: memoize only profiler-proven hot paths, stabilize keys/props,
+  virtualize long lists.
+- _Caching_: see `optimization/cache-optimization`.
+
 4. **Re-measure the same way**. Report before → after with the same metric,
    same environment. If the delta isn't measurable, revert or state why it
    still ships.

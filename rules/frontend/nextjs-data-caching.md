@@ -7,12 +7,12 @@ intent; every mutation states what it invalidates.
 
 - Each `fetch`/data layer call declares its intent explicitly — "default"
   is not an intent:
-    - static content: cached (`force-cache` / default in RSC) with a stated
-      revalidation window;
-    - personal/fresh data: `cache: 'no-store'` (or `no-store`-equivalent in
-      the data layer used);
-    - semi-static: `next: { revalidate: N }` (ISR) — the window is a decision,
-      not a leftover.
+  - static content: cached (`force-cache` / default in RSC) with a stated
+    revalidation window;
+  - personal/fresh data: `cache: 'no-store'` (or `no-store`-equivalent in
+    the data layer used);
+  - semi-static: `next: { revalidate: N }` (ISR) — the window is a decision,
+    not a leftover.
 - `revalidatePath`/`revalidateTag` after mutations: trace which cache keys a
   write affects and invalidate all of them; tag reads at fetch time
   (`next: { tags: ['posts'] }`) so invalidation is nameable.

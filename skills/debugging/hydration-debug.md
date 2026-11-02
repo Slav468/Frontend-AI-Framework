@@ -2,7 +2,7 @@
 name: Hydration Debug
 description: Investigate and resolve a focused frontend problem using evidence, root-cause analysis and regression prevention.
 tags:
-    - debugging
+  - debugging
 tier: extended
 ---
 

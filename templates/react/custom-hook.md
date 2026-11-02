@@ -2,17 +2,17 @@
 
 ```ts
 type UseExampleOptions = {
-    // options
+  // options
 };
 
 type UseExampleResult = {
-    // result
+  // result
 };
 
 export function useExample(options: UseExampleOptions): UseExampleResult {
-    return {
-        // result
-    };
+  return {
+    // result
+  };
 }
 ```
 

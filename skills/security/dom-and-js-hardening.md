@@ -3,11 +3,11 @@ name: DOM and JavaScript Hardening
 description: Harden client-side code against XSS, prototype pollution, ReDoS, unsafe eval, and cross-origin messaging attacks.
 tier: core
 tags:
-    - security
-    - javascript
-    - typescript
-    - frontend
-    - dom
+  - security
+  - javascript
+  - typescript
+  - frontend
+  - dom
 ---
 
 # DOM and JavaScript Hardening
@@ -71,11 +71,11 @@ window.postMessage({ token: secret }, 'https://trusted.example.com');
 
 // Receiver
 window.addEventListener('message', (event) => {
-    if (event.origin !== 'https://trusted.example.com') return;
-    const schema = z.object({ token: z.string() });
-    const parsed = schema.safeParse(event.data);
-    if (!parsed.success) return;
-    // proceed
+  if (event.origin !== 'https://trusted.example.com') return;
+  const schema = z.object({ token: z.string() });
+  const parsed = schema.safeParse(event.data);
+  if (!parsed.success) return;
+  // proceed
 });
 ```
 

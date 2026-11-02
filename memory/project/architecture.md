@@ -6,7 +6,7 @@ priority: high
 confidence: medium
 status: active
 tags:
-    - architecture
+  - architecture
 ---
 
 # Architecture Memory

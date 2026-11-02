@@ -1,15 +1,15 @@
 {
-    "configLayer": "agent-defaults",
-    "agentId": "cline",
-    "description": "Cline is a host (IDE) agent: handoff-first, with an optional host-owned CLI command. See docs/AGENT-DETECTION-READINESS.md.",
-    "rules": [],
-    "skills": [],
-    "workflows": [],
-    "policies": [],
-    "commands": [],
-    "agentSettings": {
-        "defaultExecutionMode": "handoff",
-        "nativeConfigDir": ".cline"
-    },
-    "runtimeSettings": {}
+  "configLayer": "agent-defaults",
+  "agentId": "cline",
+  "description": "Cline is a host (IDE) agent: handoff-first, with an optional host-owned CLI command. See docs/AGENT-DETECTION-READINESS.md.",
+  "rules": [],
+  "skills": [],
+  "workflows": [],
+  "policies": [],
+  "commands": [],
+  "agentSettings": {
+    "defaultExecutionMode": "handoff",
+    "nativeConfigDir": ".cline"
+  },
+  "runtimeSettings": {}
 }

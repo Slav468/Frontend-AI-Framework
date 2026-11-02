@@ -20,9 +20,9 @@ Correct and idiomatic hook usage.
 ```tsx
 // BAD: Triggers multiple re-renders
 useEffect(() => {
-    const data = loadFromStorage();
-    setItems(data); // render 1
-    setIsLoading(false); // render 2
+  const data = loadFromStorage();
+  setItems(data); // render 1
+  setIsLoading(false); // render 2
 }, []);
 ```
 
@@ -31,14 +31,14 @@ useEffect(() => {
 ```tsx
 // GOOD: Single render with lazy initialization
 const [items, setItems] = useState<Item[]>(() => {
-    try {
-        const data = localStorage.getItem('key');
-        if (!data) return [];
-        const parsed = JSON.parse(data);
-        return Array.isArray(parsed) ? parsed : [];
-    } catch {
-        return [];
-    }
+  try {
+    const data = localStorage.getItem('key');
+    if (!data) return [];
+    const parsed = JSON.parse(data);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
 });
 ```
 

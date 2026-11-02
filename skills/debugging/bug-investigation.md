@@ -3,7 +3,7 @@ name: Bug Investigation
 description: Triage a focused frontend bug — reproduce reliably, narrow scope by bisect, and route to the right specialist debug skill.
 tier: core
 tags:
-    - debugging
+  - debugging
 ---
 
 # Bug Investigation
@@ -40,15 +40,15 @@ skill named in the route table below.
   you would observe, then check. Changing three things at once
   teaches nothing about the result.
 - Route by evidence, not by guess:
-    - Request fails or returns wrong data → `debugging/network-debug`.
-    - Wrong output or excessive re-renders → `debugging/render-debug`.
-    - Data correct here, stale there → `debugging/state-debug`.
-    - Memory grows over repeated actions → `debugging/memory-leak-debug`.
-    - Build, bundle, or CI-only failure → `debugging/build-debug`.
-    - Layout, overlap, or stacking looks wrong → `debugging/css-debug`.
-    - Cannot reproduce locally, prod-only → `debugging/production-debug`.
-    - Worked before, broke after a change → `debugging/regression-analysis`.
-    - Cause still unproven after narrowing → `debugging/root-cause-analysis`.
+  - Request fails or returns wrong data → `debugging/network-debug`.
+  - Wrong output or excessive re-renders → `debugging/render-debug`.
+  - Data correct here, stale there → `debugging/state-debug`.
+  - Memory grows over repeated actions → `debugging/memory-leak-debug`.
+  - Build, bundle, or CI-only failure → `debugging/build-debug`.
+  - Layout, overlap, or stacking looks wrong → `debugging/css-debug`.
+  - Cannot reproduce locally, prod-only → `debugging/production-debug`.
+  - Worked before, broke after a change → `debugging/regression-analysis`.
+  - Cause still unproven after narrowing → `debugging/root-cause-analysis`.
 
 ## Checkpoints (triage)
 

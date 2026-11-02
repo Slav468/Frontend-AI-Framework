@@ -2,8 +2,8 @@
 name: Image Optimization
 description: Serve images that cost what they should — next/image sizing, priority hints, correct formats, no layout shift — instead of raw <img> with vibes.
 tags:
-    - nextjs
-    - optimization
+  - nextjs
+  - optimization
 tier: extended
 ---
 

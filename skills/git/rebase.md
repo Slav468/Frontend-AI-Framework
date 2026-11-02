@@ -3,10 +3,10 @@ name: Git Rebase & History Hygiene
 description: Rebase, squash, fixup, amend and conflict resolution — safely rewriting your own unpushed history and merging without data loss.
 tier: core
 tags:
-    - git
-    - rebase
-    - merge
-    - history
+  - git
+  - rebase
+  - merge
+  - history
 ---
 
 # Git Rebase & History Hygiene

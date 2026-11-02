@@ -6,24 +6,24 @@ source: obra/superpowers
 license: unknown - verify
 modified: 2026-10-31
 tags:
-    - verification
-    - quality-gates
-    - completion
-    - ci
-    - testing
-    - definition-of-done
+  - verification
+  - quality-gates
+  - completion
+  - ci
+  - testing
+  - definition-of-done
 categories: [testing, quality, process]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-    - '**/*.{ts,tsx,jsx,js,css,scss,json,md}'
+  - '**/*.{ts,tsx,jsx,js,css,scss,json,md}'
 alwaysApply: false
 anti-patterns:
-    - 'Do NOT mark complete without passing all defined gates.'
-    - 'Do NOT skip gates for small changes — regressions hide there.'
-    - 'Do NOT make gates optional — they are the quality floor.'
+  - 'Do NOT mark complete without passing all defined gates.'
+  - 'Do NOT skip gates for small changes — regressions hide there.'
+  - 'Do NOT make gates optional — they are the quality floor.'
 examples:
-    - label: 'PR completion gates'
+  - label: 'PR completion gates'
       input: 'Feature branch ready for merge'
       output: 'All gates pass: type-check, lint, unit tests, e2e tests, visual regression, build, bundle size check'
 allowed-tools: [browser-use, cline]
@@ -60,38 +60,38 @@ Prevents premature completion declarations and catches regressions at the source
 ```yaml
 # .faif/verification-gates.yml
 gates:
-    - name: type-check
+  - name: type-check
       command: npm run type-check
       required: true
       blocking: true
 
-    - name: lint
+  - name: lint
       command: npm run lint
       required: true
       blocking: true
 
-    - name: unit-tests
+  - name: unit-tests
       command: npm run test:unit -- --coverage
       required: true
       blocking: true
       threshold: 80
 
-    - name: e2e-tests
+  - name: e2e-tests
       command: npm run test:e2e
       required: true
       blocking: true
 
-    - name: visual-regression
+  - name: visual-regression
       command: npm run test:visual
       required: true
       blocking: true
 
-    - name: build
+  - name: build
       command: npm run build
       required: true
       blocking: true
 
-    - name: bundle-size
+  - name: bundle-size
       command: npm run size:check
       required: true
       blocking: false
@@ -113,12 +113,12 @@ npm run type-check
 ```yaml
 # .github/workflows/verify.yml
 jobs:
-    verify:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v4
-            - run: npm ci
-            - run: npm run verify:all
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm run verify:all
 ```
 
 ### 3. Branch Protection (GitHub)

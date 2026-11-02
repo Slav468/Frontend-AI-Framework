@@ -2,7 +2,7 @@
 name: Create Custom Hook
 description: Extract a reusable custom hook with a typed, minimal API — correct cleanup, referentially stable returns and no hidden state duplication.
 tags:
-    - react
+  - react
 tier: extended
 ---
 

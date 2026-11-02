@@ -1,109 +1,109 @@
 name: scss
 match:
-    paths:
-        - '**/*.scss'
-        - '**/*.sass'
-        - '**/*.css'
-    keywords:
-        - 'понятно'
-        - 'наверное'
-        - 'скорее всего'
-        - 'возможно'
-        - 'непонятно'
-        - 'важное'
-        - 'срочно'
-        - 'быстро'
-        - 'медленно'
-        - 'главное'
-        - 'главные моменты'
-        - 'суть'
-        - 'решение'
-        - 'решения'
-        - 'выбор'
-        - 'опция'
-        - 'вариант'
-        - 'альтернатива'
-        - 'уточнение'
-        - 'точнее'
-        - 'точнее всего'
-        - 'кратко'
-        - 'подробнее'
-        - 'пример'
-        - 'примеры'
-        - 'случай'
-        - 'случаи'
-        - 'контекст'
-        - 'фреймворк'
-        - 'библиотека'
-        - 'версия'
-        - 'обновление'
-        - 'деплой'
-        - 'выкладка'
-        - 'откат'
-        - 'ошибка'
-        - 'исправление'
-        - 'баг'
-        - 'баги'
-        - 'ошибка'
-        - 'исправление'
-        - 'тест'
-        - 'тестирование'
-        - 'проверка'
-        - 'результат'
-        - 'результаты'
-        - 'успех'
-        - 'провал'
-        - 'достижение'
-        - 'цель'
-        - 'задача'
-        - 'задачи'
-        - 'шаг'
-        - 'шаги'
-        - 'фаза'
-        - 'фазы'
-        - 'этап'
-        - 'этапы'
-        - 'материал'
-        - 'материалы'
-        - 'источник'
-        - 'источники'
-        - 'SCSS'
-        - 'CSS'
-        - 'styles'
-        - 'responsive'
-        - 'BEM'
-        - 'стили'
-        - 'theme'
-        - 'design system'
+  paths:
+    - '**/*.scss'
+    - '**/*.sass'
+    - '**/*.css'
+  keywords:
+    - 'понятно'
+    - 'наверное'
+    - 'скорее всего'
+    - 'возможно'
+    - 'непонятно'
+    - 'важное'
+    - 'срочно'
+    - 'быстро'
+    - 'медленно'
+    - 'главное'
+    - 'главные моменты'
+    - 'суть'
+    - 'решение'
+    - 'решения'
+    - 'выбор'
+    - 'опция'
+    - 'вариант'
+    - 'альтернатива'
+    - 'уточнение'
+    - 'точнее'
+    - 'точнее всего'
+    - 'кратко'
+    - 'подробнее'
+    - 'пример'
+    - 'примеры'
+    - 'случай'
+    - 'случаи'
+    - 'контекст'
+    - 'фреймворк'
+    - 'библиотека'
+    - 'версия'
+    - 'обновление'
+    - 'деплой'
+    - 'выкладка'
+    - 'откат'
+    - 'ошибка'
+    - 'исправление'
+    - 'баг'
+    - 'баги'
+    - 'ошибка'
+    - 'исправление'
+    - 'тест'
+    - 'тестирование'
+    - 'проверка'
+    - 'результат'
+    - 'результаты'
+    - 'успех'
+    - 'провал'
+    - 'достижение'
+    - 'цель'
+    - 'задача'
+    - 'задачи'
+    - 'шаг'
+    - 'шаги'
+    - 'фаза'
+    - 'фазы'
+    - 'этап'
+    - 'этапы'
+    - 'материал'
+    - 'материалы'
+    - 'источник'
+    - 'источники'
+    - 'SCSS'
+    - 'CSS'
+    - 'styles'
+    - 'responsive'
+    - 'BEM'
+    - 'стили'
+    - 'theme'
+    - 'design system'
 include:
-    persona:
-        - css-engineer
-        - design-system-engineer
-    rules:
-        - styling/css.md
-        - styling/scss.md
-        - styling/scss-architecture.md
-        - styling/naming-methodology.md
-        - styling/responsive.md
-    skills:
-        - scss/responsive-layout
-        - scss/animations
-        - scss/tailwind-theme-builder
-        - scss/naming-methodology
-        - scss/create-component-styles
-        - scss/flex-layout
-        - scss/grid-layout
-        - scss/design-tokens
-        - scss/css-refactor
-        - scss/css-review
-        - scss/reduce-specificity
-        - scss/scss-architecture
-        - scss/scss-review
-        - scss/style-debug
-        - scss/theme-system
-        - scss/modern-css
-    standards:
-        - scss/scss.md
-    playbooks:
-        - design-system
-        - theme
+  persona:
+    - css-engineer
+    - design-system-engineer
+  rules:
+    - styling/css.md
+    - styling/scss.md
+    - styling/scss-architecture.md
+    - styling/naming-methodology.md
+    - styling/responsive.md
+  skills:
+    - scss/responsive-layout
+    - scss/animations
+    - scss/tailwind-theme-builder
+    - scss/naming-methodology
+    - scss/create-component-styles
+    - scss/flex-layout
+    - scss/grid-layout
+    - scss/design-tokens
+    - scss/css-refactor
+    - scss/css-review
+    - scss/reduce-specificity
+    - scss/scss-architecture
+    - scss/scss-review
+    - scss/style-debug
+    - scss/theme-system
+    - scss/modern-css
+  standards:
+    - scss/scss.md
+  playbooks:
+    - design-system
+    - theme

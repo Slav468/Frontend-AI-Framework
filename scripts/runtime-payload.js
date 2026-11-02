@@ -71,12 +71,12 @@ const CORE_ENTRYPOINTS = ['runtime.js', 'host-agent-adapter.js', 'context-engine
 // host that wants only the mandatory closure can read it from `plan().core` —
 // installing exactly that is the separate lite-host task.
 const OPTIONAL_ENTRYPOINTS = [
-    'agent-executor.js', // named by the host bootstrap: the execution bridge
-    'feedback-command.js', // named by the bootstrap: framework-level operations
-    'feedback-store.js', // store behind feedback-command
-    'memory.js', // knowledge store read by regression/learning
-    'rework-loop.js', // standalone rework CLI (the runtime reworks inline)
-    'report-gap.js', // the /report-gap host command
+  'agent-executor.js', // named by the host bootstrap: the execution bridge
+  'feedback-command.js', // named by the bootstrap: framework-level operations
+  'feedback-store.js', // store behind feedback-command
+  'memory.js', // knowledge store read by regression/learning
+  'rework-loop.js', // standalone rework CLI (the runtime reworks inline)
+  'report-gap.js', // the /report-gap host command
 ];
 
 // `dependency-guardrail.js` is deliberately absent from both lists: it backs
@@ -84,25 +84,25 @@ const OPTIONAL_ENTRYPOINTS = [
 // no bootstrap instruction, host command or runtime module. Shipping it to every
 // host handed the host a policy gate it never invokes.
 const ENTRYPOINTS = [
-    ...CORE_ENTRYPOINTS,
-    ...OPTIONAL_ENTRYPOINTS,
-    'repo-intel.js',
-    'conventions.js',
-    'dependency-intel.js',
-    'constraints.js',
-    'self-review.js',
-    'learning-loop.js',
-    'regression.js',
-    'experiment.js',
-    'evidence.js',
-    'replication.js',
-    'validation-intel.js',
-    'verification.js',
-    'verification-judge.js',
-    'impact.js',
-    'risk.js',
-    'version-resolver.js',
-    'agent-paths.js',
+  ...CORE_ENTRYPOINTS,
+  ...OPTIONAL_ENTRYPOINTS,
+  'repo-intel.js',
+  'conventions.js',
+  'dependency-intel.js',
+  'constraints.js',
+  'self-review.js',
+  'learning-loop.js',
+  'regression.js',
+  'experiment.js',
+  'evidence.js',
+  'replication.js',
+  'validation-intel.js',
+  'verification.js',
+  'verification-judge.js',
+  'impact.js',
+  'risk.js',
+  'version-resolver.js',
+  'agent-paths.js',
 ];
 
 const REQUIRE_LOCAL = /require\(['"]\.\/([^'"]+)['"]\)/g;
@@ -149,258 +149,257 @@ const SPAWN_CALL = /\b(?:spawnSync|spawn|execFileSync|execFile|execSync|fork)\s*
 // Direct shape, no helper: spawnSync(process.execPath, [ … ]) where the first argv
 // element is a script literal. Kept narrow — a flag or `-e` snippet is not a script.
 const EXEC_PATH_SCRIPT =
-    /\b(?:spawnSync|spawn|execFileSync|execFile)\s*\(\s*process\.execPath\s*,\s*\[\s*['"]([^'"]+\.js)['"]/g;
+  /\b(?:spawnSync|spawn|execFileSync|execFile)\s*\(\s*process\.execPath\s*,\s*\[\s*['"]([^'"]+\.js)['"]/g;
 
 // Text of a balanced `( … )` group whose opening paren is at or after `from`,
 // or null when unbalanced. Locating the delimiter instead of assuming its exact
 // offset keeps these helpers independent of the caller's match arithmetic.
 function balancedGroup(source, from, open = '(', close = ')') {
-    const start = source.indexOf(open, from);
-    if (start < 0) return null;
-    let depth = 0;
-    for (let i = start; i < source.length; i += 1) {
-        const ch = source[i];
-        if (ch === open) depth += 1;
-        else if (ch === close) {
-            depth -= 1;
-            if (depth === 0) return source.slice(start + 1, i);
-        }
+  const start = source.indexOf(open, from);
+  if (start < 0) return null;
+  let depth = 0;
+  for (let i = start; i < source.length; i += 1) {
+    const ch = source[i];
+    if (ch === open) depth += 1;
+    else if (ch === close) {
+      depth -= 1;
+      if (depth === 0) return source.slice(start + 1, i);
     }
-    return null;
+  }
+  return null;
 }
 
 // Body of a `{ … }` block whose opening brace is at or after `from`.
 function blockBody(source, from) {
-    const start = source.indexOf('{', from);
-    if (start < 0) return null;
-    let depth = 0;
-    for (let i = start; i < source.length; i += 1) {
-        const ch = source[i];
-        if (ch === '{') depth += 1;
-        else if (ch === '}') {
-            depth -= 1;
-            if (depth === 0) return source.slice(start + 1, i);
-        }
+  const start = source.indexOf('{', from);
+  if (start < 0) return null;
+  let depth = 0;
+  for (let i = start; i < source.length; i += 1) {
+    const ch = source[i];
+    if (ch === '{') depth += 1;
+    else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0) return source.slice(start + 1, i);
     }
-    return null;
+  }
+  return null;
 }
 
 // Only a bare sibling file name is a legal edge: no path separators, no traversal,
 // so nothing here can introduce a cwd-dependent or absolute machine path.
 function siblingScriptName(value) {
-    if (typeof value !== 'string') return null;
-    if (!value.endsWith('.js') || /[\\/]/.test(value) || value.includes('..')) return null;
-    return value;
+  if (typeof value !== 'string') return null;
+  if (!value.endsWith('.js') || /[\\/]/.test(value) || value.includes('..')) return null;
+  return value;
 }
 
 // Helpers that spawn one of their own parameters, i.e. script executors.
 function scriptExecutors(source) {
-    const found = [];
-    for (const match of source.matchAll(FUNCTION_DECL)) {
-        // FUNCTION_DECL and SPAWN_CALL both end with their delimiter, so the
-        // delimiter sits at the last offset of the match.
-        const body = blockBody(source, match.index + match[0].length - 1);
-        if (body === null) continue;
-        const params = match[2]
-            .split(',')
-            .map((p) => p.trim())
-            .filter((p) => /^[A-Za-z_$][\w$]*$/.test(p));
-        if (!params.length) continue;
-        for (const spawn of body.matchAll(SPAWN_CALL)) {
-            const args = balancedGroup(body, spawn.index + spawn[0].length - 1);
-            if (args === null) continue;
-            const used = params.filter((p) => new RegExp(`\\b${p}\\b`).test(args));
-            if (used.length && !found.some((f) => f.name === match[1]))
-                found.push({ name: match[1] });
-        }
+  const found = [];
+  for (const match of source.matchAll(FUNCTION_DECL)) {
+    // FUNCTION_DECL and SPAWN_CALL both end with their delimiter, so the
+    // delimiter sits at the last offset of the match.
+    const body = blockBody(source, match.index + match[0].length - 1);
+    if (body === null) continue;
+    const params = match[2]
+      .split(',')
+      .map((p) => p.trim())
+      .filter((p) => /^[A-Za-z_$][\w$]*$/.test(p));
+    if (!params.length) continue;
+    for (const spawn of body.matchAll(SPAWN_CALL)) {
+      const args = balancedGroup(body, spawn.index + spawn[0].length - 1);
+      if (args === null) continue;
+      const used = params.filter((p) => new RegExp(`\\b${p}\\b`).test(args));
+      if (used.length && !found.some((f) => f.name === match[1])) found.push({ name: match[1] });
     }
-    return found;
+  }
+  return found;
 }
 
 // Sibling scripts this module executes as child processes.
 function childProcessScripts(source) {
-    const edges = new Set();
-    for (const helper of scriptExecutors(source)) {
-        const call = new RegExp(`\\b${helper.name}\\(\\s*['"]([^'"]+)['"]`, 'g');
-        for (const match of source.matchAll(call)) {
-            const name = siblingScriptName(match[1]);
-            if (name) edges.add(name);
-        }
+  const edges = new Set();
+  for (const helper of scriptExecutors(source)) {
+    const call = new RegExp(`\\b${helper.name}\\(\\s*['"]([^'"]+)['"]`, 'g');
+    for (const match of source.matchAll(call)) {
+      const name = siblingScriptName(match[1]);
+      if (name) edges.add(name);
     }
-    for (const match of source.matchAll(EXEC_PATH_SCRIPT)) {
-        const name = siblingScriptName(match[1]);
-        if (name) edges.add(name);
-    }
-    return [...edges].sort();
+  }
+  for (const match of source.matchAll(EXEC_PATH_SCRIPT)) {
+    const name = siblingScriptName(match[1]);
+    if (name) edges.add(name);
+  }
+  return [...edges].sort();
 }
 
 function readSource(file) {
-    try {
-        return fs.readFileSync(file, 'utf8');
-    } catch (err) {
-        return null;
-    }
+  try {
+    return fs.readFileSync(file, 'utf8');
+  } catch (err) {
+    return null;
+  }
 }
 
 // Transitive closure over relative requires AND child-process script edges,
 // starting from the entrypoints. Both edge kinds resolve to a bare file name
 // under `<root>/scripts`, so one queue serves them.
 function scriptClosure(root, entrypoints = ENTRYPOINTS) {
-    const included = new Set();
-    const missing = new Set();
-    const queue = [...entrypoints];
-    while (queue.length) {
-        const name = queue.shift();
-        if (included.has(name)) continue;
-        if (!fs.existsSync(path.join(root, 'scripts', name))) {
-            missing.add(name);
-            continue;
-        }
-        included.add(name);
-        const source = readSource(path.join(root, 'scripts', name)) || '';
-        for (const match of source.matchAll(REQUIRE_LOCAL)) {
-            const dep = match[1].endsWith('.js') ? match[1] : `${match[1]}.js`;
-            if (!included.has(dep)) queue.push(dep);
-        }
-        // out-of-process siblings: a runJson-style helper call, and the direct
-        // execPath + argv-literal shape
-        for (const dep of childProcessScripts(source)) {
-            if (!included.has(dep)) queue.push(dep);
-        }
+  const included = new Set();
+  const missing = new Set();
+  const queue = [...entrypoints];
+  while (queue.length) {
+    const name = queue.shift();
+    if (included.has(name)) continue;
+    if (!fs.existsSync(path.join(root, 'scripts', name))) {
+      missing.add(name);
+      continue;
     }
-    return { scripts: [...included].sort(), missing: [...missing].sort() };
+    included.add(name);
+    const source = readSource(path.join(root, 'scripts', name)) || '';
+    for (const match of source.matchAll(REQUIRE_LOCAL)) {
+      const dep = match[1].endsWith('.js') ? match[1] : `${match[1]}.js`;
+      if (!included.has(dep)) queue.push(dep);
+    }
+    // out-of-process siblings: a runJson-style helper call, and the direct
+    // execPath + argv-literal shape
+    for (const dep of childProcessScripts(source)) {
+      if (!included.has(dep)) queue.push(dep);
+    }
+  }
+  return { scripts: [...included].sort(), missing: [...missing].sort() };
 }
 
 // The Runtime Core closure: what the mandatory lifecycle needs, derived — not a
 // hand-written list. `coreMissing` is what a test asserts stays empty.
 function coreScripts(root = ROOT, entrypoints = CORE_ENTRYPOINTS) {
-    return scriptClosure(root, entrypoints);
+  return scriptClosure(root, entrypoints);
 }
 
 // Config files referenced by the closure, plus the agent-config directory.
 function configClosure(root, scripts) {
-    const configs = new Set();
-    const unknownConfigReads = [];
-    const classes = { framework: 0, agent: 0, host: 0 };
-    // Resolved before the scan so an agent-config read is credited only when the
-    // agent-config closure actually exists. Crediting it blindly would hide a repo
-    // that lost config/agents/ — the exact failure this scan exists to catch.
-    const agentsDir = path.join(root, 'config', 'agents');
-    const agentConfigs = fs.existsSync(agentsDir)
-        ? fs
-              .readdirSync(agentsDir)
-              .filter((f) => f.endsWith('.json'))
-              .map((f) => path.join('agents', f))
-        : [];
-    for (const name of scripts) {
-        const source = readSource(path.join(root, 'scripts', name));
-        if (source === null) continue;
-        let matched = 0;
-        const seen = new Set();
-        for (const match of source.matchAll(JSON_LITERAL)) seen.add(path.posix.basename(match[1]));
-        for (const match of source.matchAll(REQUIRE_CONFIG_PATH)) seen.add(match[1]);
-        for (const file of seen) {
-            if (fs.existsSync(path.join(root, 'config', file))) {
-                configs.add(file);
-                matched += 1;
-            }
-        }
-        // Classify every `config` reference by the shape it resolves to. Only a
-        // framework-shaped reference is a dependency this install must satisfy; a
-        // `config` count left over here is a real gap, not a known shape.
-        const configReads = (source.match(/['"]config['"]/g) || []).length;
-        const hostReads = (source.match(HOST_CONFIG_JOIN) || []).length;
-        const hostAgentReads = (source.match(HOST_AGENT_JOIN) || []).length;
-        const agentReads =
-            agentConfigs.length > 0
-                ? Math.max(0, (source.match(AGENT_CONFIG_JOIN) || []).length - hostAgentReads)
-                : 0;
-        const frameworkReads = Math.max(0, configReads - hostReads - agentReads);
-        classes.framework += frameworkReads;
-        classes.agent += agentReads;
-        classes.host += hostReads;
-        if (frameworkReads > 0 && matched === 0) {
-            unknownConfigReads.push({
-                script: name,
-                configReferences: configReads,
-                frameworkReferences: frameworkReads,
-            });
-        }
+  const configs = new Set();
+  const unknownConfigReads = [];
+  const classes = { framework: 0, agent: 0, host: 0 };
+  // Resolved before the scan so an agent-config read is credited only when the
+  // agent-config closure actually exists. Crediting it blindly would hide a repo
+  // that lost config/agents/ — the exact failure this scan exists to catch.
+  const agentsDir = path.join(root, 'config', 'agents');
+  const agentConfigs = fs.existsSync(agentsDir)
+    ? fs
+        .readdirSync(agentsDir)
+        .filter((f) => f.endsWith('.json'))
+        .map((f) => path.join('agents', f))
+    : [];
+  for (const name of scripts) {
+    const source = readSource(path.join(root, 'scripts', name));
+    if (source === null) continue;
+    let matched = 0;
+    const seen = new Set();
+    for (const match of source.matchAll(JSON_LITERAL)) seen.add(path.posix.basename(match[1]));
+    for (const match of source.matchAll(REQUIRE_CONFIG_PATH)) seen.add(match[1]);
+    for (const file of seen) {
+      if (fs.existsSync(path.join(root, 'config', file))) {
+        configs.add(file);
+        matched += 1;
+      }
     }
-    return {
-        configs: [...configs].sort(),
-        agentConfigs: agentConfigs.sort(),
-        unknownConfigReads: unknownConfigReads,
-        configReads: classes,
-    };
+    // Classify every `config` reference by the shape it resolves to. Only a
+    // framework-shaped reference is a dependency this install must satisfy; a
+    // `config` count left over here is a real gap, not a known shape.
+    const configReads = (source.match(/['"]config['"]/g) || []).length;
+    const hostReads = (source.match(HOST_CONFIG_JOIN) || []).length;
+    const hostAgentReads = (source.match(HOST_AGENT_JOIN) || []).length;
+    const agentReads =
+      agentConfigs.length > 0
+        ? Math.max(0, (source.match(AGENT_CONFIG_JOIN) || []).length - hostAgentReads)
+        : 0;
+    const frameworkReads = Math.max(0, configReads - hostReads - agentReads);
+    classes.framework += frameworkReads;
+    classes.agent += agentReads;
+    classes.host += hostReads;
+    if (frameworkReads > 0 && matched === 0) {
+      unknownConfigReads.push({
+        script: name,
+        configReferences: configReads,
+        frameworkReferences: frameworkReads,
+      });
+    }
+  }
+  return {
+    configs: [...configs].sort(),
+    agentConfigs: agentConfigs.sort(),
+    unknownConfigReads: unknownConfigReads,
+    configReads: classes,
+  };
 }
 
 function plan(root = ROOT, entrypoints = ENTRYPOINTS) {
-    const closure = scriptClosure(root, entrypoints);
-    const configs = configClosure(root, closure.scripts);
-    const core = scriptClosure(root, CORE_ENTRYPOINTS);
-    const coreSet = new Set(core.scripts);
-    // A lite host installs this closure, so its config closure must be derived from
-    // it — not inherited from the full payload, which would quietly ship configs the
-    // lite host has no code for.
-    const coreConfigs = configClosure(root, core.scripts);
-    return {
-        entrypoints: [...entrypoints].sort(),
-        scripts: closure.scripts,
-        missingScripts: closure.missing,
-        configs: configs.configs,
-        agentConfigs: configs.agentConfigs,
-        unknownConfigReads: configs.unknownConfigReads,
-        // how the payload's `config` references resolved: framework (shipped above),
-        // agent (shipped via agentConfigs), host (owned by the consumer project and
-        // deliberately never shipped). Reported so a host-only read stays visible
-        // instead of being quietly absorbed.
-        configReads: configs.configReads,
-        // The Runtime Core, reported alongside the payload. It is a subset by
-        // construction and a diagnostic by intent: it never filters the payload.
-        core: {
-            entrypoints: [...CORE_ENTRYPOINTS].sort(),
-            scripts: core.scripts,
-            missingScripts: core.missing,
-            // what a lite host must also receive, derived from the same closure
-            configs: coreConfigs.configs,
-            agentConfigs: coreConfigs.agentConfigs,
-            unknownConfigReads: coreConfigs.unknownConfigReads,
-            configReads: coreConfigs.configReads,
-        },
-        // Host capabilities that ship with the runtime but are not part of the
-        // lifecycle. Reported so a host (or the future lite-host install) can tell
-        // "what I must have" from "what I may use".
-        optional: {
-            entrypoints: [...OPTIONAL_ENTRYPOINTS].sort(),
-            scripts: closure.scripts.filter((name) => !coreSet.has(name)).sort(),
-        },
-    };
+  const closure = scriptClosure(root, entrypoints);
+  const configs = configClosure(root, closure.scripts);
+  const core = scriptClosure(root, CORE_ENTRYPOINTS);
+  const coreSet = new Set(core.scripts);
+  // A lite host installs this closure, so its config closure must be derived from
+  // it — not inherited from the full payload, which would quietly ship configs the
+  // lite host has no code for.
+  const coreConfigs = configClosure(root, core.scripts);
+  return {
+    entrypoints: [...entrypoints].sort(),
+    scripts: closure.scripts,
+    missingScripts: closure.missing,
+    configs: configs.configs,
+    agentConfigs: configs.agentConfigs,
+    unknownConfigReads: configs.unknownConfigReads,
+    // how the payload's `config` references resolved: framework (shipped above),
+    // agent (shipped via agentConfigs), host (owned by the consumer project and
+    // deliberately never shipped). Reported so a host-only read stays visible
+    // instead of being quietly absorbed.
+    configReads: configs.configReads,
+    // The Runtime Core, reported alongside the payload. It is a subset by
+    // construction and a diagnostic by intent: it never filters the payload.
+    core: {
+      entrypoints: [...CORE_ENTRYPOINTS].sort(),
+      scripts: core.scripts,
+      missingScripts: core.missing,
+      // what a lite host must also receive, derived from the same closure
+      configs: coreConfigs.configs,
+      agentConfigs: coreConfigs.agentConfigs,
+      unknownConfigReads: coreConfigs.unknownConfigReads,
+      configReads: coreConfigs.configReads,
+    },
+    // Host capabilities that ship with the runtime but are not part of the
+    // lifecycle. Reported so a host (or the future lite-host install) can tell
+    // "what I must have" from "what I may use".
+    optional: {
+      entrypoints: [...OPTIONAL_ENTRYPOINTS].sort(),
+      scripts: closure.scripts.filter((name) => !coreSet.has(name)).sort(),
+    },
+  };
 }
 
 function main() {
-    const result = plan();
-    console.log(JSON.stringify(result, null, 2));
-    if (result.missingScripts.length > 0) {
-        console.error('missing scripts: ' + result.missingScripts.join(', '));
-        process.exit(1);
-    }
-    if (result.core.missingScripts.length > 0) {
-        console.error('missing runtime core scripts: ' + result.core.missingScripts.join(', '));
-        process.exit(1);
-    }
+  const result = plan();
+  console.log(JSON.stringify(result, null, 2));
+  if (result.missingScripts.length > 0) {
+    console.error('missing scripts: ' + result.missingScripts.join(', '));
+    process.exit(1);
+  }
+  if (result.core.missingScripts.length > 0) {
+    console.error('missing runtime core scripts: ' + result.core.missingScripts.join(', '));
+    process.exit(1);
+  }
 }
 
 if (require.main === module) main();
 
 module.exports = {
-    ENTRYPOINTS,
-    CORE_ENTRYPOINTS,
-    OPTIONAL_ENTRYPOINTS,
-    plan,
-    scriptClosure,
-    coreScripts,
-    configClosure,
-    childProcessScripts,
-    ROOT,
+  ENTRYPOINTS,
+  CORE_ENTRYPOINTS,
+  OPTIONAL_ENTRYPOINTS,
+  plan,
+  scriptClosure,
+  coreScripts,
+  configClosure,
+  childProcessScripts,
+  ROOT,
 };

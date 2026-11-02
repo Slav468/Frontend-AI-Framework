@@ -20,23 +20,23 @@ file extension.
    (<https://docs.github.com/en/copilot/reference/custom-instructions-support>).
    For **Copilot CLI** it lists exactly these auto-loaded instruction sources:
 
-    | Type                  | Path                                                                                 |
-    | --------------------- | ------------------------------------------------------------------------------------ |
-    | 📦 Repository-wide    | `.github/copilot-instructions.md`                                                    |
-    | 📂 Path-specific      | `.github/instructions/**/*.instructions.md` (git root & cwd)                         |
-    | 🤖 Agent instructions | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` (git root & cwd)                               |
-    | 👤 Personal           | `~/.copilot/copilot-instructions.md`, `~/.copilot/instructions/**/*.instructions.md` |
+   | Type                  | Path                                                                                 |
+   | --------------------- | ------------------------------------------------------------------------------------ |
+   | 📦 Repository-wide    | `.github/copilot-instructions.md`                                                    |
+   | 📂 Path-specific      | `.github/instructions/**/*.instructions.md` (git root & cwd)                         |
+   | 🤖 Agent instructions | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` (git root & cwd)                               |
+   | 👤 Personal           | `~/.copilot/copilot-instructions.md`, `~/.copilot/instructions/**/*.instructions.md` |
 
 2. **The installed Copilot CLI** (`@github/copilot` 1.0.43, `app.js`) enumerates the same
    locations in its own help output, and states for skills:
 
-    > Project: `.github/skills/`, `.agents/skills/`, or `.claude/skills/`
-    > Personal: `~/.copilot/skills/`, `~/.agents/skills/`, or `~/.claude/skills/`
+   > Project: `.github/skills/`, `.agents/skills/`, or `.claude/skills/`
+   > Personal: `~/.copilot/skills/`, `~/.agents/skills/`, or `~/.claude/skills/`
 
-    It also exposes `copilot init` ("Initialize Copilot instructions") and
-    `--no-custom-instructions` ("Disable loading of custom instructions from `AGENTS.md`
-    and related files"), and its agent picker offers "Project (.github/agents/)" and
-    "User (~/.copilot/agents/)" — confirming that a custom agent is **selected explicitly**.
+   It also exposes `copilot init` ("Initialize Copilot instructions") and
+   `--no-custom-instructions` ("Disable loading of custom instructions from `AGENTS.md`
+   and related files"), and its agent picker offers "Project (.github/agents/)" and
+   "User (~/.copilot/agents/)" — confirming that a custom agent is **selected explicitly**.
 
 3. **The live user directory** (`~/.copilot`) contains `instructions/*.instructions.md`,
    `agents/*.agent.md` and `skills/<name>/SKILL.md`, matching those paths.

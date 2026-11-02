@@ -3,8 +3,8 @@ name: Test-Driven Development
 description: Write the failing test first, make it pass, refactor — the cycle that keeps code correct and design clean.
 tier: core
 tags:
-    - behavior
-    - testing
+  - behavior
+  - testing
 ---
 
 # Test-Driven Development
@@ -64,25 +64,25 @@ test('validateEmail', () => {});
 ```ts
 // 1. RED — write failing test
 test('rejects email without @', () => {
-    expect(validate('notanemail')).toEqual({ ok: false, error: 'Invalid email' });
+  expect(validate('notanemail')).toEqual({ ok: false, error: 'Invalid email' });
 });
 
 // 2. GREEN — minimal pass
 function validate(input: string) {
-    if (!input.includes('@')) return { ok: false, error: 'Invalid email' };
-    return { ok: true };
+  if (!input.includes('@')) return { ok: false, error: 'Invalid email' };
+  return { ok: true };
 }
 
 // 3. RED — second case forces real logic
 test('accepts valid email', () => {
-    expect(validate('user@example.com')).toEqual({ ok: true });
+  expect(validate('user@example.com')).toEqual({ ok: true });
 });
 
 // 4. GREEN — now implement properly
 function validate(input: string) {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(input)) return { ok: false, error: 'Invalid email' };
-    return { ok: true };
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(input)) return { ok: false, error: 'Invalid email' };
+  return { ok: true };
 }
 
 // 5. REFACTOR — extract regex, add comments, tests still green

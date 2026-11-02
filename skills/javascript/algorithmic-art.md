@@ -3,25 +3,25 @@ name: Algorithmic Art
 description: Creating generative art and algorithmic visuals using JavaScript Canvas, SVG, or TypeScript. Covers canvas configuration, color palettes, animation loops, and reproducible random generation.
 tier: core
 tags:
-    - javascript
-    - art
-    - generative
-    - canvas
-    - typescript
-    - creative
+  - javascript
+  - art
+  - generative
+  - canvas
+  - typescript
+  - creative
 category: javascript
 allowed-tools: [browser-use, cline]
 composes: [rules/*/general.yml]
 requires: [rules/*/a11y.yml]
 globs:
-    - '**/*.{ts,tsx,jsx,js,css,scss}'
+  - '**/*.{ts,tsx,jsx,js,css,scss}'
 alwaysApply: false
 anti-patterns:
-    - 'Do NOT use Math.random() without seed — unreproducible results.'
-    - 'Do NOT skip cleanup — canvas memory leaks crash long-running animations.'
-    - 'Do NOT ignore accessibility — provide text alternatives for generative art.'
+  - 'Do NOT use Math.random() without seed — unreproducible results.'
+  - 'Do NOT skip cleanup — canvas memory leaks crash long-running animations.'
+  - 'Do NOT ignore accessibility — provide text alternatives for generative art.'
 examples:
-    - label: 'Generative art with seeded randomness'
+  - label: 'Generative art with seeded randomness'
       input: 'Create animated geometric pattern with seed 42'
       output: 'Canvas component with seeded random, animation loop, seed-based reproduction, accessibility label'
 ---
@@ -46,11 +46,11 @@ Create generative art and algorithmic visuals using JavaScript Canvas, SVG, or T
 
 ```typescript
 interface CanvasConfig {
-    width: number;
-    height: number;
-    pixelRatio?: number;
-    backgroundColor?: string;
-    resize?: 'contain' | 'cover' | 'stretch';
+  width: number;
+  height: number;
+  pixelRatio?: number;
+  backgroundColor?: string;
+  resize?: 'contain' | 'cover' | 'stretch';
 }
 ```
 
@@ -58,10 +58,10 @@ interface CanvasConfig {
 
 ```typescript
 interface Palette {
-    primary: string; // hex or CSS color
-    secondary: string;
-    accent: string;
-    background: string;
+  primary: string; // hex or CSS color
+  secondary: string;
+  accent: string;
+  background: string;
 }
 ```
 
@@ -77,30 +77,30 @@ interface Palette {
 
 ```tsx
 function AlgorithmicArt({ width = 800, height = 600 }: { width?: number; height?: number }) {
-    const canvasRef = useRef<HTMLCanvasElement>(null);
-    const [isRunning, setIsRunning] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [isRunning, setIsRunning] = useState(false);
 
-    useEffect(() => {
-        if (!canvasRef.current) return;
+  useEffect(() => {
+    if (!canvasRef.current) return;
 
-        const canvas = canvasRef.current;
-        const ctx = canvas.getContext('2d')!;
-        canvas.width = width * (pixelRatio || 1);
-        canvas.height = height * (pixelRatio || 1);
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d')!;
+    canvas.width = width * (pixelRatio || 1);
+    canvas.height = height * (pixelRatio || 1);
 
-        // Drawing logic here...
+    // Drawing logic here...
 
-        setIsRunning(true);
-    }, [width, height]);
+    setIsRunning(true);
+  }, [width, height]);
 
-    return (
-        <canvas
-            ref={canvasRef}
-            width={width}
-            height={height}
-            className='art-canvas'
-        />
-    );
+  return (
+    <canvas
+      ref={canvasRef}
+      width={width}
+      height={height}
+      className='art-canvas'
+    />
+  );
 }
 ```
 
@@ -108,8 +108,8 @@ function AlgorithmicArt({ width = 800, height = 600 }: { width?: number; height?
 
 ```typescript
 const animate = (time: number) => {
-    // Update state based on time
-    requestAnimationFrame(animate);
+  // Update state based on time
+  requestAnimationFrame(animate);
 };
 
 requestAnimationFrame(animate);
@@ -119,11 +119,11 @@ requestAnimationFrame(animate);
 
 ```typescript
 function createSeededRandom(seed: number) {
-    let s = seed;
-    return () => {
-        s = (s * 16807) % 2147483647;
-        return s / 2147483647;
-    };
+  let s = seed;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return s / 2147483647;
+  };
 }
 ```
 
@@ -131,22 +131,22 @@ function createSeededRandom(seed: number) {
 
 ```typescript
 function hexToRgb(hex: string): [number, number, number] {
-    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-    return result
-        ? [parseInt(result[1], 16), parseInt(result[2], 16), parseInt(result[3], 16)]
-        : [0, 0, 0];
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  return result
+    ? [parseInt(result[1], 16), parseInt(result[2], 16), parseInt(result[3], 16)]
+    : [0, 0, 0];
 }
 
 function rgbToHex(r: number, g: number, b: number): string {
-    return (
-        '#' +
-        [r, g, b]
-            .map((x) => {
-                const h = x.toString(16);
-                return h.length === 1 ? '0' + h : h;
-            })
-            .join('')
-    );
+  return (
+    '#' +
+    [r, g, b]
+      .map((x) => {
+        const h = x.toString(16);
+        return h.length === 1 ? '0' + h : h;
+      })
+      .join('')
+  );
 }
 ```
 

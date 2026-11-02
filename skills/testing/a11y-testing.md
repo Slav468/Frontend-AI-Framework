@@ -2,8 +2,8 @@
 name: Accessibility Testing
 description: Automate and manually verify accessibility — axe as a baseline, plus keyboard navigation, focus management and screen-reader checks that axe cannot catch.
 tags:
-    - testing
-    - a11y
+  - testing
+  - a11y
 ---
 
 # Accessibility Testing
@@ -22,10 +22,10 @@ issues; the rest needs role/semantics and keyboard/manual checks.
 - Inject `@axe-core/playwright` (or `jest-axe` for unit-level) and assert no
   violations on key rendered states:
 
-    ```js
-    const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations).toEqual([]);
-    ```
+  ```js
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+  ```
 
 - Run it on representative pages in CI (Lighthouse/axe step), not just during dev.
 

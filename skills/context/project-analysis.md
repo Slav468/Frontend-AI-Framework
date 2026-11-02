@@ -3,8 +3,8 @@ name: Project Analysis
 description: Rapidly understand an unknown codebase — stack, structure, conventions, dependencies, test setup, and architectural patterns.
 tier: core
 tags:
-    - context
-    - analysis
+  - context
+  - analysis
 ---
 
 # Project Analysis

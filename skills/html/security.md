@@ -2,7 +2,7 @@
 name: HTML Security
 description: Patterns for writing secure HTML — XSS prevention at the markup layer, form security, CSP compatibility, clickjacking, input constraints.
 tags:
-    - html
+  - html
 tier: extended
 ---
 
@@ -36,11 +36,11 @@ context, and forms assume the client is hostile.
 ```html
 <!-- ✅ Safe external link -->
 <a
-    href="https://example.com"
-    target="_blank"
-    rel="noopener noreferrer"
+  href="https://example.com"
+  target="_blank"
+  rel="noopener noreferrer"
 >
-    External site
+  External site
 </a>
 ```
 

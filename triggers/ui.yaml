@@ -1,112 +1,112 @@
 name: ui
 match:
-    keywords:
-        - 'понятно'
-        - 'наверное'
-        - 'скорее всего'
-        - 'возможно'
-        - 'непонятно'
-        - 'важное'
-        - 'срочно'
-        - 'быстро'
-        - 'медленно'
-        - 'главное'
-        - 'главные моменты'
-        - 'суть'
-        - 'решение'
-        - 'решения'
-        - 'выбор'
-        - 'опция'
-        - 'вариант'
-        - 'альтернатива'
-        - 'уточнение'
-        - 'точнее'
-        - 'точнее всего'
-        - 'кратко'
-        - 'подробнее'
-        - 'пример'
-        - 'примеры'
-        - 'случай'
-        - 'случаи'
-        - 'контекст'
-        - 'фреймворк'
-        - 'библиотека'
-        - 'версия'
-        - 'обновление'
-        - 'деплой'
-        - 'выкладка'
-        - 'откат'
-        - 'ошибка'
-        - 'исправление'
-        - 'баг'
-        - 'баги'
-        - 'ошибка'
-        - 'исправление'
-        - 'тест'
-        - 'тестирование'
-        - 'проверка'
-        - 'результат'
-        - 'результаты'
-        - 'успех'
-        - 'провал'
-        - 'достижение'
-        - 'цель'
-        - 'задача'
-        - 'задачи'
-        - 'шаг'
-        - 'шаги'
-        - 'фаза'
-        - 'фазы'
-        - 'этап'
-        - 'этапы'
-        - 'материал'
-        - 'материалы'
-        - 'источник'
-        - 'источники'
-        - 'Figma'
-        - 'UI'
-        - 'UX'
-        - 'accessibility'
-        - 'responsive'
-        - 'dashboard'
-        - 'kanban'
-        - 'charts'
-        - 'modal'
-        - 'notifications'
-        - 'admin panel'
+  keywords:
+    - 'понятно'
+    - 'наверное'
+    - 'скорее всего'
+    - 'возможно'
+    - 'непонятно'
+    - 'важное'
+    - 'срочно'
+    - 'быстро'
+    - 'медленно'
+    - 'главное'
+    - 'главные моменты'
+    - 'суть'
+    - 'решение'
+    - 'решения'
+    - 'выбор'
+    - 'опция'
+    - 'вариант'
+    - 'альтернатива'
+    - 'уточнение'
+    - 'точнее'
+    - 'точнее всего'
+    - 'кратко'
+    - 'подробнее'
+    - 'пример'
+    - 'примеры'
+    - 'случай'
+    - 'случаи'
+    - 'контекст'
+    - 'фреймворк'
+    - 'библиотека'
+    - 'версия'
+    - 'обновление'
+    - 'деплой'
+    - 'выкладка'
+    - 'откат'
+    - 'ошибка'
+    - 'исправление'
+    - 'баг'
+    - 'баги'
+    - 'ошибка'
+    - 'исправление'
+    - 'тест'
+    - 'тестирование'
+    - 'проверка'
+    - 'результат'
+    - 'результаты'
+    - 'успех'
+    - 'провал'
+    - 'достижение'
+    - 'цель'
+    - 'задача'
+    - 'задачи'
+    - 'шаг'
+    - 'шаги'
+    - 'фаза'
+    - 'фазы'
+    - 'этап'
+    - 'этапы'
+    - 'материал'
+    - 'материалы'
+    - 'источник'
+    - 'источники'
+    - 'Figma'
+    - 'UI'
+    - 'UX'
+    - 'accessibility'
+    - 'responsive'
+    - 'dashboard'
+    - 'kanban'
+    - 'charts'
+    - 'modal'
+    - 'notifications'
+    - 'admin panel'
 include:
-    persona:
-        - ui-engineer
-    rules:
-        - ui/uiux.md
-        - ui/accessibility.md
-        - ui/figma.md
-    skills:
-        - ui/figma-to-code
-        - ui/accessibility-audit
-        - ui/interface-guidelines
-        - ui/frontend-design
-        - ui/ui-review
-        - ui/loading-states
-        - ui/empty-states
-        - ui/interaction-states
-        - ui/shadcn-blocks
-        - ui/product-showcase
-        - ui/web-artifacts-builder
-        - ui/design-system-component
-        - ui/pixel-perfect
-        - ui/responsive-review
-        - ui/spacing-review
-        - ui/typography-review
-        - ui/ux-improvement
-    playbooks:
-        - modal-system
-        - kanban
-        - table-heavy-ui
-        - charts
-        - dashboard
-        - notifications
-        - notifications-center
-        - admin-panel
-        - infinite-scroll
-        - activity-feed
+  persona:
+    - ui-engineer
+  rules:
+    - ui/uiux.md
+    - ui/accessibility.md
+    - ui/figma.md
+  skills:
+    - ui/figma-to-code
+    - ui/accessibility-audit
+    - ui/interface-guidelines
+    - ui/frontend-design
+    - ui/ui-review
+    - ui/loading-states
+    - ui/empty-states
+    - ui/interaction-states
+    - ui/shadcn-blocks
+    - ui/product-showcase
+    - ui/web-artifacts-builder
+    - ui/design-system-component
+    - ui/pixel-perfect
+    - ui/responsive-review
+    - ui/spacing-review
+    - ui/typography-review
+    - ui/ux-improvement
+  playbooks:
+    - modal-system
+    - kanban
+    - table-heavy-ui
+    - charts
+    - dashboard
+    - notifications
+    - notifications-center
+    - admin-panel
+    - infinite-scroll
+    - activity-feed

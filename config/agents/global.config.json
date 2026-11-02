@@ -1,27 +1,23 @@
 {
-    "$schema": "./README.md",
-    "configLayer": "framework",
-    "description": "Framework Global Configuration: applies to every AI agent, in every project, unless a more specific layer overrides it. See docs/CONFIGURATION-LAYER.md.",
-    "rules": [
-        { "id": "rules/architecture" },
-        { "id": "rules/security" },
-        { "id": "rules/testing" }
-    ],
-    "skills": [],
-    "workflows": [],
-    "policies": [
-        { "id": "policies/behavior/verification-before-completion" },
-        { "id": "policies/security/security-policy" },
-        { "id": "policies/architecture/change-policy" }
-    ],
-    "commands": [],
-    "verification": {
-        "requireBeforeCompletion": true
-    },
-    "agentSettings": {
-        "handoffPreferred": true
-    },
-    "runtimeSettings": {
-        "maxReworkAttempts": 2
-    }
+  "$schema": "./README.md",
+  "configLayer": "framework",
+  "description": "Framework Global Configuration: applies to every AI agent, in every project, unless a more specific layer overrides it. See docs/CONFIGURATION-LAYER.md.",
+  "rules": [{ "id": "rules/architecture" }, { "id": "rules/security" }, { "id": "rules/testing" }],
+  "skills": [],
+  "workflows": [],
+  "policies": [
+    { "id": "policies/behavior/verification-before-completion" },
+    { "id": "policies/security/security-policy" },
+    { "id": "policies/architecture/change-policy" }
+  ],
+  "commands": [],
+  "verification": {
+    "requireBeforeCompletion": true
+  },
+  "agentSettings": {
+    "handoffPreferred": true
+  },
+  "runtimeSettings": {
+    "maxReworkAttempts": 2
+  }
 }

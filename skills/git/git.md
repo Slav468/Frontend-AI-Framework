@@ -3,8 +3,8 @@ name: Git Workflow
 description: Hands-on git workflow — inspect repo state, follow commit/branch conventions, commit/rebase/merge/PR mechanics, pre-commit and pre-PR validation, diff review and report.
 tier: core
 tags:
-    - git
-    - workflow
+  - git
+  - workflow
 ---
 
 # Git Workflow
@@ -55,24 +55,26 @@ skill is the hands-on sequence that applies them.
    (rebase/amend). State what is explicitly out of scope before the first
    `git add`.
 
-    **Task-branch decomposition.** For a task with logical parts: one branch
-    for the whole task, one commit per part, PR at the end —
-    `branch-per-task + commit-per-part + PR-at-end`. Create the branch first,
-    split the task into reviewable parts, land each part as its own commit
-    (gates before the commit), push the branch only when the whole task is
-    done, then open the PR via `workflows/release/pull-request.md`.
-    Never push half a task to the default branch, never squash distinct parts
-    into one commit.
+   **Task-branch decomposition.** For a task with logical parts: one branch
+   for the whole task, one commit per part, PR at the end —
+   `branch-per-task + commit-per-part + PR-at-end`. Create the branch first,
+   split the task into reviewable parts, land each part as its own commit
+   (gates before the commit), push the branch only when the whole task is
+   done, then open the PR via `workflows/release/pull-request.md`.
+   Never push half a task to the default branch, never squash distinct parts
+   into one commit.
 
 6. **Implement mechanically and conservatively.**
-    - Stage explicitly — paths, not a blanket `git add -A` — and re-read the
-      staged diff before writing the message.
-    - Rebase or amend only your own unpushed commits; never rewrite history
-      that is already shared (`policies/git/git-policy.md`,
-      `rules/general/git.md`).
-    - Force-push only `--force-with-lease`, only to your own branch, and only
-      on explicit instruction.
-    - The message states intent and why, not a restatement of the diff.
+
+- Stage explicitly — paths, not a blanket `git add -A` — and re-read the
+  staged diff before writing the message.
+- Rebase or amend only your own unpushed commits; never rewrite history
+  that is already shared (`policies/git/git-policy.md`,
+  `rules/general/git.md`).
+- Force-push only `--force-with-lease`, only to your own branch, and only
+  on explicit instruction.
+- The message states intent and why, not a restatement of the diff.
+
 7. **Validate before the commit lands.** Run the project's own checks scoped
    to the change — build/lint/typecheck/tests — plus every configured
    pre-commit hook; a failing hook is a blocker, not a nuisance. Before

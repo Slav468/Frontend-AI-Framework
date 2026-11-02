@@ -10,13 +10,13 @@ categories: [automation, workflow]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-    - '**/*.{ts,tsx,jsx,js,css,scss}'
+  - '**/*.{ts,tsx,jsx,js,css,scss}'
 alwaysApply: false
 anti-patterns:
-    - 'Do NOT guess skill names — always search first when uncertain.'
-    - 'Do NOT install skills without verifying their source and maintenance status.'
+  - 'Do NOT guess skill names — always search first when uncertain.'
+  - 'Do NOT install skills without verifying their source and maintenance status.'
 examples:
-    - label: 'Find a skill for browser automation'
+  - label: 'Find a skill for browser automation'
       input: 'I need to automate browser interactions'
       output: 'npx skills add https://github.com/vercel-labs/agent-browser --skill agent-browser'
 ---

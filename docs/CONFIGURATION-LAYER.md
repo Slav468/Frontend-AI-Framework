@@ -79,14 +79,14 @@ A configuration layer file is a JSON object. The fields FAIF's own tooling under
 
 ```json
 {
-    "rules": [{ "id": "rules/security" }],
-    "skills": [{ "id": "skills/testing/unit" }],
-    "workflows": [{ "id": "workflows/development/create-feature" }],
-    "policies": [{ "id": "policies/security/security-policy" }],
-    "commands": [{ "id": "commands/create-component" }],
-    "verification": { "requireBeforeCompletion": true },
-    "agentSettings": { "defaultExecutionMode": "handoff" },
-    "runtimeSettings": { "maxReworkAttempts": 2 }
+  "rules": [{ "id": "rules/security" }],
+  "skills": [{ "id": "skills/testing/unit" }],
+  "workflows": [{ "id": "workflows/development/create-feature" }],
+  "policies": [{ "id": "policies/security/security-policy" }],
+  "commands": [{ "id": "commands/create-component" }],
+  "verification": { "requireBeforeCompletion": true },
+  "agentSettings": { "defaultExecutionMode": "handoff" },
+  "runtimeSettings": { "maxReworkAttempts": 2 }
 }
 ```
 
@@ -106,17 +106,17 @@ const result = resolver.resolve({ project, agentId, task, frameworkRoot });
 
 ```json
 {
-    "configLayerVersion": 1,
-    "project": "...",
-    "agentId": "cline",
-    "layers": [
-        { "layer": "framework", "path": "...", "present": true, "valid": true, "errors": [] },
-        "..."
-    ],
-    "effective": { "...": "..." },
-    "provenance": { "rules": ["framework", "project"] },
-    "errors": [],
-    "status": "OK"
+  "configLayerVersion": 1,
+  "project": "...",
+  "agentId": "cline",
+  "layers": [
+    { "layer": "framework", "path": "...", "present": true, "valid": true, "errors": [] },
+    "..."
+  ],
+  "effective": { "...": "..." },
+  "provenance": { "rules": ["framework", "project"] },
+  "errors": [],
+  "status": "OK"
 }
 ```
 
@@ -194,8 +194,8 @@ Create `.faif/config/project.config.json` in the consuming project:
 
 ```json
 {
-    "rules": [{ "id": "rules/architecture" }],
-    "verification": { "requireBeforeCompletion": true }
+  "rules": [{ "id": "rules/architecture" }],
+  "verification": { "requireBeforeCompletion": true }
 }
 ```
 
@@ -207,8 +207,8 @@ Create `.faif/config/agents/<agentId>.config.json`, for example `.faif/config/ag
 
 ```json
 {
-    "skills": [{ "id": "skills/react/hooks" }],
-    "agentSettings": { "defaultExecutionMode": "process" }
+  "skills": [{ "id": "skills/react/hooks" }],
+  "agentSettings": { "defaultExecutionMode": "process" }
 }
 ```
 
@@ -229,9 +229,9 @@ Once this file exists, `scripts/agent-config-probe.js` reports this agent's `con
 
 ```js
 state.configuration = require('./config-resolver').resolve({
-    project: root,
-    agentId: selection.selected.id,
-    task: { config: opts.taskConfig || null },
+  project: root,
+  agentId: selection.selected.id,
+  task: { config: opts.taskConfig || null },
 });
 ```
 

@@ -1,20 +1,20 @@
 {
-    "schemaVersion": 1,
-    "id": "GAP-20261013-001",
-    "createdAt": "2026-10-13T07:30:26.897Z",
-    "source": "provided by user",
-    "project": "YoutubeClone",
-    "type": "gap",
-    "severity": "high",
-    "component": "skills",
-    "problem": "Отдельный core-скилл для git с обвязкой",
-    "evidence": "В фреймворке есть политики git/commit-policy.md, git/git-policy.md, стандарт git/git.md, триггер git.yaml, но нет отдельного скилла skills/git/git.md с process/steps/checklist по 8-step контракту; существующие правила работают как guardrails, но нет hands-on скилла для commit/branch/rebase/PR workflow — Запрос пользователя: 'гэп: нужно сделать отдельный скилл для гита и всю обвязку для него - это будет кор скилл'; сейчас git-y триггер загружает только policies/rules/standards/workflows, но hands-on процесс (inspect→define→implement→validate→review→report) для git-операций не описан в виде скилла",
-    "impact": "Git-операции без hands-on скилла: каждый агент изобретает процесс коммитов/веток/PR, расходится с best practices, нет единого чеклиста pre-commit/PR",
-    "proposedResolution": "Фреймворк поставляет skills/git/git.md (core tier) с 8-step процессом: inspect repo state, identify conventions (commit msg, branch naming), reuse existing branches, define minimal change, implement (commit/branch/rebase/merge), validate (lint/tests/pre-commit), review diff, report; экспортируется через export:cline-skills",
-    "status": "resolved",
-    "resolution": "skills/git/git.md (tier: core) created; wired via triggers/git.yaml; INDEX updated; mirrors synced; validate EXIT 0; 339/339 tests; exported to ~/.cline/skills/git/SKILL.md",
-    "resolvedAt": "2026-10-13T11:13:06.521Z",
-    "resolvedBy": {
-        "files": ["skills/git/git.md", "triggers/git.yaml", "/.cline/skills/git/SKILL.md"]
-    }
+  "schemaVersion": 1,
+  "id": "GAP-20261013-001",
+  "createdAt": "2026-10-13T07:30:26.897Z",
+  "source": "provided by user",
+  "project": "YoutubeClone",
+  "type": "gap",
+  "severity": "high",
+  "component": "skills",
+  "problem": "Отдельный core-скилл для git с обвязкой",
+  "evidence": "В фреймворке есть политики git/commit-policy.md, git/git-policy.md, стандарт git/git.md, триггер git.yaml, но нет отдельного скилла skills/git/git.md с process/steps/checklist по 8-step контракту; существующие правила работают как guardrails, но нет hands-on скилла для commit/branch/rebase/PR workflow — Запрос пользователя: 'гэп: нужно сделать отдельный скилл для гита и всю обвязку для него - это будет кор скилл'; сейчас git-y триггер загружает только policies/rules/standards/workflows, но hands-on процесс (inspect→define→implement→validate→review→report) для git-операций не описан в виде скилла",
+  "impact": "Git-операции без hands-on скилла: каждый агент изобретает процесс коммитов/веток/PR, расходится с best practices, нет единого чеклиста pre-commit/PR",
+  "proposedResolution": "Фреймворк поставляет skills/git/git.md (core tier) с 8-step процессом: inspect repo state, identify conventions (commit msg, branch naming), reuse existing branches, define minimal change, implement (commit/branch/rebase/merge), validate (lint/tests/pre-commit), review diff, report; экспортируется через export:cline-skills",
+  "status": "resolved",
+  "resolution": "skills/git/git.md (tier: core) created; wired via triggers/git.yaml; INDEX updated; mirrors synced; validate EXIT 0; 339/339 tests; exported to ~/.cline/skills/git/SKILL.md",
+  "resolvedAt": "2026-10-13T11:13:06.521Z",
+  "resolvedBy": {
+    "files": ["skills/git/git.md", "triggers/git.yaml", "/.cline/skills/git/SKILL.md"]
+  }
 }

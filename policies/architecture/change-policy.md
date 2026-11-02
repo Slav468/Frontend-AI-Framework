@@ -3,8 +3,8 @@ name: Change Policy
 description: Keep changes focused and behavior-preserving unless a change is explicitly requested; large architectural changes require a plan and impact assessment first.
 tier: extended
 tags:
-    - architecture
-    - behavior
+  - architecture
+  - behavior
 ---
 
 # Change Policy

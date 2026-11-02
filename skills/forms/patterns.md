@@ -3,9 +3,9 @@ name: Form Patterns
 description: Reusable, accessible form patterns — native-first validation, error handling, keyboard flow, multi-step, autocomplete — beyond any single framework.
 tier: core
 tags:
-    - forms
-    - html
-    - accessibility
+  - forms
+  - html
+  - accessibility
 ---
 
 # Form Patterns
@@ -63,15 +63,15 @@ Forms are a conversation with constraints. Build them with semantic HTML first, 
 
 ```html
 <form>
-    <label for="email">Email</label>
-    <input
-        type="email"
-        id="email"
-        name="email"
-        required
-        autocomplete="email"
-    />
-    <button type="submit">Submit</button>
+  <label for="email">Email</label>
+  <input
+    type="email"
+    id="email"
+    name="email"
+    required
+    autocomplete="email"
+  />
+  <button type="submit">Submit</button>
 </form>
 ```
 
@@ -79,25 +79,25 @@ Forms are a conversation with constraints. Build them with semantic HTML first, 
 
 ```html
 <form>
-    <label for="password">Password (8+ chars, symbol)</label>
-    <input
-        type="password"
-        id="password"
-        name="password"
-        required
-        minlength="8"
-        pattern="^(?=.*[!@#$%^&*])"
-        aria-describedby="pw-hint"
-    />
-    <span id="pw-hint">8+ characters with a symbol</span>
-    <button type="submit">Submit</button>
+  <label for="password">Password (8+ chars, symbol)</label>
+  <input
+    type="password"
+    id="password"
+    name="password"
+    required
+    minlength="8"
+    pattern="^(?=.*[!@#$%^&*])"
+    aria-describedby="pw-hint"
+  />
+  <span id="pw-hint">8+ characters with a symbol</span>
+  <button type="submit">Submit</button>
 </form>
 
 <script>
-    const input = document.getElementById('password');
-    input.addEventListener('invalid', (e) => {
-        e.target.setCustomValidity('Use 8+ characters with a symbol');
-    });
+  const input = document.getElementById('password');
+  input.addEventListener('invalid', (e) => {
+    e.target.setCustomValidity('Use 8+ characters with a symbol');
+  });
 </script>
 ```
 
@@ -105,14 +105,14 @@ Forms are a conversation with constraints. Build them with semantic HTML first, 
 
 ```tsx
 const schema = z
-    .object({
-        password: z.string().min(8),
-        confirm: z.string(),
-    })
-    .refine((data) => data.password === data.confirm, {
-        message: "Passwords don't match",
-        path: ['confirm'],
-    });
+  .object({
+    password: z.string().min(8),
+    confirm: z.string(),
+  })
+  .refine((data) => data.password === data.confirm, {
+    message: "Passwords don't match",
+    path: ['confirm'],
+  });
 ```
 
 ## Checkpoints

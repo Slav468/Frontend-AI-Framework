@@ -40,12 +40,12 @@ tests (renderHook) from `templates/testing/hook-test.md`.
 
 - Assert the callback is invoked with the right payload:
 
-    ```js
-    const onChange = vi.fn();
-    render(<MyInput onChange={onChange} />);
-    await user.type(screen.getByLabelText('Name'), 'Ada');
-    expect(onChange).toHaveBeenLastCalledWith('Ada');
-    ```
+  ```js
+  const onChange = vi.fn();
+  render(<MyInput onChange={onChange} />);
+  await user.type(screen.getByLabelText('Name'), 'Ada');
+  expect(onChange).toHaveBeenLastCalledWith('Ada');
+  ```
 
 ## Anti-patterns to refuse
 

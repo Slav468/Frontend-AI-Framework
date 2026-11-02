@@ -3,7 +3,7 @@ name: Root Cause Analysis
 description: Prove the real cause behind a symptom chain — hypothesis tests, evidence ladder, and 5-whys before any fix.
 tier: core
 tags:
-    - debugging
+  - debugging
 ---
 
 # Root Cause Analysis

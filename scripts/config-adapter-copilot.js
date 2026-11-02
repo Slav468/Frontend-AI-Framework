@@ -21,25 +21,24 @@ const { createGenericConfigAdapter } = require('./config-adapter-contract');
 const RULES_FILE = 'copilot-instructions.md';
 
 function copilotConfigAdapter() {
-    const base = createGenericConfigAdapter({
-        agentId: 'copilot',
-        nativeConfigDir: '.github',
-        rulesFileName: RULES_FILE,
-        description:
-            'GitHub Copilot repository custom instructions (.github/copilot-instructions.md)',
-    });
-    return {
-        ...base,
-        // Drop the settings file: it is not part of the Copilot contract (see header).
-        toNative(effectiveConfig = {}) {
-            const native = base.toNative(effectiveConfig);
-            return {
-                ...native,
-                description: 'GitHub Copilot repository custom instructions',
-                files: native.files.filter((file) => file.relativePath === RULES_FILE),
-            };
-        },
-    };
+  const base = createGenericConfigAdapter({
+    agentId: 'copilot',
+    nativeConfigDir: '.github',
+    rulesFileName: RULES_FILE,
+    description: 'GitHub Copilot repository custom instructions (.github/copilot-instructions.md)',
+  });
+  return {
+    ...base,
+    // Drop the settings file: it is not part of the Copilot contract (see header).
+    toNative(effectiveConfig = {}) {
+      const native = base.toNative(effectiveConfig);
+      return {
+        ...native,
+        description: 'GitHub Copilot repository custom instructions',
+        files: native.files.filter((file) => file.relativePath === RULES_FILE),
+      };
+    },
+  };
 }
 
 module.exports = { copilotConfigAdapter, RULES_FILE };

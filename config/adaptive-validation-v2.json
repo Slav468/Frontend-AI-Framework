@@ -1,18 +1,18 @@
 {
-    "version": 1,
-    "engine": "adaptive-validation-v2.12",
-    "root": ".faif/adaptive-validation",
-    "stateFile": "state.json",
-    "historyFile": "history.jsonl",
-    "maxHistory": 200,
-    "minObservations": 2,
-    "successThreshold": 0.7,
-    "failureThreshold": 0.4,
-    "maxRecommendedProfiles": 5,
-    "profileAliases": {
-        "typecheck": ["typecheck"],
-        "lint": ["lint"],
-        "test": ["test"],
-        "build": ["build"]
-    }
+  "version": 1,
+  "engine": "adaptive-validation-v2.12",
+  "root": ".faif/adaptive-validation",
+  "stateFile": "state.json",
+  "historyFile": "history.jsonl",
+  "maxHistory": 200,
+  "minObservations": 2,
+  "successThreshold": 0.7,
+  "failureThreshold": 0.4,
+  "maxRecommendedProfiles": 5,
+  "profileAliases": {
+    "typecheck": ["typecheck"],
+    "lint": ["lint"],
+    "test": ["test"],
+    "build": ["build"]
+  }
 }

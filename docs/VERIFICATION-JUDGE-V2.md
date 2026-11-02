@@ -6,10 +6,10 @@ The LLM Judge is an optional semantic verification layer. It must consume determ
 
 ```json
 {
-    "task": "original user task",
-    "diff": "git diff or equivalent",
-    "verification": { "status": "PASS", "checks": {} },
-    "repository": "verified repository facts"
+  "task": "original user task",
+  "diff": "git diff or equivalent",
+  "verification": { "status": "PASS", "checks": {} },
+  "repository": "verified repository facts"
 }
 ```
 
@@ -17,11 +17,11 @@ The LLM Judge is an optional semantic verification layer. It must consume determ
 
 ```json
 {
-    "verdict": "PASS | REWORK | INSUFFICIENT_EVIDENCE",
-    "score": 0,
-    "requirements": [],
-    "issues": [],
-    "reasoning_summary": "short explanation"
+  "verdict": "PASS | REWORK | INSUFFICIENT_EVIDENCE",
+  "score": 0,
+  "requirements": [],
+  "issues": [],
+  "reasoning_summary": "short explanation"
 }
 ```
 

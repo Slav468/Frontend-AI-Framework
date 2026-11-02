@@ -20,35 +20,35 @@ const path = require('path');
 // The adapter root is resolved per adapter, so the adapter is part of the key:
 // the same record under `.cline/` and under `.claude/` is two different files.
 const RECORDS = {
-    'agent-registry': {
-        dir: 'config',
-        file: 'agent-registry-v1.json',
-        description: 'which agents exist in this project',
-    },
-    'agent-selection': {
-        dir: 'config',
-        file: 'agent-selection-v1.json',
-        description: 'how an agent is chosen among several',
-    },
-    'adr-index': { dir: 'docs', file: 'adr/README.md', description: 'the ADR index' },
-    gaps: { dir: 'docs', file: 'gaps.md', description: 'the project gap log' },
+  'agent-registry': {
+    dir: 'config',
+    file: 'agent-registry-v1.json',
+    description: 'which agents exist in this project',
+  },
+  'agent-selection': {
+    dir: 'config',
+    file: 'agent-selection-v1.json',
+    description: 'how an agent is chosen among several',
+  },
+  'adr-index': { dir: 'docs', file: 'adr/README.md', description: 'the ADR index' },
+  gaps: { dir: 'docs', file: 'gaps.md', description: 'the project gap log' },
 };
 
 function record(key) {
-    const spec = RECORDS[key];
-    if (!spec) {
-        const error = new Error(`HOST_RECORD_UNKNOWN: ${key}`);
-        error.code = 'HOST_RECORD_UNKNOWN';
-        throw error;
-    }
-    return spec;
+  const spec = RECORDS[key];
+  if (!spec) {
+    const error = new Error(`HOST_RECORD_UNKNOWN: ${key}`);
+    error.code = 'HOST_RECORD_UNKNOWN';
+    throw error;
+  }
+  return spec;
 }
 
 // Where a record lives once the agent that owns it is known: inside that
 // agent's directory. `agentRoot` is the adapter directory (…/.cline).
 function recordPath(agentRoot, key) {
-    const spec = record(key);
-    return path.join(path.resolve(agentRoot), spec.dir, spec.file);
+  const spec = record(key);
+  return path.join(path.resolve(agentRoot), spec.dir, spec.file);
 }
 
 /**
@@ -60,58 +60,58 @@ function recordPath(agentRoot, key) {
  * the agent directory, so an existing host keeps resolving.
  */
 function findRecordPath(projectRoot, key) {
-    const spec = record(key);
-    const roots = require('./adapter-registry').adapterRootsView();
-    for (const root of roots) {
-        const candidate = path.join(path.resolve(projectRoot), root, spec.dir, spec.file);
-        if (fs.existsSync(candidate)) return candidate;
-    }
-    return path.join(path.resolve(projectRoot), spec.dir, spec.file);
+  const spec = record(key);
+  const roots = require('./adapter-registry').adapterRootsView();
+  for (const root of roots) {
+    const candidate = path.join(path.resolve(projectRoot), root, spec.dir, spec.file);
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return path.join(path.resolve(projectRoot), spec.dir, spec.file);
 }
 
 function exists(projectRoot, key) {
-    return fs.existsSync(findRecordPath(projectRoot, key));
+  return fs.existsSync(findRecordPath(projectRoot, key));
 }
 
 // Reads resolve the owning agent; only writes know it.
 function readJson(projectRoot, key) {
-    const file = findRecordPath(projectRoot, key);
-    if (!fs.existsSync(file)) return null;
-    try {
-        return JSON.parse(fs.readFileSync(file, 'utf8'));
-    } catch (err) {
-        // A record is project state the team edits by hand, so an unparseable one is
-        // an expected input. It still has to fail: returning null here would read a
-        // broken registry as "no agents configured", which is the confusion this
-        // module exists to prevent. What the caller cannot afford is a bare
-        // SyntaxError naming neither the file nor the record — readers like
-        // agent-registry.load() carry no try/catch, so this is what they surface.
-        const error = new Error(`HOST_RECORD_UNREADABLE: ${file} (${err.message})`);
-        error.code = 'HOST_RECORD_UNREADABLE';
-        throw error;
-    }
+  const file = findRecordPath(projectRoot, key);
+  if (!fs.existsSync(file)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    // A record is project state the team edits by hand, so an unparseable one is
+    // an expected input. It still has to fail: returning null here would read a
+    // broken registry as "no agents configured", which is the confusion this
+    // module exists to prevent. What the caller cannot afford is a bare
+    // SyntaxError naming neither the file nor the record — readers like
+    // agent-registry.load() carry no try/catch, so this is what they surface.
+    const error = new Error(`HOST_RECORD_UNREADABLE: ${file} (${err.message})`);
+    error.code = 'HOST_RECORD_UNREADABLE';
+    throw error;
+  }
 }
 
 // `agentRoot` is the adapter directory the record belongs to (…/.cline).
 function writeJson(agentRoot, key, data) {
-    const file = recordPath(agentRoot, key);
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n', 'utf8');
-    return file;
+  const file = recordPath(agentRoot, key);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n', 'utf8');
+  return file;
 }
 
 function existsDir(projectRoot, key) {
-    const spec = record(key);
-    return fs.existsSync(path.join(path.resolve(projectRoot), spec.dir));
+  const spec = record(key);
+  return fs.existsSync(path.join(path.resolve(projectRoot), spec.dir));
 }
 
 module.exports = {
-    RECORDS,
-    record,
-    recordPath,
-    findRecordPath,
-    exists,
-    existsDir,
-    readJson,
-    writeJson,
+  RECORDS,
+  record,
+  recordPath,
+  findRecordPath,
+  exists,
+  existsDir,
+  readJson,
+  writeJson,
 };

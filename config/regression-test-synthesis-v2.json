@@ -1,17 +1,17 @@
 {
-    "version": 1,
-    "engine": "regression-test-synthesis-evidence-v2.13",
-    "candidateRoot": ".faif/test-synthesis",
-    "maxCandidates": 30,
-    "minRegressionOccurrences": 2,
-    "minEvidenceQuality": 0.5,
-    "testSignals": {
-        "forms": ["form", "input", "select", "dropdown", "validation"],
-        "routing": ["route", "router", "navigation", "redirect", "middleware"],
-        "authentication": ["auth", "login", "logout", "session", "permission", "role"],
-        "state": ["state", "store", "zustand", "redux", "context", "cache"],
-        "api": ["api", "fetch", "request", "endpoint", "mutation"],
-        "ui": ["component", "button", "modal", "render", "accessib"],
-        "styling": ["css", "scss", "style", "tailwind", "responsive", "layout"]
-    }
+  "version": 1,
+  "engine": "regression-test-synthesis-evidence-v2.13",
+  "candidateRoot": ".faif/test-synthesis",
+  "maxCandidates": 30,
+  "minRegressionOccurrences": 2,
+  "minEvidenceQuality": 0.5,
+  "testSignals": {
+    "forms": ["form", "input", "select", "dropdown", "validation"],
+    "routing": ["route", "router", "navigation", "redirect", "middleware"],
+    "authentication": ["auth", "login", "logout", "session", "permission", "role"],
+    "state": ["state", "store", "zustand", "redux", "context", "cache"],
+    "api": ["api", "fetch", "request", "endpoint", "mutation"],
+    "ui": ["component", "button", "modal", "render", "accessib"],
+    "styling": ["css", "scss", "style", "tailwind", "responsive", "layout"]
+  }
 }

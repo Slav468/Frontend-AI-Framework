@@ -1,44 +1,44 @@
 {
-    "schemaVersion": 1,
-    "lockfileMaxBytes": 4000000,
-    "compatibility": {
-        "react-next": [
-            {
-                "when": { "reactMajor": 19, "nextMajorMin": 15 },
-                "status": "compatible-signal",
-                "reason": "React 19 with Next.js 15+"
-            },
-            {
-                "when": { "reactMajor": 19, "nextMajorMax": 14 },
-                "status": "review",
-                "reason": "React 19 with older Next.js requires compatibility review"
-            }
-        ],
-        "react": [
-            {
-                "when": { "reactMajor": 19 },
-                "status": "modern",
-                "reason": "React 19 APIs may differ from React 18-era guidance"
-            },
-            {
-                "when": { "reactMajor": 18 },
-                "status": "legacy-compatible",
-                "reason": "Prefer React 18-compatible APIs and patterns"
-            }
-        ]
-    },
-    "trackedPackages": [
-        "react",
-        "react-dom",
-        "next",
-        "vite",
-        "typescript",
-        "eslint",
-        "tailwindcss",
-        "sass",
-        "@tanstack/react-query",
-        "zustand",
-        "react-router",
-        "react-router-dom"
+  "schemaVersion": 1,
+  "lockfileMaxBytes": 4000000,
+  "compatibility": {
+    "react-next": [
+      {
+        "when": { "reactMajor": 19, "nextMajorMin": 15 },
+        "status": "compatible-signal",
+        "reason": "React 19 with Next.js 15+"
+      },
+      {
+        "when": { "reactMajor": 19, "nextMajorMax": 14 },
+        "status": "review",
+        "reason": "React 19 with older Next.js requires compatibility review"
+      }
+    ],
+    "react": [
+      {
+        "when": { "reactMajor": 19 },
+        "status": "modern",
+        "reason": "React 19 APIs may differ from React 18-era guidance"
+      },
+      {
+        "when": { "reactMajor": 18 },
+        "status": "legacy-compatible",
+        "reason": "Prefer React 18-compatible APIs and patterns"
+      }
     ]
+  },
+  "trackedPackages": [
+    "react",
+    "react-dom",
+    "next",
+    "vite",
+    "typescript",
+    "eslint",
+    "tailwindcss",
+    "sass",
+    "@tanstack/react-query",
+    "zustand",
+    "react-router",
+    "react-router-dom"
+  ]
 }

@@ -1,23 +1,23 @@
 {
-    "version": 1,
-    "engine": "experiment-reproducibility-v2.19",
-    "root": ".faif/experiments",
-    "executionFile": "execution.jsonl",
-    "requiredFields": [
-        "experimentId",
-        "task",
-        "variant",
-        "outcome",
-        "runId",
-        "repositoryStateHash",
-        "environmentId",
-        "commandFingerprint",
-        "inputFingerprint"
-    ],
-    "maxRecords": 1000,
-    "allowDifferentRunIds": true,
-    "requireSameRepositoryStateForReplication": true,
-    "requireSameTaskForReplication": true,
-    "requireSameCommandFingerprintForReplication": true,
-    "causalClaimPolicy": "reproducibility-is-not-causality"
+  "version": 1,
+  "engine": "experiment-reproducibility-v2.19",
+  "root": ".faif/experiments",
+  "executionFile": "execution.jsonl",
+  "requiredFields": [
+    "experimentId",
+    "task",
+    "variant",
+    "outcome",
+    "runId",
+    "repositoryStateHash",
+    "environmentId",
+    "commandFingerprint",
+    "inputFingerprint"
+  ],
+  "maxRecords": 1000,
+  "allowDifferentRunIds": true,
+  "requireSameRepositoryStateForReplication": true,
+  "requireSameTaskForReplication": true,
+  "requireSameCommandFingerprintForReplication": true,
+  "causalClaimPolicy": "reproducibility-is-not-causality"
 }

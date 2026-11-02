@@ -1,9 +1,9 @@
 ---
 name: Add Runtime Validation
 description: Validate every external input at the boundary with one
-    schema-derived type so bad data fails loudly at entry, not deep inside.
+  schema-derived type so bad data fails loudly at entry, not deep inside.
 tags:
-    - typescript
+  - typescript
 ---
 
 # Add Runtime Validation

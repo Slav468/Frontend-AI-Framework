@@ -1,12 +1,12 @@
 ---
 name: React Styling
 description:
-    Styling React components — CSS Modules discipline, className composition, dynamic styles via CSS variables, theming hooks, animation and responsive
-    integration.
+  Styling React components — CSS Modules discipline, className composition, dynamic styles via CSS variables, theming hooks, animation and responsive
+  integration.
 tier: extended
 tags:
-    - react
-    - scss
+  - react
+  - scss
 ---
 
 # React Styling
@@ -52,14 +52,14 @@ every dynamic value.
 
 ```tsx
 function ProgressBar({ progress }: { progress: number }) {
-    return (
-        <div
-            className={styles.progress}
-            style={{ '--progress': `${progress}%` } as React.CSSProperties}
-        >
-            <div className={styles.fill} />
-        </div>
-    );
+  return (
+    <div
+      className={styles.progress}
+      style={{ '--progress': `${progress}%` } as React.CSSProperties}
+    >
+      <div className={styles.fill} />
+    </div>
+  );
 }
 ```
 
@@ -76,11 +76,11 @@ function ProgressBar({ progress }: { progress: number }) {
 
 ```scss
 .card {
-    padding: var(--space-sm, 0.5rem);
+  padding: var(--space-sm, 0.5rem);
 
-    @include breakpoint(md) {
-        padding: var(--space-lg, 1rem);
-    }
+  @include breakpoint(md) {
+    padding: var(--space-lg, 1rem);
+  }
 }
 ```
 

@@ -1,20 +1,20 @@
 {
-    "schemaVersion": 1,
-    "id": "GAP-20260927-005",
-    "createdAt": "2026-09-27T11:01:41.899Z",
-    "source": "architecture-audit",
-    "project": "Frontend-AI-Framework",
-    "type": "gap",
-    "severity": "high",
-    "component": "policies/dependencies",
-    "problem": "Dependency policy has no rule to keep package.json ranges in sync with installed versions",
-    "evidence": "policies/dependencies/dependency-policy.md covers only the decision to add a dependency; a real host was found 6 majors behind in package.json (eslint 9 vs 10, zod 3 vs 4, jsdom 26 vs 30, jest-dom 6 vs 7, @types/node 22 vs 26, typescript 5 vs 7 blocked by a peer range)",
-    "impact": "silent version drift; the repair needed a rollback plus an ADR",
-    "proposedResolution": "add a version-discipline section: run npm outdated after installs, ranges must match node_modules, any intentional pin is documented in an ADR with the blocking reason",
-    "status": "resolved",
-    "resolution": "Added Version discipline to version-policy.md: npm outdated after installs, manifest must match node_modules, deliberate pins documented in an ADR",
-    "resolvedAt": "2026-09-29T13:05:55.259Z",
-    "resolvedBy": {
-        "files": ["version-policy.md"]
-    }
+  "schemaVersion": 1,
+  "id": "GAP-20260927-005",
+  "createdAt": "2026-09-27T11:01:41.899Z",
+  "source": "architecture-audit",
+  "project": "Frontend-AI-Framework",
+  "type": "gap",
+  "severity": "high",
+  "component": "policies/dependencies",
+  "problem": "Dependency policy has no rule to keep package.json ranges in sync with installed versions",
+  "evidence": "policies/dependencies/dependency-policy.md covers only the decision to add a dependency; a real host was found 6 majors behind in package.json (eslint 9 vs 10, zod 3 vs 4, jsdom 26 vs 30, jest-dom 6 vs 7, @types/node 22 vs 26, typescript 5 vs 7 blocked by a peer range)",
+  "impact": "silent version drift; the repair needed a rollback plus an ADR",
+  "proposedResolution": "add a version-discipline section: run npm outdated after installs, ranges must match node_modules, any intentional pin is documented in an ADR with the blocking reason",
+  "status": "resolved",
+  "resolution": "Added Version discipline to version-policy.md: npm outdated after installs, manifest must match node_modules, deliberate pins documented in an ADR",
+  "resolvedAt": "2026-09-29T13:05:55.259Z",
+  "resolvedBy": {
+    "files": ["version-policy.md"]
+  }
 }

@@ -2,10 +2,10 @@
 
 ```tsx
 <button
-    type='button'
-    disabled={disabled || isLoading}
-    aria-busy={isLoading}
+  type='button'
+  disabled={disabled || isLoading}
+  aria-busy={isLoading}
 >
-    {isLoading ? 'Loading...' : children}
+  {isLoading ? 'Loading...' : children}
 </button>
 ```

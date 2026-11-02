@@ -3,25 +3,25 @@ name: link-building
 description: Earn high-quality backlinks through content outreach, digital PR, and relationship building — never buying links or using link schemes.
 tier: extended
 tags:
-    - seo
-    - link-building
-    - backlinks
-    - authority
-    - outreach
+  - seo
+  - link-building
+  - backlinks
+  - authority
+  - outreach
 category: seo
 allowed-tools: [browser-use, cline]
 composes: [rules/*/general.yml]
 requires: [rules/*/markdown.yml]
 globs:
-    - '**/*.{md,txt,tsx,jsx,html}'
+  - '**/*.{md,txt,tsx,jsx,html}'
 alwaysApply: false
 anti-patterns:
-    - 'Do NOT buy links or participate in link schemes — Google penalties are severe.'
-    - 'Do NOT ignore relevance — links from unrelated sites provide little value.'
-    - 'Do NOT focus only on quantity — one high-authority link beats 100 low-quality ones.'
-    - 'Do NOT use exact-match anchor text excessively — looks manipulative.'
+  - 'Do NOT buy links or participate in link schemes — Google penalties are severe.'
+  - 'Do NOT ignore relevance — links from unrelated sites provide little value.'
+  - 'Do NOT focus only on quantity — one high-authority link beats 100 low-quality ones.'
+  - 'Do NOT use exact-match anchor text excessively — looks manipulative.'
 examples:
-    - label: 'Outreach campaign'
+  - label: 'Outreach campaign'
       input: 'Get backlinks for our new state-of-react report'
       output: 'Identified 50 relevant tech blogs, sent personalized pitches with data exclusives, secured 12 backlinks (DR 50-80), including 2 from top-tier publications'
 ---

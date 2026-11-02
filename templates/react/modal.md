@@ -2,20 +2,20 @@
 
 ```tsx
 <Dialog
-    open={open}
-    onOpenChange={setOpen}
-    aria-labelledby='dialog-title'
+  open={open}
+  onOpenChange={setOpen}
+  aria-labelledby='dialog-title'
 >
-    <h2 id='dialog-title'>Title</h2>
+  <h2 id='dialog-title'>Title</h2>
 
-    {/* content */}
+  {/* content */}
 
-    <button
-        type='button'
-        onClick={onClose}
-    >
-        Close
-    </button>
+  <button
+    type='button'
+    onClick={onClose}
+  >
+    Close
+  </button>
 </Dialog>
 ```
 

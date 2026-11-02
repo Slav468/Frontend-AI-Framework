@@ -3,8 +3,8 @@ name: Read Context Before Work
 description: Before any implementation, read the task checkpoint and relevant project context so decisions are grounded in evidence, not memory.
 tier: core
 tags:
-    - behavior
-    - context
+  - behavior
+  - context
 ---
 
 # Read Context Before Work Policy

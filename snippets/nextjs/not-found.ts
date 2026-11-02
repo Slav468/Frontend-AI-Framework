@@ -1,11 +1,11 @@
 import { notFound } from 'next/navigation';
 
 export async function getResourceOrNotFound(id: string) {
-    const resource = await getResource(id);
+  const resource = await getResource(id);
 
-    if (!resource) {
-        notFound();
-    }
+  if (!resource) {
+    notFound();
+  }
 
-    return resource;
+  return resource;
 }

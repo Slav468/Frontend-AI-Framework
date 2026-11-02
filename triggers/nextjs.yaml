@@ -1,101 +1,101 @@
 name: nextjs
 match:
-    paths:
-        - 'app/**/*'
-        - 'pages/**/*'
-        - '**/route.ts'
-    keywords:
-        - 'понятно'
-        - 'наверное'
-        - 'скорее всего'
-        - 'возможно'
-        - 'непонятно'
-        - 'важное'
-        - 'срочно'
-        - 'быстро'
-        - 'медленно'
-        - 'главное'
-        - 'главные моменты'
-        - 'суть'
-        - 'решение'
-        - 'решения'
-        - 'выбор'
-        - 'опция'
-        - 'вариант'
-        - 'альтернатива'
-        - 'уточнение'
-        - 'точнее'
-        - 'точнее всего'
-        - 'кратко'
-        - 'подробнее'
-        - 'пример'
-        - 'примеры'
-        - 'случай'
-        - 'случаи'
-        - 'контекст'
-        - 'фреймворк'
-        - 'библиотека'
-        - 'версия'
-        - 'обновление'
-        - 'деплой'
-        - 'выкладка'
-        - 'откат'
-        - 'ошибка'
-        - 'исправление'
-        - 'баг'
-        - 'баги'
-        - 'ошибка'
-        - 'исправление'
-        - 'тест'
-        - 'тестирование'
-        - 'проверка'
-        - 'результат'
-        - 'результаты'
-        - 'успех'
-        - 'провал'
-        - 'достижение'
-        - 'цель'
-        - 'задача'
-        - 'задачи'
-        - 'шаг'
-        - 'шаги'
-        - 'фаза'
-        - 'фазы'
-        - 'этап'
-        - 'этапы'
-        - 'материал'
-        - 'материалы'
-        - 'источник'
-        - 'источники'
-        - 'Next.js'
-        - 'App Router'
-        - 'Server Component'
-        - 'blog'
-        - 'landing'
-        - 'i18n'
+  paths:
+    - 'app/**/*'
+    - 'pages/**/*'
+    - '**/route.ts'
+  keywords:
+    - 'понятно'
+    - 'наверное'
+    - 'скорее всего'
+    - 'возможно'
+    - 'непонятно'
+    - 'важное'
+    - 'срочно'
+    - 'быстро'
+    - 'медленно'
+    - 'главное'
+    - 'главные моменты'
+    - 'суть'
+    - 'решение'
+    - 'решения'
+    - 'выбор'
+    - 'опция'
+    - 'вариант'
+    - 'альтернатива'
+    - 'уточнение'
+    - 'точнее'
+    - 'точнее всего'
+    - 'кратко'
+    - 'подробнее'
+    - 'пример'
+    - 'примеры'
+    - 'случай'
+    - 'случаи'
+    - 'контекст'
+    - 'фреймворк'
+    - 'библиотека'
+    - 'версия'
+    - 'обновление'
+    - 'деплой'
+    - 'выкладка'
+    - 'откат'
+    - 'ошибка'
+    - 'исправление'
+    - 'баг'
+    - 'баги'
+    - 'ошибка'
+    - 'исправление'
+    - 'тест'
+    - 'тестирование'
+    - 'проверка'
+    - 'результат'
+    - 'результаты'
+    - 'успех'
+    - 'провал'
+    - 'достижение'
+    - 'цель'
+    - 'задача'
+    - 'задачи'
+    - 'шаг'
+    - 'шаги'
+    - 'фаза'
+    - 'фазы'
+    - 'этап'
+    - 'этапы'
+    - 'материал'
+    - 'материалы'
+    - 'источник'
+    - 'источники'
+    - 'Next.js'
+    - 'App Router'
+    - 'Server Component'
+    - 'blog'
+    - 'landing'
+    - 'i18n'
 include:
-    persona:
-        - nextjs-engineer
-    rules:
-        - frontend/nextjs.md
-        - frontend/nextjs-data-caching.md
-    skills:
-        - nextjs/create-page
-        - nextjs/create-server-component
-        - nextjs/create-client-component
-        - nextjs/create-layout
-        - nextjs/create-route-handler
-        - nextjs/metadata
-        - nextjs/seo
-        - nextjs/image-optimization
-        - nextjs/middleware
-        - nextjs/deployment-review
-        - nextjs/app-router-patterns
-        - typescript/configure-path-aliases
-    standards:
-        - nextjs/nextjs.md
-    playbooks:
-        - blog
-        - landing-page
-        - localization
-        - ecommerce
+  persona:
+    - nextjs-engineer
+  rules:
+    - frontend/nextjs.md
+    - frontend/nextjs-data-caching.md
+  skills:
+    - nextjs/create-page
+    - nextjs/create-server-component
+    - nextjs/create-client-component
+    - nextjs/create-layout
+    - nextjs/create-route-handler
+    - nextjs/metadata
+    - nextjs/seo
+    - nextjs/image-optimization
+    - nextjs/middleware
+    - nextjs/deployment-review
+    - nextjs/app-router-patterns
+    - typescript/configure-path-aliases
+  standards:
+    - nextjs/nextjs.md
+  playbooks:
+    - blog
+    - landing-page
+    - localization
+    - ecommerce

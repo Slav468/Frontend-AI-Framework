@@ -2,7 +2,7 @@
 name: Discriminated Unions
 description: Model multi-state domains as discriminated unions with exhaustive switches — the type system becomes the checklist for every new state.
 tags:
-    - typescript
+  - typescript
 tier: extended
 ---
 

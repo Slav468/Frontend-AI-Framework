@@ -1,100 +1,100 @@
 name: api
 match:
-    paths:
-        - '**/api/**/*'
-        - '**/route.ts'
-        - '**/services/**/*'
-    keywords:
-        - 'понятно'
-        - 'наверное'
-        - 'скорее всего'
-        - 'возможно'
-        - 'непонятно'
-        - 'важное'
-        - 'срочно'
-        - 'быстро'
-        - 'медленно'
-        - 'главное'
-        - 'главные моменты'
-        - 'суть'
-        - 'решение'
-        - 'решения'
-        - 'выбор'
-        - 'опция'
-        - 'вариант'
-        - 'альтернатива'
-        - 'уточнение'
-        - 'точнее'
-        - 'точнее всего'
-        - 'кратко'
-        - 'подробнее'
-        - 'пример'
-        - 'примеры'
-        - 'случай'
-        - 'случаи'
-        - 'контекст'
-        - 'фреймворк'
-        - 'библиотека'
-        - 'версия'
-        - 'обновление'
-        - 'деплой'
-        - 'выкладка'
-        - 'откат'
-        - 'ошибка'
-        - 'исправление'
-        - 'баг'
-        - 'баги'
-        - 'ошибка'
-        - 'исправление'
-        - 'тест'
-        - 'тестирование'
-        - 'проверка'
-        - 'результат'
-        - 'результаты'
-        - 'успех'
-        - 'провал'
-        - 'достижение'
-        - 'цель'
-        - 'задача'
-        - 'задачи'
-        - 'шаг'
-        - 'шаги'
-        - 'фаза'
-        - 'фазы'
-        - 'этап'
-        - 'этапы'
-        - 'материал'
-        - 'материалы'
-        - 'источник'
-        - 'источники'
-        - 'API'
-        - 'endpoint'
-        - 'fetch'
-        - 'CRUD'
-        - 'upload'
-        - 'search'
+  paths:
+    - '**/api/**/*'
+    - '**/route.ts'
+    - '**/services/**/*'
+  keywords:
+    - 'понятно'
+    - 'наверное'
+    - 'скорее всего'
+    - 'возможно'
+    - 'непонятно'
+    - 'важное'
+    - 'срочно'
+    - 'быстро'
+    - 'медленно'
+    - 'главное'
+    - 'главные моменты'
+    - 'суть'
+    - 'решение'
+    - 'решения'
+    - 'выбор'
+    - 'опция'
+    - 'вариант'
+    - 'альтернатива'
+    - 'уточнение'
+    - 'точнее'
+    - 'точнее всего'
+    - 'кратко'
+    - 'подробнее'
+    - 'пример'
+    - 'примеры'
+    - 'случай'
+    - 'случаи'
+    - 'контекст'
+    - 'фреймворк'
+    - 'библиотека'
+    - 'версия'
+    - 'обновление'
+    - 'деплой'
+    - 'выкладка'
+    - 'откат'
+    - 'ошибка'
+    - 'исправление'
+    - 'баг'
+    - 'баги'
+    - 'ошибка'
+    - 'исправление'
+    - 'тест'
+    - 'тестирование'
+    - 'проверка'
+    - 'результат'
+    - 'результаты'
+    - 'успех'
+    - 'провал'
+    - 'достижение'
+    - 'цель'
+    - 'задача'
+    - 'задачи'
+    - 'шаг'
+    - 'шаги'
+    - 'фаза'
+    - 'фазы'
+    - 'этап'
+    - 'этапы'
+    - 'материал'
+    - 'материалы'
+    - 'источник'
+    - 'источники'
+    - 'API'
+    - 'endpoint'
+    - 'fetch'
+    - 'CRUD'
+    - 'upload'
+    - 'search'
 include:
-    rules:
-        - frontend/api.md
-        - frontend/security.md
-    skills:
-        - api/create-api-service
-        - api/api-review
-        - api/pagination
-        - api/error-normalization
-        - api/authentication
-        - api/authorization
-        - api/file-upload
-        - api/caching
-        - api/api-migration
-        - api/infinite-query
-        - api/websocket-integration
-    playbooks:
-        - crud
-        - authentication
-        - authorization
-        - file-upload
-        - pagination
-        - infinite-scroll
-        - search
-        - activity-feed
+  rules:
+    - frontend/api.md
+    - frontend/security.md
+  skills:
+    - api/create-api-service
+    - api/api-review
+    - api/pagination
+    - api/error-normalization
+    - api/authentication
+    - api/authorization
+    - api/file-upload
+    - api/caching
+    - api/api-migration
+    - api/infinite-query
+    - api/websocket-integration
+  playbooks:
+    - crud
+    - authentication
+    - authorization
+    - file-upload
+    - pagination
+    - infinite-scroll
+    - search
+    - activity-feed

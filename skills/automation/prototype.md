@@ -10,14 +10,14 @@ categories: [automation, development]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-    - '**/*.{ts,tsx,jsx,js,css,scss}'
+  - '**/*.{ts,tsx,jsx,js,css,scss}'
 alwaysApply: false
 anti-patterns:
-    - 'Do NOT treat prototypes as production code — they lack hardening.'
-    - 'Do NOT skip validation — the goal is learning, not just building.'
-    - 'Do NOT let prototype scope creep — time-box and define success criteria.'
+  - 'Do NOT treat prototypes as production code — they lack hardening.'
+  - 'Do NOT skip validation — the goal is learning, not just building.'
+  - 'Do NOT let prototype scope creep — time-box and define success criteria.'
 examples:
-    - label: 'Validate a new dashboard concept'
+  - label: 'Validate a new dashboard concept'
       input: 'Need to test if users understand the new analytics layout'
       output: 'Build interactive Figma prototype → user testing → iterate → then implement'
 ---

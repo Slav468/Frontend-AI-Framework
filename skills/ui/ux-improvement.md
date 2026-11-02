@@ -1,9 +1,9 @@
 ---
 name: Propose UX Improvements
 description: Turn friction evidence into prioritized actionable UX fixes
-    — quick wins separated from structural redesigns.
+  — quick wins separated from structural redesigns.
 tags:
-    - ux
+  - ux
 tier: extended
 ---
 

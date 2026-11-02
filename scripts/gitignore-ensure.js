@@ -76,16 +76,16 @@ const BEGIN = '# >>> faif managed block — regenerate with `npm run install:age
 const END = '# <<< faif managed block';
 
 function toPosix(p) {
-    return p.split(path.sep).join('/');
+  return p.split(path.sep).join('/');
 }
 
 // A pattern is either a directory (trailing "/") or a file. Getting this wrong
 // is not cosmetic: git will not match a file under a pattern that ends in "/".
 function dir(rel) {
-    return { pattern: toPosix(rel).replace(/\/+$/, '') + '/', isDir: true };
+  return { pattern: toPosix(rel).replace(/\/+$/, '') + '/', isDir: true };
 }
 function file(rel) {
-    return { pattern: toPosix(rel), isDir: false };
+  return { pattern: toPosix(rel), isDir: false };
 }
 
 /**
@@ -93,72 +93,72 @@ function file(rel) {
  * Stable order, so a reinstall produces a stable diff.
  */
 function patternsFor(adapter) {
-    const spec = adapterRegistry.ADAPTERS[adapter];
-    if (!spec) {
-        const error = new Error(`GITIGNORE_ADAPTER_UNKNOWN: ${adapter}`);
-        error.code = 'GITIGNORE_ADAPTER_UNKNOWN';
-        throw error;
+  const spec = adapterRegistry.ADAPTERS[adapter];
+  if (!spec) {
+    const error = new Error(`GITIGNORE_ADAPTER_UNKNOWN: ${adapter}`);
+    error.code = 'GITIGNORE_ADAPTER_UNKNOWN';
+    throw error;
+  }
+
+  const entries = [];
+
+  if (adapter === 'copilot') {
+    // The exception spelled out in the header: `.github` belongs to the project,
+    // so only what the framework itself writes may be ignored — derived from the
+    // registry and the Copilot installation contract, never from a second table.
+    const plan = getAgentPlan(adapter, ROOT);
+    const overrides = adapterRegistry.layersView(adapter);
+
+    // 1. Runtime payload — always framework-owned, and the largest chunk.
+    entries.push(dir(spec.runtimeRoot));
+
+    // 2. Layer destinations. `layersView` returns overrides only; anything absent
+    //    lands under a directory named after the layer itself. The plan comes from
+    //    the framework's own installation manifest (the second argument is the
+    //    framework root, NOT the host — a host has no config/agent-installation-v1.json).
+    for (const layer of [...plan.projectLayers].sort()) {
+      if (PROJECT_OWNED_LAYERS.has(layer)) continue;
+      if (layer === 'runtime') continue; // already covered, and not a content dir
+      entries.push(dir(path.posix.join(spec.adapterRoot, overrides[layer] || layer)));
     }
 
-    const entries = [];
+    // 3. The version stamp that doctor.js reads, and the ownership manifest beside
+    //    it (fresh `installedAt` per run — committing it conflicts for everyone).
+    entries.push(file(path.posix.join(spec.adapterRoot, STAMP_FILE)));
+    entries.push(file(path.posix.join(spec.adapterRoot, OWNERSHIP_FILE)));
 
-    if (adapter === 'copilot') {
-        // The exception spelled out in the header: `.github` belongs to the project,
-        // so only what the framework itself writes may be ignored — derived from the
-        // registry and the Copilot installation contract, never from a second table.
-        const plan = getAgentPlan(adapter, ROOT);
-        const overrides = adapterRegistry.layersView(adapter);
-
-        // 1. Runtime payload — always framework-owned, and the largest chunk.
-        entries.push(dir(spec.runtimeRoot));
-
-        // 2. Layer destinations. `layersView` returns overrides only; anything absent
-        //    lands under a directory named after the layer itself. The plan comes from
-        //    the framework's own installation manifest (the second argument is the
-        //    framework root, NOT the host — a host has no config/agent-installation-v1.json).
-        for (const layer of [...plan.projectLayers].sort()) {
-            if (PROJECT_OWNED_LAYERS.has(layer)) continue;
-            if (layer === 'runtime') continue; // already covered, and not a content dir
-            entries.push(dir(path.posix.join(spec.adapterRoot, overrides[layer] || layer)));
-        }
-
-        // 3. The version stamp that doctor.js reads, and the ownership manifest beside
-        //    it (fresh `installedAt` per run — committing it conflicts for everyone).
-        entries.push(file(path.posix.join(spec.adapterRoot, STAMP_FILE)));
-        entries.push(file(path.posix.join(spec.adapterRoot, OWNERSHIP_FILE)));
-
-        // 4. Copilot also writes native artifacts outside the layer system. Only the
-        //    `create-or-update` ones are framework-owned (see the file header).
-        const contract = require('./agent-install-copilot');
-        for (const artifact of contract.artifactsFor('project')) {
-            if (artifact.write !== 'create-or-update') continue;
-            entries.push(file(artifact.relativePath));
-        }
-        entries.push(file(path.posix.join(spec.adapterRoot, contract.STAMP_FILE)));
-    } else {
-        // The blanket rule: the framework owns this adapter's root outright, so the
-        // root plus the transient state below is the whole contract. Two entries that
-        // cannot drift when a layer is added (see the file header for the cost).
-        entries.push(dir(spec.adapterRoot));
+    // 4. Copilot also writes native artifacts outside the layer system. Only the
+    //    `create-or-update` ones are framework-owned (see the file header).
+    const contract = require('./agent-install-copilot');
+    for (const artifact of contract.artifactsFor('project')) {
+      if (artifact.write !== 'create-or-update') continue;
+      entries.push(file(artifact.relativePath));
     }
+    entries.push(file(path.posix.join(spec.adapterRoot, contract.STAMP_FILE)));
+  } else {
+    // The blanket rule: the framework owns this adapter's root outright, so the
+    // root plus the transient state below is the whole contract. Two entries that
+    // cannot drift when a layer is added (see the file header for the cost).
+    entries.push(dir(spec.adapterRoot));
+  }
 
-    // Transient state, same for every adapter.
-    entries.push(dir(RUNTIME_STATE_DIR));
+  // Transient state, same for every adapter.
+  entries.push(dir(RUNTIME_STATE_DIR));
 
-    // Dedupe on the bare path, and always emit the canonical form.
-    const seen = new Set();
-    const out = [];
-    for (const entry of entries) {
-        const key = entry.pattern.replace(/\/$/, '');
-        if (seen.has(key)) continue;
-        seen.add(key);
-        out.push(entry.pattern);
-    }
-    return out;
+  // Dedupe on the bare path, and always emit the canonical form.
+  const seen = new Set();
+  const out = [];
+  for (const entry of entries) {
+    const key = entry.pattern.replace(/\/$/, '');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(entry.pattern);
+  }
+  return out;
 }
 
 function bare(pattern) {
-    return String(pattern).trim().replace(/^\/+/, '').replace(/\/$/, '');
+  return String(pattern).trim().replace(/^\/+/, '').replace(/\/$/, '');
 }
 
 /**
@@ -167,76 +167,76 @@ function bare(pattern) {
  * Returns what changed so the installer and the tests can both assert on it.
  */
 function ensureGitignore(projectRoot, adapter) {
-    const patterns = patternsFor(adapter);
-    const file = path.join(projectRoot, '.gitignore');
-    const existed = fs.existsSync(file);
-    const before = existed ? fs.readFileSync(file, 'utf8') : '';
+  const patterns = patternsFor(adapter);
+  const file = path.join(projectRoot, '.gitignore');
+  const existed = fs.existsSync(file);
+  const before = existed ? fs.readFileSync(file, 'utf8') : '';
 
-    // Consider every non-comment line the project already has, whether hand-written
-    // or from a previous install, so we never duplicate a rule the user added.
-    const present = new Set(
-        before
-            .split(/\r?\n/)
-            .map(bare)
-            .filter((line) => line !== '' && line.startsWith('#') === false),
-    );
-    const missing = patterns.filter((p) => present.has(bare(p)) === false);
+  // Consider every non-comment line the project already has, whether hand-written
+  // or from a previous install, so we never duplicate a rule the user added.
+  const present = new Set(
+    before
+      .split(/\r?\n/)
+      .map(bare)
+      .filter((line) => line !== '' && line.startsWith('#') === false),
+  );
+  const missing = patterns.filter((p) => present.has(bare(p)) === false);
 
-    if (missing.length === 0) {
-        return { created: existed === false, added: [], patterns, unchanged: true };
-    }
+  if (missing.length === 0) {
+    return { created: existed === false, added: [], patterns, unchanged: true };
+  }
 
-    const lines = before.split(/\r?\n/);
-    const beginAt = lines.findIndex((l) => l.trim() === BEGIN);
-    const endAt = lines.findIndex((l) => l.trim() === END);
+  const lines = before.split(/\r?\n/);
+  const beginAt = lines.findIndex((l) => l.trim() === BEGIN);
+  const endAt = lines.findIndex((l) => l.trim() === END);
 
-    if (beginAt !== -1 && endAt !== -1 && endAt > beginAt) {
-        // Append inside the existing managed block, so the markers keep wrapping
-        // everything this module owns.
-        lines.splice(endAt, 0, ...missing);
-    } else {
-        // No block yet: normalise trailing blank lines, then append a fresh one.
-        while (lines.length > 0 && lines[lines.length - 1].trim() === '') lines.pop();
-        lines.push('', BEGIN, ...missing, END);
-    }
+  if (beginAt !== -1 && endAt !== -1 && endAt > beginAt) {
+    // Append inside the existing managed block, so the markers keep wrapping
+    // everything this module owns.
+    lines.splice(endAt, 0, ...missing);
+  } else {
+    // No block yet: normalise trailing blank lines, then append a fresh one.
+    while (lines.length > 0 && lines[lines.length - 1].trim() === '') lines.pop();
+    lines.push('', BEGIN, ...missing, END);
+  }
 
-    fs.writeFileSync(file, lines.join('\n').replace(/\n+$/, '') + '\n', 'utf8');
-    return { created: existed === false, added: missing, patterns, unchanged: false };
+  fs.writeFileSync(file, lines.join('\n').replace(/\n+$/, '') + '\n', 'utf8');
+  return { created: existed === false, added: missing, patterns, unchanged: false };
 }
 
 if (require.main === module) {
-    const args = process.argv.slice(2).filter((a) => a.startsWith('--') === false);
-    const asJson = process.argv.includes('--json');
-    const [projectRoot, adapter] = args;
-    if (projectRoot === undefined || adapter === undefined) {
-        console.error('usage: gitignore-ensure.js <projectRoot> <adapter> [--json]');
-        process.exit(2);
+  const args = process.argv.slice(2).filter((a) => a.startsWith('--') === false);
+  const asJson = process.argv.includes('--json');
+  const [projectRoot, adapter] = args;
+  if (projectRoot === undefined || adapter === undefined) {
+    console.error('usage: gitignore-ensure.js <projectRoot> <adapter> [--json]');
+    process.exit(2);
+  }
+  try {
+    const result = ensureGitignore(path.resolve(projectRoot), adapter);
+    if (asJson) {
+      console.log(JSON.stringify(result, null, 2));
+    } else if (result.unchanged) {
+      console.log(`gitignore: already covers all ${result.patterns.length} managed path(s)`);
+    } else {
+      console.log(
+        `gitignore: ${result.created ? 'created' : 'updated'} ` +
+          `(+${result.added.length} pattern(s))`,
+      );
     }
-    try {
-        const result = ensureGitignore(path.resolve(projectRoot), adapter);
-        if (asJson) {
-            console.log(JSON.stringify(result, null, 2));
-        } else if (result.unchanged) {
-            console.log(`gitignore: already covers all ${result.patterns.length} managed path(s)`);
-        } else {
-            console.log(
-                `gitignore: ${result.created ? 'created' : 'updated'} ` +
-                    `(+${result.added.length} pattern(s))`,
-            );
-        }
-        process.exit(0);
-    } catch (err) {
-        console.error(err.message);
-        process.exit(err.code === 'GITIGNORE_ADAPTER_UNKNOWN' ? 2 : 1);
-    }
+    process.exit(0);
+  } catch (err) {
+    console.error(err.message);
+    process.exit(err.code === 'GITIGNORE_ADAPTER_UNKNOWN' ? 2 : 1);
+  }
 }
 
 module.exports = {
-    patternsFor,
-    ensureGitignore,
-    STAMP_FILE,
-    RUNTIME_STATE_DIR,
-    PROJECT_OWNED_LAYERS,
-    BEGIN,
-    END,
+  patternsFor,
+  ensureGitignore,
+  STAMP_FILE,
+  RUNTIME_STATE_DIR,
+  PROJECT_OWNED_LAYERS,
+  BEGIN,
+  END,
 };

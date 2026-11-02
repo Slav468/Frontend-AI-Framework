@@ -3,24 +3,24 @@ name: programmatic-seo
 description: Build SEO pages at scale using templates and structured data — for directories, comparisons, location pages, and product catalogs.
 tier: extended
 tags:
-    - seo
-    - programmatic-seo
-    - scaled-content
-    - templates
+  - seo
+  - programmatic-seo
+  - scaled-content
+  - templates
 category: seo
 allowed-tools: [browser-use, cline]
 composes: [rules/*/general.yml]
 requires: [rules/*/markdown.yml]
 globs:
-    - '**/*.{ts,tsx,jsx,js,md,mdx}'
+  - '**/*.{ts,tsx,jsx,js,md,mdx}'
 alwaysApply: false
 anti-patterns:
-    - 'Do NOT create thin content — every page needs unique, valuable text.'
-    - 'Do NOT ignore crawl budget — too many low-quality pages harm overall SEO.'
-    - 'Do NOT skip canonical tags — prevent duplicate content issues.'
-    - 'Do NOT forget internal linking — programmatic pages need link equity flow.'
+  - 'Do NOT create thin content — every page needs unique, valuable text.'
+  - 'Do NOT ignore crawl budget — too many low-quality pages harm overall SEO.'
+  - 'Do NOT skip canonical tags — prevent duplicate content issues.'
+  - 'Do NOT forget internal linking — programmatic pages need link equity flow.'
 examples:
-    - label: 'Location pages'
+  - label: 'Location pages'
       input: 'Create pages for plumbing services in 100 cities'
       output: 'Template with unique city-specific content (local stats, landmarks, regulations), schema for LocalBusiness, internal links to service pages, canonical tags'
 ---

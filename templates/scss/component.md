@@ -10,25 +10,25 @@ Shows proper `@use` imports, `var()` with fallbacks, and design token usage.
 @use '../abstracts/mixins' as *;
 
 .component {
-    display: block;
-    padding: $spacing-md;
-    color: var(--color-text, $color-text);
+  display: block;
+  padding: $spacing-md;
+  color: var(--color-text, $color-text);
 
-    &__element {
-        font-size: $font-size-md;
-    }
+  &__element {
+    font-size: $font-size-md;
+  }
 
-    &--modifier {
-        color: var(--color-primary, $color-primary);
-    }
+  &--modifier {
+    color: var(--color-primary, $color-primary);
+  }
 
-    &:hover {
-        opacity: 0.9;
-    }
+  &:hover {
+    opacity: 0.9;
+  }
 
-    @include respond-to($breakpoint-md) {
-        padding: $spacing-lg;
-    }
+  @include respond-to($breakpoint-md) {
+    padding: $spacing-lg;
+  }
 }
 ```
 

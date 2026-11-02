@@ -4,10 +4,10 @@
 import { renderHook } from '@testing-library/react';
 
 describe('useExample', () => {
-    it('returns expected state', () => {
-        const { result } = renderHook(() => useExample());
+  it('returns expected state', () => {
+    const { result } = renderHook(() => useExample());
 
-        // assertions
-    });
+    // assertions
+  });
 });
 ```

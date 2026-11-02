@@ -105,13 +105,13 @@ bare name alone failed with `ENOENT` even though the CLI was installed and worki
 
 ```json
 {
-    "agentId": "copilot",
-    "project": "/path/to/project",
-    "task": "Fix the login redirect",
-    "handoff": "# Handoff ...",
-    "command": "\"<host-agent-exe>\" --task \"{task}\" --project \"{project}\"",
-    "timeoutMs": 600000,
-    "executionMode": "process"
+  "agentId": "copilot",
+  "project": "/path/to/project",
+  "task": "Fix the login redirect",
+  "handoff": "# Handoff ...",
+  "command": "\"<host-agent-exe>\" --task \"{task}\" --project \"{project}\"",
+  "timeoutMs": 600000,
+  "executionMode": "process"
 }
 ```
 
@@ -122,22 +122,22 @@ exit code is normalized, and the failure is classified.
 
 ```json
 {
-    "adapterContractVersion": 1,
-    "adapterId": "copilot",
-    "agentId": "copilot",
-    "executionMode": "process",
-    "status": "PASS | FAIL | TIMEOUT | CANCELLED | HANDOFF | UNAVAILABLE",
-    "success": true,
-    "exitCode": 0,
-    "signal": null,
-    "timedOut": false,
-    "cancelled": false,
-    "durationMs": 1234,
-    "stdout": "...",
-    "stderr": "...",
-    "command": "rendered host command or null for handoff",
-    "errorClass": null,
-    "error": null
+  "adapterContractVersion": 1,
+  "adapterId": "copilot",
+  "agentId": "copilot",
+  "executionMode": "process",
+  "status": "PASS | FAIL | TIMEOUT | CANCELLED | HANDOFF | UNAVAILABLE",
+  "success": true,
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "cancelled": false,
+  "durationMs": 1234,
+  "stdout": "...",
+  "stderr": "...",
+  "command": "rendered host command or null for handoff",
+  "errorClass": null,
+  "error": null
 }
 ```
 
@@ -221,12 +221,12 @@ Cline is an IDE host agent, so its default mode is `handoff`: FAIF prepares the 
 ```js
 // scripts/agent-adapter-cline.js (excerpt)
 module.exports = contract.createProcessCommandAdapter({
-    adapterId: 'cline',
-    agentId: 'cline',
-    executionMode: 'handoff',
-    executionModes: ['handoff', 'process'],
-    command: (input) => input.command || null,
-    detection: { detectorId: 'executable:cline', executableCandidates: ['cline'] },
+  adapterId: 'cline',
+  agentId: 'cline',
+  executionMode: 'handoff',
+  executionModes: ['handoff', 'process'],
+  command: (input) => input.command || null,
+  detection: { detectorId: 'executable:cline', executableCandidates: ['cline'] },
 });
 ```
 
@@ -238,11 +238,11 @@ the CLI path through the same shell-free contract.
 ```js
 // scripts/agent-adapter-copilot.js (excerpt)
 module.exports = contract.createProcessCommandAdapter({
-    adapterId: 'copilot',
-    agentId: 'copilot',
-    executionMode: 'process',
-    command: (input, deps) =>
-        input.command || (deps.env || process.env).FAIF_HOST_AGENT_COMMAND || null,
+  adapterId: 'copilot',
+  agentId: 'copilot',
+  executionMode: 'process',
+  command: (input, deps) =>
+    input.command || (deps.env || process.env).FAIF_HOST_AGENT_COMMAND || null,
 });
 ```
 

@@ -14,11 +14,11 @@ Component/
 
 ```tsx
 type ComponentProps = {
-    // explicit props
+  // explicit props
 };
 
 export function Component({}: ComponentProps) {
-    return <section>{/* implementation */}</section>;
+  return <section>{/* implementation */}</section>;
 }
 ```
 

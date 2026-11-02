@@ -1,12 +1,12 @@
 export function throttle<T extends (...args: never[]) => void>(callback: T, delay: number) {
-    let last = 0;
+  let last = 0;
 
-    return (...args: Parameters<T>) => {
-        const now = Date.now();
+  return (...args: Parameters<T>) => {
+    const now = Date.now();
 
-        if (now - last >= delay) {
-            last = now;
-            callback(...args);
-        }
-    };
+    if (now - last >= delay) {
+      last = now;
+      callback(...args);
+    }
+  };
 }

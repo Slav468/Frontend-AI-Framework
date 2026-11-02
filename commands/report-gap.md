@@ -12,17 +12,17 @@
 
 1. Спросите себя: задача была выполнена **без** подходящего скилла/правила? Если да — запишите пробел:
 
-    ```bash
-    npm run report-gap
-    ```
+   ```bash
+   npm run report-gap
+   ```
 
-    Неинтерактивно (в хосте или в репозитории FAIF):
+   Неинтерактивно (в хосте или в репозитории FAIF):
 
-    ```bash
-    report-gap --add "<задача>" "<чего не хватало>" "<контекст>" "<ожидание>"
-    ```
+   ```bash
+   report-gap --add "<задача>" "<чего не хватало>" "<контекст>" "<ожидание>"
+   ```
 
-    Дополнительные флаги хост-режима: `--type=gap|lesson|incident`, `--component=..`, `--severity=low|medium|high|critical`, `--impact=..`, `--source=..`.
+   Дополнительные флаги хост-режима: `--type=gap|lesson|incident`, `--component=..`, `--severity=low|medium|high|critical`, `--impact=..`, `--source=..`.
 
 2. Поля записи (JSON-схема хост-сторы): **id** (`GAP-YYYYMMDD-NNN`), **createdAt**, **source**, **project**, **type**, **severity**, **component**, **problem** (задача),
    **evidence** (чего не хватало + контекст), **impact**, **proposedResolution** (ожидание), **status**.
@@ -33,10 +33,10 @@
 
 5. Экспорт в фреймворк (human-in-the-loop: автоматически фреймворк не меняется):
 
-    ```bash
-    faif feedback export
-    # или: node <adapter>/runtime/scripts/feedback-command.js export
-    ```
+   ```bash
+   faif feedback export
+   # или: node <adapter>/runtime/scripts/feedback-command.js export
+   ```
 
 Экспорт идемпотентен по id. Цель (`feedback/inbox/`) берётся из `FAIF_HOME` или из `.faif/config/feedback.json` (записывает установщик). Без настроенной цели — статус
 `DEFERRED`, записи остаются локально, повторный экспорт возможен позже.

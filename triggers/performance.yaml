@@ -1,45 +1,45 @@
 name: performance
 match:
-    paths:
-        - '**/*.tsx'
-        - '**/*.{ts,js}'
-    keywords:
-        - 'оптимизац'
-        - 'производительн'
-        - 'тормоз'
-        - 'скорост'
-        - 'быстрод'
-        - 'плавно'
-        - 'рендерер'
-        - 'fps'
-        - 'память'
-        - 'утечка'
-        - 'габарит'
-        - 'загрузк'
+  paths:
+    - '**/*.tsx'
+    - '**/*.{ts,js}'
+  keywords:
+    - 'оптимизац'
+    - 'производительн'
+    - 'тормоз'
+    - 'скорост'
+    - 'быстрод'
+    - 'плавно'
+    - 'рендерер'
+    - 'fps'
+    - 'память'
+    - 'утечка'
+    - 'габарит'
+    - 'загрузк'
 include:
-    persona:
-        - performance-engineer
-    rules:
-        - frontend/performance.md
-    skills:
-        - performance/measurement
-        - performance/resource-optimization
-        - performance/instrumentation
-        - performance/profiling
-        - optimization/performance-audit
-        - optimization/core-web-vitals
-        - optimization/cache-optimization
-        - optimization/bundle-analysis
-        - optimization/code-splitting
-        - optimization/lazy-loading
-        - optimization/font-optimization
-        - optimization/images
-        - optimization/render-optimization
-        - optimization/network-optimization
-        - optimization/dependency-optimization
-        - optimization/lighthouse
-    standards:
-        - performance/performance
-    playbooks:
-        - pwa
-        - offline-mode
+  persona:
+    - performance-engineer
+  rules:
+    - frontend/performance.md
+  skills:
+    - performance/measurement
+    - performance/resource-optimization
+    - performance/instrumentation
+    - performance/profiling
+    - optimization/performance-audit
+    - optimization/core-web-vitals
+    - optimization/cache-optimization
+    - optimization/bundle-analysis
+    - optimization/code-splitting
+    - optimization/lazy-loading
+    - optimization/font-optimization
+    - optimization/images
+    - optimization/render-optimization
+    - optimization/network-optimization
+    - optimization/dependency-optimization
+    - optimization/lighthouse
+  standards:
+    - performance/performance
+  playbooks:
+    - pwa
+    - offline-mode

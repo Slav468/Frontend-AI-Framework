@@ -1,11 +1,11 @@
 ---
 name: TypeScript Testing
 description:
-    Type-safe testing in TypeScript — typed fixtures and mock factories, type-level tests with Expect/IsExact, async rejection assertions,
-    ts-expect-error negative cases.
+  Type-safe testing in TypeScript — typed fixtures and mock factories, type-level tests with Expect/IsExact, async rejection assertions,
+  ts-expect-error negative cases.
 tags:
-    - typescript
-    - testing
+  - typescript
+  - testing
 tier: extended
 ---
 
@@ -35,9 +35,9 @@ that fail the build when they stop failing.
 ```typescript
 // ✅ Compiler verifies the fixture against the real contract
 const mockUser: User = {
-    id: '1',
-    name: 'Alice',
-    email: 'alice@example.com',
+  id: '1',
+  name: 'Alice',
+  email: 'alice@example.com',
 } as const;
 
 // ❌ Contract not checked — tests a shape the app never receives

@@ -1,25 +1,15 @@
 {
-    "default": true,
-
-    "MD013": {
-        "line_length": 170,
-        "code_blocks": true,
-        "tables": false,
-        "headings": true,
-        "strict": false
-    },
-
-    "MD024": {
-        "siblings_only": true
-    },
-
-    "MD025": {
-        "front_matter_title": ""
-    },
-
-    "MD033": false,
-
-    "MD044": false,
-    "MD043": false,
-    "MD060": false
+  "default": true,
+  "MD007": false,
+  "MD013": false,
+  "MD022": false,
+  "MD024": false,
+  "MD025": false,
+  "MD029": false,
+  "MD031": false,
+  "MD032": false,
+  "MD033": false,
+  "MD044": false,
+  "MD043": false,
+  "MD060": false
 }

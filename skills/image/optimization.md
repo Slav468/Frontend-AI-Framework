@@ -3,17 +3,17 @@ name: Image Optimization
 description: Optimizing images for frontend performance — proper formats, sizing, lazy loading, and delivery strategies. Reduces page weight and improves LCP (Largest Contentful Paint) without sacrificing visual quality.
 tier: core
 tags:
-    - image
-    - performance
-    - optimization
-    - assets
+  - image
+  - performance
+  - optimization
+  - assets
 category: performance
 composes: [rules/*/performance.yml]
 requires: [rules/*/a11y.yml]
 anti-patterns:
-    - 'Do NOT use unoptimized high-resolution images on the web.'
-    - 'Do NOT serve SVG as PNG or vice versa without conversion.'
-    - 'Do NOT ignore responsive image requirements (srcset, sizes).'
+  - 'Do NOT use unoptimized high-resolution images on the web.'
+  - 'Do NOT serve SVG as PNG or vice versa without conversion.'
+  - 'Do NOT ignore responsive image requirements (srcset, sizes).'
 ---
 
 # Image Optimization
@@ -47,10 +47,10 @@ This skill covers format selection, sizing, responsive images, and delivery stra
 
 ```html
 <img
-    srcset="photo-320.webp 320w, photo-640.webp 640w, photo-1024.webp 1024w"
-    sizes="(max-width: 799px) 100vw, (max-width: 1199px) 50vw, 33vw"
-    src="photo-640.webp"
-    alt="Description"
+  srcset="photo-320.webp 320w, photo-640.webp 640w, photo-1024.webp 1024w"
+  sizes="(max-width: 799px) 100vw, (max-width: 1199px) 50vw, 33vw"
+  src="photo-640.webp"
+  alt="Description"
 />
 ```
 
@@ -58,11 +58,11 @@ This skill covers format selection, sizing, responsive images, and delivery stra
 
 ```html
 <img
-    src="image.webp"
-    loading="lazy"
-    alt="Description"
-    width="800"
-    height="600"
+  src="image.webp"
+  loading="lazy"
+  alt="Description"
+  width="800"
+  height="600"
 />
 ```
 

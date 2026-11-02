@@ -6,10 +6,10 @@ priority: high
 confidence: high
 status: active
 tags:
-    - lesson
-    - dev-notes
-    - git
-    - tooling
+  - lesson
+  - dev-notes
+  - git
+  - tooling
 ---
 
 # A commit tool that commits the index is not a commit tool

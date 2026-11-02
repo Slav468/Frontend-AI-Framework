@@ -3,8 +3,8 @@ name: JSX Security
 description: Writing secure JSX/TSX — sanitized dangerouslySetInnerHTML, URL validation for links and images, form and credential hygiene in React apps.
 tier: extended
 tags:
-    - react
-    - security
+  - react
+  - security
 ---
 
 # JSX Security
@@ -30,18 +30,18 @@ validated at its call site, and nothing sensitive ships in the bundle.
 ```tsx
 // ✅ Sanitized at the call site
 function SafeHtml({ content }: { content: string }) {
-    return (
-        <div
-            dangerouslySetInnerHTML={{
-                __html: DOMPurify.sanitize(content),
-            }}
-        />
-    );
+  return (
+    <div
+      dangerouslySetInnerHTML={{
+        __html: DOMPurify.sanitize(content),
+      }}
+    />
+  );
 }
 
 // ❌ Raw user content — stored XSS
 function UnsafeHtml({ content }: { content: string }) {
-    return <div dangerouslySetInnerHTML={{ __html: content }} />;
+  return <div dangerouslySetInnerHTML={{ __html: content }} />;
 }
 ```
 
@@ -55,12 +55,12 @@ function UnsafeHtml({ content }: { content: string }) {
 
 ```tsx
 const safeHref = useMemo(() => {
-    try {
-        const url = new URL(href, window.location.origin);
-        return ['http:', 'https:'].includes(url.protocol) ? url.toString() : null;
-    } catch {
-        return null;
-    }
+  try {
+    const url = new URL(href, window.location.origin);
+    return ['http:', 'https:'].includes(url.protocol) ? url.toString() : null;
+  } catch {
+    return null;
+  }
 }, [href]);
 ```
 

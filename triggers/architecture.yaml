@@ -1,102 +1,102 @@
 name: architecture
 match:
-    paths:
-        - '**/features/**/*'
-        - '**/modules/**/*'
-    keywords:
-        - 'понятно'
-        - 'наверное'
-        - 'скорее всего'
-        - 'возможно'
-        - 'непонятно'
-        - 'важное'
-        - 'срочно'
-        - 'быстро'
-        - 'медленно'
-        - 'главное'
-        - 'главные моменты'
-        - 'суть'
-        - 'решение'
-        - 'решения'
-        - 'выбор'
-        - 'опция'
-        - 'вариант'
-        - 'альтернатива'
-        - 'уточнение'
-        - 'точнее'
-        - 'точнее всего'
-        - 'кратко'
-        - 'подробнее'
-        - 'пример'
-        - 'примеры'
-        - 'случай'
-        - 'случаи'
-        - 'контекст'
-        - 'фреймворк'
-        - 'библиотека'
-        - 'версия'
-        - 'обновление'
-        - 'деплой'
-        - 'выкладка'
-        - 'откат'
-        - 'ошибка'
-        - 'исправление'
-        - 'баг'
-        - 'баги'
-        - 'ошибка'
-        - 'исправление'
-        - 'тест'
-        - 'тестирование'
-        - 'проверка'
-        - 'результат'
-        - 'результаты'
-        - 'успех'
-        - 'провал'
-        - 'достижение'
-        - 'цель'
-        - 'задача'
-        - 'задачи'
-        - 'шаг'
-        - 'шаги'
-        - 'фаза'
-        - 'фазы'
-        - 'этап'
-        - 'этапы'
-        - 'материал'
-        - 'материалы'
-        - 'источник'
-        - 'источники'
-        - 'architecture'
-        - 'refactor'
-        - 'module'
-        - 'structure'
-        - 'coupling'
-        - 'migration'
-        - 'technical debt'
-        - 'split'
-        - 'extract'
-        - 'feature flag'
+  paths:
+    - '**/features/**/*'
+    - '**/modules/**/*'
+  keywords:
+    - 'понятно'
+    - 'наверное'
+    - 'скорее всего'
+    - 'возможно'
+    - 'непонятно'
+    - 'важное'
+    - 'срочно'
+    - 'быстро'
+    - 'медленно'
+    - 'главное'
+    - 'главные моменты'
+    - 'суть'
+    - 'решение'
+    - 'решения'
+    - 'выбор'
+    - 'опция'
+    - 'вариант'
+    - 'альтернатива'
+    - 'уточнение'
+    - 'точнее'
+    - 'точнее всего'
+    - 'кратко'
+    - 'подробнее'
+    - 'пример'
+    - 'примеры'
+    - 'случай'
+    - 'случаи'
+    - 'контекст'
+    - 'фреймворк'
+    - 'библиотека'
+    - 'версия'
+    - 'обновление'
+    - 'деплой'
+    - 'выкладка'
+    - 'откат'
+    - 'ошибка'
+    - 'исправление'
+    - 'баг'
+    - 'баги'
+    - 'ошибка'
+    - 'исправление'
+    - 'тест'
+    - 'тестирование'
+    - 'проверка'
+    - 'результат'
+    - 'результаты'
+    - 'успех'
+    - 'провал'
+    - 'достижение'
+    - 'цель'
+    - 'задача'
+    - 'задачи'
+    - 'шаг'
+    - 'шаги'
+    - 'фаза'
+    - 'фазы'
+    - 'этап'
+    - 'этапы'
+    - 'материал'
+    - 'материалы'
+    - 'источник'
+    - 'источники'
+    - 'architecture'
+    - 'refactor'
+    - 'module'
+    - 'structure'
+    - 'coupling'
+    - 'migration'
+    - 'technical debt'
+    - 'split'
+    - 'extract'
+    - 'feature flag'
 include:
-    rules:
-        - architecture/architecture.md
-        - architecture/modularity.md
-        - architecture/refactoring.md
-    skills:
-        - architecture/create-feature
-        - architecture/split-feature
-        - architecture/extract-module
-        - architecture/reduce-coupling
-        - architecture/migration-plan
-        - architecture/technical-debt
-        - architecture/dependency-upgrade
-        - architecture/folder-structure-review
-        - architecture/scalability-review
-        - architecture/shared-code-review
-        - architecture/split-component
-    standards:
-        - architecture/architecture
-    persona:
-        - frontend-architect
-        - planner
-    playbooks:
-        - feature-flags
+  rules:
+    - architecture/architecture.md
+    - architecture/modularity.md
+    - architecture/refactoring.md
+  skills:
+    - architecture/create-feature
+    - architecture/split-feature
+    - architecture/extract-module
+    - architecture/reduce-coupling
+    - architecture/migration-plan
+    - architecture/technical-debt
+    - architecture/dependency-upgrade
+    - architecture/folder-structure-review
+    - architecture/scalability-review
+    - architecture/shared-code-review
+    - architecture/split-component
+  standards:
+    - architecture/architecture
+  persona:
+    - frontend-architect
+    - planner
+  playbooks:
+    - feature-flags

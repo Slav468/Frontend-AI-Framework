@@ -9,12 +9,12 @@
 // deterministic provider without a provider-name branch in core.
 const contract = require('./agent-readiness-contract');
 const genericProvider =
-    require('./agent-readiness-provider-generic').createGenericReadinessProvider({
-        readinessId: 'agent-readiness',
-        agentId: '*',
-        description:
-            'Generic readiness: detection, adapter, host-owned command, configuration, authentication and policy',
-    });
+  require('./agent-readiness-provider-generic').createGenericReadinessProvider({
+    readinessId: 'agent-readiness',
+    agentId: '*',
+    description:
+      'Generic readiness: detection, adapter, host-owned command, configuration, authentication and policy',
+  });
 
 const clineProvider = require('./agent-readiness-provider-cline');
 const copilotProvider = require('./agent-readiness-provider-copilot');
@@ -24,46 +24,46 @@ const geminiProvider = require('./agent-readiness-provider-gemini');
 const cursorProvider = require('./agent-readiness-provider-cursor');
 
 const BUILTIN_READINESS_IDS = Object.freeze([
-    'agent-readiness',
-    'cline-readiness',
-    'copilot-readiness',
-    'codex-readiness',
-    'claude-readiness',
-    'gemini-readiness',
-    'cursor-readiness',
+  'agent-readiness',
+  'cline-readiness',
+  'copilot-readiness',
+  'codex-readiness',
+  'claude-readiness',
+  'gemini-readiness',
+  'cursor-readiness',
 ]);
 
 function builtinProviders() {
-    return [
-        genericProvider,
-        clineProvider,
-        copilotProvider,
-        codexProvider,
-        claudeProvider,
-        geminiProvider,
-        cursorProvider,
-    ];
+  return [
+    genericProvider,
+    clineProvider,
+    copilotProvider,
+    codexProvider,
+    claudeProvider,
+    geminiProvider,
+    cursorProvider,
+  ];
 }
 
 function createRegistry(extraProviders = []) {
-    return contract.createReadinessRegistry([...builtinProviders(), ...extraProviders]);
+  return contract.createReadinessRegistry([...builtinProviders(), ...extraProviders]);
 }
 
 function resolveForDescriptor(descriptor) {
-    return createRegistry().forDescriptor(descriptor);
+  return createRegistry().forDescriptor(descriptor);
 }
 
 module.exports = { BUILTIN_READINESS_IDS, builtinProviders, createRegistry, resolveForDescriptor };
 
 if (require.main === module) {
-    console.log(
-        JSON.stringify(
-            {
-                readinessContractVersion: contract.READINESS_CONTRACT_VERSION,
-                providers: createRegistry().list(),
-            },
-            null,
-            2,
-        ),
-    );
+  console.log(
+    JSON.stringify(
+      {
+        readinessContractVersion: contract.READINESS_CONTRACT_VERSION,
+        providers: createRegistry().list(),
+      },
+      null,
+      2,
+    ),
+  );
 }

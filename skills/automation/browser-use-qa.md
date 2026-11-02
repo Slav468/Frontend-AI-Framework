@@ -6,25 +6,25 @@ source: browser-use/browser-use
 license: unknown - verify
 modified: 2026-10-31
 tags:
-    - qa
-    - testing
-    - browser
-    - browser-use
-    - e2e
-    - quality
+  - qa
+  - testing
+  - browser
+  - browser-use
+  - e2e
+  - quality
 category: automation
 allowed-tools: [browser-use, cline]
 composes: [rules/*/testing.yml]
 requires: [rules/*/general.yml]
 globs:
-    - '**/*.{ts,tsx,test.ts,test.tsx,e2e.ts,e2e.tsx}'
+  - '**/*.{ts,tsx,test.ts,test.tsx,e2e.ts,e2e.tsx}'
 alwaysApply: false
 anti-patterns:
-    - 'Do NOT QA without a reachable target — confirm the URL or local server responds first.'
-    - 'Do NOT return a verdict without evidence — every score must be backed by observed behavior.'
-    - 'Do NOT leave tunnels, cloud browsers, or local browsers running after QA is complete.'
+  - 'Do NOT QA without a reachable target — confirm the URL or local server responds first.'
+  - 'Do NOT return a verdict without evidence — every score must be backed by observed behavior.'
+  - 'Do NOT leave tunnels, cloud browsers, or local browsers running after QA is complete.'
 examples:
-    - label: 'QA a checkout flow'
+  - label: 'QA a checkout flow'
       input: 'https://example-store.com — test the checkout flow'
       output: 'Score: 4/5 — checkout works, minor issue with mobile keyboard on payment step'
 ---

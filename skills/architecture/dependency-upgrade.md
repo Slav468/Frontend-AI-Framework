@@ -3,8 +3,8 @@ name: Dependency Upgrade
 description: Upgrade dependencies in groups with peer-conflict triage — never blind latest, never force-masked resolution.
 tier: core
 tags:
-    - dependencies
-    - workflow
+  - dependencies
+  - workflow
 ---
 
 # Dependency Upgrade
@@ -35,11 +35,13 @@ sequence that applies them.
    framework, types), `npm run validate`-scoped checks after each group —
    never a single blind `latest` sweep across the manifest.
 3. **Triage a peer conflict, don't force it.** When `ERESOLVE` hits:
-    - read the conflicting peer range (e.g. `typescript-eslint` wants
-      `typescript` 4.8–6.x while 7.x is installed);
-    - fork: wait for a compatible release / temporarily pin the blocker /
-      conscious `--legacy-peer-deps` with the cause recorded.
-    - `--legacy-peer-deps` without a recorded reason is masking, not fixing.
+
+- read the conflicting peer range (e.g. `typescript-eslint` wants
+  `typescript` 4.8–6.x while 7.x is installed);
+- fork: wait for a compatible release / temporarily pin the blocker /
+  conscious `--legacy-peer-deps` with the cause recorded.
+- `--legacy-peer-deps` without a recorded reason is masking, not fixing.
+
 4. **Record the decision.** Held-back version + blocker + reason go to
    `context/decisions.md` (or the host version-policy line) per
    `policies/dependencies/version-policy.md` — an undocumented pin reads as

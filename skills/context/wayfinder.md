@@ -3,22 +3,22 @@ name: Wayfinder
 description: Helps navigate an unfamiliar codebase or project structure. Identifies entry points, key modules, and conventions so the AI agent can quickly understand where to make changes.
 tier: extended
 tags:
-    - navigation
-    - code-exploration
-    - unfamiliar-codebase
+  - navigation
+  - code-exploration
+  - unfamiliar-codebase
 category: context
 allowed-tools: [browser-use, cline]
 composes: [rules/*/general.yml]
 requires: [rules/*/markdown.yml]
 globs:
-    - '**/*.{ts,tsx,js,json,md}'
+  - '**/*.{ts,tsx,js,json,md}'
 alwaysApply: false
 anti-patterns:
-    - 'Do NOT guess file locations — explore systematically from entry points.'
-    - 'Do NOT skip convention documentation — undocumented patterns cause inconsistency.'
-    - 'Do NOT assume project structure — every codebase organizes differently.'
+  - 'Do NOT guess file locations — explore systematically from entry points.'
+  - 'Do NOT skip convention documentation — undocumented patterns cause inconsistency.'
+  - 'Do NOT assume project structure — every codebase organizes differently.'
 examples:
-    - label: 'Explore new React TypeScript project'
+  - label: 'Explore new React TypeScript project'
       input: 'Unfamiliar React project with TypeScript'
       output: 'Map: src/components/, src/hooks/, src/lib/, src/types/, App Router structure, component patterns'
 ---

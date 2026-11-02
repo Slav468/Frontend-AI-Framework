@@ -10,14 +10,14 @@ categories: [automation, agent-work, backend]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-    - '**/*.{ts,tsx,jsx,js,json,md}'
+  - '**/*.{ts,tsx,jsx,js,json,md}'
 alwaysApply: false
 anti-patterns:
-    - 'Do NOT expose raw database access — wrap with business logic and validation.'
-    - 'Do NOT skip input validation — agents can send malformed requests.'
-    - "Do NOT omit tool descriptions — they're the agent's documentation."
+  - 'Do NOT expose raw database access — wrap with business logic and validation.'
+  - 'Do NOT skip input validation — agents can send malformed requests.'
+  - "Do NOT omit tool descriptions — they're the agent's documentation."
 examples:
-    - label: 'Build MCP server for internal API'
+  - label: 'Build MCP server for internal API'
       input: 'REST API with users, orders, products endpoints'
       output: 'MCP server with tools: get_user, create_order, list_products, each with JSON Schema validation'
 ---
@@ -69,61 +69,61 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 
 const server = new Server(
-    { name: 'my-mcp-server', version: '1.0.0' },
-    { capabilities: { tools: {}, resources: {}, prompts: {} } },
+  { name: 'my-mcp-server', version: '1.0.0' },
+  { capabilities: { tools: {}, resources: {}, prompts: {} } },
 );
 
 // Tool definitions
 server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: [
-        {
-            name: 'get_user',
-            description: 'Retrieve user by ID',
-            inputSchema: {
-                type: 'object',
-                properties: { userId: { type: 'string', format: 'uuid' } },
-                required: ['userId'],
+  tools: [
+    {
+      name: 'get_user',
+      description: 'Retrieve user by ID',
+      inputSchema: {
+        type: 'object',
+        properties: { userId: { type: 'string', format: 'uuid' } },
+        required: ['userId'],
+      },
+    },
+    {
+      name: 'create_order',
+      description: 'Create a new order',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          userId: { type: 'string' },
+          items: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                productId: { type: 'string' },
+                qty: { type: 'number' },
+              },
             },
+          },
         },
-        {
-            name: 'create_order',
-            description: 'Create a new order',
-            inputSchema: {
-                type: 'object',
-                properties: {
-                    userId: { type: 'string' },
-                    items: {
-                        type: 'array',
-                        items: {
-                            type: 'object',
-                            properties: {
-                                productId: { type: 'string' },
-                                qty: { type: 'number' },
-                            },
-                        },
-                    },
-                },
-                required: ['userId', 'items'],
-            },
-        },
-    ],
+        required: ['userId', 'items'],
+      },
+    },
+  ],
 }));
 
 // Tool handlers
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
-    switch (request.params.name) {
-        case 'get_user':
-            return await handleGetUser(request.params.arguments);
-        case 'create_order':
-            return await handleCreateOrder(request.params.arguments);
-        default:
-            throw new Error(`Unknown tool: ${request.params.name}`);
-    }
+  switch (request.params.name) {
+    case 'get_user':
+      return await handleGetUser(request.params.arguments);
+    case 'create_order':
+      return await handleCreateOrder(request.params.arguments);
+    default:
+      throw new Error(`Unknown tool: ${request.params.name}`);
+  }
 });
 
 async function handleGetUser(args: { userId: string }) {
-    const user = await internalApi.getUser(args.userId);
-    return { content: [{ type: 'text', text: JSON.stringify(user, null, 2) }] };
+  const user = await internalApi.getUser(args.userId);
+  return { content: [{ type: 'text', text: JSON.stringify(user, null, 2) }] };
 }
 
 const transport = new StdioServerTransport();

@@ -1,26 +1,26 @@
 {
-    "schemaVersion": 1,
-    "id": "GAP-20261012-001",
-    "createdAt": "2026-10-12T10:35:54.623Z",
-    "source": "provided by user",
-    "project": "YoutubeClone",
-    "type": "gap",
-    "severity": "medium",
-    "component": "personas",
-    "problem": "Нет встроенного менторского режима: пошаговая разработка с объяснением каждого шага",
-    "evidence": "Отсутствует явная команда и workflow для активации persona frontend-mentor в teaching-режиме: персона frontend-mentor.md есть, но входа /mentor и пошагового цикла (объяснить - выполнить - верифицировать - подтвердить у пользователя) нет; есть только автотриггер на debugging — Запрос пользователя: нужен ментор для разработки YouTube-клона, объясняет каждый шаг что/зачем/где/как работает; вынужденно создан project-owned файл .cline/commands/mentor.md вручную, он не входит в состав фреймворка и не обновляется вместе с ним",
-    "impact": "Обучающий режим вне стандарта: каждый хост изобретает свою команду вручную, она расходится между проектами и не апгрейдится вместе с фреймворком",
-    "proposedResolution": "Фреймворк поставляет /mentor command и teaching-workflow для frontend-mentor, trigger на запросы типа ментор/объясни/пошагово, чекпоинт task-state.md обновляется после каждого шага",
-    "status": "resolved",
-    "resolution": "Менторский режим: /mentor + teaching-workflow + триггер behavior (ментор/объясни/пошагово) + вход в frontend-mentor",
-    "resolvedAt": "2026-10-14T08:48:24.507Z",
-    "resolvedBy": {
-        "files": [
-            "commands/mentor.md",
-            "workflows/development/teaching.md",
-            "triggers/behavior.yaml",
-            "triggers/INDEX.md",
-            "personas/frontend-mentor.md"
-        ]
-    }
+  "schemaVersion": 1,
+  "id": "GAP-20261012-001",
+  "createdAt": "2026-10-12T10:35:54.623Z",
+  "source": "provided by user",
+  "project": "YoutubeClone",
+  "type": "gap",
+  "severity": "medium",
+  "component": "personas",
+  "problem": "Нет встроенного менторского режима: пошаговая разработка с объяснением каждого шага",
+  "evidence": "Отсутствует явная команда и workflow для активации persona frontend-mentor в teaching-режиме: персона frontend-mentor.md есть, но входа /mentor и пошагового цикла (объяснить - выполнить - верифицировать - подтвердить у пользователя) нет; есть только автотриггер на debugging — Запрос пользователя: нужен ментор для разработки YouTube-клона, объясняет каждый шаг что/зачем/где/как работает; вынужденно создан project-owned файл .cline/commands/mentor.md вручную, он не входит в состав фреймворка и не обновляется вместе с ним",
+  "impact": "Обучающий режим вне стандарта: каждый хост изобретает свою команду вручную, она расходится между проектами и не апгрейдится вместе с фреймворком",
+  "proposedResolution": "Фреймворк поставляет /mentor command и teaching-workflow для frontend-mentor, trigger на запросы типа ментор/объясни/пошагово, чекпоинт task-state.md обновляется после каждого шага",
+  "status": "resolved",
+  "resolution": "Менторский режим: /mentor + teaching-workflow + триггер behavior (ментор/объясни/пошагово) + вход в frontend-mentor",
+  "resolvedAt": "2026-10-14T08:48:24.507Z",
+  "resolvedBy": {
+    "files": [
+      "commands/mentor.md",
+      "workflows/development/teaching.md",
+      "triggers/behavior.yaml",
+      "triggers/INDEX.md",
+      "personas/frontend-mentor.md"
+    ]
+  }
 }

@@ -3,20 +3,20 @@ name: Supabase Postgres Best Practices
 description: Follows best practices for using Supabase Postgres — Row Level Security policies, migrations, branching workflow, and connection pooling. Ensures secure and scalable database access for frontend applications.
 tier: extended
 tags:
-    - supabase
-    - postgres
-    - database
-    - best-practices
+  - supabase
+  - postgres
+  - database
+  - best-practices
 category: api
 allowed-tools: [browser-use, cline]
 composes: [rules/*/api.yml]
 requires: [rules/*/general.yml]
 anti-patterns:
-    - Do NOT disable Row Level Security in production — open tables leak every tenant's data
-    - Do NOT expose the Supabase service_role/anon key in client code or client-visible environment variables
-    - Do NOT apply schema changes directly — every change must live in a migration file
-    - Do NOT open per-request database connections — always route through pooled connections in production
-    - Do NOT write RLS policies that match-all (`true`) — policies must scope rows to the requesting tenant
+  - Do NOT disable Row Level Security in production — open tables leak every tenant's data
+  - Do NOT expose the Supabase service_role/anon key in client code or client-visible environment variables
+  - Do NOT apply schema changes directly — every change must live in a migration file
+  - Do NOT open per-request database connections — always route through pooled connections in production
+  - Do NOT write RLS policies that match-all (`true`) — policies must scope rows to the requesting tenant
 ---
 
 # Supabase Postgres Best Practices

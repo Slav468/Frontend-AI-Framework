@@ -6,7 +6,7 @@ priority: critical
 confidence: high
 status: active
 tags:
-    - constraints
+  - constraints
 ---
 
 # Project Constraints

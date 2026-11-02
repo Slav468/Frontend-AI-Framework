@@ -1,10 +1,10 @@
 ---
 name: Responsive Layout
 description:
-    Modern adaptive layouts — container queries, fluid typography with clamp(), CSS Grid auto-fit, mobile-first breakpoint layering — instead of
-    fixed-width media query piles.
+  Modern adaptive layouts — container queries, fluid typography with clamp(), CSS Grid auto-fit, mobile-first breakpoint layering — instead of
+  fixed-width media query piles.
 tags:
-    - scss
+  - scss
 tier: extended
 ---
 
@@ -35,15 +35,15 @@ components, and no horizontal scroll at any width.
 
 ```scss
 .card-wrapper {
-    container-type: inline-size;
+  container-type: inline-size;
 }
 
 .card {
-    display: grid;
+  display: grid;
 
-    @container (min-width: 30rem) {
-        grid-template-columns: 12rem 1fr;
-    }
+  @container (min-width: 30rem) {
+    grid-template-columns: 12rem 1fr;
+  }
 }
 ```
 

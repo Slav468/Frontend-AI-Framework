@@ -1,20 +1,20 @@
 {
-    "schemaVersion": 1,
-    "id": "LES-20261013-001",
-    "createdAt": "2026-10-13T15:04:39.414Z",
-    "source": "mentor-session",
-    "project": "YoutubeClone",
-    "type": "lesson",
-    "severity": "medium",
-    "component": "styling",
-    "problem": "SCSS-ошибки не ловятся lint/tsc/test",
-    "evidence": "При P1-6 и P2-3 ошибки токенов/миксинов ($color-text-tertiary, truncate и т.п.) всплывали ТОЛЬКО на npm run build, тогда как lint/tsc/test были зелёными — YoutubeClone, Next.js 16 + SCSS modules + токены; каждый раз правки *.module.scss требовали ручного билда как гейта",
-    "impact": "Разработчик уверен, что правки стилей валидны после зелёных lint/test, но билд падает позже — срыв CI/деплоя",
-    "proposedResolution": "ЦЕЛЕВОЙ СЛОЙ: ПРАВИЛО rules/styling/scss.md (не скилл, не политика). Добавить раздел: SCSS компилируется только на build — после создания/правки *.module.scss обязателен npm run build как SCSS-гейт; lint/tsc/test его не заменяют. Опц. сноска в политику verification-before-completion",
-    "status": "resolved",
-    "resolution": "Раздел Build gate: после правки *.module.scss обязателен npm run build; lint/tsc/test его не заменяют",
-    "resolvedAt": "2026-10-14T08:48:24.516Z",
-    "resolvedBy": {
-        "files": ["rules/styling/scss.md"]
-    }
+  "schemaVersion": 1,
+  "id": "LES-20261013-001",
+  "createdAt": "2026-10-13T15:04:39.414Z",
+  "source": "mentor-session",
+  "project": "YoutubeClone",
+  "type": "lesson",
+  "severity": "medium",
+  "component": "styling",
+  "problem": "SCSS-ошибки не ловятся lint/tsc/test",
+  "evidence": "При P1-6 и P2-3 ошибки токенов/миксинов ($color-text-tertiary, truncate и т.п.) всплывали ТОЛЬКО на npm run build, тогда как lint/tsc/test были зелёными — YoutubeClone, Next.js 16 + SCSS modules + токены; каждый раз правки *.module.scss требовали ручного билда как гейта",
+  "impact": "Разработчик уверен, что правки стилей валидны после зелёных lint/test, но билд падает позже — срыв CI/деплоя",
+  "proposedResolution": "ЦЕЛЕВОЙ СЛОЙ: ПРАВИЛО rules/styling/scss.md (не скилл, не политика). Добавить раздел: SCSS компилируется только на build — после создания/правки *.module.scss обязателен npm run build как SCSS-гейт; lint/tsc/test его не заменяют. Опц. сноска в политику verification-before-completion",
+  "status": "resolved",
+  "resolution": "Раздел Build gate: после правки *.module.scss обязателен npm run build; lint/tsc/test его не заменяют",
+  "resolvedAt": "2026-10-14T08:48:24.516Z",
+  "resolvedBy": {
+    "files": ["rules/styling/scss.md"]
+  }
 }

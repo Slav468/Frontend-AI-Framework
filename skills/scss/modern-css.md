@@ -33,8 +33,8 @@ reference the classic path until the target browsers support the modern one.
 
 ```css
 .button {
-    background: #0066dd; /* fallback */
-    background: oklch(50% 0.18 245); /* modern override */
+  background: #0066dd; /* fallback */
+  background: oklch(50% 0.18 245); /* modern override */
 }
 ```
 
@@ -53,10 +53,10 @@ reference the classic path until the target browsers support the modern one.
 
 ```css
 .tooltip {
-    position: fixed; /* fallback */
-    position: absolute; /* anchored fallback */
-    position-anchor: --trigger;
-    position-area: block-end span-all; /* anchored modern */
+  position: fixed; /* fallback */
+  position: absolute; /* anchored fallback */
+  position-anchor: --trigger;
+  position-area: block-end span-all; /* anchored modern */
 }
 ```
 
@@ -70,10 +70,10 @@ reference the classic path until the target browsers support the modern one.
 ```html
 <button popovertarget="menu">Menu</button>
 <div
-    id="menu"
-    popover
+  id="menu"
+  popover
 >
-    <p>Content</p>
+  <p>Content</p>
 </div>
 ```
 
@@ -86,8 +86,8 @@ reference the classic path until the target browsers support the modern one.
 
 ```css
 .progress {
-    animation: grow linear both;
-    animation-timeline: scroll(root);
+  animation: grow linear both;
+  animation-timeline: scroll(root);
 }
 ```
 

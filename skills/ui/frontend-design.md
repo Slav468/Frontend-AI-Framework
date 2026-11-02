@@ -31,11 +31,13 @@ visual distinctiveness matters.
    (b) near-black + single acid accent; (c) newspaper hairline layout — unless the
    brief genuinely calls for them.
 3. Build a short design plan BEFORE code:
-    - **Palette** — 4–6 named hex values;
-    - **Type** — 2+ roles: a characterful display face (used with restraint),
-      a complementary body face, a utility face for captions/data;
-    - **Layout** — 1-sentence concept + ASCII wireframes to compare ideas;
-    - **Signature** — the ONE unique element the page is remembered by.
+
+- **Palette** — 4–6 named hex values;
+- **Type** — 2+ roles: a characterful display face (used with restraint),
+  a complementary body face, a utility face for captions/data;
+- **Layout** — 1-sentence concept + ASCII wireframes to compare ideas;
+- **Signature** — the ONE unique element the page is remembered by.
+
 4. Review the plan against the brief: if any part reads like the generic default,
    revise it and say what/why.
 5. Build, following the plan; derive every color/type/spacing decision from it.

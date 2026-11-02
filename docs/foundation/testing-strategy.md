@@ -3,9 +3,9 @@ name: Testing Strategy
 description: Comprehensive testing strategy for the Frontend-AI-Framework, covering unit, integration, and e2e tests for both framework code and eval results
 tier: core
 tags:
-    - testing
-    - strategy
-    - quality
+  - testing
+  - strategy
+  - quality
 ---
 
 # Testing Strategy
@@ -133,19 +133,19 @@ The CI pipeline runs the full test pyramid:
 ```yaml
 # CI workflow excerpt
 jobs:
-    test:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v4
-            - name: Setup Node.js
-              uses: actions/setup-node@v4
-              with:
-                  node-version: '20'
-            - run: npm ci
-            - run: npm run manifest
-            - run: npm run validate
-            - run: npm test
-            - run: npm run health
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: npm run manifest
+      - run: npm run validate
+      - run: npm test
+      - run: npm run health
 ```
 
 ## Done-when

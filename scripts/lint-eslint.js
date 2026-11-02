@@ -15,7 +15,8 @@ try {
   if (FIX) {
     command += ' --fix';
   }
-  command += ' . --rule "eqeqeq: off"';
+  // Run ESLint using the project's config file
+  command += ' .';
 
   // Запуск с кодировкой cp866 для Windows консоли
   const result = execSync(command, { cwd: ROOT, encoding: 'utf8' });

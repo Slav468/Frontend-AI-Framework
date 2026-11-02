@@ -259,13 +259,13 @@ The agent contract spans: descriptor в†’ registry в†’ selection в†�
 - **Descriptor / source of truth:** `scripts/agent-paths.js` `AGENTS` is the canonical table (name, home, env, adapterRoot). `config/agents/<id>.config.json` provides
   runtime-effective config consumed by `config-resolver.js` and the payload (fixed 6-file set + global).
 - **Duplication of the same descriptor data (FAIF-ARCH-001, HIGH):** adapter identity is independently redeclared in at least four places:
-    1. `scripts/agent-paths.js` `AGENTS` (canonical)
-    2. `scripts/adapter-runtime.js` `DEFAULT_ROOTS` / `SPECS` / `LABELS`
-    3. `scripts/doctor.js` `ADAPTER_ROOTS` (line 28)
-    4. `scripts/test/e2e-real-agent.js` `ADAPTER_SPECS` (line 14) — the test harness keeps its **own** copy
+  1. `scripts/agent-paths.js` `AGENTS` (canonical)
+  2. `scripts/adapter-runtime.js` `DEFAULT_ROOTS` / `SPECS` / `LABELS`
+  3. `scripts/doctor.js` `ADAPTER_ROOTS` (line 28)
+  4. `scripts/test/e2e-real-agent.js` `ADAPTER_SPECS` (line 14) — the test harness keeps its **own** copy
 
-    Evidence: each defines an adapter-root/name table. Adding a 7th adapter requires editing all four plus a matching `config/agents/<id>.config.json` and an
-    `agent-detector-<id>.js` / `agent-adapter-<id>.js`. Copilot's absence from `adapters/` (FAIF-ARCH-003) shows the tables already disagree.
+  Evidence: each defines an adapter-root/name table. Adding a 7th adapter requires editing all four plus a matching `config/agents/<id>.config.json` and an
+  `agent-detector-<id>.js` / `agent-adapter-<id>.js`. Copilot's absence from `adapters/` (FAIF-ARCH-003) shows the tables already disagree.
 
 - **Agent id vs adapter id:** kept distinct (`process-command` is a provider-neutral execution adapter; `cursor` (adapter) vs `cursor-agent` (executable) differ). Not a
   bug, but a documented asymmetry.

@@ -2,7 +2,7 @@
 name: Extract Module
 description: Pull a cohesive piece of logic out of a bloated file/feature into a properly placed, well-interfaced module — without changing behavior.
 tags:
-    - architecture
+  - architecture
 tier: extended
 ---
 

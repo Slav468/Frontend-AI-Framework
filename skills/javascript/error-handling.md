@@ -3,7 +3,7 @@ name: Error Handling
 description: Strategies for robust error handling in JavaScript — expected vs unexpected errors, try/catch discipline, typed custom errors, unhandled-rejection and global handlers.
 tier: core
 tags:
-    - javascript
+  - javascript
 ---
 
 # Error Handling
@@ -35,22 +35,22 @@ as flow, unexpected failures are loud, and nothing is silently swallowed.
 ```javascript
 // ✅ Structured: classify, then act
 try {
-    const data = await fetchData();
-    processResult(data);
+  const data = await fetchData();
+  processResult(data);
 } catch (error) {
-    if (isNetworkError(error)) {
-        showMessage('Connection failed. Please try again.');
-    } else {
-        logError(error); // unexpected — report with context
-        showMessage('Something went wrong.');
-    }
+  if (isNetworkError(error)) {
+    showMessage('Connection failed. Please try again.');
+  } else {
+    logError(error); // unexpected — report with context
+    showMessage('Something went wrong.');
+  }
 }
 
 // ❌ Silent swallow — undiagnosable in production
 try {
-    riskyOperation();
+  riskyOperation();
 } catch {
-    // ...
+  // ...
 }
 ```
 

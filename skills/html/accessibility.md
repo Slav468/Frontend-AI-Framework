@@ -3,7 +3,7 @@ name: HTML Accessibility
 description: Writing accessible HTML — semantic elements, landmark structure, heading hierarchy, labels, focus management, images and tables — before CSS or JavaScript.
 tier: extended
 tags:
-    - html
+  - html
 ---
 
 # HTML Accessibility
@@ -43,9 +43,9 @@ HTML first — code that needs ARIA to be accessible is usually the wrong HTML.
 <label for="password">Password</label>
 <p id="password-hint">Must be 8 characters with a number.</p>
 <input
-    type="password"
-    id="password"
-    aria-describedby="password-hint"
+  type="password"
+  id="password"
+  aria-describedby="password-hint"
 />
 ```
 

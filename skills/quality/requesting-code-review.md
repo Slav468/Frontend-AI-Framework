@@ -3,9 +3,9 @@ name: Requesting Code Review
 description: Request a focused code review at the right moment with a bounded scope and prepared context, so feedback reaches integration before it is too late.
 tier: extended
 tags:
-    - review
-    - code-review
-    - workflow
+  - review
+  - code-review
+  - workflow
 category: quality
 ---
 
@@ -66,7 +66,7 @@ the whole session history:
 - **Reviewer subagent** — hand it the bounded scope, the context above, and an
   explicit output contract:
 
-    > Return: strengths, blockers, risks, and a go/no-go assessment.
+  > Return: strengths, blockers, risks, and a go/no-go assessment.
 
 Do not hand over session history — it pulls the review toward process and away
 from the work product.

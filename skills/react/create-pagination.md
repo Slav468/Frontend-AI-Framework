@@ -1,9 +1,9 @@
 ---
 name: Create Pagination
 description: Ship page-based or infinite navigation with URL-synced
-    state, correct boundaries, and accessible loading feedback.
+  state, correct boundaries, and accessible loading feedback.
 tags:
-    - react
+  - react
 tier: extended
 ---
 

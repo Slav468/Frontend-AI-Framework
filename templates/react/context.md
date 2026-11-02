@@ -4,26 +4,26 @@
 import { createContext, useContext } from 'react';
 
 type ContextValue = {
-    // state and actions
+  // state and actions
 };
 
 const Context = createContext<ContextValue | null>(null);
 
 export function Provider({ children }: { children: React.ReactNode }) {
-    const value = {
-        // value
-    };
+  const value = {
+    // value
+  };
 
-    return <Context.Provider value={value}>{children}</Context.Provider>;
+  return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
 export function useExampleContext() {
-    const context = useContext(Context);
+  const context = useContext(Context);
 
-    if (!context) {
-        throw new Error('useExampleContext must be used within Provider');
-    }
+  if (!context) {
+    throw new Error('useExampleContext must be used within Provider');
+  }
 
-    return context;
+  return context;
 }
 ```

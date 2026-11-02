@@ -1,19 +1,19 @@
 {
-    "version": 1,
-    "capabilityWeight": 50,
-    "healthWeight": 30,
-    "roleWeight": 10,
-    "configuredWeight": 10,
-    "requireCommand": false,
-    "healthScores": {
-        "healthy": 100,
-        "unknown": 70,
-        "degraded": 30,
-        "unhealthy": 0
-    },
-    "roleScores": {
-        "primary": 100,
-        "secondary": 70,
-        "fallback": 40
-    }
+  "version": 1,
+  "capabilityWeight": 50,
+  "healthWeight": 30,
+  "roleWeight": 10,
+  "configuredWeight": 10,
+  "requireCommand": false,
+  "healthScores": {
+    "healthy": 100,
+    "unknown": 70,
+    "degraded": 30,
+    "unhealthy": 0
+  },
+  "roleScores": {
+    "primary": 100,
+    "secondary": 70,
+    "fallback": 40
+  }
 }

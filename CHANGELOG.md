@@ -1619,14 +1619,14 @@ the runtime actually requires. Both are now derived, not hardcoded.
   separate explicit step).
 
 - `docs/adr/001-canonical-frontend-stack.md` was stale: it claimed Next.js 15
-    - Tailwind CSS 4 + Radix UI + TypeScript 5.x, none of which exist in
-      `examples/package.json` (no `next`, no `tailwindcss`, TypeScript is 7.x).
-      Decision table, Context, Consequences and Alternatives corrected to match
-      the actual React 19 + TanStack Query + Zod + Vitest, framework-agnostic
-      stack; an `## Amendments` section records the correction instead of
-      silently rewriting history. `examples/authentication/README.md`'s matching
-      "Next.js 15 cookies" claim corrected in the same pass — the service layer
-      is plain `fetch`, not Next.js-coupled.
+  - Tailwind CSS 4 + Radix UI + TypeScript 5.x, none of which exist in
+    `examples/package.json` (no `next`, no `tailwindcss`, TypeScript is 7.x).
+    Decision table, Context, Consequences and Alternatives corrected to match
+    the actual React 19 + TanStack Query + Zod + Vitest, framework-agnostic
+    stack; an `## Amendments` section records the correction instead of
+    silently rewriting history. `examples/authentication/README.md`'s matching
+    "Next.js 15 cookies" claim corrected in the same pass — the service layer
+    is plain `fetch`, not Next.js-coupled.
 - `policies/behavior/incremental-delivery.md` documented itself (and was
   documented in the 1.5.0 CHANGELOG entry) as "anchored at CONTRACT step 4
   (Define)" and reachable like its sibling behavior policies, but was wired
@@ -1831,44 +1831,44 @@ the runtime actually requires. Both are now derived, not hardcoded.
 ### Added
 
 - **Agent-risk guards** (hardening against the 9 known AI-agent failure modes):
-    - `rules/frontend/ai-verification.md` gained a **Reality Check** section —
-      before writing code, verify version/API facts against the installed
-      package (`package.json`/`node_modules`), treat "not sure" as a valid answer,
-      never invent versions. (anti-hallucination barrier)
-    - `commands/clarify-task.md` and `policies/behavior/complexity-minimalism.md`
-      now require an explicit `In scope:` / `Out of scope:` statement before
-      non-trivial changes — the user can stop scope creep from a written
-      boundary. (anti-scope-creep)
-    - **`detect-context.js --deep`** now verifies `context/stack.md` against the
-      freshly-detected `package.json` facts BEFORE `syncStackMd` overwrites them
-      and flags mismatches as `⚠ CONFLICTS with package.json` in the Source cell
-      instead of silently replacing human notes. (anti-bad-data / memory drift)
-    - **`context/README.md`** — routing table "what goes where": stack →
-      `stack.md`, decisions → `decisions.md`/ADR, gaps → `gaps.md`, plus
-      principles (one fact one place, source-in-line, no caching stale facts).
-      (anti-bad-memory)
-    - **`docs/evals/README.md`** — "Регулярность (анти-дрейф)": run the catalog
-      (or a delta subset) after every minor/major release, track the `--score`
-      trend, keep ≥2 reference runs. (anti-behavior-drift)
-    - **USAGE.md / USAGE.en.md** — "Model choice by task type": strong model for
-      architecture/security/hard debug, cheap for routine; don't mix within one
-      task. (anti-one-model-for-all)
+  - `rules/frontend/ai-verification.md` gained a **Reality Check** section —
+    before writing code, verify version/API facts against the installed
+    package (`package.json`/`node_modules`), treat "not sure" as a valid answer,
+    never invent versions. (anti-hallucination barrier)
+  - `commands/clarify-task.md` and `policies/behavior/complexity-minimalism.md`
+    now require an explicit `In scope:` / `Out of scope:` statement before
+    non-trivial changes — the user can stop scope creep from a written
+    boundary. (anti-scope-creep)
+  - **`detect-context.js --deep`** now verifies `context/stack.md` against the
+    freshly-detected `package.json` facts BEFORE `syncStackMd` overwrites them
+    and flags mismatches as `⚠ CONFLICTS with package.json` in the Source cell
+    instead of silently replacing human notes. (anti-bad-data / memory drift)
+  - **`context/README.md`** — routing table "what goes where": stack →
+    `stack.md`, decisions → `decisions.md`/ADR, gaps → `gaps.md`, plus
+    principles (one fact one place, source-in-line, no caching stale facts).
+    (anti-bad-memory)
+  - **`docs/evals/README.md`** — "Регулярность (анти-дрейф)": run the catalog
+    (or a delta subset) after every minor/major release, track the `--score`
+    trend, keep ≥2 reference runs. (anti-behavior-drift)
+  - **USAGE.md / USAGE.en.md** — "Model choice by task type": strong model for
+    architecture/security/hard debug, cheap for routine; don't mix within one
+    task. (anti-one-model-for-all)
 
 ### Changed
 
 - **Persona-routing model** — personas are now the aggregation point between
   task routing and the skill pool (`policies/behavior/persona-routing.md`):
-    - Every persona carries machine-readable frontmatter: `skills:` (primary kit,
-      auto-loaded on adoption), `adjacent:` (on-demand cross-domain kit),
-      `rules:` (quality-bar refs, `sub/*` globs allowed).
-    - Personas wired into their natural triggers: react-engineer, nextjs-engineer,
-      css-engineer, typescript-expert, javascript-expert, test-engineer,
-      performance-engineer, security-reviewer, ui-engineer, debugging-expert,
-      design-system-engineer (+ new `refactoring.yaml` trigger
-      for refactoring-specialist).
-    - `triggers/INDEX.md` usage rules updated: trigger selects the persona, the
-      persona guarantees its full toolbox; `adjacent` loads only when the task
-      crosses territory; skills stay a shared pool, never locked behind a persona.
+  - Every persona carries machine-readable frontmatter: `skills:` (primary kit,
+    auto-loaded on adoption), `adjacent:` (on-demand cross-domain kit),
+    `rules:` (quality-bar refs, `sub/*` globs allowed).
+  - Personas wired into their natural triggers: react-engineer, nextjs-engineer,
+    css-engineer, typescript-expert, javascript-expert, test-engineer,
+    performance-engineer, security-reviewer, ui-engineer, debugging-expert,
+    design-system-engineer (+ new `refactoring.yaml` trigger
+    for refactoring-specialist).
+  - `triggers/INDEX.md` usage rules updated: trigger selects the persona, the
+    persona guarantees its full toolbox; `adjacent` loads only when the task
+    crosses territory; skills stay a shared pool, never locked behind a persona.
 - **Tooling for the persona model** — `refscheck` now validates persona bindings
   (frontmatter shape + resolvable skills/adjacent/rules refs); `coverage`
   reports persona reachability and primary-ownership and gates unreachable
@@ -2101,15 +2101,15 @@ the runtime actually requires. Both are now derived, not hardcoded.
   duplicate versions and versions not ahead of `package.json`; `--dry-run`
   previews without writing. Wired as `npm run release`, 5 fixture tests.
 - **`scripts/coverage.js`** — two gates wired into `npm run validate`:
-    - _Skill reachability_: every `skills/*.md` must be loadable by at least one
-      trigger. The audit found **45 orphan skills** unreachable by any trigger;
-      all 45 are now wired into their domain triggers (api, architecture,
-      debugging, nextjs, performance, react, review, scss, typescript, ui) —
-      reachability is now 147/147.
-    - _Trigger token budget_: each trigger's resolved include set (rules +
-      skills + standards + personas + workflows, plus `skills/CONTRACT.md` once)
-      is measured (chars/4) against a 35k default, with a per-trigger
-      `# budget:` override. Largest trigger today: ui ~10k tokens.
+  - _Skill reachability_: every `skills/*.md` must be loadable by at least one
+    trigger. The audit found **45 orphan skills** unreachable by any trigger;
+    all 45 are now wired into their domain triggers (api, architecture,
+    debugging, nextjs, performance, react, review, scss, typescript, ui) —
+    reachability is now 147/147.
+  - _Trigger token budget_: each trigger's resolved include set (rules +
+    skills + standards + personas + workflows, plus `skills/CONTRACT.md` once)
+    is measured (chars/4) against a 35k default, with a per-trigger
+    `# budget:` override. Largest trigger today: ui ~10k tokens.
 - **`scripts/linkcheck.js`** — verifies markdown links and inline-code `.md`
   refs resolve (code fences and inline placeholder examples excluded). Found
   and fixed 13 dead references, including 38 files (playbooks, examples,
@@ -2196,24 +2196,24 @@ the runtime actually requires. Both are now derived, not hardcoded.
 - **Best-of-community skill enrichment**, distilled from the highest-signal
   agent-skill sources (`addyosmani/agent-skills` — 90k★,
   `vercel-labs/web-interface-guidelines`, `anthropics/skills`):
-    - react (`create-component`): state ladder (local → lifted → context → URL →
-      server-state), container/presentation split, optimistic updates +
-      skeletons with `aria-busy`, breakpoint/keyboard verification;
-    - performance (`core-web-vitals`): MEASURE→IDENTIFY→FIX→VERIFY→GUARD
-      workflow, synthetic vs RUM lenses, symptom→measure tree, CI budgets,
-      revert-neutral-changes + attempts log;
-    - UI: new skill `ui/interface-guidelines` — MUST/SHOULD/NEVER pre-merge
-      gate distilled from Vercel's Web Interface Guidelines (keyboard, hit
-      targets, forms, URL state, animation, a11y, hydration), wired into
-      `triggers/ui.yaml` and referenced from `ui/ui-review`;
-    - security (`security-review`): threat-model-first with a STRIDE lens,
-      always/ask-first/never boundary tiers, LLM output as untrusted input,
-      audit-≠-safe supply-chain rule;
-    - API (`create-api-service`): contract-first error semantics with status
-      mapping, Hyrum's law, idempotency-key discipline, pagination from day one,
-      branded domain ids;
-    - testing (`e2e-playwright`): agent-driven browser verification loop
-      (reconnaissance-then-action, networkidle, console-error capture).
+  - react (`create-component`): state ladder (local → lifted → context → URL →
+    server-state), container/presentation split, optimistic updates +
+    skeletons with `aria-busy`, breakpoint/keyboard verification;
+  - performance (`core-web-vitals`): MEASURE→IDENTIFY→FIX→VERIFY→GUARD
+    workflow, synthetic vs RUM lenses, symptom→measure tree, CI budgets,
+    revert-neutral-changes + attempts log;
+  - UI: new skill `ui/interface-guidelines` — MUST/SHOULD/NEVER pre-merge
+    gate distilled from Vercel's Web Interface Guidelines (keyboard, hit
+    targets, forms, URL state, animation, a11y, hydration), wired into
+    `triggers/ui.yaml` and referenced from `ui/ui-review`;
+  - security (`security-review`): threat-model-first with a STRIDE lens,
+    always/ask-first/never boundary tiers, LLM output as untrusted input,
+    audit-≠-safe supply-chain rule;
+  - API (`create-api-service`): contract-first error semantics with status
+    mapping, Hyrum's law, idempotency-key discipline, pagination from day one,
+    branded domain ids;
+  - testing (`e2e-playwright`): agent-driven browser verification loop
+    (reconnaissance-then-action, networkidle, console-error capture).
 
 ### Fixed
 
@@ -2315,22 +2315,22 @@ the runtime actually requires. Both are now derived, not hardcoded.
 
 - **Backport of the enriched Cline-installation library** (~130 files) into the
   canonical layers:
-    - new top-level layers: `checklists/` — 11 verification gates
-      (`before-coding`, `before-commit`, `before-pr`, `before-release`,
-      stack-specific: react, typescript, nextjs, accessibility, performance,
-      seo, responsive); `examples/` — 7 scenario walkthroughs (admin-panel,
-      authentication, crud, dashboard, design-system, ecommerce, landing-page);
-      `prompts/` — 9 utility prompts (find-bugs, generate-tests, explain-code,
-      improve-code, optimize-performance…);
-    - `rules/frontend`: `ai-behavior.md`, `ai-verification.md` and conditional
-      stack rules `react-19.md`, `react-compiler.md` (apply only when the
-      project actually uses those versions/plugins);
-    - `skills`: +26 across api/architecture/debugging/nextjs/optimization/react/
-      scss/typescript/ui (incl. `quality/production-review.md`);
-    - `workflows`: +4 end-to-end processes placed into categories
-      (`review/accessibility-audit`, `review/security-audit`,
-      `development/project-init`, `release/release-process`);
-    - `templates` (+14) and `snippets` (+9).
+  - new top-level layers: `checklists/` — 11 verification gates
+    (`before-coding`, `before-commit`, `before-pr`, `before-release`,
+    stack-specific: react, typescript, nextjs, accessibility, performance,
+    seo, responsive); `examples/` — 7 scenario walkthroughs (admin-panel,
+    authentication, crud, dashboard, design-system, ecommerce, landing-page);
+    `prompts/` — 9 utility prompts (find-bugs, generate-tests, explain-code,
+    improve-code, optimize-performance…);
+  - `rules/frontend`: `ai-behavior.md`, `ai-verification.md` and conditional
+    stack rules `react-19.md`, `react-compiler.md` (apply only when the
+    project actually uses those versions/plugins);
+  - `skills`: +26 across api/architecture/debugging/nextjs/optimization/react/
+    scss/typescript/ui (incl. `quality/production-review.md`);
+  - `workflows`: +4 end-to-end processes placed into categories
+    (`review/accessibility-audit`, `review/security-audit`,
+    `development/project-init`, `release/release-process`);
+  - `templates` (+14) and `snippets` (+9).
 
 ### Changed
 

@@ -5,13 +5,15 @@ One naming methodology per codebase, chosen by protocol — not by habit.
 ## Selection protocol
 
 1. **Detect** from evidence, in order:
-    - `context/stack.md` Styling row (previously recorded);
-    - codebase class patterns: `block__element--modifier` → BEM; `layers/` +
-      inverted cascade (`settings/tools/generic/elements/objects/components/utilities`)
-      → ITCSS; single-purpose classes (`flex`, `mt-4`, Tailwind tokens) → utility-first;
-      `*.module.css/scss` files → CSS Modules; state-prefixed classes (`.is-visible`,
-      `.l-header`, `.u-hidden`) → SMACSS;
-    - existing component library conventions (shadcn etc.).
+
+- `context/stack.md` Styling row (previously recorded);
+- codebase class patterns: `block__element--modifier` → BEM; `layers/` +
+  inverted cascade (`settings/tools/generic/elements/objects/components/utilities`)
+  → ITCSS; single-purpose classes (`flex`, `mt-4`, Tailwind tokens) → utility-first;
+  `*.module.css/scss` files → CSS Modules; state-prefixed classes (`.is-visible`,
+  `.l-header`, `.u-hidden`) → SMACSS;
+- existing component library conventions (shadcn etc.).
+
 2. **Ask** only if no evidence exists: one question block offering the options
    below with trade-offs, defaulting to **BEM** for SCSS projects and
    **utility-first/CSS Modules** when that stack is already present.

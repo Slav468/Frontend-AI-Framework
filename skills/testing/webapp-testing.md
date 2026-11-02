@@ -59,12 +59,12 @@ breakpoints, and visual regression.
 import { test, expect } from '@playwright/test';
 
 test('user can log in and see dashboard', async ({ page }) => {
-    await page.goto('/login');
-    await page.fill('input[name="email"]', 'user@example.com');
-    await page.fill('input[name="password"]', 'password123');
-    await page.click('button[type="submit"]');
-    await expect(page).toHaveURL('/dashboard');
-    await expect(page.getByRole('heading', { name: /dashboard/i })).toBeVisible();
+  await page.goto('/login');
+  await page.fill('input[name="email"]', 'user@example.com');
+  await page.fill('input[name="password"]', 'password123');
+  await page.click('button[type="submit"]');
+  await expect(page).toHaveURL('/dashboard');
+  await expect(page.getByRole('heading', { name: /dashboard/i })).toBeVisible();
 });
 ```
 

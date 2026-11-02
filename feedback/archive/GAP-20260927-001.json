@@ -1,15 +1,15 @@
 {
-    "schemaVersion": 1,
-    "id": "GAP-20260927-001",
-    "createdAt": "2026-09-27T10:15:09.478Z",
-    "source": "architecture-audit",
-    "project": "faif-demo-1",
-    "type": "gap",
-    "severity": "high",
-    "component": "installation/feedback-loop",
-    "problem": "Installed Host documents /report-gap but required runtime resources are missing",
-    "evidence": "host had no report-gap npm script; no report-gap.js under .cline/runtime/scripts; no docs/ directory; install-agent.js runtimeScripts list pre-A9 omitted report-gap/feedback scripts and referenced gaps nowhere; no Host-to-Framework transfer mechanism existed (grep feedback matched only host-local context-feedback.js)",
-    "impact": "GAPs discovered inside installed hosts could never reach the framework repo; every host rediscovered the same problems and the /report-gap command failed on its first step",
-    "proposedResolution": "Ship report-gap plus structured feedback store in installs, provision .faif/feedback, export to framework inbox docs/feedback/inbox/ with idempotent ids, doctor feedback capability, human-in-the-loop review - implemented as A9 (FAIF 1.5.2)",
-    "status": "resolved"
+  "schemaVersion": 1,
+  "id": "GAP-20260927-001",
+  "createdAt": "2026-09-27T10:15:09.478Z",
+  "source": "architecture-audit",
+  "project": "faif-demo-1",
+  "type": "gap",
+  "severity": "high",
+  "component": "installation/feedback-loop",
+  "problem": "Installed Host documents /report-gap but required runtime resources are missing",
+  "evidence": "host had no report-gap npm script; no report-gap.js under .cline/runtime/scripts; no docs/ directory; install-agent.js runtimeScripts list pre-A9 omitted report-gap/feedback scripts and referenced gaps nowhere; no Host-to-Framework transfer mechanism existed (grep feedback matched only host-local context-feedback.js)",
+  "impact": "GAPs discovered inside installed hosts could never reach the framework repo; every host rediscovered the same problems and the /report-gap command failed on its first step",
+  "proposedResolution": "Ship report-gap plus structured feedback store in installs, provision .faif/feedback, export to framework inbox docs/feedback/inbox/ with idempotent ids, doctor feedback capability, human-in-the-loop review - implemented as A9 (FAIF 1.5.2)",
+  "status": "resolved"
 }

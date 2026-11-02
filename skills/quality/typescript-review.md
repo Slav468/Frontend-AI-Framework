@@ -3,8 +3,8 @@ name: TypeScript Review
 description: Review type changes for honesty — no escapes, no lying types, boundaries validated, generics justified — types that match runtime reality.
 tier: extended
 tags:
-    - quality
-    - typescript
+  - quality
+  - typescript
 ---
 
 # Typescript Review

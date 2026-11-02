@@ -1,25 +1,25 @@
 {
-    "name": "Frontend AI Framework",
-    "version": "1.3.0",
-    "new_layers": ["policies", "triggers", "context", "commands"],
-    "note": "Since v1.2.0 the canonical library is unpacked as top-level layers; trigger includes resolve literally against them. Since v1.3.0 the enriched Cline-installation library was backported: new layers checklists/, examples/, prompts/ plus additions and richer versions across rules/, skills/, workflows/, templates/, snippets/.",
-    "content": {
-        "policies": 27,
-        "triggers": 25,
-        "context": 13,
-        "commands": 23,
-        "rules": 56,
-        "standards": 14,
-        "personas": 20,
-        "skills": 274,
-        "workflows": 51,
-        "playbooks": 31,
-        "templates": 43,
-        "snippets": 54,
-        "checklists": 11,
-        "examples": 46,
-        "prompts": 9,
-        "adapters": 5,
-        "docs": 208
-    }
+  "name": "Frontend AI Framework",
+  "version": "1.3.0",
+  "new_layers": ["policies", "triggers", "context", "commands"],
+  "note": "Since v1.2.0 the canonical library is unpacked as top-level layers; trigger includes resolve literally against them. Since v1.3.0 the enriched Cline-installation library was backported: new layers checklists/, examples/, prompts/ plus additions and richer versions across rules/, skills/, workflows/, templates/, snippets/.",
+  "content": {
+    "policies": 27,
+    "triggers": 25,
+    "context": 13,
+    "commands": 23,
+    "rules": 56,
+    "standards": 14,
+    "personas": 20,
+    "skills": 274,
+    "workflows": 51,
+    "playbooks": 31,
+    "templates": 43,
+    "snippets": 54,
+    "checklists": 11,
+    "examples": 46,
+    "prompts": 9,
+    "adapters": 5,
+    "docs": 208
+  }
 }

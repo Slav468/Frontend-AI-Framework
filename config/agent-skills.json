@@ -1,140 +1,140 @@
 {
-    "name": "general-purpose",
-    "version": "1.0.0",
-    "description": "Профильный слой поверх tier:core. Выбирает, какие скиллы активировать на задачу. Имена скиллов репо — канонический вид cat/name (как route-task.skillGroups); hostBuiltins — built-in скиллы хоста, не файлы репо.",
+  "name": "general-purpose",
+  "version": "1.0.0",
+  "description": "Профильный слой поверх tier:core. Выбирает, какие скиллы активировать на задачу. Имена скиллов репо — канонический вид cat/name (как route-task.skillGroups); hostBuiltins — built-in скиллы хоста, не файлы репо.",
 
-    "core": [
-        "quality/code-review",
-        "quality/security-review",
-        "javascript/error-handling",
-        "quality/typescript-review",
-        "typescript/type-narrowing",
-        "typescript/remove-any",
-        "testing/test-strategy",
-        "javascript/testing",
-        "typescript/runtime-validation",
-        "optimization/performance-audit",
-        "optimization/core-web-vitals",
-        "html/accessibility",
-        "nextjs/metadata",
+  "core": [
+    "quality/code-review",
+    "quality/security-review",
+    "javascript/error-handling",
+    "quality/typescript-review",
+    "typescript/type-narrowing",
+    "typescript/remove-any",
+    "testing/test-strategy",
+    "javascript/testing",
+    "typescript/runtime-validation",
+    "optimization/performance-audit",
+    "optimization/core-web-vitals",
+    "html/accessibility",
+    "nextjs/metadata",
+    "react/debug-react",
+    "debugging/root-cause-analysis",
+    "debugging/state-debug",
+    "javascript/async-best-practices",
+    "nextjs/middleware"
+  ],
+
+  "hostBuiltins": ["skill-creator", "cline-sdk", "building-pydantic-ai-agents"],
+
+  "profiles": {
+    "react": {
+      "description": "React-специфичные задачи (UI, компоненты, хуки, данные)",
+      "add": [
+        "react/create-component",
+        "react/component-composition",
+        "quality/react-review",
+        "react/data-fetching",
+        "react/create-custom-hook",
+        "nextjs/create-client-component",
+        "nextjs/create-server-component",
+        "debugging/render-debug",
+        "ui/interaction-states",
+        "ui/loading-states",
+        "ui/empty-states"
+      ]
+    },
+
+    "feature": {
+      "description": "Е2е фичи: API, роутинг, авторизация, бизнес-логика",
+      "add": [
+        "architecture/create-feature",
+        "api/create-api-service",
+        "nextjs/create-route-handler",
+        "api/authentication",
+        "nextjs/middleware",
+        "react/create-context",
+        "html/forms-and-validation",
+        "api/pagination"
+      ]
+    },
+
+    "fullstack": {
+      "description": "Полный цикл: миграции, инфраструктура, деплой",
+      "add": [
+        "api/create-api-service",
+        "nextjs/create-route-handler",
+        "api/authentication",
+        "nextjs/middleware",
+        "architecture/migration-plan",
+        "architecture/technical-debt",
+        "optimization/code-splitting",
+        "optimization/lazy-loading",
+        "react/optimize-rendering"
+      ]
+    },
+
+    "quality-gates": {
+      "description": "Жёсткие гейты: a11y, e2e, дизайн-токены, регрессия",
+      "add": [
+        "ui/accessibility-audit",
+        "testing/e2e-playwright",
+        "scss/design-tokens",
+        "testing/component-testing",
+        "scss/css-refactor",
+        "ui/responsive-review"
+      ]
+    },
+
+    "docs-writer": {
+      "description": "Технические тексты, ADR, README, changelog, API docs",
+      "add": ["nextjs/metadata", "html/accessibility"]
+    },
+
+    "skill-engineer": {
+      "description": "Создание/оптимизация скиллов, евалы, бенчмарки",
+      "add": ["testing/test-strategy", "javascript/testing"],
+      "host": ["skill-creator", "cline-sdk", "building-pydantic-ai-agents"]
+    },
+
+    "debugger": {
+      "description": "Глубокий дебаг: производительность, утечки, регрессии",
+      "add": [
         "react/debug-react",
-        "debugging/root-cause-analysis",
+        "debugging/render-debug",
         "debugging/state-debug",
-        "javascript/async-best-practices",
-        "nextjs/middleware"
-    ],
-
-    "hostBuiltins": ["skill-creator", "cline-sdk", "building-pydantic-ai-agents"],
-
-    "profiles": {
-        "react": {
-            "description": "React-специфичные задачи (UI, компоненты, хуки, данные)",
-            "add": [
-                "react/create-component",
-                "react/component-composition",
-                "quality/react-review",
-                "react/data-fetching",
-                "react/create-custom-hook",
-                "nextjs/create-client-component",
-                "nextjs/create-server-component",
-                "debugging/render-debug",
-                "ui/interaction-states",
-                "ui/loading-states",
-                "ui/empty-states"
-            ]
-        },
-
-        "feature": {
-            "description": "Е2е фичи: API, роутинг, авторизация, бизнес-логика",
-            "add": [
-                "architecture/create-feature",
-                "api/create-api-service",
-                "nextjs/create-route-handler",
-                "api/authentication",
-                "nextjs/middleware",
-                "react/create-context",
-                "html/forms-and-validation",
-                "api/pagination"
-            ]
-        },
-
-        "fullstack": {
-            "description": "Полный цикл: миграции, инфраструктура, деплой",
-            "add": [
-                "api/create-api-service",
-                "nextjs/create-route-handler",
-                "api/authentication",
-                "nextjs/middleware",
-                "architecture/migration-plan",
-                "architecture/technical-debt",
-                "optimization/code-splitting",
-                "optimization/lazy-loading",
-                "react/optimize-rendering"
-            ]
-        },
-
-        "quality-gates": {
-            "description": "Жёсткие гейты: a11y, e2e, дизайн-токены, регрессия",
-            "add": [
-                "ui/accessibility-audit",
-                "testing/e2e-playwright",
-                "scss/design-tokens",
-                "testing/component-testing",
-                "scss/css-refactor",
-                "ui/responsive-review"
-            ]
-        },
-
-        "docs-writer": {
-            "description": "Технические тексты, ADR, README, changelog, API docs",
-            "add": ["nextjs/metadata", "html/accessibility"]
-        },
-
-        "skill-engineer": {
-            "description": "Создание/оптимизация скиллов, евалы, бенчмарки",
-            "add": ["testing/test-strategy", "javascript/testing"],
-            "host": ["skill-creator", "cline-sdk", "building-pydantic-ai-agents"]
-        },
-
-        "debugger": {
-            "description": "Глубокий дебаг: производительность, утечки, регрессии",
-            "add": [
-                "react/debug-react",
-                "debugging/render-debug",
-                "debugging/state-debug",
-                "debugging/root-cause-analysis",
-                "optimization/performance-audit",
-                "debugging/bug-investigation"
-            ]
-        }
-    },
-
-    "compose": {
-        "react-agent": ["core", "react"],
-        "feature-agent": ["core", "feature"],
-        "fullstack-agent": ["core", "fullstack"],
-        "qa-agent": ["core", "quality-gates", "react"],
-        "docs-agent": ["core", "docs-writer"],
-        "skill-agent": ["core", "skill-engineer"],
-        "debug-agent": ["core", "debugger"],
-        "max-agent": ["core", "react", "feature", "quality-gates", "debugger"]
-    },
-
-    "activation": {
-        "auto": [
-            "quality/code-review",
-            "quality/security-review",
-            "javascript/error-handling",
-            "quality/typescript-review",
-            "testing/test-strategy"
-        ],
-        "on-demand": [
-            "optimization/performance-audit",
-            "optimization/core-web-vitals",
-            "ui/accessibility-audit",
-            "testing/e2e-playwright",
-            "react/debug-react",
-            "debugging/root-cause-analysis"
-        ]
+        "debugging/root-cause-analysis",
+        "optimization/performance-audit",
+        "debugging/bug-investigation"
+      ]
     }
+  },
+
+  "compose": {
+    "react-agent": ["core", "react"],
+    "feature-agent": ["core", "feature"],
+    "fullstack-agent": ["core", "fullstack"],
+    "qa-agent": ["core", "quality-gates", "react"],
+    "docs-agent": ["core", "docs-writer"],
+    "skill-agent": ["core", "skill-engineer"],
+    "debug-agent": ["core", "debugger"],
+    "max-agent": ["core", "react", "feature", "quality-gates", "debugger"]
+  },
+
+  "activation": {
+    "auto": [
+      "quality/code-review",
+      "quality/security-review",
+      "javascript/error-handling",
+      "quality/typescript-review",
+      "testing/test-strategy"
+    ],
+    "on-demand": [
+      "optimization/performance-audit",
+      "optimization/core-web-vitals",
+      "ui/accessibility-audit",
+      "testing/e2e-playwright",
+      "react/debug-react",
+      "debugging/root-cause-analysis"
+    ]
+  }
 }

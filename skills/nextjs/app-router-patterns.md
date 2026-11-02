@@ -42,9 +42,9 @@ const posts = await getPosts();
 
 ```tsx
 <section>
-    <Suspense fallback={<Skeleton count={3} />}>
-        <RecentPosts />
-    </Suspense>
+  <Suspense fallback={<Skeleton count={3} />}>
+    <RecentPosts />
+  </Suspense>
 </section>
 ```
 
@@ -60,18 +60,18 @@ const posts = await getPosts();
 ```tsx
 // app/layout.tsx
 export default function DashboardLayout({
-    feed,
-    sidebar,
+  feed,
+  sidebar,
 }: {
-    feed: React.ReactNode;
-    sidebar: React.ReactNode;
+  feed: React.ReactNode;
+  sidebar: React.ReactNode;
 }) {
-    return (
-        <div className='dashboard'>
-            <div>{feed}</div>
-            <aside>{sidebar}</aside>
-        </div>
-    );
+  return (
+    <div className='dashboard'>
+      <div>{feed}</div>
+      <aside>{sidebar}</aside>
+    </div>
+  );
 }
 ```
 

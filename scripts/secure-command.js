@@ -12,52 +12,52 @@ const META = new Set([';', '&', '|', '<', '>', '`', '$', '(', ')', '{', '}', '!'
 // Filesnodejsnode.exe`), so the spawn failed with ENOENT on Windows hosts while
 // Linux CI stayed green. It also stripped `\n` inside quoted JS snippets.
 function isEscapable(next) {
-    return next === '"' || next === "'" || next === '\\' || (next !== undefined && /\s/.test(next));
+  return next === '"' || next === "'" || next === '\\' || (next !== undefined && /\s/.test(next));
 }
 
 function tokenize(command) {
-    if (typeof command !== 'string' || !command.trim()) throw new Error('command is required');
-    const out = [];
-    let cur = '',
-        quote = null;
-    const chars = [...command.trim()];
-    for (let i = 0; i < chars.length; i += 1) {
-        const ch = chars[i];
-        if (ch === '\\' && quote !== "'" && isEscapable(chars[i + 1])) {
-            cur += chars[i + 1];
-            i += 1;
-            continue;
-        }
-        if (!quote && META.has(ch))
-            throw new Error(`UNSAFE_COMMAND_SYNTAX: shell metacharacter ${ch} is not allowed`);
-        if (quote) {
-            if (ch === quote) quote = null;
-            else cur += ch;
-            continue;
-        }
-        if (ch === '"' || ch === "'") {
-            quote = ch;
-            continue;
-        }
-        if (/\s/.test(ch)) {
-            if (cur) {
-                out.push(cur);
-                cur = '';
-            }
-            continue;
-        }
-        cur += ch;
+  if (typeof command !== 'string' || !command.trim()) throw new Error('command is required');
+  const out = [];
+  let cur = '',
+    quote = null;
+  const chars = [...command.trim()];
+  for (let i = 0; i < chars.length; i += 1) {
+    const ch = chars[i];
+    if (ch === '\\' && quote !== "'" && isEscapable(chars[i + 1])) {
+      cur += chars[i + 1];
+      i += 1;
+      continue;
     }
-    if (quote) throw new Error('UNSAFE_COMMAND_SYNTAX: unterminated quote');
-    if (cur) out.push(cur);
-    if (!out.length) throw new Error('command is required');
-    return out;
+    if (!quote && META.has(ch))
+      throw new Error(`UNSAFE_COMMAND_SYNTAX: shell metacharacter ${ch} is not allowed`);
+    if (quote) {
+      if (ch === quote) quote = null;
+      else cur += ch;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (/\s/.test(ch)) {
+      if (cur) {
+        out.push(cur);
+        cur = '';
+      }
+      continue;
+    }
+    cur += ch;
+  }
+  if (quote) throw new Error('UNSAFE_COMMAND_SYNTAX: unterminated quote');
+  if (cur) out.push(cur);
+  if (!out.length) throw new Error('command is required');
+  return out;
 }
 
 function spawnOptions(options = {}) {
-    const { command, cwd, timeout, maxBuffer, env } = options;
-    const [file, ...args] = tokenize(command);
-    return { file, args, spawn: { cwd, encoding: 'utf8', timeout, maxBuffer, env } };
+  const { command, cwd, timeout, maxBuffer, env } = options;
+  const [file, ...args] = tokenize(command);
+  return { file, args, spawn: { cwd, encoding: 'utf8', timeout, maxBuffer, env } };
 }
 
 // Windows resolves no batch shim through CreateProcess: a `.cmd`/`.bat` program
@@ -85,32 +85,32 @@ function spawnOptions(options = {}) {
 // `deps` is injectable for tests: { platform, comspec, env, pathValue, fsApi,
 // executableProbe }.
 function resolveWindowsExecutable(file, deps) {
-    // A path or an explicit extension is already a decision; only a bare name is
-    // ambiguous. This keeps every currently working call byte-identical.
-    if (/[\\/]/.test(file) || path.extname(file)) return file;
-    try {
-        return (
-            findExecutable(file, {
-                platform: deps.platform,
-                env: deps.env,
-                pathValue: deps.pathValue,
-                fsApi: deps.fsApi,
-                executableProbe: deps.executableProbe,
-            }) || file
-        );
-    } catch (error) {
-        // Resolution must never turn into a new failure mode: if the lookup cannot run,
-        // the original name is handed back and the spawn reports its usual ENOENT.
-        return file;
-    }
+  // A path or an explicit extension is already a decision; only a bare name is
+  // ambiguous. This keeps every currently working call byte-identical.
+  if (/[\\/]/.test(file) || path.extname(file)) return file;
+  try {
+    return (
+      findExecutable(file, {
+        platform: deps.platform,
+        env: deps.env,
+        pathValue: deps.pathValue,
+        fsApi: deps.fsApi,
+        executableProbe: deps.executableProbe,
+      }) || file
+    );
+  } catch (error) {
+    // Resolution must never turn into a new failure mode: if the lookup cannot run,
+    // the original name is handed back and the spawn reports its usual ENOENT.
+    return file;
+  }
 }
 function resolveSpawn(file, args = [], deps = {}) {
-    const platform = deps.platform || process.platform;
-    if (platform !== 'win32') return { file, args: [...args] };
-    const resolved = resolveWindowsExecutable(file, deps);
-    if (!/\.(cmd|bat)$/i.test(resolved)) return { file: resolved, args: [...args] };
-    const comspec = deps.comspec || process.env.ComSpec || 'cmd.exe';
-    return { file: comspec, args: ['/d', '/c', resolved, ...args] };
+  const platform = deps.platform || process.platform;
+  if (platform !== 'win32') return { file, args: [...args] };
+  const resolved = resolveWindowsExecutable(file, deps);
+  if (!/\.(cmd|bat)$/i.test(resolved)) return { file: resolved, args: [...args] };
+  const comspec = deps.comspec || process.env.ComSpec || 'cmd.exe';
+  return { file: comspec, args: ['/d', '/c', resolved, ...args] };
 }
 
 module.exports = { tokenize, spawnOptions, resolveSpawn };

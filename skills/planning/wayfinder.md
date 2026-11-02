@@ -10,14 +10,14 @@ categories: [planning, strategy]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-    - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
+  - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
 alwaysApply: false
 anti-patterns:
-    - 'Do NOT create rigid plans — build in decision points and pivot triggers.'
-    - 'Do NOT plan in isolation — involve stakeholders early and often.'
-    - 'Do NOT ignore risk — identify, assess, and mitigate explicitly.'
+  - 'Do NOT create rigid plans — build in decision points and pivot triggers.'
+  - 'Do NOT plan in isolation — involve stakeholders early and often.'
+  - 'Do NOT ignore risk — identify, assess, and mitigate explicitly.'
 examples:
-    - label: 'Navigate from MVP to platform'
+  - label: 'Navigate from MVP to platform'
       input: 'Build a marketplace: start with single category, expand later'
       output: "Phase 1: Core marketplace (listings, search, payments)\nPhase 2: Seller tools (analytics, bulk ops)\nPhase 3: Multi-category, recommendations\nDecision points: traction metrics, technical debt, team capacity"
 ---

@@ -19,11 +19,13 @@ Starting work on an existing repository (has `package.json`).
 
 1. **Detect** — confirm the repo is built (deps installed / configs present).
 2. **Extract** — programmatically read sources of truth:
-    - package.json / tsconfig / bundler config → `stack.md`;
-    - directory tree → `folder-structure.md`;
-    - services + api types + env template(identifiers) → `api.md`;
-    - lint/format configs + representative files → `conventions.md`;
-    - `package.json` deps → `dependencies.md`.
+
+- package.json / tsconfig / bundler config → `stack.md`;
+- directory tree → `folder-structure.md`;
+- services + api types + env template(identifiers) → `api.md`;
+- lint/format configs + representative files → `conventions.md`;
+- `package.json` deps → `dependencies.md`.
+
 3. **Write** — update `context/*.md`; tag every fact `confirmed from: <path>`.
 4. **Defer** — purpose/non-goals/architectural rationale → "needs human".
 

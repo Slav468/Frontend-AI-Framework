@@ -3,8 +3,8 @@ name: Create Semantic Layout
 description: Build page/section markup with correct semantic landmarks, heading hierarchy and media handling — no div-soup, verified by outline and keyboard.
 tier: core
 tags:
-    - html
-    - ui
+  - html
+  - ui
 ---
 
 # Create Semantic Layout

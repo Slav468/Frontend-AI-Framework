@@ -20,11 +20,13 @@ Start of any non-trivial task: feature, refactor, fix, review, doc writing.
 1. **Classify** — split the request into known vs unknown facets.
 2. **Check evidence** — consult `context/` and visible code for answers.
 3. **Ask** — one batch of ≤5 high-impact questions, only for unknown facets:
-    - goal / outcome;
-    - scope (in/out);
-    - acceptance criteria;
-    - stack / convention implications;
-    - constraints (a11y, perf, security, targets).
+
+- goal / outcome;
+- scope (in/out);
+- acceptance criteria;
+- stack / convention implications;
+- constraints (a11y, perf, security, targets).
+
 4. **Confirm** — restate a short plan; get the green light.
 5. **Record** — feed answers into `context/*.md` if they add project facts.
 

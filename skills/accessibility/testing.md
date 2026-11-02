@@ -3,18 +3,18 @@ name: Accessibility Testing
 description: Verify accessibility mechanically (axe/Lighthouse) and manually (keyboard-only, screen reader, zoom) — one does not substitute for the other.
 tier: core
 tags:
-    - accessibility
-    - testing
+  - accessibility
+  - testing
 category: accessibility
 allowed-tools: [browser-use, cline]
 composes: [rules/*/a11y.yml]
 requires: [rules/*/keyboard.yml]
 anti-patterns:
-    - Do NOT rely on automated tools alone — axe/Lighthouse catch ~30-40% of barriers; manual testing is essential for focus traps, screen reader issues, and logical reading order
-    - Do NOT run axe and claim WCAG compliance — automated tools cannot detect logical reading order, meaningful announcements, or focus management
-    - Do NOT skip screen reader testing — some barriers are only detectable with assistive technology (NVDA, VoiceOver, TalkBack)
-    - Do NOT ignore keyboard-only testing — unplug the mouse and tab through the entire flow to verify focus management
-    - Do NOT forget reduced-motion testing — enable prefers-reduced-motion in OS settings to catch vestibular triggers
+  - Do NOT rely on automated tools alone — axe/Lighthouse catch ~30-40% of barriers; manual testing is essential for focus traps, screen reader issues, and logical reading order
+  - Do NOT run axe and claim WCAG compliance — automated tools cannot detect logical reading order, meaningful announcements, or focus management
+  - Do NOT skip screen reader testing — some barriers are only detectable with assistive technology (NVDA, VoiceOver, TalkBack)
+  - Do NOT ignore keyboard-only testing — unplug the mouse and tab through the entire flow to verify focus management
+  - Do NOT forget reduced-motion testing — enable prefers-reduced-motion in OS settings to catch vestibular triggers
 ---
 
 # Accessibility Testing

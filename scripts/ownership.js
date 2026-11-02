@@ -32,38 +32,34 @@ const HASH_ALGORITHM = 'sha256';
 const HASH_LENGTH = 16;
 
 const STATES = {
-    UNCHANGED: 'UNCHANGED',
-    MODIFIED: 'MODIFIED',
-    UNKNOWN: 'UNKNOWN',
+  UNCHANGED: 'UNCHANGED',
+  MODIFIED: 'MODIFIED',
+  UNKNOWN: 'UNKNOWN',
 };
 
 function hashContent(text) {
-    return crypto
-        .createHash(HASH_ALGORITHM)
-        .update(text, 'utf8')
-        .digest('hex')
-        .slice(0, HASH_LENGTH);
+  return crypto.createHash(HASH_ALGORITHM).update(text, 'utf8').digest('hex').slice(0, HASH_LENGTH);
 }
 
 function hashFile(file) {
-    return hashContent(fs.readFileSync(file, 'utf8'));
+  return hashContent(fs.readFileSync(file, 'utf8'));
 }
 
 /** Every file under `dir`, as POSIX paths relative to `dir`, sorted for stability. */
 function listFiles(dir) {
-    const out = [];
-    if (fs.existsSync(dir) === false) return out;
-    const walk = (current) => {
-        for (const entry of fs
-            .readdirSync(current, { withFileTypes: true })
-            .sort((a, b) => a.name.localeCompare(b.name))) {
-            const full = path.join(current, entry.name);
-            if (entry.isDirectory()) walk(full);
-            else out.push(path.relative(dir, full).split(path.sep).join('/'));
-        }
-    };
-    walk(dir);
-    return out.sort();
+  const out = [];
+  if (fs.existsSync(dir) === false) return out;
+  const walk = (current) => {
+    for (const entry of fs
+      .readdirSync(current, { withFileTypes: true })
+      .sort((a, b) => a.name.localeCompare(b.name))) {
+      const full = path.join(current, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else out.push(path.relative(dir, full).split(path.sep).join('/'));
+    }
+  };
+  walk(dir);
+  return out.sort();
 }
 
 /**
@@ -71,39 +67,39 @@ function listFiles(dir) {
  * Used for both roots so the two sides are always measured the same way.
  */
 function hashTree(dir) {
-    const out = {};
-    for (const rel of listFiles(dir)) {
-        try {
-            out[rel] = hashFile(path.join(dir, rel));
-        } catch {
-            // A file that vanished between listing and reading is simply absent; the
-            // next install or doctor run resolves it.
-        }
+  const out = {};
+  for (const rel of listFiles(dir)) {
+    try {
+      out[rel] = hashFile(path.join(dir, rel));
+    } catch {
+      // A file that vanished between listing and reading is simply absent; the
+      // next install or doctor run resolves it.
     }
-    return out;
+  }
+  return out;
 }
 
 function readManifest(file) {
-    if (fs.existsSync(file) === false) return null;
-    try {
-        const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
-        if (parsed?.manifestVersion !== MANIFEST_VERSION) return null;
-        return parsed;
-    } catch {
-        // A corrupt manifest is treated as absent: the next install rebuilds it.
-        // That degrades to "everything is UNKNOWN", which never overwrites.
-        return null;
-    }
+  if (fs.existsSync(file) === false) return null;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (parsed?.manifestVersion !== MANIFEST_VERSION) return null;
+    return parsed;
+  } catch {
+    // A corrupt manifest is treated as absent: the next install rebuilds it.
+    // That degrades to "everything is UNKNOWN", which never overwrites.
+    return null;
+  }
 }
 
 function writeManifest(file, data) {
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(
-        file,
-        JSON.stringify({ manifestVersion: MANIFEST_VERSION, ...data }, null, 2) + '\n',
-        'utf8',
-    );
-    return file;
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(
+    file,
+    JSON.stringify({ manifestVersion: MANIFEST_VERSION, ...data }, null, 2) + '\n',
+    'utf8',
+  );
+  return file;
 }
 
 /**
@@ -112,28 +108,28 @@ function writeManifest(file, data) {
  * on disk but not in the manifest (a human's new file), `removed` the reverse.
  */
 function classify(dir, expected) {
-    const actual = hashTree(dir);
-    const state = { state: STATES.UNCHANGED, added: [], removed: [], modified: [] };
-    for (const [rel, hash] of Object.entries(actual)) {
-        if (expected[rel] === undefined) state.added.push(rel);
-        else if (expected[rel] !== hash) state.modified.push(rel);
-    }
-    for (const rel of Object.keys(expected || {})) {
-        if (actual[rel] === undefined) state.removed.push(rel);
-    }
-    if (state.modified.length > 0) state.state = STATES.MODIFIED;
-    else if (state.added.length > 0 || state.removed.length > 0) state.state = STATES.UNKNOWN;
-    return state;
+  const actual = hashTree(dir);
+  const state = { state: STATES.UNCHANGED, added: [], removed: [], modified: [] };
+  for (const [rel, hash] of Object.entries(actual)) {
+    if (expected[rel] === undefined) state.added.push(rel);
+    else if (expected[rel] !== hash) state.modified.push(rel);
+  }
+  for (const rel of Object.keys(expected || {})) {
+    if (actual[rel] === undefined) state.removed.push(rel);
+  }
+  if (state.modified.length > 0) state.state = STATES.MODIFIED;
+  else if (state.added.length > 0 || state.removed.length > 0) state.state = STATES.UNKNOWN;
+  return state;
 }
 
 module.exports = {
-    MANIFEST_VERSION,
-    STATES,
-    hashContent,
-    hashFile,
-    listFiles,
-    hashTree,
-    readManifest,
-    writeManifest,
-    classify,
+  MANIFEST_VERSION,
+  STATES,
+  hashContent,
+  hashFile,
+  listFiles,
+  hashTree,
+  readManifest,
+  writeManifest,
+  classify,
 };

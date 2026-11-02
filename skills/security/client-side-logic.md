@@ -3,10 +3,10 @@ name: Client-Side Logic Boundaries
 description: Never trust the browser — business rules, authorization, and security decisions run server-side; the client is a hostile runtime.
 tier: core
 tags:
-    - security
-    - javascript
-    - typescript
-    - frontend
+  - security
+  - javascript
+  - typescript
+  - frontend
 ---
 
 # Client-Side Logic Boundaries
@@ -39,10 +39,10 @@ client-enforced checks.
 ```tsx
 // NEVER DO THIS — user can remove the disabled attribute and call the endpoint
 <button
-    disabled={!user.isAdmin}
-    onClick={deleteUser}
+  disabled={!user.isAdmin}
+  onClick={deleteUser}
 >
-    Delete
+  Delete
 </button>
 // The API endpoint has no auth check of its own
 ```
@@ -52,21 +52,21 @@ client-enforced checks.
 ```tsx
 // Client shows/hides based on server-provided capabilities
 <button
-    disabled={!capabilities.canDeleteUser}
-    onClick={deleteUser}
+  disabled={!capabilities.canDeleteUser}
+  onClick={deleteUser}
 >
-    Delete
+  Delete
 </button>;
 
 // API route validates ownership and role independently
 export async function DELETE(req: Request) {
-    const user = await getAuthenticatedUser(req); // server-side
-    const target = await db.getUser(req.params.id);
-    if (!user.canDelete(target)) {
-        return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403 });
-    }
-    await db.deleteUser(target.id);
-    return new Response(JSON.stringify({ ok: true }));
+  const user = await getAuthenticatedUser(req); // server-side
+  const target = await db.getUser(req.params.id);
+  if (!user.canDelete(target)) {
+    return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403 });
+  }
+  await db.deleteUser(target.id);
+  return new Response(JSON.stringify({ ok: true }));
 }
 ```
 
@@ -75,8 +75,8 @@ export async function DELETE(req: Request) {
 ```ts
 // NEVER DO THIS — older browsers can read this via Array constructor override
 return res.json([
-    { id: 1, name: 'Alice' },
-    { id: 2, name: 'Bob' },
+  { id: 1, name: 'Alice' },
+  { id: 2, name: 'Bob' },
 ]);
 ```
 
@@ -84,10 +84,10 @@ return res.json([
 
 ```ts
 return res.json({
-    users: [
-        { id: 1, name: 'Alice' },
-        { id: 2, name: 'Bob' },
-    ],
+  users: [
+    { id: 1, name: 'Alice' },
+    { id: 2, name: 'Bob' },
+  ],
 });
 ```
 

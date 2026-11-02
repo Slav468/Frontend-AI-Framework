@@ -4,14 +4,14 @@ import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '@playwright/test';
 
 test('no detectable accessibility violations', async ({ page }) => {
-    await page.goto('/');
+  await page.goto('/');
 
-    const results = await new AxeBuilder({ page }).analyze();
+  const results = await new AxeBuilder({ page }).analyze();
 
-    // Filter out rules the team has explicitly accepted (documented in axe config)
-    // rather than globally disabling; keep the list minimal.
-    const knownWaived = ['region']; // example waiver
-    const blocked = results.violations.filter((v) => !knownWaived.includes(v.id));
+  // Filter out rules the team has explicitly accepted (documented in axe config)
+  // rather than globally disabling; keep the list minimal.
+  const knownWaived = ['region']; // example waiver
+  const blocked = results.violations.filter((v) => !knownWaived.includes(v.id));
 
-    expect(blocked).toEqual([]);
+  expect(blocked).toEqual([]);
 });

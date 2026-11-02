@@ -2,22 +2,22 @@
 
 ```tsx
 <div>
-    <label htmlFor={id}>{label}</label>
+  <label htmlFor={id}>{label}</label>
 
-    <input
-        id={id}
-        name={name}
-        aria-invalid={hasError}
-        aria-describedby={hasError ? errorId : undefined}
-    />
+  <input
+    id={id}
+    name={name}
+    aria-invalid={hasError}
+    aria-describedby={hasError ? errorId : undefined}
+  />
 
-    {hasError ? (
-        <p
-            id={errorId}
-            role='alert'
-        >
-            {errorMessage}
-        </p>
-    ) : null}
+  {hasError ? (
+    <p
+      id={errorId}
+      role='alert'
+    >
+      {errorMessage}
+    </p>
+  ) : null}
 </div>
 ```

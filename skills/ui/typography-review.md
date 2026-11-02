@@ -2,7 +2,7 @@
 name: Typography Review
 description: Audit text presentation — type scale conformance, line length and height, hierarchy, truncation — so text is readable and hierarchy legible at every size.
 tags:
-    - ui
+  - ui
 tier: extended
 ---
 

@@ -11,9 +11,9 @@
 const contract = require('./agent-detection');
 
 module.exports = contract.createExecutableDetector({
-    detectorId: 'copilot-cli',
-    agentId: 'copilot',
-    description: 'GitHub Copilot CLI executable/loader detection (read-only)',
-    candidates: ['copilot', 'copilot.cmd', 'copilot.exe'],
-    loaderEnv: 'FAIF_COPILOT_LOADER_PATH',
+  detectorId: 'copilot-cli',
+  agentId: 'copilot',
+  description: 'GitHub Copilot CLI executable/loader detection (read-only)',
+  candidates: ['copilot', 'copilot.cmd', 'copilot.exe'],
+  loaderEnv: 'FAIF_COPILOT_LOADER_PATH',
 });

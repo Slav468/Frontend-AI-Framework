@@ -6,9 +6,9 @@ priority: high
 confidence: high
 status: active
 tags:
-    - lesson
-    - dev-notes
-    - gates
+  - lesson
+  - dev-notes
+  - gates
 ---
 
 # An absent check is indistinguishable from a passing one

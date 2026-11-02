@@ -1,18 +1,18 @@
 {
-    "version": 1,
-    "engine": "validation-policy-learning-v2.13",
-    "memoryRoot": "memory",
-    "registryRoot": ".faif/regression-registry/registry.json",
-    "stateRoot": ".faif/validation-policy",
-    "policyFile": "policy.json",
-    "minRegressionOccurrences": 2,
-    "minDecisionConfidence": "high",
-    "maxPolicies": 20,
-    "maxProfilesPerPolicy": 6,
-    "profileCommands": {
-        "typecheck": "typecheck",
-        "lint": "lint",
-        "test": "test",
-        "build": "build"
-    }
+  "version": 1,
+  "engine": "validation-policy-learning-v2.13",
+  "memoryRoot": "memory",
+  "registryRoot": ".faif/regression-registry/registry.json",
+  "stateRoot": ".faif/validation-policy",
+  "policyFile": "policy.json",
+  "minRegressionOccurrences": 2,
+  "minDecisionConfidence": "high",
+  "maxPolicies": 20,
+  "maxProfilesPerPolicy": 6,
+  "profileCommands": {
+    "typecheck": "typecheck",
+    "lint": "lint",
+    "test": "test",
+    "build": "build"
+  }
 }

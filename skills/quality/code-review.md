@@ -3,9 +3,9 @@ name: Code Review
 description: Reviews code changes for quality, readability, maintainability, and adherence to team conventions. Checks for best practices, potential bugs, and suggests improvements before merge.
 tier: core
 tags:
-    - code-quality
-    - review
-    - best-practices
+  - code-quality
+  - review
+  - best-practices
 category: quality
 allowed-tools: [browser-use, cline]
 ---

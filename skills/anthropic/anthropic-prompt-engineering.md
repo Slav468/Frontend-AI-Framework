@@ -3,23 +3,23 @@ name: Anthropic Prompt Engineering
 description: Best practices for creating effective prompts with Anthropic Claude models — system prompts, few-shot examples, temperature tuning, and structured output parsing.
 tier: core
 tags:
-    - anthropic
-    - ai
-    - prompt-engineering
-    - typescript
+  - anthropic
+  - ai
+  - prompt-engineering
+  - typescript
 category: anthropic
 allowed-tools: [browser-use, cline]
 composes: [rules/*/api.yml]
 requires: [rules/*/general.yml]
 globs:
-    - '**/*.{ts,tsx,js,py,md}'
+  - '**/*.{ts,tsx,js,py,md}'
 alwaysApply: false
 anti-patterns:
-    - 'Do NOT use temperature > 1.0 for factual tasks — increases hallucination rate.'
-    - 'Do NOT omit system prompts — they anchor model behavior and reduce drift.'
-    - 'Do NOT rely on unstructured output — use JSON schemas or structured formats for parsing.'
+  - 'Do NOT use temperature > 1.0 for factual tasks — increases hallucination rate.'
+  - 'Do NOT omit system prompts — they anchor model behavior and reduce drift.'
+  - 'Do NOT rely on unstructured output — use JSON schemas or structured formats for parsing.'
 examples:
-    - label: 'Extract structured data from text'
+  - label: 'Extract structured data from text'
       input: 'Parse invoice data: vendor, amount, date, line items'
       output: 'Prompt with system instruction, few-shot examples, and JSON schema for valid output'
 ---
@@ -46,12 +46,12 @@ Use a clear hierarchy: system prompt → few-shot examples → user input.
 
 ```typescript
 interface PromptConfig {
-    systemPrompt?: string;
-    userPrompt: string;
-    fewShots?: Array<{ user: string; assistant: string }>;
-    temperature?: number;
-    maxTokens?: number;
-    stream?: boolean;
+  systemPrompt?: string;
+  userPrompt: string;
+  fewShots?: Array<{ user: string; assistant: string }>;
+  temperature?: number;
+  maxTokens?: number;
+  stream?: boolean;
 }
 ```
 

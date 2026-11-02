@@ -1,31 +1,31 @@
 {
-    "schemaVersion": 1,
-    "description": "Small reproducible frontend benchmark set for comparing an agent with and without FAIF.",
-    "tasks": [
-        {
-            "id": "CRUD-01-create-post",
-            "project": "examples/crud",
-            "task": "Fix the post creation flow so a valid post can be submitted and the new post appears in the list without a page reload. Add or update tests for the user flow."
-        },
-        {
-            "id": "CRUD-02-invalid-form",
-            "project": "examples/crud",
-            "task": "Ensure the post form blocks invalid submission, exposes the field error accessibly, and does not call the create mutation until the input is valid."
-        },
-        {
-            "id": "AUTH-01-login",
-            "project": "examples/authentication",
-            "task": "Fix the login flow so successful authentication updates session state and protected content becomes available. Add or update tests."
-        },
-        {
-            "id": "AUTH-02-refresh-single-flight",
-            "project": "examples/authentication",
-            "task": "Ensure concurrent 401 responses share one refresh request and both original requests are retried successfully. Add or update tests."
-        },
-        {
-            "id": "AUTH-03-forbidden",
-            "project": "examples/authentication",
-            "task": "Ensure a 403 response remains an authorization error and does not trigger the login redirect reserved for 401 responses. Add or update tests."
-        }
-    ]
+  "schemaVersion": 1,
+  "description": "Small reproducible frontend benchmark set for comparing an agent with and without FAIF.",
+  "tasks": [
+    {
+      "id": "CRUD-01-create-post",
+      "project": "examples/crud",
+      "task": "Fix the post creation flow so a valid post can be submitted and the new post appears in the list without a page reload. Add or update tests for the user flow."
+    },
+    {
+      "id": "CRUD-02-invalid-form",
+      "project": "examples/crud",
+      "task": "Ensure the post form blocks invalid submission, exposes the field error accessibly, and does not call the create mutation until the input is valid."
+    },
+    {
+      "id": "AUTH-01-login",
+      "project": "examples/authentication",
+      "task": "Fix the login flow so successful authentication updates session state and protected content becomes available. Add or update tests."
+    },
+    {
+      "id": "AUTH-02-refresh-single-flight",
+      "project": "examples/authentication",
+      "task": "Ensure concurrent 401 responses share one refresh request and both original requests are retried successfully. Add or update tests."
+    },
+    {
+      "id": "AUTH-03-forbidden",
+      "project": "examples/authentication",
+      "task": "Ensure a 403 response remains an authorization error and does not trigger the login redirect reserved for 401 responses. Add or update tests."
+    }
+  ]
 }

@@ -10,14 +10,14 @@ categories: [documents, writing, collaboration]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-    - '**/*.{md,mdx,txt,docx}'
+  - '**/*.{md,mdx,txt,docx}'
 alwaysApply: false
 anti-patterns:
-    - 'Do NOT let AI write the final version without human review.'
-    - 'Do NOT skip structure phase — outline before drafting.'
-    - 'Do NOT accept suggestions that change the intended meaning.'
+  - 'Do NOT let AI write the final version without human review.'
+  - 'Do NOT skip structure phase — outline before drafting.'
+  - 'Do NOT accept suggestions that change the intended meaning.'
 examples:
-    - label: 'Co-author a technical specification'
+  - label: 'Co-author a technical specification'
       input: 'Rough notes on API requirements'
       output: 'Structured spec with clear sections, reviewed and refined iteratively'
 ---

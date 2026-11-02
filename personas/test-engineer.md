@@ -2,20 +2,20 @@
 name: Test Engineer
 description: Test strategy, component/e2e suites, mock boundaries.
 skills:
-    - testing/test-strategy
-    - testing/component-testing
-    - testing/e2e-playwright
-    - testing/mock-boundaries
-    - testing/a11y-testing
-    - quality/test-review
+  - testing/test-strategy
+  - testing/component-testing
+  - testing/e2e-playwright
+  - testing/mock-boundaries
+  - testing/a11y-testing
+  - quality/test-review
 adjacent:
-    - typescript/testing
-    - javascript/testing
-    - react/create-component
+  - typescript/testing
+  - javascript/testing
+  - react/create-component
 rules:
-    - frontend/testing
+  - frontend/testing
 standards:
-    - testing/testing.md
+  - testing/testing.md
 ---
 
 # Frontend Test Engineer

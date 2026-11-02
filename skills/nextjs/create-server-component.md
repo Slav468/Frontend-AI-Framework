@@ -2,7 +2,7 @@
 name: Create Server Component
 description: Build a Next.js server component that fetches and renders data on the server with correct caching, streaming boundaries and zero client JS where possible.
 tags:
-    - nextjs
+  - nextjs
 tier: extended
 ---
 

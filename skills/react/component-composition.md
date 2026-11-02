@@ -3,7 +3,7 @@ name: Component Composition
 description: Patterns for composing React/TSX components — render-prop children, slots, compound components, prop-drilling decisions, ref forwarding.
 tier: extended
 tags:
-    - react
+  - react
 ---
 
 # Component Composition
@@ -45,11 +45,11 @@ state lives at the narrowest owner that needs it.
 
 ```tsx
 const Input = forwardRef<HTMLInputElement, InputProps>(({ className, ...props }, ref) => (
-    <input
-        ref={ref}
-        className={className}
-        {...props}
-    />
+  <input
+    ref={ref}
+    className={className}
+    {...props}
+  />
 ));
 ```
 

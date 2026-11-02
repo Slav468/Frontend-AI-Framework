@@ -2,7 +2,7 @@
 name: Reduce Coupling
 description: Cut hidden dependencies between modules — prop drilling, shared mutable stores, leaked internals — by introducing the minimal interface that separates them.
 tags:
-    - architecture
+  - architecture
 tier: extended
 ---
 

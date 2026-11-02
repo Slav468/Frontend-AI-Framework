@@ -3,8 +3,8 @@ name: Markdown Policy
 description: Non-negotiable structural rules for writing and editing any Markdown file in the repo (docs, rules, skills, ADRs, changelogs, READMEs).
 tier: extended
 tags:
-    - markdown
-    - style
+  - markdown
+  - style
 ---
 
 # Markdown Policy
@@ -109,10 +109,10 @@ These are house rules, not Markdown requirements, and the config in
    the next reader cannot tell which parts are current and which are legacy,
    and no gate can tell either.
 
-    Reformatting a file nobody asked about produces a diff nobody can review,
-    which is the opposite of the diff-hygiene rules above. The two rules are not
-    in tension: the work is scoped to files you are already changing, and within
-    a file it is complete.
+   Reformatting a file nobody asked about produces a diff nobody can review,
+   which is the opposite of the diff-hygiene rules above. The two rules are not
+   in tension: the work is scoped to files you are already changing, and within
+   a file it is complete.
 
 3. A sweep over many files is justified only when the change is mechanical and
    reviewable in one pass. Re-aligning 185 tables was reverted for exactly this

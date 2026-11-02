@@ -36,7 +36,7 @@ name: Example
 description: One or two lines saying what this file is for.
 tier: extended
 tags:
-    - example
+  - example
 ---
 ```
 
@@ -111,13 +111,13 @@ this repository already does.
 
 - A bullet.
 - Another bullet.
-    - A nested bullet, indented two spaces.
-    - Second nested bullet.
+  - A nested bullet, indented two spaces.
+  - Second nested bullet.
 
 1. First step.
 2. Second step.
-    1. Nested ordered item.
-    2. Second nested item.
+   1. Nested ordered item.
+   2. Second nested item.
 
 - [ ] An open task.
 - [x] A finished task.
@@ -230,9 +230,9 @@ balance.
 <kbd>Ctrl</kbd> + <kbd>P</kbd>
 
 <details>
-    <summary>Collapsible section</summary>
+  <summary>Collapsible section</summary>
 
-    The body is ordinary Markdown.
+  The body is ordinary Markdown.
 </details>
 ```
 

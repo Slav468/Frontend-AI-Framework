@@ -24,26 +24,25 @@ const resolver = require('./config-resolver');
 // through unchanged; the resolver decides what exists, this module only reads
 // the resolver's verdict.
 function defaultConfigurationProbe(projectConfigId, context = {}) {
-    const project = context.project;
-    if (typeof projectConfigId !== 'string' || !projectConfigId.trim() || !project)
-        return 'unknown';
-    const result = resolver.resolve({ project, agentId: projectConfigId });
-    if (result.errors.length) return 'unknown'; // a malformed layer is never silently treated as absent or present
-    const projectLayer = resolver.layerByName(result, 'project');
-    const projectAgentLayer = resolver.layerByName(result, 'project-agent');
-    const hasProjectLevelConfig = Boolean(
-        (projectLayer && projectLayer.present) || (projectAgentLayer && projectAgentLayer.present),
-    );
-    return hasProjectLevelConfig ? 'configured' : 'not-configured';
+  const project = context.project;
+  if (typeof projectConfigId !== 'string' || !projectConfigId.trim() || !project) return 'unknown';
+  const result = resolver.resolve({ project, agentId: projectConfigId });
+  if (result.errors.length) return 'unknown'; // a malformed layer is never silently treated as absent or present
+  const projectLayer = resolver.layerByName(result, 'project');
+  const projectAgentLayer = resolver.layerByName(result, 'project-agent');
+  const hasProjectLevelConfig = Boolean(
+    (projectLayer && projectLayer.present) || (projectAgentLayer && projectAgentLayer.present),
+  );
+  return hasProjectLevelConfig ? 'configured' : 'not-configured';
 }
 
 // Convenience for callers (e.g. agent-executor.js, route-task.js) that want the
 // full resolved configuration alongside the probe verdict, not just the status
 // string readiness needs.
 function probeWithConfig(projectConfigId, context = {}) {
-    const status = defaultConfigurationProbe(projectConfigId, context);
-    const result = resolver.resolve({ project: context.project, agentId: projectConfigId });
-    return { status, config: result };
+  const status = defaultConfigurationProbe(projectConfigId, context);
+  const result = resolver.resolve({ project: context.project, agentId: projectConfigId });
+  return { status, config: result };
 }
 
 module.exports = { defaultConfigurationProbe, probeWithConfig };

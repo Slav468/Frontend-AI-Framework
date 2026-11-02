@@ -3,25 +3,25 @@ name: site-architecture
 description: Design site structure for SEO — page hierarchy, navigation, URL structure, internal linking, and crawl depth. Make every page reachable within 3 clicks.
 tier: extended
 tags:
-    - seo
-    - site-architecture
-    - information-architecture
-    - internal-linking
-    - url-structure
+  - seo
+  - site-architecture
+  - information-architecture
+  - internal-linking
+  - url-structure
 category: seo
 allowed-tools: [browser-use, cline]
 composes: [rules/*/general.yml]
 requires: [rules/*/markdown.yml]
 globs:
-    - '**/*.{ts,tsx,jsx,js,md,mdx,html}'
+  - '**/*.{ts,tsx,jsx,js,md,mdx,html}'
 alwaysApply: false
 anti-patterns:
-    - 'Do NOT bury important pages more than 3 clicks from homepage.'
-    - 'Do NOT use dynamic URLs with session IDs or tracking parameters.'
-    - 'Do NOT create orphan pages — every page needs at least one internal link.'
-    - 'Do NOT ignore breadcrumb navigation — helps users and bots understand hierarchy.'
+  - 'Do NOT bury important pages more than 3 clicks from homepage.'
+  - 'Do NOT use dynamic URLs with session IDs or tracking parameters.'
+  - 'Do NOT create orphan pages — every page needs at least one internal link.'
+  - 'Do NOT ignore breadcrumb navigation — helps users and bots understand hierarchy.'
 examples:
-    - label: 'E-commerce site structure'
+  - label: 'E-commerce site structure'
       input: 'Restructure an e-commerce site with 500 products'
       output: 'Hierarchy: Home → Category → Subcategory → Product. URL: /category/subcategory/product. Breadcrumb navigation. Internal links from related products. Max 3 clicks to any product.'
 ---

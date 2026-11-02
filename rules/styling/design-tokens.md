@@ -47,14 +47,14 @@ include a fallback") and the SCSS mechanics in `rules/styling/scss.md`
 @layer tokens, base, components, utilities;
 
 @layer tokens {
-    :root {
-        --color-primary: #0066dd;
-        --color-background: #ffffff;
-    }
-    [data-theme='dark'] {
-        --color-primary: #66aaff;
-        --color-background: #1a1a1a;
-    }
+  :root {
+    --color-primary: #0066dd;
+    --color-background: #ffffff;
+  }
+  [data-theme='dark'] {
+    --color-primary: #66aaff;
+    --color-background: #1a1a1a;
+  }
 }
 ```
 

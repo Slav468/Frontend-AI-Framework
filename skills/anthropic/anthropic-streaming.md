@@ -3,24 +3,24 @@ name: Anthropic Streaming
 description: Handling streaming responses from Anthropic Claude models — real-time token display, token accumulation, error recovery, and UI integration patterns.
 tier: core
 tags:
-    - anthropic
-    - ai
-    - streaming
-    - typescript
-    - react
+  - anthropic
+  - ai
+  - streaming
+  - typescript
+  - react
 category: anthropic
 allowed-tools: [browser-use, cline]
 composes: [rules/*/api.yml]
 requires: [rules/*/general.yml]
 globs:
-    - '**/*.{ts,tsx,js,py,md}'
+  - '**/*.{ts,tsx,js,py,md}'
 alwaysApply: false
 anti-patterns:
-    - 'Do NOT buffer entire response — defeats the purpose of streaming.'
-    - 'Do NOT ignore error states — network failures are common in streaming.'
-    - 'Do NOT accumulate tokens indefinitely — implement memory bounds for long streams.'
+  - 'Do NOT buffer entire response — defeats the purpose of streaming.'
+  - 'Do NOT ignore error states — network failures are common in streaming.'
+  - 'Do NOT accumulate tokens indefinitely — implement memory bounds for long streams.'
 examples:
-    - label: 'Chat interface with live typing effect'
+  - label: 'Chat interface with live typing effect'
       input: 'User sends message, UI shows tokens as they arrive'
       output: 'React hook managing token stream, UI updates per token, error recovery'
 ---
@@ -45,13 +45,13 @@ Handle streaming responses from Anthropic Claude models for real-time UX: live t
 
 ```typescript
 interface StreamingConfig {
-    model: 'claude-3-opus-20240229' | 'claude-3-sonnet-20240229' | 'claude-3-haiku-20240307';
-    temperature?: number;
-    maxTokens?: number;
-    systemPrompt?: string;
-    onToken?: (token: string) => void;
-    onComplete?: (response: string) => void;
-    onError?: (error: Error) => void;
+  model: 'claude-3-opus-20240229' | 'claude-3-sonnet-20240229' | 'claude-3-haiku-20240307';
+  temperature?: number;
+  maxTokens?: number;
+  systemPrompt?: string;
+  onToken?: (token: string) => void;
+  onComplete?: (response: string) => void;
+  onError?: (error: Error) => void;
 }
 ```
 
@@ -66,11 +66,11 @@ interface StreamingConfig {
 
 ```typescript
 function useClaudeStreaming(config: StreamingConfig) {
-    const [tokens, setTokens] = useState<string[]>([]);
-    const [isComplete, setIsComplete] = useState(false);
-    const [error, setError] = useState<Error | null>(null);
+  const [tokens, setTokens] = useState<string[]>([]);
+  const [isComplete, setIsComplete] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
 
-    // Implementation handles SSE or API streaming
+  // Implementation handles SSE or API streaming
 }
 ```
 
@@ -78,10 +78,10 @@ function useClaudeStreaming(config: StreamingConfig) {
 
 ```typescript
 enum StreamingState {
-    Idle = 'idle',
-    Streaming = 'streaming',
-    Complete = 'complete',
-    Error = 'error',
+  Idle = 'idle',
+  Streaming = 'streaming',
+  Complete = 'complete',
+  Error = 'error',
 }
 ```
 
@@ -89,8 +89,8 @@ enum StreamingState {
 
 ```typescript
 const accumulateTokens = (newToken: string) => {
-    setTokens((prev) => [...prev, newToken]);
-    // Update UI incrementally
+  setTokens((prev) => [...prev, newToken]);
+  // Update UI incrementally
 };
 ```
 
@@ -98,9 +98,9 @@ const accumulateTokens = (newToken: string) => {
 
 ```typescript
 const whenStreamEnds = (fullResponse: string) => {
-    setTokens((prev) => [...prev, fullResponse]);
-    setIsComplete(true);
-    onComplete?.(fullResponse);
+  setTokens((prev) => [...prev, fullResponse]);
+  setIsComplete(true);
+  onComplete?.(fullResponse);
 };
 ```
 

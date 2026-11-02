@@ -4,10 +4,10 @@
 const result = schema.safeParse(input);
 
 if (!result.success) {
-    return {
-        ok: false,
-        error: 'Invalid input',
-    };
+  return {
+    ok: false,
+    error: 'Invalid input',
+  };
 }
 
 const data = result.data;

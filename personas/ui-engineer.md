@@ -2,26 +2,26 @@
 name: Ui Engineer
 description: Interaction states, UX polish, responsive behavior, UI review.
 skills:
-    - ui/interaction-states
-    - ui/loading-states
-    - ui/empty-states
-    - ui/form-ux
-    - ui/ux-improvement
-    - ui/ui-review
-    - ui/responsive-review
-    - ui/interface-guidelines
-    - ui/frontend-design
-    - ui/product-showcase
+  - ui/interaction-states
+  - ui/loading-states
+  - ui/empty-states
+  - ui/form-ux
+  - ui/ux-improvement
+  - ui/ui-review
+  - ui/responsive-review
+  - ui/interface-guidelines
+  - ui/frontend-design
+  - ui/product-showcase
 adjacent:
-    - react/create-component
-    - scss/responsive-layout
-    - ui/accessibility-audit
+  - react/create-component
+  - scss/responsive-layout
+  - ui/accessibility-audit
 rules:
-    - ui/uiux
-    - ui/usability
-    - ui/forms
+  - ui/uiux
+  - ui/usability
+  - ui/forms
 standards:
-    - ui/ui.md
+  - ui/ui.md
 ---
 
 # UI Engineer

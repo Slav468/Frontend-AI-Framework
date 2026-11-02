@@ -1,32 +1,32 @@
 name: accessibility
 match:
-    paths:
-        - '**/*.tsx'
-        - '**/*.ts'
-    keywords:
-        - 'скринридер'
-        - 'контраст'
-        - 'фокус'
-        - 'адаптив'
-        - 'тёмн'
-        - 'темн'
-        - 'верстк'
-        - 'стили'
-        - 'класс'
-        - 'компонент'
-        - 'разметка'
-        - ' ARIA'
-        - 'screen'
-        - 'reader'
+  paths:
+    - '**/*.tsx'
+    - '**/*.ts'
+  keywords:
+    - 'скринридер'
+    - 'контраст'
+    - 'фокус'
+    - 'адаптив'
+    - 'тёмн'
+    - 'темн'
+    - 'верстк'
+    - 'стили'
+    - 'класс'
+    - 'компонент'
+    - 'разметка'
+    - ' ARIA'
+    - 'screen'
+    - 'reader'
 include:
-    rules:
-        - ui/accessibility.md
-    skills:
-        - accessibility/implementation
-        - accessibility/testing
-        - accessibility/mobile
-        - quality/accessibility-review
-    standards:
-        - accessibility/accessibility.md
-    persona:
-        - accessibility-expert
+  rules:
+    - ui/accessibility.md
+  skills:
+    - accessibility/implementation
+    - accessibility/testing
+    - accessibility/mobile
+    - quality/accessibility-review
+  standards:
+    - accessibility/accessibility.md
+  persona:
+    - accessibility-expert

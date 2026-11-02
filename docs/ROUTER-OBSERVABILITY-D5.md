@@ -30,21 +30,21 @@ A future runtime can persist this object as execution evidence and D6 can consum
 
 ```json
 {
-    "schemaVersion": 1,
-    "routerVersion": 2,
-    "deterministic": true,
-    "input": {
-        "task": "Fix the React form validation",
-        "paths": ["src/features/form.tsx"]
-    },
-    "classification": {
-        "taskType": "debug",
-        "complexity": "normal"
-    },
-    "decisions": {
-        "primaryTrigger": "forms",
-        "personas": ["senior-frontend-engineer"]
-    }
+  "schemaVersion": 1,
+  "routerVersion": 2,
+  "deterministic": true,
+  "input": {
+    "task": "Fix the React form validation",
+    "paths": ["src/features/form.tsx"]
+  },
+  "classification": {
+    "taskType": "debug",
+    "complexity": "normal"
+  },
+  "decisions": {
+    "primaryTrigger": "forms",
+    "personas": ["senior-frontend-engineer"]
+  }
 }
 ```
 

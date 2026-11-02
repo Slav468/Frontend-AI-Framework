@@ -11,15 +11,19 @@ and balanced, scoped diffs.
    `docs/markdown-basics.md` (full syntax: line breaks, nested lists,
    checklists, images, anchors, HTML, comments, emoji).
 3. Before writing:
-    - one `#` H1 only; nest headings, no skipping;
-    - explicit-language fenced blocks for code/data; relative internal links;
-    - backticks for paths/commands.
-    - For framework files (skills/rules/standards): copy the matching template
-      (`templates/skill.md` / `templates/rule.md`) — keep the frontmatter.
+
+- one `#` H1 only; nest headings, no skipping;
+- explicit-language fenced blocks for code/data; relative internal links;
+- backticks for paths/commands.
+- For framework files (skills/rules/standards): copy the matching template
+  (`templates/skill.md` / `templates/rule.md`) — keep the frontmatter.
+
 4. When editing:
-    - smallest scoped slice; preserve surrounding markdown;
-    - rebuild table alignment; keep fences/lists balanced;
-    - no stray whitespace/trailing spaces.
+
+- smallest scoped slice; preserve surrounding markdown;
+- rebuild table alignment; keep fences/lists balanced;
+- no stray whitespace/trailing spaces.
+
 5. **Validate (mandatory):** run `npm run validate`; fix **every** failure
    (broken fences, mixed lists, skipped headings, unbalanced tables, bad
    frontmatter, orphan skills, broken links) before continuing. After

@@ -13,7 +13,7 @@ name: Human-readable title
 description: One sentence a router/human can match the skill against. Non-empty.
 tier: core | extended # core = commonly loaded; extended = niche/situational
 tags:
-    - domain-tag
+  - domain-tag
 ---
 ```
 

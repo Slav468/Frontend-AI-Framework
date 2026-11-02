@@ -10,14 +10,14 @@ categories: [ui, automation, development]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-    - '**/*.{ts,tsx,jsx,js,css,scss}'
+  - '**/*.{ts,tsx,jsx,js,css,scss}'
 alwaysApply: false
 anti-patterns:
-    - 'Do NOT copy pixel values directly — map to design tokens.'
-    - 'Do NOT ignore responsive behavior — design for all breakpoints.'
-    - 'Do NOT skip accessibility — semantic HTML, alt text, focus order.'
+  - 'Do NOT copy pixel values directly — map to design tokens.'
+  - 'Do NOT ignore responsive behavior — design for all breakpoints.'
+  - 'Do NOT skip accessibility — semantic HTML, alt text, focus order.'
 examples:
-    - label: 'Convert a landing page screenshot to React'
+  - label: 'Convert a landing page screenshot to React'
       input: 'Figma frame export of hero section'
       output: 'Semantic HTML structure, CSS variables for colors/spacing, responsive breakpoints, accessible heading hierarchy, optimized images'
 ---
@@ -50,11 +50,11 @@ Bridge the design-development gap with automated extraction and intelligent code
 ```javascript
 // Colors
 const colors = {
-    primary: '#2563eb',
-    primaryHover: '#1d4ed8',
-    background: '#ffffff',
-    text: '#1f2937',
-    // Map to tokens: color-primary-600, etc.
+  primary: '#2563eb',
+  primaryHover: '#1d4ed8',
+  background: '#ffffff',
+  text: '#1f2937',
+  // Map to tokens: color-primary-600, etc.
 };
 
 // Spacing
@@ -62,8 +62,8 @@ const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
 
 // Typography
 const typography = {
-    h1: { size: 48, weight: 700, lineHeight: 1.1 },
-    body: { size: 16, weight: 400, lineHeight: 1.5 },
+  h1: { size: 48, weight: 700, lineHeight: 1.1 },
+  body: { size: 16, weight: 400, lineHeight: 1.5 },
 };
 ```
 

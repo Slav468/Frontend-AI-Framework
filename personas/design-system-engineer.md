@@ -2,20 +2,20 @@
 name: Design System Engineer
 description: Token systems, theming and cross-component visual consistency.
 skills:
-    - scss/design-tokens
-    - scss/theme-system
-    - scss/tailwind-theme-builder
-    - ui/design-system-component
-    - scss/scss-architecture
+  - scss/design-tokens
+  - scss/theme-system
+  - scss/tailwind-theme-builder
+  - ui/design-system-component
+  - scss/scss-architecture
 adjacent:
-    - ui/interface-guidelines
-    - ui/typography-review
-    - ui/spacing-review
-    - scss/naming-methodology
+  - ui/interface-guidelines
+  - ui/typography-review
+  - ui/spacing-review
+  - scss/naming-methodology
 rules:
-    - styling/design-system
-    - styling/design-tokens
-    - styling/theming
+  - styling/design-system
+  - styling/design-tokens
+  - styling/theming
 ---
 
 # Design System Engineer

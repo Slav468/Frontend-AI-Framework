@@ -3,24 +3,24 @@ name: systematic-debugging
 description: 4-phase root cause debugging — reproduce, isolate, fix, verify. Never guess at the cause; measure, trace, and confirm before applying any fix.
 tier: core
 tags:
-    - debugging
-    - root-cause
-    - troubleshooting
-    - systematic
+  - debugging
+  - root-cause
+  - troubleshooting
+  - systematic
 category: debugging
 allowed-tools: [browser-use, cline]
 composes: [rules/*/debugging.yml]
 requires: [rules/*/general.yml]
 globs:
-    - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
+  - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
 alwaysApply: false
 anti-patterns:
-    - 'Do NOT guess at the root cause — reproduce first, then measure.'
-    - 'Do NOT apply fixes without verifying they resolve the issue.'
-    - 'Do NOT skip the verification step — a fix that breaks something else is not fixed.'
-    - 'Do NOT fix only the symptom — trace to the actual root cause.'
+  - 'Do NOT guess at the root cause — reproduce first, then measure.'
+  - 'Do NOT apply fixes without verifying they resolve the issue.'
+  - 'Do NOT skip the verification step — a fix that breaks something else is not fixed.'
+  - 'Do NOT fix only the symptom — trace to the actual root cause.'
 examples:
-    - label: 'Production bug fix'
+  - label: 'Production bug fix'
       input: 'Users report checkout fails on mobile with a 500 error'
       output: 'Reproduced on iOS Safari → traced to missing CSRF token in mobile API call → added token header → verified fix on staging and production'
 ---

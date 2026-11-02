@@ -3,8 +3,8 @@ name: Dom Performance
 description: Keep DOM work cheap — event delegation, rAF batching, no layout thrashing, observers over polling — verified in the performance panel.
 tier: core
 tags:
-    - javascript
-    - optimization
+  - javascript
+  - optimization
 ---
 
 # Dom Performance

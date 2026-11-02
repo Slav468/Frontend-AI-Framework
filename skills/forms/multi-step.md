@@ -3,8 +3,8 @@ name: Multi-Step Forms
 description: Build wizards and steppers — progress, per-step validation, state persistence, back navigation, completion — without losing user data.
 tier: extended
 tags:
-    - forms
-    - ui
+  - forms
+  - ui
 ---
 
 # Multi-Step Forms
@@ -23,11 +23,11 @@ A multi-step form is a state machine. Each step is a sub-form; the whole thing i
 type Step = 'account' | 'profile' | 'billing' | 'confirm';
 
 interface FormState {
-    currentStep: Step;
-    completedSteps: Set<Step>;
-    data: Partial<FormData>;
-    errors: Record<string, string>;
-    isSubmitting: boolean;
+  currentStep: Step;
+  completedSteps: Set<Step>;
+  data: Partial<FormData>;
+  errors: Record<string, string>;
+  isSubmitting: boolean;
 }
 
 const steps: Step[] = ['account', 'profile', 'billing', 'confirm'];
@@ -63,15 +63,15 @@ const steps: Step[] = ['account', 'profile', 'billing', 'confirm'];
 const STORAGE_KEY = 'form:wizard:v1';
 
 function save(state: FormState) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
 function load(): FormState | null {
-    try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    } catch {
-        return null;
-    }
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+  } catch {
+    return null;
+  }
 }
 ```
 
@@ -93,19 +93,19 @@ function load(): FormState | null {
 
 ```ts
 const schema = z.object({
-    account: z.object({
-        email: z.string().email(),
-        password: z.string().min(8),
-    }),
-    profile: z.object({
-        name: z.string().min(2),
-        avatar: z.instanceof(File).optional(),
-    }),
-    billing: z.object({
-        plan: z.enum(['free', 'pro', 'team']),
-        cardToken: z.string().optional(),
-    }),
-    confirm: z.object({ agreed: z.literal(true) }),
+  account: z.object({
+    email: z.string().email(),
+    password: z.string().min(8),
+  }),
+  profile: z.object({
+    name: z.string().min(2),
+    avatar: z.instanceof(File).optional(),
+  }),
+  billing: z.object({
+    plan: z.enum(['free', 'pro', 'team']),
+    cardToken: z.string().optional(),
+  }),
+  confirm: z.object({ agreed: z.literal(true) }),
 });
 ```
 
@@ -113,21 +113,19 @@ const schema = z.object({
 
 ```tsx
 <nav aria-label='Form progress'>
-    <ol>
-        {steps.map((step, i) => (
-            <li key={step}>
-                <button
-                    disabled={i > currentIndex && !completedSteps.has(steps[i])}
-                    onClick={() => i <= currentIndex && goToStep(i)}
-                    className={
-                        currentStep === step ? 'active' : completedSteps.has(step) ? 'done' : ''
-                    }
-                >
-                    {stepLabels[step]}
-                </button>
-            </li>
-        ))}
-    </ol>
+  <ol>
+    {steps.map((step, i) => (
+      <li key={step}>
+        <button
+          disabled={i > currentIndex && !completedSteps.has(steps[i])}
+          onClick={() => i <= currentIndex && goToStep(i)}
+          className={currentStep === step ? 'active' : completedSteps.has(step) ? 'done' : ''}
+        >
+          {stepLabels[step]}
+        </button>
+      </li>
+    ))}
+  </ol>
 </nav>
 ```
 

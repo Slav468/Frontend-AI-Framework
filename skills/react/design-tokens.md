@@ -3,8 +3,8 @@ name: React Design Tokens
 description: Integrating design tokens with React — theme provider, type-safe token access, SCSS !default → CSS variable bridge, runtime theme switching.
 tier: extended
 tags:
-    - react
-    - scss
+  - react
+  - scss
 ---
 
 # React Design Tokens
@@ -36,7 +36,7 @@ and runtime theming that costs nothing per render.
 const ThemeContext = createContext<Theme>(null!);
 
 function ThemeProvider({ theme, children }: { theme: Theme; children: ReactNode }) {
-    return <ThemeContext value={theme}>{children}</ThemeContext>;
+  return <ThemeContext value={theme}>{children}</ThemeContext>;
 }
 ```
 
@@ -49,13 +49,13 @@ function ThemeProvider({ theme, children }: { theme: Theme; children: ReactNode 
 ```tsx
 // Light/dark as variable blocks selected by an attribute
 const themes = {
-    light: { '--color-background': '#ffffff', '--color-text': '#1a1a1a' },
-    dark: { '--color-background': '#1a1a1a', '--color-text': '#ffffff' },
+  light: { '--color-background': '#ffffff', '--color-text': '#1a1a1a' },
+  dark: { '--color-background': '#1a1a1a', '--color-text': '#ffffff' },
 };
 
 // Theme switcher sets the vars once on the root element
 Object.entries(themes.dark).forEach(([key, value]) => {
-    document.documentElement.style.setProperty(key, value);
+  document.documentElement.style.setProperty(key, value);
 });
 ```
 

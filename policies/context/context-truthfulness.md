@@ -16,9 +16,10 @@ answers). Every recorded fact is either confirmed from a source or explicitly ma
 ## Rules
 
 1. **Confirmed** — a fact is written only when read from a source:
-    - code (`package.json`, `tsconfig`, configs), or
-    - the user's explicit statement.
-      Tag it: `confirmed from: <path>` (or `provided by user`).
+
+- code (`package.json`, `tsconfig`, configs), or
+- the user's explicit statement.
+  Tag it: `confirmed from: <path>` (or `provided by user`).
 
 2. **Needs human** — if a fact cannot be confirmed (product purpose, rationale,
    non-goals), mark it `needs human`. Do not guess.

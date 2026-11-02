@@ -1,11 +1,11 @@
 ---
 name: TypeScript Security
 description:
-    Secure, type-safe TypeScript — runtime validation of external data, no-any discipline, injection-safe queries, typed env credentials, sanitized
-    error serialization.
+  Secure, type-safe TypeScript — runtime validation of external data, no-any discipline, injection-safe queries, typed env credentials, sanitized
+  error serialization.
 tags:
-    - typescript
-    - security
+  - typescript
+  - security
 tier: extended
 ---
 
@@ -31,12 +31,12 @@ travels through types-only guarantees.
 
 ```typescript
 const UserSchema = z.object({
-    id: z.string(),
-    email: z.string().email(),
+  id: z.string(),
+  email: z.string().email(),
 });
 
 function processUserData(data: unknown): User {
-    return UserSchema.parse(data); // throws ValidationError on mismatch
+  return UserSchema.parse(data); // throws ValidationError on mismatch
 }
 ```
 
@@ -63,9 +63,9 @@ function processUserData(data: unknown): User {
 
 ```typescript
 class SafeError extends Error {
-    toJSON() {
-        return { message: this.message }; // no stack traces to client
-    }
+  toJSON() {
+    return { message: this.message }; // no stack traces to client
+  }
 }
 ```
 

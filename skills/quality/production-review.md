@@ -1,10 +1,10 @@
 ---
 name: Production-Readiness Review
 description: Gate a change before it ships — errors handled, secrets
-    safe, observable, tested, and rollback-ready.
+  safe, observable, tested, and rollback-ready.
 tier: core
 tags:
-    - quality
+  - quality
 ---
 
 # Production-Readiness Review

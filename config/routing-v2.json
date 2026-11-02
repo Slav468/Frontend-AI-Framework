@@ -1,163 +1,155 @@
 {
-    "version": 2,
-    "maxTriggers": 3,
-    "softBudgetTokens": 18000,
-    "hardBudgetTokens": 35000,
-    "defaultPersona": "senior-frontend-engineer",
-    "alwaysOn": [
-        "policies/behavior/anti-sycophancy",
-        "policies/behavior/ask-when-blocked",
-        "policies/behavior/complexity-minimalism",
-        "policies/behavior/escape-the-loop",
-        "policies/behavior/verification-before-completion",
-        "policies/behavior/workspace-cleanliness",
-        "policies/behavior/test-driven",
-        "policies/context/context-truthfulness",
-        "policies/dependencies/dependency-policy",
-        "policies/dependencies/version-policy",
-        "policies/production/production-policy",
-        "policies/behavior/persona-routing"
+  "version": 2,
+  "maxTriggers": 3,
+  "softBudgetTokens": 18000,
+  "hardBudgetTokens": 35000,
+  "defaultPersona": "senior-frontend-engineer",
+  "alwaysOn": [
+    "policies/behavior/anti-sycophancy",
+    "policies/behavior/ask-when-blocked",
+    "policies/behavior/complexity-minimalism",
+    "policies/behavior/escape-the-loop",
+    "policies/behavior/verification-before-completion",
+    "policies/behavior/workspace-cleanliness",
+    "policies/behavior/test-driven",
+    "policies/context/context-truthfulness",
+    "policies/dependencies/dependency-policy",
+    "policies/dependencies/version-policy",
+    "policies/production/production-policy",
+    "policies/behavior/persona-routing"
+  ],
+  "taskTypes": {
+    "create": [
+      "create",
+      "build",
+      "add",
+      "implement",
+      "make",
+      "создай",
+      "сделай",
+      "добавь",
+      "реализуй"
     ],
-    "taskTypes": {
-        "create": [
-            "create",
-            "build",
-            "add",
-            "implement",
-            "make",
-            "создай",
-            "сделай",
-            "добавь",
-            "реализуй"
-        ],
-        "edit": ["edit", "change", "update", "modify", "измен", "поменяй", "обнови"],
-        "debug": ["debug", "bug", "fix", "error", "broken", "не работает", "ошибка", "исправь"],
-        "refactor": ["refactor", "restructure", "cleanup", "рефакторинг", "перепиши", "вынеси"],
-        "review": ["review", "audit", "code review", "проверь", "аудит", "ревью"],
-        "explain": ["explain", "what is", "how does", "объясни", "что такое", "как работает"],
-        "test": ["test", "testing", "spec", "тест", "тестирование"],
-        "architecture": ["architecture", "design", "structure", "архитектура", "структура"]
-    },
-    "triggerPriority": {
-        "nextjs": 100,
-        "react": 95,
-        "typescript": 90,
-        "scss": 90,
-        "ui": 90,
-        "api": 88,
-        "accessibility": 86,
-        "forms": 84,
-        "testing": 82,
-        "debugging": 82,
-        "architecture": 80,
-        "refactoring": 78,
-        "performance": 76,
-        "security": 76,
-        "seo": 74,
-        "javascript": 70,
-        "html": 65,
-        "review": 64,
-        "git": 50,
-        "context": 45,
-        "behavior": 40,
-        "markdown": 30
-    },
-    "versionRules": {
-        "react": {
-            "package": "react",
-            "rules": {
-                "18": "frontend/react-18",
-                "19": "frontend/react-19"
-            }
-        }
-    },
-    "pathWeight": {
-        "nextjs": 100,
-        "react": 75,
-        "scss": 80,
-        "javascript": 70,
-        "html": 85,
-        "testing": 70,
-        "typescript": 30,
-        "accessibility": 15,
-        "performance": 15
-    },
-    "secondaryPersonaRatio": 0.82,
-    "secondaryTriggerRatio": 0.55,
-    "tiering": {
-        "defaultMissingTier": "extended",
-        "maxSkillsPerTrigger": 4,
-        "maxSkillsTotal": 8,
-        "complexityKeywords": [
-            "complex",
-            "large",
-            "migration",
-            "architecture",
-            "performance",
-            "optimize",
-            "refactor",
-            "security",
-            "production",
-            "concurrent",
-            "scalable",
-            "сложн",
-            "миграц",
-            "архитектур",
-            "производитель",
-            "рефактор",
-            "безопас",
-            "продакшн"
-        ],
-        "skillGroups": {
-            "react": {
-                "create": [
-                    "react/create-component",
-                    "react/create-custom-hook",
-                    "react/create-context",
-                    "react/create-modal",
-                    "react/create-dropdown",
-                    "react/create-pagination",
-                    "react/create-provider",
-                    "react/create-table",
-                    "react/create-tabs"
-                ],
-                "optimize": [
-                    "react/optimize-rendering",
-                    "react/performance",
-                    "react/refactor-component"
-                ],
-                "debug": ["react/tsx-jsx-editing", "react/jsx-security", "react/styling"],
-                "data": ["react/data-fetching"]
-            },
-            "ui": {
-                "create": [
-                    "ui/frontend-design",
-                    "ui/design-system-component",
-                    "ui/interaction-states",
-                    "ui/loading-states",
-                    "ui/empty-states"
-                ],
-                "review": [
-                    "ui/ui-review",
-                    "ui/responsive-review",
-                    "ui/spacing-review",
-                    "ui/typography-review",
-                    "ui/accessibility-audit"
-                ],
-                "figma": ["ui/figma-to-code", "ui/pixel-perfect"],
-                "ux": ["ui/interface-guidelines", "ui/ux-improvement"]
-            },
-            "scss": {
-                "create": ["scss/create-component-styles", "scss/flex-layout", "scss/grid-layout"],
-                "refactor": [
-                    "scss/css-refactor",
-                    "scss/reduce-specificity",
-                    "scss/scss-architecture"
-                ],
-                "review": ["scss/css-review", "scss/scss-review", "scss/style-debug"],
-                "theme": ["scss/design-tokens", "scss/theme-system", "scss/tailwind-theme-builder"],
-                "responsive": ["scss/responsive-layout", "scss/modern-css", "scss/animations"]
-            }
-        }
+    "edit": ["edit", "change", "update", "modify", "измен", "поменяй", "обнови"],
+    "debug": ["debug", "bug", "fix", "error", "broken", "не работает", "ошибка", "исправь"],
+    "refactor": ["refactor", "restructure", "cleanup", "рефакторинг", "перепиши", "вынеси"],
+    "review": ["review", "audit", "code review", "проверь", "аудит", "ревью"],
+    "explain": ["explain", "what is", "how does", "объясни", "что такое", "как работает"],
+    "test": ["test", "testing", "spec", "тест", "тестирование"],
+    "architecture": ["architecture", "design", "structure", "архитектура", "структура"]
+  },
+  "triggerPriority": {
+    "nextjs": 100,
+    "react": 95,
+    "typescript": 90,
+    "scss": 90,
+    "ui": 90,
+    "api": 88,
+    "accessibility": 86,
+    "forms": 84,
+    "testing": 82,
+    "debugging": 82,
+    "architecture": 80,
+    "refactoring": 78,
+    "performance": 76,
+    "security": 76,
+    "seo": 74,
+    "javascript": 70,
+    "html": 65,
+    "review": 64,
+    "git": 50,
+    "context": 45,
+    "behavior": 40,
+    "markdown": 30
+  },
+  "versionRules": {
+    "react": {
+      "package": "react",
+      "rules": {
+        "18": "frontend/react-18",
+        "19": "frontend/react-19"
+      }
     }
+  },
+  "pathWeight": {
+    "nextjs": 100,
+    "react": 75,
+    "scss": 80,
+    "javascript": 70,
+    "html": 85,
+    "testing": 70,
+    "typescript": 30,
+    "accessibility": 15,
+    "performance": 15
+  },
+  "secondaryPersonaRatio": 0.82,
+  "secondaryTriggerRatio": 0.55,
+  "tiering": {
+    "defaultMissingTier": "extended",
+    "maxSkillsPerTrigger": 4,
+    "maxSkillsTotal": 8,
+    "complexityKeywords": [
+      "complex",
+      "large",
+      "migration",
+      "architecture",
+      "performance",
+      "optimize",
+      "refactor",
+      "security",
+      "production",
+      "concurrent",
+      "scalable",
+      "сложн",
+      "миграц",
+      "архитектур",
+      "производитель",
+      "рефактор",
+      "безопас",
+      "продакшн"
+    ],
+    "skillGroups": {
+      "react": {
+        "create": [
+          "react/create-component",
+          "react/create-custom-hook",
+          "react/create-context",
+          "react/create-modal",
+          "react/create-dropdown",
+          "react/create-pagination",
+          "react/create-provider",
+          "react/create-table",
+          "react/create-tabs"
+        ],
+        "optimize": ["react/optimize-rendering", "react/performance", "react/refactor-component"],
+        "debug": ["react/tsx-jsx-editing", "react/jsx-security", "react/styling"],
+        "data": ["react/data-fetching"]
+      },
+      "ui": {
+        "create": [
+          "ui/frontend-design",
+          "ui/design-system-component",
+          "ui/interaction-states",
+          "ui/loading-states",
+          "ui/empty-states"
+        ],
+        "review": [
+          "ui/ui-review",
+          "ui/responsive-review",
+          "ui/spacing-review",
+          "ui/typography-review",
+          "ui/accessibility-audit"
+        ],
+        "figma": ["ui/figma-to-code", "ui/pixel-perfect"],
+        "ux": ["ui/interface-guidelines", "ui/ux-improvement"]
+      },
+      "scss": {
+        "create": ["scss/create-component-styles", "scss/flex-layout", "scss/grid-layout"],
+        "refactor": ["scss/css-refactor", "scss/reduce-specificity", "scss/scss-architecture"],
+        "review": ["scss/css-review", "scss/scss-review", "scss/style-debug"],
+        "theme": ["scss/design-tokens", "scss/theme-system", "scss/tailwind-theme-builder"],
+        "responsive": ["scss/responsive-layout", "scss/modern-css", "scss/animations"]
+      }
+    }
+  }
 }

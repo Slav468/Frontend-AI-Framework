@@ -1,152 +1,152 @@
 name: validate
 
 on:
-    push:
-        branches: [main]
-    pull_request:
-    # Manual trigger: a sanity path when push/tag event delivery is broken —
-    # API-dispatched runs bypass push delivery and still exercise this gate.
-    workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+  # Manual trigger: a sanity path when push/tag event delivery is broken —
+  # API-dispatched runs bypass push delivery and still exercise this gate.
+  workflow_dispatch:
 
 jobs:
-    validate:
-        runs-on: ubuntu-latest
-        # Fails the run instead of hanging forever if a step stalls (e.g. npm ci).
-        # 20 minutes is the ceiling for the whole job. It no longer has to cover two
-        # copies of the 237-test suite: `npm test` runs once as its own step, and the
-        # final audit is invoked with --skip-tests (see below).
-        timeout-minutes: 20
-        strategy:
-            fail-fast: false
-            matrix:
-                # One version, not two. The declared floor lives in package.json
-                # `engines.node: ">=22.13.0"` and is unchanged — that stays the public
-                # contract for hosts. The matrix only decides what CI *executes*.
-                #
-                # Why one entry: the framework is zero-dependency, and its validators,
-                # tests and runtime behave identically on 22 and 24, so the second entry
-                # bought a second full pass of the 237-test suite (~175 s measured)
-                # without adding a distinct failure mode. Node 22 stays supported, and
-                # examples/ requires ^22.13.0 || >=24 — 24 satisfies it. If a future
-                # change makes the framework behave differently across majors, re-add
-                # the entry here rather than widening `engines`.
-                node-version: [24]
-        steps:
-            - name: Checkout
-              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  # mdcheck reads its MD060 baseline from origin/main so the table debt
-                  # already sitting in the read-only audit reports is grandfathered
-                  # instead of failing the run. The default shallow fetch has no
-                  # origin/main on a pull_request: the baseline came back empty and all
-                  # 135 inherited violations failed this step. Full history is ~3 MiB.
-                  fetch-depth: 0
+  validate:
+    runs-on: ubuntu-latest
+    # Fails the run instead of hanging forever if a step stalls (e.g. npm ci).
+    # 20 minutes is the ceiling for the whole job. It no longer has to cover two
+    # copies of the 237-test suite: `npm test` runs once as its own step, and the
+    # final audit is invoked with --skip-tests (see below).
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # One version, not two. The declared floor lives in package.json
+        # `engines.node: ">=22.13.0"` and is unchanged — that stays the public
+        # contract for hosts. The matrix only decides what CI *executes*.
+        #
+        # Why one entry: the framework is zero-dependency, and its validators,
+        # tests and runtime behave identically on 22 and 24, so the second entry
+        # bought a second full pass of the 237-test suite (~175 s measured)
+        # without adding a distinct failure mode. Node 22 stays supported, and
+        # examples/ requires ^22.13.0 || >=24 — 24 satisfies it. If a future
+        # change makes the framework behave differently across majors, re-add
+        # the entry here rather than widening `engines`.
+        node-version: [24]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # mdcheck reads its MD060 baseline from origin/main so the table debt
+          # already sitting in the read-only audit reports is grandfathered
+          # instead of failing the run. The default shallow fetch has no
+          # origin/main on a pull_request: the baseline came back empty and all
+          # 135 inherited violations failed this step. Full history is ~3 MiB.
+          fetch-depth: 0
 
-            - name: Setup Node
-              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-              with:
-                  node-version: ${{ matrix.node-version }}
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node-version }}
 
-            # NOTE: the repo root has no dependencies (zero-dependency: validators/tests
-            # run on bare Node) — so no cache is needed here. The only dependency tree
-            # lives under examples/, cached below.
+      # NOTE: the repo root has no dependencies (zero-dependency: validators/tests
+      # run on bare Node) — so no cache is needed here. The only dependency tree
+      # lives under examples/, cached below.
 
-            - name: Run validators
-              run: npm run validate
+      - name: Run validators
+        run: npm run validate
 
-            # markdownlint is the external rule set the writing guides are written
-            # against, and it is not one of the gates above — mdcheck implements its
-            # own subset. It runs through npx rather than as a devDependency: the
-            # repo root is zero-dependency and dependency-guardrail rejects any
-            # package there. The version is pinned deliberately — an unpinned npx
-            # would pull a new release mid-week and fail an unrelated PR over someone
-            # else's rule change, which is the same shape of surprise as an unpinned
-            # gate. Both globs are required: `**/*.md` skips dot-directories, so
-            # without `.github/**/*.md` the templates go unchecked again — the gap
-            # this step exists to close. There is no ignore file: every tracked
-            # document passes, including the read-only audits.
-            - name: Markdown lint
-              run: npm run markdown
+      # markdownlint is the external rule set the writing guides are written
+      # against, and it is not one of the gates above — mdcheck implements its
+      # own subset. It runs through npx rather than as a devDependency: the
+      # repo root is zero-dependency and dependency-guardrail rejects any
+      # package there. The version is pinned deliberately — an unpinned npx
+      # would pull a new release mid-week and fail an unrelated PR over someone
+      # else's rule change, which is the same shape of surprise as an unpinned
+      # gate. Both globs are required: `**/*.md` skips dot-directories, so
+      # without `.github/**/*.md` the templates go unchecked again — the gap
+      # this step exists to close. There is no ignore file: every tracked
+      # document passes, including the read-only audits.
+      - name: Markdown lint
+        run: npm run markdown
 
-            # Fails the run when eval results are older than 30 days behind the
-            # latest release (or missing), when a result has no verified
-            # provenance, or when a verified score falls below the threshold —
-            # keeps the eval suite green, not archival.
-            #
-            # `evals:ci` subsumes the previous standalone `evals-staleness.js
-            # --strict` step: staleness is its first sub-gate. Running both would
-            # repeat the same subprocess for no extra coverage.
-            - name: Evals CI gate
-              run: npm run evals:ci
+      # Fails the run when eval results are older than 30 days behind the
+      # latest release (or missing), when a result has no verified
+      # provenance, or when a verified score falls below the threshold —
+      # keeps the eval suite green, not archival.
+      #
+      # `evals:ci` subsumes the previous standalone `evals-staleness.js
+      # --strict` step: staleness is its first sub-gate. Running both would
+      # repeat the same subprocess for no extra coverage.
+      - name: Evals CI gate
+        run: npm run evals:ci
 
-            - name: Run validator test suite
-              run: npm test
+      - name: Run validator test suite
+        run: npm test
 
-            # Catches version drift, manifest/README desync, broken npm-script refs and
-            # tracked build artifacts on every PR — not just locally (npm run health).
-            - name: Project health gate
-              run: npm run health
+      # Catches version drift, manifest/README desync, broken npm-script refs and
+      # tracked build artifacts on every PR — not just locally (npm run health).
+      - name: Project health gate
+        run: npm run health
 
-            # P10/P11 hardening gates: static security scan and architecture boundary.
-            # Kept as separate visible steps — a failure points at one owner directly.
-            - name: Security audit
-              timeout-minutes: 5
-              run: npm run security:audit
+      # P10/P11 hardening gates: static security scan and architecture boundary.
+      # Kept as separate visible steps — a failure points at one owner directly.
+      - name: Security audit
+        timeout-minutes: 5
+        run: npm run security:audit
 
-            - name: Architecture audit
-              timeout-minutes: 5
-              run: npm run architecture:audit
+      - name: Architecture audit
+        timeout-minutes: 5
+        run: npm run architecture:audit
 
-            # The 237-test suite runs exactly once per job. It is the single most
-            # expensive gate (measured ~175 s), and the aggregate audit below re-runs it —
-            # so the audit is invoked with --skip-tests. That flag reports the tests gate
-            # as SKIPPED and sets scope.testsExecuted:false, so the audit can never be
-            # misread as a test result. Run `npm run runtime:final-audit` with no flags
-            # to get the standalone, self-contained gate.
-            - name: Final runtime audit (local aggregate)
-              timeout-minutes: 5
-              run: npm run runtime:final-audit -- --skip-tests
+      # The 237-test suite runs exactly once per job. It is the single most
+      # expensive gate (measured ~175 s), and the aggregate audit below re-runs it —
+      # so the audit is invoked with --skip-tests. That flag reports the tests gate
+      # as SKIPPED and sets scope.testsExecuted:false, so the audit can never be
+      # misread as a test result. Run `npm run runtime:final-audit` with no flags
+      # to get the standalone, self-contained gate.
+      - name: Final runtime audit (local aggregate)
+        timeout-minutes: 5
+        run: npm run runtime:final-audit -- --skip-tests
 
-            # Unique hardening gate: a 1000-file scan that nothing else in this workflow
-            # exercises. It is listed in config/release-gates-v1.json as a blocking gate,
-            # so it must actually run somewhere — see docs/NPM-SCRIPTS-AUDIT.md 9.3.
-            - name: Large-repo smoke (1000 files)
-              timeout-minutes: 5
-              run: npm run large-repo:smoke
+      # Unique hardening gate: a 1000-file scan that nothing else in this workflow
+      # exercises. It is listed in config/release-gates-v1.json as a blocking gate,
+      # so it must actually run somewhere — see docs/NPM-SCRIPTS-AUDIT.md 9.3.
+      - name: Large-repo smoke (1000 files)
+        timeout-minutes: 5
+        run: npm run large-repo:smoke
 
-            - name: Cache examples/node_modules
-              uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-              with:
-                  path: examples/node_modules
-                  key: examples-node-modules-ubuntu-${{ matrix.node-version }}-npm-${{ hashFiles('examples/package-lock.json') }}
-                  restore-keys: |
-                      examples-node-modules-ubuntu-${{ matrix.node-version }}-npm-
+      - name: Cache examples/node_modules
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: examples/node_modules
+          key: examples-node-modules-ubuntu-${{ matrix.node-version }}-npm-${{ hashFiles('examples/package-lock.json') }}
+          restore-keys: |
+            examples-node-modules-ubuntu-${{ matrix.node-version }}-npm-
 
-            # Split into separate steps so a stalled command is visible in the log,
-            # and each step has its own timeout (a hang fails instead of blocking).
-            - name: 'Examples: npm ci'
-              working-directory: examples
-              timeout-minutes: 8
-              run: npm ci --no-audit --no-fund
+      # Split into separate steps so a stalled command is visible in the log,
+      # and each step has its own timeout (a hang fails instead of blocking).
+      - name: 'Examples: npm ci'
+        working-directory: examples
+        timeout-minutes: 8
+        run: npm ci --no-audit --no-fund
 
-            - name: 'Examples: type-check'
-              working-directory: examples
-              timeout-minutes: 5
-              run: npm run type-check
+      - name: 'Examples: type-check'
+        working-directory: examples
+        timeout-minutes: 5
+        run: npm run type-check
 
-            - name: 'Examples: tests'
-              working-directory: examples
-              timeout-minutes: 8
-              env:
-                  CI: true
-              run: npm test
+      - name: 'Examples: tests'
+        working-directory: examples
+        timeout-minutes: 8
+        env:
+          CI: true
+        run: npm test
 
-            - name: Verify MANIFEST counts are fresh
-              run: |
-                  cp MANIFEST.json /tmp/manifest-before.json
-                  node scripts/count.js --count-only
-                  node scripts/count.js
-                  if ! diff -q /tmp/manifest-before.json MANIFEST.json > /dev/null; then
-                    echo "::error::MANIFEST.json is out of date. Run 'npm run manifest' and commit the change."
-                    exit 1
-                  fi
+      - name: Verify MANIFEST counts are fresh
+        run: |
+          cp MANIFEST.json /tmp/manifest-before.json
+          node scripts/count.js --count-only
+          node scripts/count.js
+          if ! diff -q /tmp/manifest-before.json MANIFEST.json > /dev/null; then
+            echo "::error::MANIFEST.json is out of date. Run 'npm run manifest' and commit the change."
+            exit 1
+          fi

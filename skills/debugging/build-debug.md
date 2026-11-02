@@ -2,7 +2,7 @@
 name: Build Debug
 description: Diagnose build, bundle, and CI-only failures — env diff, lockfile, circular imports, and bundle evidence.
 tags:
-    - debugging
+  - debugging
 tier: core
 ---
 

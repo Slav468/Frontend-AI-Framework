@@ -2,31 +2,31 @@
 name: React Engineer
 description: Component composition, hook discipline, idiomatic React 19.
 skills:
-    - react/create-component
-    - react/component-composition
-    - react/create-context
-    - react/create-custom-hook
-    - react/create-provider
-    - react/optimize-rendering
-    - react/data-fetching
-    - react/design-tokens
-    - react/styling
+  - react/create-component
+  - react/component-composition
+  - react/create-context
+  - react/create-custom-hook
+  - react/create-provider
+  - react/optimize-rendering
+  - react/data-fetching
+  - react/design-tokens
+  - react/styling
 adjacent:
-    - react/create-form
-    - react/create-modal
-    - react/create-table
-    - react/create-tabs
-    - react/create-dropdown
-    - react/create-pagination
-    - react/refactor-component
-    - typescript/create-types
+  - react/create-form
+  - react/create-modal
+  - react/create-table
+  - react/create-tabs
+  - react/create-dropdown
+  - react/create-pagination
+  - react/refactor-component
+  - typescript/create-types
 rules:
-    - frontend/react
-    - frontend/react-19
-    - frontend/hooks
-    - frontend/state-management
+  - frontend/react
+  - frontend/react-19
+  - frontend/hooks
+  - frontend/state-management
 standards:
-    - react/react.md
+  - react/react.md
 ---
 
 # React Engineer

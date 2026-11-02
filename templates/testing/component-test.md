@@ -4,11 +4,11 @@
 import { render, screen } from '@testing-library/react';
 
 describe('Component', () => {
-    it('renders expected content', () => {
-        render(<Component />);
+  it('renders expected content', () => {
+    render(<Component />);
 
-        expect(screen.getByRole('...')).toBeInTheDocument();
-    });
+    expect(screen.getByRole('...')).toBeInTheDocument();
+  });
 });
 ```
 

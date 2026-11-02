@@ -18,67 +18,67 @@ const geminiDetector = require('./agent-detector-gemini');
 const cursorDetector = require('./agent-detector-cursor');
 
 const BUILTIN_DETECTOR_IDS = Object.freeze([
-    'executable:cline',
-    'copilot-cli',
-    'executable:codex',
-    'executable:claude',
-    'executable:gemini',
-    'executable:cursor',
+  'executable:cline',
+  'copilot-cli',
+  'executable:codex',
+  'executable:claude',
+  'executable:gemini',
+  'executable:cursor',
 ]);
 
 function builtinDetectors() {
-    return [
-        clineDetector,
-        copilotDetector,
-        codexDetector,
-        claudeDetector,
-        geminiDetector,
-        cursorDetector,
-    ];
+  return [
+    clineDetector,
+    copilotDetector,
+    codexDetector,
+    claudeDetector,
+    geminiDetector,
+    cursorDetector,
+  ];
 }
 
 // adapter.detection → detector hints (candidates, loader environment variable).
 // A missing or unknown adapter yields no hints; detection then uses its own defaults.
 function adapterHints(descriptor) {
-    const adapterId = descriptor && descriptor.execution ? descriptor.execution.adapterId : null;
-    if (!adapterId) return {};
-    try {
-        const adapter = require('./agent-adapter-registry').createRegistry().resolve(adapterId);
-        const hints =
-            adapter.detection && typeof adapter.detection === 'object' ? adapter.detection : {};
-        return { ...hints, adapterId };
-    } catch (error) {
-        return { adapterId };
-    }
+  const adapterId = descriptor && descriptor.execution ? descriptor.execution.adapterId : null;
+  if (!adapterId) return {};
+  try {
+    const adapter = require('./agent-adapter-registry').createRegistry().resolve(adapterId);
+    const hints =
+      adapter.detection && typeof adapter.detection === 'object' ? adapter.detection : {};
+    return { ...hints, adapterId };
+  } catch (error) {
+    return { adapterId };
+  }
 }
 
 function createRegistry(extraDetectors = []) {
-    const registry = contract.createDetectorRegistry([...builtinDetectors(), ...extraDetectors]);
-    registry.hintsFor = adapterHints;
-    return registry;
+  const registry = contract.createDetectorRegistry([...builtinDetectors(), ...extraDetectors]);
+  registry.hintsFor = adapterHints;
+  return registry;
 }
 
 function resolveForDescriptor(descriptor) {
-    return createRegistry().forDescriptor(descriptor);
+  return createRegistry().forDescriptor(descriptor);
 }
 
 module.exports = {
-    BUILTIN_DETECTOR_IDS,
-    builtinDetectors,
-    adapterHints,
-    createRegistry,
-    resolveForDescriptor,
+  BUILTIN_DETECTOR_IDS,
+  builtinDetectors,
+  adapterHints,
+  createRegistry,
+  resolveForDescriptor,
 };
 
 if (require.main === module) {
-    console.log(
-        JSON.stringify(
-            {
-                detectionContractVersion: contract.DETECTION_CONTRACT_VERSION,
-                detectors: createRegistry().list(),
-            },
-            null,
-            2,
-        ),
-    );
+  console.log(
+    JSON.stringify(
+      {
+        detectionContractVersion: contract.DETECTION_CONTRACT_VERSION,
+        detectors: createRegistry().list(),
+      },
+      null,
+      2,
+    ),
+  );
 }

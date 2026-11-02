@@ -3,23 +3,23 @@ name: Web Design Guidelines
 description: Provides a set of concrete design guidelines for the web — spacing systems, color palettes, typography scales, and component patterns. Helps maintain design consistency across pages and products.
 tier: core
 tags:
-    - design
-    - guidelines
-    - visual-design
-    - consistency
+  - design
+  - guidelines
+  - visual-design
+  - consistency
 category: design
 allowed-tools: [browser-use, cline]
 composes: [rules/design-tokens.yml]
 requires: [rules/*/a11y.yml]
 globs:
-    - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
+  - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
 alwaysApply: false
 anti-patterns:
-    - 'Do NOT create guidelines without enforcement — unenforced guidelines are suggestions.'
-    - 'Do NOT skip token integration — guidelines must map to design tokens for implementation.'
-    - 'Do NOT document without examples — abstract rules are hard to follow.'
+  - 'Do NOT create guidelines without enforcement — unenforced guidelines are suggestions.'
+  - 'Do NOT skip token integration — guidelines must map to design tokens for implementation.'
+  - 'Do NOT document without examples — abstract rules are hard to follow.'
 examples:
-    - label: 'E-commerce design guidelines'
+  - label: 'E-commerce design guidelines'
       input: 'New e-commerce website'
       output: 'Guidelines: 4-step spacing scale, primary #0066ff with contrast, typography scale, component patterns'
 ---
