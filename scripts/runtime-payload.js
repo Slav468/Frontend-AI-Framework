@@ -33,10 +33,10 @@
 //     shapes; a config read through an aliased variable is reported as `unknown`
 //     so a test can fail instead of the host breaking at runtime.
 
-const fs = require("fs");
-const path = require("path");
+const fs = require('fs');
+const path = require('path');
 
-const ROOT = path.resolve(__dirname, "..");
+const ROOT = path.resolve(__dirname, '..');
 
 // The Runtime Core: the programs a host must be able to execute to complete the
 // mandatory lifecycle
@@ -57,9 +57,7 @@ const ROOT = path.resolve(__dirname, "..");
 // The core is a superset check, not a filter: nothing is removed from the
 // payload. `coreScripts()` answers "what does the mandatory lifecycle actually
 // need?", which is what makes the boundary observable and testable.
-const CORE_ENTRYPOINTS = [
-  "runtime.js", "host-agent-adapter.js", "context-engine.js",
-];
+const CORE_ENTRYPOINTS = ['runtime.js', 'host-agent-adapter.js', 'context-engine.js'];
 
 // The three tiers of a shipped script, in dependency order:
 //
@@ -73,12 +71,12 @@ const CORE_ENTRYPOINTS = [
 // host that wants only the mandatory closure can read it from `plan().core` —
 // installing exactly that is the separate lite-host task.
 const OPTIONAL_ENTRYPOINTS = [
-  "agent-executor.js",      // named by the host bootstrap: the execution bridge
-  "feedback-command.js",    // named by the bootstrap: framework-level operations
-  "feedback-store.js",      // store behind feedback-command
-  "memory.js",              // knowledge store read by regression/learning
-  "rework-loop.js",         // standalone rework CLI (the runtime reworks inline)
-  "report-gap.js",          // the /report-gap host command
+  'agent-executor.js', // named by the host bootstrap: the execution bridge
+  'feedback-command.js', // named by the bootstrap: framework-level operations
+  'feedback-store.js', // store behind feedback-command
+  'memory.js', // knowledge store read by regression/learning
+  'rework-loop.js', // standalone rework CLI (the runtime reworks inline)
+  'report-gap.js', // the /report-gap host command
 ];
 
 // `dependency-guardrail.js` is deliberately absent from both lists: it backs
@@ -88,10 +86,23 @@ const OPTIONAL_ENTRYPOINTS = [
 const ENTRYPOINTS = [
   ...CORE_ENTRYPOINTS,
   ...OPTIONAL_ENTRYPOINTS,
-  "repo-intel.js", "conventions.js", "dependency-intel.js", "constraints.js",
-  "self-review.js", "learning-loop.js", "regression.js", "experiment.js", "evidence.js",
-  "replication.js", "validation-intel.js", "verification.js", "verification-judge.js",
-  "impact.js", "risk.js", "version-resolver.js", "agent-paths.js",
+  'repo-intel.js',
+  'conventions.js',
+  'dependency-intel.js',
+  'constraints.js',
+  'self-review.js',
+  'learning-loop.js',
+  'regression.js',
+  'experiment.js',
+  'evidence.js',
+  'replication.js',
+  'validation-intel.js',
+  'verification.js',
+  'verification-judge.js',
+  'impact.js',
+  'risk.js',
+  'version-resolver.js',
+  'agent-paths.js',
 ];
 
 const REQUIRE_LOCAL = /require\(['"]\.\/([^'"]+)['"]\)/g;
@@ -137,12 +148,13 @@ const FUNCTION_DECL = /function\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)\s*\{/g;
 const SPAWN_CALL = /\b(?:spawnSync|spawn|execFileSync|execFile|execSync|fork)\s*\(/g;
 // Direct shape, no helper: spawnSync(process.execPath, [ … ]) where the first argv
 // element is a script literal. Kept narrow — a flag or `-e` snippet is not a script.
-const EXEC_PATH_SCRIPT = /\b(?:spawnSync|spawn|execFileSync|execFile)\s*\(\s*process\.execPath\s*,\s*\[\s*['"]([^'"]+\.js)['"]/g;
+const EXEC_PATH_SCRIPT =
+  /\b(?:spawnSync|spawn|execFileSync|execFile)\s*\(\s*process\.execPath\s*,\s*\[\s*['"]([^'"]+\.js)['"]/g;
 
 // Text of a balanced `( … )` group whose opening paren is at or after `from`,
 // or null when unbalanced. Locating the delimiter instead of assuming its exact
 // offset keeps these helpers independent of the caller's match arithmetic.
-function balancedGroup(source, from, open = "(", close = ")") {
+function balancedGroup(source, from, open = '(', close = ')') {
   const start = source.indexOf(open, from);
   if (start < 0) return null;
   let depth = 0;
@@ -159,13 +171,13 @@ function balancedGroup(source, from, open = "(", close = ")") {
 
 // Body of a `{ … }` block whose opening brace is at or after `from`.
 function blockBody(source, from) {
-  const start = source.indexOf("{", from);
+  const start = source.indexOf('{', from);
   if (start < 0) return null;
   let depth = 0;
   for (let i = start; i < source.length; i += 1) {
     const ch = source[i];
-    if (ch === "{") depth += 1;
-    else if (ch === "}") {
+    if (ch === '{') depth += 1;
+    else if (ch === '}') {
       depth -= 1;
       if (depth === 0) return source.slice(start + 1, i);
     }
@@ -176,8 +188,8 @@ function blockBody(source, from) {
 // Only a bare sibling file name is a legal edge: no path separators, no traversal,
 // so nothing here can introduce a cwd-dependent or absolute machine path.
 function siblingScriptName(value) {
-  if (typeof value !== "string") return null;
-  if (!value.endsWith(".js") || /[\\/]/.test(value) || value.includes("..")) return null;
+  if (typeof value !== 'string') return null;
+  if (!value.endsWith('.js') || /[\\/]/.test(value) || value.includes('..')) return null;
   return value;
 }
 
@@ -189,7 +201,10 @@ function scriptExecutors(source) {
     // delimiter sits at the last offset of the match.
     const body = blockBody(source, match.index + match[0].length - 1);
     if (body === null) continue;
-    const params = match[2].split(",").map((p) => p.trim()).filter((p) => /^[A-Za-z_$][\w$]*$/.test(p));
+    const params = match[2]
+      .split(',')
+      .map((p) => p.trim())
+      .filter((p) => /^[A-Za-z_$][\w$]*$/.test(p));
     if (!params.length) continue;
     for (const spawn of body.matchAll(SPAWN_CALL)) {
       const args = balancedGroup(body, spawn.index + spawn[0].length - 1);
@@ -205,7 +220,7 @@ function scriptExecutors(source) {
 function childProcessScripts(source) {
   const edges = new Set();
   for (const helper of scriptExecutors(source)) {
-    const call = new RegExp(`\\b${helper.name}\\(\\s*['"]([^'"]+)['"]`, "g");
+    const call = new RegExp(`\\b${helper.name}\\(\\s*['"]([^'"]+)['"]`, 'g');
     for (const match of source.matchAll(call)) {
       const name = siblingScriptName(match[1]);
       if (name) edges.add(name);
@@ -220,7 +235,7 @@ function childProcessScripts(source) {
 
 function readSource(file) {
   try {
-    return fs.readFileSync(file, "utf8");
+    return fs.readFileSync(file, 'utf8');
   } catch (err) {
     return null;
   }
@@ -236,14 +251,14 @@ function scriptClosure(root, entrypoints = ENTRYPOINTS) {
   while (queue.length) {
     const name = queue.shift();
     if (included.has(name)) continue;
-    if (!fs.existsSync(path.join(root, "scripts", name))) {
+    if (!fs.existsSync(path.join(root, 'scripts', name))) {
       missing.add(name);
       continue;
     }
     included.add(name);
-    const source = readSource(path.join(root, "scripts", name)) || "";
+    const source = readSource(path.join(root, 'scripts', name)) || '';
     for (const match of source.matchAll(REQUIRE_LOCAL)) {
-      const dep = match[1].endsWith(".js") ? match[1] : `${match[1]}.js`;
+      const dep = match[1].endsWith('.js') ? match[1] : `${match[1]}.js`;
       if (!included.has(dep)) queue.push(dep);
     }
     // out-of-process siblings: a runJson-style helper call, and the direct
@@ -269,19 +284,22 @@ function configClosure(root, scripts) {
   // Resolved before the scan so an agent-config read is credited only when the
   // agent-config closure actually exists. Crediting it blindly would hide a repo
   // that lost config/agents/ — the exact failure this scan exists to catch.
-  const agentsDir = path.join(root, "config", "agents");
+  const agentsDir = path.join(root, 'config', 'agents');
   const agentConfigs = fs.existsSync(agentsDir)
-    ? fs.readdirSync(agentsDir).filter((f) => f.endsWith(".json")).map((f) => path.join("agents", f))
+    ? fs
+        .readdirSync(agentsDir)
+        .filter((f) => f.endsWith('.json'))
+        .map((f) => path.join('agents', f))
     : [];
   for (const name of scripts) {
-    const source = readSource(path.join(root, "scripts", name));
+    const source = readSource(path.join(root, 'scripts', name));
     if (source === null) continue;
     let matched = 0;
     const seen = new Set();
     for (const match of source.matchAll(JSON_LITERAL)) seen.add(path.posix.basename(match[1]));
     for (const match of source.matchAll(REQUIRE_CONFIG_PATH)) seen.add(match[1]);
     for (const file of seen) {
-      if (fs.existsSync(path.join(root, "config", file))) {
+      if (fs.existsSync(path.join(root, 'config', file))) {
         configs.add(file);
         matched += 1;
       }
@@ -292,18 +310,28 @@ function configClosure(root, scripts) {
     const configReads = (source.match(/['"]config['"]/g) || []).length;
     const hostReads = (source.match(HOST_CONFIG_JOIN) || []).length;
     const hostAgentReads = (source.match(HOST_AGENT_JOIN) || []).length;
-    const agentReads = agentConfigs.length > 0
-      ? Math.max(0, (source.match(AGENT_CONFIG_JOIN) || []).length - hostAgentReads)
-      : 0;
+    const agentReads =
+      agentConfigs.length > 0
+        ? Math.max(0, (source.match(AGENT_CONFIG_JOIN) || []).length - hostAgentReads)
+        : 0;
     const frameworkReads = Math.max(0, configReads - hostReads - agentReads);
     classes.framework += frameworkReads;
     classes.agent += agentReads;
     classes.host += hostReads;
     if (frameworkReads > 0 && matched === 0) {
-      unknownConfigReads.push({ script: name, configReferences: configReads, frameworkReferences: frameworkReads });
+      unknownConfigReads.push({
+        script: name,
+        configReferences: configReads,
+        frameworkReferences: frameworkReads,
+      });
     }
   }
-  return { configs: [...configs].sort(), agentConfigs: agentConfigs.sort(), unknownConfigReads: unknownConfigReads, configReads: classes };
+  return {
+    configs: [...configs].sort(),
+    agentConfigs: agentConfigs.sort(),
+    unknownConfigReads: unknownConfigReads,
+    configReads: classes,
+  };
 }
 
 function plan(root = ROOT, entrypoints = ENTRYPOINTS) {
@@ -353,11 +381,11 @@ function main() {
   const result = plan();
   console.log(JSON.stringify(result, null, 2));
   if (result.missingScripts.length > 0) {
-    console.error("missing scripts: " + result.missingScripts.join(", "));
+    console.error('missing scripts: ' + result.missingScripts.join(', '));
     process.exit(1);
   }
   if (result.core.missingScripts.length > 0) {
-    console.error("missing runtime core scripts: " + result.core.missingScripts.join(", "));
+    console.error('missing runtime core scripts: ' + result.core.missingScripts.join(', '));
     process.exit(1);
   }
 }
@@ -365,6 +393,13 @@ function main() {
 if (require.main === module) main();
 
 module.exports = {
-  ENTRYPOINTS, CORE_ENTRYPOINTS, OPTIONAL_ENTRYPOINTS, plan, scriptClosure, coreScripts,
-  configClosure, childProcessScripts, ROOT,
+  ENTRYPOINTS,
+  CORE_ENTRYPOINTS,
+  OPTIONAL_ENTRYPOINTS,
+  plan,
+  scriptClosure,
+  coreScripts,
+  configClosure,
+  childProcessScripts,
+  ROOT,
 };

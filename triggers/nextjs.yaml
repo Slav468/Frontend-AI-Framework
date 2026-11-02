@@ -1,9 +1,9 @@
 name: nextjs
 match:
   paths:
-    - "app/**/*"
-    - "pages/**/*"
-    - "**/route.ts"
+    - 'app/**/*'
+    - 'pages/**/*'
+    - '**/route.ts'
   keywords:
     - 'понятно'
     - 'наверное'
@@ -67,12 +67,12 @@ match:
     - 'материалы'
     - 'источник'
     - 'источники'
-    - "Next.js"
-    - "App Router"
-    - "Server Component"
-    - "blog"
-    - "landing"
-    - "i18n"
+    - 'Next.js'
+    - 'App Router'
+    - 'Server Component'
+    - 'blog'
+    - 'landing'
+    - 'i18n'
 include:
   persona:
     - nextjs-engineer

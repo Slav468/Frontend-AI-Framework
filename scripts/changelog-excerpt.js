@@ -9,12 +9,12 @@
 // another version is a mistake worth failing on: nothing else in the workflow
 // would notice, and the wrong notes would be published.
 
-const fs = require("fs");
-const path = require("path");
+const fs = require('fs');
+const path = require('path');
 
-const file = process.argv[2] || path.join(__dirname, "..", "CHANGELOG.md");
-const expected = process.argv[3] ? String(process.argv[3]).replace(/^v/, "") : null;
-const text = fs.readFileSync(file, "utf8");
+const file = process.argv[2] || path.join(__dirname, '..', 'CHANGELOG.md');
+const expected = process.argv[3] ? String(process.argv[3]).replace(/^v/, '') : null;
+const text = fs.readFileSync(file, 'utf8');
 const lines = text.split(/\r?\n/);
 
 const start = lines.findIndex((l) => /^## \d+\.\d+\.\d+/.test(l));
@@ -27,7 +27,7 @@ const heading = lines[start].match(/^## (\d+\.\d+\.\d+)/)[1];
 if (expected && heading !== expected) {
   console.error(
     `changelog-excerpt: newest CHANGELOG section is ${heading}, but the tag is v${expected}. ` +
-      "Add the release notes for this version, or retag, before publishing."
+      'Add the release notes for this version, or retag, before publishing.',
   );
   process.exit(1);
 }
@@ -40,4 +40,4 @@ for (let i = start + 1; i < lines.length; i++) {
   }
 }
 
-console.log(lines.slice(start, end).join("\n").trim());
+console.log(lines.slice(start, end).join('\n').trim());

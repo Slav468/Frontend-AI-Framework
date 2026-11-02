@@ -63,9 +63,9 @@ match:
     - 'материалы'
     - 'источник'
     - 'источники'
-    - "review"
-    - "audit"
-    - "code review"
+    - 'review'
+    - 'audit'
+    - 'code review'
 include:
   persona:
     - code-reviewer

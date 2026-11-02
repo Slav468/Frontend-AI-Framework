@@ -63,10 +63,10 @@ match:
     - 'материалы'
     - 'источник'
     - 'источники'
-    - "refactor"
-    - "рефакторинг"
-    - "restructure"
-    - "cleanup"
+    - 'refactor'
+    - 'рефакторинг'
+    - 'restructure'
+    - 'cleanup'
 include:
   persona:
     - refactoring-specialist

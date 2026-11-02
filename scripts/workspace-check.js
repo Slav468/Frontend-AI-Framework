@@ -24,23 +24,23 @@
 //   node scripts/workspace-check.js
 //   node scripts/workspace-check.js --json
 
-const { execFileSync } = require("child_process");
-const fs = require("fs");
-const path = require("path");
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
 
-const root = path.resolve(__dirname, "..");
+const root = path.resolve(__dirname, '..');
 
 const SCRATCH_PATTERNS = [
   // Written by this project's own verification runs, named for the purpose.
-  { re: /^_(probe|msg)\.js$/, why: "scratch probe / commit-message file" },
-  { re: /^_[a-z]\d+tests\.js$/, why: "staged test fragment, appended then deleted" },
+  { re: /^_(probe|msg)\.js$/, why: 'scratch probe / commit-message file' },
+  { re: /^_[a-z]\d+tests\.js$/, why: 'staged test fragment, appended then deleted' },
   // Windows redirection in a POSIX shell: `2>nul` creates a file named `nul`.
-  { re: /^nul$/, why: "created by shell redirection (2>nul) in Git Bash" },
+  { re: /^nul$/, why: 'created by shell redirection (2>nul) in Git Bash' },
   // The name one-off diagnostics have taken in this repo before.
-  { re: /^tmp-diag/, why: "one-off diagnostic scratch file" },
+  { re: /^tmp-diag/, why: 'one-off diagnostic scratch file' },
 ];
 
-const IGNORED_DIRS = new Set(["node_modules", ".git", ".faif", ".cline", "coverage"]);
+const IGNORED_DIRS = new Set(['node_modules', '.git', '.faif', '.cline', 'coverage']);
 
 function walk(dir, out, depth) {
   if (depth > 3) return;
@@ -66,28 +66,28 @@ function untrackedFiles() {
   // script keeping a second ignore list in sync.
   let raw;
   try {
-    raw = execFileSync("git", ["status", "--porcelain", "--untracked-files=all"], {
+    raw = execFileSync('git', ['status', '--porcelain', '--untracked-files=all'], {
       cwd: root,
-      encoding: "utf8",
+      encoding: 'utf8',
       maxBuffer: 8 << 20,
-    }).split("\n");
+    }).split('\n');
   } catch {
     return null; // not a git repository — nothing to say
   }
   return raw
-    .filter((l) => l.startsWith("??"))
-    .map((l) => l.slice(3).trim().replace(/^"|"$/g, ""))
+    .filter((l) => l.startsWith('??'))
+    .map((l) => l.slice(3).trim().replace(/^"|"$/g, ''))
     .filter(Boolean);
 }
 
 function main() {
-  const asJson = process.argv.includes("--json");
+  const asJson = process.argv.includes('--json');
   const untracked = untrackedFiles();
   if (untracked === null) {
     console.log(
       asJson
         ? JSON.stringify({ schemaVersion: 1, checked: false, findings: [] }, null, 2)
-        : "workspace-check: not a git repository, nothing to check",
+        : 'workspace-check: not a git repository, nothing to check',
     );
     return 0;
   }
@@ -101,8 +101,8 @@ function main() {
   let trackedSet = new Set();
   try {
     trackedSet = new Set(
-      execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 8 << 20 })
-        .split("\0")
+      execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 8 << 20 })
+        .split('\0')
         .filter(Boolean),
     );
   } catch {
@@ -114,7 +114,7 @@ function main() {
   const findings = [];
   for (const abs of onDisk) {
     const base = path.basename(abs);
-    const rel = path.relative(root, abs).replace(/\\/g, "/");
+    const rel = path.relative(root, abs).replace(/\\/g, '/');
     for (const p of SCRATCH_PATTERNS) {
       if (!p.re.test(base)) continue;
       findings.push({ file: rel, why: p.why, tracked: trackedSet.has(rel) });
@@ -137,10 +137,12 @@ function main() {
   } else {
     console.log(`workspace-check: ${findings.length} leftover file(s):`);
     for (const f of findings) {
-      console.log(` - ${f.file} — ${f.why}${f.tracked ? " (TRACKED: committed by accident)" : ""}`);
+      console.log(` - ${f.file} — ${f.why}${f.tracked ? ' (TRACKED: committed by accident)' : ''}`);
     }
-    console.log("");
-    console.log("Delete them, or say why they stay. See policies/behavior/workspace-cleanliness.md.");
+    console.log('');
+    console.log(
+      'Delete them, or say why they stay. See policies/behavior/workspace-cleanliness.md.',
+    );
   }
   return findings.length ? 1 : 0;
 }

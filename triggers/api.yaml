@@ -1,9 +1,9 @@
 name: api
 match:
   paths:
-    - "**/api/**/*"
-    - "**/route.ts"
-    - "**/services/**/*"
+    - '**/api/**/*'
+    - '**/route.ts'
+    - '**/services/**/*'
   keywords:
     - 'понятно'
     - 'наверное'
@@ -67,12 +67,12 @@ match:
     - 'материалы'
     - 'источник'
     - 'источники'
-    - "API"
-    - "endpoint"
-    - "fetch"
-    - "CRUD"
-    - "upload"
-    - "search"
+    - 'API'
+    - 'endpoint'
+    - 'fetch'
+    - 'CRUD'
+    - 'upload'
+    - 'search'
 include:
   rules:
     - frontend/api.md

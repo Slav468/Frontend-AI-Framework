@@ -33,4 +33,6 @@ if (bad.length) {
   for (const line of bad) console.error('  ' + line);
   process.exit(1);
 }
-console.log(`OK: ${total} skills carry every CONTRACT section (When To Use, checkpoints, Done-when).`);
+console.log(
+  `OK: ${total} skills carry every CONTRACT section (When To Use, checkpoints, Done-when).`,
+);

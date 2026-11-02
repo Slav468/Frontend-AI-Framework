@@ -124,17 +124,17 @@ jobs:
 
       # Split into separate steps so a stalled command is visible in the log,
       # and each step has its own timeout (a hang fails instead of blocking).
-      - name: "Examples: npm ci"
+      - name: 'Examples: npm ci'
         working-directory: examples
         timeout-minutes: 8
         run: npm ci --no-audit --no-fund
 
-      - name: "Examples: type-check"
+      - name: 'Examples: type-check'
         working-directory: examples
         timeout-minutes: 5
         run: npm run type-check
 
-      - name: "Examples: tests"
+      - name: 'Examples: tests'
         working-directory: examples
         timeout-minutes: 8
         env:

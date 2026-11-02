@@ -35,7 +35,13 @@ const fs = require('fs');
 const path = require('path');
 
 const CONFIG_LAYER_VERSION = 1;
-const LAYER_NAMES = Object.freeze(['framework', 'agent-defaults', 'project', 'project-agent', 'task']);
+const LAYER_NAMES = Object.freeze([
+  'framework',
+  'agent-defaults',
+  'project',
+  'project-agent',
+  'task',
+]);
 
 function configError(code, message) {
   const error = new Error(`${code}: ${message}`);
@@ -61,16 +67,44 @@ function readFileLayer(layer, filePath) {
   try {
     raw = fs.readFileSync(filePath, 'utf8');
   } catch (error) {
-    return { layer, path: filePath, present: true, valid: false, value: {}, errors: [{ layer, path: filePath, code: 'LAYER_UNREADABLE', message: error.message }] };
+    return {
+      layer,
+      path: filePath,
+      present: true,
+      valid: false,
+      value: {},
+      errors: [{ layer, path: filePath, code: 'LAYER_UNREADABLE', message: error.message }],
+    };
   }
   let parsed;
   try {
     parsed = JSON.parse(raw);
   } catch (error) {
-    return { layer, path: filePath, present: true, valid: false, value: {}, errors: [{ layer, path: filePath, code: 'LAYER_INVALID_JSON', message: error.message }] };
+    return {
+      layer,
+      path: filePath,
+      present: true,
+      valid: false,
+      value: {},
+      errors: [{ layer, path: filePath, code: 'LAYER_INVALID_JSON', message: error.message }],
+    };
   }
   if (!isPlainObject(parsed)) {
-    return { layer, path: filePath, present: true, valid: false, value: {}, errors: [{ layer, path: filePath, code: 'LAYER_MUST_BE_OBJECT', message: 'a configuration layer must be a JSON object' }] };
+    return {
+      layer,
+      path: filePath,
+      present: true,
+      valid: false,
+      value: {},
+      errors: [
+        {
+          layer,
+          path: filePath,
+          code: 'LAYER_MUST_BE_OBJECT',
+          message: 'a configuration layer must be a JSON object',
+        },
+      ],
+    };
   }
   return { layer, path: filePath, present: true, valid: true, value: parsed, errors: [] };
 }
@@ -80,7 +114,14 @@ function readFileLayer(layer, filePath) {
 // exists". This is the one layer the resolver does not read from disk.
 function readTaskLayer(task) {
   const value = task && isPlainObject(task.config) ? task.config : {};
-  return { layer: 'task', path: null, present: Object.keys(value).length > 0, valid: true, value, errors: [] };
+  return {
+    layer: 'task',
+    path: null,
+    present: Object.keys(value).length > 0,
+    valid: true,
+    value,
+    errors: [],
+  };
 }
 
 // -------------------------------------------------------------- canonical paths
@@ -122,7 +163,7 @@ function mergeArrays(base, addition) {
     if (!byKey.has(key)) order.push(key);
     byKey.set(key, item);
   }
-  return order.map(key => byKey.get(key));
+  return order.map((key) => byKey.get(key));
 }
 
 function mergeValue(base, addition, keyPath, provenance, layerName) {
@@ -174,10 +215,14 @@ function createProvenanceTracker() {
 // EffectiveConfiguration. It never writes anything and never knows the shape
 // of any one agent's native configuration format.
 function resolve(input = {}, deps = {}) {
-  if (!input || typeof input !== 'object') throw configError('CONFIG_RESOLVE_INPUT_INVALID', 'resolve() requires an options object');
+  if (!input || typeof input !== 'object')
+    throw configError('CONFIG_RESOLVE_INPUT_INVALID', 'resolve() requires an options object');
   const project = path.resolve(input.project || process.cwd());
-  const agentId = typeof input.agentId === 'string' && input.agentId.trim() ? input.agentId.trim() : null;
-  const frameworkRoot = path.resolve(input.frameworkRoot || deps.frameworkRoot || path.join(__dirname, '..'));
+  const agentId =
+    typeof input.agentId === 'string' && input.agentId.trim() ? input.agentId.trim() : null;
+  const frameworkRoot = path.resolve(
+    input.frameworkRoot || deps.frameworkRoot || path.join(__dirname, '..'),
+  );
   const task = input.task && typeof input.task === 'object' ? input.task : null;
 
   const layers = [
@@ -199,13 +244,19 @@ function resolve(input = {}, deps = {}) {
     effective = mergeObjects(effective, entry.value, '', provenance, entry.layer);
   }
 
-  const errors = layers.flatMap(entry => entry.errors);
+  const errors = layers.flatMap((entry) => entry.errors);
   return {
     configLayerVersion: CONFIG_LAYER_VERSION,
     project,
     agentId,
     frameworkRoot,
-    layers: layers.map(({ layer, path: layerPath, present, valid, errors: layerErrors }) => ({ layer, path: layerPath, present, valid, errors: layerErrors })),
+    layers: layers.map(({ layer, path: layerPath, present, valid, errors: layerErrors }) => ({
+      layer,
+      path: layerPath,
+      present,
+      valid,
+      errors: layerErrors,
+    })),
     effective,
     provenance: provenance.toObject(),
     errors,
@@ -214,7 +265,7 @@ function resolve(input = {}, deps = {}) {
 }
 
 function layerByName(result, layerName) {
-  return result.layers.find(entry => entry.layer === layerName) || null;
+  return result.layers.find((entry) => entry.layer === layerName) || null;
 }
 
 module.exports = {
@@ -232,8 +283,8 @@ module.exports = {
 };
 
 if (require.main === module) {
-  const projectArg = process.argv.find(argument => argument.startsWith('--project='));
-  const agentArg = process.argv.find(argument => argument.startsWith('--agent='));
+  const projectArg = process.argv.find((argument) => argument.startsWith('--project='));
+  const agentArg = process.argv.find((argument) => argument.startsWith('--agent='));
   const project = projectArg ? path.resolve(projectArg.slice('--project='.length)) : process.cwd();
   const agentId = agentArg ? agentArg.slice('--agent='.length) : null;
   console.log(JSON.stringify(resolve({ project, agentId }), null, 2));

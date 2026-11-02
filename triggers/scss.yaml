@@ -1,9 +1,9 @@
 name: scss
 match:
   paths:
-    - "**/*.scss"
-    - "**/*.sass"
-    - "**/*.css"
+    - '**/*.scss'
+    - '**/*.sass'
+    - '**/*.css'
   keywords:
     - 'понятно'
     - 'наверное'
@@ -67,14 +67,14 @@ match:
     - 'материалы'
     - 'источник'
     - 'источники'
-    - "SCSS"
-    - "CSS"
-    - "styles"
-    - "responsive"
-    - "BEM"
-    - "стили"
-    - "theme"
-    - "design system"
+    - 'SCSS'
+    - 'CSS'
+    - 'styles'
+    - 'responsive'
+    - 'BEM'
+    - 'стили'
+    - 'theme'
+    - 'design system'
 include:
   persona:
     - css-engineer

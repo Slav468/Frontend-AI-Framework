@@ -1,15 +1,15 @@
 {
-  "configLayer": "agent-defaults",
-  "agentId": "cursor",
-  "description": "Cursor: process-mode agent executed via the cursor-agent CLI as a host-owned command (FAIF_CURSOR_AGENT_COMMAND or FAIF_HOST_AGENT_COMMAND). See scripts/agent-adapter-cursor.js.",
-  "rules": [],
-  "skills": [],
-  "workflows": [],
-  "policies": [],
-  "commands": [],
-  "agentSettings": {
-    "defaultExecutionMode": "process",
-    "nativeConfigDir": ".cursor"
-  },
-  "runtimeSettings": {}
+	"configLayer": "agent-defaults",
+	"agentId": "cursor",
+	"description": "Cursor: process-mode agent executed via the cursor-agent CLI as a host-owned command (FAIF_CURSOR_AGENT_COMMAND or FAIF_HOST_AGENT_COMMAND). See scripts/agent-adapter-cursor.js.",
+	"rules": [],
+	"skills": [],
+	"workflows": [],
+	"policies": [],
+	"commands": [],
+	"agentSettings": {
+		"defaultExecutionMode": "process",
+		"nativeConfigDir": ".cursor"
+	},
+	"runtimeSettings": {}
 }

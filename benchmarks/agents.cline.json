@@ -1,14 +1,14 @@
 {
-  "schemaVersion": 1,
-  "id": "cline",
-  "description": "Real coding-agent commands for the baseline-vs-FAIF benchmark, pinned to the Cline CLI (FAIF's VERIFIED Greenfield host). Both variants invoke the same binary with the same flags and the same model. The FAIF variant differs only by wrapping the identical command in the FAIF runtime lifecycle. Auto-approval is enabled on both sides so neither variant is blocked on permissions.",
-  "repetitions": 1,
-  "agents": {
-    "baseline": {
-      "command": "cline -c {project} --json --auto-approve true \"{task}\""
-    },
-    "faif": {
-      "command": "node {root}/benchmarks/faif-run.js \"{task}\" --project={project} --agent-command-argv='[\"cline\",\"-c\",\"{project}\",\"--json\",\"--auto-approve\",\"true\",\"__FAIF_TASK__\"]'"
-    }
-  }
+	"schemaVersion": 1,
+	"id": "cline",
+	"description": "Real coding-agent commands for the baseline-vs-FAIF benchmark, pinned to the Cline CLI (FAIF's VERIFIED Greenfield host). Both variants invoke the same binary with the same flags and the same model. The FAIF variant differs only by wrapping the identical command in the FAIF runtime lifecycle. Auto-approval is enabled on both sides so neither variant is blocked on permissions.",
+	"repetitions": 1,
+	"agents": {
+		"baseline": {
+			"command": "cline -c {project} --json --auto-approve true \"{task}\""
+		},
+		"faif": {
+			"command": "node {root}/benchmarks/faif-run.js \"{task}\" --project={project} --agent-command-argv='[\"cline\",\"-c\",\"{project}\",\"--json\",\"--auto-approve\",\"true\",\"__FAIF_TASK__\"]'"
+		}
+	}
 }

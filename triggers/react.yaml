@@ -1,8 +1,8 @@
 name: react
 match:
   paths:
-    - "**/*.tsx"
-    - "**/*.jsx"
+    - '**/*.tsx'
+    - '**/*.jsx'
   keywords:
     - 'компонент'
     - 'хук'
@@ -18,13 +18,13 @@ match:
     - 'тёмн'
     - 'темн'
     - 'React'
-    - "component"
-    - "hook"
-    - "state"
-    - "render"
-    - "props"
-    - "useState"
-    - "useEffect"
+    - 'component'
+    - 'hook'
+    - 'state'
+    - 'render'
+    - 'props'
+    - 'useState'
+    - 'useEffect'
 include:
   persona:
     - react-engineer

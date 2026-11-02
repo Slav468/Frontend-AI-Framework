@@ -5,17 +5,17 @@
  * (tables: false in .markdownlint.json), and wraps prose / code-block
  * text at word boundaries, preserving list-item indentation.
  */
-const fs = require("fs");
-const path = require("path");
+const fs = require('fs');
+const path = require('path');
 
 const MAX_LEN = 170;
-const root = path.resolve(__dirname, "..");
+const root = path.resolve(__dirname, '..');
 
 // — read the list of files that still have MD013 / MD056 errors —
-const errFile = path.join(root, ".md-remaining.txt");
+const errFile = path.join(root, '.md-remaining.txt');
 const errorFiles = [];
 if (fs.existsSync(errFile)) {
-  for (const line of fs.readFileSync(errFile, "utf8").split("\n")) {
+  for (const line of fs.readFileSync(errFile, 'utf8').split('\n')) {
     const m = line.match(/^([^:]+\.md):\d+/);
     if (m && !errorFiles.includes(m[1])) errorFiles.push(m[1]);
   }
@@ -28,8 +28,8 @@ for (const file of errorFiles) {
   const filePath = path.join(root, file);
   if (!fs.existsSync(filePath)) continue;
 
-  const src = fs.readFileSync(filePath, "utf8");
-  const lines = src.split("\n");
+  const src = fs.readFileSync(filePath, 'utf8');
+  const lines = src.split('\n');
   const out = [];
   let inFence = false;
   let fenceChar = null;
@@ -40,12 +40,12 @@ for (const file of errorFiles) {
     const line = lines[i];
 
     // — front matter (--- at start of file → second ---) —
-    if (i === 0 && line.trim() === "---") {
+    if (i === 0 && line.trim() === '---') {
       inFrontMatter = true;
       out.push(line);
       continue;
     }
-    if (inFrontMatter && line.trim() === "---") {
+    if (inFrontMatter && line.trim() === '---') {
       inFrontMatter = false;
       out.push(line);
       continue;
@@ -67,7 +67,7 @@ for (const file of errorFiles) {
     }
 
     // — wrap long lines (skip tables) —
-    if (line.length > MAX_LEN && !line.trim().startsWith("|")) {
+    if (line.length > MAX_LEN && !line.trim().startsWith('|')) {
       const wrapped = wrapLine(line, MAX_LEN);
       out.push(...wrapped);
       if (wrapped.length > 1) {
@@ -80,7 +80,7 @@ for (const file of errorFiles) {
   }
 
   if (fileChanged) {
-    fs.writeFileSync(filePath, out.join("\n"));
+    fs.writeFileSync(filePath, out.join('\n'));
     filesChanged++;
     console.log(`  ${file}: wrapped`);
   }
@@ -100,9 +100,9 @@ function wrapLine(line, maxLen) {
 
   // detect list marker (1.  -  *  +)
   const listMatch = afterIndent.match(/^(\d{1,9}[.)] |[-*+] )/);
-  const listMarker = listMatch ? listMatch[1] : "";
+  const listMarker = listMatch ? listMatch[1] : '';
   const contentStart = baseIndent.length + listMarker.length;
-  const contIndent = " ".repeat(contentStart);
+  const contIndent = ' '.repeat(contentStart);
 
   const content = line.slice(contentStart);
   const words = content.split(/\s+/).filter((w) => w.length > 0);
@@ -112,7 +112,7 @@ function wrapLine(line, maxLen) {
   let cur = line.slice(0, contentStart); // prefix: indent + list marker
 
   for (const word of words) {
-    const candidate = cur.length > contentStart ? cur + " " + word : cur + word;
+    const candidate = cur.length > contentStart ? cur + ' ' + word : cur + word;
 
     if (candidate.length <= maxLen) {
       cur = candidate;

@@ -18,51 +18,51 @@
 //   resolution. There is deliberately no public resolve() entry point, and
 //   reconciliation is the single place a status may change on its own.
 
-const crypto = require("crypto");
+const crypto = require('crypto');
 
 const SCHEMA_VERSION = 1;
 
 const STATUS = {
-  ACTIVE: "ACTIVE",
-  IN_PROGRESS: "IN_PROGRESS",
-  RESOLVED: "RESOLVED",
-  BLOCKED: "BLOCKED",
-  REGRESSED: "REGRESSED",
+  ACTIVE: 'ACTIVE',
+  IN_PROGRESS: 'IN_PROGRESS',
+  RESOLVED: 'RESOLVED',
+  BLOCKED: 'BLOCKED',
+  REGRESSED: 'REGRESSED',
 };
 
 // Statuses that still represent an unresolved problem. These, and only these,
 // are ever handed to an agent as work.
 const UNRESOLVED = new Set([STATUS.ACTIVE, STATUS.IN_PROGRESS, STATUS.REGRESSED]);
 
-const SEVERITY = { ERROR: "error", WARNING: "warning" };
+const SEVERITY = { ERROR: 'error', WARNING: 'warning' };
 
 const TRIGGER = {
-  VERIFICATION_PASSED: "verification.passed",
-  ALL_ERRORS_RESOLVED: "all_errors_resolved",
-  VERIFICATION_FAILED: "verification.failed",
-  NEW_ERROR_DETECTED: "new_error_detected",
-  EXISTING_ERROR_STILL_ACTIVE: "existing_error_still_active",
-  MAX_REWORK_ATTEMPTS: "max_rework_attempts",
-  BLOCKED: "blocked",
+  VERIFICATION_PASSED: 'verification.passed',
+  ALL_ERRORS_RESOLVED: 'all_errors_resolved',
+  VERIFICATION_FAILED: 'verification.failed',
+  NEW_ERROR_DETECTED: 'new_error_detected',
+  EXISTING_ERROR_STILL_ACTIVE: 'existing_error_still_active',
+  MAX_REWORK_ATTEMPTS: 'max_rework_attempts',
+  BLOCKED: 'blocked',
   // Reachable only when acceptance is withheld without a named cause.
-  JUDGE_REWORK_REQUIRED: "judge_rework_required",
+  JUDGE_REWORK_REQUIRED: 'judge_rework_required',
   // AUTO_ONCE already spent its single automatic rework.
-  AUTO_ONCE_EXHAUSTED: "auto_once_exhausted",
+  AUTO_ONCE_EXHAUSTED: 'auto_once_exhausted',
   // MANUAL never dispatches on its own; recovery needs an explicit trigger.
-  MANUAL: "manual",
+  MANUAL: 'manual',
   // An explicit manual trigger authorised one dispatch out of a parked state.
-  MANUAL_TRIGGER: "manual_trigger",
+  MANUAL_TRIGGER: 'manual_trigger',
 };
 
 const ACTION = {
-  DONE: "DONE",
-  REWORK: "REWORK",
-  REWORK_REQUIRED: "REWORK_REQUIRED",
-  BLOCKED: "BLOCKED",
+  DONE: 'DONE',
+  REWORK: 'REWORK',
+  REWORK_REQUIRED: 'REWORK_REQUIRED',
+  BLOCKED: 'BLOCKED',
   // Continuable, but only by an explicit trigger. Deliberately NOT BLOCKED:
   // BLOCKED means a safety limit forbids further progress, while this state
   // means the work is still reworkable and a manual trigger releases it.
-  WAITING_FOR_REWORK: "WAITING_FOR_REWORK",
+  WAITING_FOR_REWORK: 'WAITING_FOR_REWORK',
 };
 
 // Rework trigger modes. The mode decides ONE thing only: whether a dispatchable
@@ -71,11 +71,11 @@ const ACTION = {
 // mode-independent, so no mode can weaken a safety limit.
 const MODE = {
   // Rework until verification passes or the attempt budget is spent.
-  AUTO: "AUTO",
+  AUTO: 'AUTO',
   // Exactly one automatic rework; a second failure parks.
-  AUTO_ONCE: "AUTO_ONCE",
+  AUTO_ONCE: 'AUTO_ONCE',
   // Never automatic; always parked for an explicit trigger.
-  MANUAL: "MANUAL",
+  MANUAL: 'MANUAL',
 };
 
 const MODES = new Set([MODE.AUTO, MODE.AUTO_ONCE, MODE.MANUAL]);
@@ -85,7 +85,7 @@ const MODES = new Set([MODE.AUTO, MODE.AUTO_ONCE, MODE.MANUAL]);
 // recognised must not silently gain privileges, so it degrades to the strictest
 // one rather than to AUTO.
 function normalizeMode(mode) {
-  if (mode === undefined || mode === null || mode === "") return MODE.AUTO;
+  if (mode === undefined || mode === null || mode === '') return MODE.AUTO;
   return MODES.has(mode) ? mode : MODE.MANUAL;
 }
 
@@ -103,38 +103,39 @@ const MAX_HISTORY = 50;
 // MANUAL: FAIL parks as WAITING_FOR_REWORK; agent is not called automatically
 
 function fingerprint(parts) {
-  return crypto.createHash("sha256")
-    .update(parts.filter((x) => x !== null && x !== undefined && x !== "").join("|"))
-    .digest("hex")
+  return crypto
+    .createHash('sha256')
+    .update(parts.filter((x) => x !== null && x !== undefined && x !== '').join('|'))
+    .digest('hex')
     .slice(0, 16);
 }
 
 // Strip terminal colour codes and collapse whitespace, so the same defect
 // yields the same identity whether it was captured in a terminal or a log.
 function normalizeText(value) {
-  return String(value === null || value === undefined ? "" : value)
-    .replace(/\u001B\[[0-9;]*[A-Za-z]/g, "")
-    .replace(/\s+/g, " ")
+  return String(value === null || value === undefined ? '' : value)
+    .replace(/\u001B\[[0-9;]*[A-Za-z]/g, '')
+    .replace(/\s+/g, ' ')
     .trim()
     .slice(0, MAX_MESSAGE);
 }
 
 function tail(value) {
-  const text = String(value === null || value === undefined ? "" : value).trim();
+  const text = String(value === null || value === undefined ? '' : value).trim();
   return text.length > MAX_EVIDENCE ? text.slice(-MAX_EVIDENCE) : text;
 }
 
 function firstMeaningfulLine(value) {
-  for (const line of String(value || "").split(/\r?\n/)) {
+  for (const line of String(value || '').split(/\r?\n/)) {
     const text = line.trim();
     if (text) return text;
   }
-  return "";
+  return '';
 }
 
 // Best-effort file/line attribution, so a record points at something actionable.
 function locate(text) {
-  const match = /([\w./@\\-]+\.[a-z]{1,6}):(\d+)(?::(\d+))?/i.exec(String(text || ""));
+  const match = /([\w./@\\-]+\.[a-z]{1,6}):(\d+)(?::(\d+))?/i.exec(String(text || ''));
   if (!match) return { file: null, line: null };
   return { file: match[1], line: Number(match[2]) };
 }
@@ -151,13 +152,18 @@ function makeIssue(input) {
     // status, timestamps or free-form output -- so one problem keeps one id
     // across attempts and across runs.
     fingerprint: fingerprint([
-      input.source, input.type, input.checkId, summary, located.file, located.line,
+      input.source,
+      input.type,
+      input.checkId,
+      summary,
+      located.file,
+      located.line,
     ]),
     status: STATUS.ACTIVE,
     source: input.source,
     type: input.type,
     severity: input.severity,
-    summary: summary || "unspecified problem",
+    summary: summary || 'unspecified problem',
     checkId: input.checkId || null,
     file: located.file,
     line: located.line,
@@ -185,100 +191,117 @@ function deriveIssues(input = {}) {
   const judge = input.judge || null;
   const found = [];
 
-  for (const gate of (verification && verification.checks && verification.checks.qualityGates) || []) {
-    if (!gate || gate.status !== "FAIL") continue;
+  for (const gate of (verification && verification.checks && verification.checks.qualityGates) ||
+    []) {
+    if (!gate || gate.status !== 'FAIL') continue;
     const code = Number.isInteger(gate.code) ? gate.code : null;
-    found.push(makeIssue({
-      source: "verification",
-      type: "quality_gate_failure",
-      severity: SEVERITY.ERROR,
-      checkId: gate.id || null,
-      // Deliberately stable wording: volatile command output belongs in
-      // evidence only. Were the output part of the summary, a re-run printing
-      // different output would look like a brand new defect and the id would
-      // churn on every attempt.
-      summary: `quality gate "${gate.id || "unknown"}" failed${code === null ? "" : ` (exit ${code})`}`,
-      message: firstMeaningfulLine(gate.stderr) || firstMeaningfulLine(gate.stdout) || gate.reason || "",
-      evidence: {
-        script: gate.script || null,
-        command: gate.command || null,
-        code,
-        durationMs: gate.durationMs || null,
-        stderr: tail(gate.stderr),
-        stdout: tail(gate.stdout),
-      },
-    }));
+    found.push(
+      makeIssue({
+        source: 'verification',
+        type: 'quality_gate_failure',
+        severity: SEVERITY.ERROR,
+        checkId: gate.id || null,
+        // Deliberately stable wording: volatile command output belongs in
+        // evidence only. Were the output part of the summary, a re-run printing
+        // different output would look like a brand new defect and the id would
+        // churn on every attempt.
+        summary: `quality gate "${gate.id || 'unknown'}" failed${code === null ? '' : ` (exit ${code})`}`,
+        message:
+          firstMeaningfulLine(gate.stderr) || firstMeaningfulLine(gate.stdout) || gate.reason || '',
+        evidence: {
+          script: gate.script || null,
+          command: gate.command || null,
+          code,
+          durationMs: gate.durationMs || null,
+          stderr: tail(gate.stderr),
+          stdout: tail(gate.stdout),
+        },
+      }),
+    );
   }
 
   const diff = (verification && verification.checks && verification.checks.changedFiles) || null;
-  for (const problem of (diff && Array.isArray(diff.problems) ? diff.problems : [])) {
-    found.push(makeIssue({
-      source: "verification",
-      type: "policy_violation",
-      severity: SEVERITY.ERROR,
-      checkId: "changed-files",
-      summary: problem,
-      message: problem,
-      evidence: { changedFiles: diff.changedFiles, maxFiles: diff.maxFiles },
-    }));
+  for (const problem of diff && Array.isArray(diff.problems) ? diff.problems : []) {
+    found.push(
+      makeIssue({
+        source: 'verification',
+        type: 'policy_violation',
+        severity: SEVERITY.ERROR,
+        checkId: 'changed-files',
+        summary: problem,
+        message: problem,
+        evidence: { changedFiles: diff.changedFiles, maxFiles: diff.maxFiles },
+      }),
+    );
   }
 
   const signal = (verification && verification.checks && verification.checks.taskSignal) || null;
-  if (signal && signal.status === "FAIL") {
-    found.push(makeIssue({
-      source: "verification",
-      type: "task_signal",
-      severity: SEVERITY.ERROR,
-      checkId: "task-signal",
-      summary: signal.reason || "task signal check failed",
-      message: signal.reason || "",
-      evidence: { hints: signal.hints || [], matched: signal.matched || [] },
-    }));
+  if (signal && signal.status === 'FAIL') {
+    found.push(
+      makeIssue({
+        source: 'verification',
+        type: 'task_signal',
+        severity: SEVERITY.ERROR,
+        checkId: 'task-signal',
+        summary: signal.reason || 'task signal check failed',
+        message: signal.reason || '',
+        evidence: { hints: signal.hints || [], matched: signal.matched || [] },
+      }),
+    );
   }
 
-  const reviewIssues = (selfReview && selfReview.status === "FAIL" && Array.isArray(selfReview.issues))
-    ? selfReview.issues
-    : [];
+  const reviewIssues =
+    selfReview && selfReview.status === 'FAIL' && Array.isArray(selfReview.issues)
+      ? selfReview.issues
+      : [];
   for (const text of reviewIssues) {
-    if (!String(text || "").trim()) continue;
-    found.push(makeIssue({
-      source: "self_review",
-      type: "self_review_issue",
-      severity: SEVERITY.ERROR,
-      checkId: "self-review",
-      summary: text,
-      message: text,
-      evidence: { changedFiles: selfReview.changedFiles || [], risk: selfReview.risk || null },
-    }));
+    if (!String(text || '').trim()) continue;
+    found.push(
+      makeIssue({
+        source: 'self_review',
+        type: 'self_review_issue',
+        severity: SEVERITY.ERROR,
+        checkId: 'self-review',
+        summary: text,
+        message: text,
+        evidence: { changedFiles: selfReview.changedFiles || [], risk: selfReview.risk || null },
+      }),
+    );
   }
 
   // A judge may withhold acceptance without a deterministic FAIL. Those issues
   // are real feedback and get exactly the same lifecycle as any other.
-  if (judge && judge.verdict === "REWORK") {
+  if (judge && judge.verdict === 'REWORK') {
     const named = Array.isArray(judge.issues)
-      ? judge.issues.filter((x) => String(x || "").trim())
+      ? judge.issues.filter((x) => String(x || '').trim())
       : [];
     if (named.length === 0) {
-      found.push(makeIssue({
-        source: "judge",
-        type: "judge_rework",
-        severity: SEVERITY.ERROR,
-        checkId: "judge",
-        summary: normalizeText(judge.reasoning_summary) || "judge requested rework without naming an issue",
-        message: judge.reasoning_summary || "",
-        evidence: { verdict: judge.verdict, score: judge.score },
-      }));
+      found.push(
+        makeIssue({
+          source: 'judge',
+          type: 'judge_rework',
+          severity: SEVERITY.ERROR,
+          checkId: 'judge',
+          summary:
+            normalizeText(judge.reasoning_summary) ||
+            'judge requested rework without naming an issue',
+          message: judge.reasoning_summary || '',
+          evidence: { verdict: judge.verdict, score: judge.score },
+        }),
+      );
     }
     for (const text of named) {
-      found.push(makeIssue({
-        source: "judge",
-        type: "judge_issue",
-        severity: SEVERITY.ERROR,
-        checkId: "judge",
-        summary: text,
-        message: text,
-        evidence: { verdict: judge.verdict, score: judge.score },
-      }));
+      found.push(
+        makeIssue({
+          source: 'judge',
+          type: 'judge_issue',
+          severity: SEVERITY.ERROR,
+          checkId: 'judge',
+          summary: text,
+          message: text,
+          evidence: { verdict: judge.verdict, score: judge.score },
+        }),
+      );
     }
   }
 
@@ -318,7 +341,7 @@ function reconcile(input = {}) {
     if (prior) consumed.add(raw.fingerprint);
     if (!prior) {
       sequence += 1;
-      const issue = { ...raw, id: `E${String(sequence).padStart(3, "0")}` };
+      const issue = { ...raw, id: `E${String(sequence).padStart(3, '0')}` };
       issue.firstDetectedAt = at;
       issue.lastDetectedAt = at;
       issue.attempts = 1;
@@ -326,7 +349,7 @@ function reconcile(input = {}) {
       issue.reworks = 0;
       issue.status = STATUS.ACTIVE;
       issue.resolvedAt = null;
-      pushHistory(issue, { at, attempt, event: "DETECTED", from: null, to: STATUS.ACTIVE });
+      pushHistory(issue, { at, attempt, event: 'DETECTED', from: null, to: STATUS.ACTIVE });
       issues.push(issue);
       continue;
     }
@@ -345,14 +368,14 @@ function reconcile(input = {}) {
     issue.lastDetectedAt = at;
     issue.resolvedAt = null;
     const from = prior.status;
-    let event = "STILL_ACTIVE";
+    let event = 'STILL_ACTIVE';
     if (from === STATUS.RESOLVED) {
       // PHASE 7: a problem that comes back is a regression, not a new defect.
       issue.status = STATUS.REGRESSED;
-      event = "REGRESSED";
+      event = 'REGRESSED';
     } else if (from === STATUS.BLOCKED) {
       issue.status = STATUS.ACTIVE;
-      event = "UNBLOCKED";
+      event = 'UNBLOCKED';
     } else {
       issue.status = STATUS.ACTIVE;
     }
@@ -369,7 +392,13 @@ function reconcile(input = {}) {
     if (UNRESOLVED.has(prior.status)) {
       issue.status = STATUS.RESOLVED;
       issue.resolvedAt = at;
-      pushHistory(issue, { at, attempt, event: "RESOLVED", from: prior.status, to: STATUS.RESOLVED });
+      pushHistory(issue, {
+        at,
+        attempt,
+        event: 'RESOLVED',
+        from: prior.status,
+        to: STATUS.RESOLVED,
+      });
     }
     issues.push(issue);
   }
@@ -385,7 +414,13 @@ function markInProgress(issues, context = {}) {
   return issues.map((issue) => {
     if (!UNRESOLVED.has(issue.status)) return issue;
     const next = { ...issue, status: STATUS.IN_PROGRESS };
-    pushHistory(next, { at, attempt, event: "DISPATCHED", from: issue.status, to: STATUS.IN_PROGRESS });
+    pushHistory(next, {
+      at,
+      attempt,
+      event: 'DISPATCHED',
+      from: issue.status,
+      to: STATUS.IN_PROGRESS,
+    });
     return next;
   });
 }
@@ -398,7 +433,7 @@ function markBlocked(issues, context = {}) {
   return issues.map((issue) => {
     if (!UNRESOLVED.has(issue.status)) return issue;
     const next = { ...issue, status: STATUS.BLOCKED };
-    pushHistory(next, { at, attempt, event: "BLOCKED", from: issue.status, to: STATUS.BLOCKED });
+    pushHistory(next, { at, attempt, event: 'BLOCKED', from: issue.status, to: STATUS.BLOCKED });
     return next;
   });
 }
@@ -418,7 +453,7 @@ function hasBeenDispatched(issues) {
   return activeIssues(issues).some(
     (issue) =>
       issue.status === STATUS.IN_PROGRESS ||
-      (Array.isArray(issue.history) && issue.history.some((entry) => entry.event === "DISPATCHED")),
+      (Array.isArray(issue.history) && issue.history.some((entry) => entry.event === 'DISPATCHED')),
   );
 }
 
@@ -446,9 +481,9 @@ function decide(input = {}) {
   // Acceptance mirrors the runtime's own compound condition exactly, so adding
   // this layer cannot change when a run is allowed to finish.
   const accepted =
-    input.verification?.status !== "FAIL" &&
-    input.selfReview?.status !== "FAIL" &&
-    input.judge?.verdict === "PASS" &&
+    input.verification?.status !== 'FAIL' &&
+    input.selfReview?.status !== 'FAIL' &&
+    input.judge?.verdict === 'PASS' &&
     input.confidenceAccepted === true;
 
   // Rule 1 and Rule 5: accepted with nothing outstanding means DONE.
@@ -459,9 +494,10 @@ function decide(input = {}) {
       ...base,
       trigger: all.length > 0 ? TRIGGER.ALL_ERRORS_RESOLVED : TRIGGER.VERIFICATION_PASSED,
       action: ACTION.DONE,
-      reason: all.length > 0
-        ? "all feedback issues resolved by verification"
-        : "verification passed with no open issues",
+      reason:
+        all.length > 0
+          ? 'all feedback issues resolved by verification'
+          : 'verification passed with no open issues',
     };
   }
 
@@ -491,10 +527,7 @@ function decide(input = {}) {
   // The rework is dispatchable. Whether it is dispatched automatically is the
   // only thing the mode is allowed to decide.
   const dispatched = hasBeenDispatched(active);
-  const automatic =
-    mode === MODE.AUTO ||
-    manualTrigger ||
-    (mode === MODE.AUTO_ONCE && !dispatched);
+  const automatic = mode === MODE.AUTO || manualTrigger || (mode === MODE.AUTO_ONCE && !dispatched);
 
   if (!automatic) {
     // Parked: still reworkable, but nothing runs until an explicit trigger.
@@ -517,7 +550,8 @@ function decide(input = {}) {
   const fresh = active.filter((issue) => Number(issue.detections) === 1).map((issue) => issue.id);
   const carried = active.filter((issue) => Number(issue.detections) > 1).map((issue) => issue.id);
   let trigger = TRIGGER.JUDGE_REWORK_REQUIRED;
-  if (blocking.length > 0 && input.verification?.status === "FAIL") trigger = TRIGGER.VERIFICATION_FAILED;
+  if (blocking.length > 0 && input.verification?.status === 'FAIL')
+    trigger = TRIGGER.VERIFICATION_FAILED;
   if (carried.length > 0) trigger = TRIGGER.EXISTING_ERROR_STILL_ACTIVE;
   if (fresh.length > 0) trigger = TRIGGER.NEW_ERROR_DETECTED;
   // A manual trigger outranks the descriptive triggers, but only because the
@@ -564,44 +598,47 @@ function renderReworkRequest(input = {}) {
   const lines = [];
 
   lines.push(`FAIF FEEDBACK (${decision.action || ACTION.REWORK})`);
-  lines.push(`Trigger: ${decision.trigger || "unknown"}`);
-  lines.push(`Reason: ${decision.reason || "verification requires rework"}`);
+  lines.push(`Trigger: ${decision.trigger || 'unknown'}`);
+  lines.push(`Reason: ${decision.reason || 'verification requires rework'}`);
   lines.push(`Attempt: ${decision.attempt || 1}/${decision.maxAttempts || 1}`);
-  lines.push("");
+  lines.push('');
   if (active.length === 0) {
-    lines.push("Active issues: none.");
+    lines.push('Active issues: none.');
   } else {
     lines.push(`Active issues (${active.length}):`);
     for (const issue of active) {
-      lines.push("");
-      lines.push(`${issue.id} [${String(issue.severity || "").toUpperCase()}] ${issue.summary}`);
-      if (issue.file) lines.push(`${issue.file}${issue.line ? `:${issue.line}` : ""}`);
+      lines.push('');
+      lines.push(`${issue.id} [${String(issue.severity || '').toUpperCase()}] ${issue.summary}`);
+      if (issue.file) lines.push(`${issue.file}${issue.line ? `:${issue.line}` : ''}`);
       if (issue.message && issue.message !== issue.summary) lines.push(`Message: ${issue.message}`);
-      if (issue.evidence) lines.push(`Evidence: ${JSON.stringify(issue.evidence).slice(0, MAX_EVIDENCE)}`);
+      if (issue.evidence)
+        lines.push(`Evidence: ${JSON.stringify(issue.evidence).slice(0, MAX_EVIDENCE)}`);
     }
   }
   if (resolved.length > 0) {
-    lines.push("");
-    lines.push(`Already resolved by verification - do not rework: ${resolved.map((issue) => issue.id).join(", ")}`);
+    lines.push('');
+    lines.push(
+      `Already resolved by verification - do not rework: ${resolved.map((issue) => issue.id).join(', ')}`,
+    );
   }
-  lines.push("");
-  lines.push("Required action:");
-  lines.push("Fix only the active issues listed above.");
-  lines.push("Do not re-report an issue that is already resolved.");
-  lines.push("");
-  lines.push("After changes:");
-  lines.push("run verification.");
+  lines.push('');
+  lines.push('Required action:');
+  lines.push('Fix only the active issues listed above.');
+  lines.push('Do not re-report an issue that is already resolved.');
+  lines.push('');
+  lines.push('After changes:');
+  lines.push('run verification.');
 
   return {
     schemaVersion: SCHEMA_VERSION,
     trigger: decision.trigger || null,
     action: decision.action || ACTION.REWORK,
-    reason: decision.reason || "",
+    reason: decision.reason || '',
     attempt: decision.attempt || 1,
     maxAttempts: decision.maxAttempts || 1,
     activeIssues: active,
     resolvedIssueIds: resolved.map((issue) => issue.id),
-    instruction: lines.join("\n"),
+    instruction: lines.join('\n'),
   };
 }
 

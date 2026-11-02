@@ -3,7 +3,7 @@
 const path = require('path');
 const { findExecutable } = require('./agent-detection');
 
-const META = new Set([';','&','|','<','>','`','$','(',')','{','}','!']);
+const META = new Set([';', '&', '|', '<', '>', '`', '$', '(', ')', '{', '}', '!']);
 
 // A backslash only escapes when it precedes a quote, whitespace or another
 // backslash. Everywhere else — notably in Windows paths such as
@@ -18,15 +18,34 @@ function isEscapable(next) {
 function tokenize(command) {
   if (typeof command !== 'string' || !command.trim()) throw new Error('command is required');
   const out = [];
-  let cur = '', quote = null;
+  let cur = '',
+    quote = null;
   const chars = [...command.trim()];
   for (let i = 0; i < chars.length; i += 1) {
     const ch = chars[i];
-    if (ch === '\\' && quote !== "'" && isEscapable(chars[i + 1])) { cur += chars[i + 1]; i += 1; continue; }
-    if (!quote && META.has(ch)) throw new Error(`UNSAFE_COMMAND_SYNTAX: shell metacharacter ${ch} is not allowed`);
-    if (quote) { if (ch === quote) quote = null; else cur += ch; continue; }
-    if (ch === '"' || ch === "'") { quote = ch; continue; }
-    if (/\s/.test(ch)) { if (cur) { out.push(cur); cur = ''; } continue; }
+    if (ch === '\\' && quote !== "'" && isEscapable(chars[i + 1])) {
+      cur += chars[i + 1];
+      i += 1;
+      continue;
+    }
+    if (!quote && META.has(ch))
+      throw new Error(`UNSAFE_COMMAND_SYNTAX: shell metacharacter ${ch} is not allowed`);
+    if (quote) {
+      if (ch === quote) quote = null;
+      else cur += ch;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (/\s/.test(ch)) {
+      if (cur) {
+        out.push(cur);
+        cur = '';
+      }
+      continue;
+    }
     cur += ch;
   }
   if (quote) throw new Error('UNSAFE_COMMAND_SYNTAX: unterminated quote');
@@ -70,13 +89,15 @@ function resolveWindowsExecutable(file, deps) {
   // ambiguous. This keeps every currently working call byte-identical.
   if (/[\\/]/.test(file) || path.extname(file)) return file;
   try {
-    return findExecutable(file, {
-      platform: deps.platform,
-      env: deps.env,
-      pathValue: deps.pathValue,
-      fsApi: deps.fsApi,
-      executableProbe: deps.executableProbe,
-    }) || file;
+    return (
+      findExecutable(file, {
+        platform: deps.platform,
+        env: deps.env,
+        pathValue: deps.pathValue,
+        fsApi: deps.fsApi,
+        executableProbe: deps.executableProbe,
+      }) || file
+    );
   } catch (error) {
     // Resolution must never turn into a new failure mode: if the lookup cannot run,
     // the original name is handed back and the spawn reports its usual ENOENT.

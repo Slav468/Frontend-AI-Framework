@@ -1,23 +1,20 @@
 {
-  "schemaVersion": 1,
-  "id": "INC-20260927-001",
-  "createdAt": "2026-09-27T11:01:41.900Z",
-  "source": "architecture-audit",
-  "project": "Frontend-AI-Framework",
-  "type": "incident",
-  "severity": "medium",
-  "component": "rules/styling",
-  "problem": "Existing var() fallback rule was violated in a real host, and the Sass custom-property gotcha is undocumented",
-  "evidence": "rules/styling/design-tokens.md already requires a fallback for every var() token (lines 13-17); a real host shipped 16 usages without fallbacks, and the same work hit the Sass gotcha that a bare value inside a custom-property declaration (including inside an each loop) is emitted literally unless interpolated",
-  "impact": "the rule was not discoverable enough at authoring time and the failure mode is silent (tokens resolve to nothing)",
-  "proposedResolution": "keep the rule and add the Sass interpolation gotcha plus the map/loop token pattern to it; require the fallback form in the host context conventions",
-  "status": "resolved",
-  "resolution": "Sass gotcha + map/loop pattern in rules/styling/scss.md; fallback requirement added to standards/ui/ui.md requirement 1",
-  "resolvedAt": "2026-09-29T13:06:08.784Z",
-  "resolvedBy": {
-    "files": [
-      "rules/styling/scss.md",
-      "standards/ui/ui.md"
-    ]
-  }
+	"schemaVersion": 1,
+	"id": "INC-20260927-001",
+	"createdAt": "2026-09-27T11:01:41.900Z",
+	"source": "architecture-audit",
+	"project": "Frontend-AI-Framework",
+	"type": "incident",
+	"severity": "medium",
+	"component": "rules/styling",
+	"problem": "Existing var() fallback rule was violated in a real host, and the Sass custom-property gotcha is undocumented",
+	"evidence": "rules/styling/design-tokens.md already requires a fallback for every var() token (lines 13-17); a real host shipped 16 usages without fallbacks, and the same work hit the Sass gotcha that a bare value inside a custom-property declaration (including inside an each loop) is emitted literally unless interpolated",
+	"impact": "the rule was not discoverable enough at authoring time and the failure mode is silent (tokens resolve to nothing)",
+	"proposedResolution": "keep the rule and add the Sass interpolation gotcha plus the map/loop token pattern to it; require the fallback form in the host context conventions",
+	"status": "resolved",
+	"resolution": "Sass gotcha + map/loop pattern in rules/styling/scss.md; fallback requirement added to standards/ui/ui.md requirement 1",
+	"resolvedAt": "2026-09-29T13:06:08.784Z",
+	"resolvedBy": {
+		"files": ["rules/styling/scss.md", "standards/ui/ui.md"]
+	}
 }

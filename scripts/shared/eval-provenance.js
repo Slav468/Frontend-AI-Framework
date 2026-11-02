@@ -15,25 +15,22 @@
  * @returns {{valid: boolean, reason?: string}}
  */
 function parseProvenance(text) {
-  const t = text.replace(/\r\n/g, "\n");
+  const t = text.replace(/\r\n/g, '\n');
   const fm = t.match(/^---\n([\s\S]*?)\n---/);
-  if (!fm) return { valid: false, reason: "no provenance frontmatter" };
+  if (!fm) return { valid: false, reason: 'no provenance frontmatter' };
   const get = (k) => {
-    const m = fm[1].match(new RegExp("^" + k + ":\\s*(.+)$", "m"));
+    const m = fm[1].match(new RegExp('^' + k + ':\\s*(.+)$', 'm'));
     if (!m) return null;
-    return m[1]
-      .trim()
-      .replace(/^"([\s\S]*)"$/, (_, inner) => inner.replace(/\\"/g, '"'));
+    return m[1].trim().replace(/^"([\s\S]*)"$/, (_, inner) => inner.replace(/\\"/g, '"'));
   };
-  const commit = get("commit");
-  if (commit == null) return { valid: false, reason: "missing commit" };
+  const commit = get('commit');
+  if (commit == null) return { valid: false, reason: 'missing commit' };
   if (!/^[0-9a-f]{7,40}$/i.test(commit))
     return { valid: false, reason: `commit is not a sha: ${commit}` };
-  for (const k of ["agent", "model", "validated_by"]) {
+  for (const k of ['agent', 'model', 'validated_by']) {
     const v = get(k);
-    if (v == null || v === "") return { valid: false, reason: `missing ${k}` };
-    if (v === "<заполнить>")
-      return { valid: false, reason: `${k} not filled in` };
+    if (v == null || v === '') return { valid: false, reason: `missing ${k}` };
+    if (v === '<заполнить>') return { valid: false, reason: `${k} not filled in` };
   }
   return { valid: true };
 }
@@ -49,7 +46,7 @@ function parseProvenance(text) {
  * @returns {{have: number, total: number}|null}
  */
 function parseScore(text) {
-  const t = text.replace(/\r\n/g, "\n");
+  const t = text.replace(/\r\n/g, '\n');
   const m = t.match(/^-\s*\*\*Счёт\*\*:\s*(\d+)\/(\d+)/m);
   if (!m) return null;
   return { have: Number(m[1]), total: Number(m[2]) };

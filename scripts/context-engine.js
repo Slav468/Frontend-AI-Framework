@@ -69,21 +69,31 @@ function resolveSkills(skillsConfig, task, profile = 'react-agent', taskType = '
 
   // Add on-demand skills that match task keywords (config key is "on-demand";
   // "onDemand" kept as a tolerated alias). Keyword keys are canonical cat/name.
-  const onDemandSkills = skillsConfig.activation?.["on-demand"] || skillsConfig.activation?.onDemand || [];
+  const onDemandSkills =
+    skillsConfig.activation?.['on-demand'] || skillsConfig.activation?.onDemand || [];
   const taskLower = task.toLowerCase();
-  const matchedOnDemand = onDemandSkills.filter(skill => {
+  const matchedOnDemand = onDemandSkills.filter((skill) => {
     const keywords = {
-      'optimization/performance-audit': ['performance', 'perf', 'optimize', 'slow', 'производитель', 'медлен'],
+      'optimization/performance-audit': [
+        'performance',
+        'perf',
+        'optimize',
+        'slow',
+        'производитель',
+        'медлен',
+      ],
       'optimization/core-web-vitals': ['cwv', 'lcp', 'inp', 'cls', 'web vitals', 'core web vitals'],
       'ui/accessibility-audit': ['accessibility', 'a11y', 'aria', 'доступност', 'скринридер'],
       'testing/e2e-playwright': ['e2e', 'playwright', 'end-to-end', 'e2e test'],
       'react/debug-react': ['debug react', 'react devtools', 'component tree'],
-      'debugging/root-cause-analysis': ['root cause', '5 whys', 'why', 'причин', 'rca']
+      'debugging/root-cause-analysis': ['root cause', '5 whys', 'why', 'причин', 'rca'],
     };
-    return keywords[skill]?.some(kw => taskLower.includes(kw)) ?? false;
+    return keywords[skill]?.some((kw) => taskLower.includes(kw)) ?? false;
   });
 
-  const allSkills = [...new Set([...core, ...profileSkills, ...autoSkills, ...matchedOnDemand, ...hostSkills])];
+  const allSkills = [
+    ...new Set([...core, ...profileSkills, ...autoSkills, ...matchedOnDemand, ...hostSkills]),
+  ];
 
   return {
     core,
@@ -93,7 +103,7 @@ function resolveSkills(skillsConfig, task, profile = 'react-agent', taskType = '
     onDemand: matchedOnDemand,
     host: hostSkills,
     resolved: allSkills,
-    count: allSkills.length
+    count: allSkills.length,
   };
 }
 const args = process.argv.slice(2);
@@ -103,30 +113,59 @@ const filePaths = [];
 let projectRoot = process.cwd();
 let agentId = null;
 for (let i = 0; i < args.length; i++) {
-  if (args[i] === '--path' && args[i + 1]) { filePaths.push(args[++i]); continue; }
-  if (args[i] === '--project' && args[i + 1]) { projectRoot = path.resolve(args[++i]); continue; }
-  if (args[i].startsWith('--project=')) { projectRoot = path.resolve(args[i].slice(10)); continue; }
-  if (args[i] === '--agent' && args[i + 1]) { agentId = args[++i]; continue; }
-  if (args[i].startsWith('--agent=')) { agentId = args[i].slice(8); continue; }
+  if (args[i] === '--path' && args[i + 1]) {
+    filePaths.push(args[++i]);
+    continue;
+  }
+  if (args[i] === '--project' && args[i + 1]) {
+    projectRoot = path.resolve(args[++i]);
+    continue;
+  }
+  if (args[i].startsWith('--project=')) {
+    projectRoot = path.resolve(args[i].slice(10));
+    continue;
+  }
+  if (args[i] === '--agent' && args[i + 1]) {
+    agentId = args[++i];
+    continue;
+  }
+  if (args[i].startsWith('--agent=')) {
+    agentId = args[i].slice(8);
+    continue;
+  }
   if (args[i] === '--json') continue;
   if (!args[i].startsWith('--')) taskParts.push(args[i]);
 }
 const task = taskParts.join(' ').trim();
-if (!task) { console.error('Usage: node scripts/context-engine.js "task" [--project dir] [--agent id] [--path file] [--json]'); process.exit(1); }
+if (!task) {
+  console.error(
+    'Usage: node scripts/context-engine.js "task" [--project dir] [--agent id] [--path file] [--json]',
+  );
+  process.exit(1);
+}
 
 function runJson(script, scriptArgs) {
   // Sibling runtime scripts are resolved from the runtime root (the directory
   // that owns `scripts/`), which differs from the layer root in an installed host.
-  const r = spawnSync(process.execPath, [agentPaths.resolveRuntimeScript(script), ...scriptArgs, '--json'], { cwd: process.cwd(), encoding: 'utf8' });
+  const r = spawnSync(
+    process.execPath,
+    [agentPaths.resolveRuntimeScript(script), ...scriptArgs, '--json'],
+    { cwd: process.cwd(), encoding: 'utf8' },
+  );
   if (r.status !== 0) throw new Error(r.stderr || `${script} failed`);
   return JSON.parse(r.stdout);
 }
 const repo = runJson('repo-intel.js', [projectRoot]);
-const route = runJson('route-task.js', [task, ...filePaths.flatMap(p => ['--path', p])]);
+const route = runJson('route-task.js', [task, ...filePaths.flatMap((p) => ['--path', p])]);
 
 const include = new Set();
 const reasons = [];
-function add(ref, reason) { if (!include.has(ref)) { include.add(ref); reasons.push({ ref, reason }); } }
+function add(ref, reason) {
+  if (!include.has(ref)) {
+    include.add(ref);
+    reasons.push({ ref, reason });
+  }
+}
 
 // Always include facts that the router needs to stay grounded.
 add('repository-intelligence', 'verified project facts');
@@ -136,20 +175,33 @@ for (const item of repo.styling) add(`styling:${item}`, 'detected styling techno
 for (const item of repo.state) add(`state:${item}`, 'detected state technology');
 for (const item of repo.testing) add(`testing:${item}`, 'detected test tooling');
 for (const item of repo.routing) add(`routing:${item}`, 'detected routing model');
-if (repo.architecture.style) add(`architecture:${repo.architecture.style}`, 'detected architecture signal');
-if (repo.conventions.dominantFileNaming) add(`convention:file-naming:${repo.conventions.dominantFileNaming}`, 'observed naming distribution');
-for (const c of (repo.conventionMiner?.conventions || [])) add(`convention:${c.kind}:${c.value}`, `mined convention (${c.confidence} confidence)`);
-for (const c of (repo.dependencyIntelligence?.compatibility || [])) add(`dependency:${c.rule}:${c.status}`, `dependency compatibility evidence`);
-for (const alias of repo.language.aliases.slice(0, 20)) add(`alias:${alias}`, 'tsconfig path alias');
+if (repo.architecture.style)
+  add(`architecture:${repo.architecture.style}`, 'detected architecture signal');
+if (repo.conventions.dominantFileNaming)
+  add(
+    `convention:file-naming:${repo.conventions.dominantFileNaming}`,
+    'observed naming distribution',
+  );
+for (const c of repo.conventionMiner?.conventions || [])
+  add(`convention:${c.kind}:${c.value}`, `mined convention (${c.confidence} confidence)`);
+for (const c of repo.dependencyIntelligence?.compatibility || [])
+  add(`dependency:${c.rule}:${c.status}`, `dependency compatibility evidence`);
+for (const alias of repo.language.aliases.slice(0, 20))
+  add(`alias:${alias}`, 'tsconfig path alias');
 
 // Task-sensitive context: keep it small and explainable.
 const lower = task.toLowerCase();
-if (/auth|login|logout|session|token|permission|role/.test(lower)) add('domain:authentication', 'task signal');
-if (/form|input|validation|dropdown|modal|button|component|ui|ux/.test(lower)) add('domain:ui', 'task signal');
-if (/api|fetch|request|endpoint|query|mutation|server/.test(lower)) add('domain:api', 'task signal');
+if (/auth|login|logout|session|token|permission|role/.test(lower))
+  add('domain:authentication', 'task signal');
+if (/form|input|validation|dropdown|modal|button|component|ui|ux/.test(lower))
+  add('domain:ui', 'task signal');
+if (/api|fetch|request|endpoint|query|mutation|server/.test(lower))
+  add('domain:api', 'task signal');
 if (/seo|metadata|sitemap|robots/.test(lower)) add('domain:seo', 'task signal');
-if (/accessib|a11y|keyboard|screen reader|aria/.test(lower)) add('domain:accessibility', 'task signal');
-if (/performance|slow|bundle|render|latency|optimi/.test(lower)) add('domain:performance', 'task signal');
+if (/accessib|a11y|keyboard|screen reader|aria/.test(lower))
+  add('domain:accessibility', 'task signal');
+if (/performance|slow|bundle|render|latency|optimi/.test(lower))
+  add('domain:performance', 'task signal');
 if (/test|spec|coverage|e2e/.test(lower)) add('domain:testing', 'task signal');
 
 const feedback = contextFeedback.recommend(projectRoot, task);
@@ -171,18 +223,28 @@ for (const file of governing.files) add('policy:' + file, 'canonical policy gove
 const configuration = configResolver.resolve({ project: projectRoot, agentId, task: null });
 const configInclude = { ...route.include };
 const configIdsByField = {
-  rules: (configuration.effective.rules || []).map(entry => (typeof entry === 'string' ? entry : entry.id)).filter(Boolean),
-  skills: (configuration.effective.skills || []).map(entry => (typeof entry === 'string' ? entry : entry.id)).filter(Boolean),
-  workflows: (configuration.effective.workflows || []).map(entry => (typeof entry === 'string' ? entry : entry.id)).filter(Boolean),
-  policies: (configuration.effective.policies || []).map(entry => (typeof entry === 'string' ? entry : entry.id)).filter(Boolean),
-  commands: (configuration.effective.commands || []).map(entry => (typeof entry === 'string' ? entry : entry.id)).filter(Boolean),
+  rules: (configuration.effective.rules || [])
+    .map((entry) => (typeof entry === 'string' ? entry : entry.id))
+    .filter(Boolean),
+  skills: (configuration.effective.skills || [])
+    .map((entry) => (typeof entry === 'string' ? entry : entry.id))
+    .filter(Boolean),
+  workflows: (configuration.effective.workflows || [])
+    .map((entry) => (typeof entry === 'string' ? entry : entry.id))
+    .filter(Boolean),
+  policies: (configuration.effective.policies || [])
+    .map((entry) => (typeof entry === 'string' ? entry : entry.id))
+    .filter(Boolean),
+  commands: (configuration.effective.commands || [])
+    .map((entry) => (typeof entry === 'string' ? entry : entry.id))
+    .filter(Boolean),
 };
 const configurationAdded = {};
 if (configuration.status === 'OK') {
   for (const [field, ids] of Object.entries(configIdsByField)) {
     if (!ids.length) continue;
     const existing = new Set(configInclude[field] || []);
-    const added = ids.filter(id => !existing.has(id));
+    const added = ids.filter((id) => !existing.has(id));
     if (added.length) {
       configInclude[field] = [...(configInclude[field] || []), ...added];
       configurationAdded[field] = added;
@@ -213,7 +275,7 @@ const context = {
     primaryTrigger: route.primaryTrigger,
     triggers: [
       ...(route.candidateTriggers || []),
-      ...((route.decisionTrace?.decisions?.selectedTriggers) || []),
+      ...(route.decisionTrace?.decisions?.selectedTriggers || []),
     ]
       .filter((t, i, all) => all.findIndex((x) => x.name === t.name) === i)
       .map((t) => ({
@@ -225,8 +287,9 @@ const context = {
         // this commit" on docs/MODULE-AUDIT.md, markdown sat in selectedTriggers
         // with reason `path:**/*.md` and was absent from loadedTriggers, so its
         // policy never reached include while the list claimed it applied.
-        loaded: ((route.decisionTrace?.decisions?.loadedTriggers) || [])
-          .some((s) => s.name === t.name),
+        loaded: (route.decisionTrace?.decisions?.loadedTriggers || []).some(
+          (s) => s.name === t.name,
+        ),
       }))
       .map((t) => {
         if (t.loaded || t.name === route.primaryTrigger) return t;
@@ -234,20 +297,20 @@ const context = {
         // reason it reads as a dropped rule. The rule is a path match alone never
         // qualifies a secondary trigger — it needs keyword evidence or a path
         // strong enough (route-task.js, CONFIG.pathWeight >= 50).
-        const hasKeyword = (t.reasons || []).some((r) => r.startsWith("keyword:"));
-        const onlyPath = (t.reasons || []).some((r) => r.startsWith("path:"));
+        const hasKeyword = (t.reasons || []).some((r) => r.startsWith('keyword:'));
+        const onlyPath = (t.reasons || []).some((r) => r.startsWith('path:'));
         return {
           ...t,
           skipReason: hasKeyword
-            ? "scored below the secondary ratio"
+            ? 'scored below the secondary ratio'
             : onlyPath
-              ? "path match alone does not qualify a secondary trigger; name the file in the task to load it"
-              : "no keyword or path evidence",
+              ? 'path match alone does not qualify a secondary trigger; name the file in the task to load it'
+              : 'no keyword or path evidence',
         };
       })
       .sort((a, b) => (b.score || 0) - (a.score || 0)),
-    selectedTriggers: [...((route.decisionTrace?.decisions?.selectedTriggers) || [])],
-    loadedTriggers: [...((route.decisionTrace?.decisions?.loadedTriggers) || [])],
+    selectedTriggers: [...(route.decisionTrace?.decisions?.selectedTriggers || [])],
+    loadedTriggers: [...(route.decisionTrace?.decisions?.loadedTriggers || [])],
     candidateTriggers: [...(route.candidateTriggers || [])],
     personas: route.personas,
     memory: route.memory,
@@ -262,7 +325,12 @@ const context = {
   // Resolved dependency versions for this project: declared/resolved/major/source
   // plus the rule family each technology routes to. Unknown stays unknown.
   versions: versionResolver.contextBlock(versionResolver.resolve(projectRoot)),
-  configuration: { agentId, status: configuration.status, errors: configuration.errors, added: configurationAdded },
+  configuration: {
+    agentId,
+    status: configuration.status,
+    errors: configuration.errors,
+    added: configurationAdded,
+  },
   // Agent skills configuration
   skills: (() => {
     const skillsConfig = loadAgentSkillsConfig(projectRoot);

@@ -12,21 +12,34 @@ function load(root) {
   return { schemaVersion, ...config };
 }
 function normalizeHealth(agent, observations = []) {
-  const relevant = observations.filter(x => x.agentId === agent.id).slice(-20);
-  const failures = relevant.filter(x => x.status === 'FAIL' || x.outcome === 'FAIL').length;
-  const successes = relevant.filter(x => x.status === 'PASS' || x.outcome === 'PASS').length;
+  const relevant = observations.filter((x) => x.agentId === agent.id).slice(-20);
+  const failures = relevant.filter((x) => x.status === 'FAIL' || x.outcome === 'FAIL').length;
+  const successes = relevant.filter((x) => x.status === 'PASS' || x.outcome === 'PASS').length;
   const configured = agent.health || {};
-  const status = configured.status && configured.status !== 'unknown' ? configured.status : (failures ? 'degraded' : 'unknown');
-  return { ...configured, status, failures, successes, observedRuns: relevant.length, maxConsecutiveFailures: configured.maxConsecutiveFailures ?? 2 };
+  const status =
+    configured.status && configured.status !== 'unknown'
+      ? configured.status
+      : failures
+        ? 'degraded'
+        : 'unknown';
+  return {
+    ...configured,
+    status,
+    failures,
+    successes,
+    observedRuns: relevant.length,
+    maxConsecutiveFailures: configured.maxConsecutiveFailures ?? 2,
+  };
 }
 function canUse(agent, policy, health) {
   if (!agent.enabled) return false;
-  if (policy && policy.statusesAllowed && !policy.statusesAllowed.includes(health.status)) return false;
+  if (policy && policy.statusesAllowed && !policy.statusesAllowed.includes(health.status))
+    return false;
   return true;
 }
 function build(root, observations = []) {
   const config = load(root);
-  const agents = (config.agents || []).map(agent => {
+  const agents = (config.agents || []).map((agent) => {
     const health = normalizeHealth(agent, observations);
     return {
       id: agent.id,
@@ -61,18 +74,38 @@ function build(root, observations = []) {
   const configuredFallbackPolicy = config.fallbackPolicy || { enabled: false };
   const selectedAgent = activeAgent.readActiveAgent(root);
   const fallbackPolicy = selectedAgent
-    ? { ...configuredFallbackPolicy, enabled: false, explicitSelection: { source: 'project', agentId: selectedAgent } }
+    ? {
+        ...configuredFallbackPolicy,
+        enabled: false,
+        explicitSelection: { source: 'project', agentId: selectedAgent },
+      }
     : configuredFallbackPolicy;
-  return { schemaVersion, version: config.version || 1, agents, activeAgent: selectedAgent, fallbackPolicy };
+  return {
+    schemaVersion,
+    version: config.version || 1,
+    agents,
+    activeAgent: selectedAgent,
+    fallbackPolicy,
+  };
 }
 function selectFallback(registry, candidates = [], failedAgentId = null, capability = 'implement') {
   if (registry.fallbackPolicy?.enabled === false) return null;
-  const ids = new Set(candidates.map(x => typeof x === 'string' ? x : x.id));
-  return registry.agents.find(a => a.id !== failedAgentId && ids.has(a.id) && a.capabilities.includes(capability) && canUse(a, registry.fallbackPolicy, a.health)) || null;
+  const ids = new Set(candidates.map((x) => (typeof x === 'string' ? x : x.id)));
+  return (
+    registry.agents.find(
+      (a) =>
+        a.id !== failedAgentId &&
+        ids.has(a.id) &&
+        a.capabilities.includes(capability) &&
+        canUse(a, registry.fallbackPolicy, a.health),
+    ) || null
+  );
 }
 module.exports = { schemaVersion, load, normalizeHealth, canUse, build, selectFallback };
 
 if (require.main === module) {
-  const root = path.resolve(process.argv.find(a => a.startsWith('--project='))?.split('=')[1] || process.cwd());
+  const root = path.resolve(
+    process.argv.find((a) => a.startsWith('--project='))?.split('=')[1] || process.cwd(),
+  );
   console.log(JSON.stringify(build(root, []), null, 2));
 }

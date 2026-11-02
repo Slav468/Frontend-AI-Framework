@@ -63,13 +63,13 @@ match:
     - 'материалы'
     - 'источник'
     - 'источники'
-    - "commit"
-    - "branch"
-    - "rebase"
-    - "merge"
-    - "git"
-    - "PR"
-    - "pull request"
+    - 'commit'
+    - 'branch'
+    - 'rebase'
+    - 'merge'
+    - 'git'
+    - 'PR'
+    - 'pull request'
 include:
   policies:
     - git/commit-policy

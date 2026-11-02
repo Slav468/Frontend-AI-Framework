@@ -103,7 +103,8 @@ test('ERA 4b: readAgentId ignores path-like argv and keeps the documented primar
     process.env.FAIF_REAL_AGENT_ID = '';
     assert.equal(harness.readAgentId(), 'primary');
   } finally {
-    if (prev === undefined) delete process.env.FAIF_REAL_AGENT_ID; else process.env.FAIF_REAL_AGENT_ID = prev;
+    if (prev === undefined) delete process.env.FAIF_REAL_AGENT_ID;
+    else process.env.FAIF_REAL_AGENT_ID = prev;
   }
 });
 
@@ -114,7 +115,10 @@ test('ERA 5: readCommand checks shared and agent-specific env vars', () => {
   delete process.env.FAIF_COPILOT_COMMAND;
 
   try {
-    assert.throws(() => harness.readCommand('copilot', 'copilot'), /FAIF_HOST_AGENT_COMMAND is not configured/);
+    assert.throws(
+      () => harness.readCommand('copilot', 'copilot'),
+      /FAIF_HOST_AGENT_COMMAND is not configured/,
+    );
 
     process.env.FAIF_COPILOT_COMMAND = 'copilot --prompt "{task}"';
     assert.equal(harness.readCommand('copilot', 'copilot'), 'copilot --prompt "{task}"');
@@ -122,19 +126,25 @@ test('ERA 5: readCommand checks shared and agent-specific env vars', () => {
     process.env.FAIF_HOST_AGENT_COMMAND = 'shared-command "{task}"';
     assert.equal(harness.readCommand('copilot', 'copilot'), 'shared-command "{task}"');
   } finally {
-    if (prevHost === undefined) delete process.env.FAIF_HOST_AGENT_COMMAND; else process.env.FAIF_HOST_AGENT_COMMAND = prevHost;
-    if (prevCopilot === undefined) delete process.env.FAIF_COPILOT_COMMAND; else process.env.FAIF_COPILOT_COMMAND = prevCopilot;
+    if (prevHost === undefined) delete process.env.FAIF_HOST_AGENT_COMMAND;
+    else process.env.FAIF_HOST_AGENT_COMMAND = prevHost;
+    if (prevCopilot === undefined) delete process.env.FAIF_COPILOT_COMMAND;
+    else process.env.FAIF_COPILOT_COMMAND = prevCopilot;
   }
 });
-
 
 // ---------------------------------------------------- Provider refusal classification
 
 test('ERA 5c: quota refusals are classified as provider refusals, not as lifecycle failures', () => {
   // The exact payload observed from Copilot CLI 1.0.43 during a real run. Before the
   // fix this produced REAL_AGENT_LIFECYCLE_ASSERTION_FAILED.
-  const observed = '402 {"error":{"message":"You have exceeded your monthly quota","code":"quota_exceeded"}} (Request ID: 3BBD:C6EC2)';
-  assert.equal(harness.isProviderRefusal(observed), true, '402 + quota_exceeded must be a provider refusal');
+  const observed =
+    '402 {"error":{"message":"You have exceeded your monthly quota","code":"quota_exceeded"}} (Request ID: 3BBD:C6EC2)';
+  assert.equal(
+    harness.isProviderRefusal(observed),
+    true,
+    '402 + quota_exceeded must be a provider refusal',
+  );
 
   // The error code on its own, with or without the HTTP status.
   assert.equal(harness.isProviderRefusal('{"code":"quota_exceeded"}'), true);
@@ -154,13 +164,31 @@ test('ERA 5c: quota refusals are classified as provider refusals, not as lifecyc
 test('ERA 5d: a bare 402 and ordinary failures are NOT provider refusals', () => {
   // 402 is only a signal next to a quota/billing word. A status number or a byte
   // count in unrelated output must not be classified as a provider refusal.
-  assert.equal(harness.isProviderRefusal('read ECONNRESET after 402 bytes'), false, '402 as a byte count');
-  assert.equal(harness.isProviderRefusal('HTTP 402 from the upstream proxy'), false, '402 without quota context');
-  assert.equal(harness.isProviderRefusal('at line 402 of the config file'), false, '402 as a line number');
+  assert.equal(
+    harness.isProviderRefusal('read ECONNRESET after 402 bytes'),
+    false,
+    '402 as a byte count',
+  );
+  assert.equal(
+    harness.isProviderRefusal('HTTP 402 from the upstream proxy'),
+    false,
+    '402 without quota context',
+  );
+  assert.equal(
+    harness.isProviderRefusal('at line 402 of the config file'),
+    false,
+    '402 as a line number',
+  );
 
   // Ordinary agent/command failures keep their own categories.
-  assert.equal(harness.isProviderRefusal('error: too many arguments. Expected 0 arguments but got 12.'), false);
-  assert.equal(harness.isProviderRefusal("ENOENT: no such file or directory, scandir '.github\\triggers'"), false);
+  assert.equal(
+    harness.isProviderRefusal('error: too many arguments. Expected 0 arguments but got 12.'),
+    false,
+  );
+  assert.equal(
+    harness.isProviderRefusal("ENOENT: no such file or directory, scandir '.github\\triggers'"),
+    false,
+  );
   assert.equal(harness.isProviderRefusal('FAIF_E2E_INITIAL_VERIFICATION_FAIL'), false);
   assert.equal(harness.isProviderRefusal("I'll create the `initial-agent.txt` file. Done!"), false);
   assert.equal(harness.isProviderRefusal(''), false);
@@ -192,7 +220,10 @@ test('ERA 5b: the pre-flight renders placeholders before tokenizing, and still r
   // Single-pass substitution, like the runtime: a value that itself contains a
   // placeholder must not be expanded a second time.
   assert.equal(
-    harness.renderCommandTemplate('node agent.js --task {task} --project {project}', { task: '{project}', project: '/tmp/p' }),
+    harness.renderCommandTemplate('node agent.js --task {task} --project {project}', {
+      task: '{project}',
+      project: '/tmp/p',
+    }),
     'node agent.js --task {project} --project /tmp/p',
   );
 
@@ -201,16 +232,41 @@ test('ERA 5b: the pre-flight renders placeholders before tokenizing, and still r
 
   // The documented host commands carry placeholders — quoted and unquoted — and both
   // must pass: the runtime renders them before tokenizing.
-  assert.equal(harness.assertCommandIsSafe(host, 'cline.cmd --yolo --json -c "{project}" "{task}"', 'cline', { task: 'fix the form', project: host }), true);
-  assert.equal(harness.assertCommandIsSafe(host, 'node agent.js --task {task}', 'cline', { task: 'fix the form', project: host }), true);
+  assert.equal(
+    harness.assertCommandIsSafe(host, 'cline.cmd --yolo --json -c "{project}" "{task}"', 'cline', {
+      task: 'fix the form',
+      project: host,
+    }),
+    true,
+  );
+  assert.equal(
+    harness.assertCommandIsSafe(host, 'node agent.js --task {task}', 'cline', {
+      task: 'fix the form',
+      project: host,
+    }),
+    true,
+  );
 
   // Real shell syntax is still refused, both in the template ...
-  for (const unsafe of ['agent.cmd a ; calc', 'agent.cmd a | more', 'agent.cmd `whoami`', 'agent.cmd a & calc']) {
-    assert.throws(() => harness.assertCommandIsSafe(host, unsafe, 'cline', { task: 't', project: host }), /UNSAFE_COMMAND_SYNTAX/, unsafe);
+  for (const unsafe of [
+    'agent.cmd a ; calc',
+    'agent.cmd a | more',
+    'agent.cmd `whoami`',
+    'agent.cmd a & calc',
+  ]) {
+    assert.throws(
+      () => harness.assertCommandIsSafe(host, unsafe, 'cline', { task: 't', project: host }),
+      /UNSAFE_COMMAND_SYNTAX/,
+      unsafe,
+    );
   }
   // ... and in the task text the invocation will actually carry.
   assert.throws(
-    () => harness.assertCommandIsSafe(host, 'node agent.js --task {task}', 'cline', { task: 'fix it ; rm -rf /', project: host }),
+    () =>
+      harness.assertCommandIsSafe(host, 'node agent.js --task {task}', 'cline', {
+        task: 'fix it ; rm -rf /',
+        project: host,
+      }),
     /UNSAFE_COMMAND_SYNTAX/,
   );
 });
@@ -232,7 +288,9 @@ test('ERA 6: writeFixture ignores all adapter roots and wires execution.adapterI
   assert.ok(gitignore.includes('.cline/'), '.gitignore must ignore .cline/');
   assert.ok(gitignore.includes('.faif/'), '.gitignore must ignore .faif/');
 
-  const registry = JSON.parse(fs.readFileSync(path.join(tmp, 'config', 'agent-registry-v1.json'), 'utf8'));
+  const registry = JSON.parse(
+    fs.readFileSync(path.join(tmp, 'config', 'agent-registry-v1.json'), 'utf8'),
+  );
   assert.equal(registry.agents.length, 1);
   assert.equal(registry.agents[0].id, 'copilot');
   assert.equal(registry.agents[0].name, 'GitHub Copilot');
@@ -286,7 +344,10 @@ test('ERA 8b: resolveHostLayerRoot leaves layer-based installs alone and routes 
 
   const copilotLayer = harness.resolveHostLayerRoot(copilotHost, 'copilot');
   assert.equal(copilotLayer.nativeConfigOnly, true);
-  assert.ok(copilotLayer.layerRoot, 'a native-config host is given the canonical layer root through FAIF_LAYER_ROOT');
+  assert.ok(
+    copilotLayer.layerRoot,
+    'a native-config host is given the canonical layer root through FAIF_LAYER_ROOT',
+  );
 
   // The payloads themselves are intact and adapter-specific in both cases.
   assert.ok(clinePayload.hostRuntimeDir.includes('.cline'));
@@ -317,7 +378,11 @@ process.exit(0);
     command,
   });
 
-  assert.equal(result.status, 'PASS', `result status must be PASS: ${JSON.stringify(result.eventProblems || result.reason)}`);
+  assert.equal(
+    result.status,
+    'PASS',
+    `result status must be PASS: ${JSON.stringify(result.eventProblems || result.reason)}`,
+  );
   assert.equal(result.code, 'REAL_AGENT_LIFECYCLE_PASS');
   assert.equal(result.adapter, 'copilot');
   assert.equal(result.agentId, 'copilot');
@@ -362,7 +427,11 @@ process.exit(0);
     command,
   });
 
-  assert.equal(result.status, 'PASS', `result status must be PASS: ${JSON.stringify(result.eventProblems || result.reason)}`);
+  assert.equal(
+    result.status,
+    'PASS',
+    `result status must be PASS: ${JSON.stringify(result.eventProblems || result.reason)}`,
+  );
   assert.equal(result.code, 'REAL_AGENT_LIFECYCLE_PASS');
   assert.equal(result.adapter, 'cline');
   assert.equal(result.agentId, 'cline');

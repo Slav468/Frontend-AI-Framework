@@ -63,14 +63,14 @@ match:
     - 'материалы'
     - 'источник'
     - 'источники'
-    - "clean code"
-    - "чистый код"
-    - "code quality"
-    - "качество кода"
-    - "code smell"
-    - "bad code"
-    - "убрать дублирование"
-    - "улучшить читаемость"
+    - 'clean code'
+    - 'чистый код'
+    - 'code quality'
+    - 'качество кода'
+    - 'code smell'
+    - 'bad code'
+    - 'убрать дублирование'
+    - 'улучшить читаемость'
 include:
   rules:
     - general/code-quality

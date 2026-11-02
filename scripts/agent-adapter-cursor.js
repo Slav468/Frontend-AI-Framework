@@ -14,6 +14,10 @@ module.exports = contract.createProcessCommandAdapter({
   description: 'Cursor (cursor-agent CLI; host-owned command template, shell-free execution)',
   executionMode: 'process',
   executionModes: ['process'],
-  command: (input, deps) => input.command || (deps.env || process.env).FAIF_CURSOR_AGENT_COMMAND || (deps.env || process.env).FAIF_HOST_AGENT_COMMAND || null,
+  command: (input, deps) =>
+    input.command ||
+    (deps.env || process.env).FAIF_CURSOR_AGENT_COMMAND ||
+    (deps.env || process.env).FAIF_HOST_AGENT_COMMAND ||
+    null,
   detection: { detectorId: 'executable:cursor', executableCandidates: ['cursor-agent'] },
 });

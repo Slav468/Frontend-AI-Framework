@@ -13,6 +13,6 @@ module.exports = contract.createProcessCommandAdapter({
   description: 'Cline IDE host agent (handoff-first; optional host-owned CLI command)',
   executionMode: 'handoff',
   executionModes: ['handoff', 'process'],
-  command: input => input.command || null,
+  command: (input) => input.command || null,
   detection: { detectorId: 'executable:cline', executableCandidates: ['cline'] },
 });

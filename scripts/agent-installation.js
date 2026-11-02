@@ -35,13 +35,27 @@ function getAgentPlan(agentId, root = ROOT) {
 function validateManifest(root = ROOT) {
   const manifest = loadManifest(root);
   const errors = [];
-  const allowedLayers = new Set(['policies','rules','skills','standards','personas','workflows','playbooks','checklists','commands','triggers','context','runtime']);
+  const allowedLayers = new Set([
+    'policies',
+    'rules',
+    'skills',
+    'standards',
+    'personas',
+    'workflows',
+    'playbooks',
+    'checklists',
+    'commands',
+    'triggers',
+    'context',
+    'runtime',
+  ]);
   if (manifest.version !== 1) errors.push('version must be 1');
   if (manifest.skillTiers.global !== 'core') errors.push('global skill tier must be core');
   if (manifest.skillTiers.project !== 'all') errors.push('project skill tier must be all');
   for (const [agentId, plan] of Object.entries(manifest.agents || {})) {
     for (const scope of ['globalLayers', 'projectLayers']) {
-      for (const layer of plan[scope] || []) if (!allowedLayers.has(layer)) errors.push(`${agentId}.${scope}: unknown layer ${layer}`);
+      for (const layer of plan[scope] || [])
+        if (!allowedLayers.has(layer)) errors.push(`${agentId}.${scope}: unknown layer ${layer}`);
     }
   }
   return { valid: errors.length === 0, errors, manifest };
@@ -66,8 +80,8 @@ const REGISTRY_CAPABILITIES = ['implement', 'verify', 'rework'];
 function projectAgentEntry(agentId) {
   const adapterRegistry = require('./agent-adapter-registry').createRegistry().list();
   const readinessRegistry = require('./agent-readiness-registry').createRegistry().list();
-  const adapter = adapterRegistry.find(entry => entry.agentId === agentId) || null;
-  const provider = readinessRegistry.find(entry => entry.agentId === agentId) || null;
+  const adapter = adapterRegistry.find((entry) => entry.agentId === agentId) || null;
+  const provider = readinessRegistry.find((entry) => entry.agentId === agentId) || null;
   const known = require('./agent-paths').AGENTS[agentId] || null;
   const entry = {
     id: agentId,
@@ -77,16 +91,23 @@ function projectAgentEntry(agentId) {
     enabled: true,
     capabilities: [...REGISTRY_CAPABILITIES],
     execution: { adapterId: adapter ? adapter.adapterId : 'process-command' },
-    detection: { detectorId: (adapter && adapter.detection && adapter.detection.detectorId) || `executable:${agentId}` },
+    detection: {
+      detectorId:
+        (adapter && adapter.detection && adapter.detection.detectorId) || `executable:${agentId}`,
+    },
     readinessId: provider ? provider.readinessId : 'agent-readiness',
     health: { status: 'unknown', maxConsecutiveFailures: 2 },
   };
   // No configuration layer is claimed here: the installer does not create
   // .faif/config, so projectConfigId stays absent and the readiness contract
   // reports the configuration check as skipped instead of "not-configured".
-  const validation = require('./agent-contract').validateDescriptor(require('./agent-contract').createDescriptor(entry));
+  const validation = require('./agent-contract').validateDescriptor(
+    require('./agent-contract').createDescriptor(entry),
+  );
   if (validation.status !== 'PASS') {
-    const error = new Error(`INSTALLATION_AGENT_ENTRY_INVALID: ${agentId}: ${validation.problems.join(', ')}`);
+    const error = new Error(
+      `INSTALLATION_AGENT_ENTRY_INVALID: ${agentId}: ${validation.problems.join(', ')}`,
+    );
     error.code = 'INSTALLATION_AGENT_ENTRY_INVALID';
     throw error;
   }
@@ -94,8 +115,15 @@ function projectAgentEntry(agentId) {
 }
 
 function mergeAgentRegistry(registry, entry) {
-  if (!registry || typeof registry !== 'object' || Array.isArray(registry) || !Array.isArray(registry.agents)) return null;
-  if (registry.agents.some(agent => agent && agent.id === entry.id)) return { registry, changed: false };
+  if (
+    !registry ||
+    typeof registry !== 'object' ||
+    Array.isArray(registry) ||
+    !Array.isArray(registry.agents)
+  )
+    return null;
+  if (registry.agents.some((agent) => agent && agent.id === entry.id))
+    return { registry, changed: false };
   return { registry: { ...registry, agents: [...registry.agents, entry] }, changed: true };
 }
 
@@ -109,7 +137,10 @@ function provisionProjectAgent(projectRoot, agentId) {
   // and the runtime state. An existing registry is read where it already is, so
   // a host installed before the move is not abandoned with a second empty one.
   const hostRecords = require('./host-records');
-  const agentRoot = require('./agent-paths').resolveAgentHome(agentId, { global: false, cwd: projectRoot });
+  const agentRoot = require('./agent-paths').resolveAgentHome(agentId, {
+    global: false,
+    cwd: projectRoot,
+  });
   const file = hostRecords.recordPath(agentRoot, REGISTRY_RECORD);
   // Display path only — nothing consumes this as a filesystem path. Forward
   // slashes on every platform: the message is read and copied by humans and by
@@ -118,7 +149,11 @@ function provisionProjectAgent(projectRoot, agentId) {
   const relative = path.relative(projectRoot, file).split(path.sep).join('/');
   if (!fs.existsSync(file)) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify({ version: 1, agents: [entry], fallbackPolicy: { enabled: false } }, null, 2) + '\n');
+    fs.writeFileSync(
+      file,
+      JSON.stringify({ version: 1, agents: [entry], fallbackPolicy: { enabled: false } }, null, 2) +
+        '\n',
+    );
     return {
       status: 'CREATED',
       changed: true,
@@ -183,7 +218,13 @@ if (require.main === module) {
     console.log(JSON.stringify(validation, null, 2));
     process.exitCode = validation.valid ? 0 : 1;
   } catch (error) {
-    console.error(JSON.stringify({ valid: false, code: error.code || 'INSTALLATION_MANIFEST_INVALID', message: error.message }));
+    console.error(
+      JSON.stringify({
+        valid: false,
+        code: error.code || 'INSTALLATION_MANIFEST_INVALID',
+        message: error.message,
+      }),
+    );
     process.exitCode = 1;
   }
 }

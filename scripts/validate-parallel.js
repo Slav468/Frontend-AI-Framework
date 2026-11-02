@@ -34,15 +34,15 @@ const node = process.execPath;
 // `npm run validate` chain in package.json; the parity test in run-tests.js
 // fails the build if a validator is added to one list and not the other.
 const VALIDATORS = [
-  { name: 'mdcheck',   script: 'mdcheck.js',    args: [] },
-  { name: 'fmcheck',   script: 'fmcheck.js',    args: [] },
-  { name: 'yamlcheck', script: 'yamlcheck.js',  args: [] },
-  { name: 'simcheck',  script: 'simcheck.js',   args: [] },
+  { name: 'mdcheck', script: 'mdcheck.js', args: [] },
+  { name: 'fmcheck', script: 'fmcheck.js', args: [] },
+  { name: 'yamlcheck', script: 'yamlcheck.js', args: [] },
+  { name: 'simcheck', script: 'simcheck.js', args: [] },
   { name: 'scan-contract', script: 'scan-contract.js', args: [] },
-  { name: 'linkcheck', script: 'linkcheck.js',  args: [] },
+  { name: 'linkcheck', script: 'linkcheck.js', args: [] },
   { name: 'stylecheck', script: 'stylecheck.js', args: [] },
-  { name: 'workspace',  script: 'workspace-check.js', args: [] },
-  { name: 'evals',     script: 'evals-check.js', args: [] },
+  { name: 'workspace', script: 'workspace-check.js', args: [] },
+  { name: 'evals', script: 'evals-check.js', args: [] },
   { name: 'evals-stale', script: 'evals-staleness.js', args: [] },
   { name: 'regression', script: 'regression.js', args: ['validate'] },
   { name: 'dependency-guardrail', script: 'dependency-guardrail.js', args: [] },
@@ -52,9 +52,9 @@ const VALIDATORS = [
 // Phase 2 — these resolve references and read the whole-repo inventory, so they run
 // after phase 1 regardless of the gate's own sequencing.
 const SEQUENTIAL = [
-  { name: 'refscheck', script: 'refscheck.js',  args: ['.', 'root'] },
-  { name: 'coverage',  script: 'coverage.js',   args: ['--check'] },
-  { name: 'count',     script: 'count.js',      args: ['--check'] },
+  { name: 'refscheck', script: 'refscheck.js', args: ['.', 'root'] },
+  { name: 'coverage', script: 'coverage.js', args: ['--check'] },
+  { name: 'count', script: 'count.js', args: ['--check'] },
 ];
 
 function runValidator(v) {
@@ -75,7 +75,9 @@ function runValidator(v) {
 
 const isCheck = process.argv.includes('--check');
 
-console.log(`⚡ Release-gate validation (${VALIDATORS.length} phase-1 + ${SEQUENTIAL.length} phase-2, sequential)\n`);
+console.log(
+  `⚡ Release-gate validation (${VALIDATORS.length} phase-1 + ${SEQUENTIAL.length} phase-2, sequential)\n`,
+);
 
 // -- Phase 1: independent validators -----------------------------------
 console.log('-- Phase 1: independent validators --');
@@ -90,7 +92,8 @@ const sequentialPassed = sequentialResults.every(Boolean);
 // ── Summary ──────────────────────────────────────────────────────────────
 const allPassed = parallelPassed && sequentialPassed;
 const total = VALIDATORS.length + SEQUENTIAL.length;
-const failed = parallelResults.filter((r) => !r).length + sequentialResults.filter((r) => !r).length;
+const failed =
+  parallelResults.filter((r) => !r).length + sequentialResults.filter((r) => !r).length;
 
 console.log(`\n── Summary: ${total} validators, ${failed} failed ──`);
 if (allPassed) {

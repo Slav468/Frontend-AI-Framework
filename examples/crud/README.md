@@ -10,7 +10,7 @@ project's actual stack from `context/stack.md`.
 ## Files (read in order)
 
 | File | Layer | What it demonstrates |
-|---|---|---|
+| --- | --- | --- |
 | [`schema.ts`](./schema.ts) | contract | zod as the single source of types (`z.infer`), runtime validation at the boundary |
 | [`api/posts-service.ts`](./api/posts-service.ts) | service | typed service, error taxonomy, cancellation pass-through |
 | [`hooks/use-posts.ts`](./hooks/use-posts.ts) | data | derived query keys, invalidation graph, optimistic update with rollback |

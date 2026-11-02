@@ -44,7 +44,7 @@ equivalent to real-agent E2E or a `CONFIG_CONSUMED` signal.
 ## Current status
 
 | Task | Status |
-|---|---|
+| --- | --- |
 | Six isolated adapter projections | PASS |
 | Config resolver precedence (code/tests) | PASS; provider consumption unverified |
 | Inventory count sync | PASS |

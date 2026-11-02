@@ -9,8 +9,8 @@ updates:
     groups:
       minor-and-patch:
         update-types:
-          - "minor"
-          - "patch"
+          - 'minor'
+          - 'patch'
   - package-ecosystem: github-actions
     directory: /
     schedule:

@@ -16,11 +16,11 @@
 // Usage: node scripts/mdcheck.js
 // Exit 0 = clean, 1 = problems found.
 
-const { execFileSync } = require("child_process");
-const fs = require("fs");
-const path = require("path");
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
 
-const root = path.resolve(__dirname, "..");
+const root = path.resolve(__dirname, '..');
 
 // A tab is meaningful indentation in these languages, so a block of Go or a
 // Makefile cannot be space-converted without changing what it means. Every
@@ -28,26 +28,26 @@ const root = path.resolve(__dirname, "..");
 // survives review because nothing in the gate chain looks for one:
 // stylecheck's no-tabs-in-indent rule scans .js only, and markdownlint is not
 // wired into this repository.
-const TAB_OK_LANGUAGES = new Set(["go", "make", "makefile", "gmake", "cmake"]);
+const TAB_OK_LANGUAGES = new Set(['go', 'make', 'makefile', 'gmake', 'cmake']);
 
 // `.github` is included: the issue/PR templates sat outside every gate, and a
 // missing final newline lived there unnoticed because no validator and no
 // markdownlint glob reaches a dot-directory.
 const dirs = [
-  ".github",
-  "adapters",
-  "commands",
-  "context",
-  "docs",
-  "policies",
-  "personas",
-  "playbooks",
-  "rules",
-  "skills",
-  "snippets",
-  "standards",
-  "templates",
-  "workflows",
+  '.github',
+  'adapters',
+  'commands',
+  'context',
+  'docs',
+  'policies',
+  'personas',
+  'playbooks',
+  'rules',
+  'skills',
+  'snippets',
+  'standards',
+  'templates',
+  'workflows',
 ];
 
 function walk(dir, arr) {
@@ -55,7 +55,7 @@ function walk(dir, arr) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p, arr);
-    else if (e.name.endsWith(".md")) arr.push(p);
+    else if (e.name.endsWith('.md')) arr.push(p);
   }
 }
 
@@ -72,15 +72,15 @@ dirs.forEach((d) => walk(path.join(root, d), files));
 // untracked draft is a nuisance, but throwing would take the gate down entirely.
 let rootFiles = [];
 try {
-  rootFiles = execFileSync("git", ["ls-files", "-z", "--", "*.md"], {
+  rootFiles = execFileSync('git', ['ls-files', '-z', '--', '*.md'], {
     cwd: root,
-    encoding: "utf8",
+    encoding: 'utf8',
     maxBuffer: 8 << 20,
   })
-    .split("\0")
-    .filter((f) => f && !f.includes("/"));
+    .split('\0')
+    .filter((f) => f && !f.includes('/'));
 } catch {
-  rootFiles = fs.readdirSync(root).filter((f) => f.endsWith(".md"));
+  rootFiles = fs.readdirSync(root).filter((f) => f.endsWith('.md'));
 }
 for (const name of rootFiles) files.push(path.join(root, name));
 
@@ -88,13 +88,13 @@ for (const name of rootFiles) files.push(path.join(root, name));
 // section format ("# Purpose", "# When To Use", "# Workflow"...). The H1 rule
 // applies everywhere else, plus these hand-authored v1.1 skills:
 const h1StrictSkills = [
-  "skills/scss/animations.md",
-  "skills/scss/responsive-layout.md",
-  "skills/scss/tailwind-theme-builder.md",
-  "skills/ui/frontend-design.md",
-  "skills/ui/product-showcase.md",
-  "skills/ui/shadcn-blocks.md",
-  "skills/ui/web-artifacts-builder.md",
+  'skills/scss/animations.md',
+  'skills/scss/responsive-layout.md',
+  'skills/scss/tailwind-theme-builder.md',
+  'skills/ui/frontend-design.md',
+  'skills/ui/product-showcase.md',
+  'skills/ui/shadcn-blocks.md',
+  'skills/ui/web-artifacts-builder.md',
 ];
 // MD060 baseline: which (file, line, column) triples were already unaligned in
 // the base branch. Read once, lazily — the gate only consults it when a table
@@ -110,23 +110,23 @@ let md060BaseRef = null;
 // arriving as 135 unrelated alignment errors.
 function warnMissingBaseline(ref) {
   try {
-    execFileSync("git", ["rev-parse", "--git-dir"], {
+    execFileSync('git', ['rev-parse', '--git-dir'], {
       cwd: root,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
     });
   } catch {
     return; // not a repository: an empty baseline is the expected answer
   }
   process.stderr.write(
     `mdcheck: MD060 baseline ref "${ref}" could not be read, so the baseline is ` +
-      "empty and pre-existing table debt is reported as errors. Fetch the base " +
-      "branch, or set FAIF_MD060_BASE to a ref this clone has.\n",
+      'empty and pre-existing table debt is reported as errors. Fetch the base ' +
+      'branch, or set FAIF_MD060_BASE to a ref this clone has.\n',
   );
 }
 
 function loadMd060Baseline() {
-  const ref = process.env.FAIF_MD060_BASE || "origin/main";
+  const ref = process.env.FAIF_MD060_BASE || 'origin/main';
   if (md060Base && md060BaseRef === ref) return md060Base;
   md060Base = new Set();
   md060BaseRef = ref;
@@ -136,9 +136,9 @@ function loadMd060Baseline() {
   // gate nobody runs. The batch mode takes the whole tree in a single process.
   let objects;
   try {
-    objects = execFileSync("git", ["ls-tree", "-r", ref], {
+    objects = execFileSync('git', ['ls-tree', '-r', ref], {
       cwd: root,
-      encoding: "utf8",
+      encoding: 'utf8',
       maxBuffer: 32 << 20,
     });
   } catch {
@@ -147,12 +147,12 @@ function loadMd060Baseline() {
   }
   const wanted = [];
   const shaToPath = new Map();
-  for (const line of objects.split("\n")) {
+  for (const line of objects.split('\n')) {
     if (!line) continue;
-    const tab = line.indexOf("\t");
+    const tab = line.indexOf('\t');
     const meta = line.slice(0, tab).split(/\s+/);
     const file = line.slice(tab + 1);
-    if (!file.endsWith(".md")) continue;
+    if (!file.endsWith('.md')) continue;
     // The SHA only: cat-file --batch takes one object spec per line and reads
     // `sha path` as a single unknown revision, answering "missing" for every
     // entry — which silently empties the baseline instead of failing. The path
@@ -164,9 +164,9 @@ function loadMd060Baseline() {
 
   let buf;
   try {
-    buf = execFileSync("git", ["cat-file", "--batch"], {
+    buf = execFileSync('git', ['cat-file', '--batch'], {
       cwd: root,
-      input: wanted.join("\n") + "\n",
+      input: wanted.join('\n') + '\n',
       maxBuffer: 256 << 20,
     });
   } catch {
@@ -185,14 +185,14 @@ function loadMd060Baseline() {
   while (pos < buf.length && guard++ < wanted.length + 1) {
     const nl = buf.indexOf(0x0a, pos);
     if (nl < 0) break;
-    const headerLine = buf.slice(pos, nl).toString("utf8");
-    const parts = headerLine.split(" ");
+    const headerLine = buf.slice(pos, nl).toString('utf8');
+    const parts = headerLine.split(' ');
     const size = Number(parts[parts.length - 1]);
     if (!Number.isFinite(size)) break;
     const start = nl + 1;
     const file = shaToPath.get(parts[0]);
     if (file) {
-      const contents = buf.slice(start, start + size).toString("utf8");
+      const contents = buf.slice(start, start + size).toString('utf8');
       for (const key of md060Violations(contents.split(/\r?\n/))) md060Base.add(`${file}|${key}`);
     }
     pos = start + size + 1; // the trailing newline git appends per record
@@ -201,24 +201,24 @@ function loadMd060Baseline() {
 }
 
 // A baseline key that survives edits above the table. Keying on the line number
-  // looked natural and was wrong: an 18-line insertion at the top of a document
-  // shifts every table, and 11 pre-existing violations suddenly looked new.
+// looked natural and was wrong: an 18-line insertion at the top of a document
+// shifts every table, and 11 pre-existing violations suddenly looked new.
 // Keying on (table ordinal, column) is stable under insertions above and still
 // identifies the same table as long as the document's tables keep their order.
 function md060Violations(lines) {
   const out = [];
-  const isSep = (t) => /^\s*\|?[\s:|-]+\|\s*$/.test(t) && t.includes("-") && t.includes("|");
+  const isSep = (t) => /^\s*\|?[\s:|-]+\|\s*$/.test(t) && t.includes('-') && t.includes('|');
   const cells = (t) => {
     let s = t.trim();
-    if (s.startsWith("|")) s = s.slice(1);
-    if (s.endsWith("|") && !s.endsWith("\\|")) s = s.slice(0, -1);
+    if (s.startsWith('|')) s = s.slice(1);
+    if (s.endsWith('|') && !s.endsWith('\\|')) s = s.slice(0, -1);
     return s.split(/(?<!\\)\|/);
   };
   let table = 0;
   for (let i = 1; i < lines.length; i++) {
     if (!isSep(lines[i].trim())) continue;
     const header = lines[i - 1].trim();
-    if (!header.startsWith("|")) continue;
+    if (!header.startsWith('|')) continue;
     table++;
     const s = cells(lines[i]);
     const h = cells(header);
@@ -235,7 +235,7 @@ function md060Violations(lines) {
     // check had, and that reads as 100+ regressions in a document nobody edited.
     for (let j = i + 1; j < lines.length; j++) {
       const row = lines[j].trim();
-      if (!row.startsWith("|") || !/\S/.test(row) || isSep(row)) break;
+      if (!row.startsWith('|') || !/\S/.test(row) || isSep(row)) break;
       const r = cells(row);
       if (r.length !== s.length) continue;
       for (let c = 0; c < s.length; c++) {
@@ -250,13 +250,13 @@ function md060Violations(lines) {
 }
 
 function md060Baseline(p, table, col) {
-  const rel = path.relative(root, p).replace(/\\/g, "/");
+  const rel = path.relative(root, p).replace(/\\/g, '/');
   return loadMd060Baseline().has(`${rel}|${table}|${col}`);
 }
 
 function h1RuleApplies(p) {
-  if (!p.replace(/\\/g, "/").includes("/skills/")) return true;
-  const rel = path.relative(root, p).replace(/\\/g, "/");
+  if (!p.replace(/\\/g, '/').includes('/skills/')) return true;
+  const rel = path.relative(root, p).replace(/\\/g, '/');
   return h1StrictSkills.includes(rel);
 }
 
@@ -265,8 +265,8 @@ function h1RuleApplies(p) {
 // renders itself, so the upstream convention starts at H2 and an H1 would
 // duplicate that title. Every other rule still applies to both.
 function h1RuleExempt(p) {
-  const rel = path.relative(root, p).replace(/\\/g, "/");
-  return p.endsWith("CHANGELOG.md") || rel.startsWith(".github/");
+  const rel = path.relative(root, p).replace(/\\/g, '/');
+  return p.endsWith('CHANGELOG.md') || rel.startsWith('.github/');
 }
 
 const problems = [];
@@ -277,24 +277,42 @@ const isFenceMarker = (trimmed) => /^(`{3,}|~{3,})/.test(trimmed);
 
 // Strip inline code spans so syntax examples inside `` ` `` don't trip checks.
 function stripInline(line) {
-  return line.replace(/`[^`]*`/g, " ");
+  return line.replace(/`[^`]*`/g, ' ');
 }
 
 // Paired HTML tags whose balance is checked. Void/self-closing tags
 // (br, hr, img, input, …) are not in this set.
 const PAIRED_TAGS = new Set([
-  "a", "b", "div", "details", "em", "i", "kbd", "span", "strong", "sub",
-  "summary", "sup", "table", "tbody", "td", "tfoot", "th", "thead", "tr", "u",
+  'a',
+  'b',
+  'div',
+  'details',
+  'em',
+  'i',
+  'kbd',
+  'span',
+  'strong',
+  'sub',
+  'summary',
+  'sup',
+  'table',
+  'tbody',
+  'td',
+  'tfoot',
+  'th',
+  'thead',
+  'tr',
+  'u',
 ]);
 const tagRe = /<\/?([a-zA-Z][a-zA-Z0-9]*)((?:"[^"]*"|'[^']*'|[^"'>])*)>/g;
 
 function check(p) {
-  const src = fs.readFileSync(p, "utf8");
+  const src = fs.readFileSync(p, 'utf8');
   const lines = src.split(/\r?\n/);
   let inFence = false;
-  let fenceChar = "";
+  let fenceChar = '';
   let fenceLen = 0;
-  let fenceLang = "";
+  let fenceLang = '';
   let h1count = 0;
   const hLevels = [];
   const tagStack = {}; // tag name -> open count
@@ -315,9 +333,9 @@ function check(p) {
   // list, so the spacing rules must not judge them. Roughly a third of our
   // documents carry front matter, and treating it as a list produced a
   // violation for every binding it declares.
-  if (lines[0].trim() === "---") {
+  if (lines[0].trim() === '---') {
     for (let i = 1; i < lines.length; i++) {
-      if (lines[i].trim() === "---") {
+      if (lines[i].trim() === '---') {
         for (let j = 0; j <= i; j++) fenced[j] = true;
         break;
       }
@@ -349,12 +367,12 @@ function check(p) {
         fenceChar = ch;
         fenceLen = len;
         fenceLang = info.toLowerCase();
-        if (info === "") problems.push(`${p}:${ln} fence without a language (policy requires one)`);
-      } else if (ch === fenceChar && len >= fenceLen && info === "") {
+        if (info === '') problems.push(`${p}:${ln} fence without a language (policy requires one)`);
+      } else if (ch === fenceChar && len >= fenceLen && info === '') {
         inFence = false;
-        fenceChar = "";
+        fenceChar = '';
         fenceLen = 0;
-        fenceLang = "";
+        fenceLang = '';
       }
       continue;
     }
@@ -362,9 +380,9 @@ function check(p) {
     // Hard tabs. Checked before the `inFence` skip below, because tabs hide
     // inside code blocks where the rest of the per-line checks do not run —
     // which is where all 201 of them were found.
-    if (raw.includes("\t") && !TAB_OK_LANGUAGES.has(fenceLang)) {
+    if (raw.includes('\t') && !TAB_OK_LANGUAGES.has(fenceLang)) {
       problems.push(
-        `${p}:${ln} hard tab${inFence ? ` in a ${fenceLang} block` : ""} — use spaces (TAB_OK_LANGUAGES exempts go/make)`,
+        `${p}:${ln} hard tab${inFence ? ` in a ${fenceLang} block` : ''} — use spaces (TAB_OK_LANGUAGES exempts go/make)`,
       );
     }
     // Record fence membership by real line index. The spacing rules below must
@@ -394,7 +412,7 @@ function check(p) {
     const linkRe = /(!?)\[([^\]]*)\]\(([^)]*)\)/g;
     let lm;
     while ((lm = linkRe.exec(text))) {
-      const isImage = lm[1] === "!";
+      const isImage = lm[1] === '!';
       const label = lm[2].trim();
       const target = lm[3].trim();
       if (isImage) {
@@ -410,8 +428,8 @@ function check(p) {
     // broken checkbox. Inline links give themselves away with the bracket that
     // follows; reference links are recognised by having a definition in the file.
     const task = text.match(/^\s*[-*+]\s+\[([^\]]*)\](.)?/);
-    const isLinkOrRef = task && (task[2] === "(" || task[2] === "[" || refDefs.has(task[1]));
-    if (task && !isLinkOrRef && ![" ", "x", "X"].includes(task[1])) {
+    const isLinkOrRef = task && (task[2] === '(' || task[2] === '[' || refDefs.has(task[1]));
+    if (task && !isLinkOrRef && ![' ', 'x', 'X'].includes(task[1])) {
       problems.push(`${p}:${ln} malformed checklist item: [${task[1]}] (use [ ], [x] or [X])`);
     }
 
@@ -421,7 +439,7 @@ function check(p) {
     while ((tm = tagRe.exec(text))) {
       const tag = tm[1].toLowerCase();
       if (!PAIRED_TAGS.has(tag)) continue;
-      const isClose = tm[0].startsWith("</");
+      const isClose = tm[0].startsWith('</');
       const isSelfClose = /\/\s*>$/.test(tm[0]);
       if (isClose) tagStack[tag] = (tagStack[tag] || 0) - 1;
       else if (!isSelfClose) tagStack[tag] = (tagStack[tag] || 0) + 1;
@@ -435,13 +453,14 @@ function check(p) {
 
   // Pipe tables: for each separator row the block above (header) and below
   // (body rows) must keep the same column count.
-  const isTableRow = (t) => /^\s*\|.*\|\s*$/.test(t) || (t.includes("|") && /\S/.test(t) && !/^\s*[-:| ]+\s*$/.test(t));
-  const isSeparator = (t) => /^\s*\|?[\s:|-]+\|\s*$/.test(t) && t.includes("-") && t.includes("|");
+  const isTableRow = (t) =>
+    /^\s*\|.*\|\s*$/.test(t) || (t.includes('|') && /\S/.test(t) && !/^\s*[-:| ]+\s*$/.test(t));
+  const isSeparator = (t) => /^\s*\|?[\s:|-]+\|\s*$/.test(t) && t.includes('-') && t.includes('|');
   const columnCount = (t) => {
-    let s = t.trim().replace(/\\\|/g, "·");
-    if (s.startsWith("|")) s = s.slice(1);
-    if (s.endsWith("|")) s = s.slice(0, -1);
-    return s.split("|").length;
+    let s = t.trim().replace(/\\\|/g, '·');
+    if (s.startsWith('|')) s = s.slice(1);
+    if (s.endsWith('|')) s = s.slice(0, -1);
+    return s.split('|').length;
   };
 
   for (let i = 0; i < textLines.length; i++) {
@@ -454,7 +473,9 @@ function check(p) {
     }
     const cols = columnCount(header.text);
     if (columnCount(sep.text) !== cols) {
-      problems.push(`${p}:${sep.ln} table column mismatch: header ${cols} vs separator ${columnCount(sep.text)}`);
+      problems.push(
+        `${p}:${sep.ln} table column mismatch: header ${cols} vs separator ${columnCount(sep.text)}`,
+      );
     }
     for (let j = i + 1; j < textLines.length; j++) {
       const row = textLines[j];
@@ -483,10 +504,10 @@ function check(p) {
   // separator and the header, so the padding is the measurement.
   const cellWidth = (t, idx) => {
     let s = (t.raw !== undefined ? t.raw : t).trim();
-    if (s.startsWith("|")) s = s.slice(1);
-    if (s.endsWith("|") && !s.endsWith("\\|")) s = s.slice(0, -1);
+    if (s.startsWith('|')) s = s.slice(1);
+    if (s.endsWith('|') && !s.endsWith('\\|')) s = s.slice(0, -1);
     const cells = s.split(/(?<!\\)\|/);
-    return (cells[idx] || "").length;
+    return (cells[idx] || '').length;
   };
   // MD060 with a per-file convention. Requiring every separator to match its
   // header width is wrong for a document that consistently writes compact
@@ -555,14 +576,17 @@ function check(p) {
   }
 
   for (const [tag, n] of Object.entries(tagStack)) {
-    if (n !== 0) problems.push(`${p}: unbalanced <${tag}> tags (${n > 0 ? `${n} unclosed` : `${-n} extra closing`})`);
+    if (n !== 0)
+      problems.push(
+        `${p}: unbalanced <${tag}> tags (${n > 0 ? `${n} unclosed` : `${-n} extra closing`})`,
+      );
   }
 
   // ------------------------------------------------------- blank-line spacing
   // MD012, MD022, MD032. Every line is judged against its real neighbours;
   // a line inside a fence, and a fence marker itself, is a boundary the rules
   // yield to rather than a candidate.
-  const isBlankAt = (i) => i >= 0 && i < lines.length && lines[i].trim() === "";
+  const isBlankAt = (i) => i >= 0 && i < lines.length && lines[i].trim() === '';
   const isHeadingAt = (i) => i >= 0 && i < lines.length && /^#{1,6}\s+\S/.test(lines[i].trim());
   const isListAt = (i) => i >= 0 && i < lines.length && /^\s*([-*+]|\d+[.)])\s+\S/.test(lines[i]);
   const fencedAt = (i) => i < 0 || i >= lines.length || fenced[i] === true;
@@ -598,7 +622,7 @@ function check(p) {
   let run = null;
   for (let i = 0; i < lines.length; i++) {
     if (fenced[i]) continue;
-    const indented = /^\s+\S/.test(lines[i]) && lines[i].trim() !== "";
+    const indented = /^\s+\S/.test(lines[i]) && lines[i].trim() !== '';
     const belongs = isListAt(i) || (indented && inRun[i - 1] === true);
     inRun[i] = belongs;
     if (belongs === false) {
@@ -636,7 +660,7 @@ function check(p) {
       if (isBlankAt(i)) stack.length = Math.min(stack.length, 1);
       continue;
     }
-    const indent = m[1].replace(/\t/g, "  ").length;
+    const indent = m[1].replace(/\t/g, '  ').length;
     // Where the item's text starts. A child aligns to that, not to a fixed
     // two: a bullet under `1. ` needs three spaces, because the ordered marker
     // is three characters wide. Requiring two everywhere reports every such
@@ -663,7 +687,7 @@ function check(p) {
   for (let i = 0; i < lines.length; i++) {
     if (fenced[i]) continue;
     const text = stripInline(lines[i]);
-    if (text.trim() === "") continue;
+    if (text.trim() === '') continue;
 
     // MD036: a whole paragraph in emphasis is a heading that was not marked up
     // as one. It renders as body text and disappears from the document outline.
@@ -685,35 +709,45 @@ function check(p) {
     let masked = text;
     const strongAsterisk = /\*\*(?!\s)([^*]+?)(?<!\s)\*\*/g;
     const strongUnderscore = /(?<![A-Za-z0-9_])__(?!\s)([^_]+?)(?<!\s)__(?![A-Za-z0-9_])/g;
-    for (const [re, kind] of [[strongAsterisk, "asterisk"], [strongUnderscore, "underscore"]]) {
+    for (const [re, kind] of [
+      [strongAsterisk, 'asterisk'],
+      [strongUnderscore, 'underscore'],
+    ]) {
       if (re.test(masked) === false) continue;
       if (strongStyle === null) strongStyle = kind;
       else if (strongStyle !== kind) {
-        problems.push(`${p}:${i + 1} strong style is ${kind}, document uses ${strongStyle} (MD050)`);
+        problems.push(
+          `${p}:${i + 1} strong style is ${kind}, document uses ${strongStyle} (MD050)`,
+        );
       }
-      masked = masked.replace(re, " ");
+      masked = masked.replace(re, ' ');
     }
 
     // A marker escaped with a backslash is literal text, not emphasis: the line
     // explaining `\*not emphasis\*` must not be read as using the wrong style.
     const emphAsterisk = /(?<![A-Za-z0-9*\\])\*(?!\s)([^*\n]+?)(?<!\s)\*(?![A-Za-z0-9*\\])/g;
     const emphUnderscore = /(?<![A-Za-z0-9_])_(?!\s)([^_\n]+?)(?<!\s)_(?![A-Za-z0-9_])/g;
-    for (const [re, kind] of [[emphAsterisk, "asterisk"], [emphUnderscore, "underscore"]]) {
+    for (const [re, kind] of [
+      [emphAsterisk, 'asterisk'],
+      [emphUnderscore, 'underscore'],
+    ]) {
       if (re.test(masked) === false) continue;
       if (emphStyle === null) emphStyle = kind;
       else if (emphStyle !== kind) {
-        problems.push(`${p}:${i + 1} emphasis style is ${kind}, document uses ${emphStyle} (MD049)`);
+        problems.push(
+          `${p}:${i + 1} emphasis style is ${kind}, document uses ${emphStyle} (MD049)`,
+        );
       }
-      masked = masked.replace(re, " ");
+      masked = masked.replace(re, ' ');
     }
   }
 
   // MD047: exactly one trailing newline. stylecheck enforces this for .js
   // only, so a Markdown file could end without one and nothing would say so.
   if (src.length > 0) {
-    if (src.endsWith("\n\n")) {
+    if (src.endsWith('\n\n')) {
       problems.push(`${p}: more than one trailing newline at end of file`);
-    } else if (src.endsWith("\n") === false) {
+    } else if (src.endsWith('\n') === false) {
       problems.push(`${p}: missing final newline`);
     }
   }
@@ -725,11 +759,11 @@ function check(p) {
 }
 
 for (const f of files) check(f);
-console.log("checked", files.length, "md files");
+console.log('checked', files.length, 'md files');
 if (problems.length === 0) {
-  console.log("OK: no structural markdown problems.");
+  console.log('OK: no structural markdown problems.');
 } else {
-  console.log("PROBLEMS (" + problems.length + "):");
-  problems.forEach((x) => console.log(" - " + x));
+  console.log('PROBLEMS (' + problems.length + '):');
+  problems.forEach((x) => console.log(' - ' + x));
 }
 process.exit(problems.length ? 1 : 0);

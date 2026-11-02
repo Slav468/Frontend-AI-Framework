@@ -20,29 +20,29 @@
 //
 // Without the manifest, a bidirectional sync is a coin flip and a wrong guess
 // silently deletes someone's rules. So the manifest is the whole safety story.
-const fs = require("fs");
-const path = require("path");
-const crypto = require("crypto");
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
 
 const MANIFEST_VERSION = 1;
 // A short, fixed-length hash. This is an integrity marker for "did this change",
 // not a security control, so a truncated digest is enough and keeps the stamp
 // readable in a diff.
-const HASH_ALGORITHM = "sha256";
+const HASH_ALGORITHM = 'sha256';
 const HASH_LENGTH = 16;
 
 const STATES = {
-  UNCHANGED: "UNCHANGED",
-  MODIFIED: "MODIFIED",
-  UNKNOWN: "UNKNOWN",
+  UNCHANGED: 'UNCHANGED',
+  MODIFIED: 'MODIFIED',
+  UNKNOWN: 'UNKNOWN',
 };
 
 function hashContent(text) {
-  return crypto.createHash(HASH_ALGORITHM).update(text, "utf8").digest("hex").slice(0, HASH_LENGTH);
+  return crypto.createHash(HASH_ALGORITHM).update(text, 'utf8').digest('hex').slice(0, HASH_LENGTH);
 }
 
 function hashFile(file) {
-  return hashContent(fs.readFileSync(file, "utf8"));
+  return hashContent(fs.readFileSync(file, 'utf8'));
 }
 
 /** Every file under `dir`, as POSIX paths relative to `dir`, sorted for stability. */
@@ -50,10 +50,12 @@ function listFiles(dir) {
   const out = [];
   if (fs.existsSync(dir) === false) return out;
   const walk = (current) => {
-    for (const entry of fs.readdirSync(current, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    for (const entry of fs
+      .readdirSync(current, { withFileTypes: true })
+      .sort((a, b) => a.name.localeCompare(b.name))) {
       const full = path.join(current, entry.name);
       if (entry.isDirectory()) walk(full);
-      else out.push(path.relative(dir, full).split(path.sep).join("/"));
+      else out.push(path.relative(dir, full).split(path.sep).join('/'));
     }
   };
   walk(dir);
@@ -80,7 +82,7 @@ function hashTree(dir) {
 function readManifest(file) {
   if (fs.existsSync(file) === false) return null;
   try {
-    const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (parsed?.manifestVersion !== MANIFEST_VERSION) return null;
     return parsed;
   } catch {
@@ -92,7 +94,11 @@ function readManifest(file) {
 
 function writeManifest(file, data) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify({ manifestVersion: MANIFEST_VERSION, ...data }, null, 2) + "\n", "utf8");
+  fs.writeFileSync(
+    file,
+    JSON.stringify({ manifestVersion: MANIFEST_VERSION, ...data }, null, 2) + '\n',
+    'utf8',
+  );
   return file;
 }
 

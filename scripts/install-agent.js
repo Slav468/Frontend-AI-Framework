@@ -6,7 +6,7 @@ function hasPackSkill(frontmatter) {
 
 function isPackSkillInstalled(args, skillFrontmatter) {
   if (!hasPackSkill(skillFrontmatter)) return true; // non-pack skills always install
-  return args.pack && args.pack.some(p => skillFrontmatter.includes(p));
+  return args.pack && args.pack.some((p) => skillFrontmatter.includes(p));
 }
 // Sk
 // install-agent.js — install the framework into an agent adapter layout.
@@ -43,42 +43,64 @@ function isPackSkillInstalled(args, skillFrontmatter) {
 //   npm run install:cursor -- --global     # global: $CURSOR_HOME (skills → ~/.cursor/skills/)
 //   npm run install:codex /project        # per-project codex
 
-const fs = require("fs");
-const path = require("path");
-const { spawnSync } = require("child_process");
+const fs = require('fs');
+const path = require('path');
+const { spawnSync } = require('child_process');
 
-const ROOT = path.resolve(__dirname, "..");
-const { AGENTS, resolveAgentHome, parseArgs, writeFrameworkLocation, relativeFrameworkLocator } = require("./agent-paths");
-const ownership = require("./ownership");
-const adapterRegistry = require("./adapter-registry");
-const { install: installRuntimeBootstrap } = require("./adapter-runtime");
-const runtimePayload = require("./runtime-payload");
-const { getAgentPlan, provisionProjectAgent } = require("./agent-installation");
-const { ensureGitignore } = require("./gitignore-ensure");
+const ROOT = path.resolve(__dirname, '..');
+const {
+  AGENTS,
+  resolveAgentHome,
+  parseArgs,
+  writeFrameworkLocation,
+  relativeFrameworkLocator,
+} = require('./agent-paths');
+const ownership = require('./ownership');
+const adapterRegistry = require('./adapter-registry');
+const { install: installRuntimeBootstrap } = require('./adapter-runtime');
+const runtimePayload = require('./runtime-payload');
+const { getAgentPlan, provisionProjectAgent } = require('./agent-installation');
+const { ensureGitignore } = require('./gitignore-ensure');
 
 // Layers an agent consumes (docs/, templates/, examples/ and scripts/ stay out).
 const LAYERS = [
-  "policies", "rules", "skills", "standards", "personas", "workflows",
-  "playbooks", "checklists", "commands", "triggers", "context", "runtime",
+  'policies',
+  'rules',
+  'skills',
+  'standards',
+  'personas',
+  'workflows',
+  'playbooks',
+  'checklists',
+  'commands',
+  'triggers',
+  'context',
+  'runtime',
 ];
 
 // Adapter layer overrides and per-project skips live in `adapter-registry.js`.
 // `commands` maps to the canonical `commands/` layer; it used to point at
 // `prompts/commands`, a directory that does not exist (the prompt layer was
 // folded into `commands/`), so the Cline command install silently wrote nothing.
-const ADAPTER_OVERRIDES = new Proxy({}, {
-  get: (_t, adapter) => adapterRegistry.layersView(adapter),
-  ownKeys: () => adapterRegistry.ADAPTER_IDS,
-  getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }),
-});
+const ADAPTER_OVERRIDES = new Proxy(
+  {},
+  {
+    get: (_t, adapter) => adapterRegistry.layersView(adapter),
+    ownKeys: () => adapterRegistry.ADAPTER_IDS,
+    getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }),
+  },
+);
 
 // For Cline: never copy skills per-project (Cline reads only ~/.cline/skills/).
 // Skills always go to global ~/.cline/skills/ via runExportSkills().
-const SKIP_LAYERS_PER_PROJECT = new Proxy({}, {
-  get: (_t, adapter) => adapterRegistry.skipLayersPerProject(adapter),
-  ownKeys: () => adapterRegistry.ADAPTER_IDS,
-  getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }),
-});
+const SKIP_LAYERS_PER_PROJECT = new Proxy(
+  {},
+  {
+    get: (_t, adapter) => adapterRegistry.skipLayersPerProject(adapter),
+    ownKeys: () => adapterRegistry.ADAPTER_IDS,
+    getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }),
+  },
+);
 
 // The project-owned canonical content root. Named once, in agent-paths.js, and
 // imported from there by the installer, the resolver and the gitignore template
@@ -89,7 +111,7 @@ const SKIP_LAYERS_PER_PROJECT = new Proxy({}, {
 // log, illustrative lessons) and must never be seeded into a host context as if
 // they were that project's memory. Each one has a canonical, fact-free
 // replacement in templates/context/.
-const FRAMEWORK_OWNED_CONTEXT = ["decisions.md", "project-health.md", "lessons.md"];
+const FRAMEWORK_OWNED_CONTEXT = ['decisions.md', 'project-health.md', 'lessons.md'];
 
 // Global Cline install: Cline manages ~/.cline and only consumes rules/,
 // workflows/ and skills/ (in its own UI format) there. Other layers are not
@@ -101,7 +123,7 @@ function countFiles(dir) {
   (function walk(d) {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       // mirror doctor.js: framework-managed files are excluded from drift math
-      if (e.name === "agent-version.json" || e.name === "00-faif-runtime.md") continue;
+      if (e.name === 'agent-version.json' || e.name === '00-faif-runtime.md') continue;
       if (e.isDirectory()) walk(path.join(d, e.name));
       else n++;
     }
@@ -137,8 +159,8 @@ function copySkillsTier(src, dest, tier) {
 }
 
 function gitSha() {
-  const r = spawnSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" });
-  return r.status === 0 ? r.stdout.trim() : "unknown";
+  const r = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' });
+  return r.status === 0 ? r.stdout.trim() : 'unknown';
 }
 
 function runExportSkills(args) {
@@ -146,24 +168,24 @@ function runExportSkills(args) {
   // per-project — so a GLOBAL install exports there. Project installs never
   // touch the global catalog (matching this file's header promise). Default
   // tier for a global export is "core"; pass FAIF_EXPORT_TIER=all to override.
-  const skillsHome = resolveAgentHome("cline", { global: true });
-  const skillsDir = path.join(skillsHome, "skills");
+  const skillsHome = resolveAgentHome('cline', { global: true });
+  const skillsDir = path.join(skillsHome, 'skills');
   console.log(`exporting skills to ${skillsDir}`);
 
-  const exportArgs = [path.join(__dirname, "export-to-cline.js"), "--global", "--prune"];
+  const exportArgs = [path.join(__dirname, 'export-to-cline.js'), '--global', '--prune'];
   const tier = process.env.FAIF_EXPORT_TIER;
-  if (tier && ["core", "extended", "all"].includes(tier)) {
-    exportArgs.push("--tier", tier);
+  if (tier && ['core', 'extended', 'all'].includes(tier)) {
+    exportArgs.push('--tier', tier);
   }
 
-  const r = spawnSync("node", exportArgs, {
+  const r = spawnSync('node', exportArgs, {
     cwd: ROOT,
-    encoding: "utf8",
-    stdio: "inherit",
+    encoding: 'utf8',
+    stdio: 'inherit',
   });
 
   if (r.status !== 0) {
-    console.error("warning: skill export failed, continuing anyway");
+    console.error('warning: skill export failed, continuing anyway');
   }
 }
 
@@ -175,25 +197,25 @@ function runExportSkills(args) {
 // for project skills); global → the documented global root ~/.cursor/skills
 // with the core tier. FAIF_EXPORT_TIER overrides both, as for Cline.
 function runExportCursorSkills(args, destRoot) {
-  const exportArgs = [path.join(__dirname, "export-to-cursor.js"), "--prune"];
+  const exportArgs = [path.join(__dirname, 'export-to-cursor.js'), '--prune'];
   if (args.global) {
-    exportArgs.push("--global");
+    exportArgs.push('--global');
   } else {
-    exportArgs.push("--target", path.join(destRoot, "skills"));
+    exportArgs.push('--target', path.join(destRoot, 'skills'));
   }
   const tier = process.env.FAIF_EXPORT_TIER;
-  if (tier && ["core", "extended", "all"].includes(tier)) {
-    exportArgs.push("--tier", tier);
+  if (tier && ['core', 'extended', 'all'].includes(tier)) {
+    exportArgs.push('--tier', tier);
   }
 
-  const r = spawnSync("node", exportArgs, {
+  const r = spawnSync('node', exportArgs, {
     cwd: ROOT,
-    encoding: "utf8",
-    stdio: "inherit",
+    encoding: 'utf8',
+    stdio: 'inherit',
   });
 
   if (r.status !== 0) {
-    console.error("warning: cursor skill export failed, continuing anyway");
+    console.error('warning: cursor skill export failed, continuing anyway');
   }
 }
 
@@ -202,22 +224,34 @@ function main() {
   if (process.argv.includes('--help') || process.argv.includes('-h')) {
     console.log(
       `Usage: node install-agent.js <agent> [targetDir] [--global]\n` +
-      `  <agent>         one of: ${Object.keys(AGENTS).join(", ")}\n` +
-      `  [targetDir]     project directory for per-project installs (default: cwd)\n` +
-      `  --global, -g    install to agent HOME (~/.cline, ~/.claude, etc.)\n` +
-      `  --scope=global|project|both   alternative to --global / --both\n` +
-      `  --both          run the global install, then the project install\n` +
-      `  --mode=full|lite  install profile (default: full)\n` +
-      `  --cwd=<dir>     project directory (alternative to targetDir)`
+        `  <agent>         one of: ${Object.keys(AGENTS).join(', ')}\n` +
+        `  [targetDir]     project directory for per-project installs (default: cwd)\n` +
+        `  --global, -g    install to agent HOME (~/.cline, ~/.claude, etc.)\n` +
+        `  --scope=global|project|both   alternative to --global / --both\n` +
+        `  --both          run the global install, then the project install\n` +
+        `  --mode=full|lite  install profile (default: full)\n` +
+        `  --cwd=<dir>     project directory (alternative to targetDir)`,
     );
     process.exit(0);
   }
   const wantsBoth = process.argv.includes('--both') || process.argv.includes('--scope=both');
-  const scopeArg = process.argv.find(arg => arg.startsWith('--scope='));
+  const scopeArg = process.argv.find((arg) => arg.startsWith('--scope='));
   if (wantsBoth) {
-    const projectArgs = process.argv.slice(2).filter(arg => !['--both', '--scope=both'].includes(arg) && arg !== '--global' && !arg.startsWith('--scope='));
+    const projectArgs = process.argv
+      .slice(2)
+      .filter(
+        (arg) =>
+          !['--both', '--scope=both'].includes(arg) &&
+          arg !== '--global' &&
+          !arg.startsWith('--scope='),
+      );
     const globalArgs = [...projectArgs, '--global'];
-    const run = argv => spawnSync(process.execPath, [__filename, ...argv], { cwd: process.cwd(), env: process.env, stdio: 'inherit' });
+    const run = (argv) =>
+      spawnSync(process.execPath, [__filename, ...argv], {
+        cwd: process.cwd(),
+        env: process.env,
+        stdio: 'inherit',
+      });
     const globalRun = run(globalArgs);
     if (globalRun.status !== 0) process.exit(globalRun.status || 1);
     const projectRun = run(projectArgs);
@@ -241,10 +275,10 @@ function main() {
   const conf = AGENTS[adapter];
   if (!conf) {
     console.log(
-      `unknown agent: ${adapter || "(none)"}\n` +
-      `known agents: ${Object.keys(AGENTS).join(", ")}\n` +
-      `\nUsage: node install-agent.js <agent> [targetDir] [--global]\n` +
-      `  --global, -g    install to agent HOME (~/.cline, ~/.claude, etc.)`
+      `unknown agent: ${adapter || '(none)'}\n` +
+        `known agents: ${Object.keys(AGENTS).join(', ')}\n` +
+        `\nUsage: node install-agent.js <agent> [targetDir] [--global]\n` +
+        `  --global, -g    install to agent HOME (~/.cline, ~/.claude, etc.)`,
     );
     process.exit(1);
   }
@@ -266,14 +300,18 @@ function main() {
   const skipLayers = SKIP_LAYERS_PER_PROJECT[adapter] || [];
   // Declared here rather than further down: the canonical layer root below is
   // derived from it, and a later declaration would be in the temporal dead zone.
-  const projectRoot = args.global ? process.cwd() : (args.cwd || targetArg || process.cwd());
+  const projectRoot = args.global ? process.cwd() : args.cwd || targetArg || process.cwd();
   // Copilot does not consume FAIF layer directories. It auto-loads only the paths
   // recorded in the Copilot Installation Contract (scripts/agent-install-copilot.js,
   // evidence-based). Copying policies/ rules/ standards/ … into .github/ would create
   // files Copilot never reads — that is fabricated support, not an installation, so
   // Copilot is installed through its own contract and skips the layer copy entirely.
-  const nativeConfigOnly = adapter === "copilot";
-  const layers = nativeConfigOnly ? [] : (args.global ? installationPlan.globalLayers : installationPlan.projectLayers);
+  const nativeConfigOnly = adapter === 'copilot';
+  const layers = nativeConfigOnly
+    ? []
+    : args.global
+      ? installationPlan.globalLayers
+      : installationPlan.projectLayers;
 
   // ── Canonical layer vs projection ────────────────────────────────────────
   // A project install has two roots with different jobs:
@@ -303,17 +341,18 @@ function main() {
   // a separate canonical root was tried and removed — it duplicated ~1 MB per
   // project and only bought cross-adapter propagation, which a project with one
   // agent never used. What matters is the guarantee below: an edit survives.
-  const ownershipManifest = ownership.readManifest(path.join(destRoot, "agent-ownership.json")) || {};
+  const ownershipManifest =
+    ownership.readManifest(path.join(destRoot, 'agent-ownership.json')) || {};
   const ownershipNext = {};
   // Paths in installer output always use forward slashes. `path.relative` emits
-// the platform separator, so the same install printed `.cline\config` on Windows
-// and `.cline/config` on Linux — output that a reader copies, and that tests on
-// either platform must not have to special-case.
-function displayPath(target) {
-  return String(target).split(path.sep).join("/");
-}
+  // the platform separator, so the same install printed `.cline\config` on Windows
+  // and `.cline/config` on Linux — output that a reader copies, and that tests on
+  // either platform must not have to special-case.
+  function displayPath(target) {
+    return String(target).split(path.sep).join('/');
+  }
 
-const preservedFiles = [];
+  const preservedFiles = [];
 
   // Write a framework file without clobbering a human edit. `expectedHash` is
   // the manifest hash from the previous install; undefined means "not ours".
@@ -321,21 +360,21 @@ const preservedFiles = [];
     if (fs.existsSync(file) === false) {
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.copyFileSync(source, file);
-      return "WRITTEN";
+      return 'WRITTEN';
     }
     if (expectedHash === undefined) {
       // Present but never stamped: a human's file from before this manifest existed.
       preservedFiles.push(displayPath(path.relative(projectRoot, file)));
-      return "PRESERVED";
+      return 'PRESERVED';
     }
     if (ownership.hashFile(file) === expectedHash) {
       // Exactly what we wrote last time — still ours, safe to refresh.
       fs.copyFileSync(source, file);
-      return "WRITTEN";
+      return 'WRITTEN';
     }
     // Content differs: the file has been edited. The project owns it now.
     preservedFiles.push(displayPath(path.relative(projectRoot, file)));
-    return "PRESERVED";
+    return 'PRESERVED';
   }
 
   const installedLayerDests = {};
@@ -343,7 +382,7 @@ const preservedFiles = [];
     if (skipLayers.includes(layer)) continue;
     // A2: the project context is project-owned state — seeded separately below
     // from the canonical templates, never copied from the framework repository.
-    if (!args.global && layer === "context") continue;
+    if (!args.global && layer === 'context') continue;
     // The projection is derived from the canonical root when there is one, so a
     // host that the user has already customised keeps serving its own content.
     const srcDir = path.join(ROOT, layer);
@@ -374,7 +413,7 @@ const preservedFiles = [];
     installedLayerDests[overrides.skills || 'skills'] = dest;
   }
 
-  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 
   // Install the host-native bootstrap. It is created only when the host entrypoint
   // does not already exist, so user-authored instructions are never overwritten.
@@ -388,37 +427,46 @@ const preservedFiles = [];
   // `lite` installs the mandatory core closure and nothing else. Both come from
   // this one planner — there is no second file list anywhere.
   const plan = runtimePayload.plan(ROOT);
-  const payload = mode === 'lite'
-    ? { scripts: plan.core.scripts, configs: plan.core.configs, agentConfigs: plan.core.agentConfigs, missingScripts: plan.core.missingScripts, unknownConfigReads: plan.core.unknownConfigReads }
-    : plan;
+  const payload =
+    mode === 'lite'
+      ? {
+          scripts: plan.core.scripts,
+          configs: plan.core.configs,
+          agentConfigs: plan.core.agentConfigs,
+          missingScripts: plan.core.missingScripts,
+          unknownConfigReads: plan.core.unknownConfigReads,
+        }
+      : plan;
   if (mode === 'lite' && plan.optional.scripts.some((name) => plan.core.scripts.includes(name))) {
     console.error('lite install would include an optional module: this is a payload bug');
     process.exit(1);
   }
-  const runtimeScriptDest = path.join(destRoot, "runtime", "scripts");
+  const runtimeScriptDest = path.join(destRoot, 'runtime', 'scripts');
   fs.mkdirSync(runtimeScriptDest, { recursive: true });
   for (const name of payload.scripts) {
-    fs.copyFileSync(path.join(ROOT, "scripts", name), path.join(runtimeScriptDest, name));
+    fs.copyFileSync(path.join(ROOT, 'scripts', name), path.join(runtimeScriptDest, name));
   }
   if (payload.missingScripts.length > 0) {
-    console.log(`warning: runtime payload incomplete, missing scripts: ${payload.missingScripts.join(", ")}`);
+    console.log(
+      `warning: runtime payload incomplete, missing scripts: ${payload.missingScripts.join(', ')}`,
+    );
   }
-  const runtimeConfigDest = path.join(destRoot, "runtime", "config");
+  const runtimeConfigDest = path.join(destRoot, 'runtime', 'config');
   fs.mkdirSync(runtimeConfigDest, { recursive: true });
   for (const name of payload.configs) {
-    const src = path.join(ROOT, "config", name);
+    const src = path.join(ROOT, 'config', name);
     if (fs.existsSync(src)) fs.copyFileSync(src, path.join(runtimeConfigDest, name));
   }
   // Agent configs are resolved by id at runtime, so the (small, fixed) set is
   // shipped whole — a documented exception to the static scan.
   for (const name of payload.agentConfigs) {
-    const src = path.join(ROOT, "config", name);
+    const src = path.join(ROOT, 'config', name);
     if (!fs.existsSync(src)) continue;
     const dest = path.join(runtimeConfigDest, name);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.copyFileSync(src, dest);
   }
-  counts["runtime"] = countFiles(path.join(destRoot, "runtime"));
+  counts['runtime'] = countFiles(path.join(destRoot, 'runtime'));
 
   // Copilot: install the evidence-based native configuration instead of FAIF layers.
   // This is the only place that writes Copilot files, and readiness/doctor verify the
@@ -426,13 +474,19 @@ const preservedFiles = [];
   // The stamp is written LATER, after the runtime bootstrap has produced the
   // faif-agent artifact — a stamp written before that would record a partial install.
   if (nativeConfigOnly) {
-    const copilotInstall = require("./agent-install-copilot");
-    const level = args.global ? "global" : "project";
-    const written = copilotInstall.installLevel(level, { project: projectRoot, env: process.env, frameworkRoot: ROOT });
+    const copilotInstall = require('./agent-install-copilot');
+    const level = args.global ? 'global' : 'project';
+    const written = copilotInstall.installLevel(level, {
+      project: projectRoot,
+      env: process.env,
+      frameworkRoot: ROOT,
+    });
     for (const entry of written.results) {
-      if (entry.action === "delegated") continue;
-      const reason = entry.reason ? ` (${entry.reason})` : "";
-      console.log(`copilot ${entry.id}: ${entry.action} ${displayPath(path.relative(process.cwd(), entry.path)) || entry.path}${reason}`);
+      if (entry.action === 'delegated') continue;
+      const reason = entry.reason ? ` (${entry.reason})` : '';
+      console.log(
+        `copilot ${entry.id}: ${entry.action} ${displayPath(path.relative(process.cwd(), entry.path)) || entry.path}${reason}`,
+      );
     }
     console.log(`copilot install: ${level} scope -> ${written.root}`);
   }
@@ -449,16 +503,18 @@ const preservedFiles = [];
   const locationFile = writeFrameworkLocation(locationHostRoot, {
     schemaVersion: 1,
     root: locator,
-    resolution: locator ? "relative" : "discovery-or-env",
+    resolution: locator ? 'relative' : 'discovery-or-env',
     packageName: pkg.name,
     version: pkg.version,
     gitSha: sourceSha,
-    hostRuntimeDir: relativeFrameworkLocator(locationHostRoot, path.join(destRoot, "runtime")),
+    hostRuntimeDir: relativeFrameworkLocator(locationHostRoot, path.join(destRoot, 'runtime')),
     adapter: adapter,
-    installationScope: args.global ? "global" : "project",
+    installationScope: args.global ? 'global' : 'project',
     installedAt: new Date().toISOString(),
   });
-  console.log(`framework source: ${locator || "(discovery/env)"} · ${pkg.name}@${pkg.version} -> ${displayPath(path.relative(locationHostRoot, locationFile)) || locationFile}`);
+  console.log(
+    `framework source: ${locator || '(discovery/env)'} · ${pkg.name}@${pkg.version} -> ${displayPath(path.relative(locationHostRoot, locationFile)) || locationFile}`,
+  );
 
   // A2: the project context is project-owned state. A fresh install seeds it
   // from the canonical templates in templates/context/ (neutral, no facts about
@@ -467,56 +523,71 @@ const preservedFiles = [];
   // must never overwrite project facts. Project scope only: a global install has
   // no project context (contract: Cline-native global layers only).
   if (!args.global) {
-  const contextDest = path.join(destRoot, overrides.context || "context");
+    const contextDest = path.join(destRoot, overrides.context || 'context');
 
-  // Context is project-owned: seeded once from the neutral templates, then never
-  // touched again. An existing context is the project's own memory and is left
-  // exactly as it is.
-  if (fs.existsSync(contextDest) === false) {
-    copyLayer(path.join(ROOT, "context"), contextDest);
-    for (const name of FRAMEWORK_OWNED_CONTEXT) {
-      const owned = path.join(contextDest, name);
-      if (fs.existsSync(owned)) fs.rmSync(owned);
-    }
-    const templateDir = path.join(ROOT, "templates", "context");
-    if (fs.existsSync(templateDir)) {
-      for (const entry of fs.readdirSync(templateDir).filter((f) => f.endsWith(".md")).sort()) {
-        fs.copyFileSync(path.join(templateDir, entry), path.join(contextDest, entry));
+    // Context is project-owned: seeded once from the neutral templates, then never
+    // touched again. An existing context is the project's own memory and is left
+    // exactly as it is.
+    if (fs.existsSync(contextDest) === false) {
+      copyLayer(path.join(ROOT, 'context'), contextDest);
+      for (const name of FRAMEWORK_OWNED_CONTEXT) {
+        const owned = path.join(contextDest, name);
+        if (fs.existsSync(owned)) fs.rmSync(owned);
       }
+      const templateDir = path.join(ROOT, 'templates', 'context');
+      if (fs.existsSync(templateDir)) {
+        for (const entry of fs
+          .readdirSync(templateDir)
+          .filter((f) => f.endsWith('.md'))
+          .sort()) {
+          fs.copyFileSync(path.join(templateDir, entry), path.join(contextDest, entry));
+        }
+      }
+      console.log('context: seeded project context from canonical templates');
+    } else {
+      console.log('context: kept existing project context (project-owned)');
     }
-    console.log("context: seeded project context from canonical templates");
-  } else {
-    console.log("context: kept existing project context (project-owned)");
-  }
-  counts.context = countFiles(contextDest);
-  installedLayerDests.context = contextDest;
+    counts.context = countFiles(contextDest);
+    installedLayerDests.context = contextDest;
 
-  // A3: project-local documentation scaffold. Minimal and additive: an existing
-  // file is never overwritten, a reinstall changes nothing, and the framework's
-  // own docs/ is not copied into a host — host documentation and framework
-  // documentation are different entities.
-  //
-  // These land in the canonical `.agent/docs/`, not in `<project>/docs/`. A host
-  // installed before that move keeps its `docs/` files: they are adopted into the
-  // canonical location first, so an ADR index a project already maintains is
-  // carried over rather than replaced by a fresh template.
-  const hostRecords = require("./host-records");
-  const DOCS_SCAFFOLD = [
-    { record: "adr-index", target: path.join("docs", "adr", "README.md"), source: path.join("templates", "project", "adr-readme.md") },
-    { record: "gaps", target: path.join("docs", "gaps.md"), source: path.join("templates", "project", "gaps.md") },
-  ];
-  for (const item of DOCS_SCAFFOLD) {
-    const destFile = hostRecords.recordPath(destRoot, item.record);
-    if (fs.existsSync(destFile)) {
-      console.log(`docs: kept existing ${displayPath(displayPath(path.relative(projectRoot, destFile)))}`);
-      continue;
+    // A3: project-local documentation scaffold. Minimal and additive: an existing
+    // file is never overwritten, a reinstall changes nothing, and the framework's
+    // own docs/ is not copied into a host — host documentation and framework
+    // documentation are different entities.
+    //
+    // These land in the canonical `.agent/docs/`, not in `<project>/docs/`. A host
+    // installed before that move keeps its `docs/` files: they are adopted into the
+    // canonical location first, so an ADR index a project already maintains is
+    // carried over rather than replaced by a fresh template.
+    const hostRecords = require('./host-records');
+    const DOCS_SCAFFOLD = [
+      {
+        record: 'adr-index',
+        target: path.join('docs', 'adr', 'README.md'),
+        source: path.join('templates', 'project', 'adr-readme.md'),
+      },
+      {
+        record: 'gaps',
+        target: path.join('docs', 'gaps.md'),
+        source: path.join('templates', 'project', 'gaps.md'),
+      },
+    ];
+    for (const item of DOCS_SCAFFOLD) {
+      const destFile = hostRecords.recordPath(destRoot, item.record);
+      if (fs.existsSync(destFile)) {
+        console.log(
+          `docs: kept existing ${displayPath(displayPath(path.relative(projectRoot, destFile)))}`,
+        );
+        continue;
+      }
+      const srcFile = path.join(ROOT, item.source);
+      if (!fs.existsSync(srcFile)) continue;
+      fs.mkdirSync(path.dirname(destFile), { recursive: true });
+      fs.copyFileSync(srcFile, destFile);
+      console.log(
+        `docs: created ${displayPath(displayPath(path.relative(projectRoot, destFile)))}`,
+      );
     }
-    const srcFile = path.join(ROOT, item.source);
-    if (!fs.existsSync(srcFile)) continue;
-    fs.mkdirSync(path.dirname(destFile), { recursive: true });
-    fs.copyFileSync(srcFile, destFile);
-    console.log(`docs: created ${displayPath(displayPath(path.relative(projectRoot, destFile)))}`);
-  }
   }
 
   // A9: host feedback store. A project install provisions the local,
@@ -526,16 +597,16 @@ const preservedFiles = [];
   // host has a package.json (additive: an existing script is never touched).
   // Global installs skip this — they have no project to report from.
   if (!args.global) {
-    const feedbackRoot = path.join(projectRoot, ".faif", "feedback");
-    for (const typeDir of ["gaps", "lessons", "incidents"]) {
+    const feedbackRoot = path.join(projectRoot, '.faif', 'feedback');
+    for (const typeDir of ['gaps', 'lessons', 'incidents']) {
       fs.mkdirSync(path.join(feedbackRoot, typeDir), { recursive: true });
     }
-    const fbConfigPath = path.join(projectRoot, ".faif", "config", "feedback.json");
+    const fbConfigPath = path.join(projectRoot, '.faif', 'config', 'feedback.json');
     fs.mkdirSync(path.dirname(fbConfigPath), { recursive: true });
     let fbConfig = {};
     if (fs.existsSync(fbConfigPath)) {
       try {
-        fbConfig = JSON.parse(fs.readFileSync(fbConfigPath, "utf8"));
+        fbConfig = JSON.parse(fs.readFileSync(fbConfigPath, 'utf8'));
       } catch (err) {
         fbConfig = {};
       }
@@ -545,11 +616,13 @@ const preservedFiles = [];
     fbConfig.schemaVersion = 1;
     delete fbConfig.frameworkRoot;
     fbConfig.updatedAt = new Date().toISOString();
-    fs.writeFileSync(fbConfigPath, JSON.stringify(fbConfig, null, 2) + "\n", "utf8");
-    console.log(`feedback store: ${displayPath(path.relative(projectRoot, feedbackRoot)) || feedbackRoot} (export target resolved at runtime)`);
+    fs.writeFileSync(fbConfigPath, JSON.stringify(fbConfig, null, 2) + '\n', 'utf8');
+    console.log(
+      `feedback store: ${displayPath(path.relative(projectRoot, feedbackRoot)) || feedbackRoot} (export target resolved at runtime)`,
+    );
 
-    const hostPkgPath = path.join(projectRoot, "package.json");
-    const hostReportGap = path.join(destRoot, "runtime", "scripts", "report-gap.js");
+    const hostPkgPath = path.join(projectRoot, 'package.json');
+    const hostReportGap = path.join(destRoot, 'runtime', 'scripts', 'report-gap.js');
     const hostReportGapRel = displayPath(path.relative(projectRoot, hostReportGap));
     // Wire the script only when the file it points at was actually installed.
     // report-gap.js is an OPTIONAL module, so a lite profile (core closure only)
@@ -559,18 +632,22 @@ const preservedFiles = [];
       console.log(`note: report-gap is not part of this install profile; no npm script added`);
     } else if (fs.existsSync(hostPkgPath)) {
       try {
-        const hostPkg = JSON.parse(fs.readFileSync(hostPkgPath, "utf8"));
+        const hostPkg = JSON.parse(fs.readFileSync(hostPkgPath, 'utf8'));
         hostPkg.scripts = hostPkg.scripts || {};
-        if (!hostPkg.scripts["report-gap"]) {
-          hostPkg.scripts["report-gap"] = "node " + hostReportGapRel;
-          fs.writeFileSync(hostPkgPath, JSON.stringify(hostPkg, null, 2) + "\n", "utf8");
+        if (!hostPkg.scripts['report-gap']) {
+          hostPkg.scripts['report-gap'] = 'node ' + hostReportGapRel;
+          fs.writeFileSync(hostPkgPath, JSON.stringify(hostPkg, null, 2) + '\n', 'utf8');
           console.log(`npm script added: report-gap -> node ${hostReportGapRel}`);
         }
       } catch (err) {
-        console.log(`warning: could not add report-gap npm script (${err.message}); run: node ${hostReportGapRel} --add ...`);
+        console.log(
+          `warning: could not add report-gap npm script (${err.message}); run: node ${hostReportGapRel} --add ...`,
+        );
       }
     } else {
-      console.log(`note: no package.json at ${projectRoot}; run feedback with: node ${hostReportGapRel} --add ...`);
+      console.log(
+        `note: no package.json at ${projectRoot}; run feedback with: node ${hostReportGapRel} --add ...`,
+      );
     }
   }
   // A global install configures the AGENT HOME, never the project the caller
@@ -587,14 +664,19 @@ const preservedFiles = [];
   const bootstrapSpec = adapterRegistry.specsView()[adapter];
   const bootstrapTarget = globalBootstrap ? destRoot : path.resolve(projectRoot);
   const bootstrap = installRuntimeBootstrap(adapter, bootstrapTarget, {
-    frameworkRoot: args.global ? "runtime" : undefined,
+    frameworkRoot: args.global ? 'runtime' : undefined,
     dirOverride:
       globalBootstrap && bootstrapSpec.dir && bootstrapSpec.globalDir === undefined
-        ? "rules"
+        ? 'rules'
         : undefined,
     global: args.global,
     mode,
-    frameworkInfo: { packageName: pkg.name, version: pkg.version, gitSha: sourceSha, locator: locator },
+    frameworkInfo: {
+      packageName: pkg.name,
+      version: pkg.version,
+      gitSha: sourceSha,
+      locator: locator,
+    },
   });
 
   // Stamp counts are computed AFTER the bootstrap lands (with doctor's
@@ -611,15 +693,15 @@ const preservedFiles = [];
     installedAt: new Date().toISOString(),
     gitSha: gitSha(),
     layers: counts,
-    installationScope: args.global ? "global" : "project",
+    installationScope: args.global ? 'global' : 'project',
     globalSkillTier: args.global ? installationPlan.globalSkills : null,
     projectSkillTier: args.global ? null : installationPlan.projectSkills,
-    skillsInstalled: !skipLayers.includes("skills"),
+    skillsInstalled: !skipLayers.includes('skills'),
     runtimeBootstrap: true,
   };
   fs.writeFileSync(
-    path.join(destRoot, "agent-version.json"),
-    JSON.stringify(stamp, null, 2) + "\n"
+    path.join(destRoot, 'agent-version.json'),
+    JSON.stringify(stamp, null, 2) + '\n',
   );
 
   // The ownership manifest is written LAST, after every file this install touched
@@ -628,7 +710,7 @@ const preservedFiles = [];
   // Written LAST, after every file this install touched is in its final state:
   // writing it earlier would stamp files a later step still changes, and the next
   // install would see a false "UNCHANGED".
-  ownership.writeManifest(path.join(destRoot, "agent-ownership.json"), {
+  ownership.writeManifest(path.join(destRoot, 'agent-ownership.json'), {
     adapter,
     framework: pkg.version,
     gitSha: stamp.gitSha,
@@ -639,29 +721,44 @@ const preservedFiles = [];
   // Say plainly what was kept, because a silently preserved file looks
   // identical to one the install simply forgot.
   if (preservedFiles.length > 0) {
-    const shown = preservedFiles.slice(0, 3).join(", ") + (preservedFiles.length > 3 ? `, …` : "");
-    console.log(`content: kept ${preservedFiles.length} locally modified file(s) untouched: ${shown}`);
-    console.log("content: delete a file to let the install manage it again, or keep editing it as project-owned.");
+    const shown = preservedFiles.slice(0, 3).join(', ') + (preservedFiles.length > 3 ? `, …` : '');
+    console.log(
+      `content: kept ${preservedFiles.length} locally modified file(s) untouched: ${shown}`,
+    );
+    console.log(
+      'content: delete a file to let the install manage it again, or keep editing it as project-owned.',
+    );
   }
 
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   console.log(
-    `installed ${total} files -> ${displayPath(path.relative(process.cwd(), destRoot)) || destRoot}`
+    `installed ${total} files -> ${displayPath(path.relative(process.cwd(), destRoot)) || destRoot}`,
   );
   console.log(
-    `framework ${stamp.framework} @ ${stamp.gitSha.slice(0, 7)}; stamped agent-version.json`
+    `framework ${stamp.framework} @ ${stamp.gitSha.slice(0, 7)}; stamped agent-version.json`,
   );
   console.log(`run "node scripts/doctor.js ${destRoot}" to verify the install.`);
-  console.log(`${bootstrap.created ? "created" : bootstrap.skipped ? "kept existing" : "updated"} runtime bootstrap: ${bootstrap.file}`);
-  if (bootstrap.skipped) console.log(`existing ${bootstrap.file} was not overwritten; merge the FAIF runtime instructions into the host entrypoint to enable automatic routing/verification.`);
+  console.log(
+    `${bootstrap.created ? 'created' : bootstrap.skipped ? 'kept existing' : 'updated'} runtime bootstrap: ${bootstrap.file}`,
+  );
+  if (bootstrap.skipped)
+    console.log(
+      `existing ${bootstrap.file} was not overwritten; merge the FAIF runtime instructions into the host entrypoint to enable automatic routing/verification.`,
+    );
 
   // The Copilot contract stamp is written after the bootstrap so it records the
   // finished state, including the faif-agent artifact the bootstrap produces.
   if (nativeConfigOnly) {
-    const copilotInstall = require("./agent-install-copilot");
-    const level = args.global ? "global" : "project";
-    const copilotStamp = copilotInstall.writeStamp(level, { project: projectRoot, env: process.env, frameworkRoot: ROOT });
-    console.log(`copilot stamp: ${displayPath(path.relative(process.cwd(), copilotStamp.path)) || copilotStamp.path} (${copilotStamp.stamp.status}, autoLoadedConfirmed=${copilotStamp.stamp.autoLoadedConfirmed})`);
+    const copilotInstall = require('./agent-install-copilot');
+    const level = args.global ? 'global' : 'project';
+    const copilotStamp = copilotInstall.writeStamp(level, {
+      project: projectRoot,
+      env: process.env,
+      frameworkRoot: ROOT,
+    });
+    console.log(
+      `copilot stamp: ${displayPath(path.relative(process.cwd(), copilotStamp.path)) || copilotStamp.path} (${copilotStamp.stamp.status}, autoLoadedConfirmed=${copilotStamp.stamp.autoLoadedConfirmed})`,
+    );
   }
 
   // A project install also provisions the project agent registry, so the agent
@@ -671,8 +768,10 @@ const preservedFiles = [];
   if (!args.global) {
     const provisioning = provisionProjectAgent(projectRoot, adapter);
     console.log(provisioning.message);
-    if (provisioning.status === "CREATED" || provisioning.status === "APPENDED") {
-      console.log(`  select it with: node scripts/faif-cli.js agent use ${adapter} --project=${projectRoot}`);
+    if (provisioning.status === 'CREATED' || provisioning.status === 'APPENDED') {
+      console.log(
+        `  select it with: node scripts/faif-cli.js agent use ${adapter} --project=${projectRoot}`,
+      );
     }
 
     // The install just vendored several hundred files into this project, so
@@ -684,7 +783,7 @@ const preservedFiles = [];
     console.log(
       ignore.unchanged
         ? `gitignore: already covers ${ignore.patterns.length} managed path(s)`
-        : `gitignore: ${ignore.created ? "created" : "updated"} (+${ignore.added.length} path(s))`,
+        : `gitignore: ${ignore.created ? 'created' : 'updated'} (+${ignore.added.length} path(s))`,
     );
   }
 
@@ -694,11 +793,13 @@ const preservedFiles = [];
   // Cursor inverts the target, not the rule: its skills root is project-native
   // (.cursor/skills) as well as global (~/.cursor/skills), so both scopes get
   // the converted export and neither touches a raw layer copy.
-  if (adapter === "cline" && args.global) {
+  if (adapter === 'cline' && args.global) {
     runExportSkills(args);
-  } else if (adapter === "cline") {
-    console.log("Cline project install: native global skills unchanged; project-specific skills remain in .faif and runtime context.");
-  } else if (adapter === "cursor") {
+  } else if (adapter === 'cline') {
+    console.log(
+      'Cline project install: native global skills unchanged; project-specific skills remain in .faif and runtime context.',
+    );
+  } else if (adapter === 'cursor') {
     runExportCursorSkills(args, destRoot);
   }
 }

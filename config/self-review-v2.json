@@ -1,10 +1,10 @@
 {
-  "schemaVersion": 1,
-  "engine": "self-review-v2.9",
-  "enabled": true,
-  "requireForRisk": ["HIGH", "CRITICAL"],
-  "maxDiffChars": 30000,
-  "maxChangedFiles": 20,
-  "judge": { "enabled": false, "provider": null, "model": "gpt-5.6-luna" },
-  "checks": ["scope", "constraints", "diff", "risk-impact", "validation"]
+	"schemaVersion": 1,
+	"engine": "self-review-v2.9",
+	"enabled": true,
+	"requireForRisk": ["HIGH", "CRITICAL"],
+	"maxDiffChars": 30000,
+	"maxChangedFiles": 20,
+	"judge": { "enabled": false, "provider": null, "model": "gpt-5.6-luna" },
+	"checks": ["scope", "constraints", "diff", "risk-impact", "validation"]
 }

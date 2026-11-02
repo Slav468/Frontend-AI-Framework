@@ -6,11 +6,11 @@
 import { z } from 'zod';
 
 const orderRow = z.object({
-  id: z.string().min(1),
-  customer: z.string().min(1),
-  status: z.enum(['open', 'shipped', 'cancelled']),
-  total: z.number().nonnegative(),
-  placedAt: z.iso.datetime(),
+	id: z.string().min(1),
+	customer: z.string().min(1),
+	status: z.enum(['open', 'shipped', 'cancelled']),
+	total: z.number().nonnegative(),
+	placedAt: z.iso.datetime(),
 });
 
 export const ordersResponse = z.object({ items: z.array(orderRow) });

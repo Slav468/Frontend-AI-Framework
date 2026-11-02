@@ -27,35 +27,37 @@
 // release gate — it runs the same validators as `npm run validate` and is
 // unaffected by this restructure. run-tests.js enforces its parity.
 
-const { spawnSync } = require("node:child_process");
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
-const test = require("node:test");
+const { spawnSync } = require('node:child_process');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
 
-const ROOT = path.resolve(__dirname, "..", "..");
-const SCRIPTS = path.join(ROOT, "scripts");
-const MODULES = path.join(__dirname, "modules");
+const ROOT = path.resolve(__dirname, '..', '..');
+const SCRIPTS = path.join(ROOT, 'scripts');
+const MODULES = path.join(__dirname, 'modules');
 
 // Import every test module. Each module calls test() at require time, so the
 // individual suites are registered once. The test runner then executes all of
 // them in parallel across the available CPU cores.
 for (const entry of fs.readdirSync(MODULES)) {
-  if (!entry.endsWith(".test.js")) continue;
+  if (!entry.endsWith('.test.js')) continue;
   require(path.join(MODULES, entry));
 }
 
 // ------------------------------------------------------------ smoke: entry guards
 
-test("run-tests.js entry point: every module registered its tests", () => {
-  const dirs = fs.readdirSync(MODULES).filter((f) => f.endsWith(".test.js"));
-  assert.ok(dirs.length > 0, "no test modules found");
+test('run-tests.js entry point: every module registered its tests', () => {
+  const dirs = fs.readdirSync(MODULES).filter((f) => f.endsWith('.test.js'));
+  assert.ok(dirs.length > 0, 'no test modules found');
 });
 
-test("run-tests.js entry point: every test module parses cleanly", () => {
+test('run-tests.js entry point: every test module parses cleanly', () => {
   for (const entry of fs.readdirSync(MODULES)) {
-    if (!entry.endsWith(".test.js")) continue;
-    const r = spawnSync(process.execPath, ["--check", path.join(MODULES, entry)], { encoding: "utf8" });
+    if (!entry.endsWith('.test.js')) continue;
+    const r = spawnSync(process.execPath, ['--check', path.join(MODULES, entry)], {
+      encoding: 'utf8',
+    });
     assert.equal(r.status, 0, `parse failed: ${entry}\n${r.stderr}`);
   }
 });

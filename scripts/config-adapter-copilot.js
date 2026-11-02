@@ -35,7 +35,7 @@ function copilotConfigAdapter() {
       return {
         ...native,
         description: 'GitHub Copilot repository custom instructions',
-        files: native.files.filter(file => file.relativePath === RULES_FILE),
+        files: native.files.filter((file) => file.relativePath === RULES_FILE),
       };
     },
   };

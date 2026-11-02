@@ -1,15 +1,15 @@
 {
-  "configLayer": "agent-defaults",
-  "agentId": "claude",
-  "description": "Claude Code: process-mode agent executed via a host-owned command (FAIF_CLAUDE_COMMAND or FAIF_HOST_AGENT_COMMAND). See scripts/agent-adapter-claude.js.",
-  "rules": [],
-  "skills": [],
-  "workflows": [],
-  "policies": [],
-  "commands": [],
-  "agentSettings": {
-    "defaultExecutionMode": "process",
-    "nativeConfigDir": ".claude"
-  },
-  "runtimeSettings": {}
+	"configLayer": "agent-defaults",
+	"agentId": "claude",
+	"description": "Claude Code: process-mode agent executed via a host-owned command (FAIF_CLAUDE_COMMAND or FAIF_HOST_AGENT_COMMAND). See scripts/agent-adapter-claude.js.",
+	"rules": [],
+	"skills": [],
+	"workflows": [],
+	"policies": [],
+	"commands": [],
+	"agentSettings": {
+		"defaultExecutionMode": "process",
+		"nativeConfigDir": ".claude"
+	},
+	"runtimeSettings": {}
 }

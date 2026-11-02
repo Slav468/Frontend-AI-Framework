@@ -111,7 +111,10 @@ function resolveHostLayerRoot(root, adapter) {
 
 function resolveAgentSpec(requestedAgentId, requestedAdapter, command) {
   const manifest = readInstallationManifest();
-  const installable = new Set([...Object.keys(ADAPTER_SPECS), ...Object.keys(manifest.agents || {})]);
+  const installable = new Set([
+    ...Object.keys(ADAPTER_SPECS),
+    ...Object.keys(manifest.agents || {}),
+  ]);
 
   let adapter = requestedAdapter ? String(requestedAdapter).trim().toLowerCase() : null;
   const rawId = (requestedAgentId || '').trim();
@@ -126,7 +129,11 @@ function resolveAgentSpec(requestedAgentId, requestedAdapter, command) {
   if (!adapter && command) {
     const trimmedCmd = command.trim().toLowerCase();
     for (const key of installable) {
-      if (trimmedCmd.startsWith(key) || trimmedCmd.includes(`/${key}`) || trimmedCmd.includes(`\\${key}`)) {
+      if (
+        trimmedCmd.startsWith(key) ||
+        trimmedCmd.includes(`/${key}`) ||
+        trimmedCmd.includes(`\\${key}`)
+      ) {
         adapter = key;
         break;
       }
@@ -155,7 +162,9 @@ function readAgentId() {
   // A bare positional argument is the agent id. The script path itself and any other
   // path-like argument are not: under `node --test scripts/test/…` the test runner's
   // own argv must never be mistaken for an agent.
-  const positional = process.argv.slice(2).find((a) => !a.startsWith('-') && !/[\\/]/.test(a) && !a.endsWith('.js'));
+  const positional = process.argv
+    .slice(2)
+    .find((a) => !a.startsWith('-') && !/[\\/]/.test(a) && !a.endsWith('.js'));
   if (positional) return positional.trim();
   // The documented default: an unset FAIF_REAL_AGENT_ID selects the fixture agent id
   // `primary`, while the *adapter* is still resolved from the command or the default.
@@ -171,7 +180,7 @@ function readAgentLabel(agentId, adapter) {
 }
 
 function readCommand(agentId, adapter) {
-  const cliCmd = process.argv.find(a => a.startsWith('--command='));
+  const cliCmd = process.argv.find((a) => a.startsWith('--command='));
   if (cliCmd) return cliCmd.slice('--command='.length).trim();
   let c = String(process.env.FAIF_HOST_AGENT_COMMAND || '').trim();
   if (c) return c;
@@ -198,7 +207,11 @@ function readCommand(agentId, adapter) {
 // run's own task text. That is also what catches a task whose text carries shell
 // syntax, one stage before the agent would otherwise fail.
 function renderCommandTemplate(command, values = {}) {
-  const table = { task: values.task || 'FAIF_E2E_TASK', project: values.project || '', handoff: values.handoff || '' };
+  const table = {
+    task: values.task || 'FAIF_E2E_TASK',
+    project: values.project || '',
+    handoff: values.handoff || '',
+  };
   return String(command).replace(/\{(task|project|handoff)\}/g, (match, key) => table[key]);
 }
 function assertCommandIsSafe(root, command, fallbackAdapter, values = {}) {
@@ -208,9 +221,19 @@ function assertCommandIsSafe(root, command, fallbackAdapter, values = {}) {
 }
 function stages(pass) {
   const v = pass ? 'PASS' : 'FAIL';
-  return { realAgent: v, fullLifecycle: v, initialVerification: v, rework: v, secondAgentRun: v, finalVerification: v, lifecycleCompletion: v };
+  return {
+    realAgent: v,
+    fullLifecycle: v,
+    initialVerification: v,
+    rework: v,
+    secondAgentRun: v,
+    finalVerification: v,
+    lifecycleCompletion: v,
+  };
 }
-function unavailable(reason) { return { status: 'FAIL', code: 'REAL_AGENT_UNAVAILABLE', reason, stages: stages(false) }; }
+function unavailable(reason) {
+  return { status: 'FAIL', code: 'REAL_AGENT_UNAVAILABLE', reason, stages: stages(false) };
+}
 
 // Provider refusal classification — the single place that decides whether a real
 // agent run stopped at the provider boundary (REAL_AGENT_UNAVAILABLE) instead of
@@ -250,7 +273,10 @@ function isProviderRefusal(text) {
   const value = String(text || '');
   return PROVIDER_REFUSAL_PATTERNS.some((pattern) => pattern.test(value));
 }
-function printResult(result) { for (const [k, v] of Object.entries(result.stages)) console.log(`${k}: ${v}`); console.log(JSON.stringify(result, null, 2)); }
+function printResult(result) {
+  for (const [k, v] of Object.entries(result.stages)) console.log(`${k}: ${v}`);
+  console.log(JSON.stringify(result, null, 2));
+}
 function writeFixture(root, { agentId, agentLabel, adapter, adapterRoot, command }) {
   fs.mkdirSync(path.join(root, 'config'), { recursive: true });
   // All four gates FAIF verification runs (typecheck, lint, test, build) exist, so a
@@ -260,16 +286,26 @@ function writeFixture(root, { agentId, agentLabel, adapter, adapterRoot, command
   // verification WARN (this fixture trips the task-signal heuristic, which wants a
   // path hint in the task) stays visible through finalVerificationDetail instead of
   // being folded into the aggregate.
-  fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({
-    private: true,
-    scripts: {
-      typecheck: 'node gates.js typecheck',
-      lint: 'node gates.js lint',
-      test: 'node verify-fixture.js',
-      build: 'node gates.js build',
-    },
-  }, null, 2) + '\n');
-  fs.writeFileSync(path.join(root, 'gates.js'), "'use strict';\nconsole.log(process.argv[2] + ': OK');\n");
+  fs.writeFileSync(
+    path.join(root, 'package.json'),
+    JSON.stringify(
+      {
+        private: true,
+        scripts: {
+          typecheck: 'node gates.js typecheck',
+          lint: 'node gates.js lint',
+          test: 'node verify-fixture.js',
+          build: 'node gates.js build',
+        },
+      },
+      null,
+      2,
+    ) + '\n',
+  );
+  fs.writeFileSync(
+    path.join(root, 'gates.js'),
+    "'use strict';\nconsole.log(process.argv[2] + ': OK');\n",
+  );
 
   // The installed FAIF copy is host tooling, not implementation work.
   // Ignoring all known adapter roots keeps changed-file accounting about what the agent actually did.
@@ -299,13 +335,19 @@ function writeFixture(root, { agentId, agentLabel, adapter, adapterRoot, command
   }
   fs.writeFileSync(path.join(root, '.gitignore'), [...new Set(ignorePatterns)].join('\n') + '\n');
   fs.writeFileSync(path.join(root, ARTIFACT), 'BROKEN\n');
-  fs.writeFileSync(path.join(root, 'verify-fixture.js'), "const fs=require('fs');const events=fs.existsSync('.faif/runtime-events.jsonl')?fs.readFileSync('.faif/runtime-events.jsonl','utf8'):'';if(!events.includes('\\\"type\\\":\\\"runtime.verification\\\"')){console.error('FAIF_E2E_INITIAL_VERIFICATION_FAIL');process.exit(1)}if(!fs.existsSync('initial-agent.txt')){console.error('FAIF_E2E_INITIAL_AGENT_OUTPUT_MISSING');process.exit(1)}if(fs.readFileSync('artifact.txt','utf8').trim()!=='PASS'){console.error('FAIF_E2E_FIXTURE_INVALID');process.exit(1)}console.log('FAIF_E2E_FIXTURE_PASS');\n");
+  fs.writeFileSync(
+    path.join(root, 'verify-fixture.js'),
+    "const fs=require('fs');const events=fs.existsSync('.faif/runtime-events.jsonl')?fs.readFileSync('.faif/runtime-events.jsonl','utf8'):'';if(!events.includes('\\\"type\\\":\\\"runtime.verification\\\"')){console.error('FAIF_E2E_INITIAL_VERIFICATION_FAIL');process.exit(1)}if(!fs.existsSync('initial-agent.txt')){console.error('FAIF_E2E_INITIAL_AGENT_OUTPUT_MISSING');process.exit(1)}if(fs.readFileSync('artifact.txt','utf8').trim()!=='PASS'){console.error('FAIF_E2E_FIXTURE_INVALID');process.exit(1)}console.log('FAIF_E2E_FIXTURE_PASS');\n",
+  );
 
   // The registry entry mirrors the adapter the host was actually installed with and is
   // projected through the Agent Contract (descriptor.execution.adapterId). An adapter
   // declared nowhere falls back to the provider-neutral process-command adapter, which
   // always resolves — so a newly installed adapter needs no change here.
-  const installable = new Set([...Object.keys(ADAPTER_SPECS), ...Object.keys(readInstallationManifest().agents || {})]);
+  const installable = new Set([
+    ...Object.keys(ADAPTER_SPECS),
+    ...Object.keys(readInstallationManifest().agents || {}),
+  ]);
   const executionAdapterId = installable.has(adapter) ? adapter : 'process-command';
   const agentEntry = {
     id: agentId,
@@ -322,54 +364,104 @@ function writeFixture(root, { agentId, agentLabel, adapter, adapterRoot, command
   };
   fs.writeFileSync(
     path.join(root, 'config', 'agent-registry-v1.json'),
-    JSON.stringify({
-      version: 1,
-      agents: [agentEntry],
-      fallbackPolicy: { enabled: false, statusesAllowed: ['healthy', 'unknown'] },
-    }, null, 2) + '\n',
+    JSON.stringify(
+      {
+        version: 1,
+        agents: [agentEntry],
+        fallbackPolicy: { enabled: false, statusesAllowed: ['healthy', 'unknown'] },
+      },
+      null,
+      2,
+    ) + '\n',
   );
-  if (spawnSync('git', ['init'], { cwd: root }).status !== 0) throw new Error('fixture git init failed');
+  if (spawnSync('git', ['init'], { cwd: root }).status !== 0)
+    throw new Error('fixture git init failed');
 }
 
 // Install FAIF into the temporary host exactly as a real user would, then report
 // the payload the lifecycle will execute from.
 function installHost(root, tmpHome, adapter) {
   const env = { ...process.env };
-  delete env.FAIF_ROOT; delete env.FAIF_HOME; delete env.FAIF_LAYER_ROOT;
+  delete env.FAIF_ROOT;
+  delete env.FAIF_HOME;
+  delete env.FAIF_LAYER_ROOT;
   // Isolate agent home directories so installs never touch developer or global state
   for (const [key, spec] of Object.entries(ADAPTER_SPECS)) {
     if (spec.env) env[spec.env] = path.join(tmpHome, `${key}-home`);
   }
   if (adapter && !ADAPTER_SPECS[adapter]) {
-    env[`${adapter.toUpperCase().replaceAll('-', '_')}_HOME`] = path.join(tmpHome, `${adapter}-home`);
+    env[`${adapter.toUpperCase().replaceAll('-', '_')}_HOME`] = path.join(
+      tmpHome,
+      `${adapter}-home`,
+    );
   }
-  const r = spawnSync(process.execPath, [INSTALL, adapter, `--cwd=${root}`], { cwd: FRAMEWORK_ROOT, encoding: 'utf8', env });
+  const r = spawnSync(process.execPath, [INSTALL, adapter, `--cwd=${root}`], {
+    cwd: FRAMEWORK_ROOT,
+    encoding: 'utf8',
+    env,
+  });
   if (r.status !== 0) throw new Error(`FAIF install failed: ${r.stdout}${r.stderr}`);
   const runtimeDir = getInstalledRuntimeDir(root, adapter);
   const scripts = path.join(runtimeDir, 'scripts');
-  const required = ['runtime.js', 'event-schema.js', 'runtime-integrity.js', 'host-agent-adapter.js', 'context-engine.js', 'route-task.js', 'version-resolver.js'];
+  const required = [
+    'runtime.js',
+    'event-schema.js',
+    'runtime-integrity.js',
+    'host-agent-adapter.js',
+    'context-engine.js',
+    'route-task.js',
+    'version-resolver.js',
+  ];
   const missing = required.filter((n) => !fs.existsSync(path.join(scripts, n)));
   if (missing.length) throw new Error(`installed payload is incomplete: ${missing.join(', ')}`);
-  return { scripts, hostRuntimeDir: path.relative(root, runtimeDir).split(path.sep).join('/'), adapter, installed: required.length, required };
+  return {
+    scripts,
+    hostRuntimeDir: path.relative(root, runtimeDir).split(path.sep).join('/'),
+    adapter,
+    installed: required.length,
+    required,
+  };
 }
 
 // Provenance: nothing from the framework checkout may be loaded while the host
 // runtime runs. The harness itself (scripts/test) is excluded explicitly.
 function assertInstalledProvenance(root, fallbackAdapter) {
   const harnessDir = path.join(FRAMEWORK_ROOT, 'scripts', 'test') + path.sep;
-  const foreign = Object.keys(require.cache).filter((f) => f.startsWith(FRAMEWORK_ROOT + path.sep + 'scripts' + path.sep) && !f.startsWith(harnessDir));
-  if (foreign.length) throw new Error(`framework checkout modules were loaded by the host runtime: ${foreign.join(', ')}`);
+  const foreign = Object.keys(require.cache).filter(
+    (f) =>
+      f.startsWith(FRAMEWORK_ROOT + path.sep + 'scripts' + path.sep) && !f.startsWith(harnessDir),
+  );
+  if (foreign.length)
+    throw new Error(
+      `framework checkout modules were loaded by the host runtime: ${foreign.join(', ')}`,
+    );
   const runtime = installedScript(root, 'runtime.js', fallbackAdapter);
-  if (!require.resolve(runtime).startsWith(root)) throw new Error('the runtime under test does not resolve inside the host');
+  if (!require.resolve(runtime).startsWith(root))
+    throw new Error('the runtime under test does not resolve inside the host');
   return { runtime: require.resolve(runtime), foreignModules: foreign.length };
 }
 
-function adapter(root, fallbackAdapter) { return `${quote(process.execPath)} ${quote(installedScript(root, 'host-agent-adapter.js', fallbackAdapter))} --project=${quote(root)} --task="{task}"`; }
-function readState(root) { return JSON.parse(fs.readFileSync(path.join(root, '.faif', 'runtime-state.json'))); }
+function adapter(root, fallbackAdapter) {
+  return `${quote(process.execPath)} ${quote(installedScript(root, 'host-agent-adapter.js', fallbackAdapter))} --project=${quote(root)} --task="{task}"`;
+}
+function readState(root) {
+  return JSON.parse(fs.readFileSync(path.join(root, '.faif', 'runtime-state.json')));
+}
 function ordered(rows) {
-  const t = rows.map(x => x.type), f = x => t.indexOf(x), l = x => t.lastIndexOf(x);
-  const p = [f('runtime.start'), f('runtime.agent-selection'), f('runtime.routed'), f('runtime.implementation'), f('runtime.verification'), f('runtime.rework'), l('runtime.verification'), f('runtime.complete')];
-  return p.every(x => x >= 0) && p.every((x, i) => !i || x > p[i - 1]);
+  const t = rows.map((x) => x.type),
+    f = (x) => t.indexOf(x),
+    l = (x) => t.lastIndexOf(x);
+  const p = [
+    f('runtime.start'),
+    f('runtime.agent-selection'),
+    f('runtime.routed'),
+    f('runtime.implementation'),
+    f('runtime.verification'),
+    f('runtime.rework'),
+    l('runtime.verification'),
+    f('runtime.complete'),
+  ];
+  return p.every((x) => x >= 0) && p.every((x, i) => !i || x > p[i - 1]);
 }
 
 async function runE2E(options = {}) {
@@ -388,7 +480,8 @@ async function runE2E(options = {}) {
   const agentLabel = options.agentLabel || readAgentLabel(agentId, resolvedAdapter);
 
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'faif-real-agent-e2e-'));
-  const task = 'Create initial-agent.txt containing INITIAL_AGENT_RAN. Leave artifact.txt containing BROKEN and do not modify verify-fixture.js.';
+  const task =
+    'Create initial-agent.txt containing INITIAL_AGENT_RAN. Leave artifact.txt containing BROKEN and do not modify verify-fixture.js.';
   const previous = process.env.FAIF_HOST_AGENT_COMMAND;
   process.env.FAIF_HOST_AGENT_COMMAND = command;
   writeFixture(root, { agentId, agentLabel, adapter: resolvedAdapter, adapterRoot, command });
@@ -403,8 +496,14 @@ async function runE2E(options = {}) {
     assertCommandIsSafe(root, command, resolvedAdapter, { task, project: root });
     provenance = assertInstalledProvenance(root, resolvedAdapter);
   } catch (error) {
-    if (previous === undefined) delete process.env.FAIF_HOST_AGENT_COMMAND; else process.env.FAIF_HOST_AGENT_COMMAND = previous;
-    return { status: 'FAIL', code: 'E2E_INSTALL_FAILED', reason: error.message, stages: stages(false) };
+    if (previous === undefined) delete process.env.FAIF_HOST_AGENT_COMMAND;
+    else process.env.FAIF_HOST_AGENT_COMMAND = previous;
+    return {
+      status: 'FAIL',
+      code: 'E2E_INSTALL_FAILED',
+      reason: error.message,
+      stages: stages(false),
+    };
   }
   // See resolveHostLayerRoot(): a layer-based install routes from its own layers and
   // gets nothing; a native-config-only install (Copilot) reaches the canonical layers
@@ -424,46 +523,109 @@ async function runE2E(options = {}) {
       force: true,
     });
   } catch (error) {
-    return { status: 'FAIL', code: 'E2E_EXECUTION_ERROR', reason: error.message, stages: stages(false), installedHost: payload, provenance };
+    return {
+      status: 'FAIL',
+      code: 'E2E_EXECUTION_ERROR',
+      reason: error.message,
+      stages: stages(false),
+      installedHost: payload,
+      provenance,
+    };
   } finally {
-    if (previous === undefined) delete process.env.FAIF_HOST_AGENT_COMMAND; else process.env.FAIF_HOST_AGENT_COMMAND = previous;
-    if (previousLayerRoot === undefined) delete process.env.FAIF_LAYER_ROOT; else process.env.FAIF_LAYER_ROOT = previousLayerRoot;
+    if (previous === undefined) delete process.env.FAIF_HOST_AGENT_COMMAND;
+    else process.env.FAIF_HOST_AGENT_COMMAND = previous;
+    if (previousLayerRoot === undefined) delete process.env.FAIF_LAYER_ROOT;
+    else process.env.FAIF_LAYER_ROOT = previousLayerRoot;
   }
-  const persisted = readState(root), rows = eventSchema.read(root), eventResult = eventSchema.validateEvents(rows), integrityResult = runtimeIntegrity.check(root);
+  const persisted = readState(root),
+    rows = eventSchema.read(root),
+    eventResult = eventSchema.validateEvents(rows),
+    integrityResult = runtimeIntegrity.check(root);
   const implementationOutput = `${persisted.implementation?.stdout || ''}\n${persisted.implementation?.stderr || ''}`;
   const reworkOutput = `${persisted.rework?.stdout || ''}\n${persisted.rework?.stderr || ''}`;
   const allAgentOutput = `${implementationOutput}\n${reworkOutput}`;
   if (isProviderRefusal(allAgentOutput)) {
-    return { ...unavailable('The configured host agent reported a provider access, authentication, or usage-limit refusal'), workspace: root, runId: persisted.runId, agent: agentLabel, agentId, adapter: resolvedAdapter };
+    return {
+      ...unavailable(
+        'The configured host agent reported a provider access, authentication, or usage-limit refusal',
+      ),
+      workspace: root,
+      runId: persisted.runId,
+      agent: agentLabel,
+      agentId,
+      adapter: resolvedAdapter,
+    };
   }
-  const first = persisted.attempts?.[0] || {}, second = persisted.attempts?.[1] || {};
-  const artifactPass = fs.existsSync(path.join(root, ARTIFACT)) && fs.readFileSync(path.join(root, ARTIFACT), 'utf8').trim() === 'PASS';
-  const initialAgentRan = fs.existsSync(path.join(root, 'initial-agent.txt')) && fs.readFileSync(path.join(root, 'initial-agent.txt'), 'utf8').trim() === 'INITIAL_AGENT_RAN';
-  const finalVerificationAccepted = second.verification?.status === 'PASS' || (second.verification?.status === 'WARN' && (second.verification?.summary?.hardFailures || 0) === 0 && second.verificationMetrics?.confidence?.accepted === true);
+  const first = persisted.attempts?.[0] || {},
+    second = persisted.attempts?.[1] || {};
+  const artifactPass =
+    fs.existsSync(path.join(root, ARTIFACT)) &&
+    fs.readFileSync(path.join(root, ARTIFACT), 'utf8').trim() === 'PASS';
+  const initialAgentRan =
+    fs.existsSync(path.join(root, 'initial-agent.txt')) &&
+    fs.readFileSync(path.join(root, 'initial-agent.txt'), 'utf8').trim() === 'INITIAL_AGENT_RAN';
+  const finalVerificationAccepted =
+    second.verification?.status === 'PASS' ||
+    (second.verification?.status === 'WARN' &&
+      (second.verification?.summary?.hardFailures || 0) === 0 &&
+      second.verificationMetrics?.confidence?.accepted === true);
   // Reported separately: the strict-PASS case is what this fixture is built for,
   // so a tolerated WARN must be visible rather than hidden behind the aggregate.
   const finalVerificationStatus = second.verification?.status || null;
   // Why the accepted attempt ended where it did. A tolerated WARN must be
   // explained by the report itself, not discovered by hand afterwards.
-  const finalVerificationDetail = second.verification ? {
-    status: second.verification.status,
-    hardFailures: second.verification.summary?.hardFailures ?? null,
-    warnings: second.verification.summary?.warnings ?? null,
-    gates: (second.verification.checks?.qualityGates || []).map((g) => `${g.id}:${g.status}`),
-    changedFiles: second.verification.checks?.changedFiles?.changedFiles ?? null,
-    changedFilesLimit: second.verification.checks?.changedFiles?.maxFiles ?? null,
-    taskSignal: second.verification.checks?.taskSignal?.status || null,
-    taskSignalReason: second.verification.checks?.taskSignal?.reason || null,
-    selfReview: second.selfReview?.status || null,
-    confidenceAccepted: second.verificationMetrics?.confidence?.accepted ?? null,
-  } : null;
-  const initialFail = first.verification?.status === 'FAIL', reworkCreated = Boolean(first.rework) && rows.some(x => x.type === 'runtime.rework' && x.attempt === 1), secondRun = first.rework?.status === 'PASS' && finalVerificationAccepted;
-  const selectedAgent = persisted.agentSelection?.selected?.id === agentId, correlation = rows.length > 0 && rows.every(x => x.runId === persisted.runId) && new Set(rows.map(x => x.eventId)).size === rows.length;
-  const complete = persisted.status === 'PASS' && rows.at(-1)?.type === 'runtime.complete' && eventResult.status === 'PASS' && integrityResult.status === 'PASS';
+  const finalVerificationDetail = second.verification
+    ? {
+        status: second.verification.status,
+        hardFailures: second.verification.summary?.hardFailures ?? null,
+        warnings: second.verification.summary?.warnings ?? null,
+        gates: (second.verification.checks?.qualityGates || []).map((g) => `${g.id}:${g.status}`),
+        changedFiles: second.verification.checks?.changedFiles?.changedFiles ?? null,
+        changedFilesLimit: second.verification.checks?.changedFiles?.maxFiles ?? null,
+        taskSignal: second.verification.checks?.taskSignal?.status || null,
+        taskSignalReason: second.verification.checks?.taskSignal?.reason || null,
+        selfReview: second.selfReview?.status || null,
+        confidenceAccepted: second.verificationMetrics?.confidence?.accepted ?? null,
+      }
+    : null;
+  const initialFail = first.verification?.status === 'FAIL',
+    reworkCreated =
+      Boolean(first.rework) && rows.some((x) => x.type === 'runtime.rework' && x.attempt === 1),
+    secondRun = first.rework?.status === 'PASS' && finalVerificationAccepted;
+  const selectedAgent = persisted.agentSelection?.selected?.id === agentId,
+    correlation =
+      rows.length > 0 &&
+      rows.every((x) => x.runId === persisted.runId) &&
+      new Set(rows.map((x) => x.eventId)).size === rows.length;
+  const complete =
+    persisted.status === 'PASS' &&
+    rows.at(-1)?.type === 'runtime.complete' &&
+    eventResult.status === 'PASS' &&
+    integrityResult.status === 'PASS';
   // Installed-host evidence, not an assumption: the payload the run executed from,
   // plus proof that no framework-checkout module took part in the lifecycle.
-  const installedHost = { ...payload, provenance, layerRoot: { via: hostLayer.layerRoot ? 'env:FAIF_LAYER_ROOT' : 'installed-adapter-root', nativeConfigOnly: hostLayer.nativeConfigOnly }, changedFiles: persisted.impact?.changedFiles || [], verificationStatuses: (persisted.attempts || []).map(x => x.verification?.status), finalVerificationStatus, finalVerificationDetail };
-  const passed = initialFail && reworkCreated && secondRun && artifactPass && initialAgentRan && selectedAgent && correlation && ordered(rows) && complete;
+  const installedHost = {
+    ...payload,
+    provenance,
+    layerRoot: {
+      via: hostLayer.layerRoot ? 'env:FAIF_LAYER_ROOT' : 'installed-adapter-root',
+      nativeConfigOnly: hostLayer.nativeConfigOnly,
+    },
+    changedFiles: persisted.impact?.changedFiles || [],
+    verificationStatuses: (persisted.attempts || []).map((x) => x.verification?.status),
+    finalVerificationStatus,
+    finalVerificationDetail,
+  };
+  const passed =
+    initialFail &&
+    reworkCreated &&
+    secondRun &&
+    artifactPass &&
+    initialAgentRan &&
+    selectedAgent &&
+    correlation &&
+    ordered(rows) &&
+    complete;
   return {
     status: passed ? 'PASS' : 'FAIL',
     code: passed ? 'REAL_AGENT_LIFECYCLE_PASS' : 'REAL_AGENT_LIFECYCLE_ASSERTION_FAILED',
@@ -490,20 +652,27 @@ async function runE2E(options = {}) {
       eventSchema: eventResult.status,
       integrity: integrityResult.status,
     },
-    eventSequence: rows.map(x => x.type),
+    eventSequence: rows.map((x) => x.type),
     eventProblems: eventResult.problems,
     integrityProblems: integrityResult.problems,
   };
 }
 
 if (require.main === module) {
-  runE2E().then((result) => {
-    printResult(result);
-    process.exitCode = result.status === 'PASS' ? 0 : 1;
-  }).catch((error) => {
-    printResult({ status: 'FAIL', code: 'E2E_HARNESS_ERROR', reason: error.message, stages: stages(false) });
-    process.exitCode = 1;
-  });
+  runE2E()
+    .then((result) => {
+      printResult(result);
+      process.exitCode = result.status === 'PASS' ? 0 : 1;
+    })
+    .catch((error) => {
+      printResult({
+        status: 'FAIL',
+        code: 'E2E_HARNESS_ERROR',
+        reason: error.message,
+        stages: stages(false),
+      });
+      process.exitCode = 1;
+    });
 }
 
 module.exports = {

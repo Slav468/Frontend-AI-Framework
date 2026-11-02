@@ -1,8 +1,8 @@
 name: architecture
 match:
   paths:
-    - "**/features/**/*"
-    - "**/modules/**/*"
+    - '**/features/**/*'
+    - '**/modules/**/*'
   keywords:
     - 'понятно'
     - 'наверное'
@@ -66,16 +66,16 @@ match:
     - 'материалы'
     - 'источник'
     - 'источники'
-    - "architecture"
-    - "refactor"
-    - "module"
-    - "structure"
-    - "coupling"
-    - "migration"
-    - "technical debt"
-    - "split"
-    - "extract"
-    - "feature flag"
+    - 'architecture'
+    - 'refactor'
+    - 'module'
+    - 'structure'
+    - 'coupling'
+    - 'migration'
+    - 'technical debt'
+    - 'split'
+    - 'extract'
+    - 'feature flag'
 include:
   rules:
     - architecture/architecture.md

@@ -1,8 +1,8 @@
 name: accessibility
 match:
   paths:
-    - "**/*.tsx"
-    - "**/*.ts"
+    - '**/*.tsx'
+    - '**/*.ts'
   keywords:
     - 'скринридер'
     - 'контраст'
@@ -16,8 +16,8 @@ match:
     - 'компонент'
     - 'разметка'
     - ' ARIA'
-    - "screen"
-    - "reader"
+    - 'screen'
+    - 'reader'
 include:
   rules:
     - ui/accessibility.md

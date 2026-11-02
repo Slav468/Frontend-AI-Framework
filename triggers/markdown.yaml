@@ -1,8 +1,8 @@
 name: markdown
 match:
   paths:
-    - "**/*.md"
-    - "**/*.markdown"
+    - '**/*.md'
+    - '**/*.markdown'
   keywords:
     - 'понятно'
     - 'наверное'
@@ -66,10 +66,10 @@ match:
     - 'материалы'
     - 'источник'
     - 'источники'
-    - "markdown"
-    - "md file"
-    - "docs"
-    - "README"
+    - 'markdown'
+    - 'md file'
+    - 'docs'
+    - 'README'
 include:
   policies:
     - markdown/markdown-policy

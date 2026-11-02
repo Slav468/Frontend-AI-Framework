@@ -7,8 +7,8 @@ const ROOT = path.resolve(__dirname, '..');
 const DEFAULTS = {
   schemaVersion: 1,
   thresholds: {
-    minTaskTermCoverage: 0.50,
-    minSignalCoverage: 0.80,
+    minTaskTermCoverage: 0.5,
+    minSignalCoverage: 0.8,
     minRelevance: 0.15,
     maxRedundancy: 0.45,
     maxPreferredUtilization: 1,
@@ -33,7 +33,9 @@ function loadConfig(root = ROOT) {
       thresholds: { ...DEFAULTS.thresholds, ...(parsed.thresholds || {}) },
       optimization: { ...DEFAULTS.optimization, ...(parsed.optimization || {}) },
     };
-  } catch (_) { return DEFAULTS; }
+  } catch (_) {
+    return DEFAULTS;
+  }
 }
 
 function evaluate(metrics, config = DEFAULTS) {
@@ -45,30 +47,51 @@ function evaluate(metrics, config = DEFAULTS) {
   // number really is the good direction and context-metrics.js always reports it.
   const rawUtilization = metrics?.size?.utilization;
   const utilization = Number(rawUtilization);
-  const budgetMeasured = rawUtilization !== undefined && rawUtilization !== null && Number.isFinite(utilization);
+  const budgetMeasured =
+    rawUtilization !== undefined && rawUtilization !== null && Number.isFinite(utilization);
   const budget = (id, limit) => ({
     id,
     value: budgetMeasured ? utilization : null,
     measured: budgetMeasured,
     threshold: limit,
-    status: !budgetMeasured ? 'UNKNOWN' : (utilization <= limit ? 'PASS' : 'FAIL'),
+    status: !budgetMeasured ? 'UNKNOWN' : utilization <= limit ? 'PASS' : 'FAIL',
   });
   const checks = [
-    { id: 'task-term-coverage', value: Number(metrics?.coverage?.taskTermCoverage || 0), threshold: t.minTaskTermCoverage, pass: v => v >= t.minTaskTermCoverage },
-    { id: 'signal-coverage', value: Number(metrics?.coverage?.signalCoverage ?? 1), threshold: t.minSignalCoverage, pass: v => v >= t.minSignalCoverage },
-    { id: 'relevance', value: Number(metrics?.relevance?.score || 0), threshold: t.minRelevance, pass: v => v >= t.minRelevance },
-    { id: 'redundancy', value: Number(metrics?.redundancy?.score || 0), threshold: t.maxRedundancy, pass: v => v <= t.maxRedundancy },
+    {
+      id: 'task-term-coverage',
+      value: Number(metrics?.coverage?.taskTermCoverage || 0),
+      threshold: t.minTaskTermCoverage,
+      pass: (v) => v >= t.minTaskTermCoverage,
+    },
+    {
+      id: 'signal-coverage',
+      value: Number(metrics?.coverage?.signalCoverage ?? 1),
+      threshold: t.minSignalCoverage,
+      pass: (v) => v >= t.minSignalCoverage,
+    },
+    {
+      id: 'relevance',
+      value: Number(metrics?.relevance?.score || 0),
+      threshold: t.minRelevance,
+      pass: (v) => v >= t.minRelevance,
+    },
+    {
+      id: 'redundancy',
+      value: Number(metrics?.redundancy?.score || 0),
+      threshold: t.maxRedundancy,
+      pass: (v) => v <= t.maxRedundancy,
+    },
     budget('preferred-budget', t.maxPreferredUtilization),
     budget('hard-budget', t.maxHardUtilization),
-  ].map(x => (x.status ? x : { ...x, status: x.pass(x.value) ? 'PASS' : 'FAIL' }));
-  const failed = checks.filter(x => x.status === 'FAIL');
-  const unmeasured = checks.filter(x => x.status === 'UNKNOWN');
+  ].map((x) => (x.status ? x : { ...x, status: x.pass(x.value) ? 'PASS' : 'FAIL' }));
+  const failed = checks.filter((x) => x.status === 'FAIL');
+  const unmeasured = checks.filter((x) => x.status === 'UNKNOWN');
   return {
     schemaVersion: 1,
     status: failed.length || unmeasured.length ? 'DEGRADED' : 'HEALTHY',
     checks,
-    failed: failed.map(x => x.id),
-    unmeasured: unmeasured.map(x => x.id),
+    failed: failed.map((x) => x.id),
+    unmeasured: unmeasured.map((x) => x.id),
   };
 }
 
@@ -76,21 +99,41 @@ function compare(current, previous, config = DEFAULTS) {
   const delta = Number(config.thresholds.degradationDelta || 0.15);
   if (!previous) return { schemaVersion: 1, comparable: false, degraded: false, changes: [] };
   const pairs = [
-    ['taskTermCoverage', previous.coverage?.taskTermCoverage, current.coverage?.taskTermCoverage, 'higher-is-better'],
-    ['signalCoverage', previous.coverage?.signalCoverage, current.coverage?.signalCoverage, 'higher-is-better'],
+    [
+      'taskTermCoverage',
+      previous.coverage?.taskTermCoverage,
+      current.coverage?.taskTermCoverage,
+      'higher-is-better',
+    ],
+    [
+      'signalCoverage',
+      previous.coverage?.signalCoverage,
+      current.coverage?.signalCoverage,
+      'higher-is-better',
+    ],
     ['relevance', previous.relevance?.score, current.relevance?.score, 'higher-is-better'],
     ['redundancy', previous.redundancy?.score, current.redundancy?.score, 'lower-is-better'],
     ['budgetUtilization', previous.size?.utilization, current.size?.utilization, 'lower-is-better'],
   ];
-  const changes = pairs.map(([id, a, b, direction]) => ({ id, previous: Number(a ?? 0), current: Number(b ?? 0), delta: Number((Number(b ?? 0) - Number(a ?? 0)).toFixed(4)), direction }))
-    .filter(x => Number.isFinite(x.previous) && Number.isFinite(x.current));
-  const degraded = changes.some(x => x.direction === 'higher-is-better' ? x.delta <= -delta : x.delta >= delta);
+  const changes = pairs
+    .map(([id, a, b, direction]) => ({
+      id,
+      previous: Number(a ?? 0),
+      current: Number(b ?? 0),
+      delta: Number((Number(b ?? 0) - Number(a ?? 0)).toFixed(4)),
+      direction,
+    }))
+    .filter((x) => Number.isFinite(x.previous) && Number.isFinite(x.current));
+  const degraded = changes.some((x) =>
+    x.direction === 'higher-is-better' ? x.delta <= -delta : x.delta >= delta,
+  );
   return { schemaVersion: 1, comparable: true, degraded, changes };
 }
 
 function optimize(include, metrics, config = DEFAULTS) {
   const out = {};
-  for (const [type, refs] of Object.entries(include || {})) out[type] = Array.isArray(refs) ? [...refs] : refs;
+  for (const [type, refs] of Object.entries(include || {}))
+    out[type] = Array.isArray(refs) ? [...refs] : refs;
   const actions = [];
   const util = Number(metrics?.size?.utilization || 0);
   if (util > 1) {
@@ -112,16 +155,15 @@ function optimize(include, metrics, config = DEFAULTS) {
   if (Number(metrics?.coverage?.signalCoverage ?? 1) < config.thresholds.minSignalCoverage) {
     actions.push({ id: 'increase-signal-coverage', mode: 'retain-domain-and-task-signal-context' });
   }
-  return { schemaVersion: 1, changed: actions.some(x => x.removed), actions, include: out };
+  return { schemaVersion: 1, changed: actions.some((x) => x.removed), actions, include: out };
 }
 
 module.exports = { DEFAULTS, loadConfig, evaluate, compare, optimize };
 
-
 if (require.main === module) {
   const args = process.argv.slice(2);
   const json = args.includes('--json');
-  const metricsFile = args.find(x => x.startsWith('--metrics='));
+  const metricsFile = args.find((x) => x.startsWith('--metrics='));
   if (!metricsFile) {
     console.error('Usage: node scripts/context-quality.js --metrics=<json-file> [--json]');
     process.exit(1);

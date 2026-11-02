@@ -7,7 +7,7 @@ const path = require('path');
 const { execute } = require('./agent-executor');
 
 function arg(name, fallback = null) {
-  const hit = process.argv.find(a => a.startsWith(`${name}=`));
+  const hit = process.argv.find((a) => a.startsWith(`${name}=`));
   return hit ? hit.slice(name.length + 1) : fallback;
 }
 
@@ -22,8 +22,13 @@ async function main() {
   if (!fs.existsSync(project)) throw new Error(`project does not exist: ${project}`);
 
   const result = await execute({
-    command: 'run', project, task, implementCommand, reworkCommand,
-    maxAttempts, judge: false,
+    command: 'run',
+    project,
+    task,
+    implementCommand,
+    reworkCommand,
+    maxAttempts,
+    judge: false,
   });
 
   const stateFile = path.join(project, '.faif', 'runtime-state.json');
@@ -39,9 +44,17 @@ async function main() {
     stateFileExists: fs.existsSync(stateFile),
     eventsFileExists: fs.existsSync(eventsFile),
     completeEvent: fs.existsSync(eventsFile)
-      ? fs.readFileSync(eventsFile, 'utf8').split('\n').filter(Boolean).some(line => {
-        try { return JSON.parse(line).type === 'runtime.complete'; } catch { return false; }
-      })
+      ? fs
+          .readFileSync(eventsFile, 'utf8')
+          .split('\n')
+          .filter(Boolean)
+          .some((line) => {
+            try {
+              return JSON.parse(line).type === 'runtime.complete';
+            } catch {
+              return false;
+            }
+          })
       : false,
   };
 
@@ -49,5 +62,9 @@ async function main() {
   if (result.status !== 'PASS') process.exitCode = 1;
 }
 
-if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
+if (require.main === module)
+  main().catch((e) => {
+    console.error(e.message);
+    process.exit(1);
+  });
 module.exports = { main };

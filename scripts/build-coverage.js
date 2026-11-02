@@ -25,23 +25,23 @@ const os = require('os');
 
 const root = path.resolve(__dirname, '..');
 const LAYERS = [
-	'policies',
-	'triggers',
-	'context',
-	'commands',
-	'rules',
-	'standards',
-	'personas',
-	'skills',
-	'workflows',
-	'playbooks',
-	'templates',
-	'snippets',
-	'checklists',
-	'examples',
-	'prompts',
-	'docs',
-	'adapters',
+  'policies',
+  'triggers',
+  'context',
+  'commands',
+  'rules',
+  'standards',
+  'personas',
+  'skills',
+  'workflows',
+  'playbooks',
+  'templates',
+  'snippets',
+  'checklists',
+  'examples',
+  'prompts',
+  'docs',
+  'adapters',
 ];
 const SKILLS_META = new Set(['README.md', 'CONTRACT.md']);
 const DEFAULT_BUDGET_TOKENS = 35000;
@@ -49,48 +49,48 @@ const ORPHAN_ALLOWLIST = new Map(); // kept in sync with coverage.js
 
 /* eslint-disable no-bitwise */
 function hash(str) {
-	let h = 0;
-	for (let i = 0; i < str.length; i++) h = (h << 5) - h + str.charCodeAt(i);
-	return (h >>> 0).toString(36).padStart(6, '0');
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h << 5) - h + str.charCodeAt(i);
+  return (h >>> 0).toString(36).padStart(6, '0');
 }
 /* eslint-enable no-bitwise */
 
 function countFiles(dir) {
-	if (!fs.existsSync(dir)) return 0;
-	let n = 0;
-	(function walk(d) {
-		for (const e of fs.readdirSync(d, { withFileTypes: true })) {
-			if (e.isDirectory() && (e.name === 'node_modules' || e.name === '.git')) continue;
-			const p = path.join(d, e.name);
-			if (e.isDirectory()) walk(p);
-			else n++;
-		}
-	})(dir);
-	return n;
+  if (!fs.existsSync(dir)) return 0;
+  let n = 0;
+  (function walk(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (e.isDirectory() && (e.name === 'node_modules' || e.name === '.git')) continue;
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else n++;
+    }
+  })(dir);
+  return n;
 }
 
 const layouts = {
-	root: {
-		policies: ['policies'],
-		rules: ['rules'],
-		skills: ['skills'],
-		standards: ['standards'],
-		persona: ['personas'],
-		personas: ['personas'],
-		workflows: ['workflows'],
-		commands: ['commands'],
-	},
+  root: {
+    policies: ['policies'],
+    rules: ['rules'],
+    skills: ['skills'],
+    standards: ['standards'],
+    persona: ['personas'],
+    personas: ['personas'],
+    workflows: ['workflows'],
+    commands: ['commands'],
+  },
 };
 
 const { parseInclude, fileTokens } = require('./shared/layout-parse');
 
 function walk(dir, arr, rootDir) {
-	if (!fs.existsSync(dir)) return;
-	for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-		if (e.isDirectory()) walk(path.join(dir, e.name), arr, rootDir);
-		else if (e.name.endsWith('.md'))
-			arr.push(path.relative(rootDir, path.join(dir, e.name)).replace(/\\/g, '/'));
-	}
+  if (!fs.existsSync(dir)) return;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.isDirectory()) walk(path.join(dir, e.name), arr, rootDir);
+    else if (e.name.endsWith('.md'))
+      arr.push(path.relative(rootDir, path.join(dir, e.name)).replace(/\\/g, '/'));
+  }
 }
 
 // ------------------------------------------------- gather data
@@ -101,39 +101,39 @@ for (const layer of LAYERS) layerCounts[layer] = countFiles(path.join(root, laye
 const skills = [];
 walk(path.join(root, 'skills'), skills, path.join(root, 'skills'));
 const skillSet = new Set(
-	skills.filter((f) => !SKILLS_META.has(f)).map((f) => f.replace(/\.md$/, '')),
+  skills.filter((f) => !SKILLS_META.has(f)).map((f) => f.replace(/\.md$/, '')),
 );
 
 const triggers = fs
-	.readdirSync(path.join(root, 'triggers'))
-	.filter((f) => f.endsWith('.yaml'))
-	.sort();
+  .readdirSync(path.join(root, 'triggers'))
+  .filter((f) => f.endsWith('.yaml'))
+  .sort();
 
 const rows = [];
 const wired = new Set();
 
 for (const t of triggers) {
-	const yaml = fs.readFileSync(path.join(root, 'triggers', t), 'utf8');
-	const include = parseInclude(yaml, layouts);
-	const budgetMatch = yaml.match(/^#\s*budget:\s*(\d+)\s*$/m);
-	const budget = budgetMatch ? Number(budgetMatch[1]) : DEFAULT_BUDGET_TOKENS;
-	let tokens = 0;
-	const counts = {};
-	for (const section of Object.keys(include)) {
-		const dirs = layouts.root[section];
-		counts[section] = include[section].length || 0;
-		for (const ref of include[section]) {
-			const hit = dirs.map((d) => path.join(root, d, ref + '.md')).find((p) => fs.existsSync(p));
-			tokens += hit ? fileTokens(hit) : 0;
-			if (section === 'skills') wired.add(ref);
-		}
-	}
-	const anySkills = !!include.skills && include.skills.length > 0;
-	if (anySkills) {
-		const contract = path.join(root, 'skills', 'CONTRACT.md');
-		if (fs.existsSync(contract)) tokens += fileTokens(contract);
-	}
-	rows.push({ name: t.replace(/\.yaml$/, ''), tokens, budget, counts });
+  const yaml = fs.readFileSync(path.join(root, 'triggers', t), 'utf8');
+  const include = parseInclude(yaml, layouts);
+  const budgetMatch = yaml.match(/^#\s*budget:\s*(\d+)\s*$/m);
+  const budget = budgetMatch ? Number(budgetMatch[1]) : DEFAULT_BUDGET_TOKENS;
+  let tokens = 0;
+  const counts = {};
+  for (const section of Object.keys(include)) {
+    const dirs = layouts.root[section];
+    counts[section] = include[section].length || 0;
+    for (const ref of include[section]) {
+      const hit = dirs.map((d) => path.join(root, d, ref + '.md')).find((p) => fs.existsSync(p));
+      tokens += hit ? fileTokens(hit) : 0;
+      if (section === 'skills') wired.add(ref);
+    }
+  }
+  const anySkills = !!include.skills && include.skills.length > 0;
+  if (anySkills) {
+    const contract = path.join(root, 'skills', 'CONTRACT.md');
+    if (fs.existsSync(contract)) tokens += fileTokens(contract);
+  }
+  rows.push({ name: t.replace(/\.yaml$/, ''), tokens, budget, counts });
 }
 
 const orphans = [...skillSet].filter((s) => !wired.has(s)).sort();
@@ -143,28 +143,28 @@ const overBudget = rows.filter((r) => r.tokens > r.budget);
 // ------------------------------------------------- render HTML
 
 function esc(s) {
-	return String(s).replace(
-		/[&<>"']/g,
-		(c) =>
-			({
-				'&': '&amp;',
-				'<': '&lt;',
-				'>': '&gt;',
-				'"': '&quot;',
-				"'": '&#39;',
-			})[c],
-	);
+  return String(s).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      })[c],
+  );
 }
 
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const generated = new Date().toISOString();
 
 function colorForName(name) {
-	const h = hash(name);
-	const r = parseInt(h.slice(0, 2), 36) % 256;
-	const g = parseInt(h.slice(2, 4), 36) % 256;
-	const b = parseInt(h.slice(4, 6), 36) % 256;
-	return `rgb(${r},${g},${b})`;
+  const h = hash(name);
+  const r = parseInt(h.slice(0, 2), 36) % 256;
+  const g = parseInt(h.slice(2, 4), 36) % 256;
+  const b = parseInt(h.slice(4, 6), 36) % 256;
+  return `rgb(${r},${g},${b})`;
 }
 
 const html = `<!DOCTYPE html>
@@ -271,47 +271,47 @@ const html = `<!DOCTYPE html>
     </thead>
     <tbody>
       ${rows
-				.map((r) => {
-					const pct = Math.min((r.tokens / r.budget) * 100, 100);
-					const status =
-						r.tokens > r.budget
-							? '<span class="pill pill-over">OVER</span>'
-							: r.tokens > r.budget * 0.8
-								? '<span class="pill pill-warn">WARN</span>'
-								: '<span class="pill pill-ok">OK</span>';
-					const includes = Object.entries(r.counts)
-						.map(([k, v]) => (v > 0 ? `<span class="tag">${esc(k)}:${v}</span>` : ''))
-						.join('');
-					return `<tr>
+        .map((r) => {
+          const pct = Math.min((r.tokens / r.budget) * 100, 100);
+          const status =
+            r.tokens > r.budget
+              ? '<span class="pill pill-over">OVER</span>'
+              : r.tokens > r.budget * 0.8
+                ? '<span class="pill pill-warn">WARN</span>'
+                : '<span class="pill pill-ok">OK</span>';
+          const includes = Object.entries(r.counts)
+            .map(([k, v]) => (v > 0 ? `<span class="tag">${esc(k)}:${v}</span>` : ''))
+            .join('');
+          return `<tr>
           <td>${esc(r.name)}</td>
           <td class="num">${r.tokens.toLocaleString()}</td>
           <td class="num">${r.budget.toLocaleString()}</td>
           <td>${status}</td>
           <td>${includes || '<span style="color:var(--muted)">—</span>'}</td>
         </tr>`;
-				})
-				.join('')}
+        })
+        .join('')}
     </tbody>
   </table>
 
   ${
-		orphans.length
-			? `<h2 class="orphan">Orphan Skills (${orphans.length})</h2>
+    orphans.length
+      ? `<h2 class="orphan">Orphan Skills (${orphans.length})</h2>
        <table>
          <thead><tr><th>Skill</th><th>Action</th></tr></thead>
          <tbody>
            ${orphans
-							.map(
-								(o) => `<tr>
+              .map(
+                (o) => `<tr>
              <td>${esc(o)}</td>
              <td><span class="pill pill-warn">needs wiring</span></td>
            </tr>`,
-							)
-							.join('')}
+              )
+              .join('')}
          </tbody>
        </table>`
-			: `<h2>Orphan Skills</h2><p style="color:var(--green)">✓ All skills are reachable by at least one trigger.</p>`
-	}
+      : `<h2>Orphan Skills</h2><p style="color:var(--green)">✓ All skills are reachable by at least one trigger.</p>`
+  }
 
   <div class="footer">
     Framework version: ${esc(pkg.version)} · ${triggers.length} triggers · ${skillSet.size} skills · ${totalTokens.toLocaleString()} total included tokens · Generated by build-coverage.js
@@ -322,10 +322,10 @@ const html = `<!DOCTYPE html>
 
 let outDir;
 if (process.argv.includes('--out')) {
-	const idx = process.argv.indexOf('--out');
-	outDir = path.resolve(process.argv[idx + 1]);
+  const idx = process.argv.indexOf('--out');
+  outDir = path.resolve(process.argv[idx + 1]);
 } else {
-	outDir = path.resolve(root, 'docs');
+  outDir = path.resolve(root, 'docs');
 }
 fs.mkdirSync(outDir, { recursive: true });
 const outPath = path.join(outDir, 'coverage-report.html');
@@ -336,11 +336,11 @@ console.log(`  skills: ${skillSet.size} (${orphans.length} orphans)`);
 console.log(`  triggers: ${triggers.length} (${overBudget.length} over budget)`);
 
 if (process.argv.includes('--open')) {
-	const cmd =
-		os.platform() === 'win32' ? 'start' : os.platform() === 'darwin' ? 'open' : 'xdg-open';
-	const { spawn } = require('child_process');
-	const target = os.platform() === 'win32' ? [outPath] : [outPath];
-	spawn(cmd, target, { detached: true });
+  const cmd =
+    os.platform() === 'win32' ? 'start' : os.platform() === 'darwin' ? 'open' : 'xdg-open';
+  const { spawn } = require('child_process');
+  const target = os.platform() === 'win32' ? [outPath] : [outPath];
+  spawn(cmd, target, { detached: true });
 }
 
 process.exit(0);

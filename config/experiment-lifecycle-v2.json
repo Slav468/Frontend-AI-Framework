@@ -1,15 +1,15 @@
 {
-  "version": 1,
-  "engine": "experiment-lifecycle-v2.20",
-  "root": ".faif/experiments",
-  "lifecycleFile": "lifecycle.jsonl",
-  "scheduleFile": "schedule.jsonl",
-  "maxRecords": 1000,
-  "freshnessDays": 30,
-  "staleAfterDays": 60,
-  "expireAfterDays": 180,
-  "defaultReplicationIntervalDays": 14,
-  "statuses": ["FRESH", "STALE", "EXPIRED", "ARCHIVED", "UNKNOWN"],
-  "scheduleStatuses": ["DUE", "NOT_DUE", "BLOCKED"],
-  "causalClaimPolicy": "lifecycle-never-infers-causality"
+	"version": 1,
+	"engine": "experiment-lifecycle-v2.20",
+	"root": ".faif/experiments",
+	"lifecycleFile": "lifecycle.jsonl",
+	"scheduleFile": "schedule.jsonl",
+	"maxRecords": 1000,
+	"freshnessDays": 30,
+	"staleAfterDays": 60,
+	"expireAfterDays": 180,
+	"defaultReplicationIntervalDays": 14,
+	"statuses": ["FRESH", "STALE", "EXPIRED", "ARCHIVED", "UNKNOWN"],
+	"scheduleStatuses": ["DUE", "NOT_DUE", "BLOCKED"],
+	"causalClaimPolicy": "lifecycle-never-infers-causality"
 }

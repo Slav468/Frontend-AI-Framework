@@ -1,3 +1,2 @@
 export type ApiResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; error: { code: string; message: string } };
+	{ ok: true; data: T } | { ok: false; error: { code: string; message: string } };

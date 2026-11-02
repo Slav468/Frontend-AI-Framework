@@ -33,7 +33,7 @@ tells you *where* — which function, which component, which asset, and why. Use
 ### 1. Choose the right tool for the workload
 
 | Workload | Primary tool |
-|---|---|
+| --- | --- |
 | Rendering, layout, scripting, paint | Chrome DevTools **Performance** panel (record, read flamegraph) |
 | Network loading, TTFB, asset transfer | DevTools **Network** tab + `skills/performance/measurement.md` waterfalls |
 | Memory leaks, GC pressure | **Memory** tab: heap snapshots, allocation profiling |

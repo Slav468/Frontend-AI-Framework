@@ -19,13 +19,13 @@
 //
 // Usage: node scripts/version-resolver.js [projectRoot] [--json]
 
-const fs = require("fs");
-const path = require("path");
-const intel = require("./dependency-intel");
-const { resolveLayerRoot } = require("./agent-paths");
+const fs = require('fs');
+const path = require('path');
+const intel = require('./dependency-intel');
+const { resolveLayerRoot } = require('./agent-paths');
 
-const ROOT = path.resolve(__dirname, "..");
-const BASELINE_RELATIVE = "config/technology-baseline.json";
+const ROOT = path.resolve(__dirname, '..');
+const BASELINE_RELATIVE = 'config/technology-baseline.json';
 
 function loadBaseline(opts = {}) {
   // Config travels with the runtime root; the layer root is also accepted so a
@@ -40,7 +40,7 @@ function loadBaseline(opts = {}) {
       ].filter(Boolean);
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {
-      return { ...JSON.parse(fs.readFileSync(candidate, "utf8")), path: candidate };
+      return { ...JSON.parse(fs.readFileSync(candidate, 'utf8')), path: candidate };
     }
   }
   return null;
@@ -50,17 +50,21 @@ function loadBaseline(opts = {}) {
 // Reuses dependency-intel's lockfile reader; the manifest is the same file it
 // reads, so no second version reader is introduced.
 function detect(root) {
-  const pkgPath = path.join(root, "package.json");
+  const pkgPath = path.join(root, 'package.json');
   let pkg = null;
   if (fs.existsSync(pkgPath)) {
     try {
-      pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+      pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
     } catch (err) {
       pkg = null;
     }
   }
   const manifest = pkg
-    ? { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}), ...(pkg.peerDependencies || {}) }
+    ? {
+        ...(pkg.dependencies || {}),
+        ...(pkg.devDependencies || {}),
+        ...(pkg.peerDependencies || {}),
+      }
     : {};
   const lock = intel.lockVersions(root);
   return { manifest, lock, packageManager: lock.type, hasManifest: pkg !== null };
@@ -78,14 +82,14 @@ function resolveTechnology(name, spec, detected) {
   let status;
   let confidence;
   if (!declared && !resolved) {
-    status = "absent";
-    confidence = "none";
+    status = 'absent';
+    confidence = 'none';
   } else if (resolved) {
-    status = "resolved";
-    confidence = "high";
+    status = 'resolved';
+    confidence = 'high';
   } else {
-    status = "declared-only";
-    confidence = "medium";
+    status = 'declared-only';
+    confidence = 'medium';
   }
 
   return {
@@ -94,8 +98,9 @@ function resolveTechnology(name, spec, detected) {
     declared: declared,
     resolved: resolved,
     major: major === undefined ? null : major,
-    majorSource: resolvedMajor !== null ? "resolved" : declaredMajor !== null ? "declared" : "unknown",
-    source: resolved ? detected.lock.type || "lockfile" : declared ? "manifest" : "unknown",
+    majorSource:
+      resolvedMajor !== null ? 'resolved' : declaredMajor !== null ? 'declared' : 'unknown',
+    source: resolved ? detected.lock.type || 'lockfile' : declared ? 'manifest' : 'unknown',
     status: status,
     confidence: confidence,
     supportedMajors: supported,
@@ -113,7 +118,7 @@ function selectRuleFamily(spec, resolution) {
     const supported = resolution.supportedMajor === false;
     return {
       ruleFamily: byMajor[String(major)],
-      status: supported ? "unsupported-major" : "version-routed",
+      status: supported ? 'unsupported-major' : 'version-routed',
       reason: supported
         ? `${resolution.name} major ${major} is not in the baseline's supported majors — routing its family anyway and flagging the gap`
         : `${resolution.name} major ${major} (from ${resolution.majorSource})`,
@@ -122,15 +127,15 @@ function selectRuleFamily(spec, resolution) {
   if (major !== null) {
     return {
       ruleFamily: family.generic || null,
-      status: byMajor ? "unsupported-major" : "generic",
+      status: byMajor ? 'unsupported-major' : 'generic',
       reason: byMajor
         ? `${resolution.name} major ${major} has no version-gated rule family — generic guidance only`
-        : "no version-gated rules for this technology",
+        : 'no version-gated rules for this technology',
     };
   }
   return {
     ruleFamily: family.generic || null,
-    status: "unresolved",
+    status: 'unresolved',
     reason: `${resolution.name} version unknown (${resolution.status}) — generic guidance only, no major inferred`,
   };
 }
@@ -148,15 +153,18 @@ function matchWhen(technologies, when) {
     const actual = majorOf(technologies, name);
     if (majorMatch) {
       if (actual === null) return { matched: null, name: name };
-      const min = expected !== null && expected !== undefined && String(expected).startsWith("Min")
-        ? Number(String(expected).slice(3))
-        : null;
-      const max = expected !== null && expected !== undefined && String(expected).startsWith("Max")
-        ? Number(String(expected).slice(3))
-        : null;
+      const min =
+        expected !== null && expected !== undefined && String(expected).startsWith('Min')
+          ? Number(String(expected).slice(3))
+          : null;
+      const max =
+        expected !== null && expected !== undefined && String(expected).startsWith('Max')
+          ? Number(String(expected).slice(3))
+          : null;
       if (min !== null && actual < min) return { matched: false, name: name };
       if (max !== null && actual > max) return { matched: false, name: name };
-      if (min === null && max === null && actual !== expected) return { matched: false, name: name };
+      if (min === null && max === null && actual !== expected)
+        return { matched: false, name: name };
     } else {
       if (actual === null) return { matched: null, name: name };
       if (actual !== expected) return { matched: false, name: name };
@@ -175,10 +183,11 @@ function evaluateCompatGroups(baseline, technologies) {
       if (outcome.matched === false) continue;
       findings.push({
         technology: group.id,
-        status: outcome.matched === null ? "unknown" : rule.status,
-        reason: outcome.matched === null
-          ? `${rule.reason} — cannot be evaluated, version unknown`
-          : rule.reason,
+        status: outcome.matched === null ? 'unknown' : rule.status,
+        reason:
+          outcome.matched === null
+            ? `${rule.reason} — cannot be evaluated, version unknown`
+            : rule.reason,
         evidence: members,
       });
     }
@@ -196,8 +205,8 @@ function knownConflictFindings(baseline, technologies) {
     findings.push({
       technology: conflict.technology,
       id: conflict.id,
-      status: hit ? conflict.status : "not-applicable",
-      reason: hit ? conflict.conflictsWith : "not blocked in this project",
+      status: hit ? conflict.status : 'not-applicable',
+      reason: hit ? conflict.conflictsWith : 'not blocked in this project',
       evidence: conflict.evidence || null,
     });
   }
@@ -205,11 +214,11 @@ function knownConflictFindings(baseline, technologies) {
 }
 
 function overallStatus(technologies) {
-  const present = Object.values(technologies).filter((t) => t.status !== "absent");
-  if (present.length === 0) return "UNRESOLVED";
-  if (present.every((t) => t.status === "resolved")) return "RESOLVED";
-  if (present.some((t) => t.status === "resolved")) return "PARTIAL";
-  return "DECLARED-ONLY";
+  const present = Object.values(technologies).filter((t) => t.status !== 'absent');
+  if (present.length === 0) return 'UNRESOLVED';
+  if (present.every((t) => t.status === 'resolved')) return 'RESOLVED';
+  if (present.some((t) => t.status === 'resolved')) return 'PARTIAL';
+  return 'DECLARED-ONLY';
 }
 
 // ── Public API ────────────────────────────────────────────────────────────
@@ -219,9 +228,9 @@ function resolve(root, opts = {}) {
   if (!baseline) {
     return {
       schemaVersion: 1,
-      engine: "version-resolver-v1",
+      engine: 'version-resolver-v1',
       root: projectRoot,
-      status: "NO_BASELINE",
+      status: 'NO_BASELINE',
       technologies: {},
       routing: {},
       compatibility: [],
@@ -238,7 +247,7 @@ function resolve(root, opts = {}) {
   }
   return {
     schemaVersion: 1,
-    engine: "version-resolver-v1",
+    engine: 'version-resolver-v1',
     root: projectRoot,
     baseline: BASELINE_RELATIVE,
     packageManager: detected.packageManager,
@@ -254,11 +263,11 @@ function resolve(root, opts = {}) {
 function contextBlock(result) {
   const technologies = {};
   for (const [name, t] of Object.entries(result.technologies || {})) {
-    if (t.status === "absent") continue;
+    if (t.status === 'absent') continue;
     technologies[name] = {
       declared: t.declared,
       resolved: t.resolved,
-      major: t.major === undefined ? "unknown" : t.major,
+      major: t.major === undefined ? 'unknown' : t.major,
       majorSource: t.majorSource,
       source: t.source,
       status: t.status,
@@ -270,7 +279,12 @@ function contextBlock(result) {
     if (!r.ruleFamily) continue;
     routing[name] = { ruleFamily: r.ruleFamily, status: r.status };
   }
-  return { status: result.status, packageManager: result.packageManager || null, technologies: technologies, routing: routing };
+  return {
+    status: result.status,
+    packageManager: result.packageManager || null,
+    technologies: technologies,
+    routing: routing,
+  };
 }
 
 // Version-aware routing: prune every version-gated sibling of a family, then
@@ -307,24 +321,27 @@ function routeIncludes(projectDir, includes, opts = {}) {
 
 function main() {
   const args = process.argv.slice(2);
-  const root = path.resolve(args.find((a) => !a.startsWith("--")) || process.cwd());
+  const root = path.resolve(args.find((a) => !a.startsWith('--')) || process.cwd());
   const result = resolve(root);
-  if (args.includes("--json")) {
+  if (args.includes('--json')) {
     console.log(JSON.stringify(result, null, 2));
     return;
   }
-  console.log(`FAIF Version Resolver — ${result.status} (package manager: ${result.packageManager || "unknown"})`);
+  console.log(
+    `FAIF Version Resolver — ${result.status} (package manager: ${result.packageManager || 'unknown'})`,
+  );
   for (const [name, t] of Object.entries(result.technologies)) {
-    if (t.status === "absent") continue;
+    if (t.status === 'absent') continue;
     const routing = result.routing[name] || {};
     console.log(
-      `- ${name}: declared ${t.declared || "-"} -> resolved ${t.resolved || "-"} ` +
-        `(major ${t.major === null ? "unknown" : t.major} via ${t.majorSource}, ${t.status})` +
-        (routing.ruleFamily ? ` -> ${routing.ruleFamily} [${routing.status}]` : ""),
+      `- ${name}: declared ${t.declared || '-'} -> resolved ${t.resolved || '-'} ` +
+        `(major ${t.major === null ? 'unknown' : t.major} via ${t.majorSource}, ${t.status})` +
+        (routing.ruleFamily ? ` -> ${routing.ruleFamily} [${routing.status}]` : ''),
     );
   }
   for (const finding of result.compatibility) console.log(`  ${finding.status}: ${finding.reason}`);
-  for (const conflict of result.conflicts) console.log(`  ${conflict.status}: ${conflict.id} — ${conflict.reason}`);
+  for (const conflict of result.conflicts)
+    console.log(`  ${conflict.status}: ${conflict.id} — ${conflict.reason}`);
 }
 
 if (require.main === module) main();

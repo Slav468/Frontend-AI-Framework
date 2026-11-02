@@ -1,9 +1,9 @@
 name: seo
 match:
   paths:
-    - "app/**/layout.tsx"
-    - "app/**/page.tsx"
-    - "**/metadata.ts"
+    - 'app/**/layout.tsx'
+    - 'app/**/page.tsx'
+    - '**/metadata.ts'
   keywords:
     - 'понятно'
     - 'наверное'
@@ -67,14 +67,14 @@ match:
     - 'материалы'
     - 'источник'
     - 'источники'
-    - "SEO"
-    - "meta"
-    - "metadata"
-    - "og:"
-    - "canonical"
-    - "sitemap"
-    - "structured data"
-    - "landing page"
+    - 'SEO'
+    - 'meta'
+    - 'metadata'
+    - 'og:'
+    - 'canonical'
+    - 'sitemap'
+    - 'structured data'
+    - 'landing page'
 include:
   rules:
     - ui/seo.md

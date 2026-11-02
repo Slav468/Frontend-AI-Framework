@@ -11,7 +11,7 @@ FAIF owns routing, context construction, verification, evidence, reproducibility
 ## Runtime boundaries
 
 | Layer | Responsibility | Mutates source? |
-|---|---|---:|
+| --- | --- | ---: |
 | Task | Defines requested work | No |
 | Context | Builds bounded task context | No |
 | Router | Selects deterministic route/triggers/persona/skills | No |

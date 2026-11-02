@@ -1,55 +1,115 @@
 {
-  "version": 1,
-  "description": "FAIF installation contract: keep the mandatory daily-use core globally available and keep project-specific configuration local to the project.",
-  "skillTiers": {
-    "global": "core",
-    "project": "all"
-  },
-  "scopePrecedence": ["global", "project", "project-agent", "task"],
-  "principles": [
-    "Global installation contains only framework-owned baseline capabilities required for daily work.",
-    "Project installation adds project-specific configuration and agent-native integration without copying global-only state unnecessarily.",
-    "Project configuration must extend global configuration; it must not require copying the global core skill set.",
-    "An agent adapter owns native layout details; the runtime consumes only the canonical FAIF configuration contract."
-  ],
-  "agents": {
-    "cline": {
-      "globalLayers": ["policies", "rules", "workflows"],
-      "projectLayers": ["policies", "rules", "standards", "personas", "workflows", "playbooks", "checklists", "commands", "triggers", "context", "runtime"],
-      "globalSkills": "core",
-      "projectSkills": "global-native-only"
-    },
-    "copilot": {
-      "globalLayers": [],
-      "projectLayers": [],
-      "globalSkills": "core",
-      "projectSkills": "all",
-      "nativeConfig": true,
-      "notes": "Copilot is installed through the Copilot Installation Contract, not through FAIF layer directories: Copilot auto-loads only .github/copilot-instructions.md, .github/instructions/**/*.instructions.md, AGENTS.md/CLAUDE.md/GEMINI.md, .github/skills/ and ~/.copilot/**. See scripts/agent-install-copilot.js for the evidence behind every path."
-    },
-    "codex": {
-      "globalLayers": ["policies", "rules", "workflows"],
-      "projectLayers": ["policies", "rules", "standards", "personas", "workflows", "playbooks", "checklists", "commands", "triggers", "context", "runtime"],
-      "globalSkills": "core",
-      "projectSkills": "all"
-    },
-    "claude": {
-      "globalLayers": ["policies", "rules", "workflows"],
-      "projectLayers": ["policies", "rules", "standards", "personas", "workflows", "playbooks", "checklists", "commands", "triggers", "context", "runtime"],
-      "globalSkills": "core",
-      "projectSkills": "all"
-    },
-    "cursor": {
-      "globalLayers": ["policies", "rules", "workflows"],
-      "projectLayers": ["policies", "rules", "standards", "personas", "workflows", "playbooks", "checklists", "commands", "triggers", "context", "runtime"],
-      "globalSkills": "core",
-      "projectSkills": "all"
-    },
-    "gemini": {
-      "globalLayers": ["policies", "rules", "workflows"],
-      "projectLayers": ["policies", "rules", "standards", "personas", "workflows", "playbooks", "checklists", "commands", "triggers", "context", "runtime"],
-      "globalSkills": "core",
-      "projectSkills": "all"
-    }
-  }
+	"version": 1,
+	"description": "FAIF installation contract: keep the mandatory daily-use core globally available and keep project-specific configuration local to the project.",
+	"skillTiers": {
+		"global": "core",
+		"project": "all"
+	},
+	"scopePrecedence": ["global", "project", "project-agent", "task"],
+	"principles": [
+		"Global installation contains only framework-owned baseline capabilities required for daily work.",
+		"Project installation adds project-specific configuration and agent-native integration without copying global-only state unnecessarily.",
+		"Project configuration must extend global configuration; it must not require copying the global core skill set.",
+		"An agent adapter owns native layout details; the runtime consumes only the canonical FAIF configuration contract."
+	],
+	"agents": {
+		"cline": {
+			"globalLayers": ["policies", "rules", "workflows"],
+			"projectLayers": [
+				"policies",
+				"rules",
+				"standards",
+				"personas",
+				"workflows",
+				"playbooks",
+				"checklists",
+				"commands",
+				"triggers",
+				"context",
+				"runtime"
+			],
+			"globalSkills": "core",
+			"projectSkills": "global-native-only"
+		},
+		"copilot": {
+			"globalLayers": [],
+			"projectLayers": [],
+			"globalSkills": "core",
+			"projectSkills": "all",
+			"nativeConfig": true,
+			"notes": "Copilot is installed through the Copilot Installation Contract, not through FAIF layer directories: Copilot auto-loads only .github/copilot-instructions.md, .github/instructions/**/*.instructions.md, AGENTS.md/CLAUDE.md/GEMINI.md, .github/skills/ and ~/.copilot/**. See scripts/agent-install-copilot.js for the evidence behind every path."
+		},
+		"codex": {
+			"globalLayers": ["policies", "rules", "workflows"],
+			"projectLayers": [
+				"policies",
+				"rules",
+				"standards",
+				"personas",
+				"workflows",
+				"playbooks",
+				"checklists",
+				"commands",
+				"triggers",
+				"context",
+				"runtime"
+			],
+			"globalSkills": "core",
+			"projectSkills": "all"
+		},
+		"claude": {
+			"globalLayers": ["policies", "rules", "workflows"],
+			"projectLayers": [
+				"policies",
+				"rules",
+				"standards",
+				"personas",
+				"workflows",
+				"playbooks",
+				"checklists",
+				"commands",
+				"triggers",
+				"context",
+				"runtime"
+			],
+			"globalSkills": "core",
+			"projectSkills": "all"
+		},
+		"cursor": {
+			"globalLayers": ["policies", "rules", "workflows"],
+			"projectLayers": [
+				"policies",
+				"rules",
+				"standards",
+				"personas",
+				"workflows",
+				"playbooks",
+				"checklists",
+				"commands",
+				"triggers",
+				"context",
+				"runtime"
+			],
+			"globalSkills": "core",
+			"projectSkills": "all"
+		},
+		"gemini": {
+			"globalLayers": ["policies", "rules", "workflows"],
+			"projectLayers": [
+				"policies",
+				"rules",
+				"standards",
+				"personas",
+				"workflows",
+				"playbooks",
+				"checklists",
+				"commands",
+				"triggers",
+				"context",
+				"runtime"
+			],
+			"globalSkills": "core",
+			"projectSkills": "all"
+		}
+	}
 }

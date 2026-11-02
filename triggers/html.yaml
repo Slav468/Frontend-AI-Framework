@@ -1,7 +1,7 @@
 name: html
 match:
   paths:
-    - "**/*.html"
+    - '**/*.html'
   keywords:
     - 'понятно'
     - 'наверное'
@@ -65,11 +65,11 @@ match:
     - 'материалы'
     - 'источник'
     - 'источники'
-    - "HTML"
-    - "semantic"
-    - "markup"
-    - "разметка"
-    - "layout"
+    - 'HTML'
+    - 'semantic'
+    - 'markup'
+    - 'разметка'
+    - 'layout'
 include:
   rules:
     - ui/html.md

@@ -86,7 +86,7 @@ Confirm the fix actually works:
 ## Gotchas
 
 | Assumption | Reality |
-|-----------------|-------------|
+| ----------------- | ------------- |
 | "It works on my machine" | Environment differences matter — reproduce in the target environment |
 | "It's probably the library" | Most bugs are in your own code or integration |
 | "One fix is enough" | Related bugs often cluster — check adjacent code |

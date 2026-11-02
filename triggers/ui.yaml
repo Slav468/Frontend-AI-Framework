@@ -63,17 +63,17 @@ match:
     - 'материалы'
     - 'источник'
     - 'источники'
-    - "Figma"
-    - "UI"
-    - "UX"
-    - "accessibility"
-    - "responsive"
-    - "dashboard"
-    - "kanban"
-    - "charts"
-    - "modal"
-    - "notifications"
-    - "admin panel"
+    - 'Figma'
+    - 'UI'
+    - 'UX'
+    - 'accessibility'
+    - 'responsive'
+    - 'dashboard'
+    - 'kanban'
+    - 'charts'
+    - 'modal'
+    - 'notifications'
+    - 'admin panel'
 include:
   persona:
     - ui-engineer

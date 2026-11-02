@@ -1,11 +1,11 @@
 {
-  "version": 1,
-  "engine": "archive-integrity-v2.23",
-  "root": ".faif/experiments",
-  "indexFile": "archive-index.jsonl",
-  "executionFile": "execution.jsonl",
-  "retentionFile": "retention.jsonl",
-  "maxRecords": 1000,
-  "requireExecutionReference": true,
-  "causalClaimPolicy": "integrity-check-never-infers-causality"
+	"version": 1,
+	"engine": "archive-integrity-v2.23",
+	"root": ".faif/experiments",
+	"indexFile": "archive-index.jsonl",
+	"executionFile": "execution.jsonl",
+	"retentionFile": "retention.jsonl",
+	"maxRecords": 1000,
+	"requireExecutionReference": true,
+	"causalClaimPolicy": "integrity-check-never-infers-causality"
 }

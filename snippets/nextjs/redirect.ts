@@ -1,6 +1,6 @@
-import { redirect } from "next/navigation";
+import { redirect } from 'next/navigation';
 
 export function requireAuthenticated(user: User | null) {
-  if (!user) redirect("/login");
-  return user;
+	if (!user) redirect('/login');
+	return user;
 }

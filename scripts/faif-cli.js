@@ -37,5 +37,8 @@ if (!routes[command]) {
   console.error(`Usage: faif <${Object.keys(routes).join('|')}> [options]`);
   process.exit(1);
 }
-const result = spawnSync(process.execPath, [path.join(__dirname, routes[command]), ...args], { stdio: 'inherit', cwd: process.cwd() });
+const result = spawnSync(process.execPath, [path.join(__dirname, routes[command]), ...args], {
+  stdio: 'inherit',
+  cwd: process.cwd(),
+});
 process.exit(result.status === null ? 1 : result.status);

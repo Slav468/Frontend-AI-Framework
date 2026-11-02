@@ -1,14 +1,14 @@
 {
-  "schemaVersion": 1,
-  "name": "FAIF Runtime Resource Limits",
-  "maxTaskChars": 12000,
-  "maxPaths": 64,
-  "maxPathChars": 512,
-  "maxAgentTimeoutMs": 1800000,
-  "maxReworkAttempts": 5,
-  "maxFiles": 200,
-  "maxEventBytes": 16777216,
-  "maxStateBytes": 8388608,
-  "maxEvidenceBytes": 33554432,
-  "maxCommandChars": 4096
+	"schemaVersion": 1,
+	"name": "FAIF Runtime Resource Limits",
+	"maxTaskChars": 12000,
+	"maxPaths": 64,
+	"maxPathChars": 512,
+	"maxAgentTimeoutMs": 1800000,
+	"maxReworkAttempts": 5,
+	"maxFiles": 200,
+	"maxEventBytes": 16777216,
+	"maxStateBytes": 8388608,
+	"maxEvidenceBytes": 33554432,
+	"maxCommandChars": 4096
 }

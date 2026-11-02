@@ -1,7 +1,7 @@
 name: javascript
 match:
   paths:
-    - "**/*.js"
+    - '**/*.js'
   keywords:
     - 'понятно'
     - 'наверное'
@@ -65,14 +65,14 @@ match:
     - 'материалы'
     - 'источник'
     - 'источники'
-    - "JavaScript"
-    - "vanilla"
-    - "DOM"
-    - "event"
-    - "делегирование"
-    - "IntersectionObserver"
-    - "localStorage"
-    - "fetch"
+    - 'JavaScript'
+    - 'vanilla'
+    - 'DOM'
+    - 'event'
+    - 'делегирование'
+    - 'IntersectionObserver'
+    - 'localStorage'
+    - 'fetch'
 include:
   persona:
     - javascript-expert

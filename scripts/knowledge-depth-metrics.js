@@ -28,17 +28,19 @@ function topicOf(file) {
 }
 
 const groups = {};
-files.forEach(f => {
+files.forEach((f) => {
   const t = topicOf(f);
   if (!groups[t]) groups[t] = [];
   try {
     groups[t].push({ file: f, size: fs.statSync(f).size });
-  } catch (e) { /* файл недоступен — пропускаем */ }
+  } catch (e) {
+    /* файл недоступен — пропускаем */
+  }
 });
 
 const rows = Object.entries(groups)
   .map(([topic, items]) => {
-    const sizes = items.map(i => i.size).sort((a, b) => a - b);
+    const sizes = items.map((i) => i.size).sort((a, b) => a - b);
     const sum = sizes.reduce((a, b) => a + b, 0);
     const avg = sum / sizes.length;
     const med = sizes[Math.floor(sizes.length / 2)];
@@ -64,20 +66,21 @@ const grandTotalBytes = rows.reduce((a, r) => a + r.sum, 0);
 let out = '# Глубина знаний — метрика по темам (baseline)\n\n';
 out += `Собрано: ${new Date().toISOString().slice(0, 10)} | файлов: ${totalFiles} | суммарно: ${grandTotalBytes.toLocaleString()} байт\n\n`;
 out += '| Тема | Файлов | Средний (байт) | Медиана | Мин | Макс | Сумма |\n';
-out += '|------------|--------|----------------|---------|---------|---------|-------------------|\n';
-rows.forEach(r => {
+out +=
+  '|------------|--------|----------------|---------|---------|---------|-------------------|\n';
+rows.forEach((r) => {
   out += `| ${r.topic} | ${r.count} | ${Math.round(r.avg)} | ${r.med} | ${r.min} | ${r.max} | ${r.sum.toLocaleString()} |\n`;
 });
 
 out += '\n## Тонкие темы (avg < 1000 байт)\n\n';
-const thin = rows.filter(r => r.avg < 1000);
+const thin = rows.filter((r) => r.avg < 1000);
 if (thin.length === 0) {
   out += 'Порог 1000 байт — тонких тем не выявлено.\n';
 } else {
-  thin.forEach(r => {
+  thin.forEach((r) => {
     out += `### ${r.topic} (avg ${Math.round(r.avg)} байт, ${r.count} файлов)\n\n`;
     const sortedFiles = [...r.files].sort((a, b) => b.size - a.size);
-    sortedFiles.forEach(f => {
+    sortedFiles.forEach((f) => {
       out += `- ${f.file} — ${f.size} байт\n`;
     });
     out += '\n';

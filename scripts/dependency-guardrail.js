@@ -26,12 +26,12 @@
 //   node scripts/dependency-guardrail.js --write-snapshot [projectRoot]
 //   node scripts/dependency-guardrail.js --classify "react@19" [projectRoot]
 
-const fs = require("fs");
-const path = require("path");
-const { spawnSync } = require("child_process");
-const versionResolver = require("./version-resolver");
+const fs = require('fs');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const versionResolver = require('./version-resolver');
 
-const SNAPSHOT_RELATIVE = path.join(".faif", "dependency-baseline.json");
+const SNAPSHOT_RELATIVE = path.join('.faif', 'dependency-baseline.json');
 
 // ── Policy classification (Stage 6) ───────────────────────────────────────
 function classify(name, current, requested) {
@@ -40,9 +40,9 @@ function classify(name, current, requested) {
       name: name,
       current: current || null,
       requested: null,
-      status: "preserve",
+      status: 'preserve',
       requires: [],
-      reason: "no version change requested — existing versions are preserved",
+      reason: 'no version change requested — existing versions are preserved',
     };
   }
   const currentMajor = versionResolver.majorOf({ [name]: { major: current } }, name);
@@ -52,9 +52,9 @@ function classify(name, current, requested) {
       name: name,
       current: null,
       requested: requested,
-      status: "unknown-current",
-      requires: ["detect-current-version", "compatibility-check"],
-      reason: "current version unknown — resolve it before changing anything",
+      status: 'unknown-current',
+      requires: ['detect-current-version', 'compatibility-check'],
+      reason: 'current version unknown — resolve it before changing anything',
     };
   }
   if (requestedMajor !== null && requestedMajor !== currentMajor) {
@@ -62,8 +62,8 @@ function classify(name, current, requested) {
       name: name,
       current: current,
       requested: requested,
-      status: "explicit-upgrade-required",
-      requires: ["user-approval", "compatibility-check", "re-detect-and-route"],
+      status: 'explicit-upgrade-required',
+      requires: ['user-approval', 'compatibility-check', 're-detect-and-route'],
       reason: `major ${currentMajor} -> ${requestedMajor} is an explicit upgrade, not an automatic one`,
     };
   }
@@ -71,22 +71,26 @@ function classify(name, current, requested) {
     name: name,
     current: current,
     requested: requested,
-    status: "minor-within-major",
-    requires: ["user-approval"],
+    status: 'minor-within-major',
+    requires: ['user-approval'],
     reason: `same major (${currentMajor}) — still a change, so it needs authorisation`,
   };
 }
 
 // ── Baseline snapshot ─────────────────────────────────────────────────────
 function collect(pkg) {
-  return { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}), ...(pkg.peerDependencies || {}) };
+  return {
+    ...(pkg.dependencies || {}),
+    ...(pkg.devDependencies || {}),
+    ...(pkg.peerDependencies || {}),
+  };
 }
 
 function readManifest(root) {
-  const file = path.join(root, "package.json");
+  const file = path.join(root, 'package.json');
   if (!fs.existsSync(file)) return null;
   try {
-    return collect(JSON.parse(fs.readFileSync(file, "utf8")));
+    return collect(JSON.parse(fs.readFileSync(file, 'utf8')));
   } catch (err) {
     return null;
   }
@@ -97,8 +101,12 @@ function writeSnapshot(root, manifest) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(
     file,
-    JSON.stringify({ schemaVersion: 1, recordedAt: new Date().toISOString(), dependencies: manifest }, null, 2) + "\n",
-    "utf8",
+    JSON.stringify(
+      { schemaVersion: 1, recordedAt: new Date().toISOString(), dependencies: manifest },
+      null,
+      2,
+    ) + '\n',
+    'utf8',
   );
   return file;
 }
@@ -107,16 +115,16 @@ function snapshotManifest(root) {
   const snapshot = path.join(root, SNAPSHOT_RELATIVE);
   if (fs.existsSync(snapshot)) {
     try {
-      const raw = JSON.parse(fs.readFileSync(snapshot, "utf8"));
+      const raw = JSON.parse(fs.readFileSync(snapshot, 'utf8'));
       return { source: SNAPSHOT_RELATIVE, manifest: raw.dependencies || {} };
     } catch (err) {
       // unreadable snapshot → fall through to the committed manifest
     }
   }
-  const git = spawnSync("git", ["show", "HEAD:package.json"], { cwd: root, encoding: "utf8" });
+  const git = spawnSync('git', ['show', 'HEAD:package.json'], { cwd: root, encoding: 'utf8' });
   if (git.status === 0) {
     try {
-      return { source: "git:HEAD:package.json", manifest: collect(JSON.parse(git.stdout)) };
+      return { source: 'git:HEAD:package.json', manifest: collect(JSON.parse(git.stdout)) };
     } catch (err) {
       return null;
     }
@@ -136,7 +144,7 @@ function diffManifests(before, after) {
       package: name,
       from: from,
       to: to,
-      kind: !from ? "added" : !to ? "removed" : "changed",
+      kind: !from ? 'added' : !to ? 'removed' : 'changed',
       majorChange:
         !!from && !!to
           ? versionResolver.majorOf({ [name]: { major: from } }, name) !==
@@ -148,8 +156,9 @@ function diffManifests(before, after) {
 }
 
 function authorisation(opts, env) {
-  if (opts.allow) return { authorized: true, via: "--allow" };
-  if (env.FAIF_ALLOW_DEPENDENCY_CHANGE === "1") return { authorized: true, via: "FAIF_ALLOW_DEPENDENCY_CHANGE=1" };
+  if (opts.allow) return { authorized: true, via: '--allow' };
+  if (env.FAIF_ALLOW_DEPENDENCY_CHANGE === '1')
+    return { authorized: true, via: 'FAIF_ALLOW_DEPENDENCY_CHANGE=1' };
   return { authorized: false, via: null };
 }
 
@@ -160,22 +169,22 @@ function audit(root, opts = {}) {
   if (current === null) {
     return {
       schemaVersion: 1,
-      engine: "dependency-guardrail-v1",
+      engine: 'dependency-guardrail-v1',
       root: root,
-      status: "NO-MANIFEST",
+      status: 'NO-MANIFEST',
       baselineSource: null,
       changes: [],
       unauthorized: [],
-      reason: "no readable package.json — nothing to guard",
+      reason: 'no readable package.json — nothing to guard',
     };
   }
   const snapshot = snapshotManifest(root);
   if (!snapshot) {
     return {
       schemaVersion: 1,
-      engine: "dependency-guardrail-v1",
+      engine: 'dependency-guardrail-v1',
       root: root,
-      status: "NO-BASELINE",
+      status: 'NO-BASELINE',
       baselineSource: null,
       changes: [],
       unauthorized: [],
@@ -187,9 +196,9 @@ function audit(root, opts = {}) {
   const unauthorized = auth.authorized ? [] : changes;
   return {
     schemaVersion: 1,
-    engine: "dependency-guardrail-v1",
+    engine: 'dependency-guardrail-v1',
     root: root,
-    status: changes.length === 0 ? "CLEAN" : auth.authorized ? "ALLOWED" : "UNAUTHORIZED",
+    status: changes.length === 0 ? 'CLEAN' : auth.authorized ? 'ALLOWED' : 'UNAUTHORIZED',
     baselineSource: snapshot.source,
     authorization: auth,
     changes: changes,
@@ -197,7 +206,7 @@ function audit(root, opts = {}) {
     versions: versionResolver.contextBlock(versionResolver.resolve(root)),
     reason:
       changes.length === 0
-        ? "declared dependency versions unchanged"
+        ? 'declared dependency versions unchanged'
         : auth.authorized
           ? `${changes.length} dependency change(s) with explicit authorisation (${auth.via})`
           : `${changes.length} dependency change(s) without authorisation — see policies/dependencies/version-policy.md`,
@@ -212,16 +221,18 @@ function main() {
     const hit = args.find((a) => a.startsWith(`${name}=`));
     return hit ? hit.slice(name.length + 1) : null;
   };
-  const positional = args.filter((a) => !a.startsWith("--") && !a.includes("="));
-  const root = path.resolve(positional[0] || value("--project") || process.cwd());
+  const positional = args.filter((a) => !a.startsWith('--') && !a.includes('='));
+  const root = path.resolve(positional[0] || value('--project') || process.cwd());
 
-  if (flag("--classify")) {
+  if (flag('--classify')) {
     const request = positional[0];
     if (!request) {
-      console.error('usage: dependency-guardrail.js --classify "<package>@<version>" [projectRoot]');
+      console.error(
+        'usage: dependency-guardrail.js --classify "<package>@<version>" [projectRoot]',
+      );
       return 2;
     }
-    const at = request.lastIndexOf("@");
+    const at = request.lastIndexOf('@');
     const name = at > 0 ? request.slice(0, at) : request;
     const requested = at > 0 ? request.slice(at + 1) : null;
     const versions = versionResolver.resolve(root);
@@ -231,28 +242,30 @@ function main() {
     return 0;
   }
 
-  if (flag("--write-snapshot")) {
+  if (flag('--write-snapshot')) {
     const manifest = readManifest(root);
     if (!manifest) {
-      console.error("no readable package.json in " + root);
+      console.error('no readable package.json in ' + root);
       return 2;
     }
-    console.log("wrote " + writeSnapshot(root, manifest));
+    console.log('wrote ' + writeSnapshot(root, manifest));
     return 0;
   }
 
-  const result = audit(root, { allow: flag("--allow"), env: process.env });
-  if (flag("--json")) {
+  const result = audit(root, { allow: flag('--allow'), env: process.env });
+  if (flag('--json')) {
     console.log(JSON.stringify(result, null, 2));
   } else {
     console.log(`FAIF Dependency Guardrail — ${result.status}`);
     if (result.reason) console.log(`  ${result.reason}`);
     if (result.baselineSource) console.log(`  baseline: ${result.baselineSource}`);
     for (const change of result.changes) {
-      console.log(`  - ${change.package}: ${change.from || "(absent)"} -> ${change.to || "(removed)"} [${change.kind}${change.majorChange ? ", major" : ""}]`);
+      console.log(
+        `  - ${change.package}: ${change.from || '(absent)'} -> ${change.to || '(removed)'} [${change.kind}${change.majorChange ? ', major' : ''}]`,
+      );
     }
   }
-  if (result.status === "UNAUTHORIZED") return 1;
+  if (result.status === 'UNAUTHORIZED') return 1;
   return 0;
 }
 
@@ -260,4 +273,12 @@ if (require.main === module) {
   process.exit(main());
 }
 
-module.exports = { classify, audit, diffManifests, readManifest, writeSnapshot, snapshotManifest, SNAPSHOT_RELATIVE };
+module.exports = {
+  classify,
+  audit,
+  diffManifests,
+  readManifest,
+  writeSnapshot,
+  snapshotManifest,
+  SNAPSHOT_RELATIVE,
+};

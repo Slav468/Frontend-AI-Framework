@@ -1,57 +1,57 @@
 {
-  "schemaVersion": 1,
-  "name": "FAIF Release Gates",
-  "version": 1,
-  "gates": [
-    {
-      "id": "regression",
-      "command": "npm test",
-      "blocking": true
-    },
-    {
-      "id": "validation",
-      "command": "npm run validate:fast",
-      "blocking": true
-    },
-    {
-      "id": "hardening",
-      "command": "npm run hardening:audit",
-      "blocking": true
-    },
-    {
-      "id": "security",
-      "command": "npm run security:audit",
-      "blocking": true
-    },
-    {
-      "id": "real-agent",
-      "command": "npm run agent:preflight",
-      "blocking": true,
-      "requiresExternalAgent": true
-    },
-    {
-      "id": "long-running",
-      "command": "npm run runtime:long-run",
-      "description": "Deterministic long-running runtime-semantics harness: lock ownership, RUNTIME_BUSY contention, timeout boundary, clean completion, lock release, integrity manifest. No real coding agent is invoked.",
-      "blocking": true
-    },
-    {
-      "id": "long-running-live-soak",
-      "description": "Multi-hour live session against a real host agent (Cline/Cursor). Cannot run in CI; a human runs it before release.",
-      "blocking": true,
-      "requiresExternalAgent": true
-    },
-    {
-      "id": "benchmark",
-      "description": "30 real baseline/FAIF benchmark runs",
-      "blocking": true,
-      "requiresExternalAgent": true
-    },
-    {
-      "id": "security-review",
-      "description": "Human review of host-owned command execution and deployment environment",
-      "blocking": true,
-      "requiresHumanReview": true
-    }
-  ]
+	"schemaVersion": 1,
+	"name": "FAIF Release Gates",
+	"version": 1,
+	"gates": [
+		{
+			"id": "regression",
+			"command": "npm test",
+			"blocking": true
+		},
+		{
+			"id": "validation",
+			"command": "npm run validate:fast",
+			"blocking": true
+		},
+		{
+			"id": "hardening",
+			"command": "npm run hardening:audit",
+			"blocking": true
+		},
+		{
+			"id": "security",
+			"command": "npm run security:audit",
+			"blocking": true
+		},
+		{
+			"id": "real-agent",
+			"command": "npm run agent:preflight",
+			"blocking": true,
+			"requiresExternalAgent": true
+		},
+		{
+			"id": "long-running",
+			"command": "npm run runtime:long-run",
+			"description": "Deterministic long-running runtime-semantics harness: lock ownership, RUNTIME_BUSY contention, timeout boundary, clean completion, lock release, integrity manifest. No real coding agent is invoked.",
+			"blocking": true
+		},
+		{
+			"id": "long-running-live-soak",
+			"description": "Multi-hour live session against a real host agent (Cline/Cursor). Cannot run in CI; a human runs it before release.",
+			"blocking": true,
+			"requiresExternalAgent": true
+		},
+		{
+			"id": "benchmark",
+			"description": "30 real baseline/FAIF benchmark runs",
+			"blocking": true,
+			"requiresExternalAgent": true
+		},
+		{
+			"id": "security-review",
+			"description": "Human review of host-owned command execution and deployment environment",
+			"blocking": true,
+			"requiresHumanReview": true
+		}
+	]
 }

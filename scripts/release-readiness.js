@@ -49,7 +49,11 @@ function runCommand(command) {
   const [pm, ...args] = parts;
   const r = packageManager.run(pm, args, { cwd: ROOT, encoding: 'utf8', timeout: 1800000 });
   if (r.error) return { ok: false, code: null, reason: r.error.message };
-  return { ok: r.status === 0, code: r.status, reason: r.status === 0 ? 'exit 0' : `exit ${r.status}` };
+  return {
+    ok: r.status === 0,
+    code: r.status,
+    reason: r.status === 0 ? 'exit 0' : `exit ${r.status}`,
+  };
 }
 
 /** What a gate with no command needs, so the report is actionable. */
@@ -102,8 +106,11 @@ function report(run) {
   const gates = loadGates().map((g) => resolveGate(g, run));
   const blocking = gates.filter((g) => g.blocking);
   const failing = blocking.filter((g) => g.status === 'FAIL');
-  const unresolved = blocking.filter((g) => g.status === 'NOT_VERIFIABLE' || g.status === 'PENDING');
-  const status = failing.length > 0 ? 'BLOCKED' : unresolved.length > 0 ? 'REQUIRES_VERIFICATION' : 'PASS';
+  const unresolved = blocking.filter(
+    (g) => g.status === 'NOT_VERIFIABLE' || g.status === 'PENDING',
+  );
+  const status =
+    failing.length > 0 ? 'BLOCKED' : unresolved.length > 0 ? 'REQUIRES_VERIFICATION' : 'PASS';
   return {
     schemaVersion: 2,
     status,
@@ -124,13 +131,16 @@ function main() {
   if (asJson) {
     console.log(JSON.stringify(out, null, 2));
   } else {
-    console.log(`release readiness: ${out.status}${run ? '' : ' (nothing executed; --run to execute runnable gates)'}`);
+    console.log(
+      `release readiness: ${out.status}${run ? '' : ' (nothing executed; --run to execute runnable gates)'}`,
+    );
     for (const g of out.gates) {
       const mark = g.blocking ? '[blocking]' : '[optional]';
       console.log(`  ${mark} ${g.id.padEnd(16)} ${g.status.padEnd(16)} ${g.reason}`);
     }
     if (out.failedGates.length > 0) console.log(`  failing:    ${out.failedGates.join(', ')}`);
-    if (out.unresolvedGates.length > 0) console.log(`  unresolved: ${out.unresolvedGates.join(', ')}`);
+    if (out.unresolvedGates.length > 0)
+      console.log(`  unresolved: ${out.unresolvedGates.join(', ')}`);
   }
 
   if (out.status === 'PASS') return 0;

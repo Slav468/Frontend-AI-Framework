@@ -18,12 +18,29 @@ const ROOT = path.resolve(__dirname, '..');
 // benchmark-matrix.js already reads it this way; this keeps both runners on one
 // contract, and {result} now points at the same file.
 const RUNTIME_STATE_FILE = loadJson(path.join(ROOT, 'config', 'runtime-v2.json')).stateFile;
-function arg(name, fallback = null) { const p = `${name}=`; const hit = process.argv.find(a => a.startsWith(p)); return hit ? hit.slice(p.length) : fallback; }
-function flag(name) { return process.argv.includes(name); }
-function loadJson(file) { return JSON.parse(fs.readFileSync(file, 'utf8')); }
-function copyDir(src, dst) { fs.cpSync(src, dst, { recursive: true }); }
-function now() { return new Date().toISOString(); }
-function safeName(value) { return value.replace(/[^a-z0-9_-]+/gi, '-').replace(/^-|-$/g, '').toLowerCase(); }
+function arg(name, fallback = null) {
+  const p = `${name}=`;
+  const hit = process.argv.find((a) => a.startsWith(p));
+  return hit ? hit.slice(p.length) : fallback;
+}
+function flag(name) {
+  return process.argv.includes(name);
+}
+function loadJson(file) {
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
+function copyDir(src, dst) {
+  fs.cpSync(src, dst, { recursive: true });
+}
+function now() {
+  return new Date().toISOString();
+}
+function safeName(value) {
+  return value
+    .replace(/[^a-z0-9_-]+/gi, '-')
+    .replace(/^-|-$/g, '')
+    .toLowerCase();
+}
 
 function metricFromState(state) {
   const verification = state?.attempts?.[state.attempts.length - 1]?.verification || {};
@@ -37,20 +54,32 @@ function metricFromState(state) {
     changedFilesList: state?.impact?.changedFiles || [],
     risk: state?.risk?.risk || 'UNKNOWN',
     impact: state?.impact?.impact || 'UNKNOWN',
-    contextTokens: state?.route?.budget?.estimatedTokens || state?.context?.budget?.estimatedTokens || null,
+    contextTokens:
+      state?.route?.budget?.estimatedTokens || state?.context?.budget?.estimatedTokens || null,
     selectedContext: state?.context?.selected?.length || 0,
     routeType: state?.route?.taskType || null,
     primaryTrigger: state?.route?.primaryTrigger || null,
-    durationMs: state?.startedAt && state?.finishedAt ? Math.max(0, new Date(state.finishedAt) - new Date(state.startedAt)) : null,
+    durationMs:
+      state?.startedAt && state?.finishedAt
+        ? Math.max(0, new Date(state.finishedAt) - new Date(state.startedAt))
+        : null,
     regressionRecurring: state?.regression?.recurring || 0,
   };
 }
 
 function runCommand(command, task, project, resultPath) {
-  const rendered = command.replaceAll('{task}', task).replaceAll('{project}', project).replaceAll('{result}', resultPath);
+  const rendered = command
+    .replaceAll('{task}', task)
+    .replaceAll('{project}', project)
+    .replaceAll('{result}', resultPath);
   const started = Date.now();
   const [file, ...args] = tokenize(rendered);
-  const r = spawnSync(file, args, { cwd: project, encoding: 'utf8', timeout: 30 * 60 * 1000, maxBuffer: 16 * 1024 * 1024 });
+  const r = spawnSync(file, args, {
+    cwd: project,
+    encoding: 'utf8',
+    timeout: 30 * 60 * 1000,
+    maxBuffer: 16 * 1024 * 1024,
+  });
   return {
     command: rendered,
     exitCode: r.status,
@@ -77,53 +106,77 @@ function main() {
   const outputDir = path.resolve(ROOT, arg('--output', `.faif/benchmarks/${timestamp}`));
   fs.mkdirSync(outputDir, { recursive: true });
 
-  const report = { schemaVersion: 1, manifest: path.relative(ROOT, manifestPath), startedAt: now(), mode: execute ? 'execute' : 'plan', tasks: [], summary: {} };
+  const report = {
+    schemaVersion: 1,
+    manifest: path.relative(ROOT, manifestPath),
+    startedAt: now(),
+    mode: execute ? 'execute' : 'plan',
+    tasks: [],
+    summary: {},
+  };
 
   for (const task of manifest.tasks || []) {
     const source = path.resolve(ROOT, task.project);
     if (!fs.existsSync(source)) throw new Error(`Benchmark project not found: ${task.project}`);
     const row = { id: task.id, task: task.task, project: task.project, runs: {} };
-    for (const [label, command] of [['baseline', baselineCommand], ['faif', faifCommand]]) {
+    for (const [label, command] of [
+      ['baseline', baselineCommand],
+      ['faif', faifCommand],
+    ]) {
       const runDir = path.join(outputDir, `${safeName(task.id)}-${label}`);
       const resultPath = path.join(runDir, RUNTIME_STATE_FILE);
       prepareProject(source, runDir);
       if (!execute || !command) {
-        row.runs[label] = { status: 'NOT_RUN', reason: !execute ? 'plan-only' : 'command-not-provided', project: runDir };
+        row.runs[label] = {
+          status: 'NOT_RUN',
+          reason: !execute ? 'plan-only' : 'command-not-provided',
+          project: runDir,
+        };
         continue;
       }
       const commandResult = runCommand(command, task.task, runDir, resultPath);
       let metrics = null;
       if (fs.existsSync(resultPath)) {
-        try { metrics = metricFromState(loadJson(resultPath)); } catch (e) { metrics = { stateReadError: e.message }; }
+        try {
+          metrics = metricFromState(loadJson(resultPath));
+        } catch (e) {
+          metrics = { stateReadError: e.message };
+        }
       }
       row.runs[label] = { ...commandResult, metrics, project: runDir };
     }
     report.tasks.push(row);
   }
 
-  const pairs = report.tasks.filter(t => t.runs.baseline?.metrics && t.runs.faif?.metrics);
+  const pairs = report.tasks.filter((t) => t.runs.baseline?.metrics && t.runs.faif?.metrics);
   report.summary = {
     tasks: report.tasks.length,
     comparable: pairs.length,
-    baselinePass: pairs.filter(t => t.runs.baseline.metrics.verification === 'PASS').length,
-    faifPass: pairs.filter(t => t.runs.faif.metrics.verification === 'PASS').length,
-    baselineAvgAttempts: average(pairs.map(t => t.runs.baseline.metrics.attempts)),
-    faifAvgAttempts: average(pairs.map(t => t.runs.faif.metrics.attempts)),
-    baselineAvgChangedFiles: average(pairs.map(t => t.runs.baseline.metrics.changedFiles)),
-    faifAvgChangedFiles: average(pairs.map(t => t.runs.faif.metrics.changedFiles)),
-    baselineAvgContextTokens: average(pairs.map(t => t.runs.baseline.metrics.contextTokens)),
-    faifAvgContextTokens: average(pairs.map(t => t.runs.faif.metrics.contextTokens)),
+    baselinePass: pairs.filter((t) => t.runs.baseline.metrics.verification === 'PASS').length,
+    faifPass: pairs.filter((t) => t.runs.faif.metrics.verification === 'PASS').length,
+    baselineAvgAttempts: average(pairs.map((t) => t.runs.baseline.metrics.attempts)),
+    faifAvgAttempts: average(pairs.map((t) => t.runs.faif.metrics.attempts)),
+    baselineAvgChangedFiles: average(pairs.map((t) => t.runs.baseline.metrics.changedFiles)),
+    faifAvgChangedFiles: average(pairs.map((t) => t.runs.faif.metrics.changedFiles)),
+    baselineAvgContextTokens: average(pairs.map((t) => t.runs.baseline.metrics.contextTokens)),
+    faifAvgContextTokens: average(pairs.map((t) => t.runs.faif.metrics.contextTokens)),
   };
   report.finishedAt = now();
   const output = path.join(outputDir, 'report.json');
   fs.writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
   if (flag('--json')) console.log(JSON.stringify(report, null, 2));
   else {
-    console.log(`FAIF Benchmark ${report.mode}: ${report.summary.tasks} tasks, ${report.summary.comparable} comparable`);
+    console.log(
+      `FAIF Benchmark ${report.mode}: ${report.summary.tasks} tasks, ${report.summary.comparable} comparable`,
+    );
     console.log(`Report: ${path.relative(ROOT, output)}`);
-    if (!execute) console.log('Provide --execute plus baseline/FAIF commands to collect measured results.');
+    if (!execute)
+      console.log('Provide --execute plus baseline/FAIF commands to collect measured results.');
   }
 }
-function average(values) { const valid = values.filter(v => Number.isFinite(v)); return valid.length ? Number((valid.reduce((a,b) => a+b, 0) / valid.length).toFixed(2)) : null; }
+function average(values) {
+  const valid = values.filter((v) => Number.isFinite(v));
+  return valid.length ? Number((valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(2)) : null;
+}
 if (require.main === module) main();
 module.exports = { metricFromState, average };

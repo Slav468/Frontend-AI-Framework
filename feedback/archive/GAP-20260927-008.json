@@ -1,20 +1,20 @@
 {
-  "schemaVersion": 1,
-  "id": "GAP-20260927-008",
-  "createdAt": "2026-09-27T11:03:43.913Z",
-  "source": "architecture-audit",
-  "project": "Frontend-AI-Framework",
-  "type": "gap",
-  "severity": "medium",
-  "component": "context/templates",
-  "problem": "Context template ships illustrative lessons that read as host facts",
-  "evidence": "context/lessons.md contains an Example section with two dated entries (2026-09-08, pnpm and src/generated) marked illustrative; install copies it verbatim, so a fresh host context starts with lessons that were never observed in that project — agents treat template examples as evidence (lessons-loop allows only user-confirmed or code-evidenced lessons)",
-  "impact": "_not provided_",
-  "proposedResolution": "Keep the format illustration but strip the fake dated entries from the shipped template; move concrete examples to a fenced format block",
-  "status": "duplicate",
-  "resolution": "duplicate of GAP-20260927-004: same finding, same component",
-  "resolvedAt": "2026-09-29T13:00:10.405Z",
-  "resolvedBy": {
-    "duplicateOf": "GAP-20260927-004"
-  }
+	"schemaVersion": 1,
+	"id": "GAP-20260927-008",
+	"createdAt": "2026-09-27T11:03:43.913Z",
+	"source": "architecture-audit",
+	"project": "Frontend-AI-Framework",
+	"type": "gap",
+	"severity": "medium",
+	"component": "context/templates",
+	"problem": "Context template ships illustrative lessons that read as host facts",
+	"evidence": "context/lessons.md contains an Example section with two dated entries (2026-09-08, pnpm and src/generated) marked illustrative; install copies it verbatim, so a fresh host context starts with lessons that were never observed in that project — agents treat template examples as evidence (lessons-loop allows only user-confirmed or code-evidenced lessons)",
+	"impact": "_not provided_",
+	"proposedResolution": "Keep the format illustration but strip the fake dated entries from the shipped template; move concrete examples to a fenced format block",
+	"status": "duplicate",
+	"resolution": "duplicate of GAP-20260927-004: same finding, same component",
+	"resolvedAt": "2026-09-29T13:00:10.405Z",
+	"resolvedBy": {
+		"duplicateOf": "GAP-20260927-004"
+	}
 }

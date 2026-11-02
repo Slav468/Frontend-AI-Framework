@@ -1,16 +1,77 @@
 {
-  "schemaVersion": 1,
-  "levels": ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
-  "keywords": {
-    "CRITICAL": ["database migration", "production config", "secrets", "credential", "encryption key"],
-    "HIGH": ["auth", "authentication", "authorization", "permission", "routing", "middleware", "payment", "security", "session", "cookie"],
-    "MEDIUM": ["api", "fetch", "query", "hook", "state", "context", "form", "validation", "component", "refactor", "test"],
-    "LOW": ["css", "scss", "sass", "style", "margin", "padding", "color", "font", "spacing", "copy", "text"]
-  },
-  "pathPatterns": {
-    "CRITICAL": ["**/.env*", "**/infra/**", "**/terraform/**", "**/migrations/**", "**/production/**"],
-    "HIGH": ["**/auth/**", "**/security/**", "**/middleware/**", "**/routes/**", "**/router/**", "**/payments/**"],
-    "MEDIUM": ["**/api/**", "**/services/**", "**/hooks/**", "**/store/**", "**/state/**", "**/context/**"],
-    "LOW": ["**/*.css", "**/*.scss", "**/*.sass"]
-  }
+	"schemaVersion": 1,
+	"levels": ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
+	"keywords": {
+		"CRITICAL": [
+			"database migration",
+			"production config",
+			"secrets",
+			"credential",
+			"encryption key"
+		],
+		"HIGH": [
+			"auth",
+			"authentication",
+			"authorization",
+			"permission",
+			"routing",
+			"middleware",
+			"payment",
+			"security",
+			"session",
+			"cookie"
+		],
+		"MEDIUM": [
+			"api",
+			"fetch",
+			"query",
+			"hook",
+			"state",
+			"context",
+			"form",
+			"validation",
+			"component",
+			"refactor",
+			"test"
+		],
+		"LOW": [
+			"css",
+			"scss",
+			"sass",
+			"style",
+			"margin",
+			"padding",
+			"color",
+			"font",
+			"spacing",
+			"copy",
+			"text"
+		]
+	},
+	"pathPatterns": {
+		"CRITICAL": [
+			"**/.env*",
+			"**/infra/**",
+			"**/terraform/**",
+			"**/migrations/**",
+			"**/production/**"
+		],
+		"HIGH": [
+			"**/auth/**",
+			"**/security/**",
+			"**/middleware/**",
+			"**/routes/**",
+			"**/router/**",
+			"**/payments/**"
+		],
+		"MEDIUM": [
+			"**/api/**",
+			"**/services/**",
+			"**/hooks/**",
+			"**/store/**",
+			"**/state/**",
+			"**/context/**"
+		],
+		"LOW": ["**/*.css", "**/*.scss", "**/*.sass"]
+	}
 }

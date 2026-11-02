@@ -4,19 +4,35 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const CONFIG = { root: '.faif', stateFile: 'runtime-state.json', eventsFile: 'runtime-events.jsonl', manifestFile: 'runtime-integrity.json' };
-function file(root, name) { return path.join(root, CONFIG.root, name); }
-function sha256Buffer(buffer) { return crypto.createHash('sha256').update(buffer).digest('hex'); }
+const CONFIG = {
+  root: '.faif',
+  stateFile: 'runtime-state.json',
+  eventsFile: 'runtime-events.jsonl',
+  manifestFile: 'runtime-integrity.json',
+};
+function file(root, name) {
+  return path.join(root, CONFIG.root, name);
+}
+function sha256Buffer(buffer) {
+  return crypto.createHash('sha256').update(buffer).digest('hex');
+}
 function hashFile(root, name) {
   const p = file(root, name);
   if (!fs.existsSync(p)) return null;
   return sha256Buffer(fs.readFileSync(p));
 }
-function readJson(p) { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; } }
+function readJson(p) {
+  try {
+    return JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch {
+    return null;
+  }
+}
 function finalize(root, runId) {
   const state = readJson(file(root, CONFIG.stateFile));
   if (!state || !state.runId) throw new Error('runtime state is missing or invalid');
-  if (runId && state.runId !== runId) throw new Error(`runId mismatch: expected ${runId}, got ${state.runId}`);
+  if (runId && state.runId !== runId)
+    throw new Error(`runId mismatch: expected ${runId}, got ${state.runId}`);
   const manifest = {
     schemaVersion: 1,
     runId: state.runId,
@@ -41,9 +57,17 @@ function finalize(root, runId) {
 function readManifest(p) {
   if (!fs.existsSync(p)) return { value: null, state: 'missing' };
   let raw;
-  try { raw = fs.readFileSync(p, 'utf8'); } catch { return { value: null, state: 'unreadable' }; }
+  try {
+    raw = fs.readFileSync(p, 'utf8');
+  } catch {
+    return { value: null, state: 'unreadable' };
+  }
   if (!raw.trim()) return { value: null, state: 'empty' };
-  try { return { value: JSON.parse(raw), state: 'ok' }; } catch { return { value: null, state: 'unparseable' }; }
+  try {
+    return { value: JSON.parse(raw), state: 'ok' };
+  } catch {
+    return { value: null, state: 'unparseable' };
+  }
 }
 
 function check(root) {
@@ -52,7 +76,10 @@ function check(root) {
     return {
       schemaVersion: 1,
       status: 'FAIL',
-      reason: read.state === 'missing' ? 'INTEGRITY_MANIFEST_MISSING' : `INTEGRITY_MANIFEST_${read.state.toUpperCase()}`,
+      reason:
+        read.state === 'missing'
+          ? 'INTEGRITY_MANIFEST_MISSING'
+          : `INTEGRITY_MANIFEST_${read.state.toUpperCase()}`,
       manifestState: read.state,
     };
   }
@@ -74,14 +101,26 @@ function check(root) {
     if (!actual) problems.push(`${key}: evidence file missing`);
     else if (entry.sha256 !== actual) problems.push(`${key}: sha256 mismatch`);
   }
-  return { schemaVersion: 1, status: problems.length ? 'FAIL' : 'PASS', runId: manifest.runId, problems, checked: ['state', 'events'] };
+  return {
+    schemaVersion: 1,
+    status: problems.length ? 'FAIL' : 'PASS',
+    runId: manifest.runId,
+    problems,
+    checked: ['state', 'events'],
+  };
 }
-function invalidate(root) { try { fs.unlinkSync(file(root, CONFIG.manifestFile)); } catch {} }
+function invalidate(root) {
+  try {
+    fs.unlinkSync(file(root, CONFIG.manifestFile));
+  } catch {}
+}
 function main() {
   const args = process.argv.slice(2);
-  const projectArg = args.find(a => a.startsWith('--project='));
+  const projectArg = args.find((a) => a.startsWith('--project='));
   const root = path.resolve(projectArg ? projectArg.slice('--project='.length) : process.cwd());
-  const result = args.includes('--check') ? check(root) : finalize(root, args.find(a => a.startsWith('--run-id='))?.slice('--run-id='.length));
+  const result = args.includes('--check')
+    ? check(root)
+    : finalize(root, args.find((a) => a.startsWith('--run-id='))?.slice('--run-id='.length));
   console.log(JSON.stringify(result, null, 2));
   if (result.status === 'FAIL') process.exit(1);
 }

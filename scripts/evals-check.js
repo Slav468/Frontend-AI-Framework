@@ -14,41 +14,38 @@
 // Also fails if the catalog is empty (README only).
 // Exit 0 on success, 1 with a problem list otherwise.
 
-const fs = require("fs");
-const path = require("path");
+const fs = require('fs');
+const path = require('path');
 
-const root = path.resolve(
-  process.argv[2] || process.env.FAIF_ROOT || path.join(__dirname, "..")
-);
-const evalsDir = path.join(root, "docs", "evals");
+const root = path.resolve(process.argv[2] || process.env.FAIF_ROOT || path.join(__dirname, '..'));
+const evalsDir = path.join(root, 'docs', 'evals');
 
 const problems = [];
 
 if (!fs.existsSync(evalsDir)) {
-  console.error("evals: no docs/evals directory.");
+  console.error('evals: no docs/evals directory.');
   process.exit(1);
 }
 
 const files = fs
   .readdirSync(evalsDir)
-  .filter((f) => f.endsWith(".md") && f !== "README.md" && f !== "TREND.md")
+  .filter((f) => f.endsWith('.md') && f !== 'README.md' && f !== 'TREND.md')
   .sort();
 
 if (files.length === 0) {
-  console.error("evals: catalog is empty (only README.md). Add at least one eval.");
+  console.error('evals: catalog is empty (only README.md). Add at least one eval.');
   process.exit(1);
 }
 
 for (const file of files) {
-  const text = fs.readFileSync(path.join(evalsDir, file), "utf8");
+  const text = fs.readFileSync(path.join(evalsDir, file), 'utf8');
 
-  if (!/^# EVAL-\d+/m.test(text))
-    problems.push(`${file}: H1 must start with "EVAL-<number>"`);
+  if (!/^# EVAL-\d+/m.test(text)) problems.push(`${file}: H1 must start with "EVAL-<number>"`);
 
   const required = [
-    [/^## (Задача|Task)\s*$/m, "section \"## Задача\""],
-    [/^## (Ожидаемый результат|Expected result)\s*$/m, "section \"## Ожидаемый результат\""],
-    [/^## (Чек-лист|Checklist)/m, "section \"## Чек-лист\""],
+    [/^## (Задача|Task)\s*$/m, 'section "## Задача"'],
+    [/^## (Ожидаемый результат|Expected result)\s*$/m, 'section "## Ожидаемый результат"'],
+    [/^## (Чек-лист|Checklist)/m, 'section "## Чек-лист"'],
   ];
   for (const [re, label] of required)
     if (!re.test(text)) problems.push(`${file}: missing ${label}`);
@@ -58,13 +55,10 @@ for (const file of files) {
     problems.push(`${file}: missing "- **Скиллы**:" metadata line`);
     continue;
   }
-  const refs = [...skillsLine[2].matchAll(/`([\w-]+)\/([\w-]+)`/g)].map(
-    (m) => `${m[1]}/${m[2]}`
-  );
-  if (refs.length === 0)
-    problems.push(`${file}: "Скиллы" line has no \`dir/name\` references`);
+  const refs = [...skillsLine[2].matchAll(/`([\w-]+)\/([\w-]+)`/g)].map((m) => `${m[1]}/${m[2]}`);
+  if (refs.length === 0) problems.push(`${file}: "Скиллы" line has no \`dir/name\` references`);
   for (const ref of refs) {
-    if (!fs.existsSync(path.join(root, "skills", `${ref}.md`)))
+    if (!fs.existsSync(path.join(root, 'skills', `${ref}.md`)))
       problems.push(`${file}: skill reference "${ref}" does not resolve to skills/${ref}.md`);
   }
 }

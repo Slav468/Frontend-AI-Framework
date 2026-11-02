@@ -1,8 +1,8 @@
 name: typescript
 match:
   paths:
-    - "**/*.ts"
-    - "**/*.tsx"
+    - '**/*.ts'
+    - '**/*.tsx'
   keywords:
     - 'понятно'
     - 'наверное'
@@ -66,9 +66,9 @@ match:
     - 'материалы'
     - 'источник'
     - 'источники'
-    - "TypeScript"
-    - "type"
-    - "interface"
+    - 'TypeScript'
+    - 'type'
+    - 'interface'
 include:
   persona:
     - typescript-expert

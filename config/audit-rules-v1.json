@@ -1,30 +1,30 @@
 {
-  "schemaVersion": 1,
-  "purpose": "Maps every id a static check can report to the rule in the framework that defines it. A finding that names a rule but not a policy file cannot answer 'which rule did I break', and a policy that no check ever cites cannot be enforced.",
-  "rules": {
-    "PRIVATE_KEY": {
-      "policy": "policies/security/secrets-policy.md",
-      "title": "private keys must never be committed"
-    },
-    "AWS_ACCESS_KEY": {
-      "policy": "policies/security/secrets-policy.md",
-      "title": "cloud credentials must never be committed"
-    },
-    "GENERIC_SECRET_ASSIGNMENT": {
-      "policy": "policies/security/secrets-policy.md",
-      "title": "no literal secrets in source"
-    },
-    "SHELL_TRUE_REVIEW": {
-      "policy": "policies/security/command-execution-policy.md",
-      "title": "a shell is not an argument passing mechanism"
-    },
-    "react-next": {
-      "policy": "policies/dependencies/version-policy.md",
-      "title": "React and Next.js majors must be checked against each other"
-    },
-    "declared-vs-resolved": {
-      "policy": "policies/dependencies/version-policy.md",
-      "title": "a declared range must match the resolved version"
-    }
-  }
+	"schemaVersion": 1,
+	"purpose": "Maps every id a static check can report to the rule in the framework that defines it. A finding that names a rule but not a policy file cannot answer 'which rule did I break', and a policy that no check ever cites cannot be enforced.",
+	"rules": {
+		"PRIVATE_KEY": {
+			"policy": "policies/security/secrets-policy.md",
+			"title": "private keys must never be committed"
+		},
+		"AWS_ACCESS_KEY": {
+			"policy": "policies/security/secrets-policy.md",
+			"title": "cloud credentials must never be committed"
+		},
+		"GENERIC_SECRET_ASSIGNMENT": {
+			"policy": "policies/security/secrets-policy.md",
+			"title": "no literal secrets in source"
+		},
+		"SHELL_TRUE_REVIEW": {
+			"policy": "policies/security/command-execution-policy.md",
+			"title": "a shell is not an argument passing mechanism"
+		},
+		"react-next": {
+			"policy": "policies/dependencies/version-policy.md",
+			"title": "React and Next.js majors must be checked against each other"
+		},
+		"declared-vs-resolved": {
+			"policy": "policies/dependencies/version-policy.md",
+			"title": "a declared range must match the resolved version"
+		}
+	}
 }

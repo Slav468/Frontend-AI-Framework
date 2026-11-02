@@ -1,64 +1,49 @@
 {
-  "version": 2,
-  "defaultTimeoutMs": 120000,
-  "maxDiffFiles": 20,
-  "checks": [
-    {
-      "id": "typecheck",
-      "scriptCandidates": [
-        "typecheck",
-        "type-check",
-        "check:types"
-      ]
-    },
-    {
-      "id": "lint",
-      "scriptCandidates": [
-        "lint"
-      ]
-    },
-    {
-      "id": "test",
-      "scriptCandidates": [
-        "test"
-      ]
-    },
-    {
-      "id": "build",
-      "scriptCandidates": [
-        "build"
-      ]
-    }
-  ],
-  "diff": {
-    "enabled": true,
-    "maxFiles": 20,
-    "failOnDeleted": false,
-    "failOnUnexpectedLargeDiff": false
-  },
-  "negative": {
-    "maxChangedFilesDefault": 12,
-    "forbidPatterns": [
-      "node_modules/",
-      ".next/",
-      "dist/",
-      "build/"
-    ]
-  },
-  "judge": {
-    "enabled": false,
-    "provider": null,
-    "required": false,
-    "contract": "docs/VERIFICATION-JUDGE-V2.md",
-    "model": "gpt-5.6-luna",
-    "maxDiffChars": 30000,
-    "maxAttempts": 3
-  },
-  "rework": {
-    "enabled": true,
-    "maxAttempts": 3,
-    "mode": "AUTO",
-    "verificationCommand": "node scripts/verification.js --json",
-    "stopOnDeterministicFail": true
-  }
+	"version": 2,
+	"defaultTimeoutMs": 120000,
+	"maxDiffFiles": 20,
+	"checks": [
+		{
+			"id": "typecheck",
+			"scriptCandidates": ["typecheck", "type-check", "check:types"]
+		},
+		{
+			"id": "lint",
+			"scriptCandidates": ["lint"]
+		},
+		{
+			"id": "test",
+			"scriptCandidates": ["test"]
+		},
+		{
+			"id": "build",
+			"scriptCandidates": ["build"]
+		}
+	],
+	"diff": {
+		"enabled": true,
+		"maxFiles": 20,
+		"failOnDeleted": false,
+		"failOnUnexpectedLargeDiff": false
+	},
+	"negative": {
+		"maxChangedFilesDefault": 12,
+		"forbidPatterns": ["node_modules/", ".next/", "dist/", "build/"]
+	},
+	"judge": {
+		"enabled": false,
+		"provider": null,
+		"required": false,
+		"contract": "docs/VERIFICATION-JUDGE-V2.md",
+		"model": "gpt-5.6-luna",
+		"maxDiffChars": 30000,
+		"maxAttempts": 3
+	},
+	"rework": {
+		"enabled": true,
+		"maxAttempts": 3,
+		"mode": "AUTO",
+		"verificationCommand": "node scripts/verification.js --json",
+		"stopOnDeterministicFail": true
+	}
 }

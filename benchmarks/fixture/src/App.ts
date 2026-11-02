@@ -1,1 +1,1 @@
-export const FEATURE = "faif-benchmark-fixture";
+export const FEATURE = 'faif-benchmark-fixture';

@@ -21,7 +21,9 @@ function configAdapterError(code, message) {
 
 function idList(entries) {
   return (Array.isArray(entries) ? entries : [])
-    .map(entry => (typeof entry === 'string' ? entry : entry && typeof entry.id === 'string' ? entry.id : null))
+    .map((entry) =>
+      typeof entry === 'string' ? entry : entry && typeof entry.id === 'string' ? entry.id : null,
+    )
     .filter(Boolean);
 }
 
@@ -50,11 +52,17 @@ function renderRulesMarkdown(effective, agentId) {
 }
 
 function renderSettingsJson(effective) {
-  return JSON.stringify({
-    agentSettings: effective.agentSettings || {},
-    runtimeSettings: effective.runtimeSettings || {},
-    verification: effective.verification || {},
-  }, null, 2) + '\n';
+  return (
+    JSON.stringify(
+      {
+        agentSettings: effective.agentSettings || {},
+        runtimeSettings: effective.runtimeSettings || {},
+        verification: effective.verification || {},
+      },
+      null,
+      2,
+    ) + '\n'
+  );
 }
 
 // A generic, provider-neutral renderer good enough for any agent whose native
@@ -64,7 +72,10 @@ function renderSettingsJson(effective) {
 // adapter implementing the same `toNative()` shape instead of this factory.
 function createGenericConfigAdapter(options = {}) {
   if (!options.agentId || !options.nativeConfigDir) {
-    throw configAdapterError('CONFIG_ADAPTER_DEFINITION_INVALID', 'agentId and nativeConfigDir are required');
+    throw configAdapterError(
+      'CONFIG_ADAPTER_DEFINITION_INVALID',
+      'agentId and nativeConfigDir are required',
+    );
   }
   const rulesFileName = options.rulesFileName || 'faif.rules.md';
   const settingsFileName = options.settingsFileName || 'faif.settings.json';
@@ -75,7 +86,8 @@ function createGenericConfigAdapter(options = {}) {
     nativeConfigDir: options.nativeConfigDir,
     description: options.description || '',
     toNative(effectiveConfig = {}) {
-      const effective = effectiveConfig && typeof effectiveConfig === 'object' ? effectiveConfig : {};
+      const effective =
+        effectiveConfig && typeof effectiveConfig === 'object' ? effectiveConfig : {};
       return {
         adapterId: `config:${options.agentId}`,
         agentId: options.agentId,
@@ -91,10 +103,14 @@ function createGenericConfigAdapter(options = {}) {
 
 function validateConfigAdapter(adapter) {
   const problems = [];
-  if (!adapter || typeof adapter !== 'object') return { status: 'FAIL', problems: ['CONFIG_ADAPTER_NOT_AN_OBJECT'] };
-  if (adapter.contractVersion !== CONFIG_ADAPTER_CONTRACT_VERSION) problems.push('UNSUPPORTED_CONFIG_ADAPTER_CONTRACT_VERSION');
-  if (typeof adapter.agentId !== 'string' || !adapter.agentId) problems.push('CONFIG_ADAPTER_AGENT_ID_REQUIRED');
-  if (typeof adapter.nativeConfigDir !== 'string' || !adapter.nativeConfigDir) problems.push('CONFIG_ADAPTER_NATIVE_DIR_REQUIRED');
+  if (!adapter || typeof adapter !== 'object')
+    return { status: 'FAIL', problems: ['CONFIG_ADAPTER_NOT_AN_OBJECT'] };
+  if (adapter.contractVersion !== CONFIG_ADAPTER_CONTRACT_VERSION)
+    problems.push('UNSUPPORTED_CONFIG_ADAPTER_CONTRACT_VERSION');
+  if (typeof adapter.agentId !== 'string' || !adapter.agentId)
+    problems.push('CONFIG_ADAPTER_AGENT_ID_REQUIRED');
+  if (typeof adapter.nativeConfigDir !== 'string' || !adapter.nativeConfigDir)
+    problems.push('CONFIG_ADAPTER_NATIVE_DIR_REQUIRED');
   if (typeof adapter.toNative !== 'function') problems.push('CONFIG_ADAPTER_TO_NATIVE_REQUIRED');
   return { status: problems.length ? 'FAIL' : 'PASS', problems };
 }
@@ -104,8 +120,16 @@ function createConfigAdapterRegistry(adapters = []) {
   const registry = {
     register(adapter) {
       const validation = validateConfigAdapter(adapter);
-      if (validation.status !== 'PASS') throw configAdapterError('CONFIG_ADAPTER_INVALID', `config adapter ${adapter && adapter.agentId} failed validation: ${validation.problems.join(', ')}`);
-      if (entries.has(adapter.agentId)) throw configAdapterError('CONFIG_ADAPTER_DUPLICATE', `config adapter already registered: ${adapter.agentId}`);
+      if (validation.status !== 'PASS')
+        throw configAdapterError(
+          'CONFIG_ADAPTER_INVALID',
+          `config adapter ${adapter && adapter.agentId} failed validation: ${validation.problems.join(', ')}`,
+        );
+      if (entries.has(adapter.agentId))
+        throw configAdapterError(
+          'CONFIG_ADAPTER_DUPLICATE',
+          `config adapter already registered: ${adapter.agentId}`,
+        );
       entries.set(adapter.agentId, adapter);
       return adapter;
     },
@@ -113,11 +137,18 @@ function createConfigAdapterRegistry(adapters = []) {
       return entries.get(agentId) || null;
     },
     list() {
-      return [...entries.values()].map(adapter => ({ agentId: adapter.agentId, nativeConfigDir: adapter.nativeConfigDir }));
+      return [...entries.values()].map((adapter) => ({
+        agentId: adapter.agentId,
+        nativeConfigDir: adapter.nativeConfigDir,
+      }));
     },
     resolve(agentId) {
       const adapter = entries.get(agentId);
-      if (!adapter) throw configAdapterError('CONFIG_ADAPTER_UNKNOWN', `no config adapter is registered for agent: ${agentId}`);
+      if (!adapter)
+        throw configAdapterError(
+          'CONFIG_ADAPTER_UNKNOWN',
+          `no config adapter is registered for agent: ${agentId}`,
+        );
       return adapter;
     },
   };

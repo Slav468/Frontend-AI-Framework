@@ -21,35 +21,33 @@
 // Environment:
 //   CLINE_HOME=<path>    override default (~/.cline on all platforms)
 
-const fs = require("fs");
-const path = require("path");
+const fs = require('fs');
+const path = require('path');
 
-const ROOT = path.resolve(__dirname, "..");
-const { AGENTS, resolveSkillsDir, parseArgs } = require("./agent-paths");
+const ROOT = path.resolve(__dirname, '..');
+const { AGENTS, resolveSkillsDir, parseArgs } = require('./agent-paths');
 
 // ─── CLI ──────────────────────────────────────────────────────────────────────
 
 const argv = process.argv.slice(2);
 const flags = {
-  global: argv.includes("--global") || argv.includes("-g"),
-  dryRun: argv.includes("--dry-run") || argv.includes("-n"),
-  stats: argv.includes("--stats") || argv.includes("-s"),
-  help: argv.includes("--help") || argv.includes("-h"),
+  global: argv.includes('--global') || argv.includes('-g'),
+  dryRun: argv.includes('--dry-run') || argv.includes('-n'),
+  stats: argv.includes('--stats') || argv.includes('-s'),
+  help: argv.includes('--help') || argv.includes('-h'),
   // --prune: after writing, delete target skill dirs that are not part of the
   // current export set (removes stale skills left by older exports).
-  prune: argv.includes("--prune"),
+  prune: argv.includes('--prune'),
   // --tier <t> or --tier=<t>; explicit only when the user passed the flag.
   tierExplicit: false,
-  tier: "all",
+  tier: 'all',
 };
 {
-  const idx = argv.findIndex((a) => a === "--tier" || a.startsWith("--tier="));
+  const idx = argv.findIndex((a) => a === '--tier' || a.startsWith('--tier='));
   if (idx !== -1) {
-    const val = argv[idx].startsWith("--tier=")
-      ? argv[idx].slice(7)
-      : argv[idx + 1];
-    if (!val || !["core", "extended", "all"].includes(val)) {
-      console.error("--tier must be one of: core, extended, all");
+    const val = argv[idx].startsWith('--tier=') ? argv[idx].slice(7) : argv[idx + 1];
+    if (!val || !['core', 'extended', 'all'].includes(val)) {
+      console.error('--tier must be one of: core, extended, all');
       process.exit(1);
     }
     flags.tier = val;
@@ -57,7 +55,7 @@ const flags = {
   }
 }
 // Global installs default to the core set so the agent UI stays navigable.
-if (!flags.tierExplicit && flags.global) flags.tier = "core";
+if (!flags.tierExplicit && flags.global) flags.tier = 'core';
 
 if (flags.help) {
   const script = path.basename(__filename);
@@ -74,7 +72,7 @@ Usage:
 Environment:
   CLINE_HOME=<path>    override default (~/.cline on all platforms)
 
-Supported agents: ${Object.keys(AGENTS).join(", ")}
+Supported agents: ${Object.keys(AGENTS).join(', ')}
   (currently targets "cline" for skill export)
 `);
   process.exit(0);
@@ -82,32 +80,28 @@ Supported agents: ${Object.keys(AGENTS).join(", ")}
 
 // Cline reads skills only from its own home, never per-project, so the export
 // target is always that home; `--global` only switches the default tier.
-const SKILLS_OUT = resolveSkillsDir("cline", { global: true });
+const SKILLS_OUT = resolveSkillsDir('cline', { global: true });
 console.log(`target: ${SKILLS_OUT} (tier: ${flags.tier})`);
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
 function readSkills() {
-  const skillsDir = path.join(ROOT, "skills");
+  const skillsDir = path.join(ROOT, 'skills');
   const cats = fs
     .readdirSync(skillsDir)
     .filter(
       (f) =>
-        fs.statSync(path.join(skillsDir, f)).isDirectory() &&
-        f !== "CONTRACT" &&
-        f !== "README.md"
+        fs.statSync(path.join(skillsDir, f)).isDirectory() && f !== 'CONTRACT' && f !== 'README.md',
     );
 
   const skills = [];
   for (const cat of cats) {
     const catDir = path.join(skillsDir, cat);
-    const files = fs
-      .readdirSync(catDir)
-      .filter((f) => f.endsWith(".md") && f !== "README.md");
+    const files = fs.readdirSync(catDir).filter((f) => f.endsWith('.md') && f !== 'README.md');
 
     for (const file of files) {
-      const name = path.basename(file, ".md");
-      const content = fs.readFileSync(path.join(catDir, file), "utf8");
+      const name = path.basename(file, '.md');
+      const content = fs.readFileSync(path.join(catDir, file), 'utf8');
       skills.push({ name, cat, content });
     }
   }
@@ -118,36 +112,36 @@ function parseFrontmatter(content) {
   // Normalize CRLF: "(.*)$" in the per-line regex below cannot match a
   // trailing \r (dot excludes line terminators), which silently dropped
   // name/description for CRLF-checked-out skills.
-  if (!content.replace(/\r\n/g, "\n").startsWith("---")) return {};
-  content = content.replace(/\r\n/g, "\n");
-  const end = content.indexOf("---", 3);
+  if (!content.replace(/\r\n/g, '\n').startsWith('---')) return {};
+  content = content.replace(/\r\n/g, '\n');
+  const end = content.indexOf('---', 3);
   if (end === -1) return {};
   const yaml = content.slice(4, end);
   const obj = {};
 
-  for (const line of yaml.split("\n")) {
+  for (const line of yaml.split('\n')) {
     const m = line.match(/^(\w+):\s*(.*)$/);
     if (!m) continue;
     const [, key, val] = m;
-    if (key === "tags") {
+    if (key === 'tags') {
       if (val.trim()) {
         obj[key] = val
-          .replace(/^\[|\]$/g, "")
-          .split(",")
-          .map((t) => t.trim().replace(/^['"]|['"]$/g, ""))
+          .replace(/^\[|\]$/g, '')
+          .split(',')
+          .map((t) => t.trim().replace(/^['"]|['"]$/g, ''))
           .filter((t) => t.length > 0);
       } else {
         obj[key] = [];
       }
     } else {
-      obj[key] = val.trim().replace(/^['"]|['"]$/g, "");
+      obj[key] = val.trim().replace(/^['"]|['"]$/g, '');
     }
   }
 
   const tagRegex = /^\s+-\s+(.+)$/gm;
   let m2;
   while ((m2 = tagRegex.exec(yaml)) !== null) {
-    const tag = m2[1].trim().replace(/^['"]|['"]$/g, "");
+    const tag = m2[1].trim().replace(/^['"]|['"]$/g, '');
     if (tag && !obj.tags.includes(tag)) obj.tags.push(tag);
   }
 
@@ -155,15 +149,18 @@ function parseFrontmatter(content) {
 }
 
 function extractTitle(content) {
-  const m = content.replace(/\r\n/g, "\n").match(/^#\s+(.+)$/m);
-  return m ? m[1] : "Untitled";
+  const m = content.replace(/\r\n/g, '\n').match(/^#\s+(.+)$/m);
+  return m ? m[1] : 'Untitled';
 }
 
 function extractBody(content) {
-  const afterFm = content.indexOf("---", 3);
+  const afterFm = content.indexOf('---', 3);
   if (afterFm === -1) return content;
-  let body = content.slice(afterFm + 3).trim().replace(/\n{3,}/g, "\n\n");
-  body = body.replace(/^#\s+.+\n+/, "");
+  let body = content
+    .slice(afterFm + 3)
+    .trim()
+    .replace(/\n{3,}/g, '\n\n');
+  body = body.replace(/^#\s+.+\n+/, '');
   return body.trim();
 }
 
@@ -178,14 +175,14 @@ function buildSkillMd(skill) {
     if (t && !allTags.includes(t)) allTags.push(t);
   }
 
-  let out = "---\n";
+  let out = '---\n';
   out += `name: ${fm.name || title}\n`;
   out += `description: ${fm.description}\n`;
-  out += "tags:\n";
+  out += 'tags:\n';
   for (const t of allTags) out += `  - ${t}\n`;
-  out += "---\n\n";
+  out += '---\n\n';
   out += `# ${title}\n\n`;
-  out += body + "\n";
+  out += body + '\n';
 
   return out;
 }
@@ -212,11 +209,18 @@ function main() {
 
   for (const skill of skills) {
     const fm = parseFrontmatter(skill.content);
-    const tier = fm.tier === "core" ? "core" : "extended";
-    if (flags.tier !== "all" && tier !== flags.tier) { filtered++; continue; }
+    const tier = fm.tier === 'core' ? 'core' : 'extended';
+    if (flags.tier !== 'all' && tier !== flags.tier) {
+      filtered++;
+      continue;
+    }
 
     const skillMd = buildSkillMd(skill);
-    if (!skillMd) { skipped++; skippedNames.push(`${skill.cat}/${skill.name}`); continue; }
+    if (!skillMd) {
+      skipped++;
+      skippedNames.push(`${skill.cat}/${skill.name}`);
+      continue;
+    }
 
     byCat[skill.cat] = (byCat[skill.cat] || 0) + 1;
     byTier[tier]++;
@@ -225,7 +229,7 @@ function main() {
     if (!flags.dryRun) {
       const outDir = path.join(SKILLS_OUT, skill.name);
       fs.mkdirSync(outDir, { recursive: true });
-      fs.writeFileSync(path.join(outDir, "SKILL.md"), skillMd, "utf8");
+      fs.writeFileSync(path.join(outDir, 'SKILL.md'), skillMd, 'utf8');
     }
     written++;
   }
@@ -242,7 +246,9 @@ function main() {
   }
 
   if (flags.dryRun) {
-    console.log(`[dry-run] would write ${written} skills, skip ${skipped}, filtered ${filtered} (tier: ${flags.tier})`);
+    console.log(
+      `[dry-run] would write ${written} skills, skip ${skipped}, filtered ${filtered} (tier: ${flags.tier})`,
+    );
   } else {
     console.log(`written ${written} Cline UI skills to ${SKILLS_OUT}`);
     if (pruned > 0) console.log(`pruned ${pruned} stale skill dirs from ${SKILLS_OUT}`);
@@ -254,7 +260,7 @@ function main() {
   }
 
   if (flags.stats) {
-    console.log("by category:");
+    console.log('by category:');
     Object.entries(byCat)
       .sort((a, b) => b[1] - a[1])
       .forEach(([k, v]) => console.log(`  ${k}: ${v}`));

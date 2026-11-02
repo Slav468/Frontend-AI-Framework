@@ -11,9 +11,9 @@
 // "Somebody changed it" is decided by comparing the file against the ownership
 // manifest, never by timestamps and never by assuming. See ownership.js for why
 // that distinction has to be made from content hashes.
-const fs = require("fs");
-const path = require("path");
-const ownership = require("./ownership");
+const fs = require('fs');
+const path = require('path');
+const ownership = require('./ownership');
 
 /**
  * Where the CANONICAL manifest lives.
@@ -27,11 +27,17 @@ const ownership = require("./ownership");
  */
 function manifestPath(stampDir) {
   const projectRoot = path.dirname(path.resolve(stampDir));
-  return path.join(projectRoot, "agent-ownership.json");
+  return path.join(projectRoot, 'agent-ownership.json');
 }
 
 function loadManifest(stampDir) {
-  return ownership.readManifest(manifestPath(stampDir)) || { canonical: {}, projection: {}, projectOwned: {} };
+  return (
+    ownership.readManifest(manifestPath(stampDir)) || {
+      canonical: {},
+      projection: {},
+      projectOwned: {},
+    }
+  );
 }
 
 /**
@@ -45,42 +51,51 @@ function loadManifest(stampDir) {
  * @param {string[]} o.projectionHash the manifest hash for the projection side
  * @returns {{action: string, reason: string}} what an install should do
  */
-function reconcileLayer({ canonicalFile, projectionFile, sourceFile, canonicalHash, projectionHash }) {
+function reconcileLayer({
+  canonicalFile,
+  projectionFile,
+  sourceFile,
+  canonicalHash,
+  projectionHash,
+}) {
   const canonicalState = stateOf(canonicalFile, canonicalHash);
   const projectionState = stateOf(projectionFile, projectionHash);
-  const source = fs.existsSync(sourceFile) ? fs.readFileSync(sourceFile, "utf8") : null;
+  const source = fs.existsSync(sourceFile) ? fs.readFileSync(sourceFile, 'utf8') : null;
 
   // Both sides changed since the install. Nothing here can know which one the
   // author meant, so this is the one case that must stop and be reported.
-  if (canonicalState === ownership.STATES.MODIFIED && projectionState === ownership.STATES.MODIFIED) {
-    return { action: "CONFLICT", reason: "changed in both the canonical root and the projection" };
+  if (
+    canonicalState === ownership.STATES.MODIFIED &&
+    projectionState === ownership.STATES.MODIFIED
+  ) {
+    return { action: 'CONFLICT', reason: 'changed in both the canonical root and the projection' };
   }
 
   // The projection was edited and the canonical root was not. This is the case
   // that motivates the whole module: the author edited what their agent reads,
   // and the edit belongs in the canonical root so every other agent gets it too.
   if (projectionState === ownership.STATES.MODIFIED) {
-    return { action: "ADOPT_TO_CANONICAL", reason: "edited in the projection" };
+    return { action: 'ADOPT_TO_CANONICAL', reason: 'edited in the projection' };
   }
 
   // The canonical root was edited and the projection was not: the ordinary
   // direction, the projection is simply behind.
   if (canonicalState === ownership.STATES.MODIFIED) {
-    return { action: "REFRESH_PROJECTION", reason: "edited in the canonical root" };
+    return { action: 'REFRESH_PROJECTION', reason: 'edited in the canonical root' };
   }
 
   // A new file in the projection that the framework also ships: a human edited
   // framework-owned content into a shape the install would flatten. Adopt it,
   // otherwise the next install would overwrite it with `source`.
   if (projectionState === ownership.STATES.UNKNOWN && projectionHash === undefined) {
-    return { action: "ADOPT_TO_CANONICAL", reason: "new in the projection" };
+    return { action: 'ADOPT_TO_CANONICAL', reason: 'new in the projection' };
   }
 
   // Untouched on both sides (or a canonical-only addition): regenerate.
   if (source !== null) {
-    return { action: "REGENERATE", reason: "untouched since the install" };
+    return { action: 'REGENERATE', reason: 'untouched since the install' };
   }
-  return { action: "SKIP", reason: "no framework copy to write" };
+  return { action: 'SKIP', reason: 'no framework copy to write' };
 }
 
 // "MISSING" and "UNKNOWN" are deliberately distinct, and the difference matters:
@@ -88,9 +103,11 @@ function reconcileLayer({ canonicalFile, projectionFile, sourceFile, canonicalHa
 // stamped belongs to a human. Conflating them once made a fresh install skip
 // every file, because on a first install nothing is in the manifest.
 function stateOf(file, expectedHash) {
-  if (fs.existsSync(file) === false) return "MISSING";
+  if (fs.existsSync(file) === false) return 'MISSING';
   if (expectedHash === undefined) return ownership.STATES.UNKNOWN;
-  return ownership.hashFile(file) === expectedHash ? ownership.STATES.UNCHANGED : ownership.STATES.MODIFIED;
+  return ownership.hashFile(file) === expectedHash
+    ? ownership.STATES.UNCHANGED
+    : ownership.STATES.MODIFIED;
 }
 
 /**
@@ -114,7 +131,7 @@ function planReconcile({ canonicalRoot, projectionRoot, layers, manifest, readSo
         canonicalHash: manifest.canonical?.[layer]?.[rel],
         projectionHash: manifest.projection?.[layer]?.[rel],
       });
-      if (decision.action === "SKIP" || decision.action === "REGENERATE") continue;
+      if (decision.action === 'SKIP' || decision.action === 'REGENERATE') continue;
       plan.push({ layer, rel, ...decision });
     }
   }

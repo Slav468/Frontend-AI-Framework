@@ -59,7 +59,13 @@ if (require.main === module) {
     console.log(JSON.stringify(result, null, 2));
     process.exitCode = result.status === 'OK' ? 0 : 1;
   } catch (error) {
-    console.error(JSON.stringify({ status: 'ERROR', code: error.code || 'SYNC_FAILED', message: error.message }));
+    console.error(
+      JSON.stringify({
+        status: 'ERROR',
+        code: error.code || 'SYNC_FAILED',
+        message: error.message,
+      }),
+    );
     process.exitCode = 1;
   }
 }

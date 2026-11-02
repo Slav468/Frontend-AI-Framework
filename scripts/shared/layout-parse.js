@@ -21,15 +21,18 @@ const fs = require('fs');
  */
 function parseInclude(yaml, layouts) {
   const include = {};
-  const i = yaml.indexOf("include:");
+  const i = yaml.indexOf('include:');
   if (i === -1) return include;
   let section = null;
   for (const line of yaml.slice(i).split(/\r?\n/)) {
     const s = line.match(/^\s{2}(\w+):\s*$/);
-    if (s) { section = s[1]; continue; }
+    if (s) {
+      section = s[1];
+      continue;
+    }
     const item = line.match(/^\s*-\s*(.+?)\s*$/);
     if (!item || !section || !layouts.root[section]) continue;
-    const ref = item[1].trim().replace(/^["']|["']$/g, "");
+    const ref = item[1].trim().replace(/^["']|["']$/g, '');
     (include[section] = include[section] || []).push(ref);
   }
   return include;
@@ -38,7 +41,7 @@ function parseInclude(yaml, layouts) {
 /** Rough token estimate for a file, used by the coverage budget. */
 function fileTokens(p) {
   if (!p || !fs.existsSync(p)) return 0;
-  return Math.ceil(fs.readFileSync(p, "utf8").length / 4);
+  return Math.ceil(fs.readFileSync(p, 'utf8').length / 4);
 }
 
 module.exports = { parseInclude, fileTokens };

@@ -17,26 +17,44 @@ function readEntries(root) {
   let unreadable = 0;
   for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
     if (!line.trim()) continue;
-    try { rows.push(JSON.parse(line)); } catch { unreadable += 1; }
+    try {
+      rows.push(JSON.parse(line));
+    } catch {
+      unreadable += 1;
+    }
   }
   return { rows, unreadable };
 }
-function read(root) { return readEntries(root).rows; }
+function read(root) {
+  return readEntries(root).rows;
+}
 function record(root, input = {}) {
-  const dir = path.join(root, '.faif'); fs.mkdirSync(dir, { recursive: true });
-  const entry = { schemaVersion, at: new Date().toISOString(), runId: input.runId || null, task: input.task || '', outcome: input.outcome || 'UNKNOWN', selected: input.selected || [], metrics: input.metrics || null };
+  const dir = path.join(root, '.faif');
+  fs.mkdirSync(dir, { recursive: true });
+  const entry = {
+    schemaVersion,
+    at: new Date().toISOString(),
+    runId: input.runId || null,
+    task: input.task || '',
+    outcome: input.outcome || 'UNKNOWN',
+    selected: input.selected || [],
+    metrics: input.metrics || null,
+  };
   fs.appendFileSync(path.join(root, FILE), JSON.stringify(entry) + '\n');
   return entry;
 }
 function recommend(root, task) {
   const { rows: all, unreadable } = readEntries(root);
-  const rows = all.filter(x => !task || x.task === task).slice(-20);
+  const rows = all.filter((x) => !task || x.task === task).slice(-20);
   const hints = [];
-  const failed = rows.filter(x => x.outcome !== 'PASS');
+  const failed = rows.filter((x) => x.outcome !== 'PASS');
   if (failed.length >= 2) hints.push('feedback:prior-failures-present');
-  if (rows.some(x => Number(x.metrics?.coverage) < 0.5)) hints.push('feedback:increase-task-signal-coverage');
-  if (rows.some(x => Number(x.metrics?.relevance) < 0.5)) hints.push('feedback:prefer-relevant-context');
-  if (rows.some(x => Number(x.metrics?.redundancy) > 0.5)) hints.push('feedback:reduce-redundant-context');
+  if (rows.some((x) => Number(x.metrics?.coverage) < 0.5))
+    hints.push('feedback:increase-task-signal-coverage');
+  if (rows.some((x) => Number(x.metrics?.relevance) < 0.5))
+    hints.push('feedback:prefer-relevant-context');
+  if (rows.some((x) => Number(x.metrics?.redundancy) > 0.5))
+    hints.push('feedback:reduce-redundant-context');
   // A skipped line must be visible somewhere or the loss is silent. The count
   // rides along in the feedback object the context engine already exposes.
   return { schemaVersion, observations: rows.length, unreadable, hints };

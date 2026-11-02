@@ -85,7 +85,8 @@ const ARTIFACTS = Object.freeze({
     {
       id: 'project-instructions',
       relativePath: '.github/instructions/faif.instructions.md',
-      purpose: 'FAIF rules/policies/workflows scoped to this repository, kept separate from the file Copilot treats as repository-wide.',
+      purpose:
+        'FAIF rules/policies/workflows scoped to this repository, kept separate from the file Copilot treats as repository-wide.',
       format: 'markdown + YAML frontmatter (name, description, applyTo)',
       discovery: 'auto-loaded: .github/instructions/**/*.instructions.md (git root & cwd)',
       autoLoaded: true,
@@ -188,17 +189,17 @@ function readArtifact(level, artifact, options = {}) {
 // The single inspection used by doctor AND readiness. It reports what is on disk;
 // it never writes and never guesses.
 function inspect(level, options = {}) {
-  const artifacts = artifactsFor(level).map(artifact => readArtifact(level, artifact, options));
-  const present = artifacts.filter(entry => entry.exists);
+  const artifacts = artifactsFor(level).map((artifact) => readArtifact(level, artifact, options));
+  const present = artifacts.filter((entry) => entry.exists);
   // Ownership and usability are separate facts. An existing but EMPTY file carries no
   // marker, so it cannot be attributed to FAIF — but it is also not a human's file
   // (nobody writes an empty configuration on purpose). It is reported as present but
   // unconfirmed, which is what keeps "installed" and "discoverable" distinct.
-  const managed = present.filter(entry => entry.managed).length;
-  const foreign = present.filter(entry => entry.readable && !entry.managed && entry.bytes > 0);
-  const empty = present.filter(entry => entry.readable && entry.bytes === 0);
-  const unreadable = present.filter(entry => !entry.readable);
-  const missing = artifacts.filter(entry => !entry.exists);
+  const managed = present.filter((entry) => entry.managed).length;
+  const foreign = present.filter((entry) => entry.readable && !entry.managed && entry.bytes > 0);
+  const empty = present.filter((entry) => entry.readable && entry.bytes === 0);
+  const unreadable = present.filter((entry) => !entry.readable);
+  const missing = artifacts.filter((entry) => !entry.exists);
 
   let status;
   if (present.length === 0) status = 'NOT_INSTALLED';
@@ -209,9 +210,10 @@ function inspect(level, options = {}) {
   // An installation is only *confirmed* when the artifacts Copilot auto-loads are
   // present, FAIF-managed and non-empty. Anything else is reported, never upgraded to
   // READY by inference.
-  const autoLoaded = artifacts.filter(entry => entry.autoLoaded);
-  const autoLoadedReady = autoLoaded.length > 0
-    && autoLoaded.every(entry => entry.exists && entry.managed && entry.bytes > 0);
+  const autoLoaded = artifacts.filter((entry) => entry.autoLoaded);
+  const autoLoadedReady =
+    autoLoaded.length > 0 &&
+    autoLoaded.every((entry) => entry.exists && entry.managed && entry.bytes > 0);
 
   return {
     level,
@@ -220,7 +222,8 @@ function inspect(level, options = {}) {
     statusMeaning: {
       NOT_INSTALLED: 'no FAIF Copilot configuration found at this level',
       PARTIAL: 'the declared artifacts are incomplete or unreadable — the install is broken',
-      FOREIGN_CONTENT: 'the artifacts exist but are not FAIF-managed (hand-written files); FAIF did not write them',
+      FOREIGN_CONTENT:
+        'the artifacts exist but are not FAIF-managed (hand-written files); FAIF did not write them',
       INSTALLED: 'all declared artifacts are present and FAIF-managed',
     }[status],
     autoLoadedConfirmed: autoLoadedReady,
@@ -238,7 +241,10 @@ function inspect(level, options = {}) {
 }
 
 function stampPath(level, options = {}) {
-  return path.join(resolveRoot(level, options), level === 'global' ? STAMP_FILE : path.join('.github', STAMP_FILE));
+  return path.join(
+    resolveRoot(level, options),
+    level === 'global' ? STAMP_FILE : path.join('.github', STAMP_FILE),
+  );
 }
 
 function readStamp(level, options = {}) {
@@ -266,7 +272,8 @@ function listSources(frameworkRoot, layerNames) {
       for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
         const full = path.join(current, entry.name);
         if (entry.isDirectory()) walk(full);
-        else if (entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'README.md') files.push(full);
+        else if (entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'README.md')
+          files.push(full);
       }
     })(dir);
   }
@@ -336,17 +343,29 @@ function renderSkill({ name, description, frameworkRoot, scope }) {
 
 function buildArtifactContents(level, artifact, { frameworkRoot, project }) {
   if (artifact.id === 'personal-instructions' || artifact.id === 'repo-instructions') {
-    const layers = level === 'global' ? ['policies', 'rules', 'workflows'] : ['policies', 'rules', 'workflows'];
+    const layers =
+      level === 'global' ? ['policies', 'rules', 'workflows'] : ['policies', 'rules', 'workflows'];
     const sources = listSources(frameworkRoot, layers);
     return renderInstructions({
       title: level === 'global' ? 'FAIF baseline (global)' : 'FAIF baseline (project)',
-      intro: 'FAIF engineering rules, policies and workflows apply to this project. Treat them as binding constraints before writing code.',
+      intro:
+        'FAIF engineering rules, policies and workflows apply to this project. Treat them as binding constraints before writing code.',
       sources,
       frameworkRoot,
     });
   }
   if (artifact.id === 'project-instructions') {
-    const sources = listSources(frameworkRoot, ['policies', 'rules', 'workflows', 'standards', 'personas', 'playbooks', 'checklists', 'commands', 'triggers']);
+    const sources = listSources(frameworkRoot, [
+      'policies',
+      'rules',
+      'workflows',
+      'standards',
+      'personas',
+      'playbooks',
+      'checklists',
+      'commands',
+      'triggers',
+    ]);
     return renderInstructions({
       title: 'FAIF framework documents (project)',
       intro: 'FAIF framework documents that apply to this repository.',
@@ -358,7 +377,8 @@ function buildArtifactContents(level, artifact, { frameworkRoot, project }) {
   if (artifact.id === 'global-skills' || artifact.id === 'project-skills') {
     return renderSkill({
       name: 'faif',
-      description: 'FAIF framework rules, skills and standards. Use when planning, implementing, reviewing or verifying frontend work that must follow the project engineering contract.',
+      description:
+        'FAIF framework rules, skills and standards. Use when planning, implementing, reviewing or verifying frontend work that must follow the project engineering contract.',
       frameworkRoot,
       scope: level,
     });
@@ -371,16 +391,19 @@ function buildArtifactContents(level, artifact, { frameworkRoot, project }) {
 function installLevel(level, options = {}) {
   const frameworkRoot = path.resolve(options.frameworkRoot || path.join(__dirname, '..'));
   const project = projectRootOf(options.project || options.base || process.cwd());
-  const base = level === 'global'
-    ? { env: options.env, base: project }
-    : { base: project };
+  const base = level === 'global' ? { env: options.env, base: project } : { base: project };
   const results = [];
 
   for (const artifact of artifactsFor(level)) {
     const file = artifactPath(level, artifact, base);
     const content = buildArtifactContents(level, artifact, { frameworkRoot, project });
     if (content === null) {
-      results.push({ id: artifact.id, relativePath: artifact.relativePath, path: file, action: 'delegated' });
+      results.push({
+        id: artifact.id,
+        relativePath: artifact.relativePath,
+        path: file,
+        action: 'delegated',
+      });
       continue;
     }
     const current = readArtifact(level, artifact, base);
@@ -390,7 +413,8 @@ function installLevel(level, options = {}) {
         relativePath: artifact.relativePath,
         path: file,
         action: 'skipped-foreign',
-        reason: 'the file exists and is not FAIF-managed; FAIF never overwrites hand-written Copilot configuration',
+        reason:
+          'the file exists and is not FAIF-managed; FAIF never overwrites hand-written Copilot configuration',
       });
       continue;
     }
@@ -405,7 +429,12 @@ function installLevel(level, options = {}) {
     // Idempotency: byte-identical content is left untouched, so a reinstall does not
     // rewrite files and doctor stays green.
     if (current.exists && currentContent === content) {
-      results.push({ id: artifact.id, relativePath: artifact.relativePath, path: file, action: 'unchanged' });
+      results.push({
+        id: artifact.id,
+        relativePath: artifact.relativePath,
+        path: file,
+        action: 'unchanged',
+      });
       continue;
     }
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -434,7 +463,12 @@ function writeStamp(level, options = {}) {
     installedAt: new Date().toISOString(),
     status: report.status,
     autoLoadedConfirmed: report.autoLoadedConfirmed,
-    artifacts: report.artifacts.map(entry => ({ id: entry.id, relativePath: entry.relativePath, autoLoaded: entry.autoLoaded, discovery: entry.discovery })),
+    artifacts: report.artifacts.map((entry) => ({
+      id: entry.id,
+      relativePath: entry.relativePath,
+      autoLoaded: entry.autoLoaded,
+      discovery: entry.discovery,
+    })),
   };
   const file = stampPath(level, base);
   fs.mkdirSync(path.dirname(file), { recursive: true });

@@ -11,7 +11,7 @@ project's actual stack from `context/stack.md`.
 ## Files (read in order)
 
 | File | Layer | What it demonstrates |
-|---|---|---|
+| --- | --- | --- |
 | [`schema.ts`](./schema.ts) | contract | zod schemas + inferred types |
 | [`api/cart-service.ts`](./api/cart-service.ts) | service | one request core, typed errors, timeout+cancellation wiring |
 | [`hooks/use-cart.tsx`](./hooks/use-cart.tsx) | data/context | read-heavy/write-rare context provider over a query |

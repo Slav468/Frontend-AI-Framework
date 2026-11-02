@@ -1,10 +1,10 @@
 name: testing
 match:
   paths:
-    - "**/*.test.*"
-    - "**/*.spec.*"
-    - "tests/**/*"
-    - "e2e/**/*"
+    - '**/*.test.*'
+    - '**/*.spec.*'
+    - 'tests/**/*'
+    - 'e2e/**/*'
   keywords:
     - 'понятно'
     - 'наверное'
@@ -68,8 +68,8 @@ match:
     - 'материалы'
     - 'источник'
     - 'источники'
-    - "test"
-    - "testing"
+    - 'test'
+    - 'testing'
 include:
   persona:
     - test-engineer

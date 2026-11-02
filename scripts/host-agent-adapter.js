@@ -8,9 +8,19 @@ const { tokenize, resolveSpawn } = require('./secure-command');
 const agentPaths = require('./agent-paths');
 
 const CONTRACT_VERSION = 1;
-function arg(name, fallback = null) { const hit = process.argv.find(a => a.startsWith(`${name}=`)); return hit ? hit.slice(name.length + 1) : fallback; }
-function loadJson(file) { return JSON.parse(fs.readFileSync(file, 'utf8')); }
-function render(command, values) { return command.replaceAll('{task}', values.task).replaceAll('{project}', values.project).replaceAll('{handoff}', values.handoff || ''); }
+function arg(name, fallback = null) {
+  const hit = process.argv.find((a) => a.startsWith(`${name}=`));
+  return hit ? hit.slice(name.length + 1) : fallback;
+}
+function loadJson(file) {
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
+function render(command, values) {
+  return command
+    .replaceAll('{task}', values.task)
+    .replaceAll('{project}', values.project)
+    .replaceAll('{handoff}', values.handoff || '');
+}
 function runHostAgent({ command, task, project, handoff = '', timeoutMs = 30 * 60 * 1000 }) {
   if (!command) throw new Error('host agent command is required');
   const rendered = render(command, { task, project, handoff });
@@ -22,7 +32,13 @@ function runHostAgent({ command, task, project, handoff = '', timeoutMs = 30 * 6
   // framework-level commands report NOT CONFIGURED / DEFERRED.
   const framework = agentPaths.resolveFrameworkRoot(project);
   const childEnv = { ...process.env, ...(framework ? { FAIF_ROOT: framework.root } : {}) };
-  const result = spawnSync(file, args, { cwd: project, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024, env: childEnv });
+  const result = spawnSync(file, args, {
+    cwd: project,
+    encoding: 'utf8',
+    timeout: timeoutMs,
+    maxBuffer: 16 * 1024 * 1024,
+    env: childEnv,
+  });
   const timedOut = result.error && result.error.code === 'ETIMEDOUT';
   return {
     contractVersion: CONTRACT_VERSION,
@@ -41,7 +57,9 @@ function main() {
   const task = arg('--task');
   const command = arg('--command', process.env.FAIF_HOST_AGENT_COMMAND || '');
   const handoff = arg('--handoff', '');
-  const timeoutMs = Number(arg('--timeout-ms', process.env.FAIF_HOST_AGENT_TIMEOUT_MS || 30 * 60 * 1000));
+  const timeoutMs = Number(
+    arg('--timeout-ms', process.env.FAIF_HOST_AGENT_TIMEOUT_MS || 30 * 60 * 1000),
+  );
   if (!task) throw new Error('--task is required');
   if (!fs.existsSync(project)) throw new Error(`project does not exist: ${project}`);
   const result = runHostAgent({ command, task, project, handoff, timeoutMs });

@@ -6,14 +6,14 @@
 //   node scripts/count.js --count-only    // -> only prints; writes nothing
 //   node scripts/count.js --check         // -> CI guard: fails (exit 1) if README/ManIFEST drift from disk
 //
-const fs = require("fs");
-const path = require("path");
+const fs = require('fs');
+const path = require('path');
 
-const root = path.resolve(__dirname, "..");
-const README = path.join(root, "README.md");
-const MANIFEST_PATH = path.join(root, "MANIFEST.json");
-const USAGE_PATH = path.join(root, "USAGE.md");
-const USAGE_EN_PATH = path.join(root, "USAGE.en.md");
+const root = path.resolve(__dirname, '..');
+const README = path.join(root, 'README.md');
+const MANIFEST_PATH = path.join(root, 'MANIFEST.json');
+const USAGE_PATH = path.join(root, 'USAGE.md');
+const USAGE_EN_PATH = path.join(root, 'USAGE.en.md');
 // Bilingual inventory tables (RU + EN) share the same
 // `\`| layer/ | desc | N |\`` shape, so usageRows()/syncUsage() operate on
 // both. Each entry is *optional*: absent files are skipped rather than read
@@ -24,11 +24,25 @@ const USAGE_FILES = [USAGE_PATH, USAGE_EN_PATH];
 // Generated/build artifacts that are untracked (see .gitignore) and must not be
 // counted — otherwise the count drifts between a fresh CI checkout and a local
 // dev machine that has regenerated the file.
-const IGNORED_FILES = new Set(["coverage-report.html"]);
+const IGNORED_FILES = new Set(['coverage-report.html']);
 const LAYERS = [
-  "policies", "triggers", "context", "commands", "rules", "standards",
-  "personas", "skills", "workflows", "playbooks", "templates", "snippets",
-  "checklists", "examples", "prompts", "docs", "adapters",
+  'policies',
+  'triggers',
+  'context',
+  'commands',
+  'rules',
+  'standards',
+  'personas',
+  'skills',
+  'workflows',
+  'playbooks',
+  'templates',
+  'snippets',
+  'checklists',
+  'examples',
+  'prompts',
+  'docs',
+  'adapters',
 ];
 
 function countFiles(dir) {
@@ -37,7 +51,7 @@ function countFiles(dir) {
   (function walk(d) {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       // Never descend into installed trees (examples/node_modules) or VCS internals.
-      if (e.isDirectory() && (e.name === "node_modules" || e.name === ".git")) continue;
+      if (e.isDirectory() && (e.name === 'node_modules' || e.name === '.git')) continue;
       const p = path.join(d, e.name);
       if (e.isDirectory()) walk(p);
       else if (!IGNORED_FILES.has(e.name)) n++;
@@ -51,19 +65,21 @@ for (const layer of LAYERS) content[layer] = countFiles(layer);
 
 function parseCount(seg) {
   // accepts "17 files  " | "5" | " 13 files" -> integer
-  const m = String(seg).trim().match(/^(\d+)(?:\s*files)?$/);
+  const m = String(seg)
+    .trim()
+    .match(/^(\d+)(?:\s*files)?$/);
   return m ? Number(m[1]) : null;
 }
 
 function readmeRows(text) {
   // returns Map<layer -> {count:number|null, lineIdx, raw}>
-  const lines = text.split("\n");
+  const lines = text.split('\n');
   const map = new Map();
   for (let i = 0; i < lines.length; i++) {
     const t = lines[i].trim();
     for (const layer of LAYERS) {
       if (t.startsWith(`| ${layer}/ `)) {
-        const parts = lines[i].split("|");
+        const parts = lines[i].split('|');
         // parts: ['', ' layer/ ', ' purpose ', ' count ', '']
         const count = parts.length >= 5 ? parseCount(parts[3]) : null;
         map.set(layer, { count, lineIdx: i, parts });
@@ -78,13 +94,13 @@ function readmeRows(text) {
 //   | `layer/` | description | N |   (backticked layer name, bare integer count)
 // returns Map<layer -> {count:number|null, lineIdx}>
 function usageRows(text) {
-  const lines = text.split("\n");
+  const lines = text.split('\n');
   const map = new Map();
   for (let i = 0; i < lines.length; i++) {
     const t = lines[i].trim();
     for (const layer of LAYERS) {
       if (t.startsWith(`| \`${layer}/\``)) {
-        const parts = lines[i].split("|");
+        const parts = lines[i].split('|');
         const count = parts.length >= 4 ? parseCount(parts[3]) : null;
         map.set(layer, { count, lineIdx: i });
         break;
@@ -101,7 +117,7 @@ function usageRows(text) {
 // data-cell width against the separator cell width, so the separator is the
 // source of truth for the column's width.
 function syncUsage(text, content) {
-  const lines = text.split("\n");
+  const lines = text.split('\n');
   let changed = false;
   // Find the inventory table's separator row (the dashes row directly above
   // the first `layer/` data row) and read the declared width of the Files
@@ -113,14 +129,14 @@ function syncUsage(text, content) {
     LAYERS.some((layer) => l.trim().startsWith(`| \`${layer}/\``)),
   );
   if (firstDataIdx > 0) {
-    const sepParts = lines[firstDataIdx - 1].split("|");
+    const sepParts = lines[firstDataIdx - 1].split('|');
     if (sepParts.length >= 5) countWidth = sepParts[3].length;
   }
   for (const layer of LAYERS) {
     for (let i = 0; i < lines.length; i++) {
       const t = lines[i].trim();
       if (!t.startsWith(`| \`${layer}/\``)) continue;
-      const parts = lines[i].split("|");
+      const parts = lines[i].split('|');
       if (parts.length < 5) continue;
       const count = String(content[layer]);
       // 1 leading space + count + trailing spaces, clamped to the separator's
@@ -128,47 +144,47 @@ function syncUsage(text, content) {
       // bare value (preserves the previous behavior).
       const desired =
         countWidth != null
-          ? " " + count + " ".repeat(Math.max(0, countWidth - 1 - count.length))
-          : " " + count;
+          ? ' ' + count + ' '.repeat(Math.max(0, countWidth - 1 - count.length))
+          : ' ' + count;
       if (parts[3] === desired) continue;
       parts[3] = desired;
-      lines[i] = parts.join("|");
+      lines[i] = parts.join('|');
       changed = true;
     }
   }
-  return changed ? lines.join("\n") : text;
+  return changed ? lines.join('\n') : text;
 }
 
 // Rewrite the count column (as `${n} files`) for each inventory row.
 function syncReadme(text, content) {
-  const lines = text.split("\n");
+  const lines = text.split('\n');
   let changed = false;
   for (const layer of LAYERS) {
     const actual = content[layer];
     for (let i = 0; i < lines.length; i++) {
       const t = lines[i].trim();
       if (!t.startsWith(`| ${layer}/ `)) continue;
-      const parts = lines[i].split("|");
+      const parts = lines[i].split('|');
       if (parts.length < 5) continue;
       const desired = `${actual} files`;
       if (parts[3].trim() === desired) continue;
       // preserve the surrounding spacing as best effort (table alignment is cosmetic)
       parts[3] = ` ${desired} `;
-      lines[i] = parts.join("|");
+      lines[i] = parts.join('|');
       changed = true;
     }
   }
-  return changed ? lines.join("\n") : text;
+  return changed ? lines.join('\n') : text;
 }
 
 function pkgVersion() {
-  const pkgPath = path.join(root, "package.json");
+  const pkgPath = path.join(root, 'package.json');
   if (!fs.existsSync(pkgPath)) return null;
-  return JSON.parse(fs.readFileSync(pkgPath, "utf8")).version;
+  return JSON.parse(fs.readFileSync(pkgPath, 'utf8')).version;
 }
 
 function writeManifest() {
-  const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
+  const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
   let changed = 0;
   // Version must mirror package.json so the manifest can't drift from the package.
   // Guarded: fixtures/repos without package.json simply keep the version as-is.
@@ -185,37 +201,35 @@ function writeManifest() {
       changed++;
     }
   }
-  fs.writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2) + "\n");
+  fs.writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2) + '\n');
   console.log(`MANIFEST: ${changed} count(s) updated.`);
 }
 
 function printInventory() {
-  console.log("\nLayer inventory (source of truth for README):");
+  console.log('\nLayer inventory (source of truth for README):');
   for (const layer of LAYERS) {
-    console.log("  " + layer.padEnd(12) + content[layer] + " files");
+    console.log('  ' + layer.padEnd(12) + content[layer] + ' files');
   }
 }
 
-const isCountOnly = process.argv.includes("--count-only");
-const isCheck = process.argv.includes("--check");
+const isCountOnly = process.argv.includes('--count-only');
+const isCheck = process.argv.includes('--check');
 
 if (isCheck) {
   // CI guard: README and MANIFEST must match disk, and MANIFEST version must
   // match package.json. No writes.
   let drift = [];
-  const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
+  const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
   const v = pkgVersion();
   if (v !== null && manifest.version !== v) {
-    drift.push(
-      `MANIFEST version: ${manifest.version} != ${v} in package.json`,
-    );
+    drift.push(`MANIFEST version: ${manifest.version} != ${v} in package.json`);
   }
   for (const layer of LAYERS) {
     if (manifest.content[layer] !== content[layer]) {
       drift.push(`MANIFEST ${layer}: ${manifest.content[layer]} != ${content[layer]} on disk`);
     }
   }
-  const readme = fs.readFileSync(README, "utf8");
+  const readme = fs.readFileSync(README, 'utf8');
   const rows = readmeRows(readme);
   for (const layer of LAYERS) {
     const row = rows.get(layer);
@@ -230,7 +244,7 @@ if (isCheck) {
   for (const usageFile of USAGE_FILES) {
     if (!fs.existsSync(usageFile)) continue;
     const label = path.basename(usageFile);
-    const usage = fs.readFileSync(usageFile, "utf8");
+    const usage = fs.readFileSync(usageFile, 'utf8');
     const urows = usageRows(usage);
     for (const layer of LAYERS) {
       const row = urows.get(layer);
@@ -241,11 +255,11 @@ if (isCheck) {
     }
   }
   if (drift.length) {
-    console.error("README/MANIFEST/USAGE drift detected:\n- " + drift.join("\n- "));
-    console.error("Run `npm run manifest` to resync.");
+    console.error('README/MANIFEST/USAGE drift detected:\n- ' + drift.join('\n- '));
+    console.error('Run `npm run manifest` to resync.');
     process.exit(1);
   }
-  console.log("count check: README, MANIFEST, USAGE.md and USAGE.en.md in sync with disk.");
+  console.log('count check: README, MANIFEST, USAGE.md and USAGE.en.md in sync with disk.');
   process.exit(0);
 }
 
@@ -254,19 +268,19 @@ if (!isCountOnly) {
 }
 
 if (!isCountOnly) {
-  const readme = fs.readFileSync(README, "utf8");
+  const readme = fs.readFileSync(README, 'utf8');
   const synced = syncReadme(readme, content);
   if (synced !== readme) {
     fs.writeFileSync(README, synced);
-    console.log("README: layer-inventory counts synced.");
+    console.log('README: layer-inventory counts synced.');
   } else {
-    console.log("README: layer-inventory already in sync.");
+    console.log('README: layer-inventory already in sync.');
   }
 
   for (const usageFile of USAGE_FILES) {
     if (!fs.existsSync(usageFile)) continue;
     const label = path.basename(usageFile);
-    const usageText = fs.readFileSync(usageFile, "utf8");
+    const usageText = fs.readFileSync(usageFile, 'utf8');
     const usynced = syncUsage(usageText, content);
     if (usynced !== usageText) {
       fs.writeFileSync(usageFile, usynced);

@@ -12,7 +12,7 @@ user task → routed example → context/skills documented by the example
 Current scenarios:
 
 | Scenario | Example | Flow | Primary evidence |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | CRUD-01 | `examples/crud` | load list → create post → list invalidation → created item visible | UI + service + query cache |
 | CRUD-02 | `examples/crud` | invalid input → field error → corrected submit | form validation + mutation |
 | AUTH-01 | `examples/authentication` | login → session cache → protected content | form + auth state |

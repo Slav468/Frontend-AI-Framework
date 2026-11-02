@@ -1,9 +1,9 @@
 name: forms
 match:
   paths:
-    - "**/{form,forms,Form,Forms}/**/*"
-    - "**/*form*.tsx"
-    - "**/*Form*.tsx"
+    - '**/{form,forms,Form,Forms}/**/*'
+    - '**/*form*.tsx'
+    - '**/*Form*.tsx'
   keywords:
     - 'форм'
     - 'валидац'

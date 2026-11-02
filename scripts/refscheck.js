@@ -1,4 +1,5 @@
-const fs = require('fs'), path = require('path');
+const fs = require('fs'),
+  path = require('path');
 
 // refscheck — verify that every include ref in triggers/*.yaml resolves
 // against the layer directories (run alongside fmcheck/mdcheck/yamlcheck).
@@ -69,13 +70,15 @@ if (!sectionDirs) {
 
 function existsAny(ref, dirs) {
   const bases = ['', '.md', '.yaml'];
-  for (const d of dirs) for (const ext of bases) {
-    if (fs.existsSync(path.join(target, d, ref + ext))) return path.join(d, ref + ext);
-  }
+  for (const d of dirs)
+    for (const ext of bases) {
+      if (fs.existsSync(path.join(target, d, ref + ext))) return path.join(d, ref + ext);
+    }
   return null;
 }
 
-let total = 0, unresolved = [];
+let total = 0,
+  unresolved = [];
 // A section the layout does not know cannot be resolved, and used to be skipped
 // without a word. `playbooks` sat in that state while ten triggers referenced
 // it: 37 references, none of them verified, and renaming one playbook would
@@ -89,7 +92,10 @@ for (const t of fs.readdirSync(path.join(target, 'triggers'))) {
   let section = null;
   for (const line of inc.split(/\r?\n/)) {
     const sec = line.match(/^\s{2}(\w+):\s*$/);
-    if (sec) { section = sec[1]; continue; }
+    if (sec) {
+      section = sec[1];
+      continue;
+    }
     const item = line.match(/^\s*-\s*(.+?)\s*$/);
     if (!item || !section) continue;
     if (!sectionDirs[section]) {
@@ -103,7 +109,8 @@ for (const t of fs.readdirSync(path.join(target, 'triggers'))) {
     total++;
     if (section === 'rules' && ref.endsWith('/*')) {
       const dir = path.join(target, sectionDirs[section][0], ref.slice(0, -2));
-      if (!fs.existsSync(dir)) unresolved.push(`${t} [${section}] ${ref} (no such ${section} subdir)`);
+      if (!fs.existsSync(dir))
+        unresolved.push(`${t} [${section}] ${ref} (no such ${section} subdir)`);
       continue;
     }
     const hit = existsAny(ref, sectionDirs[section]);
@@ -123,11 +130,19 @@ function parseFrontmatter(text) {
   let list = null;
   for (const line of text.slice(4, end).split(/\r?\n/)) {
     const li = line.match(/^\s{2}-\s*(.+?)\s*$/);
-    if (li && list) { fm.lists[list].push(li[1]); continue; }
+    if (li && list) {
+      fm.lists[list].push(li[1]);
+      continue;
+    }
     const kv = line.match(/^(\w+):\s*(.*)$/);
     if (!kv) continue;
-    if (kv[2] === '') { list = kv[1]; fm.lists[list] = []; }
-    else { fm.scalar[kv[1]] = kv[2]; list = null; }
+    if (kv[2] === '') {
+      list = kv[1];
+      fm.lists[list] = [];
+    } else {
+      fm.scalar[kv[1]] = kv[2];
+      list = null;
+    }
   }
   return fm;
 }
@@ -141,8 +156,12 @@ if (fs.existsSync(personaDir)) {
     personaCount++;
     const fm = parseFrontmatter(fs.readFileSync(path.join(personaDir, f), 'utf8'));
     const where = `personas/${f}`;
-    if (!fm) { personaErrors.push(`${where}: missing frontmatter (name/description/skills/adjacent/rules)`); continue; }
-    if (!fm.scalar.name || !fm.scalar.description) personaErrors.push(`${where}: frontmatter requires non-empty name and description`);
+    if (!fm) {
+      personaErrors.push(`${where}: missing frontmatter (name/description/skills/adjacent/rules)`);
+      continue;
+    }
+    if (!fm.scalar.name || !fm.scalar.description)
+      personaErrors.push(`${where}: frontmatter requires non-empty name and description`);
     for (const key of ['skills', 'adjacent', 'rules']) {
       if (!Array.isArray(fm.lists[key]) || fm.lists[key].length === 0) {
         personaErrors.push(`${where}: frontmatter list '${key}' is empty or missing`);
@@ -151,7 +170,8 @@ if (fs.existsSync(personaDir)) {
       for (const ref of fm.lists[key]) {
         if (key === 'rules' && ref.endsWith('/*')) {
           const dir = path.join(target, 'rules', ref.slice(0, -2));
-          if (!fs.existsSync(dir)) personaErrors.push(`${where} [rules] ${ref} (no such rules subdir)`);
+          if (!fs.existsSync(dir))
+            personaErrors.push(`${where} [rules] ${ref} (no such rules subdir)`);
           continue;
         }
         const dirs = key === 'rules' ? sectionDirs.rules : sectionDirs.skills;
@@ -184,9 +204,13 @@ unresolved.push(...personaErrors);
 console.log('include refs checked:', total);
 if (personaCount) console.log(`persona bindings checked: ${personaCount}`);
 if (unknownSections.size > 0) {
-  console.log(`UNKNOWN INCLUDE SECTION(S) (${unknownSections.size}) — these refs were NOT checked:`);
+  console.log(
+    `UNKNOWN INCLUDE SECTION(S) (${unknownSections.size}) — these refs were NOT checked:`,
+  );
   for (const [section, info] of [...unknownSections].sort()) {
-    console.log(` - ${section}: ${info.refs} ref(s) in ${info.triggers.length} trigger(s), no directory in the '${layoutName}' layout`);
+    console.log(
+      ` - ${section}: ${info.refs} ref(s) in ${info.triggers.length} trigger(s), no directory in the '${layoutName}' layout`,
+    );
     console.log(`   add '${section}' to layouts.${layoutName} in scripts/refscheck.js`);
   }
 }

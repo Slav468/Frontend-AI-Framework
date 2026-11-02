@@ -61,17 +61,17 @@ match:
     - 'материалы'
     - 'источник'
     - 'источники'
-    - "debug"
-    - "bug"
-    - "fix"
-    - "error"
-    - "не работает"
-    - "ошибка"
-    - "почему"
-    - "regression"
-    - "reproduce"
-    - "error monitoring"
-    - "Sentry"
+    - 'debug'
+    - 'bug'
+    - 'fix'
+    - 'error'
+    - 'не работает'
+    - 'ошибка'
+    - 'почему'
+    - 'regression'
+    - 'reproduce'
+    - 'error monitoring'
+    - 'Sentry'
 include:
   rules:
     - general/senior-mindset.md

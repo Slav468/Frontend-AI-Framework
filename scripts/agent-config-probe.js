@@ -30,7 +30,9 @@ function defaultConfigurationProbe(projectConfigId, context = {}) {
   if (result.errors.length) return 'unknown'; // a malformed layer is never silently treated as absent or present
   const projectLayer = resolver.layerByName(result, 'project');
   const projectAgentLayer = resolver.layerByName(result, 'project-agent');
-  const hasProjectLevelConfig = Boolean((projectLayer && projectLayer.present) || (projectAgentLayer && projectAgentLayer.present));
+  const hasProjectLevelConfig = Boolean(
+    (projectLayer && projectLayer.present) || (projectAgentLayer && projectAgentLayer.present),
+  );
   return hasProjectLevelConfig ? 'configured' : 'not-configured';
 }
 

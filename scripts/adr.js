@@ -21,7 +21,10 @@ function main() {
   }
 
   const tmpl = fs.readFileSync(TEMPLATE, 'utf8');
-  const kebab = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const kebab = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
   if (!kebab) {
     console.error('error: title does not produce a valid kebab-case slug');
     process.exit(1);
@@ -30,9 +33,7 @@ function main() {
   const existing = fs.existsSync(ADR_DIR)
     ? fs.readdirSync(ADR_DIR).filter((f) => /^(\d{3})-.+\.md$/i.test(f))
     : [];
-  const nextNum = existing.length
-    ? Math.max(...existing.map((f) => Number(f.slice(0, 3)))) + 1
-    : 1;
+  const nextNum = existing.length ? Math.max(...existing.map((f) => Number(f.slice(0, 3)))) + 1 : 1;
   const numStr = String(nextNum).padStart(3, '0');
   const filename = `${numStr}-${kebab}.md`;
   const dest = path.join(ADR_DIR, filename);

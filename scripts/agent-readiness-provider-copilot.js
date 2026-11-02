@@ -26,7 +26,8 @@ const projectConfiguration = {
   id: 'copilot-configuration',
   evaluate(context) {
     const project = context.project;
-    if (!project) return generic.skip('copilot-configuration', { reason: 'no project was provided' });
+    if (!project)
+      return generic.skip('copilot-configuration', { reason: 'no project was provided' });
 
     const report = copilotInstall.inspect('project', { base: project });
     const detail = {
@@ -35,21 +36,28 @@ const projectConfiguration = {
       statusMeaning: report.statusMeaning,
       counts: report.counts,
       autoLoadedConfirmed: report.autoLoadedConfirmed,
-      missing: report.artifacts.filter(entry => !entry.exists).map(entry => entry.relativePath),
-      foreign: report.artifacts.filter(entry => entry.exists && !entry.managed).map(entry => entry.relativePath),
-      artifacts: report.artifacts.map(entry => ({ id: entry.id, relativePath: entry.relativePath, autoLoaded: entry.autoLoaded, discovery: entry.discovery })),
+      missing: report.artifacts.filter((entry) => !entry.exists).map((entry) => entry.relativePath),
+      foreign: report.artifacts
+        .filter((entry) => entry.exists && !entry.managed)
+        .map((entry) => entry.relativePath),
+      artifacts: report.artifacts.map((entry) => ({
+        id: entry.id,
+        relativePath: entry.relativePath,
+        autoLoaded: entry.autoLoaded,
+        discovery: entry.discovery,
+      })),
     };
 
     if (report.status === 'INSTALLED') {
       return report.autoLoadedConfirmed
         ? generic.pass('copilot-configuration', detail)
         : generic.warn(
-          'copilot-configuration',
-          'COPILOT_CONFIGURATION_NOT_CONFIRMED',
-          'the FAIF Copilot configuration is installed, but the auto-loaded instruction files are empty or incomplete, so Copilot discovery is not confirmed',
-          'agent:copilot',
-          detail,
-        );
+            'copilot-configuration',
+            'COPILOT_CONFIGURATION_NOT_CONFIRMED',
+            'the FAIF Copilot configuration is installed, but the auto-loaded instruction files are empty or incomplete, so Copilot discovery is not confirmed',
+            'agent:copilot',
+            detail,
+          );
     }
     if (report.status === 'NOT_INSTALLED') {
       return generic.fail(
@@ -83,13 +91,17 @@ const projectConfiguration = {
 };
 
 function path_hint(report) {
-  return report.artifacts.map(entry => entry.relativePath).slice(0, 3).join(', ');
+  return report.artifacts
+    .map((entry) => entry.relativePath)
+    .slice(0, 3)
+    .join(', ');
 }
 
 module.exports = generic.createGenericReadinessProvider({
   readinessId: 'copilot-readiness',
   agentId: 'copilot',
-  description: 'GitHub Copilot CLI readiness: a host-owned command is required and the FAIF Copilot configuration must be installed',
+  description:
+    'GitHub Copilot CLI readiness: a host-owned command is required and the FAIF Copilot configuration must be installed',
   notes: [
     'Copilot runs in process mode: configure FAIF_HOST_AGENT_COMMAND or FAIF_COPILOT_COMMAND.',
     'The CLI loader path is detected by the Copilot detector and only reported here.',
@@ -100,8 +112,10 @@ module.exports = generic.createGenericReadinessProvider({
     {
       id: 'copilot-loader',
       evaluate(context) {
-        const loader = context.detection && context.detection.details ? context.detection.details.loader : null;
-        if (!loader || !loader.configured) return generic.skip('copilot-loader', { loader: loader || null });
+        const loader =
+          context.detection && context.detection.details ? context.detection.details.loader : null;
+        if (!loader || !loader.configured)
+          return generic.skip('copilot-loader', { loader: loader || null });
         if (!loader.present) {
           return generic.fail(
             'copilot-loader',
@@ -112,7 +126,10 @@ module.exports = generic.createGenericReadinessProvider({
             { environmentVariable: loader.environmentVariable },
           );
         }
-        return generic.pass('copilot-loader', { environmentVariable: loader.environmentVariable, present: true });
+        return generic.pass('copilot-loader', {
+          environmentVariable: loader.environmentVariable,
+          present: true,
+        });
       },
     },
     projectConfiguration,

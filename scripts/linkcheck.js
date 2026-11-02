@@ -22,16 +22,30 @@
 // Usage: node scripts/linkcheck.js
 // Exit 0 = clean, 1 = broken links found.
 
-const { execFileSync } = require("child_process");
-const fs = require("fs");
-const path = require("path");
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
 
-const root = path.resolve(__dirname, "..");
+const root = path.resolve(__dirname, '..');
 
 const SCAN_DIRS = [
-  ".github", "adapters", "checklists", "commands", "context", "docs",
-  "examples", "policies", "personas", "playbooks", "prompts", "rules",
-  "skills", "snippets", "standards", "templates", "workflows",
+  '.github',
+  'adapters',
+  'checklists',
+  'commands',
+  'context',
+  'docs',
+  'examples',
+  'policies',
+  'personas',
+  'playbooks',
+  'prompts',
+  'rules',
+  'skills',
+  'snippets',
+  'standards',
+  'templates',
+  'workflows',
 ];
 // Root documents, derived from git rather than listed. See the note in
 // mdcheck.js: a hardcoded list is how CONTRIBUTING, CODE_OF_CONDUCT, USAGE and
@@ -39,17 +53,17 @@ const SCAN_DIRS = [
 // The same fallback applies: this gate must work outside a git repository.
 let ROOT_FILES = [];
 try {
-  ROOT_FILES = execFileSync("git", ["ls-files", "-z", "--", "*.md"], {
+  ROOT_FILES = execFileSync('git', ['ls-files', '-z', '--', '*.md'], {
     cwd: root,
-    encoding: "utf8",
+    encoding: 'utf8',
     maxBuffer: 8 << 20,
   })
-    .split("\0")
-    .filter((f) => f && !f.includes("/"));
+    .split('\0')
+    .filter((f) => f && !f.includes('/'));
 } catch {
-  ROOT_FILES = ["README.md", "CHANGELOG.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md"];
+  ROOT_FILES = ['README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md'];
 }
-const SKIP_SUBTREE = path.join("docs", "foundation");
+const SKIP_SUBTREE = path.join('docs', 'foundation');
 
 const EXTERNAL = /^[a-zA-Z][a-zA-Z0-9+.-]*:|^\/\//;
 
@@ -68,7 +82,7 @@ const EXTERNAL = /^[a-zA-Z][a-zA-Z0-9+.-]*:|^\/\//;
 // old code compared neither, which misread every fence after the first.
 function stripFences(raw) {
   const lines = raw.split(/\r?\n/);
-  let fenceChar = "";
+  let fenceChar = '';
   let fenceLen = 0;
   for (let i = 0; i < lines.length; i++) {
     const fm = lines[i].trim().match(/^(`{3,}|~{3,})(.*)$/);
@@ -79,8 +93,8 @@ function stripFences(raw) {
       if (!fenceChar) {
         fenceChar = ch;
         fenceLen = len;
-      } else if (ch === fenceChar && len >= fenceLen && info === "") {
-        fenceChar = "";
+      } else if (ch === fenceChar && len >= fenceLen && info === '') {
+        fenceChar = '';
         fenceLen = 0;
       }
     }
@@ -88,9 +102,9 @@ function stripFences(raw) {
     // one. Leaving a closing ``` in the text changes how many backticks are left
     // over, which re-pairs stripInline below and uncovers the code spans it was
     // meant to hide — a real regression, found by CHANGELOG.md's `[](...)`.
-    if (fenceChar || fm) lines[i] = "";
+    if (fenceChar || fm) lines[i] = '';
   }
-  return lines.join("\n");
+  return lines.join('\n');
 }
 // Inline code spans, blanked per line.
 //
@@ -101,8 +115,8 @@ function stripFences(raw) {
 function stripInline(raw) {
   return raw
     .split(/\r?\n/)
-    .map((line) => line.replace(/`[^`]*`/g, " "))
-    .join("\n");
+    .map((line) => line.replace(/`[^`]*`/g, ' '))
+    .join('\n');
 }
 
 // GitHub-style heading slug: lowercase, punctuation stripped (except - and _),
@@ -111,8 +125,8 @@ function headingSlug(text) {
   return text
     .trim()
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
-    .replace(/ /g, "-");
+    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
+    .replace(/ /g, '-');
 }
 
 // Collect the set of anchors a file exposes: heading slugs (duplicates get
@@ -120,7 +134,7 @@ function headingSlug(text) {
 function collectAnchors(file) {
   const anchors = new Set();
   if (!fs.existsSync(file)) return anchors;
-  const raw = fs.readFileSync(file, "utf8");
+  const raw = fs.readFileSync(file, 'utf8');
   const text = stripFences(raw);
   const counts = {};
   // No fence toggle here: stripFences already blanked every fenced region. A
@@ -154,10 +168,10 @@ function collect() {
       for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
         const p = path.join(dir, e.name);
         if (e.isDirectory()) {
-          if (e.name === "node_modules" || e.name === ".git") continue;
+          if (e.name === 'node_modules' || e.name === '.git') continue;
           if (p.endsWith(SKIP_SUBTREE)) continue;
           walk(p);
-        } else if (e.name.endsWith(".md")) files.push(p);
+        } else if (e.name.endsWith('.md')) files.push(p);
       }
     })(base);
   }
@@ -171,14 +185,14 @@ function collect() {
 function checkTarget(target, file, problems) {
   let t = target.trim();
   if (!t) return;
-  const hash = t.indexOf("#");
+  const hash = t.indexOf('#');
   let fragment = null;
   if (hash >= 0) {
     fragment = t.slice(hash + 1);
     t = t.slice(0, hash);
   }
-  if (!t && !fragment) return;                       // empty
-  if (t && EXTERNAL.test(t)) return;                 // external
+  if (!t && !fragment) return; // empty
+  if (t && EXTERNAL.test(t)) return; // external
   if (t && /^(data|javascript|vbscript|tel|mailto):/i.test(t)) return;
 
   // Resolve the base file: same-directory, then repo root, then anchor-only.
@@ -208,7 +222,7 @@ const files = collect();
 const problems = [];
 
 for (const file of files) {
-  const raw = fs.readFileSync(file, "utf8");
+  const raw = fs.readFileSync(file, 'utf8');
 
   // 1. markdown links — skip code fences and inline code (placeholder examples)
   const linkRe = /!?\[[^\]]*\]\(\s*([^)\s]+)(?:[^)]*)\)/g;
@@ -221,21 +235,21 @@ for (const file of files) {
   const codeText = stripFences(raw);
   while ((m = codeRe.exec(codeText))) {
     const ref = m[1];
-    const layer = ref.split("/")[0];
-    if (!SCAN_DIRS.includes(layer) && layer !== "triggers") continue;
-    if (layer === "docs" && ref.startsWith("docs/foundation")) continue;
+    const layer = ref.split('/')[0];
+    if (!SCAN_DIRS.includes(layer) && layer !== 'triggers') continue;
+    if (layer === 'docs' && ref.startsWith('docs/foundation')) continue;
     if (!fs.existsSync(path.join(root, ref))) {
       problems.push(`${file}: missing inline ref "${ref}"`);
     }
   }
 }
 
-console.log("linkcheck:", files.length, "md files scanned");
+console.log('linkcheck:', files.length, 'md files scanned');
 if (problems.length === 0) {
-  console.log("OK: no broken internal links.");
+  console.log('OK: no broken internal links.');
 } else {
   console.log(`PROBLEMS (${problems.length}):`);
-  problems.slice(0, 80).forEach((x) => console.log(" - " + x));
+  problems.slice(0, 80).forEach((x) => console.log(' - ' + x));
   const extra = problems.length - 80;
   if (extra > 0) console.log(`   … and ${extra} more.`);
 }

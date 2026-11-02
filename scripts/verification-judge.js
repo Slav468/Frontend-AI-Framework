@@ -6,7 +6,9 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'verification-v2.json'), 'utf8'));
+const CONFIG = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'config', 'verification-v2.json'), 'utf8'),
+);
 
 function extractText(data) {
   if (typeof data?.output_text === 'string') return data.output_text;
@@ -20,8 +22,13 @@ function extractText(data) {
 }
 
 function parseJson(text) {
-  const cleaned = String(text || '').replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-  try { return JSON.parse(cleaned); } catch {}
+  const cleaned = String(text || '')
+    .replace(/^```json\s*/i, '')
+    .replace(/```$/i, '')
+    .trim();
+  try {
+    return JSON.parse(cleaned);
+  } catch {}
   const start = cleaned.indexOf('{');
   const end = cleaned.lastIndexOf('}');
   if (start >= 0 && end > start) return JSON.parse(cleaned.slice(start, end + 1));
@@ -30,7 +37,8 @@ function parseJson(text) {
 
 function normalizeJudge(raw) {
   const verdict = ['PASS', 'REWORK', 'INSUFFICIENT_EVIDENCE'].includes(raw?.verdict)
-    ? raw.verdict : 'INSUFFICIENT_EVIDENCE';
+    ? raw.verdict
+    : 'INSUFFICIENT_EVIDENCE';
   const score = Number(raw?.score);
   return {
     verdict,
@@ -66,7 +74,8 @@ Judge whether the implementation satisfies the task, is consistent with the supp
 async function judgeOpenAI(input, options = {}) {
   const apiKey = options.apiKey || process.env.OPENAI_API_KEY;
   if (!apiKey) throw new Error('OPENAI_API_KEY is required for the OpenAI judge');
-  const model = options.model || process.env.FAIF_JUDGE_MODEL || CONFIG.judge.model || 'gpt-5.6-luna';
+  const model =
+    options.model || process.env.FAIF_JUDGE_MODEL || CONFIG.judge.model || 'gpt-5.6-luna';
   const body = {
     model,
     input: buildPrompt(input),

@@ -31,37 +31,37 @@ const path = require('path');
 // adapter, not of the installer that happens to ask.
 
 function homeUnder(...segments) {
-	return path.join(os.homedir(), ...segments);
+  return path.join(os.homedir(), ...segments);
 }
 
 function clineHome() {
-	return homeUnder('.cline');
+  return homeUnder('.cline');
 }
 function claudeHome() {
-	return homeUnder('.claude');
+  return homeUnder('.claude');
 }
 
 function cursorHome() {
-	// Cursor keeps its user data under APPDATA on Windows, not in the home dir.
-	if (os.platform() === 'win32') return path.join(process.env.APPDATA || os.homedir(), 'Cursor');
-	return homeUnder('.cursor');
+  // Cursor keeps its user data under APPDATA on Windows, not in the home dir.
+  if (os.platform() === 'win32') return path.join(process.env.APPDATA || os.homedir(), 'Cursor');
+  return homeUnder('.cursor');
 }
 
 function geminiHome() {
-	return homeUnder('.gemini');
+  return homeUnder('.gemini');
 }
 
 // Codex CLI has no standard home; FAIF uses ~/.agents/codex.
 function codexHome() {
-	return homeUnder('.agents', 'codex');
+  return homeUnder('.agents', 'codex');
 }
 
 function copilotHome() {
-	// GitHub Copilot CLI's confirmed user config directory. Its own settings.json
-	// lives there and is user-owned; FAIF writes only the files it owns. The
-	// override is deliberately FAIF-scoped so tests never touch real ~/.copilot.
-	if (process.env.FAIF_COPILOT_HOME) return path.resolve(process.env.FAIF_COPILOT_HOME);
-	return homeUnder('.copilot');
+  // GitHub Copilot CLI's confirmed user config directory. Its own settings.json
+  // lives there and is user-owned; FAIF writes only the files it owns. The
+  // override is deliberately FAIF-scoped so tests never touch real ~/.copilot.
+  if (process.env.FAIF_COPILOT_HOME) return path.resolve(process.env.FAIF_COPILOT_HOME);
+  return homeUnder('.copilot');
 }
 // ---------------------------------------------- the canonical table
 //
@@ -80,100 +80,100 @@ function copilotHome() {
 //   layers        installer overrides: where a framework layer is placed
 //                 relative to the adapter root
 const ADAPTERS = {
-	cline: {
-		id: 'cline',
-		name: 'Cline',
-		env: 'CLINE_HOME',
-		default: clineHome,
-		adapterRoot: '.cline',
-		runtimeRoot: '.cline/runtime',
-		bootstrap: { file: '00-faif-runtime.md', dir: '.cline/rules' },
-		// Cline reads skills only from ~/.cline/skills (not .cline/skills), so
-		// they are exported globally instead of copied per project.
-		skillsSubdir: null,
-		layers: { policies: 'rules/policies', commands: 'commands' },
-		skipLayersPerProject: ['skills'],
-	},
-	claude: {
-		id: 'claude',
-		name: 'Claude Code',
-		env: 'CLAUDE_HOME',
-		default: claudeHome,
-		adapterRoot: '.claude',
-		runtimeRoot: '.claude/runtime',
-		bootstrap: { file: 'CLAUDE.md', dir: '' },
-		skillsSubdir: null,
-		layers: { policies: 'rules/policies' },
-	},
-	cursor: {
-		id: 'cursor',
-		name: 'Cursor',
-		env: 'CURSOR_HOME',
-		default: cursorHome,
-		adapterRoot: '.cursor',
-		runtimeRoot: '.cursor/runtime',
-		// Cursor auto-loads an .mdc rule and only a rule; adapter-runtime writes
-		// the front-matter block that makes it apply.
-		bootstrap: { file: '00-faif-runtime.mdc', dir: '.cursor/rules' },
-		skillsSubdir: null,
-		layers: { policies: 'rules/policies' },
-		// Cursor discovers skills as <skills-root>/**/<name>/SKILL.md, never as
-		// raw .md files, so copying the canonical skills layer would produce
-		// files no one reads. Skills are exported in the native Agent Skills
-		// format by export-to-cursor.js (project install → <project>/.cursor/skills,
-		// global install → ~/.cursor/skills) — the same "skip the raw layer,
-		// export natively" contract Cline has.
-		skipLayersPerProject: ['skills'],
-	},
-	gemini: {
-		id: 'gemini',
-		name: 'Gemini CLI',
-		env: 'GEMINI_HOME',
-		default: geminiHome,
-		adapterRoot: '.gemini/framework',
-		runtimeRoot: '.gemini/framework/runtime',
-		bootstrap: { file: 'GEMINI.md', dir: '' },
-		skillsSubdir: null,
-		layers: { policies: 'rules/policies' },
-	},
-	codex: {
-		id: 'codex',
-		name: 'Codex CLI',
-		env: 'CODEX_HOME',
-		default: codexHome,
-		adapterRoot: '.agents/framework',
-		runtimeRoot: '.agents/framework/runtime',
-		bootstrap: { file: 'AGENTS.md', dir: '' },
-		skillsSubdir: null,
-		layers: { policies: 'rules/policies' },
-	},
-	copilot: {
-		id: 'copilot',
-		name: 'GitHub Copilot',
-		// Copilot has no FAIF-owned home variable; the user's own Copilot settings
-		// live in the same directory, so the override is deliberately
-		// FAIF-scoped (FAIF_COPILOT_HOME) and is used by tests to avoid touching
-		// the real ~/.copilot.
-		env: 'FAIF_COPILOT_HOME',
-		default: copilotHome,
-		// Copilot's repository-level configuration lives under .github/. The FAIF
-		// bookkeeping root (stamp + runtime payload) is therefore
-		// <project>/.github, and the Copilot-native artifacts are written relative
-		// to the project root — the two are the same directory, so
-		// 'doctor <project>/.github' verifies the install.
-		adapterRoot: '.github',
-		runtimeRoot: '.github/runtime',
-		// A custom agent is selected explicitly (copilot --agent faif), so the
-		// runtime contract lives in .github/agents/faif.agent.md per project and
-		// ~/.copilot/agents/faif.agent.md globally. It is NOT auto-loaded — that
-		// is the agent's purpose, and the auto-loaded surface is the instructions
-		// files the Copilot installer writes (see agent-install-copilot.js).
-		// globalDir exists because a global Copilot install must not write into
-		// the caller's project: the project root and the Copilot home differ.
-		bootstrap: { file: 'agents/faif.agent.md', dir: '.github', globalDir: '' },
-		skillsSubdir: null,
-		layers: {},
-	},
+  cline: {
+    id: 'cline',
+    name: 'Cline',
+    env: 'CLINE_HOME',
+    default: clineHome,
+    adapterRoot: '.cline',
+    runtimeRoot: '.cline/runtime',
+    bootstrap: { file: '00-faif-runtime.md', dir: '.cline/rules' },
+    // Cline reads skills only from ~/.cline/skills (not .cline/skills), so
+    // they are exported globally instead of copied per project.
+    skillsSubdir: null,
+    layers: { policies: 'rules/policies', commands: 'commands' },
+    skipLayersPerProject: ['skills'],
+  },
+  claude: {
+    id: 'claude',
+    name: 'Claude Code',
+    env: 'CLAUDE_HOME',
+    default: claudeHome,
+    adapterRoot: '.claude',
+    runtimeRoot: '.claude/runtime',
+    bootstrap: { file: 'CLAUDE.md', dir: '' },
+    skillsSubdir: null,
+    layers: { policies: 'rules/policies' },
+  },
+  cursor: {
+    id: 'cursor',
+    name: 'Cursor',
+    env: 'CURSOR_HOME',
+    default: cursorHome,
+    adapterRoot: '.cursor',
+    runtimeRoot: '.cursor/runtime',
+    // Cursor auto-loads an .mdc rule and only a rule; adapter-runtime writes
+    // the front-matter block that makes it apply.
+    bootstrap: { file: '00-faif-runtime.mdc', dir: '.cursor/rules' },
+    skillsSubdir: null,
+    layers: { policies: 'rules/policies' },
+    // Cursor discovers skills as <skills-root>/**/<name>/SKILL.md, never as
+    // raw .md files, so copying the canonical skills layer would produce
+    // files no one reads. Skills are exported in the native Agent Skills
+    // format by export-to-cursor.js (project install → <project>/.cursor/skills,
+    // global install → ~/.cursor/skills) — the same "skip the raw layer,
+    // export natively" contract Cline has.
+    skipLayersPerProject: ['skills'],
+  },
+  gemini: {
+    id: 'gemini',
+    name: 'Gemini CLI',
+    env: 'GEMINI_HOME',
+    default: geminiHome,
+    adapterRoot: '.gemini/framework',
+    runtimeRoot: '.gemini/framework/runtime',
+    bootstrap: { file: 'GEMINI.md', dir: '' },
+    skillsSubdir: null,
+    layers: { policies: 'rules/policies' },
+  },
+  codex: {
+    id: 'codex',
+    name: 'Codex CLI',
+    env: 'CODEX_HOME',
+    default: codexHome,
+    adapterRoot: '.agents/framework',
+    runtimeRoot: '.agents/framework/runtime',
+    bootstrap: { file: 'AGENTS.md', dir: '' },
+    skillsSubdir: null,
+    layers: { policies: 'rules/policies' },
+  },
+  copilot: {
+    id: 'copilot',
+    name: 'GitHub Copilot',
+    // Copilot has no FAIF-owned home variable; the user's own Copilot settings
+    // live in the same directory, so the override is deliberately
+    // FAIF-scoped (FAIF_COPILOT_HOME) and is used by tests to avoid touching
+    // the real ~/.copilot.
+    env: 'FAIF_COPILOT_HOME',
+    default: copilotHome,
+    // Copilot's repository-level configuration lives under .github/. The FAIF
+    // bookkeeping root (stamp + runtime payload) is therefore
+    // <project>/.github, and the Copilot-native artifacts are written relative
+    // to the project root — the two are the same directory, so
+    // 'doctor <project>/.github' verifies the install.
+    adapterRoot: '.github',
+    runtimeRoot: '.github/runtime',
+    // A custom agent is selected explicitly (copilot --agent faif), so the
+    // runtime contract lives in .github/agents/faif.agent.md per project and
+    // ~/.copilot/agents/faif.agent.md globally. It is NOT auto-loaded — that
+    // is the agent's purpose, and the auto-loaded surface is the instructions
+    // files the Copilot installer writes (see agent-install-copilot.js).
+    // globalDir exists because a global Copilot install must not write into
+    // the caller's project: the project root and the Copilot home differ.
+    bootstrap: { file: 'agents/faif.agent.md', dir: '.github', globalDir: '' },
+    skillsSubdir: null,
+    layers: {},
+  },
 };
 
 const ADAPTER_IDS = Object.keys(ADAPTERS);
@@ -185,39 +185,39 @@ const ADAPTER_IDS = Object.keys(ADAPTERS);
 // agent-paths.AGENTS: home/root resolution input, including the legacy
 // 'default' function each entry exposes.
 function agentsView() {
-	const out = {};
-	for (const id of ADAPTER_IDS) {
-		const a = ADAPTERS[id];
-		out[id] = {
-			name: a.name,
-			env: a.env,
-			default: a.default,
-			adapterRoot: a.adapterRoot,
-			skillsSubdir: a.skillsSubdir,
-		};
-	}
-	return out;
+  const out = {};
+  for (const id of ADAPTER_IDS) {
+    const a = ADAPTERS[id];
+    out[id] = {
+      name: a.name,
+      env: a.env,
+      default: a.default,
+      adapterRoot: a.adapterRoot,
+      skillsSubdir: a.skillsSubdir,
+    };
+  }
+  return out;
 }
 
 // adapter-runtime.SPECS: the agent-native bootstrap artifact.
 function specsView() {
-	const out = {};
-	for (const id of ADAPTER_IDS) out[id] = { ...ADAPTERS[id].bootstrap };
-	return out;
+  const out = {};
+  for (const id of ADAPTER_IDS) out[id] = { ...ADAPTERS[id].bootstrap };
+  return out;
 }
 
 // adapter-runtime.DEFAULT_ROOTS: where the runtime bootstrap is written.
 function defaultRootsView() {
-	const out = {};
-	for (const id of ADAPTER_IDS) out[id] = ADAPTERS[id].runtimeRoot;
-	return out;
+  const out = {};
+  for (const id of ADAPTER_IDS) out[id] = ADAPTERS[id].runtimeRoot;
+  return out;
 }
 
 // adapter-runtime.LABELS: display label per adapter.
 function labelsView() {
-	const out = {};
-	for (const id of ADAPTER_IDS) out[id] = ADAPTERS[id].name;
-	return out;
+  const out = {};
+  for (const id of ADAPTER_IDS) out[id] = ADAPTERS[id].name;
+  return out;
 }
 
 // doctor.ADAPTER_ROOTS: the FIRST SEGMENT of each adapter root, used to find
@@ -225,57 +225,57 @@ function labelsView() {
 // '.agents/framework' contributes '.agents'. Derived, so a new adapter needs
 // no edit in doctor.js.
 function adapterRootsView() {
-	const out = [];
-	for (const id of ADAPTER_IDS) {
-		const first = ADAPTERS[id].adapterRoot.split('/')[0];
-		if (first && !out.includes(first)) out.push(first);
-	}
-	return out;
+  const out = [];
+  for (const id of ADAPTER_IDS) {
+    const first = ADAPTERS[id].adapterRoot.split('/')[0];
+    if (first && !out.includes(first)) out.push(first);
+  }
+  return out;
 }
 
 // E2E ADAPTER_SPECS: the name/env/adapterRoot triple.
 function e2eSpecsView() {
-	const out = {};
-	for (const id of ADAPTER_IDS) {
-		out[id] = {
-			name: ADAPTERS[id].name,
-			env: ADAPTERS[id].env,
-			adapterRoot: ADAPTERS[id].adapterRoot,
-		};
-	}
-	return out;
+  const out = {};
+  for (const id of ADAPTER_IDS) {
+    out[id] = {
+      name: ADAPTERS[id].name,
+      env: ADAPTERS[id].env,
+      adapterRoot: ADAPTERS[id].adapterRoot,
+    };
+  }
+  return out;
 }
 
 // Installer layer overrides, per adapter.
 function layersView(id) {
-	const a = ADAPTERS[id];
-	return a ? { ...a.layers } : {};
+  const a = ADAPTERS[id];
+  return a ? { ...a.layers } : {};
 }
 
 function skipLayersPerProject(id) {
-	const a = ADAPTERS[id];
-	return a && Array.isArray(a.skipLayersPerProject) ? [...a.skipLayersPerProject] : [];
+  const a = ADAPTERS[id];
+  return a && Array.isArray(a.skipLayersPerProject) ? [...a.skipLayersPerProject] : [];
 }
 
 function isAdapter(id) {
-	return Object.prototype.hasOwnProperty.call(ADAPTERS, id);
+  return Object.prototype.hasOwnProperty.call(ADAPTERS, id);
 }
 
 function get(id) {
-	return ADAPTERS[id] || null;
+  return ADAPTERS[id] || null;
 }
 
 module.exports = {
-	ADAPTERS,
-	ADAPTER_IDS,
-	isAdapter,
-	get,
-	agentsView,
-	specsView,
-	defaultRootsView,
-	labelsView,
-	adapterRootsView,
-	e2eSpecsView,
-	layersView,
-	skipLayersPerProject,
+  ADAPTERS,
+  ADAPTER_IDS,
+  isAdapter,
+  get,
+  agentsView,
+  specsView,
+  defaultRootsView,
+  labelsView,
+  adapterRootsView,
+  e2eSpecsView,
+  layersView,
+  skipLayersPerProject,
 };

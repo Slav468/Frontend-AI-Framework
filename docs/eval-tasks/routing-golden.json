@@ -1,122 +1,122 @@
 [
-  {
-    "id": 1,
-    "lang": "RU",
-    "task": "Поменяйте цвет кнопки на красный",
-    "expect": {
-      "primary": "scss",
-      "triggersInclude": ["stil", "vostroyk", "knopka"],
-      "skillsInclude": ["ui/frontend-design", "ui/design-system-component"],
-      "skillsExclude": [],
-      "maxTokens": 4500
-    }
-  },
-  {
-    "id": 2,
-    "lang": "RU",
-    "task": "Сделайте карточку товара с image при hover",
-    "expect": {
-      "primary": "ui",
-      "triggersInclude": ["karotchka", "adaptiv", "shrift"],
-      "skillsInclude": ["ui/interaction-states", "ui/loading-states"],
-      "skillsExclude": ["react/create-component"],
-      "maxTokens": 5000
-    }
-  },
-  {
-    "id": 3,
-    "lang": "RU",
-    "task": "Напишите хук для валидации формы",
-    "expect": {
-      "primary": "react",
-      "triggersInclude": ["hook", "sostoyanie", "re-render"],
-      "skillsInclude": ["react/create-custom-hook", "react/tsx-jsx-editing"],
-      "skillsExclude": ["forms/validation"],
-      "maxTokens": 5500
-    }
-  },
-  {
-    "id": 4,
-    "lang": "RU",
-    "task": "Нужно исправить ошибку в форме и проверить результат",
-    "expect": {
-      "primary": "forms",
-      "triggersInclude": ["formy", "validatsiya", "input"],
-      "skillsInclude": ["forms/validation", "forms/patterns"],
-      "skillsExclude": [],
-      "maxTokens": 4800
-    }
-  },
-  {
-    "id": 5,
-    "lang": "RU",
-    "task": "Нужно сделать задачу и проверить результат",
-    "expect": {
-      "primary": "",
-      "triggersInclude": [],
-      "skillsInclude": [],
-      "skillsExclude": [],
-      "maxTokens": 4500
-    }
-  },
-  {
-    "id": 6,
-    "lang": "EN",
-    "task": "Change button color to red",
-    "expect": {
-      "primary": "scss",
-      "triggersInclude": ["stil", "vostroyk", "knopka"],
-      "skillsInclude": ["ui/frontend-design", "ui/design-system-component"],
-      "skillsExclude": [],
-      "maxTokens": 4500
-    }
-  },
-  {
-    "id": 7,
-    "lang": "EN",
-    "task": "Create a product card with image on hover",
-    "expect": {
-      "primary": "ui",
-      "triggersInclude": ["card", "adapt", "font"],
-      "skillsInclude": ["ui/interaction-states", "ui/loading-states"],
-      "skillsExclude": ["react/create-component"],
-      "maxTokens": 5000
-    }
-  },
-  {
-    "id": 8,
-    "lang": "EN",
-    "task": "Write a hook for form validation",
-    "expect": {
-      "primary": "react",
-      "triggersInclude": ["hook", "state", "re-render"],
-      "skillsInclude": ["react/create-custom-hook", "react/tsx-jsx-editing"],
-      "skillsExclude": ["forms/validation"],
-      "maxTokens": 5500
-    }
-  },
-  {
-    "id": 9,
-    "lang": "EN",
-    "task": "Fix form error and check result",
-    "expect": {
-      "primary": "forms",
-      "triggersInclude": ["forms", "validation", "input"],
-      "skillsInclude": ["forms/validation", "forms/patterns"],
-      "skillsExclude": [],
-      "maxTokens": 4800
-    }
-  },
-  {
-    "id": 10,
-    "lang": "EN",
-    "task": "Need to do task and check result",
-    "expect": {
-      "primary": "",
-      "triggersInclude": [],
-      "skillsInclude": [],
-      "skillsExclude": [],
-      "maxTokens": 4500
-    }
-  }
+	{
+		"id": 1,
+		"lang": "RU",
+		"task": "Поменяйте цвет кнопки на красный",
+		"expect": {
+			"primary": "scss",
+			"triggersInclude": ["stil", "vostroyk", "knopka"],
+			"skillsInclude": ["ui/frontend-design", "ui/design-system-component"],
+			"skillsExclude": [],
+			"maxTokens": 4500
+		}
+	},
+	{
+		"id": 2,
+		"lang": "RU",
+		"task": "Сделайте карточку товара с image при hover",
+		"expect": {
+			"primary": "ui",
+			"triggersInclude": ["karotchka", "adaptiv", "shrift"],
+			"skillsInclude": ["ui/interaction-states", "ui/loading-states"],
+			"skillsExclude": ["react/create-component"],
+			"maxTokens": 5000
+		}
+	},
+	{
+		"id": 3,
+		"lang": "RU",
+		"task": "Напишите хук для валидации формы",
+		"expect": {
+			"primary": "react",
+			"triggersInclude": ["hook", "sostoyanie", "re-render"],
+			"skillsInclude": ["react/create-custom-hook", "react/tsx-jsx-editing"],
+			"skillsExclude": ["forms/validation"],
+			"maxTokens": 5500
+		}
+	},
+	{
+		"id": 4,
+		"lang": "RU",
+		"task": "Нужно исправить ошибку в форме и проверить результат",
+		"expect": {
+			"primary": "forms",
+			"triggersInclude": ["formy", "validatsiya", "input"],
+			"skillsInclude": ["forms/validation", "forms/patterns"],
+			"skillsExclude": [],
+			"maxTokens": 4800
+		}
+	},
+	{
+		"id": 5,
+		"lang": "RU",
+		"task": "Нужно сделать задачу и проверить результат",
+		"expect": {
+			"primary": "",
+			"triggersInclude": [],
+			"skillsInclude": [],
+			"skillsExclude": [],
+			"maxTokens": 4500
+		}
+	},
+	{
+		"id": 6,
+		"lang": "EN",
+		"task": "Change button color to red",
+		"expect": {
+			"primary": "scss",
+			"triggersInclude": ["stil", "vostroyk", "knopka"],
+			"skillsInclude": ["ui/frontend-design", "ui/design-system-component"],
+			"skillsExclude": [],
+			"maxTokens": 4500
+		}
+	},
+	{
+		"id": 7,
+		"lang": "EN",
+		"task": "Create a product card with image on hover",
+		"expect": {
+			"primary": "ui",
+			"triggersInclude": ["card", "adapt", "font"],
+			"skillsInclude": ["ui/interaction-states", "ui/loading-states"],
+			"skillsExclude": ["react/create-component"],
+			"maxTokens": 5000
+		}
+	},
+	{
+		"id": 8,
+		"lang": "EN",
+		"task": "Write a hook for form validation",
+		"expect": {
+			"primary": "react",
+			"triggersInclude": ["hook", "state", "re-render"],
+			"skillsInclude": ["react/create-custom-hook", "react/tsx-jsx-editing"],
+			"skillsExclude": ["forms/validation"],
+			"maxTokens": 5500
+		}
+	},
+	{
+		"id": 9,
+		"lang": "EN",
+		"task": "Fix form error and check result",
+		"expect": {
+			"primary": "forms",
+			"triggersInclude": ["forms", "validation", "input"],
+			"skillsInclude": ["forms/validation", "forms/patterns"],
+			"skillsExclude": [],
+			"maxTokens": 4800
+		}
+	},
+	{
+		"id": 10,
+		"lang": "EN",
+		"task": "Need to do task and check result",
+		"expect": {
+			"primary": "",
+			"triggersInclude": [],
+			"skillsInclude": [],
+			"skillsExclude": [],
+			"maxTokens": 4500
+		}
+	}
 ]

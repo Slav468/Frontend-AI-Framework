@@ -1,8 +1,8 @@
 name: performance
 match:
   paths:
-    - "**/*.tsx"
-    - "**/*.{ts,js}"
+    - '**/*.tsx'
+    - '**/*.{ts,js}'
   keywords:
     - 'оптимизац'
     - 'производительн'

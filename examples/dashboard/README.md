@@ -10,7 +10,7 @@ project's actual stack from `context/stack.md`.
 ## Files (read in order)
 
 | File | Layer | What it demonstrates |
-|---|---|---|
+| --- | --- | --- |
 | [`schema.ts`](./schema.ts) | contract | zod schemas + inferred types; one `status` enum source |
 | [`api/orders-service.ts`](./api/orders-service.ts) | service | typed service, error taxonomy, timeout+cancellation wiring |
 | [`hooks/use-orders.ts`](./hooks/use-orders.ts) | data | derived query key from a domain constant, staleTime decision |

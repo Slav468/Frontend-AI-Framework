@@ -11,11 +11,17 @@ function selectionError(code, message) {
 }
 
 function strings(value) {
-  return [...new Set((Array.isArray(value) ? value : []).filter(item => typeof item === 'string' && item.length > 0))];
+  return [
+    ...new Set(
+      (Array.isArray(value) ? value : []).filter(
+        (item) => typeof item === 'string' && item.length > 0,
+      ),
+    ),
+  ];
 }
 
 function firstString(...values) {
-  return values.find(value => typeof value === 'string' && value.length > 0) || null;
+  return values.find((value) => typeof value === 'string' && value.length > 0) || null;
 }
 
 function supportedContractVersion(version) {
@@ -74,7 +80,9 @@ function createDescriptor(agent, registry = {}) {
     configuration: {
       globalConfigId: metadata.globalConfigId || configuration.globalConfigId || null,
       projectConfigId: metadata.projectConfigId || configuration.projectConfigId || null,
-      precedence: strings(configuration.precedence).length ? strings(configuration.precedence) : ['project', 'global'],
+      precedence: strings(configuration.precedence).length
+        ? strings(configuration.precedence)
+        : ['project', 'global'],
     },
     installation: {
       installerId: metadata.installerId || installation.installerId || null,
@@ -102,17 +110,28 @@ function validateDescriptor(descriptor) {
   const requiredArray = (value, problem) => {
     if (!Array.isArray(value)) problems.push(problem);
   };
-  if (!supportedContractVersion(descriptor?.contractVersion)) problems.push('UNSUPPORTED_CONTRACT_VERSION');
+  if (!supportedContractVersion(descriptor?.contractVersion))
+    problems.push('UNSUPPORTED_CONTRACT_VERSION');
   requiredString(descriptor?.identity?.id, 'IDENTITY_ID_REQUIRED');
-  for (const field of ['name', 'provider', 'kind']) requiredString(descriptor?.identity?.[field], `IDENTITY_${field.toUpperCase()}_REQUIRED`);
+  for (const field of ['name', 'provider', 'kind'])
+    requiredString(descriptor?.identity?.[field], `IDENTITY_${field.toUpperCase()}_REQUIRED`);
   requiredValue(descriptor?.identity?.version, 'IDENTITY_VERSION_REQUIRED', problems);
-  for (const field of ['actions', 'interactionModes', 'tools', 'configurationFeatures']) requiredArray(descriptor?.capabilities?.[field], `CAPABILITIES_${field.toUpperCase()}_REQUIRED`);
+  for (const field of ['actions', 'interactionModes', 'tools', 'configurationFeatures'])
+    requiredArray(
+      descriptor?.capabilities?.[field],
+      `CAPABILITIES_${field.toUpperCase()}_REQUIRED`,
+    );
   requiredString(descriptor?.detection?.detectorId, 'DETECTION_DETECTOR_ID_REQUIRED');
-  requiredArray(descriptor?.detection?.installationScopes, 'DETECTION_INSTALLATION_SCOPES_REQUIRED');
-  for (const field of ['adapterId', 'cwdPolicy', 'timeoutPolicy']) requiredString(descriptor?.execution?.[field], `EXECUTION_${field.toUpperCase()}_REQUIRED`);
+  requiredArray(
+    descriptor?.detection?.installationScopes,
+    'DETECTION_INSTALLATION_SCOPES_REQUIRED',
+  );
+  for (const field of ['adapterId', 'cwdPolicy', 'timeoutPolicy'])
+    requiredString(descriptor?.execution?.[field], `EXECUTION_${field.toUpperCase()}_REQUIRED`);
   requiredArray(descriptor?.configuration?.precedence, 'CONFIGURATION_PRECEDENCE_REQUIRED');
   requiredArray(descriptor?.installation?.scopes, 'INSTALLATION_SCOPES_REQUIRED');
-  for (const field of ['preflightId', 'readinessId', 'doctorId']) requiredString(descriptor?.health?.[field], `HEALTH_${field.toUpperCase()}_REQUIRED`);
+  for (const field of ['preflightId', 'readinessId', 'doctorId'])
+    requiredString(descriptor?.health?.[field], `HEALTH_${field.toUpperCase()}_REQUIRED`);
   return { contractVersion: CONTRACT_VERSION, status: problems.length ? 'FAIL' : 'PASS', problems };
 }
 
@@ -120,12 +139,14 @@ function projectRegistry(registry) {
   return {
     contractVersion: CONTRACT_VERSION,
     registryVersion: registry?.version || registry?.schemaVersion || 1,
-    agents: (registry?.agents || []).map(agent => createDescriptor(agent, registry)),
+    agents: (registry?.agents || []).map((agent) => createDescriptor(agent, registry)),
   };
 }
 
 function projectDescriptor(registry, agentId) {
-  const descriptor = projectRegistry(registry).agents.find(agent => agent.identity.id === agentId);
+  const descriptor = projectRegistry(registry).agents.find(
+    (agent) => agent.identity.id === agentId,
+  );
   if (!descriptor) throw selectionError('AGENT_UNKNOWN', `unknown agent: ${agentId}`);
   return descriptor;
 }
@@ -142,8 +163,11 @@ function detectAgent(agentId, options = {}) {
   const project = options.project || process.cwd();
   const registry = options.registry || require('./agent-registry').build(project, []);
   const descriptor = projectDescriptor(registry, agentId);
-  const agent = (registry.agents || []).find(entry => entry.id === agentId) || null;
-  const deps = typeof options.detector === 'function' ? { ...(options.deps || {}), executableProbe: options.detector } : (options.deps || {});
+  const agent = (registry.agents || []).find((entry) => entry.id === agentId) || null;
+  const deps =
+    typeof options.detector === 'function'
+      ? { ...(options.deps || {}), executableProbe: options.detector }
+      : options.deps || {};
   const detection = require('./agent-detection').detectDescriptor(descriptor, {
     project,
     commandConfigured: Boolean(agent && agent.commandConfigured),
@@ -158,7 +182,12 @@ function detectAgent(agentId, options = {}) {
     installed: detection.installed,
     commandConfigured: detection.commandConfigured,
     available: detection.available,
-    status: detection.status === 'AVAILABLE' ? (detection.installed ? 'AVAILABLE' : 'COMMAND_CONFIGURED') : 'NOT_DETECTED',
+    status:
+      detection.status === 'AVAILABLE'
+        ? detection.installed
+          ? 'AVAILABLE'
+          : 'COMMAND_CONFIGURED'
+        : 'NOT_DETECTED',
     detection,
   };
 }

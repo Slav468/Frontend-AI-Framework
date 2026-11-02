@@ -120,7 +120,7 @@ an ordinary frontend task.
 ## 4. Layer classification
 
 | Layer | Primary responsibility | Runtime criticality | Current disposition |
-|---|---|---:|---|
+| --- | --- | ---: | --- |
 | Repository Intelligence | Detect framework, language, tooling, architecture and conventions | High | **Keep** |
 | Task Router | Classify task and select bounded triggers/persona/skills | High | **Keep** |
 | Context Engine | Produce explainable, bounded context | High | **Keep** |
@@ -443,7 +443,7 @@ If yes, define what decision the evidence enables. Do not add telemetry or evide
 ## 15. Keep / Simplify / Move / Remove matrix
 
 | Area | Action | Rationale |
-|---|---|---|
+| --- | --- | --- |
 | Repository Intelligence | **Keep** | Core input to deterministic routing |
 | Task Router | **Keep** | Central context-selection mechanism |
 | Context Engine | **Keep** | Core value proposition; explainable selection |

@@ -63,14 +63,14 @@ match:
     - 'материалы'
     - 'источник'
     - 'источники'
-    - "context"
-    - "understand the project"
-    - "documentation"
-    - "onboarding"
-    - "scan the repo"
-    - "what is this project"
-    - "clarify"
-    - "requirements"
+    - 'context'
+    - 'understand the project'
+    - 'documentation'
+    - 'onboarding'
+    - 'scan the repo'
+    - 'what is this project'
+    - 'clarify'
+    - 'requirements'
 include:
   policies:
     - context/context-truthfulness

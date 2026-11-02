@@ -17,11 +17,11 @@
 // It is data, not prose, so it can be checked: every id a check can emit must
 // have an entry, and every policy path must exist.
 
-const fs = require("fs");
-const path = require("path");
+const fs = require('fs');
+const path = require('path');
 
-const ROOT = path.resolve(__dirname, "..");
-const REGISTRY_REL = path.join("config", "audit-rules-v1.json");
+const ROOT = path.resolve(__dirname, '..');
+const REGISTRY_REL = path.join('config', 'audit-rules-v1.json');
 
 let cached = null;
 
@@ -31,9 +31,9 @@ function load() {
   cached = { file: file, rules: {}, errors: [] };
   let parsed;
   try {
-    parsed = JSON.parse(fs.readFileSync(file, "utf8"));
+    parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch (err) {
-    cached.errors.push("cannot read " + REGISTRY_REL + ": " + err.message);
+    cached.errors.push('cannot read ' + REGISTRY_REL + ': ' + err.message);
     return cached;
   }
   for (const [id, entry] of Object.entries(parsed.rules || {})) {
@@ -64,12 +64,12 @@ function annotate(finding) {
   const hit = policyFor(finding.rule);
   if (!hit) {
     finding.policy = null;
-    finding.policyNote = "no canonical policy is registered for this rule id";
+    finding.policyNote = 'no canonical policy is registered for this rule id';
     return finding;
   }
   finding.policy = hit.policy;
   finding.policyTitle = hit.title;
-  if (hit.exists === false) finding.policyNote = "registered policy file is missing: " + hit.policy;
+  if (hit.exists === false) finding.policyNote = 'registered policy file is missing: ' + hit.policy;
   return finding;
 }
 
@@ -99,20 +99,29 @@ function policyFilesFor(ruleIds) {
 function audit() {
   const { rules, errors } = load();
   const findings = [];
-  for (const err of errors) findings.push({ severity: "ERROR", rule: "POLICY_INDEX_UNREADABLE", reason: err });
+  for (const err of errors)
+    findings.push({ severity: 'ERROR', rule: 'POLICY_INDEX_UNREADABLE', reason: err });
   for (const [id, entry] of Object.entries(rules)) {
     if (!entry.policy) {
-      findings.push({ severity: "ERROR", rule: "POLICY_NO_DOCUMENT", reason: id + " has no policy path" });
+      findings.push({
+        severity: 'ERROR',
+        rule: 'POLICY_NO_DOCUMENT',
+        reason: id + ' has no policy path',
+      });
       continue;
     }
     if (entry.exists === false) {
-      findings.push({ severity: "ERROR", rule: "POLICY_FILE_MISSING", reason: id + " -> " + entry.policy });
+      findings.push({
+        severity: 'ERROR',
+        rule: 'POLICY_FILE_MISSING',
+        reason: id + ' -> ' + entry.policy,
+      });
     }
   }
   return {
     schemaVersion: 1,
-    engine: "policy-index-v1",
-    registry: REGISTRY_REL.replace(/\\/g, "/"),
+    engine: 'policy-index-v1',
+    registry: REGISTRY_REL.replace(/\\/g, '/'),
     ruleCount: Object.keys(rules).length,
     findings: findings,
   };
@@ -132,17 +141,26 @@ function audit() {
 // "majority" and "minority", and a context engine that pulls the version policy
 // for a majority bug is a context engine nobody trusts.
 const TASK_SIGNALS = [
-  { re: /\b(secrets?|credentials?|passwords?|tokens?|api[ -]?keys?|private key|leaks?|redact|exfiltrat)/i, rules: ["PRIVATE_KEY", "AWS_ACCESS_KEY", "GENERIC_SECRET_ASSIGNMENT"] },
-  { re: /\b(shell|spawn|exec|execute|command line|injection|child_process|subprocess)\b/i, rules: ["SHELL_TRUE_REVIEW"] },
-  { re: /\b(versions?|outdated|dependencies|dependency|upgrade|downgrade|bump|major|minor|patch|semver|react 19|next\.js 15)\b/i, rules: ["react-next", "declared-vs-resolved"] },
+  {
+    re: /\b(secrets?|credentials?|passwords?|tokens?|api[ -]?keys?|private key|leaks?|redact|exfiltrat)/i,
+    rules: ['PRIVATE_KEY', 'AWS_ACCESS_KEY', 'GENERIC_SECRET_ASSIGNMENT'],
+  },
+  {
+    re: /\b(shell|spawn|exec|execute|command line|injection|child_process|subprocess)\b/i,
+    rules: ['SHELL_TRUE_REVIEW'],
+  },
+  {
+    re: /\b(versions?|outdated|dependencies|dependency|upgrade|downgrade|bump|major|minor|patch|semver|react 19|next\.js 15)\b/i,
+    rules: ['react-next', 'declared-vs-resolved'],
+  },
 ];
 
 function policiesForTask(task) {
-  const text = String(task || "");
+  const text = String(task || '');
   // Always the same shape, so a caller can read `.files` without guarding.
   const ids = [];
   for (const signal of TASK_SIGNALS) {
-    if (text === "" || !signal.re.test(text)) continue;
+    if (text === '' || !signal.re.test(text)) continue;
     for (const id of signal.rules) if (ids.includes(id) === false) ids.push(id);
   }
   return { ruleIds: ids, files: policyFilesFor(ids) };
