@@ -4,6 +4,17 @@
 
 ### Added
 
+- `docs/README.md` — an entry point for the eighty-plus documents in `docs/`:
+  start-here table, contracts and architecture, platform and release, authoring
+  conventions, the subdirectory map, and the naming rule that separates current
+  guidance from historical snapshots. `docs/` had no index at all, so nothing
+  told a reader whether a given file was a live contract or a v2.12 phase report.
+- `scripts/health.js` — `release-drift` check: `package.json` must not be older
+  than the newest `vX.Y.Z` tag. `version-drift` only proves that the sources
+  agree with _each other_, so a `package.json` replaced by an older copy keeps it
+  green — which is exactly how the repository came to claim 1.3.0 next to the
+  v1.7.2 tag. `scripts/test/modules/health.test.js` covers behind/equal/ahead/no
+  tag, and pins numeric ordering (`1.10.0` is newer than `1.9.0`).
 - `scripts/evals-ci.js` — CI-gate over the eval reports: validates the catalog
   (`evals-check.js`), enforces result freshness and verified provenance
   (`evals-staleness.js --strict`), and fails when a verified score falls below
@@ -21,6 +32,11 @@
 
 ### Changed
 
+- `README.md` / `CONTRIBUTING.md` — the quick start claimed "no dependency to
+  install" and ran `npm install  # no dependencies`, while `npm run validate`
+  shells out to the root `devDependencies` (markdownlint, ESLint, Stylelint,
+  Prettier). Installing FAIF still needs nothing; the docs now say so, and put
+  `npm ci` first only for readers who run the repository's own gates.
 - `.github/workflows/validate.yml` — the standalone "Evals staleness gate" step
   is replaced by "Evals CI gate" (`npm run evals:ci`). Staleness is the first
   sub-gate of `evals:ci`, so both steps no longer spawn the same subprocess.
@@ -30,6 +46,34 @@
 
 ### Fixed
 
+- `package.json` — a rewrite (`cb90768`) put back a 1.3.0-era copy of the file and
+  silently dropped 80 script definitions: the documented surface survived in
+  README/USAGE/adapters, the scripts did not, so `npm run repo-intel`,
+  `resolve:versions`, `regression`, `test:e2e:real-agent` and friends failed with
+  "Missing script". The 19 aliases whose target scripts still exist are restored,
+  `faif` points at `scripts/faif-cli.js` instead of the missing `.bin/faif.js`,
+  and the `bin` entry puts the CLI on PATH after `npm link` as the docs promise.
+- `package.json` / `MANIFEST.json` / `README.md` / `USAGE.md` / `USAGE.en.md` —
+  the whole version surface read 1.3.0 while the newest release tag was v1.7.2 and
+  the changelog carried an unreleased 1.8.0: every source agreed with the wrong
+  number, which is why `health` stayed green. Restored to 1.7.2; 1.8.0 stays
+  unreleased.
+- `CONTRIBUTING.md` / `docs/AUTHORING.md` — `npm run validate` was described as
+  "the full validator chain, incl. the script style gate" (it runs neither
+  `stylecheck` nor `linkcheck`; the release gate `validate:fast` does), and the
+  hook activation pointed at `.husky/`, which holds no hook at all — the hook
+  lives in `.githooks/`. Both statements now match the code.
+- `README.md` / `USAGE.md` / `USAGE.en.md` / `docs/COPILOT-INSTALLATION.md` — the
+  real-agent harness was described as "green against a simulated agent" and as
+  reporting `SKIP`. `npm run test:e2e:real-agent` requires
+  `FAIF_HOST_AGENT_COMMAND` and exits `REAL_AGENT_UNAVAILABLE` without one; it
+  has no SKIP path. The simulated full lifecycle is the `npm test` run (ERA 9/10).
+- `adapters/*/README.md` — the verification step named `verify:json` and
+  `verify:judge`, which are no longer in `package.json`; it now uses the canonical
+  `npm run agent:verify -- --json` and `npm run agent:judge`.
+- `docs/foundation/README.md` — the v0.1 foundation set still presented itself as
+  the current documentation and described a `library/` layout that no longer
+  exists. It is now labelled as the archive it is, pointing at `docs/README.md`.
 - `npm run evals:run -- EVAL-01` did not start a run. `evals:run` chained the
   pruner behind the harness with `&&`, and npm appends user arguments to the
   **end** of a command string — so `EVAL-01` reached the pruner and the
