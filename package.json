@@ -30,7 +30,6 @@
     "security:review-preflight": "node scripts/security-review-preflight.js",
     "test": "node scripts/test/run-tests.js",
     "test:e2e:real-agent": "node scripts/test/e2e-real-agent.js",
-    "validate:examples": "node scripts/validate-parallel.js --examples",
     "test:examples": "node examples/run-ci.js",
     "type-check:examples": "npm run type-check --prefix examples",
     "integration": "node scripts/integration-suite.js",
@@ -108,8 +107,6 @@
     "replay": "node scripts/replay.js",
     "repro": "node scripts/reproducibility.js",
     "report": "node scripts/execution-report.js",
-    "count": "node scripts/count.js",
-    "count:json": "node scripts/count.js --json",
     "layer:audit": "node scripts/layer-audit.js",
     "architecture:audit": "node scripts/architecture-audit.js",
     "resources:check": "node scripts/resource-limits.js",
@@ -122,15 +119,6 @@
   },
   "engines": {
     "node": ">=22.13.0"
-  },
-  "lint-staged": {
-    "*.{js,jsx,ts,tsx}": [
-      "prettier --write",
-      "eslint --fix"
-    ],
-    "*.{json,md}": [
-      "prettier --write"
-    ]
   },
   "devDependencies": {
     "eslint": "^10.14.0",
