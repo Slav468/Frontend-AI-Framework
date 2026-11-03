@@ -11,6 +11,11 @@
 //   3. tag drift — a "vX.Y.Z" release tag pointing at HEAD must match
 //      package.json (catches a manual tag that skipped release.js; skipped
 //      when HEAD carries no release tag or the root is not a git repo);
+//   3b. release drift — package.json must not be older than the newest
+//      "vX.Y.Z" tag. A package.json overwritten by an older copy (the
+//      1.3.0-instead-of-1.7.2 regression) keeps every source in agreement
+//      with the wrong number, so check 2 passes; this check compares against
+//      the tags instead (skipped when there are no tags);
 //   4. manifest/readme sync — runs count.js --check (skipped with --quick
 //      or when count.js is absent, e.g. in test fixtures);
 //   5. tracked artifacts — no gitignore'd build artifacts (e.g.
@@ -144,6 +149,42 @@ function checkTagDrift() {
   );
 }
 
+// --- 3b. release drift -----------------------------------------------------
+// Check 3 only fires when HEAD itself carries a release tag, which leaves the
+// window between releases uncovered: a package.json replaced by an older copy
+// keeps every source *in agreement* with the wrong number, so check 2 passes
+// while the repository claims a version it released past long ago (1.3.0 next
+// to the v1.7.2 tag). The newest tag is the floor — package.json may equal it,
+// or sit below an `## X.Y.Z (unreleased)` section, but never behind it.
+// Skipped when git metadata or tags are unavailable.
+function checkReleaseDrift() {
+  const pkgPath = path.join(root, 'package.json');
+  if (!fs.existsSync(pkgPath)) return notes.push('no package.json — release drift check skipped');
+  const pkgVersion = JSON.parse(fs.readFileSync(pkgPath, 'utf8')).version;
+  const r = spawnSync('git', ['tag', '--list', 'v*'], { cwd: root, encoding: 'utf8' });
+  if (r.status !== 0) return notes.push('no git metadata — release drift check skipped');
+  const tags = r.stdout
+    .split(/\r?\n/)
+    .map((t) => t.trim())
+    .filter((t) => /^v\d+\.\d+\.\d+$/.test(t))
+    .map((t) => t.slice(1));
+  if (!tags.length) return notes.push('no vX.Y.Z tags — release drift check skipped');
+  const cmp = (a, b) => {
+    const pa = a.split('.').map(Number);
+    const pb = b.split('.').map(Number);
+    return pa[0] - pb[0] || pa[1] - pb[1] || pa[2] - pb[2];
+  };
+  const newest = tags.sort(cmp).pop();
+  const ok = cmp(pkgVersion, newest) >= 0;
+  report(
+    'release-drift',
+    ok,
+    ok
+      ? `package.json (${pkgVersion}) is at or ahead of the newest release tag (v${newest})`
+      : `package.json (${pkgVersion}) is behind the newest release tag (v${newest}) — an older package.json replaced the current one`,
+  );
+}
+
 // --- 4. manifest/readme sync (delegates to count.js --check) --------------
 function checkCounts() {
   const counter = path.join(root, 'scripts', 'count.js');
@@ -180,6 +221,7 @@ function checkArtifacts() {
 checkScripts();
 checkVersions();
 checkTagDrift();
+checkReleaseDrift();
 if (!quick) checkCounts();
 checkArtifacts();
 
