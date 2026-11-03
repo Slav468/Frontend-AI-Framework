@@ -457,8 +457,8 @@ but not every task deserves the same model:
 
 | Script                                     | Purpose                                                                                              |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `npm run validate`                         | all 14 content + policy validators in one command                                                    |
-| `npm run validate:fast`                    | blocking release gate — the same 14 validators (`scripts/validate-parallel.js`)                      |
+| `npm run validate`                         | content, format and consistency: markdownlint, fmcheck, refscheck, yamlcheck, simcheck, consistency, ESLint, Stylelint, Prettier |
+| `npm run validate:fast`                    | release gate: 16 validators, including linkcheck, stylecheck, coverage, evals, count (`scripts/validate-parallel.js`) |
 | `npm run validate:cline`                   | refscheck for the cline layout                                                                       |
 | `npm run validate:cursor`                  | refscheck for the cursor layout                                                                      |
 | `npm run install:agent -- <adapter> [dir]` | install the framework into an agent's project                                                        |
@@ -467,6 +467,7 @@ but not every task deserves the same model:
 | `npm run export:cline-skills`              | convert skills to the Cline UI format (`--dry-run`, `--stats`, `--tier core\|extended\|all`)         |
 | `npm run export:cursor-skills`             | convert skills to the Agent Skills format (`--dry-run`, `--stats`, `--tier`, `--prune`)              |
 | `npm run context:detect`                   | auto-fill `context/stack.md` from the project's `package.json`                                       |
+| `npm run context:engine -- "<task>"`       | minimal context slice for the task (`--path <file>`, `--json`)                                       |
 | `npm run report-gap`                       | interactively record a skill/rule gap into `docs/gaps.md`                                            |
 | `npm run onboard`                          | stack interview for a new project → `context/stack.md` (then `detect-context --deep`)                |
 | `npm run health`                           | aggregated repo health check: scripts, version/release drift, MANIFEST sync, artifacts               |
@@ -478,6 +479,15 @@ but not every task deserves the same model:
 | `npm run coverage:dev`                     | local server to view the dashboard (`localhost:3000`)                                                |
 | `npm run adr "<Title>"`                    | create a new ADR in `docs/adr/` with auto-numbering                                                  |
 | `npm run doctor [dir]`                     | verify an installed copy against its `agent-version.json` stamp                                      |
+| `npm run runtime -- --project=<dir> --task="..."` | one lifecycle run: route → context → implement → verify → rework (`--implement-command`, `--rework-command`, `--rework-mode`, `--max-attempts`) |
+| `npm run runtime:json`                     | the same run, JSON result                                                                            |
+| `npm run runtime:integrity -- --project=<dir> --check` | integrity of the run artefacts (events, hashes, final state)                            |
+| `npm run runtime:long-run -- --duration-ms=10000 --stale-ms=500` | long-run harness: the owner keeps the lock, a contender gets `RUNTIME_BUSY`  |
+| `npm run agent:run`                        | run through `agent-executor.js --input=task.json` (the `prepare`/`verify`/`judge`/`rework` step is the `command` field of that file) |
+| `npm run agent:health`                     | health of the agent registry records (`agent-registry.js --health`)                                  |
+| `npm run risk:json`                        | task risk profile as JSON (text form: `npm run risk`)                                                |
+| `npm run constraints -- --task="..."`      | project constraint engine: risk/impact and violations (`--json`)                                     |
+| `npm run self-review [-- --json]`          | self-review of the result against the constraints (text / JSON)                                      |
 | `npm run release`                          | release: stamps `(unreleased)` sections, bumps the version, commits and tags (`--dry-run` available) |
 | `npm run release -- --changelog <section>` | move conventional commits into a CHANGELOG section (`Added`/`Fixed`/`Breaking`)                      |
 | `npm run manifest`                         | regenerate `MANIFEST.json` and README inventory counts                                               |
