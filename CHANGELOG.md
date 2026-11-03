@@ -29,6 +29,21 @@
 - `docs/examples-benchmarks.md` — raw-sample format and logging conventions for
   example benchmarks and baseline/FAIF comparison. It states the data schema and
   the run procedure; it claims no results.
+- `skills/` — **196 → 274 skills** since the last release. The batch includes the
+  23 skills from the Google Sheets specification, `skills/typescript/configure-path-aliases`
+  (path aliases kept in step across `tsconfig.json`, `next.config.ts` and the
+  ESLint flat config), and the React/UI/SCSS groups that the v2.1 trigger
+  keywords route to. Reachability and token budgets stay green (`coverage.js`).
+- `personas/planner.md` + `triggers/planning.yaml` — a planning lens and its
+  trigger (keywords: plan, architecture, scaffold, dependency, wayfinder),
+  wired into the refactoring and architecture persona lists.
+- `scripts/apply-tiers.js` + `tier:` skill frontmatter — the `core`/`extended`
+  split, 76 core and 197 extended. The global install exports only the mandatory
+  `core` tier so an agent UI stays navigable, `export-to-cline` takes
+  `--tier core|all`, and `fmcheck` reports the split on every run.
+- Russian keywords in all 21 triggers — a request phrased in Russian now routes
+  without an English paraphrase (`triggers/architecture.yaml` alone carries 62
+  Cyrillic keyword lines).
 
 ### Changed
 
@@ -43,6 +58,12 @@
 - `scripts/health.js` — the `docs-sync` check skips when `scripts/docs-sync.js`
   is absent, mirroring the existing `count.js` check; the header documents the
   sixth check.
+- Root lint toolchain — ESLint 10 (flat config), Stylelint, Prettier and
+  markdownlint became root `devDependencies`, with `npm run lint`, `lint:fix`,
+  `format:check` and `format:fix` over them. `npm run validate` was split in the
+  same pass: it now runs the content, format and consistency gates, while the
+  16-validator release gate moved behind `npm run validate:fast`. A fresh clone
+  needs `npm ci` before either of them.
 
 ### Fixed
 
