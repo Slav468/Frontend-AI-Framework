@@ -243,8 +243,6 @@ function syncDependenciesMd(pkg) {
 
   let text = fs.readFileSync(depFile, 'utf8');
   const before = text;
-  const deps = { ...pkg.dependencies, ...pkg.devDependencies };
-  const sorted = Object.keys(deps).sort();
 
   // Find the dependencies table or list section
   // Try to inject a summary

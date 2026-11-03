@@ -26,10 +26,6 @@ const stackFile = contextDir
   ? path.join(contextDir, 'stack.md')
   : path.join(root, 'context', 'stack.md');
 
-function isoDate() {
-  return new Date().toISOString().slice(0, 10);
-}
-
 function pad(n, width) {
   return String(n).padStart(width, '0');
 }

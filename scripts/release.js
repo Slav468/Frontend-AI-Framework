@@ -230,7 +230,7 @@ function main() {
   const lines = fs.readFileSync(clPath, 'utf8').split('\n');
 
   const headings = [];
-  for (const [i, line] of lines.entries()) {
+  for (const [, line] of lines.entries()) {
     const m = line.match(HEADING);
     if (m) headings.push({ version: m[1], raw: line, unreleased: Boolean(m[2]) });
   }

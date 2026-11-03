@@ -1,7 +1,7 @@
 // scripts/test/modules/config-adapter-registry.test.js
 // Guards config-adapter-registry.js against regression
 // Zero-dependency, built on Node's built-in `node:test`.
-const { assert, fs, path, test, ROOT, SCRIPTS, makeTmp, run } = require('./helpers.js');
+const { assert, path, test, SCRIPTS } = require('./helpers.js');
 
 test('config-adapter-registry.js parses without errors', () => {
   const r = spawnSync(

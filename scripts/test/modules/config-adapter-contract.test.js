@@ -1,7 +1,7 @@
 // scripts/test/modules/config-adapter-contract.test.js
 // Guards config-adapter-contract.js against regression
 // Zero-dependency, built on Node's built-in `node:test`.
-const { assert, fs, path, test, ROOT, SCRIPTS, makeTmp, run } = require('./helpers.js');
+const { assert, path, test, SCRIPTS } = require('./helpers.js');
 
 test('config-adapter-contract.js parses without errors', () => {
   const r = spawnSync(

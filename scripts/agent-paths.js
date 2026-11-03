@@ -90,7 +90,6 @@ function resolveAgentHome(agent, opts = {}) {
  */
 function resolveSkillsDir(agent, opts = {}) {
   const home = resolveAgentHome(agent, opts);
-  const cfg = AGENTS[agent];
 
   if (agent === 'cline' || agent === 'claude' || agent === 'cursor') {
     // These agents read skills directly from home/skills

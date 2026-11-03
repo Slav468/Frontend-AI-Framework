@@ -1,9 +1,7 @@
 #!/usr/bin/env node
 // Deterministic verification/rework quality metrics. Advisory only: hard
 // verification failures remain authoritative and are never hidden by metrics.
-function finite(value) {
-  return typeof value === 'number' && Number.isFinite(value);
-}
+
 function rate(n, d) {
   return d > 0 ? Number((n / d).toFixed(3)) : null;
 }

@@ -19,10 +19,6 @@
 //   require("./regression").regressionRegistry  → { buildRegistry, detectConflicts, reconcile, validate, classifyProfile }
 //   require("./regression").regressionTestSynthesis → { build, save, validate }
 
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
-
 // (was scripts/regression-registry.js)
 const regressionRegistry = (() => {
   // FAIF Regression Registry + Decision Reconciliation v2.11.

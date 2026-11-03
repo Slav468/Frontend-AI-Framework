@@ -13,7 +13,6 @@ const contextFeedback = require('./context-feedback');
 const policyIndex = require('./policy-index');
 const contextQuality = require('./context-quality');
 const configResolver = require('./config-resolver');
-const ROOT = path.resolve(__dirname, '..');
 
 // Load agent skills configuration. Canonical file: config/agent-skills.json
 // (committed, ships with the framework); .faif/config/agent-skills.json is an

@@ -12,16 +12,12 @@ const { analyze: analyzeImpact } = require('./impact');
 const { analyze: analyzeRisk } = require('./risk');
 const { review: selfReview } = require('./self-review');
 
-const ROOT = path.resolve(__dirname, '..');
 const agentPaths = require('./agent-paths');
 const CONTRACT_VERSION = 1;
 
 function arg(name, fallback = null) {
   const hit = process.argv.find((a) => a.startsWith(`${name}=`));
   return hit ? hit.slice(name.length + 1) : fallback;
-}
-function flag(name) {
-  return process.argv.includes(name);
 }
 function inputJson() {
   const raw = arg('--input');

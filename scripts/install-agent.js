@@ -1,13 +1,6 @@
 // For Cline: never copy skills per-project (Cline reads only ~/.cline/skills/).)
 // Skills with pack: in frontmatter are only installed with --pack <flag>
-function hasPackSkill(frontmatter) {
-  return frontmatter && /^pack:/m.test(frontmatter);
-}
 
-function isPackSkillInstalled(args, skillFrontmatter) {
-  if (!hasPackSkill(skillFrontmatter)) return true; // non-pack skills always install
-  return args.pack && args.pack.some((p) => skillFrontmatter.includes(p));
-}
 // Sk
 // install-agent.js — install the framework into an agent adapter layout.
 //
@@ -61,22 +54,6 @@ const { install: installRuntimeBootstrap } = require('./adapter-runtime');
 const runtimePayload = require('./runtime-payload');
 const { getAgentPlan, provisionProjectAgent } = require('./agent-installation');
 const { ensureGitignore } = require('./gitignore-ensure');
-
-// Layers an agent consumes (docs/, templates/, examples/ and scripts/ stay out).
-const LAYERS = [
-  'policies',
-  'rules',
-  'skills',
-  'standards',
-  'personas',
-  'workflows',
-  'playbooks',
-  'checklists',
-  'commands',
-  'triggers',
-  'context',
-  'runtime',
-];
 
 // Adapter layer overrides and per-project skips live in `adapter-registry.js`.
 // `commands` maps to the canonical `commands/` layer; it used to point at
@@ -341,8 +318,7 @@ function main() {
   // a separate canonical root was tried and removed — it duplicated ~1 MB per
   // project and only bought cross-adapter propagation, which a project with one
   // agent never used. What matters is the guarantee below: an edit survives.
-  const ownershipManifest =
-    ownership.readManifest(path.join(destRoot, 'agent-ownership.json')) || {};
+
   const ownershipNext = {};
   // Paths in installer output always use forward slashes. `path.relative` emits
   // the platform separator, so the same install printed `.cline\config` on Windows
@@ -353,29 +329,6 @@ function main() {
   }
 
   const preservedFiles = [];
-
-  // Write a framework file without clobbering a human edit. `expectedHash` is
-  // the manifest hash from the previous install; undefined means "not ours".
-  function writeOwned(file, source, expectedHash) {
-    if (fs.existsSync(file) === false) {
-      fs.mkdirSync(path.dirname(file), { recursive: true });
-      fs.copyFileSync(source, file);
-      return 'WRITTEN';
-    }
-    if (expectedHash === undefined) {
-      // Present but never stamped: a human's file from before this manifest existed.
-      preservedFiles.push(displayPath(path.relative(projectRoot, file)));
-      return 'PRESERVED';
-    }
-    if (ownership.hashFile(file) === expectedHash) {
-      // Exactly what we wrote last time — still ours, safe to refresh.
-      fs.copyFileSync(source, file);
-      return 'WRITTEN';
-    }
-    // Content differs: the file has been edited. The project owns it now.
-    preservedFiles.push(displayPath(path.relative(projectRoot, file)));
-    return 'PRESERVED';
-  }
 
   const installedLayerDests = {};
   for (const layer of layers) {
@@ -393,7 +346,7 @@ function main() {
     for (const rel of ownership.listFiles(srcDir)) {
       const target = path.join(dest, rel);
       const source = path.join(srcDir, rel);
-      const outcome = writeOwned(target, source, ownershipManifest.layers?.[layer]?.[rel]);
+
       // Record the hash of what the FRAMEWORK holds, never of what happens to be
       // on disk. Stamping the disk copy would make a preserved edit look
       // "unchanged" on the next run, and the protection would go blind exactly

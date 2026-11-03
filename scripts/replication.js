@@ -208,7 +208,7 @@ const workerResultReconciliation = (() => {
     ),
   );
   const worker = replicationWorker;
-  const execution = require('./experiment').execution;
+
   function projectOf(a) {
     return path.resolve(
       (a.find((x) => x.startsWith('--project=')) || '').slice(10) || process.cwd(),

@@ -4,7 +4,6 @@ const path = require('path');
 const { execSync } = require('child_process');
 
 const TEST_COUNT_JSON = path.join(__dirname, '..', '..', 'scripts', 'test', 'test-count.json');
-const packageJsonPath = path.join(__dirname, '..', '..', 'package.json');
 
 try {
   const countData = JSON.parse(fs.readFileSync(TEST_COUNT_JSON, 'utf8'));

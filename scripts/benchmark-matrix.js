@@ -76,10 +76,6 @@ function runtimeEvidence(project) {
     unreadable,
   };
 }
-function avg(xs) {
-  const v = xs.filter(Number.isFinite);
-  return v.length ? Number((v.reduce((a, b) => a + b, 0) / v.length).toFixed(2)) : null;
-}
 function median(xs) {
   const v = xs.filter(Number.isFinite).sort((a, b) => a - b);
   if (!v.length) return null;

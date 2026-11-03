@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 // Deterministic agent selection policy. Host-owned commands remain explicit.
-const fs = require('fs');
 const path = require('path');
 const registryModule = require('./agent-registry');
 const activeAgent = require('./active-agent');

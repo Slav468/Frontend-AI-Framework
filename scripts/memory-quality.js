@@ -2,7 +2,6 @@
 // Deterministic project-memory quality, usefulness, decay and invalidation engine.
 const fs = require('node:fs');
 const path = require('node:path');
-const crypto = require('node:crypto');
 
 const ROOT = path.resolve(__dirname, '..');
 const CONFIG = JSON.parse(
@@ -71,9 +70,7 @@ function append(root, file, entry) {
   fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
   fs.appendFileSync(path.join(root, file), JSON.stringify(entry) + '\n');
 }
-function hash(value) {
-  return crypto.createHash('sha256').update(String(value)).digest('hex').slice(0, 16);
-}
+
 function records(root) {
   return walk(path.join(root, 'memory'))
     .map(parse)

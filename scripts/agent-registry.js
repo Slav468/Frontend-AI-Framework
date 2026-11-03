@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 // Deterministic agent capability registry and health policy. Host-owned commands remain explicit.
-const fs = require('fs');
 const path = require('path');
 const activeAgent = require('./active-agent');
 const hostRecords = require('./host-records');
