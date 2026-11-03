@@ -1,23 +1,73 @@
-/** @type {import('eslint').Linter.Config} */
-const config = {
-  languageOptions: {
-    globals: {
-      node: true,
-    },
-    ecmaVersion: 'latest',
-    sourceType: 'module',
-  },
-  rules: {
-    indent: ['error', 2],
-    'no-trailing-spaces': 'error',
-    'eol-last': 'error',
-    'comma-dangle': 'error',
-    eqeqeq: 'error',
-    'no-console': 'warn',
-    'no-unused-vars': 'warn',
-    quotes: ['error', 'single'],
-    semi: ['error', 'always'],
-  },
-};
+// ESLint 10 flat config — the only ESLint config in this repo.
+// (.eslintrc.* is not read by ESLint 10, and ESLint never loads eslint.config.json.)
+//
+// Division of labour (see LINTERS-UNIFICATION-REPORT.md §3.2):
+//   Prettier  — formatting: indent, quotes, semicolons, trailing commas, line length.
+//   ESLint    — code quality only. Formatting rules are deliberately NOT enabled here;
+//               they would fight Prettier (e.g. `comma-dangle: never` vs Prettier's
+//               trailing commas). scripts/consistency-check.js enforces this.
+//   Stylelint — CSS/SCSS (stylelint.config.js).
 
-module.exports = config;
+const nodeGlobals = Object.fromEntries(
+  [
+    '__dirname',
+    '__filename',
+    'AbortController',
+    'Buffer',
+    'clearImmediate',
+    'clearInterval',
+    'clearTimeout',
+    'console',
+    'exports',
+    'fetch',
+    'global',
+    'globalThis',
+    'module',
+    'performance',
+    'process',
+    'queueMicrotask',
+    'require',
+    'setImmediate',
+    'setInterval',
+    'setTimeout',
+    'structuredClone',
+    'TextDecoder',
+    'TextEncoder',
+    'URL',
+    'URLSearchParams',
+  ].map((name) => [name, 'readonly']),
+);
+
+module.exports = [
+  {
+    // Not linted: dependencies, the self-contained examples project (own package.json,
+    // ESM + TypeScript), benchmark fixtures, generated/runtime state.
+    ignores: [
+      '**/node_modules/**',
+      'examples/**',
+      'benchmarks/fixture/**',
+      'docs/**',
+      'memory/**',
+      'feedback/**',
+      '.faif/**',
+    ],
+  },
+  {
+    files: ['**/*.js', '**/*.cjs'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'commonjs',
+      globals: nodeGlobals,
+    },
+    rules: {
+      // `x == null` / `x != null` is the intended "null or undefined" check.
+      eqeqeq: ['error', 'always', { null: 'ignore' }],
+      'no-unused-vars': ['warn', { args: 'none', caughtErrors: 'none' }],
+      // `no-console` stays off: everything under scripts/ is a CLI that prints.
+    },
+  },
+  {
+    files: ['**/*.mjs'],
+    languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: nodeGlobals },
+  },
+];

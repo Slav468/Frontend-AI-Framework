@@ -1,0 +1,20 @@
+# Prettier owns the repo's own source code only. Everything else is either governed by
+# another tool or is generated/shipped content that must stay byte-for-byte as authored:
+#   *.md     -> markdownlint (.markdownlint.json)
+#   *.json   -> generated or hash-checked (MANIFEST.json, evals, memory, config/)
+#   snippets/, templates/, examples/, skills/ ... -> content shipped to users
+# Also read by the VS Code Prettier extension, so format-on-save leaves ignored files alone.
+
+/*
+!/.githooks/
+!/benchmarks/
+!/scripts/
+!/eslint.config.cjs
+!/stylelint.config.js
+
+*.md
+*.json
+*.yml
+*.yaml
+/benchmarks/fixture/
+/benchmarks/results/

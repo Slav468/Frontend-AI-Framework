@@ -97,7 +97,7 @@ See [Stack Context](../context/stack.md) and run `npm run build`.
 - One blank line before the table, or it will not render.
 - Keep column widths aligned; pad with spaces so pipes line up. **This is a
   house convention, not a Markdown requirement** — the format does not require
-  padding, and `mdcheck` checks column count rather than alignment.
+  padding, and MD060 is disabled in `.markdownlint.json`.
 - After editing a row, rebuild alignment.
 - Don't put multi-line content in a cell; use fences or a separate section.
 

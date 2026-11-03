@@ -211,7 +211,8 @@ Projects and tests can inject adapters without touching core: `createRegistry([{
 
 - Timeout is bounded per execution (`timeoutMs`, default 30 minutes) and normalized to `TIMEOUT`.
 - Cancellation in v1 is pre-execution: `cancellation.requested` is honored before any process starts and returns `CANCELLED`. Adapters declare `capabilities.cancellation
-= false` when they cannot interrupt an in-flight process (the current `spawnSync`-based adapters cannot).
+  = false` when they cannot interrupt an in-flight process (the current `spawnSync`-based adapters cannot).
+
 - Streaming is not part of v1 (`capabilities.streaming = false`); results are captured, not streamed.
 
 ## Cline adapter

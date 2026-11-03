@@ -1,85 +1,139 @@
 #!/usr/bin/env node
-// Consistency check script
+// Consistency check for the lint/format toolchain configs.
 // Usage: node scripts/consistency-check.js
-//        npm run validate (includes check)
+//        npm run consistency   (also part of `npm run validate`)
+//
+// It does not hold its own copy of the style settings: it only verifies that the
+// configs agree with each other and with the code that is actually in the repo.
+//   1. one ESLint config (flat, eslint.config.cjs) — no stale .eslintrc* / eslint.config.json
+//   2. ESLint has no formatting rules enabled (Prettier owns formatting)
+//   3. one Stylelint config (stylelint.config.js)
+//   4. Prettier config + .prettierignore exist, and useTabs agrees with scripts/ indentation
+//   5. every `node scripts/<file>` referenced by an npm script exists
 
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const ISSUES = [];
+const issues = [];
 
-function check(condition, message) {
-  if (!condition) {
-    ISSUES.push(message);
-    console.error(`❌ ${message}`);
-  } else {
+function check(ok, message) {
+  if (ok) {
     console.log(`✅ ${message}`);
+  } else {
+    issues.push(message);
+    console.error(`❌ ${message}`);
   }
 }
 
-// 1. Check ESLint config doesn't extend plugin:prettier/recommended
-console.log('\n--- ESLint + Prettier Consistency ---');
-const eslintrc = JSON.parse(fs.readFileSync(path.join(ROOT, '.eslintrc.json'), 'utf8'));
-const hasPluginPreamble =
-  eslintrc.extends && eslintrc.extends.includes('plugin:prettier/recommended');
-check(!hasPluginPreamble, 'ESLint does not extend plugin:prettier/recommended');
+const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
+const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 
-// 2. Check Stylelint config exists
-console.log('\n--- Stylelint Configuration ---');
-const stylelintExists = fs.existsSync(path.join(ROOT, '.stylelintrc.json'));
-check(stylelintExists, 'Stylelint config .stylelintrc.json exists');
+// 1 + 2. ESLint ------------------------------------------------------------
+console.log('\n--- ESLint ---');
+check(exists('eslint.config.cjs'), 'ESLint flat config eslint.config.cjs exists');
+const stale = [
+  '.eslintrc',
+  '.eslintrc.json',
+  '.eslintrc.js',
+  '.eslintrc.cjs',
+  'eslint.config.json',
+].filter(exists);
+check(
+  stale.length === 0,
+  stale.length === 0
+    ? 'no stale ESLint configs (ESLint 10 reads eslint.config.* only)'
+    : `stale ESLint config(s) ESLint will not read: ${stale.join(', ')}`,
+);
 
-// 3. Check npm scripts reference existing files
-console.log('\n--- npm Scripts Validation ---');
-const packageJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-const scriptChecks = [
-  ['lint:eslint', 'node scripts/lint-eslint.js'],
-  ['lint:stylelint', 'node scripts/lint-stylelint.js'],
-  ['format:check', 'node scripts/format-check.js'],
-  ['format:fix', 'node scripts/format-fix.js'],
+const FORMATTING_RULES = [
+  'indent',
+  'quotes',
+  'semi',
+  'comma-dangle',
+  'no-trailing-spaces',
+  'eol-last',
+  'max-len',
 ];
+if (exists('eslint.config.cjs')) {
+  const flat = require(path.join(ROOT, 'eslint.config.cjs'));
+  const enabled = new Set();
+  for (const block of Array.isArray(flat) ? flat : [flat]) {
+    for (const [rule, setting] of Object.entries(block.rules || {})) {
+      const level = Array.isArray(setting) ? setting[0] : setting;
+      if (FORMATTING_RULES.includes(rule) && level !== 'off' && level !== 0) enabled.add(rule);
+    }
+  }
+  check(
+    enabled.size === 0,
+    enabled.size === 0
+      ? 'ESLint enables no formatting rules (Prettier owns formatting)'
+      : `ESLint enables formatting rules that conflict with Prettier: ${[...enabled].join(', ')}`,
+  );
+}
 
-scriptChecks.forEach(([scriptName, scriptPath]) => {
-  const scriptExists = fs.existsSync(path.join(ROOT, scriptPath));
-  check(scriptExists, `${scriptName} → ${scriptPath} exists`);
-});
-
-// 4. Check .prettierrc.json has expected settings
-console.log('\n--- Prettier Configuration ---');
-const prettierrc = JSON.parse(fs.readFileSync(path.join(ROOT, '.prettierrc.json'), 'utf8'));
-check(prettierrc.useTabs === true, `Prettier useTabs: ${prettierrc.useTabs} (expected true)`);
+// 3. Stylelint ---------------------------------------------------------------
+console.log('\n--- Stylelint ---');
+check(exists('stylelint.config.js'), 'Stylelint config stylelint.config.js exists');
+const staleStyle = ['.stylelintrc', '.stylelintrc.json', '.stylelintrc.min.json'].filter(exists);
 check(
-  prettierrc.singleQuote === true,
-  `Prettier singleQuote: ${prettierrc.singleQuote} (expected true)`,
-);
-check(prettierrc.semi === true, `Prettier semi: ${prettierrc.semi} (expected true)`);
-check(
-  prettierrc.arrowParens === 'always',
-  `Prettier arrowParens: ${prettierrc.arrowParens} (expected "always")`,
-);
-
-// 5. Check key rules in ESLint are consistent with Prettier
-console.log('\n--- ESLint Rules Consistency ---');
-const esLintRules = eslintrc.rules;
-check(
-  esLintRules.quotes?.[1] === 'single',
-  `ESLint quotes rule: ${esLintRules.quotes?.[1]} (expected "single")`,
-);
-check(
-  esLintRules.semi?.[1] === 'always',
-  `ESLint semi rule: ${esLintRules.semi?.[1]} (expected "always")`,
+  staleStyle.length === 0,
+  staleStyle.length === 0
+    ? 'no second Stylelint config next to stylelint.config.js'
+    : `second Stylelint config competes with stylelint.config.js: ${staleStyle.join(', ')}`,
 );
 
-// Summary
+// 4. Prettier ----------------------------------------------------------------
+console.log('\n--- Prettier ---');
+check(exists('.prettierignore'), '.prettierignore exists (defines what Prettier owns)');
+const prettierrc = readJson('.prettierrc.json');
+
+function usesLeadingTabs(dir) {
+  const stack = [path.join(ROOT, dir)];
+  while (stack.length) {
+    const current = stack.pop();
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      const full = path.join(current, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name !== 'node_modules') stack.push(full);
+      } else if (entry.name.endsWith('.js') && /^\t/m.test(fs.readFileSync(full, 'utf8'))) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+const codeUsesTabs = usesLeadingTabs('scripts');
+check(
+  prettierrc.useTabs === codeUsesTabs,
+  `Prettier useTabs: ${prettierrc.useTabs} matches scripts/ indentation (${
+    codeUsesTabs ? 'tabs' : 'spaces'
+  })`,
+);
+
+// 5. npm scripts -------------------------------------------------------------
+console.log('\n--- npm scripts ---');
+const { scripts } = readJson('package.json');
+const missing = [];
+for (const [name, command] of Object.entries(scripts)) {
+  for (const match of command.matchAll(/node\s+(scripts\/[\w./-]+\.js)/g)) {
+    if (!exists(match[1])) missing.push(`${name} → ${match[1]}`);
+  }
+}
+check(
+  missing.length === 0,
+  missing.length === 0
+    ? 'every `node scripts/<file>` in package.json exists'
+    : `npm scripts reference missing files: ${missing.join('; ')}`,
+);
+
+// Summary ----------------------------------------------------------------------
 console.log('\n=== Consistency Check Summary ===');
-if (ISSUES.length === 0) {
+if (issues.length === 0) {
   console.log('All checks passed! ✅');
   process.exit(0);
-} else {
-  console.log(`\nFound ${ISSUES.length} issue(s):`);
-  ISSUES.forEach((issue, i) => {
-    console.log(`${i + 1}. ${issue}`);
-  });
-  process.exit(1);
 }
+console.log(`Found ${issues.length} issue(s):`);
+issues.forEach((issue, i) => console.log(`${i + 1}. ${issue}`));
+process.exit(1);

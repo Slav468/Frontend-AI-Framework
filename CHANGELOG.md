@@ -524,10 +524,11 @@ the implementation and corrected it:
 
 - **`README.md` is now an entry point.** It opened with a v1.1–v1.4 changelog
   dump and the _old_ v1.1 pipeline (`Task → Understand → Trigger → Context →
-Persona → …`). It now leads with what FAIF is, the current lifecycle
+  Persona → …`). It now leads with what FAIF is, the current lifecycle
   (`Task → Context → Router → Agent → Verification → Rework`), a quick start,
   supported agents, verification, and platform notes; the release history is
   compressed and points at `CHANGELOG.md`.
+
 - **Real-agent status is stated, not implied.** README and both USAGE files now
   say explicitly that a full `Task → … → PASS` run against a real external agent
   is **not proven**: the harness is green against a simulator, the real Copilot
@@ -788,8 +789,9 @@ for Cline, Copilot and any future adapter, through the contracts that already ex
   reaches the canonical layers through the documented explicit channel,
   `FAIF_LAYER_ROOT` (first priority in `agent-paths.resolveLayout`), and the harness
   reports `installedHost.layerRoot = { via: "env:FAIF_LAYER_ROOT", nativeConfigOnly:
-true }` instead of hiding it. A layer-based adapter (Cline, and every other one) is
+  true }` instead of hiding it. A layer-based adapter (Cline, and every other one) is
   left untouched: its run never reads the checkout.
+
 - **Command pre-flight** — placeholders are rendered before the shell-free tokenizer
   runs, matching the runtime (`host-agent-adapter.js render() → tokenize()`;
   `agent-adapter-contract.js renderTemplate() → buildInvocation()`). Tokenizing the
@@ -1035,8 +1037,9 @@ the runtime actually requires. Both are now derived, not hardcoded.
   `<host>/.faif/config/framework-location.json` with a **relative** locator plus package identity
   (`packageName`, `version`, `gitSha`, `hostRuntimeDir`, `adapter`, `installationScope`). No absolute
   framework path is ever persisted; cross-volume installs record `root: null, resolution:
-"discovery-or-env"`. `feedback.json` no longer duplicates the target (one fact — one place), and
+  "discovery-or-env"`. `feedback.json` no longer duplicates the target (one fact — one place), and
   `agent-paths.js` joins the shipped runtime scripts.
+
 - `scripts/adapter-runtime.js`: generated bootstraps (`00-faif-runtime.md` and adapter twins) carry a
   `## Framework location` block — package identity, host runtime, framework-level commands, the resolution
   chain, and "never hardcode an absolute framework path". Contains no machine path.

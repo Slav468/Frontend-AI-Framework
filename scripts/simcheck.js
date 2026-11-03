@@ -1,6 +1,6 @@
 // simcheck — content-honesty validator.
 //
-// Catches what structural validators (mdcheck/fmcheck/refscheck) cannot:
+// Catches what structural validators (markdownlint/fmcheck/refscheck) cannot:
 //   a) stub files — thin placeholders with no real content;
 //   b) lazy frontmatter — descriptions like "Skill reference for: **X**";
 //   c) redistributed boilerplate — duplicate bodies (e.g. the old generic

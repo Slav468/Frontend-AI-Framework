@@ -5,7 +5,7 @@ Short, always-applicable Markdown rules. Syntax reference:
 Rendered reference for every element: `docs/markdown-reference.md`.
 
 Rule IDs in brackets are [markdownlint](https://github.com/DavidAnson/markdownlint/blob/v0.41.1/doc/Rules.md)
-rules; `scripts/mdcheck.js` enforces the structural subset of them.
+rules; `npm run markdown` enforces them via `.markdownlint.json`.
 
 ## Structure
 
@@ -58,13 +58,13 @@ rules; `scripts/mdcheck.js` enforces the structural subset of them.
 
 - Edit the smallest slice; do not reflow untouched content.
 - Re-read the edited block before calling it done.
-- Run `node scripts/mdcheck.js` and `npm run validate`.
+- Run `npm run markdown` and `npm run validate`.
 
 ## Where we differ from the defaults
 
 - **Aligned table columns** are a house convention. Markdown does not require
-  it, and `mdcheck` checks column count rather than padding.
-- **Inline HTML is allowed.** `mdcheck` verifies that paired tags balance.
+  it, and MD060 is disabled in `.markdownlint.json`.
+- **Inline HTML is allowed.** MD033 is disabled in `.markdownlint.json`.
 - **Task items** accept only `[ ]`, `[x]` and `[X]`.
 - **A fence without a language** is an error for every block, including
   examples that show plain text — use `text`.

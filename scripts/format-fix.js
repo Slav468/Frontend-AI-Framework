@@ -1,19 +1,8 @@
 #!/usr/bin/env node
-// Prettier format fix script
+// Prettier write (config: .prettierrc.json, scope: .prettierignore).
 // Usage: node scripts/format-fix.js
 //        npm run format:fix
 
-const { execSync } = require('child_process');
-const path = require('path');
+const { runTool } = require('./shared/run-tool');
 
-const ROOT = path.resolve(__dirname, '..');
-
-try {
-  execSync(path.join(ROOT, 'node_modules/.bin/prettier'), '--write . --config .prettierrc.json', {
-    cwd: ROOT,
-    encoding: 'utf8',
-  });
-  process.exit(0);
-} catch (err) {
-  process.exit(1);
-}
+process.exit(runTool('prettier', 'prettier', ['--write', '.']));

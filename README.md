@@ -247,7 +247,7 @@ Full command reference: [USAGE.md](USAGE.md) (RU) · [USAGE.en.md](USAGE.en.md) 
 
 The repository validates not just structure but content substance:
 
-- `npm run validate` runs five gates: `mdcheck` (structure), `fmcheck`
+- `npm run validate` runs markdownlint (`.markdownlint.json`), ESLint, Stylelint, Prettier and four repo gates: `fmcheck`
   (frontmatter), `refscheck` (trigger include refs), `yamlcheck` (trigger YAML
   shape) and `simcheck` (content-honesty: stub files, lazy frontmatter,
   redistributed boilerplate, near-duplicate bodies).

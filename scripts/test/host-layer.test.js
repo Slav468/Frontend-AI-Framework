@@ -445,7 +445,7 @@ const MEASUREMENT_TOOLING = [
   'runtime-long-run-fixture.js',
   'stylecheck.js',
   'validate-parallel.js',
-  'mdcheck.js',
+  'lint-markdown.js',
   'yamlcheck.js',
   'linkcheck.js',
   'refscheck.js',

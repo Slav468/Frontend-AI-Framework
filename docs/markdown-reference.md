@@ -1,7 +1,7 @@
 # Markdown Reference
 
 Every element Markdown has, rendered live, with the rule that governs it. Use it
-as a template and as a smoke test: if this file passes `mdcheck` and
+as a template and as a smoke test: if this file passes
 `markdownlint`, a document written from it will too.
 
 ## Sources
@@ -176,7 +176,7 @@ valid GFM but mixing it with fences trips markdownlint MD046, so use the fence
 form unless highlighting truly adds nothing.
 
 Tabs are not permitted except in languages where a tab _is_ the indentation:
-`go`, `make`, `makefile`, `gmake`, `cmake`. `mdcheck` enforces this.
+`go`, `make`, `makefile`, `gmake`, `cmake`. markdownlint MD010 flags hard tabs elsewhere.
 
 ## 10. Tables
 
@@ -198,7 +198,7 @@ Colons align the column — left, centre, right:
 
 Pipes at either end are optional, cells need not be the same width, and
 formatting works inside cells. Alignment is a house convention, not a Markdown
-requirement — `mdcheck` checks column _count_, not padding.
+requirement — MD060 is disabled in `.markdownlint.json`, so padding is not checked.
 
 | Escaped pipe | Backtick |
 | ------------ | -------- |
@@ -223,8 +223,8 @@ in GitHub wikis.
 
 Inline HTML passes through, which is how a key chord such as the one below is
 written. markdownlint flags inline HTML by default, so the elements here are
-shown as source rather than live; `mdcheck` still validates that paired tags
-balance.
+shown as source rather than live; MD033 is disabled in `.markdownlint.json`
+so they are allowed.
 
 ```html
 <kbd>Ctrl</kbd> + <kbd>P</kbd>
@@ -261,4 +261,4 @@ well as the sentence does.
 - [ ] Links name their target; images carry alt text.
 - [ ] Internal links are relative; paths appear in backticks.
 - [ ] No hard tabs, no trailing whitespace, exactly one final newline.
-- [ ] `node scripts/mdcheck.js` and `npm run validate` pass.
+- [ ] `npm run markdown` and `npm run validate` pass.

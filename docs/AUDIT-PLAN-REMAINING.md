@@ -66,11 +66,12 @@ findings are appended to `docs/MODULE-AUDIT.md` (Open Issues).
 
 - `replication.js` — regression test: **already shipped** in `2cb8f67`, before
   this plan was written. Confirmed in the suite: `replication reconciliation
-validates the large fixture as a bounded window` reads
+  validates the large fixture as a bounded window` reads
   `tests/fixtures/large-replication.jsonl` (2000 records) in-process — no
   subprocess capture to truncate — and pins PASS, `records=1000`,
   `recordsOnDisk=2000`, `windowed=true`. The plan note ("fixed by hand, not
   machine-checked") was stale; no code change needed.
+
 - `validation-intel.js` — causal-graph bound + counterfactual: **fixed**, both
   reproduced first:
   - counterfactual `validate` passed on a file whose every line was unreadable

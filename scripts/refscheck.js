@@ -2,7 +2,7 @@ const fs = require('fs'),
   path = require('path');
 
 // refscheck — verify that every include ref in triggers/*.yaml resolves
-// against the layer directories (run alongside fmcheck/mdcheck/yamlcheck).
+// against the layer directories (run alongside fmcheck/markdownlint/yamlcheck).
 //
 // Usage: node scripts/refscheck.js [targetDir] [layout]
 //   targetDir — directory containing triggers/ (default: '.')

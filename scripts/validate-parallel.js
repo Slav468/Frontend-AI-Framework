@@ -34,7 +34,7 @@ const node = process.execPath;
 // `npm run validate` chain in package.json; the parity test in run-tests.js
 // fails the build if a validator is added to one list and not the other.
 const VALIDATORS = [
-  { name: 'mdcheck', script: 'mdcheck.js', args: [] },
+  { name: 'markdownlint', script: 'lint-markdown.js', args: [] },
   { name: 'fmcheck', script: 'fmcheck.js', args: [] },
   { name: 'yamlcheck', script: 'yamlcheck.js', args: [] },
   { name: 'simcheck', script: 'simcheck.js', args: [] },

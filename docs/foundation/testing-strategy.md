@@ -21,7 +21,7 @@ Unit tests verify individual functions, utilities, and core framework primitives
 
 **Scope:**
 
-- `scripts/` validators (mdcheck, fmcheck, yamlcheck, etc.)
+- `scripts/` validators (markdownlint, fmcheck, yamlcheck, etc.)
 - `skills/` CONTRACT parsing and evaluation
 - `rules/` and `standards/` pattern validation
 - `manifest/` generation and sync

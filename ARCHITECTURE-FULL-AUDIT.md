@@ -710,8 +710,8 @@ or NOT APPLICABLE only with concrete evidence.
 - **Files:** none created.
 - **Verification:** an isolated install of each adapter shows the difference is
   real, not a documentation gap — Cline produces nine layer directories (`rules,
-standards, personas, workflows, playbooks, checklists, commands, triggers,
-context`) while Copilot produces none of them and instead writes
+  standards, personas, workflows, playbooks, checklists, commands, triggers,
+  context`) while Copilot produces none of them and instead writes
   `copilot-instructions.md`, `instructions/`, `agents/`, `skills/`,
   `faif-copilot-install.json` and `agent-version.json`. The adapter is fully
   wired everywhere identity matters: it is in the canonical registry, has

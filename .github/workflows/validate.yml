@@ -23,7 +23,7 @@ jobs:
         # `engines.node: ">=22.13.0"` and is unchanged — that stays the public
         # contract for hosts. The matrix only decides what CI *executes*.
         #
-        # Why one entry: the framework is zero-dependency, and its validators,
+        # Why one entry: the framework's validators,
         # tests and runtime behave identically on 22 and 24, so the second entry
         # bought a second full pass of the 237-test suite (~175 s measured)
         # without adding a distinct failure mode. Node 22 stays supported, and
@@ -35,36 +35,32 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # mdcheck reads its MD060 baseline from origin/main so the table debt
-          # already sitting in the read-only audit reports is grandfathered
-          # instead of failing the run. The default shallow fetch has no
-          # origin/main on a pull_request: the baseline came back empty and all
-          # 135 inherited violations failed this step. Full history is ~3 MiB.
+          # Full history: dependency-guardrail and the evals gate compare against
+          # earlier commits, which a shallow pull_request checkout does not have.
           fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ matrix.node-version }}
+          cache: npm
 
-      # NOTE: the repo root has no dependencies (zero-dependency: validators/tests
-      # run on bare Node) — so no cache is needed here. The only dependency tree
-      # lives under examples/, cached below.
+      # `npm run validate` runs ESLint, Stylelint, Prettier and markdownlint, which are
+      # root devDependencies. Without this step every one of them fails with
+      # "not installed". `npm ci` installs exactly what package-lock.json pins.
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
 
       - name: Run validators
         run: npm run validate
 
       # markdownlint is the external rule set the writing guides are written
-      # against, and it is not one of the gates above — mdcheck implements its
-      # own subset. It runs through npx rather than as a devDependency: the
-      # repo root is zero-dependency and dependency-guardrail rejects any
-      # package there. The version is pinned deliberately — an unpinned npx
-      # would pull a new release mid-week and fail an unrelated PR over someone
-      # else's rule change, which is the same shape of surprise as an unpinned
-      # gate. Both globs are required: `**/*.md` skips dot-directories, so
-      # without `.github/**/*.md` the templates go unchecked again — the gap
-      # this step exists to close. There is no ignore file: every tracked
-      # document passes, including the read-only audits.
+      # against. It is a root devDependency, so the version is pinned by
+      # package-lock.json and installed by `npm ci` above. Both globs are
+      # required: `**/*.md` skips dot-directories, so without `.github/**/*.md`
+      # the templates go unchecked — the gap this step exists to close. There is
+      # no ignore file: every tracked document passes, including the read-only
+      # audits.
       - name: Markdown lint
         run: npm run markdown
 

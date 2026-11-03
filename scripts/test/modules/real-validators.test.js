@@ -22,12 +22,6 @@ const {
 
 // ------------------------------------------------- real repo stays green
 
-test('mdcheck passes on the repo', () => {
-  const r = run('mdcheck.js');
-  assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /OK: no structural markdown problems/);
-});
-
 test('fmcheck passes on the repo', () => {
   const r = run('fmcheck.js');
   assert.equal(r.status, 0, r.stdout + r.stderr);

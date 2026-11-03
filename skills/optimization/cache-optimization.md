@@ -36,7 +36,8 @@ users need fresh is a bug, not an optimization.
 - Every mutation invalidates the data it changed — trace: which cache keys
   does this write affect? Invalidate all of them.
 - Auth-aware data never hits a shared cache without `private`/`Vary:
-Cookie, Authorization`.
+  Cookie, Authorization`.
+
 - Versioned assets: deploys don't serve old HTML referencing deleted chunks
   (keep previous assets during rollout).
 - Fallback behavior: cache miss vs error are distinguishable to the user.

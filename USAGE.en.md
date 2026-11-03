@@ -491,7 +491,6 @@ but not every task deserves the same model:
 
 | Gate            | What it checks                                                                                                          |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `mdcheck`       | markdown structure: exactly one H1, heading nesting, links, image alt text, checklists, table columns, paired HTML tags |
 | `fmcheck`       | required frontmatter (`name:`, `description:`) where required                                                           |
 | `refscheck`     | all trigger include refs resolve literally against the layers                                                           |
 | `yamlcheck`     | trigger YAML shape                                                                                                      |
@@ -515,7 +514,7 @@ The validators and the catalog are also available as functions from
 const lib = require('./scripts/lib.js');
 
 // validators → { ok, code, stdout, stderr }
-lib.validate.mdcheck(); // markdown structure
+lib.validate.markdownlint(); // markdownlint
 lib.validate.count(); // MANIFEST.json cross-check
 lib.validate.staleness({ strict: true, maxAgeDays: 30 });
 lib.validate.all(); // the full gate, same as npm run validate
