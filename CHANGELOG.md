@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.9.0 (unreleased)
+
+### Changed
+
+- `.gitignore` — the husky rule read `.husky/_/`, and a trailing slash makes
+  gitignore match directories only, so the stray _file_ `.husky/_` slipped past
+  it and stayed tracked. The rule is now `.husky/_`; the repository ships its
+  hook in `.githooks/`, which is what `CONTRIBUTING.md` points at.
+
+### Removed
+
+- `.husky/_` — a husky v8-era hook left in the wrong place: it sources
+  `_/husky.sh`, which does not exist, and nothing ever ran it, because git was
+  never pointed at `.husky/`. It was also the artifact that made the old
+  "activate the hook in `.husky/`" instruction look plausible.
+- `scripts/test/check-test-count.js` + `scripts/test/test-count.json` — a test
+  count floor that nothing called: no npm script, no CI step, no `require`. Its
+  parser looked for `N passed`, which the `node:test` runner never prints, and
+  the floor it carried (`minTests: 42`) was two orders of magnitude below the
+  actual suite.
+
 ## 1.8.0 (2026-11-03)
 
 ### Added
