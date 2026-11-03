@@ -1,6 +1,6 @@
 # Frontend AI Framework — инструкция по использованию
 
-> Версия фреймворка: **v1.3.0**. Этот документ — единая точка входа: он объясняет
+> Версия фреймворка: **v1.7.2**. Этот документ — единая точка входа: он объясняет
 > проект и человеку, и ИИ-агенту. Краткий обзор и «что нового» — в
 > [README.md](README.md); история изменений — в [CHANGELOG.md](CHANGELOG.md).
 > English version: [USAGE.en.md](USAGE.en.md).
@@ -467,7 +467,7 @@ npm run verify:dependencies   # гейт: менялись ли зависимо
 | `npm run context:detect`                   | авто-заполнение `context/stack.md` из `package.json` проекта                                 |
 | `npm run report-gap`                       | интерактивно зафиксировать пробел скилла/правила в `docs/gaps.md`                            |
 | `npm run onboard`                          | интервью по стеку нового проекта → `context/stack.md` (`detect-context --deep` после)        |
-| `npm run health`                           | агрегированная проверка репо: скрипты, version drift, sync MANIFEST, артефакты               |
+| `npm run health`                           | агрегированная проверка репо: скрипты, version/release drift, sync MANIFEST, артефакты       |
 | `npm run evals:check`                      | валидация каталога эталонных задач `docs/evals/` (секции + ссылки на скиллы)                 |
 | `npm run evals:run`                        | харнесс прогона evals: список, генерация файла результата, `--score` тренд                   |
 | `npm run coverage`                         | отчёт о достижимости скиллов и токен-бюджетах триггеров                                      |

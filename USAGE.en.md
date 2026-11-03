@@ -1,6 +1,6 @@
 # Frontend AI Framework — Usage Guide
 
-> Framework version: **v1.3.0**. This document is the single entry point: it
+> Framework version: **v1.7.2**. This document is the single entry point: it
 > explains the project to both a human and an AI agent. For a short overview
 > and "what's new" see [README.md](README.md); change history lives in
 > [CHANGELOG.md](CHANGELOG.md). Русская версия: [USAGE.md](USAGE.md).
@@ -469,7 +469,7 @@ but not every task deserves the same model:
 | `npm run context:detect`                   | auto-fill `context/stack.md` from the project's `package.json`                                       |
 | `npm run report-gap`                       | interactively record a skill/rule gap into `docs/gaps.md`                                            |
 | `npm run onboard`                          | stack interview for a new project → `context/stack.md` (then `detect-context --deep`)                |
-| `npm run health`                           | aggregated repo health check: scripts, version drift, MANIFEST sync, artifacts                       |
+| `npm run health`                           | aggregated repo health check: scripts, version/release drift, MANIFEST sync, artifacts               |
 | `npm run evals:check`                      | validate the eval catalog in `docs/evals/` (required sections + resolvable skill refs)               |
 | `npm run evals:run`                        | eval harness: list evals, generate a result file per run, `--score` trend                            |
 | `npm run coverage`                         | skill reachability and trigger token-budget report                                                   |
