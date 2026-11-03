@@ -1,4 +1,4 @@
-# Frontend AI Framework v1.3.0
+# Frontend AI Framework v1.7.2
 
 An **agent-agnostic engineering framework** for coding agents. It ships rules,
 skills, personas, standards and verification gates as installable layers, and a
@@ -6,7 +6,9 @@ deterministic runtime that routes a task, assembles the relevant context, runs
 the agent, and verifies the result.
 
 The same layers and runtime serve Cline, GitHub Copilot, Cursor, Claude Code,
-Codex and Gemini. There is no build step and no dependency to install.
+Codex and Gemini. There is no build step and the framework has no runtime
+dependencies — the root `devDependencies` are only the linters that the
+repository's own gates run.
 
 - Install → Configure → Verify → Start working
 - Full usage guide: [USAGE.md](USAGE.md) (RU) · [USAGE.en.md](USAGE.en.md) (EN)
@@ -41,12 +43,15 @@ instructions, commands and skills.
 
 ```bash
 git clone <this-repo> faif && cd faif
-npm install          # no dependencies; prepares the local toolchain
 
 npm run install:global -- cline             # 1. global baseline (once)
 npm run install:project -- cline --cwd=.    # 2. this project
-npm run doctor                               # 3. verify the install
+npm run doctor                              # 3. verify the install
 ```
+
+Installing needs no dependency: every script runs on plain Node.js. Install them
+first (`npm ci`) only if you intend to run the repository's own lint and test
+gates — see _Verify the install_ below.
 
 Then open the project in your agent and start with a command such as
 `/analyze-project` or `/clarify-task`. See _Commands_ below.
@@ -108,12 +113,19 @@ executable is missing is simply unavailable at runtime.
 
 ```bash
 npm run doctor            # installation stamp, drift, adapter readiness
-npm run validate          # content + structure + consistency gates
-npm test                  # the full test suite
 ```
 
 `doctor` reports the installed adapter and whether it is ready. On `DRIFT
 DETECTED`, re-run the install — do not hand-edit installed files.
+
+To verify the repository itself rather than an installation, install the root
+devDependencies once and run the gates:
+
+```bash
+npm ci                    # markdownlint, ESLint, Stylelint, Prettier
+npm run validate          # content + structure + consistency gates
+npm test                  # the full test suite
+```
 
 ## Real-agent status
 
@@ -207,7 +219,7 @@ These documents explicitly preserve the host-owned boundary for real coding-agen
 | ------------------------------------------- | -------------------------------------------------------------- |
 | `npm run validate`                          | all 14 content + policy validators, sequential                 |
 | `npm run validate:fast`                     | blocking release gate — the same 14 validators                 |
-| `npm run health`                            | repo health: scripts, version drift, manifest sync, artifacts  |
+| `npm run health`                            | repo health: scripts, version + release drift, manifest sync, artifacts |
 | `npm test`                                  | validator test suite                                           |
 | `npm run evals:check` / `npm run evals:run` | validate eval tasks / run the reference-task harness           |
 | `npm run report-gap`                        | log a framework gap discovered in real usage (`docs/gaps.md`)  |

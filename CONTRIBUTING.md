@@ -60,12 +60,16 @@ default branches is one too many.
 Run the gates yourself; CI re-runs all of them on every push and PR:
 
 ```bash
+npm ci                # root devDependencies: markdownlint, ESLint, Stylelint, Prettier
 npm run manifest      # resync MANIFEST.json + README layer-inventory counts
 npm run validate      # content, format and consistency gates (package.json "validate")
 npm run validate:fast # release gate: adds linkcheck, stylecheck, coverage, evals, count
 npm test              # validator test suite (fixtures + real-repo invariants)
-npm run health        # npm-script refs, version drift, manifest sync, tag drift
+npm run health        # npm-script refs, version drift, release drift, manifest sync, tag drift
 ```
+
+The scripts themselves need no dependency, but `validate` shells out to the
+linters above, so a fresh clone installs them once before the first gate run.
 
 When you touched anything under `scripts/`, run `node scripts/stylecheck.js
 --fix` first — it normalizes trailing whitespace, line endings, the final
