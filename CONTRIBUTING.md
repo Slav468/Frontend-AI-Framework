@@ -71,6 +71,30 @@ npm run health        # npm-script refs, version drift, release drift, manifest 
 The scripts themselves need no dependency, but `validate` shells out to the
 linters above, so a fresh clone installs them once before the first gate run.
 
+### Manual and diagnostic entry points
+
+The gate block is the whole truth; these are the pieces you reach for when one of
+them fails, or when you need the same check in isolation.
+
+| Command                       | Use when                                                    |
+| ----------------------------- | ----------------------------------------------------------- |
+| `npm run lint:eslint`         | one linter failed and you want its own output               |
+| `npm run lint:stylelint`      | the same, for the SCSS side                                 |
+| `npm run lint:fix`            | apply `eslint --fix` / `stylelint --fix`                    |
+| `npm run format:fix`          | apply the Prettier writes                                   |
+| `npm run format:check`        | Prettier alone — it is also part of `npm run validate`      |
+| `npm run consistency`         | the ESLint/Stylelint/Prettier config invariants alone       |
+| `npm run evals:staleness`     | eval freshness alone — the first sub-gate of `evals:ci`     |
+| `npm run manifest -- --check` | counts in sync, without rewriting `MANIFEST.json`           |
+| `npm run resources:check`     | resource limits from `config/resource-limits-v1.json`       |
+| `npm run health -- --quick`   | health without the manifest-sync sub-check, while iterating |
+
+Everything else is the runtime's manual surface (`runtime*`, `agent:*`,
+`context:*`, and the `*:json` twins). Each is a thin alias over one documented
+script in `scripts/`, `package.json` holds no script whose target file is missing
+(`npm run health` checks that), and `npm run faif -- <command>` exposes the same
+surface without `npm link`.
+
 When you touched anything under `scripts/`, run `node scripts/stylecheck.js
 --fix` first — it normalizes trailing whitespace, line endings, the final
 newline and BOM in place (tabs and mixed require quotes stay report-only).

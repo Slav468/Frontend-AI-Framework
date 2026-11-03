@@ -4,10 +4,29 @@
 
 ### Changed
 
+- `package.json` — the `lint-staged` block is gone. Its only caller was the stray
+  `.husky/_` hook removed above, and the repository formats and lints through
+  `npm run lint` / `format:check` inside `npm run validate`, so the config sat
+  there describing a commit-time pipeline that did not exist.
 - `.gitignore` — the husky rule read `.husky/_/`, and a trailing slash makes
   gitignore match directories only, so the stray _file_ `.husky/_` slipped past
   it and stayed tracked. The rule is now `.husky/_`; the repository ships its
   hook in `.githooks/`, which is what `CONTRIBUTING.md` points at.
+- `CONTRIBUTING.md` — a "Manual and diagnostic entry points" table, so the
+  scripts that sit next to the gates (`lint:eslint`, `lint:stylelint`, `lint:fix`,
+  `format:fix`, `consistency`, `evals:staleness`, `manifest -- --check`,
+  `resources:check`, `health -- --quick`) stop being invisible surface.
+
+### Removed
+
+- `count` and `count:json` — both ran `scripts/count.js`, exactly like `manifest`,
+  which is the name the docs and CI use. `count:json` also promised JSON that the
+  script never emitted: `count.js` knows `--count-only` and `--check`, not
+  `--json`.
+- `validate:examples` — it ran `scripts/validate-parallel.js --examples`, a flag
+  that script does not implement, so the command silently executed the entire
+  release gate. The examples are gated by `test:examples` and
+  `type-check:examples`, which CI already runs.
 
 ### Removed
 
