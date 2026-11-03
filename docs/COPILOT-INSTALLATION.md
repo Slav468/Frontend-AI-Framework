@@ -116,8 +116,9 @@ left untouched, so `doctor` stays green across a reinstall.
 
 FAIF never authenticates, never invokes Copilot during installation or verification, and
 never claims a custom agent is auto-loaded when it is not. A real-agent end-to-end check is
-a separate smoke test (`npm run test:e2e:real-agent`) that reports `SKIP` when Copilot is
-unavailable — a skipped smoke test is never reported as a passing verification.
+a separate smoke test (`npm run test:e2e:real-agent`) that requires a host command
+(`FAIF_HOST_AGENT_COMMAND` or `--command=`); when no agent is available it exits non-zero
+with `REAL_AGENT_UNAVAILABLE`, which is never reported as a passing verification.
 
 ## Validation
 

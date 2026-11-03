@@ -1,8 +1,9 @@
 # Authoring Guide
 
 How to add content to the framework so that all quality gates stay green.
-Everything below is enforced mechanically by `npm run validate` and `npm test`
-— if a gate fails, the guide tells you which rule you just violated.
+Everything below is enforced mechanically by `npm run validate`, `npm test` and
+the release gate (`npm run validate:fast`) — if a gate fails, the guide tells you
+which rule you just violated.
 
 ## Adding a skill (`skills/<domain>/<name>.md`)
 
@@ -59,12 +60,14 @@ inline them.
 ## Finishing up (all content types)
 
 ```bash
-npm run manifest   # resync MANIFEST.json + README inventory counts
-npm run validate   # all 8 validators
-npm test           # validator test suite
+npm run manifest      # resync MANIFEST.json + README inventory counts
+npm run validate      # content, format and consistency gates
+npm run validate:fast # release gate: adds linkcheck, stylecheck, coverage, count
+npm test              # validator test suite
 ```
 
-Pre-commit runs all three; CI re-runs them plus the examples gate. If
+Pre-commit runs the release gate (`npm run validate:fast`, the same set plus
+`linkcheck`/`stylecheck`); CI re-runs every gate plus the examples build. If
 `count.js` reports drift, you forgot step 1 of this block.
 
 ### Recommended: auto-run validate after every `.md` edit

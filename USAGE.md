@@ -283,7 +283,7 @@ flowchart LR
 | `checklists/` | гейты проверки (кодинг / коммит / PR / релиз)               | 11     |
 | `examples/`   | примеры-темы (`crud` закодирован полностью)                 | 46     |
 | `prompts/`    | утилитарные промпты                                         | 9      |
-| `docs/`       | гиды по написанию + фундаментальные документы               | 208    |
+| `docs/`       | гиды по написанию + фундаментальные документы               | 209    |
 | `adapters/`   | мосты к платформам (cline, cursor, codex, claude, gemini)   | 5      |
 
 Числа генерирует `npm run manifest` (`scripts/count.js`) — расхождение с
@@ -498,8 +498,10 @@ npm run verify:dependencies   # гейт: менялись ли зависимо
 | `coverage`      | достижимость (каждый скилл доступен хотя бы одному триггеру) + токен-бюджет (35k)                                     |
 | `count`         | `MANIFEST.json` совпадает с реальным числом файлов                                                                    |
 
-Ворота: pre-commit (`.husky/pre-commit`: `npm run manifest && npm run validate
-&& npm test`) и CI (`.github/workflows/validate.yml` — то же плюс гейт примеров).
+Ворота: pre-commit (`.githooks/pre-commit` → `npm run validate:fast`) и CI
+(`.github/workflows/validate.yml`: `npm run validate`, `npm run markdown`,
+`npm test`, `npm run health`, аудиты безопасности и архитектуры, `evals:ci`,
+гейт `examples/` и проверка свежести `MANIFEST.json`).
 Стаб или дубль, попавший в `skills/`, `standards/` или `playbooks/`, валит
 `npm run validate` — «fail fast».
 
@@ -572,7 +574,8 @@ FAIF не заявляет, что полный жизненный цикл с �
 | Что                                                                  | Статус                                                                       |
 | -------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | Внутренний E2E (`npm test`, `scripts/test/e2e-runtime-flow.test.js`) | покрыт, зелёный                                                              |
-| E2E-обвязка реального агента (`npm run test:e2e:real-agent`)         | зелёная на **симулированном** агенте; `foreignModules = 0`                   |
+| Симуляция агента в полном цикле (`npm test`, ERA 9/10)               | зелёная; `foreignModules = 0`                                                |
+| E2E-обвязка реального агента (`npm run test:e2e:real-agent`)         | требует `FAIF_HOST_AGENT_COMMAND`; без него — `REAL_AGENT_UNAVAILABLE`        |
 | Реальный процесс Copilot                                             | **достигнут**, но остановлен провайдером: `HTTP 402`, `code: quota_exceeded` |
 | Полный проход `Task → … → PASS` с реальным агентом                   | **не доказан**                                                               |
 | Cursor (`cursor-agent`)                                              | CLI не установлен, проверка недоступна                                       |
@@ -630,7 +633,7 @@ FAIF работает без переменных окружения. Ниже �
 - [docs/AUTHORING.md](docs/AUTHORING.md) — как добавлять контент, чтобы гейты оставались зелёными.
 - [triggers/INDEX.md](triggers/INDEX.md) — полный указатель триггеров.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — правила контрибуции.
-- [docs/foundation/VERSIONING.md](docs/foundation/VERSIONING.md) и [CHANGELOG.md](CHANGELOG.md) — версии и история.
+- [CONTRIBUTING.md](CONTRIBUTING.md#versioning--releases) и [CHANGELOG.md](CHANGELOG.md) — версии и история.
 - [docs/markdown-basics.md](docs/markdown-basics.md) и [docs/markdown-style.md](docs/markdown-style.md) — конвенции markdown.
 - `adapters/<agent>/README.md` — раскладка для конкретного агента.
 
