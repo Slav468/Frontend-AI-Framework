@@ -27,6 +27,18 @@
   that script does not implement, so the command silently executed the entire
   release gate. The examples are gated by `test:examples` and
   `type-check:examples`, which CI already runs.
+- `agent:prepare` — it ran `scripts/agent-adapter-process-command.js prepare`, and
+  that file is a module rather than a CLI: the command printed nothing and exited
+  0. The lifecycle steps (`prepare`, `verify`, `judge`, `rework`) are the
+  `command` field of the `task.json` that `agent:run` feeds to
+  `agent-executor.js`, so the standalone alias never had anything to call.
+- `agent:rework` — it ran `scripts/verification.js --rework`, and that script has
+  no rework mode at all (the standalone loop is `verify:loop`; the runtime runs
+  the same loop inline), so the flag was ignored and the command re-ran plain
+  verification.
+- `context:quality` — it ran `scripts/context-engine.js --quality`, and the engine
+  never reads that flag: it always computes quality, which is only visible in
+  `--json`. The dedicated tool for the quality numbers is `context:metrics`.
 
 ### Removed
 

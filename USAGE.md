@@ -455,8 +455,8 @@ npm run verify:dependencies   # гейт: менялись ли зависимо
 
 | Скрипт                                     | Назначение                                                                                   |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| `npm run validate`                         | все 14 валидаторов одной командой                                                            |
-| `npm run validate:fast`                    | blocking-гейт релиза — те же 14 валидаторов (`scripts/validate-parallel.js`)                 |
+| `npm run validate`                         | контент, формат и консистентность: markdownlint, fmcheck, refscheck, yamlcheck, simcheck, consistency, ESLint, Stylelint, Prettier |
+| `npm run validate:fast`                    | релизный гейт: 16 валидаторов, включая linkcheck, stylecheck, coverage, evals, count (`scripts/validate-parallel.js`) |
 | `npm run validate:cline`                   | refscheck для cline-раскладки                                                                |
 | `npm run validate:cursor`                  | refscheck для cursor-раскладки                                                               |
 | `npm run install:agent -- <adapter> [dir]` | установить фреймворк в проект агента                                                         |
@@ -465,6 +465,7 @@ npm run verify:dependencies   # гейт: менялись ли зависимо
 | `npm run export:cline-skills`              | конвертация скиллов в формат Cline UI (`--dry-run`, `--stats`, `--tier core\|extended\|all`) |
 | `npm run export:cursor-skills`             | конвертация скиллов в формат Agent Skills (`--dry-run`, `--stats`, `--tier`, `--prune`)      |
 | `npm run context:detect`                   | авто-заполнение `context/stack.md` из `package.json` проекта                                 |
+| `npm run context:engine -- "<task>"`       | минимальный срез контекста под задачу (`--path <file>`, `--json`)                            |
 | `npm run report-gap`                       | интерактивно зафиксировать пробел скилла/правила в `docs/gaps.md`                            |
 | `npm run onboard`                          | интервью по стеку нового проекта → `context/stack.md` (`detect-context --deep` после)        |
 | `npm run health`                           | агрегированная проверка репо: скрипты, version/release drift, sync MANIFEST, артефакты       |
@@ -476,6 +477,15 @@ npm run verify:dependencies   # гейт: менялись ли зависимо
 | `npm run coverage:dev`                     | локальный сервер для просмотра дашборда (`localhost:3000`)                                   |
 | `npm run adr "<Title>"`                    | создать новый ADR в `docs/adr/` с автонумерацией                                             |
 | `npm run doctor [dir]`                     | проверить установленную копию по штампу `agent-version.json`                                 |
+| `npm run runtime -- --project=<dir> --task="..."` | один прогон жизненного цикла: route → context → implement → verify → rework (`--implement-command`, `--rework-command`, `--rework-mode`, `--max-attempts`) |
+| `npm run runtime:json`                     | тот же прогон с JSON-результатом                                                             |
+| `npm run runtime:integrity -- --project=<dir> --check` | целостность артефактов прогона (события, хеши, финальное состояние)              |
+| `npm run runtime:long-run -- --duration-ms=10000 --stale-ms=500` | харнесс долгого прогона: владение локом, конкурент получает `RUNTIME_BUSY` |
+| `npm run agent:run`                        | прогон через `agent-executor.js --input=task.json` (шаги `prepare`/`verify`/`judge`/`rework` задаются в самом `task.json`) |
+| `npm run agent:health`                     | здоровье записей реестра агентов (`agent-registry.js --health`)                              |
+| `npm run risk:json`                        | риск-профиль задачи в JSON (текстовый вид — `npm run risk`)                                  |
+| `npm run constraints -- --task="..."`      | движок ограничений проекта: risk/impact и нарушения (`--json`)                               |
+| `npm run self-review [-- --json]`          | самопроверка результата по ограничениям (текст / JSON)                                       |
 | `npm run release`                          | релиз: штампует `(unreleased)` секции, бампит версию, коммит и тег (`--dry-run` доступен)    |
 | `npm run release -- --changelog <section>` | перенести conventional-коммиты в секцию CHANGELOG (`Added`/`Fixed`/`Breaking`)               |
 | `npm run manifest`                         | пересобрать `MANIFEST.json` и счётчики в README                                              |
