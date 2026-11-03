@@ -67,7 +67,7 @@ integrations use:
 node scripts/runtime.js --project /path/to/project --task="your task" --json
 ```
 
-After the agent edits the project, run the same runtime with the configured implementation/rework bridge, or run `npm run verify:json` followed by `npm run verify:judge`.
+After the agent edits the project, run the same runtime with the configured implementation/rework bridge, or run `npm run agent:verify -- --json` followed by `npm run agent:judge`.
 Never report DONE while deterministic verification is `FAIL`.
 
 ## Runtime model (same as framework)

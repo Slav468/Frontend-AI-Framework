@@ -25,9 +25,9 @@ consistent and every gate green.
 | `policies/`, `context/`                                           | non-negotiable constraints; project facts                                                | markdownlint + simcheck                              |
 | `templates/`, `snippets/`, `checklists/`, `examples/`, `prompts/` | scaffolding and support layers                                                           | count + simcheck                                |
 | `adapters/`                                                       | platform bridges (cline, claude, cursor, codex, gemini)                                  | contract tests (`npm test`)                     |
-| `docs/`                                                           | authoring guides, ADRs, foundation docs, evals                                           | markdownlint + linkcheck                             |
+| `docs/`                                                           | authoring guides, ADRs, foundation docs, evals                                           | markdownlint + linkcheck (release gate)         |
 | root files                                                        | `README.md`, `USAGE.md` / `USAGE.en.md`, `CHANGELOG.md`, `MANIFEST.json`, `package.json` | `npm run health` (version drift, manifest sync) |
-| `scripts/`                                                        | zero-dependency validators and generators                                                | stylecheck + `npm test`                         |
+| `scripts/`                                                        | zero-dependency validators and generators                                                | stylecheck (release gate) + `npm test`          |
 
 Layer counts in README's "Layer inventory" are generated — never edit them by
 hand, run `npm run manifest` (`scripts/count.js`).
@@ -60,24 +60,26 @@ default branches is one too many.
 Run the gates yourself; CI re-runs all of them on every push and PR:
 
 ```bash
-npm run manifest   # resync MANIFEST.json + README layer-inventory counts
-npm run validate   # full validator chain, incl. the script style gate
-npm test           # validator test suite (fixtures + real-repo invariants)
-npm run health     # npm-script refs, version drift, manifest sync, tag drift
+npm run manifest      # resync MANIFEST.json + README layer-inventory counts
+npm run validate      # content, format and consistency gates (package.json "validate")
+npm run validate:fast # release gate: adds linkcheck, stylecheck, coverage, evals, count
+npm test              # validator test suite (fixtures + real-repo invariants)
+npm run health        # npm-script refs, version drift, manifest sync, tag drift
 ```
 
 When you touched anything under `scripts/`, run `node scripts/stylecheck.js
 --fix` first — it normalizes trailing whitespace, line endings, the final
 newline and BOM in place (tabs and mixed require quotes stay report-only).
 
-The same guard ships as a git hook. Activate it once per clone:
+The same gate ships as a git hook. Activate it once per clone:
 
 ```bash
-git config core.hooksPath .husky
-chmod +x .husky/pre-commit   # macOS/Linux only
+git config core.hooksPath .githooks
+chmod +x .githooks/pre-commit   # macOS/Linux only
 ```
 
-Then every commit runs `manifest → validate → test`.
+Every commit then runs the release gate (`npm run validate:fast`) and prints the
+rules in play for the changed files. A failing gate blocks the commit.
 
 Beyond the local gates, CI additionally enforces `npm run evals:ci` (every
 eval result must carry usable provenance — agent + commit — be fresher than
