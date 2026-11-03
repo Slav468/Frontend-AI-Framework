@@ -1,26 +1,12 @@
 #!/usr/bin/env node
-// ESLint lint script
-// Usage: node scripts/lint-eslint.js [--fix]
+// ESLint runner (config: eslint.config.cjs).
+// Usage: node scripts/lint-eslint.js [--fix] [paths...]
 //        npm run lint:eslint
-//        npm run lint:fix (combined with lint:stylelint)
+//        npm run lint:fix (ESLint + Stylelint)
+// Exit code is ESLint's own: 0 clean, 1 lint errors, 2 crash/config error.
 
-const { execSync } = require('child_process');
-const path = require('path');
+const { runTool } = require('./shared/run-tool');
 
-const ROOT = path.resolve(__dirname, '..');
-const FIX = process.argv.includes('--fix');
-
-try {
-  let command = path.join(ROOT, 'node_modules/.bin/eslint');
-  if (FIX) {
-    command += ' --fix';
-  }
-  // Run ESLint using the project's config file
-  command += ' .';
-
-  // Запуск с кодировкой cp866 для Windows консоли
-  const result = execSync(command, { cwd: ROOT, encoding: 'utf8' });
-  process.exit(0);
-} catch (err) {
-  process.exit(1);
-}
+const args = process.argv.slice(2);
+if (!args.some((a) => !a.startsWith('-'))) args.push('.');
+process.exit(runTool('eslint', 'eslint', args));

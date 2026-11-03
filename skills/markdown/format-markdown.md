@@ -163,7 +163,7 @@ export const cn = (...xs: string[]) => xs.filter(Boolean).join(' ');
    table columns aligned.
 5. Verify: one H1, headings nest without skips, all fenced blocks labelled,
    file ends with a single newline.
-6. If repo validators exist (e.g. `scripts/mdcheck.js`), run them before done.
+6. If repo validators exist (e.g. `scripts/lint-markdown.js`), run them before done.
 
 ## Constraints
 
@@ -184,7 +184,7 @@ export const cn = (...xs: string[]) => xs.filter(Boolean).join(' ');
 
 ## Done-when
 
-- `node scripts/mdcheck.js` (or the repo's Markdown validator) passes on the
+- `node scripts/lint-markdown.js` (or the repo's Markdown validator) passes on the
   edited file, and a rendered preview (GitHub-flavoured) shows the document
   exactly as intended — with prose and code content byte-identical to before
   the formatting pass.

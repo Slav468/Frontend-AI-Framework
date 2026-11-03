@@ -58,7 +58,8 @@ npm scripts (55%) point at these files; 30+ test titles and 25 direct test
    `experiment-execution` has 7 module dependents, `regression-registry` 4,
    and provenance flows through
    `evidence-provenance → counterfactual-validation → provenance-reconciliation
-→ evidence-quality-gates`.
+   → evidence-quality-gates`.
+
 4. **Historical docs keep old command names.** `USAGE.md` / `USAGE.en.md`
    document the current surface and must track it; the 12 `docs/*-V2-*.md`
    notes are release records (like CHANGELOG entries) — they stay as history.

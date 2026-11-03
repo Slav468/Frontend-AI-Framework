@@ -136,7 +136,7 @@ node scripts/coverage.js --adapter cline
 | `standards/` | Linked from at least one trigger                     |
 | `rules/`     | Referenced from at least one skill or standard       |
 | `triggers/`  | Valid YAML, all required fields present              |
-| All `.md`    | Passes `mdcheck`, `fmcheck`, `simcheck`, `linkcheck` |
+| All `.md`    | Passes markdownlint, `fmcheck`, `simcheck`, `linkcheck` |
 
 ### Never test
 
@@ -179,7 +179,7 @@ Husky runs a lightweight check before every commit:
 npm run validate:fast
 ```
 
-This runs only the parallel validators (mdcheck, fmcheck, yamlcheck,
+This runs only the parallel validators (markdownlint, fmcheck, yamlcheck,
 simcheck, linkcheck) to catch content issues before they reach CI.
 
 For a full check before committing:

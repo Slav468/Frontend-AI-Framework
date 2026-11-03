@@ -106,7 +106,7 @@ Vitest 4.x. `npm test` runs the suite.
   anchors.
 - Frontmatter valid (if the document is a standalone page).
 - Table of contents present for documents longer than one screen.
-- `node scripts/mdcheck.js` passes on the edited file; `npm run validate`
+- `node scripts/lint-markdown.js` passes on the edited file; `npm run validate`
   reports no trigger/skill drift.
 
 ## See also

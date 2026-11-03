@@ -489,7 +489,6 @@ npm run verify:dependencies   # гейт: менялись ли зависимо
 
 | Гейт            | Что проверяет                                                                                                         |
 | --------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `mdcheck`       | структура markdown: один H1, вложенность заголовков, ссылки, alt-тексты, чек-листы, колонки таблиц, баланс HTML-тегов |
 | `fmcheck`       | обязательный frontmatter (`name:`, `description:`) там, где он требуется                                              |
 | `refscheck`     | все include-ссылки триггеров резолвятся буквально по слоям                                                            |
 | `yamlcheck`     | форма trigger-YAML                                                                                                    |
@@ -513,7 +512,7 @@ npm run verify:dependencies   # гейт: менялись ли зависимо
 const lib = require('./scripts/lib.js');
 
 // валидаторы → { ok, code, stdout, stderr }
-lib.validate.mdcheck(); // структура markdown
+lib.validate.markdownlint(); // markdownlint
 lib.validate.count(); // сверка MANIFEST.json
 lib.validate.staleness({ strict: true, maxAgeDays: 30 });
 lib.validate.all(); // весь гейт, как npm run validate

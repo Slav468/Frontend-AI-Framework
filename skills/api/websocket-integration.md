@@ -29,8 +29,9 @@ and never let the UI claim "live" while the socket is closed.
 ## Method
 
 1. **Model connection states explicitly**: `connecting / open / reconnecting /
-closed` — the UI reflects them (badge, banner, retry affordance). A silent
+   closed` — the UI reflects them (badge, banner, retry affordance). A silent
    dead socket presenting stale data as live is the worst failure mode.
+
 2. **Reconnect with backoff + jitter**, capped, with a reset after a healthy
    period. On reconnect, resync: refetch current state (query invalidation) —
    messages missed while offline are recovered by fetch, not assumed.

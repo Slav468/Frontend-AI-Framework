@@ -12,8 +12,8 @@ tags:
 Non-negotiable rules for writing and editing Markdown. Applies to every `.md`
 file: docs, rules, skills, ADRs, changelogs, comments, READMEs.
 
-Rule identifiers are [markdownlint][rules] rules. `scripts/mdcheck.js` enforces
-the structural subset without adding a dependency; this repository declares none.
+Rule identifiers are [markdownlint][rules] rules. `npm run markdown` runs markdownlint
+with `.markdownlint.json`; that config is the single source of truth.
 
 ## Structure
 
@@ -88,12 +88,12 @@ the structural subset without adding a dependency; this repository declares none
 These are house rules, not Markdown requirements, and the config in
 `.markdownlint.json` records them so an external run agrees with ours.
 
-- **Aligned table columns.** Markdown does not require padding and `mdcheck`
-  checks column count, not alignment. We align because the raw source is
+- **Aligned table columns.** Markdown does not require padding and
+  markdownlint has MD060 disabled here. We align because the raw source is
   reviewed in diffs.
-- **Inline HTML is allowed.** `<kbd>`, `<details>` and friends are useful, and
-  `mdcheck` verifies that paired tags balance. markdownlint forbids all inline
-  HTML by default.
+- **Inline HTML is allowed.** `<kbd>`, `<details>` and friends are useful, so
+  MD033 is disabled in `.markdownlint.json` (markdownlint forbids all inline
+  HTML by default).
 - **Comments** are HTML comments `<!-- … -->`, hidden from readers and from
   link checking. The older `[//]: # (…)` form works in some static-site
   generators but not on GitHub, so it is not the portable choice here.
@@ -121,8 +121,8 @@ These are house rules, not Markdown requirements, and the config in
 
 4. **A document's own convention survives.** Full rewrite does not mean
    imposing a style the file does not use. A document whose tables all carry a
-   compact `| --- |` separator keeps it; `mdcheck` reads that as the file's
-   convention and does not demand alignment it never had. That exemption covers
+   compact `| --- |` separator keeps it; no rule demands alignment it never
+   had (MD060 is disabled). That exemption covers
    table width and nothing else: line length and list numbering are not a house
    style, and no document is exempt from them. The read-only audits are the
    worked example. Their twelve compact tables stay compact, their prose is
@@ -132,9 +132,9 @@ These are house rules, not Markdown requirements, and the config in
    deleted every ID a reader cites.
 5. **A GitHub issue/PR template is a body fragment, not a document.** GitHub
    pastes it under a title it renders itself, so `## …` is the correct opening
-   and the one-H1 rule does not apply. `scripts/mdcheck.js` exempts `.github/`
-   from that rule alone — every other rule still applies, and the directory
-   stays in the scanned file set.
+   and the one-H1 rule does not apply. `.markdownlint.json` has MD025 disabled and
+   `npm run markdown` scans `.github/**/*.md` explicitly, since `**/*.md` skips
+   dot-directories.
 
 ## Framework files (skills, rules, standards, templates)
 

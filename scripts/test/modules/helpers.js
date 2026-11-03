@@ -99,7 +99,7 @@ function copyScriptDeps(tmp, script, seen) {
   }
 }
 
-// Create a minimal fixture root for mdcheck/linkcheck tests that need
+// Create a minimal fixture root for linkcheck tests that need
 // the scanned subdirectories plus README.md/CHANGELOG.md.
 function initMdFixture(tmp) {
   fs.mkdirSync(path.join(tmp, 'skills'), { recursive: true });

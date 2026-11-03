@@ -27,10 +27,11 @@ green run you are allowed to trust.
    flaky; zero integration coverage trusts wiring nobody tested
    (`skills/testing/test-strategy.md`).
 2. **One behavior per test, named in domain language**: `it('returns zero for
-empty input')`, not `it('works')`. Arrange–Act–Assert with a single
+   empty input')`, not `it('works')`. Arrange–Act–Assert with a single
    assertion theme; a failing name must localize the bug before the stack
    trace does. Test through the public surface; testing private helpers locks
    implementation.
+
 3. **Mock boundaries, not logic**: mock network, clock, randomness, and
    platform APIs (`fetch`, `Date`, `localStorage`) — the things that make
    tests non-deterministic. Never mock the units under test or the deep

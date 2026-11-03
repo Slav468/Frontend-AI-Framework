@@ -30,9 +30,10 @@ compiler track handling.
    failures the caller must handle — the compiler enforces the error branch
    exists. Exceptions for the unexpected; results for the expected.
 3. **Typed error classes carry semantics**: `class ValidationError extends
-Error` with fields the UI needs (field, code) — not `new Error("some
-string")` parsed back with `includes()`. Subclassing beats string
+   Error` with fields the UI needs (field, code) — not `new Error("some
+   string")` parsed back with `includes()`. Subclassing beats string
    contracts.
+
 4. **`Error.cause` for chains**: wrap low-level errors with cause preserved;
    flattening loses the production trail.
 5. **Exhaustive error handling**: switch on a union error type with

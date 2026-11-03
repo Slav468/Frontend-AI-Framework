@@ -40,7 +40,7 @@ function runScript(script, args = [], opts = {}) {
 // --- validate: thin wrappers over the repo validators -----------------------
 
 const validate = {
-  mdcheck: (root) => runScript('mdcheck.js', root ? [root] : []),
+  markdownlint: () => runScript('lint-markdown.js', []),
   fmcheck: (root) => runScript('fmcheck.js', root ? [root] : []),
   yamlcheck: (root) => runScript('yamlcheck.js', root ? [root] : []),
   simcheck: (root) => runScript('simcheck.js', root ? [root] : []),
@@ -61,7 +61,7 @@ const validate = {
   /** Run every validator, in the same order as `npm run validate`. */
   all: () => {
     const steps = {
-      mdcheck: () => validate.mdcheck(),
+      markdownlint: () => validate.markdownlint(),
       fmcheck: () => validate.fmcheck(),
       refscheck: () => validate.refscheck(),
       yamlcheck: () => validate.yamlcheck(),

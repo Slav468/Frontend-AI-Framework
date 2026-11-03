@@ -62,8 +62,8 @@ _(пусто — первые записи появятся после выпо�
 - **Resolved**: Добавлен skill `skills/typescript/configure-path-aliases`
   (tier: core), зарегистрированный в триггерах `typescript.yaml` и
   `nextjs.yaml`. Навык синхронизирует алиасы `@components/*, @features/*,
-@lib/*, @data/*, @styles/*` между `tsconfig.json`, `next.config.ts`
+  @lib/*, @data/*, @styles/*` между `tsconfig.json`, `next.config.ts`
   (sassOptions.includePaths) и `eslint.config.js` (flat config,
   import/resolver → tsconfigPath). `workflows/development/project-init.md`
   шаг 4 теперь ссылается на навык. Верификация: `tsc --noEmit` + `npm run
-lint` + `npm run build`.
+  lint` + `npm run build`.

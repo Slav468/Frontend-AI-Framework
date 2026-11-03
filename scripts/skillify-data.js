@@ -55,7 +55,7 @@ const CATEGORIES = {
       'Single H1; headings nest without skips; fences labelled and balanced.',
       'Lists/tables consistent; relative links resolve; EOF has a single newline.',
     ],
-    done: ['`scripts/mdcheck.js` passes for the edited file(s).'],
+    done: ['`npm run markdown` passes for the edited file(s).'],
   },
   nextjs: {
     title: 'Next.js',

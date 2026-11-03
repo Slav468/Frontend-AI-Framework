@@ -22,8 +22,9 @@ dependency, runtime or toolchain. The agent must never guess versions.
   command is a guess. The only source for a pinned install is the user's
   explicit instruction or `context/stack.md` (Versions policy).
 - No version specified → install **without a specifier** (`npm install
-tailwindcss`): the package manager resolves latest stable; you do not pick
+  tailwindcss`): the package manager resolves latest stable; you do not pick
   the number.
+
 - Immediately after installing, read the resolved version from
   `package.json`/lockfile and treat **that** — not the version you "know" — as
   the installed one; run `node scripts/detect-context.js` (or re-check) so

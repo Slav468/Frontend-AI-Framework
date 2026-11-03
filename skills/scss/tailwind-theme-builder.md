@@ -51,7 +51,7 @@ semantic names, and zero hex codes in JSX.
    Check contrast for every dark pair (`skills/quality/accessibility-review.md`).
 6. **Runtime theming through variables**: expose tokens as CSS custom
    properties and reference them from the theme (`--color-primary:
-var(--brand-primary)`) so a theme switch updates variables at the root —
+   var(--brand-primary)`) so a theme switch updates variables at the root —
    instant, no rebuild, no full re-style.
 
 ## Checkpoints

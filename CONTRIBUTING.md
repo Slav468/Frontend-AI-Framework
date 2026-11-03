@@ -17,15 +17,15 @@ consistent and every gate green.
 
 | Path                                                              | Contents                                                                                 | Notable gates                                   |
 | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `rules/`, `standards/`                                            | always-on guidance and verifiable quality bars                                           | mdcheck + simcheck                              |
+| `rules/`, `standards/`                                            | always-on guidance and verifiable quality bars                                           | markdownlint + simcheck                              |
 | `skills/`                                                         | capability deltas over `skills/CONTRACT.md`                                              | simcheck + coverage (orphans, token budget)     |
-| `workflows/`, `playbooks/`                                        | canonical processes and end-to-end scenarios                                             | mdcheck + simcheck                              |
+| `workflows/`, `playbooks/`                                        | canonical processes and end-to-end scenarios                                             | markdownlint + simcheck                              |
 | `personas/`, `commands/`                                          | reviewer lenses and `/`-style entry points                                               | refscheck + routing tests                       |
 | `triggers/`                                                       | routing: `match` → token-budgeted `include` set                                          | yamlcheck + refscheck                           |
-| `policies/`, `context/`                                           | non-negotiable constraints; project facts                                                | mdcheck + simcheck                              |
+| `policies/`, `context/`                                           | non-negotiable constraints; project facts                                                | markdownlint + simcheck                              |
 | `templates/`, `snippets/`, `checklists/`, `examples/`, `prompts/` | scaffolding and support layers                                                           | count + simcheck                                |
 | `adapters/`                                                       | platform bridges (cline, claude, cursor, codex, gemini)                                  | contract tests (`npm test`)                     |
-| `docs/`                                                           | authoring guides, ADRs, foundation docs, evals                                           | mdcheck + linkcheck                             |
+| `docs/`                                                           | authoring guides, ADRs, foundation docs, evals                                           | markdownlint + linkcheck                             |
 | root files                                                        | `README.md`, `USAGE.md` / `USAGE.en.md`, `CHANGELOG.md`, `MANIFEST.json`, `package.json` | `npm run health` (version drift, manifest sync) |
 | `scripts/`                                                        | zero-dependency validators and generators                                                | stylecheck + `npm test`                         |
 
@@ -96,10 +96,11 @@ conventions: [docs/markdown-style.md](docs/markdown-style.md).
 README/USAGE are mirrors — `npm run health` fails on any drift.
 
 1. Land work under an unreleased section of `CHANGELOG.md` — `## X.Y.Z
-(unreleased)`, newest first, strictly descending, no duplicates.
+   (unreleased)`, newest first, strictly descending, no duplicates.
    `npm run release -- --changelog Added` (also `Changed` | `Fixed` |
    `Removed` | `Breaking`) folds conventional commits since the last tag into
    that section.
+
 2. `npm run release` stamps the date, bumps `package.json` to the section's
    version, syncs MANIFEST/README/USAGE, commits and tags `vX.Y.Z`.
 3. The tag triggers `.github/workflows/release.yml`, which publishes the

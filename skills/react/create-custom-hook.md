@@ -23,8 +23,9 @@ API — without changing component behavior. Scaffold from
 - Name it `useX`; parameters are the minimal inputs, return value is a typed
   tuple for 1–2 values, object otherwise. Document the contract in the type,
   not a comment: discriminated states (`{ status: "loading" } | { status:
-"success", data }`) beat boolean pairs (`{ loading, data, error }`) where
+  "success", data }`) beat boolean pairs (`{ loading, data, error }`) where
   states are mutually exclusive.
+
 - Return **referentially stable** values: `useCallback`/`useMemo` for returned
   functions/objects so consumers can safely put them in deps.
 
