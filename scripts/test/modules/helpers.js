@@ -2,7 +2,7 @@
 // Shared test helpers extracted from scripts/test/run-tests.js.
 // Zero-dependency, built on Node's built-in `node:test`.
 
-const { spawnSync, spawn, execFileSync } = require('node:child_process');
+const { spawnSync, spawn } = require('node:child_process');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');

@@ -162,14 +162,6 @@ function build() {
   };
 }
 
-/**
- * Escape a cell for a Markdown table. The report is read in rendered form, so
- * a bare pipe would split the row into the wrong number of columns.
- */
-function escapeCell(s) {
-  return s.replace(/([|*_\\])/g, '\\$1');
-}
-
 /** Re-pad a block of consecutive table rows so the raw Markdown stays aligned. */
 function padBlock(rows) {
   const width = [];

@@ -234,7 +234,6 @@ function detectRoutes(files, framework) {
   return [...new Set(routes)];
 }
 function collect(projectRoot = root) {
-  const previousRoot = root;
   root = path.resolve(projectRoot);
   const conventionMiner = require('./conventions');
   const dependencyIntel = require('./dependency-intel');

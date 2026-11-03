@@ -15,8 +15,6 @@
 //   - the tokenizer refuses a command whose *template* smuggles an unquoted
 //     metacharacter (UNSAFE_COMMAND_SYNTAX). That is the same policy the rest of
 //     FAIF applies, and it fails closed rather than executing something.
-const fs = require('fs');
-const path = require('path');
 const activeAgent = require('./active-agent');
 const { tokenize, resolveSpawn } = require('./secure-command');
 

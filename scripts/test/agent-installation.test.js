@@ -9,8 +9,6 @@ const test = require('node:test');
 const ROOT = path.resolve(__dirname, '..', '..');
 const INSTALL = path.join(ROOT, 'scripts', 'install-agent.js');
 const contract = require(path.join(ROOT, 'scripts', 'agent-installation.js'));
-const { patternsFor } = require(path.join(ROOT, 'scripts', 'gitignore-ensure.js'));
-const registry = require(path.join(ROOT, 'scripts', 'adapter-registry.js'));
 
 function envFor(home) {
   return {
@@ -204,24 +202,6 @@ test('global install never writes project state', () => {
 //
 // Each case is asserted from the FILE, not from the installer's log, so an
 // install that reports the right thing while writing the wrong thing still fails.
-
-function installInto(host, tag) {
-  return spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${host}`], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    timeout: 180000,
-    env: { ...process.env, CLINE_HOME: path.join(host, `.home-${tag}`) },
-  });
-}
-function hostWith(tag) {
-  const host = fs.mkdtempSync(path.join(os.tmpdir(), `faif-own-${tag}-`));
-  fs.writeFileSync(
-    path.join(host, 'package.json'),
-    JSON.stringify({ name: tag, version: '0.1.0', private: true }) + '\n',
-  );
-  return host;
-}
-const PROJECTED_RULE = (h) => path.join(h, '.cline', 'rules', 'general', 'general.md');
 
 test('stateOf separates an absent file from a present but unstamped one', () => {
   const pc = require(path.join(ROOT, 'scripts', 'project-content.js'));

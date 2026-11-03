@@ -437,12 +437,11 @@ const adaptiveValidation = (() => {
   function rootDir(project) {
     return path.join(project, CONFIG.root);
   }
-  function stateFile(project) {
-    return path.join(rootDir(project), CONFIG.stateFile);
-  }
+
   function historyFile(project) {
     return path.join(rootDir(project), CONFIG.historyFile);
   }
+
   function readHistory(project) {
     const f = historyFile(project);
     if (!fs.existsSync(f)) return [];

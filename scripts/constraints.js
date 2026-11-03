@@ -13,9 +13,7 @@ const { analyze: analyzeImpact } = require('./impact');
 const { analyze: analyzeRisk } = require('./risk');
 
 const ORDER = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
-function maxLevel(a, b) {
-  return ORDER[Math.max(ORDER.indexOf(a), ORDER.indexOf(b))];
-}
+
 function normalizePath(p) {
   return String(p || '')
     .replace(/\\/g, '/')

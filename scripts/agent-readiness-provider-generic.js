@@ -94,9 +94,6 @@ function evaluateBaseChecks(context = {}) {
     adapterProblem,
     executionMode,
     command,
-    configuration,
-    authentication,
-    policy,
   } = context;
 
   // registration and enabled state (project registry facts; never modified here)

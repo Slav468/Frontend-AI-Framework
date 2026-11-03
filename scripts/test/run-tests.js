@@ -33,8 +33,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SCRIPTS = path.join(ROOT, 'scripts');
 const MODULES = path.join(__dirname, 'modules');
 
 // Import every test module. Each module calls test() at require time, so the

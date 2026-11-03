@@ -280,10 +280,6 @@ function listSources(frameworkRoot, layerNames) {
   return files;
 }
 
-function relativeToLayer(frameworkRoot, file) {
-  return path.relative(frameworkRoot, file).split(path.sep).join('/');
-}
-
 function renderInstructions({ title, intro, sources, frameworkRoot, applyTo }) {
   const lines = [
     '---',

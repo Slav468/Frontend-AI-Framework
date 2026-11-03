@@ -8,14 +8,11 @@ const {
   fs,
   path,
   test,
-  ROOT,
-  SCRIPTS,
   makeTmp,
   fixtureScript,
   spawnSync,
   node,
   git,
-  run,
 } = require('./helpers.js');
 
 function releaseFixture(unreleasedHeadings) {

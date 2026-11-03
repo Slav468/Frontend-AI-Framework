@@ -4,7 +4,6 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawnSync } = require('child_process');
 const { run } = require('./runtime');
 
 const ROOT = path.resolve(__dirname, '..');

@@ -11,7 +11,6 @@ const { buildReport } = require('./verification');
 const ROOT = path.resolve(__dirname, '..');
 const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'learning-v2.json'), 'utf8'));
 const TYPES = new Set(['decision', 'constraint', 'lesson', 'history', 'known-issue']);
-const CONF = ['low', 'medium', 'high'];
 
 function normalize(s) {
   return String(s || '')
@@ -36,9 +35,7 @@ function candidateDir(root) {
 function ensure(root) {
   fs.mkdirSync(candidateDir(root), { recursive: true });
 }
-function evidenceText(obj) {
-  return JSON.stringify(obj, null, 2).slice(0, CONFIG.maxEvidenceChars);
-}
+
 function frontmatter(record) {
   const tags = (record.tags || []).map((x) => `  - ${x}`).join('\n');
   return [

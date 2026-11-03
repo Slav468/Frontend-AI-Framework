@@ -61,7 +61,6 @@ const design = (() => {
   function build(p, task = '') {
     const reg = registry.buildRegistry(p);
     const recurring = reg.regressions.filter((r) => r.recurring);
-    const required = [];
     const taskLabel = task || 'recurring regression validation';
     const out = [];
     for (const r of recurring) {
@@ -588,22 +587,7 @@ const lifecycle = (() => {
   function file(p, n) {
     return path.join(p, CONFIG.root, n);
   }
-  function readFile(p, n) {
-    const f = file(p, n);
-    if (!fs.existsSync(f)) return [];
-    return fs
-      .readFileSync(f, 'utf8')
-      .split(/\r?\n/)
-      .filter(Boolean)
-      .slice(-CONFIG.maxRecords)
-      .flatMap((x) => {
-        try {
-          return [JSON.parse(x)];
-        } catch {
-          return [];
-        }
-      });
-  }
+
   function ageDays(at, now = Date.now()) {
     const t = Date.parse(at);
     return Number.isFinite(t) ? Math.max(0, (now - t) / 86400000) : Infinity;

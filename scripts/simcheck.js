@@ -132,7 +132,7 @@ for (const d of dirs) {
   }
 }
 
-for (const [sig, files] of bodies) {
+for (const [, files] of bodies) {
   if (files.length > 1) {
     const dupNames = files.map((f) => f.replace(/^(skills|standards|playbooks)\//, ''));
     if (dupNames.some((n) => ALLOWLIST.includes(n))) continue;

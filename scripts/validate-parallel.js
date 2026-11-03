@@ -19,8 +19,6 @@
 
 const { spawnSync } = require('child_process');
 const { resolve } = require('path');
-const { cwd } = require('process');
-
 const root = resolve(__dirname, '..');
 const scriptsDir = __dirname;
 const node = process.execPath;

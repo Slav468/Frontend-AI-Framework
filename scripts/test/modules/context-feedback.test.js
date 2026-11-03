@@ -1,7 +1,7 @@
 // scripts/test/modules/context-feedback.test.js
 // Guards context-feedback.js against regression
 // Zero-dependency, built on Node's built-in `node:test`.
-const { assert, fs, path, test, ROOT, SCRIPTS, makeTmp, run } = require('./helpers.js');
+const { assert, path, test, SCRIPTS } = require('./helpers.js');
 
 test('context-feedback.js parses without errors', () => {
   const r = spawnSync(process.execPath, ['--check', path.join(SCRIPTS, 'context-feedback.js')], {

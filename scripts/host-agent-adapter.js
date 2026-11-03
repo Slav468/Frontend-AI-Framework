@@ -12,9 +12,7 @@ function arg(name, fallback = null) {
   const hit = process.argv.find((a) => a.startsWith(`${name}=`));
   return hit ? hit.slice(name.length + 1) : fallback;
 }
-function loadJson(file) {
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
-}
+
 function render(command, values) {
   return command
     .replaceAll('{task}', values.task)

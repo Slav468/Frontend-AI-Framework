@@ -129,7 +129,6 @@ function calculateMetrics({ task, include, reasons = [], repository = {}, budget
   const estimatedTokens = items.reduce((n, x) => n + Math.ceil(x.text.length / 4), 0);
   const preferred = Number(budget.target || budget.preferred || 18000);
   const hard = Number(budget.hard || 35000);
-  const sizeRatio = hard ? estimatedTokens / hard : 0;
 
   return {
     schemaVersion: 1,

@@ -45,13 +45,6 @@ const LAYERS = [
 ];
 const SKILLS_META = new Set(['README.md', 'CONTRACT.md']);
 const DEFAULT_BUDGET_TOKENS = 35000;
-const ORPHAN_ALLOWLIST = new Map(); // kept in sync with coverage.js
-
-function hash(str) {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) h = (h << 5) - h + str.charCodeAt(i);
-  return (h >>> 0).toString(36).padStart(6, '0');
-}
 
 function countFiles(dir) {
   if (!fs.existsSync(dir)) return 0;
@@ -156,14 +149,6 @@ function esc(s) {
 
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const generated = new Date().toISOString();
-
-function colorForName(name) {
-  const h = hash(name);
-  const r = parseInt(h.slice(0, 2), 36) % 256;
-  const g = parseInt(h.slice(2, 4), 36) % 256;
-  const b = parseInt(h.slice(4, 6), 36) % 256;
-  return `rgb(${r},${g},${b})`;
-}
 
 const html = `<!DOCTYPE html>
 <html lang="en">
@@ -270,7 +255,6 @@ const html = `<!DOCTYPE html>
     <tbody>
       ${rows
         .map((r) => {
-          const pct = Math.min((r.tokens / r.budget) * 100, 100);
           const status =
             r.tokens > r.budget
               ? '<span class="pill pill-over">OVER</span>'

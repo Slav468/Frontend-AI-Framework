@@ -7,14 +7,10 @@ const { spawnSync } = require('child_process');
 const CONFIG = JSON.parse(
   fs.readFileSync(path.join(__dirname, '..', 'config', 'impact-v2.json'), 'utf8'),
 );
-const ROOT = path.resolve(__dirname, '..');
+
 const EXTENSIONS = new Set(CONFIG.sourceExtensions);
 const IGNORED = new Set(CONFIG.ignoredDirectories);
 
-function runGit(root, args) {
-  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
-  return r.status === 0 ? r.stdout.trim() : '';
-}
 function changedFiles(root) {
   // Porcelain v1 is positional: two status columns, one space, then the path.
   // Reading it through runGit() would trim the whole output, and a first-line

@@ -316,7 +316,6 @@ test('Config Adapter registry: an unknown agent id is a reported error, never a 
 
 test('sync-agent-config: DRY_RUN never writes to the project', () => {
   const sync = require(path.join(SCRIPTS, 'sync-agent-config.js'));
-  const framework = makeFramework({ rules: [{ id: 'rules/a' }] });
   const project = makeProject();
   const result = sync.run({ project, agentId: 'cline', write: false });
   assert.equal(result.mode, 'DRY_RUN');

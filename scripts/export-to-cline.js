@@ -25,7 +25,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const { AGENTS, resolveSkillsDir, parseArgs } = require('./agent-paths');
+const { AGENTS, resolveSkillsDir } = require('./agent-paths');
 
 // ─── CLI ──────────────────────────────────────────────────────────────────────
 

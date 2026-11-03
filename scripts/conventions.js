@@ -7,9 +7,7 @@ const CONFIG = JSON.parse(
 );
 const EXT = new Set(CONFIG.sourceExtensions);
 const IGNORED = new Set(CONFIG.ignoredDirectories);
-function exists(root, p) {
-  return fs.existsSync(path.join(root, p));
-}
+
 function listFiles(root, dir = '.', depth = 6, out = []) {
   if (depth < 0 || out.length >= CONFIG.maxScannedFiles) return out;
   let entries = [];

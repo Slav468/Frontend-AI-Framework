@@ -1012,7 +1012,6 @@ test('readiness CLI reports a DRY_RUN BLOCKED result and never invokes the agent
 });
 
 test('legacy preflight delegates executable lookup to the Detection Contract', () => {
-  const project = makeProject();
   const r = spawnSync(node, [path.join(SCRIPTS, 'agent-preflight.js')], {
     cwd: ROOT,
     encoding: 'utf8',

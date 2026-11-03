@@ -511,9 +511,8 @@ async function runE2E(options = {}) {
   const hostLayer = resolveHostLayerRoot(root, resolvedAdapter);
   const previousLayerRoot = process.env.FAIF_LAYER_ROOT;
   if (hostLayer.layerRoot) process.env.FAIF_LAYER_ROOT = hostLayer.layerRoot;
-  let result;
   try {
-    result = await runtime.run(root, task, {
+    await runtime.run(root, task, {
       paths: [ARTIFACT, 'initial-agent.txt'],
       implementCommand: adapter(root, resolvedAdapter),
       reworkCommand: `${quote(process.execPath)} ${quote(installedScript(root, 'host-agent-adapter.js', resolvedAdapter))} --project=${quote(root)} --task="{task} Read persisted FAIF verification evidence and repair the fixture artifact."`,

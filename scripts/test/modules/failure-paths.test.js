@@ -9,8 +9,6 @@ const {
   fs,
   path,
   test,
-  ROOT,
-  SCRIPTS,
   makeTmp,
   fixtureScript,
   initMdFixture,

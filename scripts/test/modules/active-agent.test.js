@@ -1,7 +1,7 @@
 // scripts/test/modules/active-agent.test.js
 // Guards active-agent.js against regression
 // Zero-dependency, built on Node's built-in `node:test`.
-const { assert, fs, path, test, ROOT, SCRIPTS, makeTmp, run } = require('./helpers.js');
+const { assert, fs, path, test, ROOT, SCRIPTS } = require('./helpers.js');
 
 test('active-agent.js parses without errors', () => {
   const r = spawnSync(process.execPath, ['--check', path.join(SCRIPTS, 'active-agent.js')], {

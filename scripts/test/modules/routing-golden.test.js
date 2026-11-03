@@ -1,7 +1,7 @@
 // scripts/test/modules/routing-golden.test.js
 // Golden dataset routing test
 // Zero-dependency, built on Node's built-in `node:test`.
-const { assert, fs, path, test, routeTask, ROOT } = require('./helpers.js');
+const { assert, fs, path, test, ROOT } = require('./helpers.js');
 
 const GOLDEN_FILE = path.join(ROOT, 'docs', 'eval-tasks', 'routing-golden.json');
 

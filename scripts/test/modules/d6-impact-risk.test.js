@@ -6,7 +6,7 @@
 //  - regression registry + decision reconciliation v2.11
 // Zero-dependency, built on Node's built-in `node:test`.
 
-const { assert, fs, path, test, ROOT, SCRIPTS, makeTmp, run } = require('./helpers.js');
+const { assert, fs, path, test, SCRIPTS, makeTmp, run } = require('./helpers.js');
 
 // ------------------------------------------------------------ D6 context quality metrics
 
