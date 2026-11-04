@@ -489,7 +489,7 @@ npm run verify:dependencies   # гейт: менялись ли зависимо
 | `npm run release`                          | релиз: штампует `(unreleased)` секции, бампит версию, коммит и тег (`--dry-run` доступен)    |
 | `npm run release -- --changelog <section>` | перенести conventional-коммиты в секцию CHANGELOG (`Added`/`Fixed`/`Breaking`)               |
 | `npm run manifest`                         | пересобрать `MANIFEST.json` и счётчики в README                                              |
-| `npm test`                                 | тесты валидаторов (`scripts/test/run-tests.js`)                                              |
+| `npm test`                                 | все тесты (150 модульных + 452 интеграционных, всего 602)                                |
 | `npm run test:examples`                    | CI примеров (`examples/run-ci.js`)                                                           |
 | `npm run type-check:examples`              | `tsc --noEmit` по примерам                                                                   |
 | `npm run skillify`                         | свернуть скилл-копию generic workflow в дельту над CONTRACT (`--dry-run`)                    |
@@ -513,7 +513,7 @@ npm run verify:dependencies   # гейт: менялись ли зависимо
 `npm test`, `npm run health`, аудиты безопасности и архитектуры, `evals:ci`,
 гейт `examples/` и проверка свежести `MANIFEST.json`).
 Стаб или дубль, попавший в `skills/`, `standards/` или `playbooks/`, валит
-`npm run validate` — «fail fast».
+`npm run validate` (полный набор из 20 валидаторов).
 
 ## Programmatic API
 

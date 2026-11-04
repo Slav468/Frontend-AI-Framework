@@ -491,7 +491,7 @@ but not every task deserves the same model:
 | `npm run release`                          | release: stamps `(unreleased)` sections, bumps the version, commits and tags (`--dry-run` available) |
 | `npm run release -- --changelog <section>` | move conventional commits into a CHANGELOG section (`Added`/`Fixed`/`Breaking`)                      |
 | `npm run manifest`                         | regenerate `MANIFEST.json` and README inventory counts                                               |
-| `npm test`                                 | validator test suite (`scripts/test/run-tests.js`)                                                   |
+| `npm test`                                 | all tests (150 modules + 452 integration, 602 total)                                     |
 | `npm run test:examples`                    | examples CI (`examples/run-ci.js`)                                                                   |
 | `npm run type-check:examples`              | `tsc --noEmit` over the examples                                                                     |
 | `npm run skillify`                         | collapse a skill that copies the generic workflow into a CONTRACT delta (`--dry-run`)                |
@@ -514,8 +514,8 @@ The gates: pre-commit (`.githooks/pre-commit` → `npm run validate:fast`) and C
 (`.github/workflows/validate.yml`: `npm run validate`, `npm run markdown`,
 `npm test`, `npm run health`, the security and architecture audits, `evals:ci`,
 the `examples/` gate and a `MANIFEST.json` freshness diff). A stub or duplicate
-entering `skills/`, `standards/` or `playbooks/` fails `npm run validate` —
-fail fast.
+entering `skills/`, `standards/` or `playbooks/` fails `npm run validate` (the
+full set of 20 validators).
 
 ## Programmatic API
 

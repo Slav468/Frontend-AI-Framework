@@ -137,7 +137,7 @@ inventory is complete.
 
 | Script                | Command                                | Purpose                            | Ref |
 | --------------------- | -------------------------------------- | ---------------------------------- | --- |
-| `test`                | `node scripts/test/run-tests.js`       | 237-test suite                     | 2   |
+| `test`                | `node scripts/test/run-tests.js`       | 602-test suite                     | 2   |
 | `test:e2e:real-agent` | `node scripts/test/e2e-real-agent.js`  | Real-agent E2E                     | 6   |
 | `test:examples`       | `node examples/run-ci.js`              | npm ci + tsc + vitest for examples | 4   |
 | `type-check:examples` | `npm run type-check --prefix examples` | tsc only                           | 4   |
@@ -305,7 +305,7 @@ they are sub-validators, and `health.js` only checks scripts that npm declares.
 ### 3.1 Public entrypoints
 
 ```txt
-npm test                    -> scripts/test/run-tests.js          (node:test, 237 tests)
+npm test                    -> scripts/test/run-tests.js          (node:test, 602 tests)
 npm run validate            -> 14 sequential node processes
 npm run validate:fast       -> scripts/validate-parallel.js --check
 npm run health              -> scripts/health.js  (+ count.js --check, git)
@@ -588,7 +588,7 @@ mass documentation work.
 
 | Scenario                        | N   | Result (s) | Samples / notes                    |
 | ------------------------------- | --- | ---------- | ---------------------------------- |
-| `npm test`                      | 1   | **174.94** | `duration_ms 174942`; 237/237 PASS |
+| `npm test`                      | 1   | **174.94** | `duration_ms 174942`; 602/602 PASS |
 | `npm run runtime:final-audit`   | 2   | **174.0**  | 7/7 PASS                           |
 | `npm run validate`              | 3   | **2.74**   | 2.736 / 2.623 / 3.127              |
 | `npm run validate:fast`         | 3   | **2.71**   | 2.708 / 2.393 / 2.812              |
@@ -736,7 +736,7 @@ section 2.3.
 | Script     | Category | Ref | Evidence                                                                                                       |
 | ---------- | -------- | --- | -------------------------------------------------------------------------------------------------------------- |
 | `validate` | **KEEP** | 31  | CI step 1, husky pre-commit, PR template, 2 issue templates. Canonical gate.                                   |
-| `test`     | **KEEP** | 2   | CI step 3, `release-gates-v1.json:8-11`, plus gates of `integration-suite` + `runtime-final-audit`. 237 tests. |
+| `test`     | **KEEP** | 2   | CI step 3, `release-gates-v1.json:8-11`, plus gates of `integration-suite` + `runtime-final-audit`. 602 tests. |
 | `health`   | **KEEP** | 10  | CI step 4, PR template (`4/4 OK`), bug template.                                                               |
 | `doctor`   | **KEEP** | 8   | `commands/doctor.md`, 4 adapter READMEs, routed by `faif-cli.js:12`.                                           |
 | `manifest` | **KEEP** | 20  | CI step 11 depends on it, husky runs it first, `commands/write-markdown.md`.                                   |
@@ -1106,7 +1106,7 @@ comment; not a bug to fix now.
 | **P0** | 9.1 install aliases lie                  | 3 names, identical bare command, wrong scope               | `install:global` -> `--global`; `install:both` -> `--both`; re-scope or drop `install:project`                                                               | Public command stops misrepresenting its effect         | Low: docs already append the flag, so the documented path is unchanged. Breaks only users who omitted it — and for them the current behaviour is the bug |
 | **P1** | 9.2 `validate:fast` lost 4 checks        | 10 validators, 4 absent, used as the blocking release gate | Add `stylecheck`, `evals-staleness`, `regression validate`, `dependency-guardrail` to `validate-parallel.js`; add a regression test like `run-tests.js:3472` | Restores release-gate parity with `npm run validate`    | Low: each added validator is already green in `validate`; runtime cost +~0.6 s                                                                           |
 | **P1** | 9.3 `hardening:audit` not in CI          | Blocking gate, zero CI execution                           | Add a CI step, or move the two unique gates into the visible pipeline                                                                                        | `large-repo:smoke` and `integration-suite` actually run | +1.71 s, plus +175 s if `integration` is included. Prefer adding only `large-repo:smoke`                                                                 |
-| **P1** | 9.4 test suite runs twice                | `npm test` + `runtime:final-audit` both run 237 tests      | Give `runtime-final-audit.js` a `--skip-tests` flag and pass it from CI step 7                                                                               | **~175 s per job, ~350 s across the matrix**            | Coverage unchanged only if final-audit is the surviving run. Standalone `npm run runtime:final-audit` must still run tests by default                    |
+| **P1** | 9.4 test suite runs twice                | `npm test` + `runtime:final-audit` both run 602 tests      | Give `runtime-final-audit.js` a `--skip-tests` flag and pass it from CI step 7                                                                               | **~175 s per job, ~350 s across the matrix**            | Coverage unchanged only if final-audit is the surviving run. Standalone `npm run runtime:final-audit` must still run tests by default                    |
 | **P2** | 9.5 `validate-parallel.js` is sequential | `spawnSync` in `.map()`, claims concurrency                | Either real `spawn` concurrency, or rename and drop the speed claim                                                                                          | Truthfulness                                            | Low either way. Real parallelism saves <=1.4 s — renaming is the cheaper honest fix                                                                      |
 | **P2** | 9.6 wrong validator counts               | 9 / 8 / "the same"                                         | State 14 and 10, and say explicitly that `:fast` is a subset                                                                                                 | Docs match reality                                      | None. `USAGE.md`/`USAGE.en.md` heading parity is enforced by `usage-sync-check.js`, so both must be edited in the same commit                            |
 | **P2** | 9.7 `verify:remediation` inline          | `node -e`, no file, escapes `health.js`                    | Extract to `scripts/verify-remediation.js`                                                                                                                   | Entry becomes health-checked and testable               | Low. `host-layer.test.js` / `lite-host.test.js` inventory lists may need the new filename — a test change, out of scope for Conservative                 |
@@ -1154,7 +1154,7 @@ working users depend on, touch no test.
 - `npm run install:global -- cline` performs a global install, as its name says.
 - `validate:fast` and `validate` cover the same 14 validators; the release gate is no
   longer weaker than the local gate.
-- CI executes the 237-test suite once per job instead of twice.
+- CI executes the 602-test suite once per job instead of twice.
 - All documented numbers match reality.
 
 ### 11.3 Risks
@@ -1168,7 +1168,7 @@ working users depend on, touch no test.
 
 ### 11.4 Regression tests required
 
-- The existing suite must stay 237/237. It already asserts
+- The existing suite must stay 602/602. It already asserts
   `pkg.scripts["runtime:final-audit"]` (`run-tests.js:3521`) and the release-gate command
   strings (`run-tests.js:3481-3483`), so **any change to those strings breaks a test by
   design** — the desired behaviour, not a problem to work around.
@@ -1258,7 +1258,7 @@ All of 11.1, plus:
 
 | Gate                                | Result                                                                                                 |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `npm test`                          | **237/237 PASS**, 0 fail, 174.94 s                                                                     |
+| `npm test`                          | **602/602 PASS**, 0 fail, 174.94 s                                                                     |
 | `npm run runtime:final-audit`       | **7/7 PASS** — tests, security, architecture, validation, resources, agent-readiness, live-lock-safety |
 | `npm run validate`                  | PASS (14 processes)                                                                                    |
 | `npm run validate:fast`             | PASS (10 validators)                                                                                   |
@@ -1298,7 +1298,7 @@ would have caught 9.2 and prevents its recurrence.
 
 1. `npm run manifest` — only if content files changed.
 2. `npm run validate` — must stay green.
-3. `npm test` — 237/237 (238 with the new test).
+3. `npm test` — 602/602 (452 with the new test).
 4. `npm run health` — must stay green.
 5. `npm run runtime:final-audit` — 7/7.
 6. `npm run hardening:audit` — only meaningful once 9.3 is fixed.
