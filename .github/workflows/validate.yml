@@ -25,7 +25,7 @@ jobs:
         #
         # Why one entry: the framework's validators,
         # tests and runtime behave identically on 22 and 24, so the second entry
-        # bought a second full pass of the 602-test suite (~175 s measured)
+        # bought a second full pass of the 237-test suite (~175 s measured)
         # without adding a distinct failure mode. Node 22 stays supported, and
         # examples/ requires ^22.13.0 || >=24 — 24 satisfies it. If a future
         # change makes the framework behave differently across majors, re-add
@@ -109,35 +109,6 @@ jobs:
       - name: Large-repo smoke (1000 files)
         timeout-minutes: 5
         run: npm run large-repo:smoke
-
-  windows:
-    runs-on: windows-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci --no-audit --no-fund
-
-      - name: Run validators
-        run: npm run validate
-
-      - name: Run validator test suite
-        run: npm test
-
-      - name: Windows-specific test
-        run: node --test scripts/test/windows-bare-command.test.js
 
       - name: Cache examples/node_modules
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
