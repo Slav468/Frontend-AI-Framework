@@ -38,7 +38,10 @@ test('global Cline install exports only core skills and stamps global scope', ()
   });
   assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
   const skills = path.join(tmp, '.cline', 'skills');
-  const core = fs.readFileSync(path.join(ROOT, 'skills', 'accessibility', 'implementation.md'), 'utf8');
+  const core = fs.readFileSync(
+    path.join(ROOT, 'skills', 'accessibility', 'implementation.md'),
+    'utf8',
+  );
   assert.ok(fs.existsSync(path.join(skills, 'implementation', 'SKILL.md')));
   assert.match(core, /tier: core/);
   assert.equal(fs.existsSync(path.join(skills, 'deployment-review', 'SKILL.md')), false);
