@@ -486,8 +486,8 @@ but not every task deserves the same model:
 | `npm run agent:run`                        | run through `agent-executor.js --input=task.json` (the `prepare`/`verify`/`judge`/`rework` step is the `command` field of that file) |
 | `npm run agent:health`                     | health of the agent registry records (`agent-registry.js --health`)                                  |
 | `npm run risk:json`                        | task risk profile as JSON (text form: `npm run risk`)                                                |
-| `npm run constraints -- --task="..."`      | project constraint engine: risk/impact and violations (`--json`)                                     |
-| `npm run self-review [-- --json]`          | self-review of the result against the constraints (text / JSON)                                      |
+| `npm run constraints -- --task="..."`      | project constraint engine: risk/impact and violations (JSON form: `npm run constraints:json -- --task="..."`) |
+| `npm run self-review`                      | self-review of the result against the constraints (JSON form: `npm run self-review:json`)            |
 | `npm run release`                          | release: stamps `(unreleased)` sections, bumps the version, commits and tags (`--dry-run` available) |
 | `npm run release -- --changelog <section>` | move conventional commits into a CHANGELOG section (`Added`/`Fixed`/`Breaking`)                      |
 | `npm run manifest`                         | regenerate `MANIFEST.json` and README inventory counts                                               |
