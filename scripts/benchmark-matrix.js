@@ -346,3 +346,4 @@ function main() {
   console.log(`Report: ${path.relative(ROOT, path.join(out, 'matrix-report.json'))}`);
 }
 if (require.main === module) main();
+module.exports = { matrix: main };

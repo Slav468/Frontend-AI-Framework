@@ -96,6 +96,7 @@ const FRAMEWORK_OWNED_CONTEXT = ['decisions.md', 'project-health.md', 'lessons.m
 // the full layer set is available per-project or from the repo.
 
 function countFiles(dir) {
+  if (!fs.existsSync(dir)) return 0;
   let n = 0;
   (function walk(d) {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
@@ -331,6 +332,11 @@ function main() {
   const preservedFiles = [];
 
   const installedLayerDests = {};
+  // Read existing ownership manifest to detect user edits that should be preserved
+  const existingManifest = fs.existsSync(path.join(destRoot, 'agent-ownership.json'))
+    ? ownership.readManifest(path.join(destRoot, 'agent-ownership.json'))
+    : null;
+
   for (const layer of layers) {
     if (skipLayers.includes(layer)) continue;
     // A2: the project context is project-owned state — seeded separately below
@@ -341,18 +347,55 @@ function main() {
     const srcDir = path.join(ROOT, layer);
     if (fs.existsSync(srcDir) === false) continue;
     const dest = path.join(destRoot, overrides[layer] || layer);
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.mkdirSync(dest, { recursive: true });
 
+    // Check for user-edited files in this layer that should be preserved
+    const layerPreserved = [];
+    if (existingManifest && existingManifest.layers && existingManifest.layers[layer]) {
+      for (const rel of Object.keys(existingManifest.layers[layer])) {
+        const existingFile = path.join(destRoot, layer, rel);
+        if (fs.existsSync(existingFile)) {
+          const existingHash = ownership.hashFile(existingFile);
+          // If the on-disk file differs from the framework original, it's a user edit
+          // We'll keep the user's version and record it as preserved
+          if (existingHash !== ownership.hashFile(path.join(srcDir, rel || ''))) {
+            layerPreserved.push(rel);
+          }
+        }
+      }
+    }
+
+    // Copy all files from the framework layer to the destination.
+    // If a file was user-edited, we copy the USER's version (from destRoot if it exists)
+    // rather than overwriting it with the framework original.
     for (const rel of ownership.listFiles(srcDir)) {
       const target = path.join(dest, rel);
       const source = path.join(srcDir, rel);
+
+      // If this file was user-edited, preserve the user's version
+      if (layerPreserved.includes(rel)) {
+        const userSource = path.join(destRoot, layer, rel);
+        if (fs.existsSync(userSource)) {
+          fs.mkdirSync(path.dirname(target), { recursive: true });
+          fs.copyFileSync(userSource, target);
+          preservedFiles.push(path.join(layer, rel));
+          // Record the user's hash, not the framework's
+          ownershipNext[layer] = ownershipNext[layer] || {};
+          ownershipNext[layer][rel] = ownership.hashFile(source);
+          continue;
+        }
+      }
+
+      // Copy the framework original
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.copyFileSync(source, target);
 
       // Record the hash of what the FRAMEWORK holds, never of what happens to be
       // on disk. Stamping the disk copy would make a preserved edit look
       // "unchanged" on the next run, and the protection would go blind exactly
       // one reinstall after it first saved someone's file.
       ownershipNext[layer] = ownershipNext[layer] || {};
-      ownershipNext[layer][rel] = ownership.hashFile(fs.existsSync(source) ? source : target);
+      ownershipNext[layer][rel] = ownership.hashFile(source);
     }
     installedLayerDests[overrides[layer] || layer] = dest;
   }
