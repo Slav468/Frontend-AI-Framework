@@ -207,8 +207,12 @@ function metrics(resultPath) {
   }
 }
 function main() {
-  const manifest = load(path.resolve(ROOT, arg(process.argv, '--manifest', 'benchmarks/tasks.json')));
-  const profiles = load(path.resolve(ROOT, arg(process.argv, '--agents', 'benchmarks/agents.example.json')));
+  const manifest = load(
+    path.resolve(ROOT, arg(process.argv, '--manifest', 'benchmarks/tasks.json')),
+  );
+  const profiles = load(
+    path.resolve(ROOT, arg(process.argv, '--agents', 'benchmarks/agents.example.json')),
+  );
   const reps = Number(arg(process.argv, '--repetitions', profiles.repetitions || 3));
   if (!Number.isInteger(reps) || reps < 1)
     throw new Error('--repetitions must be a positive integer');
@@ -236,7 +240,11 @@ function main() {
   const execute = flag('--execute');
   const out = path.resolve(
     ROOT,
-    arg(process.argv, '--output', `.faif/benchmarks/matrix-${new Date().toISOString().replace(/[:.]/g, '-')}`),
+    arg(
+      process.argv,
+      '--output',
+      `.faif/benchmarks/matrix-${new Date().toISOString().replace(/[:.]/g, '-')}`,
+    ),
   );
   fs.mkdirSync(out, { recursive: true });
   const report = {

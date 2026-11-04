@@ -278,7 +278,12 @@ function build(root, options = {}) {
 if (require.main === module) {
   const root = path.resolve(__dirname, '..');
   const project = arg(process.argv, '--project', root);
-  console.error('DEBUG_READINESS: process.argv=', JSON.stringify(process.argv), 'project=', project);
+  console.error(
+    'DEBUG_READINESS: process.argv=',
+    JSON.stringify(process.argv),
+    'project=',
+    project,
+  );
   const result = build(project, {
     project: arg(process.argv, '--project', root),
     command: arg(process.argv, '--command'),

@@ -45,7 +45,11 @@ function main() {
   const project = arg(process.argv, '--project', process.cwd());
   const out = arg(
     '--output',
-    path.join(path.resolve(project), '.faif', `execution-report-${arg(process.argv, '--run-id') || 'latest'}.md`),
+    path.join(
+      path.resolve(project),
+      '.faif',
+      `execution-report-${arg(process.argv, '--run-id') || 'latest'}.md`,
+    ),
   );
   const report = build(project, arg(process.argv, '--run-id'));
   fs.mkdirSync(path.dirname(out), { recursive: true });

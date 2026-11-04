@@ -7,7 +7,6 @@ const { arg } = require('./cli');
 const path = require('path');
 const { execute } = require('./agent-executor');
 
-
 async function main() {
   const project = path.resolve(arg(process.argv, '--project', process.cwd()));
   const task = arg(process.argv, '--task');

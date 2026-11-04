@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 156    |
-| total lines                               | 30 882 |
+| total lines                               | 30 912 |
 | npm entry points                          | 93     |
 | libraries (used via `require`, no entry)  | 63     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1110,7 +1110,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
      below are judgement and are hand-kept. Refresh with --sync. -->
 <!-- regenerate: node scripts/module-inventory.js --sync -->
 
-### Agent layer — registry, detection, readiness, execution adapters — 39 modules, 5451 lines
+### Agent layer — registry, detection, readiness, execution adapters — 39 modules, 5455 lines
 
 | module                                | lines | role    | npm entry       |
 | ------------------------------------- | ----- | ------- | --------------- |
@@ -1120,7 +1120,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `agent-detection.js`                  | 515   | library | —               |
 | `agent-paths.js`                      | 414   | library | —               |
 | `agent-readiness-provider-generic.js` | 437   | library | —               |
-| `agent-readiness.js`                  | 300   | entry   | agent:readiness |
+| `agent-readiness.js`                  | 305   | entry   | agent:readiness |
 | `agent-installation.js`               | 219   | library | —               |
 | `agent-contract.js`                   | 209   | library | —               |
 | `agent-executor.js`                   | 204   | entry   | agent:run       |
@@ -1130,7 +1130,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `agent-registry.js`                   | 129   | entry   | agent:registry  |
 | `agent-fallback.js`                   | 84    | library | —               |
 | `agent-detector-registry.js`          | 85    | library | —               |
-| `agent-adapter-smoke.js`              | 68    | entry   | agent:smoke     |
+| `agent-adapter-smoke.js`              | 67    | entry   | agent:smoke     |
 | `agent-config-probe.js`               | 49    | library | —               |
 | `agent-readiness-registry.js`         | 70    | library | —               |
 | `agent-adapter-registry.js`           | 60    | library | —               |
@@ -1275,12 +1275,12 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Benchmark plan and matrix — 2 modules, 525 lines
+### Benchmark plan and matrix — 2 modules, 536 lines
 
 | module                | lines | role  | npm entry        |
 | --------------------- | ----- | ----- | ---------------- |
-| `benchmark-matrix.js` | 346   | entry | benchmark:matrix |
-| `benchmark.js`        | 179   | entry | benchmark        |
+| `benchmark-matrix.js` | 354   | entry | benchmark:matrix |
+| `benchmark.js`        | 182   | entry | benchmark        |
 
 <!-- purpose:start -->
 
@@ -1289,13 +1289,13 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 21091 lines
+### Core and validators — 97 modules, 21106 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
-| `install-agent.js`             | 806   | entry   | install:agent             |
+| `install-agent.js`             | 815   | entry   | install:agent             |
 | `route-task.js`                | 753   | entry   | route-task                |
-| `runtime.js`                   | 1177  | entry   | runtime                   |
+| `runtime.js`                   | 1179  | entry   | runtime                   |
 | `detect-context.js`            | 451   | library | —                         |
 | `scenarioify-data.js`          | 337   | library | —                         |
 | `report-gap.js`                | 415   | entry   | report-gap                |
@@ -1387,7 +1387,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `evidence-export.js`           | 84    | library | —                         |
 | `replay.js`                    | 54    | entry   | replay                    |
 | `reproducibility-audit.js`     | 76    | library | —                         |
-| `execution-report.js`          | 63    | entry   | report                    |
+| `execution-report.js`          | 67    | entry   | report                    |
 | `hardening-audit.js`           | 39    | entry   | hardening:audit           |
 | `_analysis.js`                 | 286   | library | —                         |
 

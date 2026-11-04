@@ -99,7 +99,10 @@ function main() {
   const faifCommand = arg(process.argv, '--faif-command');
   const execute = flag('--execute');
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const outputDir = path.resolve(ROOT, arg(process.argv, '--output', `.faif/benchmarks/${timestamp}`));
+  const outputDir = path.resolve(
+    ROOT,
+    arg(process.argv, '--output', `.faif/benchmarks/${timestamp}`),
+  );
   fs.mkdirSync(outputDir, { recursive: true });
 
   const report = {

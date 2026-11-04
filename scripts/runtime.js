@@ -1114,7 +1114,9 @@ async function main() {
     force: flag('--force'),
     paths,
     implementCommand: arg(process.argv, '--implement-command'),
-    fallbackCommands: arg(process.argv, '--fallback-commands') ? JSON.parse(arg(process.argv, '--fallback-commands')) : [],
+    fallbackCommands: arg(process.argv, '--fallback-commands')
+      ? JSON.parse(arg(process.argv, '--fallback-commands'))
+      : [],
     reworkCommand: arg(process.argv, '--rework-command'),
     reworkMode: arg(process.argv, '--rework-mode'),
     manualTrigger: flag('--manual-rework'),
