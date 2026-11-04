@@ -484,8 +484,8 @@ npm run verify:dependencies   # гейт: менялись ли зависимо
 | `npm run agent:run`                        | прогон через `agent-executor.js --input=task.json` (шаги `prepare`/`verify`/`judge`/`rework` задаются в самом `task.json`) |
 | `npm run agent:health`                     | здоровье записей реестра агентов (`agent-registry.js --health`)                              |
 | `npm run risk:json`                        | риск-профиль задачи в JSON (текстовый вид — `npm run risk`)                                  |
-| `npm run constraints -- --task="..."`      | движок ограничений проекта: risk/impact и нарушения (`--json`)                               |
-| `npm run self-review [-- --json]`          | самопроверка результата по ограничениям (текст / JSON)                                       |
+| `npm run constraints -- --task="..."`      | движок ограничений проекта: risk/impact и нарушения (JSON-вид — `npm run constraints:json -- --task="..."`) |
+| `npm run self-review`                      | самопроверка результата по ограничениям (JSON-вид — `npm run self-review:json`)              |
 | `npm run release`                          | релиз: штампует `(unreleased)` секции, бампит версию, коммит и тег (`--dry-run` доступен)    |
 | `npm run release -- --changelog <section>` | перенести conventional-коммиты в секцию CHANGELOG (`Added`/`Fixed`/`Breaking`)               |
 | `npm run manifest`                         | пересобрать `MANIFEST.json` и счётчики в README                                              |
