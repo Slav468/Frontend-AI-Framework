@@ -38,10 +38,16 @@ test('global Cline install exports only core skills and stamps global scope', ()
   });
   assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
   const skills = path.join(tmp, '.cline', 'skills');
-  const core = fs.readFileSync(path.join(ROOT, 'skills', 'markdown', 'format-markdown.md'), 'utf8');
-  assert.ok(fs.existsSync(path.join(skills, 'format-markdown', 'SKILL.md')));
-  assert.match(core, /tier: core/);
-  assert.equal(fs.existsSync(path.join(skills, 'deployment-review', 'SKILL.md')), false);
+  // A core skill is the positive fixture and an extended one the negative.
+  // `format-markdown` used to be core; the tier lives in frontmatter and can
+  // change, so the test reads the canonical core file instead of naming one.
+  const core = fs.readFileSync(
+    path.join(ROOT, 'skills', 'javascript', 'error-handling.md'),
+    'utf8',
+  );
+  assert.match(core, /^tier: core$/m, 'the positive fixture must stay tier: core');
+  assert.ok(fs.existsSync(path.join(skills, 'error-handling', 'SKILL.md')));
+  assert.equal(fs.existsSync(path.join(skills, 'format-markdown', 'SKILL.md')), false);
   const stamp = JSON.parse(fs.readFileSync(path.join(tmp, '.cline', 'agent-version.json'), 'utf8'));
   assert.equal(stamp.installationScope, 'global');
   assert.equal(stamp.globalSkillTier, 'core');
@@ -65,6 +71,73 @@ test('project Cline install never mutates the global skill catalog', () => {
   assert.equal(fs.readFileSync(seed, 'utf8'), '# user skill\n');
   assert.equal(fs.existsSync(path.join(project, '.cline', 'skills')), false);
   assert.match(r.stdout, /native global skills unchanged/);
+});
+test('project install writes every declared layer to the host', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faif-install-layers-'));
+  const project = path.join(tmp, 'project');
+  fs.mkdirSync(project, { recursive: true });
+  const r = spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${project}`], {
+    cwd: ROOT,
+    env: envFor(tmp),
+    encoding: 'utf8',
+  });
+  assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
+
+  const stamp = JSON.parse(
+    fs.readFileSync(path.join(project, '.cline', 'agent-version.json'), 'utf8'),
+  );
+  // The regression this locks: a cleanup removed the writer and the install
+  // still "succeeded" with an empty agent directory, stamping counts for files
+  // that were never copied. Every declared layer must have a non-zero count.
+  const counts = Object.values(stamp.layers);
+  assert.ok(counts.length >= 9, `expected every layer in the stamp, got ${counts.length}`);
+  for (const [layer, count] of Object.entries(stamp.layers)) {
+    assert.ok(count > 0, `${layer} must be copied, got ${count}`);
+  }
+  assert.ok(fs.existsSync(path.join(project, '.cline', 'rules', 'general', 'code-quality.md')));
+  assert.ok(fs.existsSync(path.join(project, '.cline', 'standards')));
+  assert.ok(fs.existsSync(path.join(project, '.cline', 'commands')));
+  assert.ok(fs.existsSync(path.join(project, '.cline', 'triggers')));
+});
+
+test('reinstall preserves a locally edited layer file', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faif-install-edit-'));
+  const project = path.join(tmp, 'project');
+  fs.mkdirSync(project, { recursive: true });
+  const install = () =>
+    spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${project}`], {
+      cwd: ROOT,
+      env: envFor(tmp),
+      encoding: 'utf8',
+    });
+
+  assert.equal(install().status, 0);
+  const edited = path.join(project, '.cline', 'rules', 'general', 'code-quality.md');
+  fs.appendFileSync(edited, '\nLOCAL EDIT\n');
+
+  const again = install();
+  assert.equal(again.status, 0, `${again.stdout}\n${again.stderr}`);
+  assert.match(again.stdout, /content: kept 1 locally modified file/);
+  assert.match(fs.readFileSync(edited, 'utf8'), /LOCAL EDIT/);
+});
+
+test('reinstall restores a layer directory that was removed by hand', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faif-install-restore-'));
+  const project = path.join(tmp, 'project');
+  fs.mkdirSync(project, { recursive: true });
+  const install = () =>
+    spawnSync(process.execPath, [INSTALL, 'cline', `--cwd=${project}`], {
+      cwd: ROOT,
+      env: envFor(tmp),
+      encoding: 'utf8',
+    });
+
+  assert.equal(install().status, 0);
+  fs.rmSync(path.join(project, '.cline', 'checklists'), { recursive: true, force: true });
+
+  const again = install();
+  assert.equal(again.status, 0, `${again.stdout}\n${again.stderr}`);
+  assert.ok(fs.existsSync(path.join(project, '.cline', 'checklists')));
 });
 
 test('both scope performs global baseline then project integration', () => {

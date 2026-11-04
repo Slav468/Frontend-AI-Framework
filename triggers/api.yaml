@@ -89,6 +89,8 @@ include:
     - api/api-migration
     - api/infinite-query
     - api/websocket-integration
+    - api/mcp-builder
+    - api/supabase-postgres-best-practices
   playbooks:
     - crud
     - authentication

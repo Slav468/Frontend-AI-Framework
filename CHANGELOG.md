@@ -39,9 +39,6 @@
 - `context:quality` — it ran `scripts/context-engine.js --quality`, and the engine
   never reads that flag: it always computes quality, which is only visible in
   `--json`. The dedicated tool for the quality numbers is `context:metrics`.
-
-### Removed
-
 - `.husky/_` — a husky v8-era hook left in the wrong place: it sources
   `_/husky.sh`, which does not exist, and nothing ever ran it, because git was
   never pointed at `.husky/`. It was also the artifact that made the old

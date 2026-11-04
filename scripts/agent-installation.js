@@ -3,6 +3,7 @@
 // Describes what belongs in an agent's global home versus a project.
 const fs = require('fs');
 const path = require('path');
+const { LAYER_SET } = require('./framework-layers');
 
 const ROOT = path.resolve(__dirname, '..');
 const MANIFEST_PATH = path.join(ROOT, 'config', 'agent-installation-v1.json');
@@ -35,20 +36,7 @@ function getAgentPlan(agentId, root = ROOT) {
 function validateManifest(root = ROOT) {
   const manifest = loadManifest(root);
   const errors = [];
-  const allowedLayers = new Set([
-    'policies',
-    'rules',
-    'skills',
-    'standards',
-    'personas',
-    'workflows',
-    'playbooks',
-    'checklists',
-    'commands',
-    'triggers',
-    'context',
-    'runtime',
-  ]);
+  const allowedLayers = LAYER_SET;
   if (manifest.version !== 1) errors.push('version must be 1');
   if (manifest.skillTiers.global !== 'core') errors.push('global skill tier must be core');
   if (manifest.skillTiers.project !== 'all') errors.push('project skill tier must be all');

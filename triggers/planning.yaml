@@ -75,3 +75,10 @@ include:
     - planning/wayfinder
     - planning/writing-plans
     - planning/finishing-a-development-branch
+    - context/find-skills
+    - context/grill-with-docs
+    - context/handoff
+    - context/research
+    - context/to-spec
+    - context/to-tickets
+    - context/wayfinder

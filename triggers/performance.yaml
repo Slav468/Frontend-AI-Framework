@@ -38,6 +38,7 @@ include:
     - optimization/network-optimization
     - optimization/dependency-optimization
     - optimization/lighthouse
+    - image/optimization
   standards:
     - performance/performance
   playbooks:

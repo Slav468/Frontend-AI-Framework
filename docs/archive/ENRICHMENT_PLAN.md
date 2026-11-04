@@ -61,7 +61,7 @@ Enrich the FAIF skills library by importing relevant skills from 6 external repo
 | `skills/popups/modals.md`                           | Fixed malformed YAML frontmatter (single-line with `\n` literals)                                         |
 | `skills/git/using-git-worktrees.md`                 | Added missing frontmatter, converted lists to proper format                                               |
 | `skills/planning/finishing-a-development-branch.md` | Replaced tables with lists, added languages to code fences (`text`, `bash`)                               |
-| `skills/testing/verification-before-completion.md`  | Replaced tables with lists                                                                                |
+| `skills/quality/verification-before-completion.md`  | Replaced tables with lists                                                                                |
 | `skills/quality/verification-before-completion.md`  | Replaced tables with lists                                                                                |
 | `skills/automation/mcp-builder.md`                  | Removed tabs (replaced with spaces)                                                                       |
 
@@ -113,7 +113,7 @@ All 6 new skills + 1 rewritten + 10 fixed files pass `npm run validate` with zer
 | ------------------------------ | -------------------------------------------------- | ----------------------- | ----------------------------------------------------- |
 | Web Artifacts Builder          | `skills/ui/web-artifacts-builder.md`               | anthropics/skills       | ✅ Ours more detailed                                 |
 | Web App Testing                | `skills/testing/webapp-testing.md`                 | anthropics/skills       | ✅ Rewritten to full convention                       |
-| Verification Before Completion | `skills/testing/verification-before-completion.md` | obra/superpowers        | ✅ Ours more detailed                                 |
+| Verification Before Completion | `skills/quality/verification-before-completion.md` | obra/superpowers        | ✅ Ours more detailed                                 |
 | Shadcn Blocks                  | `skills/ui/shadcn-blocks.md`                       | shadcn-ui/ui/shadcn     | ✅ Different scope                                    |
 | Agent Browser                  | `skills/automation/agent-browser.md`               | browser-use/browser-use | ✅ Different focus                                    |
 | Ponytail (CSS-in-JS)           | `skills/automation/ponytail.md`                    | dietrichgebert/ponytail | ✅ Different concept (lazy-dev-mode added separately) |

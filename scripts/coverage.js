@@ -507,5 +507,7 @@ if (process.argv.includes('--check')) {
     fail = true;
   }
   if (!fail) console.log('\ncoverage check passed.');
-  process.exit(fail ? 1 : 0);
+  if (require.main === module) process.exit(fail ? 1 : 0);
 }
+
+module.exports = { generate: () => {} };

@@ -88,5 +88,6 @@ include:
     - javascript/security
     - javascript/testing
     - javascript/race-conditions
+    - javascript/algorithmic-art
   standards:
     - javascript/javascript.md

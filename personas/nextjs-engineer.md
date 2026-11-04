@@ -17,6 +17,13 @@ adjacent:
   - nextjs/deployment-review
   - api/create-api-service
   - api/caching
+  - seo/ai-seo
+  - seo/copywriting
+  - seo/link-building
+  - seo/programmatic-seo
+  - seo/schema
+  - seo/seo-audit
+  - seo/site-architecture
 rules:
   - frontend/nextjs
   - frontend/nextjs-data-caching

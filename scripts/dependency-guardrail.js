@@ -281,4 +281,5 @@ module.exports = {
   writeSnapshot,
   snapshotManifest,
   SNAPSHOT_RELATIVE,
+  guardrail: classify,
 };

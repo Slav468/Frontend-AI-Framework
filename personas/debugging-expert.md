@@ -16,6 +16,8 @@ adjacent:
   - typescript/typescript-debug
   - scss/style-debug
   - react/debug-react
+  - debugging/diagnosing-bugs
+  - debugging/diagnosing-superpowers
 rules:
   - frontend/ai-verification
 ---

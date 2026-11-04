@@ -1,7 +1,7 @@
 // scripts/test/modules/coverage.test.js
 // Guards coverage.js against regression
 // Zero-dependency, built on Node's built-in `node:test`.
-const { assert, path, test, SCRIPTS } = require('./helpers.js');
+const { assert, path, test, SCRIPTS, spawnSync } = require('./helpers.js');
 
 test('coverage.js parses without errors', () => {
   const r = spawnSync(process.execPath, ['--check', path.join(SCRIPTS, 'coverage.js')], {

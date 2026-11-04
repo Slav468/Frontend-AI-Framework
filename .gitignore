@@ -20,6 +20,7 @@ docs/coverage-report.html
 # FAIF Agent Runtime operational state (transient). Durable evidence summaries
 # are committed under docs/ and benchmarks/results/.
 .faif/
+.cline-home/
 # Host-specific benchmark agent profiles (copy benchmarks/agents.example.json)
 benchmarks/agents.json
 # Local gate logs captured by hand (regenerate; never commit)

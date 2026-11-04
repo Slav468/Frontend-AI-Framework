@@ -1,4 +1,5 @@
 name: behavior
+# budget: 50000
 match:
   keywords:
     - 'понятно'
@@ -106,6 +107,29 @@ include:
     - behavior/test-driven
     - behavior/incremental-delivery
     - behavior/review-cycle
+    - behavior/grill-me
+    - behavior/tdd
+    - behavior/teach
+    - automation/agent-browser
+    - automation/browser-use-qa
+    - automation/dispatching-parallel-agents
+    - automation/executing-plans
+    - automation/find-skills
+    - automation/lazy-dev-mode
+    - automation/mcp-builder
+    - automation/ponytail
+    - automation/prototype
+    - automation/remote-browser
+    - automation/skill-creator
+    - automation/subagent-driven-development
+    - marketing/ab-testing
+    - marketing/analytics
+    - marketing/copywriting
+    - marketing/cro
+    - social/social
+    - anthropic/anthropic-prompt-engineering
+    - anthropic/anthropic-streaming
+    - quality/verification-before-completion
   commands:
     - clarify-task
     - mentor

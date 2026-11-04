@@ -39,5 +39,8 @@ for (const marker of [
 ])
   if (!docs.includes(marker)) problems.push(`DOC_MISSING:${marker}`);
 const result = { schemaVersion: 1, status: problems.length ? 'FAIL' : 'PASS', problems };
-console.log(JSON.stringify(result, null, 2));
-process.exit(problems.length ? 1 : 0);
+module.exports = { audit: () => result };
+if (require.main === module) {
+  console.log(JSON.stringify(result, null, 2));
+  process.exit(problems.length ? 1 : 0);
+}

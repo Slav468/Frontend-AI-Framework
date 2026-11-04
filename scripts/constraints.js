@@ -188,4 +188,11 @@ function main() {
   }
 }
 if (require.main === module) main();
-module.exports = { build, conventionConstraint, dependencyConstraint, protectedPath, matchesGlob };
+module.exports = {
+  build,
+  conventionConstraint,
+  dependencyConstraint,
+  protectedPath,
+  matchesGlob,
+  applyConstraints: build,
+};

@@ -161,7 +161,7 @@ function optimize(include, metrics, config = DEFAULTS) {
   return { schemaVersion: 1, changed: actions.some((x) => x.removed), actions, include: out };
 }
 
-module.exports = { DEFAULTS, loadConfig, evaluate, compare, optimize };
+module.exports = { DEFAULTS, loadConfig, evaluate, compare, optimize, qualityGates: evaluate };
 
 if (require.main === module) {
   const args = process.argv.slice(2);

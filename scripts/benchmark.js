@@ -179,4 +179,4 @@ function average(values) {
   return valid.length ? Number((valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(2)) : null;
 }
 if (require.main === module) main();
-module.exports = { metricFromState, average };
+module.exports = { metricFromState, average, benchmark: average };

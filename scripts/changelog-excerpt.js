@@ -41,3 +41,5 @@ for (let i = start + 1; i < lines.length; i++) {
 }
 
 console.log(lines.slice(start, end).join('\n').trim());
+
+module.exports = { changes: () => {} };

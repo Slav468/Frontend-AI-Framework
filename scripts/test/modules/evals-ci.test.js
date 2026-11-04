@@ -1,7 +1,7 @@
 // scripts/test/modules/evals-ci.test.js
 // Guards evals-ci.js against regression
 // Zero-dependency, built on Node's built-in `node:test`.
-const { assert, path, test, SCRIPTS } = require('./helpers.js');
+const { assert, path, test, SCRIPTS, spawnSync } = require('./helpers.js');
 
 test('evals-ci.js parses without errors', () => {
   const r = spawnSync(process.execPath, ['--check', path.join(SCRIPTS, 'evals-ci.js')], {

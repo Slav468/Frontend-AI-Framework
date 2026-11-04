@@ -5,7 +5,7 @@ const path = require('path');
 const policyIndex = require('./policy-index');
 const ROOT = path.resolve(__dirname, '..');
 // Directory names that are never scanned, whatever their depth.
-const SKIP = new Set(['.git', 'node_modules', 'coverage']);
+const SKIP = new Set(['.git', '.cline-home', 'node_modules', 'coverage']);
 // Repository-relative directory paths that are never scanned. The evaluation
 // results live in `docs/evals/results`; a name-only comparison looks for a
 // top-level `evals` directory that does not exist, so the exclusion was dead

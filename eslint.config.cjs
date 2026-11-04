@@ -62,7 +62,13 @@ module.exports = [
     rules: {
       // `x == null` / `x != null` is the intended "null or undefined" check.
       eqeqeq: ['error', 'always', { null: 'ignore' }],
-      'no-unused-vars': ['warn', { args: 'none', caughtErrors: 'none' }],
+      // Catch undefined identifiers statically instead of at test runtime.
+      // 'warn' (not 'error') so the gate stays green while legacy scripts are
+      // migrated; promote to 'error' once no-undef warnings reach zero.
+      'no-undef': 'warn',
+      // Report unused vars, including args used after first definition and
+      // caught errors that are referenced.
+      'no-unused-vars': ['warn', { args: 'after-used', caughtErrors: 'all' }],
       // `no-console` stays off: everything under scripts/ is a CLI that prints.
     },
   },

@@ -93,6 +93,9 @@ include:
     - debugging/performance-debug
     - debugging/regression-analysis
     - debugging/render-debug
+    - debugging/systematic-debugging
+    - debugging/diagnosing-bugs
+    - debugging/diagnosing-superpowers
   personas:
     - frontend-mentor.md
     - debugging-expert.md

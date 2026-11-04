@@ -302,7 +302,6 @@ module.exports = {
   resolve,
   layerByName,
 };
-
 if (require.main === module) {
   const projectArg = process.argv.find((argument) => argument.startsWith('--project='));
   const agentArg = process.argv.find((argument) => argument.startsWith('--agent='));

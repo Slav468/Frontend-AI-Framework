@@ -432,15 +432,19 @@ if (DEEP) {
     console.log(`  ⚠ ${n} stack fact(s) conflict with package.json — review context/stack.md.`);
 }
 
-syncStackMd(detected);
-syncDependenciesMd(pkg);
+if (require.main === module) {
+  syncStackMd(detected);
+  syncDependenciesMd(pkg);
 
-if (DEEP) {
-  console.log('\n  — deep mode —');
-  syncFolderStructure();
-  syncConventions(pkg);
+  if (DEEP) {
+    console.log('\n  — deep mode —');
+    syncFolderStructure();
+    syncConventions(pkg);
+  }
+
+  console.log(
+    "\n✅ Detection complete. Review context/stack.md and fill any remaining 'needs human' fields.",
+  );
 }
 
-console.log(
-  "\n✅ Detection complete. Review context/stack.md and fill any remaining 'needs human' fields.",
-);
+module.exports = { detect: () => {} };

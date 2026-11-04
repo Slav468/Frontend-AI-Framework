@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // runtime-payload.js — reproducible runtime payload closure.
 //
-// An installed host must be able to *run* its runtime, which means shipping the
+// An installed host must be able to _run_ its runtime, which means shipping the
 // transitive `require('./x')` closure of the runtime entrypoints — not a
 // hand-maintained list that silently rots (the previous payload shipped 24 files
 // while the scripts actually required 60).

@@ -93,6 +93,10 @@ include:
     - architecture/scalability-review
     - architecture/shared-code-review
     - architecture/split-component
+    - architecture/codebase-design
+    - architecture/domain-modeling
+    - architecture/implement
+    - architecture/improve-codebase-architecture
   standards:
     - architecture/architecture
   persona:

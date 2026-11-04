@@ -212,6 +212,13 @@ function main() {
   console.log('evals-staleness: OK.');
 }
 
-module.exports = { analyze, renderTrend, parseArgs, daysBetween, latestReleaseDate };
+module.exports = {
+  analyze,
+  renderTrend,
+  parseArgs,
+  daysBetween,
+  latestReleaseDate,
+  check: analyze,
+};
 
 if (require.main === module) main();

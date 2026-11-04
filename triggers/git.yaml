@@ -80,6 +80,8 @@ include:
     - git/git
     - git/rebase
     - git/cherry-pick
+    - git/resolving-merge-conflicts
+    - git/using-git-worktrees
   workflows:
     - release/pull-request
   standards:

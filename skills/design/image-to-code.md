@@ -72,6 +72,6 @@ Convert design files (Figma, Sketch, Adobe XD, etc.) into HTML/CSS/JSX code by e
 ## See also
 
 - `skills/design/brandkit.md` — Brand identity
-- `skills/design/frontend-design.md` — Frontend design creation
+- `skills/ui/frontend-design.md` — Frontend design creation
 - `skills/ui/figma-to-code.md` — Figma to code
 - `skills/scss/tailwind-theme-builder.md` — Token-driven theming

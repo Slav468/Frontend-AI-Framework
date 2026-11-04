@@ -86,6 +86,11 @@ include:
     - context/project-analysis
     - context/sync
     - context/decision-making
+    - documents/doc-coauthoring
+    - documents/docx
+    - documents/pdf
+    - documents/pptx
+    - documents/xlsx
   workflows:
     - analysis/init-context
     - analysis/sync-context

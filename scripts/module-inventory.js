@@ -19,7 +19,15 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const SCRIPTS = path.join(ROOT, 'scripts');
-const SKIP_DIRS = new Set(['node_modules', '.git', '.faif', 'coverage', 'evals']);
+const SKIP_DIRS = new Set([
+  'node_modules',
+  '.git',
+  '.faif',
+  '.cline-home',
+  'coverage',
+  'evals',
+  'docs',
+]);
 
 function repoBlob() {
   const out = [];

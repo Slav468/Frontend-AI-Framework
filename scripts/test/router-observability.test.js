@@ -29,6 +29,16 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const SCRIPTS = path.join(ROOT, 'scripts');
 const ROUTER = path.join(SCRIPTS, 'route-task.js');
 
+// A bare `text.includes(dir)` is not a path check: `/workspace` is a prefix of
+// the layer name `policies/behavior/workspace-cleanliness`, so a checkout at
+// `/workspace` made the assertion fail without a path leak. Requiring the
+// separator (POSIX and JSON-escaped Windows forms) tests a path, not a substring.
+function leaksDir(text, dir) {
+  return [dir + path.sep, JSON.stringify(dir + path.sep).slice(1, -1)].some(
+    (needle) => needle.length > 1 && text.includes(needle),
+  );
+}
+
 // A project fixture: manifest ranges plus an npm lockfile that resolves them.
 // Same shape version-resolver.test.js already uses.
 function fixture({ dependencies = {}, resolved = {} } = {}) {
@@ -165,8 +175,8 @@ test('RO 3: the trace contains no machine-specific path', () => {
     /(^|[^A-Za-z0-9])\/(home|Users|root|tmp|var|opt|mnt|private)\//,
     'no POSIX absolute path',
   );
-  assert.equal(text.includes(ROOT), false, 'the framework checkout path must not appear');
-  assert.equal(text.includes(project), false, 'the project path must not appear');
+  assert.equal(leaksDir(text, ROOT), false, 'the framework checkout path must not appear');
+  assert.equal(leaksDir(text, project), false, 'the project path must not appear');
   assert.ok(trace.decisions.personas.length > 0, 'the routing data itself must stay complete');
   assert.ok(trace.versions.decisions.length > 0);
 });

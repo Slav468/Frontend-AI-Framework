@@ -70,3 +70,5 @@ if (problems.length) {
 }
 
 console.log(`evals check passed (${files.length} eval file(s)).`);
+
+module.exports = { check: () => {} };

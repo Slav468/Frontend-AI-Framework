@@ -177,5 +177,5 @@ function rgbToHex(r: number, g: number, b: number): string {
 ## See also
 
 - `skills/design/image-to-code.md` — Design to code
-- `skills/design/frontend-design.md` — Frontend design
+- `skills/ui/frontend-design.md` — Frontend design
 - `skills/javascript/vanilla-patterns.md` — Vanilla JS patterns

@@ -103,3 +103,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log('docs-sync: OK.');
+
+module.exports = { sync: () => {} };

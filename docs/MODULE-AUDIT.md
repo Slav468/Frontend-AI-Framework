@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 156    |
-| total lines                               | 23 318 |
+| total lines                               | 30 967 |
 | npm entry points                          | 93     |
 | libraries (used via `require`, no entry)  | 63     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -841,13 +841,11 @@ fm[section] = []`), which is the bug `memory.js` had. `coverage.js` had a third
   default, so a dangling skill reference degrades to a lower score rather than
   throwing. The router reads `skills/` only, so a playbook's `type:`-shaped
   frontmatter is not a gap.
-- **`mdcheck.js` tracks the fence character** — it opens on ` ``` ` or `~~~`
   and only closes on the same character, so a backtick fence is not closed by a
   tilde one. It also compared only the character, not the length: CommonMark says
   the closing fence is at least as long as the opener, so a ` ``` ` inside a
   ` ```` ` block was read as its close, and every fence after it was misread.
 
-  Both are fixed (`bd0aa76`): `mdcheck.js` now compares the length as well, and
   enforces the language that `policies/markdown/markdown-policy.md` has always
   required. Ten documents opened a fence bare, including one added by this audit.
 
@@ -930,7 +928,6 @@ are listed under **Defects found and fixed** with their commits.
 
 **One still open, and it does not fire today:**
 
-- **Root documents were checked by neither gate.** `mdcheck.js` walked its `dirs`
   and then named README and CHANGELOG by hand; `linkcheck.js` named four files.
   That left `CONTRIBUTING`, `CODE_OF_CONDUCT`, `USAGE`, `USAGE.en`,
   `ARCHITECTURE-FULL-AUDIT` and `FAIF-CHECKPOINT` outside both — and the
@@ -948,11 +945,9 @@ are listed under **Defects found and fixed** with their commits.
   gates now fall back to the filesystem, since a gate that dies when git is
   absent is worse than one that occasionally checks a draft.
 
-- **`linkcheck.js` strips only backtick fences.** `mdcheck.js` handles both
   characters, `linkcheck.js` only ` ``` `. No file uses `~~~` today, so
   nothing is currently mis-scanned; the first document that does will have its
   contents treated as prose. This was attempted once and reverted — the fix
-  desynchronised fence tracking and produced false positives. `mdcheck.js`
   now carries a correct implementation (length-aware, language-checking) to
   port, but that is only worth doing with a fixture that reproduces the
   regression, not as a fresh edit.
@@ -977,7 +972,6 @@ CommonMark does`). The earlier revert failed for a reason this audit had not
     now paired per line. Tests `L10.1`–`L10.3` pin all of it, and the odd
     count that caused it is now in a fixture rather than only in prose.
 
-- **`mdcheck.js` treats any line containing `|` as a table row**, not only lines
   that begin with one. Three documents have such prose today — a status list, a
   pipeline example, a state machine. None sits directly under a separator row, so
   no false positive fires today; one that did would be reported as a column
@@ -1116,40 +1110,40 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
      below are judgement and are hand-kept. Refresh with --sync. -->
 <!-- regenerate: node scripts/module-inventory.js --sync -->
 
-### Agent layer — registry, detection, readiness, execution adapters — 39 modules, 4201 lines
+### Agent layer — registry, detection, readiness, execution adapters — 39 modules, 5458 lines
 
 | module                                | lines | role    | npm entry       |
 | ------------------------------------- | ----- | ------- | --------------- |
-| `agent-install-copilot.js`            | 483   | library | —               |
-| `agent-adapter-contract.js`           | 467   | library | —               |
-| `agent-readiness-contract.js`         | 464   | library | —               |
-| `agent-detection.js`                  | 413   | library | —               |
-| `agent-paths.js`                      | 387   | library | —               |
-| `agent-readiness-provider-generic.js` | 218   | library | —               |
-| `agent-readiness.js`                  | 197   | entry   | agent:readiness |
-| `agent-installation.js`               | 190   | library | —               |
-| `agent-contract.js`                   | 176   | library | —               |
-| `agent-executor.js`                   | 141   | entry   | agent:prepare   |
-| `agent-selection.js`                  | 128   | entry   | agent:select    |
-| `agent-readiness-provider-copilot.js` | 121   | library | —               |
-| `agent-command.js`                    | 85    | library | —               |
-| `agent-registry.js`                   | 79    | entry   | agent:registry  |
-| `agent-fallback.js`                   | 66    | library | —               |
-| `agent-detector-registry.js`          | 58    | library | —               |
-| `agent-adapter-smoke.js`              | 54    | entry   | agent:smoke     |
-| `agent-config-probe.js`               | 47    | library | —               |
-| `agent-readiness-registry.js`         | 46    | library | —               |
-| `agent-adapter-registry.js`           | 38    | library | —               |
-| `agent-preflight.js`                  | 30    | entry   | agent:preflight |
-| `agent-adapter-copilot.js`            | 22    | library | —               |
+| `agent-install-copilot.js`            | 513   | library | —               |
+| `agent-adapter-contract.js`           | 666   | library | —               |
+| `agent-readiness-contract.js`         | 636   | library | —               |
+| `agent-detection.js`                  | 515   | library | —               |
+| `agent-paths.js`                      | 412   | library | —               |
+| `agent-readiness-provider-generic.js` | 437   | library | —               |
+| `agent-readiness.js`                  | 303   | entry   | agent:readiness |
+| `agent-installation.js`               | 219   | library | —               |
+| `agent-contract.js`                   | 209   | library | —               |
+| `agent-executor.js`                   | 207   | entry   | agent:run       |
+| `agent-selection.js`                  | 191   | entry   | agent:select    |
+| `agent-readiness-provider-copilot.js` | 138   | library | —               |
+| `agent-command.js`                    | 95    | library | —               |
+| `agent-registry.js`                   | 129   | entry   | agent:registry  |
+| `agent-fallback.js`                   | 84    | library | —               |
+| `agent-detector-registry.js`          | 85    | library | —               |
+| `agent-adapter-smoke.js`              | 71    | entry   | agent:smoke     |
+| `agent-config-probe.js`               | 49    | library | —               |
+| `agent-readiness-registry.js`         | 70    | library | —               |
+| `agent-adapter-registry.js`           | 60    | library | —               |
+| `agent-preflight.js`                  | 39    | entry   | agent:preflight |
+| `agent-adapter-copilot.js`            | 23    | library | —               |
 | `agent-readiness-provider-cline.js`   | 22    | library | —               |
-| `agent-adapter-cursor.js`             | 20    | library | —               |
+| `agent-adapter-cursor.js`             | 24    | library | —               |
 | `agent-detector-copilot.js`           | 20    | library | —               |
 | `agent-adapter-cline.js`              | 19    | library | —               |
 | `agent-detector-cline.js`             | 19    | library | —               |
-| `agent-adapter-claude.js`             | 18    | library | —               |
-| `agent-adapter-codex.js`              | 18    | library | —               |
-| `agent-adapter-gemini.js`             | 18    | library | —               |
+| `agent-adapter-claude.js`             | 22    | library | —               |
+| `agent-adapter-codex.js`              | 22    | library | —               |
+| `agent-adapter-gemini.js`             | 22    | library | —               |
 | `agent-detector-cursor.js`            | 16    | library | —               |
 | `agent-readiness-provider-claude.js`  | 16    | library | —               |
 | `agent-readiness-provider-codex.js`   | 16    | library | —               |
@@ -1209,15 +1203,15 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Runtime harness — ownership, long-run, integrity, audit — 5 modules, 618 lines
+### Runtime harness — ownership, long-run, integrity, audit — 5 modules, 762 lines
 
 | module                        | lines | role    | npm entry           |
 | ----------------------------- | ----- | ------- | ------------------- |
-| `runtime-payload.js`          | 371   | library | —                   |
-| `runtime-long-run.js`         | 73    | entry   | runtime:long-run    |
-| `runtime-final-audit.js`      | 80    | entry   | runtime:final-audit |
-| `runtime-integrity.js`        | 90    | entry   | runtime:integrity   |
-| `runtime-long-run-fixture.js` | 4     | library | —                   |
+| `runtime-payload.js`          | 406   | library | —                   |
+| `runtime-long-run.js`         | 102   | entry   | runtime:long-run    |
+| `runtime-final-audit.js`      | 119   | entry   | runtime:final-audit |
+| `runtime-integrity.js`        | 129   | entry   | runtime:integrity   |
+| `runtime-long-run-fixture.js` | 6     | library | —                   |
 
 <!-- purpose:start -->
 
@@ -1229,13 +1223,13 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Feedback — store, lifecycle, CLI, triage — 3 modules, 1465 lines
+### Feedback — store, lifecycle, CLI, triage — 3 modules, 1588 lines
 
 | module                  | lines | role    | npm entry |
 | ----------------------- | ----- | ------- | --------- |
-| `feedback-lifecycle.js` | 668   | library | —         |
-| `feedback-store.js`     | 539   | library | —         |
-| `feedback-command.js`   | 258   | library | —         |
+| `feedback-lifecycle.js` | 714   | library | —         |
+| `feedback-store.js`     | 567   | library | —         |
+| `feedback-command.js`   | 307   | library | —         |
 
 <!-- purpose:start -->
 
@@ -1245,14 +1239,14 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Context — engine, metrics, feedback hints — 4 modules, 643 lines
+### Context — engine, metrics, feedback hints — 4 modules, 851 lines
 
 | module                | lines | role    | npm entry       |
 | --------------------- | ----- | ------- | --------------- |
-| `context-metrics.js`  | 169   | entry   | context:metrics |
-| `context-engine.js`   | 292   | entry   | context:engine  |
-| `context-quality.js`  | 137   | entry   | context:quality |
-| `context-feedback.js` | 45    | library | —               |
+| `context-metrics.js`  | 244   | entry   | context:metrics |
+| `context-engine.js`   | 362   | entry   | context:detect  |
+| `context-quality.js`  | 182   | library | —               |
+| `context-feedback.js` | 63    | library | —               |
 
 <!-- purpose:start -->
 
@@ -1263,14 +1257,14 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Eval harness and staleness — 4 modules, 575 lines
+### Eval harness and staleness — 4 modules, 613 lines
 
-| module               | lines | role  | npm entry |
-| -------------------- | ----- | ----- | --------- |
-| `evals-staleness.js` | 223   | entry | validate  |
-| `evals-check.js`     | 79    | entry | validate  |
-| `evals-ci.js`        | 184   | entry | evals:ci  |
-| `docs-sync.js`       | 89    | entry | docs-sync |
+| module               | lines | role    | npm entry |
+| -------------------- | ----- | ------- | --------- |
+| `evals-staleness.js` | 225   | entry   | validate  |
+| `evals-check.js`     | 75    | entry   | validate  |
+| `evals-ci.js`        | 205   | entry   | evals:ci  |
+| `docs-sync.js`       | 108   | library | —         |
 
 <!-- purpose:start -->
 
@@ -1281,12 +1275,12 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Benchmark plan and matrix — 2 modules, 305 lines
+### Benchmark plan and matrix — 2 modules, 533 lines
 
 | module                | lines | role  | npm entry        |
 | --------------------- | ----- | ----- | ---------------- |
-| `benchmark-matrix.js` | 175   | entry | benchmark:matrix |
-| `benchmark.js`        | 130   | entry | benchmark        |
+| `benchmark-matrix.js` | 350   | entry | benchmark:matrix |
+| `benchmark.js`        | 183   | entry | benchmark        |
 
 <!-- purpose:start -->
 
@@ -1295,113 +1289,111 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 99 modules, 15511 lines
+### Core and validators — 97 modules, 21162 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
-| `install-agent.js`             | 696   | entry   | install:cline             |
-| `route-task.js`                | 554   | entry   | route-task                |
-| `runtime.js`                   | 530   | entry   | runtime                   |
-| `detect-context.js`            | 444   | entry   | context:detect            |
-| `scenarioify-data.js`          | 377   | library | —                         |
-| `report-gap.js`                | 365   | entry   | report-gap                |
-| `version-resolver.js`          | 343   | entry   | resolve:versions          |
+| `install-agent.js`             | 801   | entry   | install:agent             |
+| `route-task.js`                | 753   | entry   | route-task                |
+| `runtime.js`                   | 1181  | entry   | runtime                   |
+| `detect-context.js`            | 451   | library | —                         |
+| `scenarioify-data.js`          | 337   | library | —                         |
+| `report-gap.js`                | 415   | entry   | report-gap                |
+| `version-resolver.js`          | 360   | entry   | resolve:versions          |
 | `release.js`                   | 332   | entry   | release                   |
-| `build-coverage.js`            | 311   | entry   | coverage:html             |
-| `doctor.js`                    | 310   | entry   | doctor                    |
-| `coverage.js`                  | 433   | entry   | validate                  |
-| `regression.js`                | 286   | entry   | validate                  |
-| `stylecheck.js`                | 284   | entry   | validate                  |
-| `export-to-cline.js`           | 266   | entry   | export:cline-skills       |
-| `export-to-cursor.js`          | 438   | entry   | export:cursor-skills      |
-| `dependency-guardrail.js`      | 264   | entry   | validate                  |
-| `adapter-registry.js`          | 270   | library | —                         |
-| `validation-intel.js`          | 321   | entry   | validation-intel          |
-| `config-resolver.js`           | 241   | library | —                         |
-| `verification.js`              | 233   | entry   | verify                    |
+| `build-coverage.js`            | 329   | entry   | coverage:html             |
+| `doctor.js`                    | 363   | entry   | doctor                    |
+| `coverage.js`                  | 514   | entry   | validate                  |
+| `regression.js`                | 489   | entry   | validate                  |
+| `stylecheck.js`                | 388   | entry   | validate                  |
+| `export-to-cline.js`           | 272   | entry   | export:cline-skills       |
+| `export-to-cursor.js`          | 442   | entry   | export:cursor-skills      |
+| `dependency-guardrail.js`      | 286   | entry   | validate                  |
+| `adapter-registry.js`          | 283   | library | —                         |
+| `validation-intel.js`          | 918   | entry   | validation-intel          |
+| `config-resolver.js`           | 312   | library | —                         |
+| `verification.js`              | 290   | entry   | agent:verify              |
 | `gitignore-ensure.js`          | 243   | library | —                         |
-| `run-evals.js`                 | 242   | entry   | evals:run                 |
-| `evidence.js`                  | 259   | entry   | evidence                  |
-| `mdcheck.js`                   | 736   | entry   | validate                  |
-| `skillify-data.js`             | 197   | library | —                         |
-| `onboard.js`                   | 195   | entry   | onboard                   |
-| `linkcheck.js`                 | 243   | entry   | validate                  |
-| `count.js`                     | 281   | entry   | validate                  |
-| `health.js`                    | 201   | entry   | health                    |
-| `repo-intel.js`                | 174   | entry   | repo-intel                |
-| `policy-index.js`              | 166   | library | —                         |
-| `refscheck.js`                 | 202   | entry   | validate                  |
-| `rework-loop.js`               | 157   | entry   | verify:loop               |
-| `workspace-check.js`           | 149   | entry   | validate                  |
-| `release-readiness.js`         | 146   | entry   | release:readiness         |
-| `config-adapter-contract.js`   | 137   | library | —                         |
-| `module-inventory.js`          | 438   | library | —                         |
-| `experiment.js`                | 153   | entry   | experiment                |
+| `run-evals.js`                 | 238   | entry   | evals:run                 |
+| `evidence.js`                  | 967   | entry   | evidence                  |
+| `skillify-data.js`             | 169   | library | —                         |
+| `onboard.js`                   | 212   | entry   | onboard                   |
+| `linkcheck.js`                 | 257   | entry   | validate                  |
+| `count.js`                     | 297   | entry   | validate                  |
+| `health.js`                    | 309   | entry   | health                    |
+| `repo-intel.js`                | 320   | entry   | repo-intel                |
+| `policy-index.js`              | 184   | library | —                         |
+| `refscheck.js`                 | 226   | entry   | validate                  |
+| `rework-loop.js`               | 265   | entry   | verify:loop               |
+| `workspace-check.js`           | 155   | entry   | validate                  |
+| `release-readiness.js`         | 156   | entry   | release:readiness         |
+| `config-adapter-contract.js`   | 172   | library | —                         |
+| `module-inventory.js`          | 465   | library | —                         |
+| `experiment.js`                | 770   | entry   | experiment                |
 | `lib.js`                       | 131   | library | —                         |
-| `project-content.js`           | 131   | library | —                         |
-| `ownership.js`                 | 130   | library | —                         |
-| `simcheck.js`                  | 129   | entry   | validate                  |
-| `scan-contract.js`             | 37    | entry   | validate                  |
-| `memory-quality.js`            | 138   | entry   | memory:quality            |
-| `skillify.js`                  | 109   | entry   | skillify                  |
-| `impact.js`                    | 107   | entry   | impact                    |
-| `adapter-runtime.js`           | 106   | library | —                         |
-| `memory.js`                    | 114   | entry   | memory:init               |
-| `learning-loop.js`             | 105   | entry   | learning:analyze          |
-| `validate-parallel.js`         | 103   | entry   | validate:fast             |
-| `knowledge-depth-metrics.js`   | 98    | library | —                         |
-| `secure-command.js`            | 96    | library | —                         |
-| `replication.js`               | 106   | entry   | replication               |
-| `verification-judge.js`        | 93    | entry   | verify:judge              |
-| `constraints.js`               | 91    | entry   | constraints               |
-| `host-records.js`              | 102   | library | —                         |
-| `scenarioify.js`               | 76    | entry   | scenarioify               |
-| `dev.js`                       | 74    | entry   | coverage:dev              |
+| `project-content.js`           | 151   | library | —                         |
+| `ownership.js`                 | 136   | library | —                         |
+| `simcheck.js`                  | 153   | entry   | validate                  |
+| `scan-contract.js`             | 39    | entry   | validate                  |
+| `memory-quality.js`            | 258   | library | —                         |
+| `skillify.js`                  | 111   | entry   | skillify                  |
+| `impact.js`                    | 157   | entry   | impact                    |
+| `adapter-runtime.js`           | 164   | library | —                         |
+| `memory.js`                    | 143   | library | —                         |
+| `learning-loop.js`             | 274   | entry   | learning:analyze          |
+| `validate-parallel.js`         | 104   | entry   | validate:fast             |
+| `knowledge-depth-metrics.js`   | 101   | library | —                         |
+| `secure-command.js`            | 117   | library | —                         |
+| `replication.js`               | 421   | entry   | replication               |
+| `verification-judge.js`        | 102   | entry   | agent:judge               |
+| `constraints.js`               | 199   | entry   | constraints               |
+| `host-records.js`              | 118   | library | —                         |
+| `scenarioify.js`               | 81    | entry   | scenarioify               |
+| `dev.js`                       | 82    | entry   | coverage:dev              |
 | `prune-evals-results.js`       | 87    | entry   | evals:prune               |
-| `active-agent.js`              | 68    | library | —                         |
-| `sync-agent-config.js`         | 66    | library | —                         |
-| `conventions.js`               | 63    | entry   | conventions               |
-| `failure-taxonomy.js`          | 57    | entry   | benchmark:taxonomy        |
-| `verification-metrics.js`      | 57    | library | —                         |
-| `host-agent-adapter.js`        | 53    | entry   | agent:host                |
-| `adr.js`                       | 52    | entry   | adr                       |
-| `self-review.js`               | 50    | entry   | self-review               |
+| `active-agent.js`              | 74    | library | —                         |
+| `sync-agent-config.js`         | 77    | library | —                         |
+| `conventions.js`               | 189   | entry   | conventions               |
+| `failure-taxonomy.js`          | 77    | entry   | benchmark:taxonomy        |
+| `verification-metrics.js`      | 70    | library | —                         |
+| `host-agent-adapter.js`        | 69    | entry   | agent:host                |
+| `adr.js`                       | 53    | entry   | adr                       |
+| `self-review.js`               | 94    | entry   | self-review               |
 | `config-adapter-copilot.js`    | 45    | library | —                         |
-| `risk.js`                      | 44    | entry   | risk                      |
-| `config-adapter-registry.js`   | 42    | library | —                         |
-| `security-audit.js`            | 62    | entry   | security:audit            |
-| `dependency-intel.js`          | 41    | entry   | dependencies:intel        |
-| `faif-cli.js`                  | 41    | entry   | faif                      |
-| `security-review-preflight.js` | 41    | entry   | security:review-preflight |
-| `fmcheck.js`                   | 35    | entry   | validate                  |
-| `layer-audit.js`               | 34    | entry   | layer:audit               |
+| `risk.js`                      | 90    | entry   | risk                      |
+| `config-adapter-registry.js`   | 76    | library | —                         |
+| `security-audit.js`            | 86    | entry   | security:audit            |
+| `dependency-intel.js`          | 189   | entry   | dependencies:intel        |
+| `faif-cli.js`                  | 44    | entry   | faif                      |
+| `security-review-preflight.js` | 69    | entry   | security:review-preflight |
+| `fmcheck.js`                   | 45    | entry   | validate                  |
+| `layer-audit.js`               | 67    | entry   | layer:audit               |
 | `package-manager.js`           | 34    | library | —                         |
-| `verification-confidence.js`   | 34    | entry   | verify:confidence         |
-| `resource-limits.js`           | 43    | entry   | resources:check           |
-| `changelog-excerpt.js`         | 44    | library | —                         |
-| `diagnostics.js`               | 42    | entry   | diagnostics               |
-| `reproducibility.js`           | 25    | entry   | repro                     |
-| `unified-trace.js`             | 24    | entry   | trace                     |
-| `usage-sync-check.js`          | 20    | entry   | validate                  |
-| `event-schema.js`              | 19    | entry   | evidence:events           |
-| `yamlcheck.js`                 | 19    | entry   | validate                  |
-| `integration-suite.js`         | 15    | entry   | integration               |
-| `architecture-audit.js`        | 22    | entry   | architecture:audit        |
-| `remediation-plan.js`          | 14    | library | —                         |
-| `reproducibility-compare.js`   | 13    | entry   | repro:compare             |
-| `large-repo-smoke.js`          | 12    | entry   | large-repo:smoke          |
-| `evidence-bundle.js`           | 11    | entry   | evidence:bundle           |
-| `evidence-export.js`           | 11    | entry   | evidence:export           |
-| `replay.js`                    | 11    | entry   | replay                    |
-| `reproducibility-audit.js`     | 11    | entry   | repro:audit               |
-| `execution-report.js`          | 9     | entry   | report                    |
-| `hardening-audit.js`           | 18    | entry   | hardening:audit           |
+| `verification-confidence.js`   | 90    | library | —                         |
+| `resource-limits.js`           | 69    | entry   | resources:check           |
+| `changelog-excerpt.js`         | 46    | library | —                         |
+| `diagnostics.js`               | 194   | entry   | diagnostics               |
+| `reproducibility.js`           | 117   | entry   | repro                     |
+| `unified-trace.js`             | 80    | entry   | trace                     |
+| `usage-sync-check.js`          | 32    | entry   | validate                  |
+| `event-schema.js`              | 63    | library | —                         |
+| `yamlcheck.js`                 | 23    | entry   | validate                  |
+| `integration-suite.js`         | 21    | entry   | integration               |
+| `architecture-audit.js`        | 47    | entry   | architecture:audit        |
+| `remediation-plan.js`          | 40    | library | —                         |
+| `reproducibility-compare.js`   | 114   | library | —                         |
+| `large-repo-smoke.js`          | 39    | entry   | large-repo:smoke          |
+| `evidence-bundle.js`           | 63    | entry   | evidence:bundle           |
+| `evidence-export.js`           | 88    | library | —                         |
+| `replay.js`                    | 62    | entry   | replay                    |
+| `reproducibility-audit.js`     | 84    | library | —                         |
+| `execution-report.js`          | 67    | entry   | report                    |
+| `hardening-audit.js`           | 39    | entry   | hardening:audit           |
 | `_analysis.js`                 | 286   | library | —                         |
-| `wrap-md-lines.js`             | 143   | entry   | md-wrap:lines             |
 
 <!-- purpose:start -->
 
-- `install-agent.js` — install-agent.js — install the framework into an agent adapter layout. Usage: node scripts/install-agent.js <cline|cursor|codex|c…
+- `install-agent.js` — For Cline: never copy skills per-project (Cline reads only ~/.cline/skills/).) Skills with pack: in frontmatter are only installe…
 - `route-task.js` — route-task.js — deterministic FAIF v2 routing diagnostic. Usage:
 - `runtime.js` — FAIF Agent Runtime v2 — execution contract for coding-agent integrations. Orchestrates: Task -> Context -> Route -> Implementatio…
 - `detect-context.js` — scripts/detect-context.js — auto-detect project stack from code/config files and populate context/stack.md + context/dependencies…
@@ -1424,7 +1416,6 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 - `gitignore-ensure.js` — gitignore-ensure.js — keep a host project's .gitignore aligned with an install. WHY THIS EXISTS
 - `run-evals.js` — run-evals.js — run harness for the eval catalog (docs/evals/). Gives the catalog a measurable loop: a checkpoint list and a recor…
 - `evidence.js` — FAIF evidence advisory dispatcher (C1 consolidation, group 2/5). Absorbs eight v2.12-v2.23 modules behind one CLI file:
-- `mdcheck.js` — mdcheck — structural markdown validation, aligned with docs/markdown-basics.md (syntax reference) and docs/markdown-style.md (pro…
 - `skillify-data.js` — Per-category guidance embedded into collapsed skill deltas. Keys = first path segment under skills/.
 - `onboard.js` — scripts/onboard.js — interactive interview for a new project: asks about the stack the auto-detector could not determine, then ru…
 - `linkcheck.js` — linkcheck — verify internal markdown links and inline-code .md references. refscheck verifies triggers/*.yaml includes; this clos…
@@ -1432,7 +1423,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 - `health.js` — health.js — aggregate health check for the framework repo itself. Usage:
 - `repo-intel.js` — repo-intel.js — deterministic repository intelligence for FAIF v2. Usage:
 - `policy-index.js` — scripts/policy-index.js — the bridge from a reported rule id to the canonical document that defines it.
-- `refscheck.js` — refscheck — verify that every include ref in triggers/*.yaml resolves against the layer directories (run alongside fmcheck/mdchec…
+- `refscheck.js` — refscheck — verify that every include ref in triggers/*.yaml resolves against the layer directories (run alongside fmcheck/markdo…
 - `rework-loop.js` — Verification -> Feedback -> Trigger -> Rework orchestration loop (standalone). This loop is the entrypoint documented for a host…
 - `workspace-check.js` — workspace-check.js — flag temporary files left in the working tree. WHY THIS EXISTS
 - `release-readiness.js` — Release readiness is a gate report, not a benchmark or agent simulator. It was previously a list: every gate with requiresExtern…
@@ -1442,7 +1433,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 - `lib.js` — lib.js — programmatic API over the framework tooling (roadmap v1.4). External tools (CI jobs, editors, dashboards) can require th…
 - `project-content.js` — project-content.js — the three-state reconciliation between the canonical root and an adapter's native projection.
 - `ownership.js` — ownership.js — who wrote a file, and has it changed since? A project install writes the same content twice: once into the canonic…
-- `simcheck.js` — simcheck — content-honesty validator. Catches what structural validators (mdcheck/fmcheck/refscheck) cannot:
+- `simcheck.js` — simcheck — content-honesty validator. Catches what structural validators (markdownlint/fmcheck/refscheck) cannot:
 - `scan-contract.js` — CONTRACT scan: every skill must carry the sections skills/CONTRACT.md mandates. Exits 1 naming each skill that is missing one, so…
 - `memory-quality.js` — Deterministic project-memory quality, usefulness, decay and invalidation engine.
 - `skillify.js` — skillify — collapse skill files that carry the redistributed generic 8-step workflow into honest delta skills on top of skills/CO…
@@ -1488,7 +1479,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 - `event-schema.js` — FAIF Event Schema v1 — validates persisted runtime event contracts.
 - `yamlcheck.js` — —
 - `integration-suite.js` — P10 integration suite. Runs the canonical regression and fast validation gates. npm is resolved shell-free (see scripts/package-m…
-- `architecture-audit.js` — runtime.js is required above, so its absence is already a recorded problem. Reading it unguarded made this gate crash with a stac…
+- `architecture-audit.js` — —
 - `remediation-plan.js` — Deterministic remediation planner. It proposes bounded next actions; it never edits source code.
 - `reproducibility-compare.js` — FAIF Reproducibility Comparison v1 — read-only cross-run drift analysis.
 - `large-repo-smoke.js` — —
@@ -1497,9 +1488,8 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 - `replay.js` — Replay is evidence replay: it reconstructs and validates an existing run without re-running an agent.
 - `reproducibility-audit.js` — FAIF Reproducibility Audit v1 — validates reproducibility manifests without re-running agents.
 - `execution-report.js` — FAIF Human-readable execution report v1. Read-only projection of runtime evidence.
-- `hardening-audit.js` — A gate that crashed and a gate that ran and legitimately failed both exit 1, so "status: FAIL" alone could not tell them apart —…
+- `hardening-audit.js` — —
 - `_analysis.js` — _analysis.js — coverage analysis: skill categories, persona reachability, primary/adjacent skill kits per persona, orphan breakdo…
-- `wrap-md-lines.js` — wrap-md-lines.js — wrap markdown lines exceeding MD013 limit (170 chars) Tracks fenced code blocks + YAML front-matter, skips tab…
 
 <!-- purpose:end -->
 

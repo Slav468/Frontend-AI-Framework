@@ -225,6 +225,54 @@ checkReleaseDrift();
 if (!quick) checkCounts();
 checkArtifacts();
 
+// --- 8. module-inventory sync -------------------------------------------
+// docs/MODULE-AUDIT.md must match the actual scripts/ inventory. Running
+// --sync must not produce a diff.
+function checkModuleInventorySync() {
+  const checker = path.join(root, 'scripts', 'module-inventory.js');
+  if (!fs.existsSync(checker)) return notes.push('module-inventory.js absent — sync check skipped');
+  const before = fs.readFileSync(path.join(root, 'docs', 'MODULE-AUDIT.md'), 'utf8');
+  const sync = spawnSync(process.execPath, [checker, '--sync'], {
+    cwd: root,
+    encoding: 'utf8',
+  });
+  if (sync.status !== 0)
+    return notes.push(
+      `module-inventory.js --sync failed: ${(sync.stderr || '').trim().slice(-200)}`,
+    );
+  const after = fs.readFileSync(path.join(root, 'docs', 'MODULE-AUDIT.md'), 'utf8');
+  report(
+    'module-inventory-sync',
+    before === after,
+    before === after
+      ? 'docs/MODULE-AUDIT.md in sync with scripts/'
+      : 'docs/MODULE-AUDIT.md drifted — run node scripts/module-inventory.js --sync',
+  );
+}
+// --- 7. faif-cli routes integrity -----------------------------------------
+// Every route in scripts/faif-cli.js must point to an existing script file.
+// Catches stale routes like the removed `init: 'init-agent.js'`.
+function checkFaifRoutes() {
+  const faifCli = path.join(root, 'scripts', 'faif-cli.js');
+  if (!fs.existsSync(faifCli)) return notes.push('faif-cli.js absent — routes check skipped');
+  const src = fs.readFileSync(faifCli, 'utf8');
+  const routes = {};
+  const re = /([a-z-]+):\s*'([^']+\.js)'/g;
+  let m;
+  while ((m = re.exec(src)) !== null) routes[m[1]] = m[2];
+  const missing = [];
+  for (const [name, file] of Object.entries(routes)) {
+    if (!fs.existsSync(path.join(root, 'scripts', file)))
+      missing.push(`faif ${name} -> scripts/${file}`);
+  }
+  report(
+    'faif-routes',
+    missing.length === 0,
+    missing.length
+      ? `missing route target files: ${missing.join(', ')}`
+      : 'all faif-cli route targets exist',
+  );
+}
 // --- 6. docs sync (delegates to scripts/docs-sync.js) -----------------
 // Keeps the documented contracts (eval catalog, Node floor, improvement
 // plan sections) in sync with the code. Skipped when the script is absent
@@ -245,6 +293,8 @@ function checkDocsSync() {
   );
 }
 checkDocsSync();
+checkFaifRoutes();
+checkModuleInventorySync();
 
 for (const n of notes) console.log(`health: skipped — ${n}`);
 for (const r of results) console.log(`health: ${r.ok ? 'OK ' : 'FAIL'} [${r.name}] ${r.detail}`);

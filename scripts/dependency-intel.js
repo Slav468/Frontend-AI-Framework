@@ -185,4 +185,4 @@ function main() {
   }
 }
 if (require.main === module) main();
-module.exports = { analyze, lockVersions, major };
+module.exports = { analyze, lockVersions, major, getIntel: analyze };

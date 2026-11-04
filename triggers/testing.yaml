@@ -82,3 +82,4 @@ include:
     - testing/mock-boundaries
     - testing/a11y-testing
     - quality/test-review
+    - testing/webapp-testing

@@ -7,7 +7,7 @@
     "faif": "scripts/faif-cli.js"
   },
   "scripts": {
-    "validate": "node scripts/lint-markdown.js && node scripts/fmcheck.js && node scripts/refscheck.js . root && node scripts/yamlcheck.js && node scripts/simcheck.js && node scripts/consistency-check.js && node scripts/lint-eslint.js && node scripts/lint-stylelint.js && node scripts/format-check.js",
+    "validate": "node scripts/lint-markdown.js && node scripts/fmcheck.js && node scripts/yamlcheck.js && node scripts/simcheck.js && node scripts/scan-contract.js && node scripts/linkcheck.js && node scripts/stylecheck.js && node scripts/workspace-check.js && node scripts/evals-check.js && node scripts/evals-staleness.js && node scripts/regression.js validate && node scripts/dependency-guardrail.js && node scripts/usage-sync-check.js && node scripts/refscheck.js . root && node scripts/coverage.js --check && node scripts/count.js --check && node scripts/lint-eslint.js && node scripts/lint-stylelint.js && node scripts/format-check.js && node scripts/consistency-check.js",
     "validate:fast": "node scripts/validate-parallel.js --check",
     "lint": "node scripts/lint-eslint.js && node scripts/lint-stylelint.js",
     "lint:eslint": "node scripts/lint-eslint.js",
@@ -28,7 +28,7 @@
     "diagnostics": "node scripts/diagnostics.js",
     "security:audit": "node scripts/security-audit.js",
     "security:review-preflight": "node scripts/security-review-preflight.js",
-    "test": "node scripts/test/run-tests.js",
+    "test": "node scripts/test/run-tests.js; u=$?; node --test --test-concurrency=4 --test-force-exit scripts/test/*.test.js; i=$?; test $u -eq 0 && test $i -eq 0",
     "test:e2e:real-agent": "node scripts/test/e2e-real-agent.js",
     "test:examples": "node examples/run-ci.js",
     "type-check:examples": "npm run type-check --prefix examples",
@@ -112,7 +112,9 @@
     "install:global": "node scripts/install-agent.js --global",
     "install:project": "node scripts/install-agent.js --project",
     "install:both": "node scripts/install-agent.js --both",
-    "faif": "node scripts/faif-cli.js"
+    "faif": "node scripts/faif-cli.js",
+    "test:unit": "node scripts/test/run-tests.js",
+    "test:integration": "node --test --test-concurrency=4 --test-force-exit scripts/test/*.test.js"
   },
   "engines": {
     "node": ">=22.13.0"

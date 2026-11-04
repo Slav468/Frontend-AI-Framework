@@ -109,6 +109,47 @@ test('validate-parallel passes on the repo', () => {
   assert.match(r.stdout, /All validators passed/);
 });
 
+test('npm run validate is the canonical superset of validate:fast', () => {
+  // The release gate and the local gate used to be two hand-kept lists with a
+  // parity claim in a comment and no check behind it. `validate` is canonical
+  // (decision D1): it must run every validator `validate:fast` runs, and may
+  // add only the linters that need node_modules.
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  const source = fs.readFileSync(path.join(SCRIPTS, 'validate-parallel.js'), 'utf8');
+  const entries = [
+    ...source.matchAll(/\{\s*name: '([^']+)',\s*script: '([^']+)',\s*args: (\[[^\]]*\])/g),
+  ].map(([, name, script, argsRaw]) => ({
+    name,
+    script,
+    args: [...argsRaw.matchAll(/'([^']*)'/g)].map((m) => m[1]),
+  }));
+  assert.ok(entries.length >= 16, `expected the full validator set, parsed ${entries.length}`);
+
+  const steps = pkg.scripts.validate.split('&&').map((s) => s.trim());
+  const stepOf = (entry) => ['node', `scripts/${entry.script}`, ...entry.args].join(' ');
+
+  for (const entry of entries) {
+    assert.ok(
+      steps.includes(stepOf(entry)),
+      `npm run validate must run ${entry.name}: missing "${stepOf(entry)}"`,
+    );
+  }
+
+  const linters = new Set([
+    'node scripts/lint-eslint.js',
+    'node scripts/lint-stylelint.js',
+    'node scripts/format-check.js',
+    'node scripts/consistency-check.js',
+  ]);
+  const extra = steps.filter((step) => !entries.some((entry) => stepOf(entry) === step));
+  assert.deepEqual(
+    extra.slice().sort(),
+    [...linters].sort(),
+    'validate may only add the linter steps on top of validate:fast',
+  );
+  assert.equal(new Set(steps).size, steps.length, 'no validator may run twice');
+});
+
 test('build-coverage.js generates an HTML dashboard', () => {
   const r = run('build-coverage.js');
   assert.equal(r.status, 0, r.stdout + r.stderr);

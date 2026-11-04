@@ -78,6 +78,6 @@ Develops design intuition and ensures UI decisions earn their complexity.
 ## See also
 
 - `skills/design/web-design-guidelines.md` — Design guidelines
-- `skills/design/frontend-design.md` — Frontend design creation
+- `skills/ui/frontend-design.md` — Frontend design creation
 - `skills/ui/typography-review.md` — Typography review
 - `skills/ui/accessibility-audit.md` — Color contrast and accessibility audit

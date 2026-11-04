@@ -76,7 +76,7 @@ Create professional UI/UX designs for premium products with advanced patterns: c
 
 ## See also
 
-- `skills/design/frontend-design.md` — Frontend design creation
+- `skills/ui/frontend-design.md` — Frontend design creation
 - `skills/design/design-taste-frontend.md` — Design evaluation
 - `skills/ui/accessibility-audit.md` — Accessibility audit
 - `skills/scss/tailwind-theme-builder.md` — Token-driven theming

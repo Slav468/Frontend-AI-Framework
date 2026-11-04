@@ -1,7 +1,7 @@
 // scripts/test/modules/dependency-intel.test.js
 // Guards dependency-intel.js against regression
 // Zero-dependency, built on Node's built-in `node:test`.
-const { assert, path, test, SCRIPTS } = require('./helpers.js');
+const { assert, path, test, SCRIPTS, spawnSync } = require('./helpers.js');
 
 test('dependency-intel.js parses without errors', () => {
   const r = spawnSync(process.execPath, ['--check', path.join(SCRIPTS, 'dependency-intel.js')], {

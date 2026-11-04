@@ -347,19 +347,35 @@ test('DG12: the guardrail is manifest-only, so an undeclared require is invisibl
   // Therefore the guarantee has to come from somewhere else — see DG13.
 });
 
-test('DG13: the framework itself is dependency-free, so the bypass has nothing to reach', () => {
+test('DG13: no runtime dependencies, and devDependencies are the linters only', () => {
   // The compensating control for DG12. If the guardrail cannot see a transitive
-  // dependency, then nothing in the repository may depend on anything, in any
-  // runtime profile, or the bypass would be live.
+  // dependency, then nothing in the repository may depend on anything at
+  // runtime, in any runtime profile, or the bypass would be live.
   assert.deepEqual(
     pkg.dependencies || {},
     {},
     'the framework root must declare no runtime dependencies',
   );
+  assert.equal(pkg.peerDependencies, undefined, 'no peer dependencies either');
+  assert.equal(pkg.optionalDependencies, undefined, 'no optional dependencies either');
+
+  // Dev dependencies are the repository's own linters (LINTERS-UNIFICATION-REPORT.md):
+  // they are never shipped and never required by scripts/. This is an allowlist
+  // rather than a blanket ban — banning them would delete the gates themselves.
+  const LINTER_ALLOWLIST = new Set([
+    'eslint',
+    'markdownlint-cli',
+    'postcss-scss',
+    'stylelint',
+    'stylelint-prettier',
+  ]);
+  const unexpected = Object.keys(pkg.devDependencies || {}).filter(
+    (name) => !LINTER_ALLOWLIST.has(name),
+  );
   assert.deepEqual(
-    pkg.devDependencies || {},
-    {},
-    'the framework root must declare no dev dependencies either',
+    unexpected,
+    [],
+    `devDependencies must be linters only; unexpected: ${unexpected.join(', ')}`,
   );
 
   const builtins = new Set(require('module').builtinModules);

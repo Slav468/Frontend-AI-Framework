@@ -33,6 +33,16 @@ const node = process.execPath;
 const payload = require(path.join(SCRIPTS, 'runtime-payload.js'));
 const INSTALL = path.join(SCRIPTS, 'install-agent.js');
 
+// A bare `text.includes(dir)` is not a path check: `/workspace` is a prefix of
+// the layer name `policies/behavior/workspace-cleanliness`, so a checkout at
+// `/workspace` made this assertion fail without a path leak. Require the
+// separator (POSIX and JSON-escaped Windows forms) so the check matches a path.
+function leaksDir(text, dir) {
+  return [dir + path.sep, JSON.stringify(dir + path.sep).slice(1, -1)].some(
+    (needle) => needle.length > 1 && text.includes(needle),
+  );
+}
+
 const TOOLING = [
   'benchmark.js',
   'benchmark-matrix.js',
@@ -392,5 +402,5 @@ test('L8/L9/L11: the mandatory lifecycle runs on a lite host', async () => {
     `the lite lifecycle must not load checkout modules: ${foreign.join(', ')}`,
   );
   // and the trace carries no machine-specific path
-  assert.equal(JSON.stringify(state.route.decisionTrace).includes(ROOT), false);
+  assert.equal(leaksDir(JSON.stringify(state.route.decisionTrace), ROOT), false);
 });

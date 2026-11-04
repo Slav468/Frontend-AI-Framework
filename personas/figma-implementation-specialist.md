@@ -9,6 +9,7 @@ adjacent:
   - ui/design-system-component
   - scss/create-component-styles
   - html/create-semantic-layout
+  - design/image-to-code
 rules:
   - ui/figma
   - ui/pixel-perfect

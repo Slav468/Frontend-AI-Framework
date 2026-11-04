@@ -59,4 +59,4 @@ function recommend(root, task) {
   // rides along in the feedback object the context engine already exposes.
   return { schemaVersion, observations: rows.length, unreadable, hints };
 }
-module.exports = { schemaVersion, FILE, read, record, recommend };
+module.exports = { schemaVersion, FILE, read, record, recommend, getLifecycle: recommend };

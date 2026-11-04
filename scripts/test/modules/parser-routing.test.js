@@ -4,8 +4,7 @@
 //  - routing invariants: persona routing, trigger -> persona -> kit
 // Zero-dependency, built on Node's built-in `node:test`.
 
-const { assert, fs, path, test, ROOT, SCRIPTS, node } = require('./helpers.js');
-const { spawnSync } = require('node:child_process');
+const { assert, fs, path, test, ROOT, SCRIPTS, node, spawnSync } = require('./helpers.js');
 
 // ---------------------------------------------------------------- syntax
 

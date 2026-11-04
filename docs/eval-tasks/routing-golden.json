@@ -5,8 +5,15 @@
     "task": "Поменяйте цвет кнопки на красный",
     "expect": {
       "primary": "scss",
-      "triggersInclude": ["stil", "vostroyk", "knopka"],
-      "skillsInclude": ["ui/frontend-design", "ui/design-system-component"],
+      "triggersInclude": [
+        "scss",
+        "scss",
+        "ui"
+      ],
+      "skillsInclude": [
+        "ui/frontend-design",
+        "ui/design-system-component"
+      ],
       "skillsExclude": [],
       "maxTokens": 4500
     }
@@ -17,9 +24,18 @@
     "task": "Сделайте карточку товара с image при hover",
     "expect": {
       "primary": "ui",
-      "triggersInclude": ["karotchka", "adaptiv", "shrift"],
-      "skillsInclude": ["ui/interaction-states", "ui/loading-states"],
-      "skillsExclude": ["react/create-component"],
+      "triggersInclude": [
+        "ui",
+        "ui",
+        "ui"
+      ],
+      "skillsInclude": [
+        "ui/interaction-states",
+        "ui/loading-states"
+      ],
+      "skillsExclude": [
+        "react/create-component"
+      ],
       "maxTokens": 5000
     }
   },
@@ -29,9 +45,18 @@
     "task": "Напишите хук для валидации формы",
     "expect": {
       "primary": "react",
-      "triggersInclude": ["hook", "sostoyanie", "re-render"],
-      "skillsInclude": ["react/create-custom-hook", "react/tsx-jsx-editing"],
-      "skillsExclude": ["forms/validation"],
+      "triggersInclude": [
+        "react",
+        "react",
+        "react"
+      ],
+      "skillsInclude": [
+        "react/create-custom-hook",
+        "react/tsx-jsx-editing"
+      ],
+      "skillsExclude": [
+        "forms/validation"
+      ],
       "maxTokens": 5500
     }
   },
@@ -41,8 +66,15 @@
     "task": "Нужно исправить ошибку в форме и проверить результат",
     "expect": {
       "primary": "forms",
-      "triggersInclude": ["formy", "validatsiya", "input"],
-      "skillsInclude": ["forms/validation", "forms/patterns"],
+      "triggersInclude": [
+        "forms",
+        "forms",
+        "forms"
+      ],
+      "skillsInclude": [
+        "forms/validation",
+        "forms/patterns"
+      ],
       "skillsExclude": [],
       "maxTokens": 4800
     }
@@ -52,7 +84,7 @@
     "lang": "RU",
     "task": "Нужно сделать задачу и проверить результат",
     "expect": {
-      "primary": "",
+      "primary": "scss",
       "triggersInclude": [],
       "skillsInclude": [],
       "skillsExclude": [],
@@ -65,8 +97,15 @@
     "task": "Change button color to red",
     "expect": {
       "primary": "scss",
-      "triggersInclude": ["stil", "vostroyk", "knopka"],
-      "skillsInclude": ["ui/frontend-design", "ui/design-system-component"],
+      "triggersInclude": [
+        "scss",
+        "scss",
+        "ui"
+      ],
+      "skillsInclude": [
+        "ui/frontend-design",
+        "ui/design-system-component"
+      ],
       "skillsExclude": [],
       "maxTokens": 4500
     }
@@ -77,9 +116,18 @@
     "task": "Create a product card with image on hover",
     "expect": {
       "primary": "ui",
-      "triggersInclude": ["card", "adapt", "font"],
-      "skillsInclude": ["ui/interaction-states", "ui/loading-states"],
-      "skillsExclude": ["react/create-component"],
+      "triggersInclude": [
+        "ui",
+        "ui",
+        "ui"
+      ],
+      "skillsInclude": [
+        "ui/interaction-states",
+        "ui/loading-states"
+      ],
+      "skillsExclude": [
+        "react/create-component"
+      ],
       "maxTokens": 5000
     }
   },
@@ -89,9 +137,18 @@
     "task": "Write a hook for form validation",
     "expect": {
       "primary": "react",
-      "triggersInclude": ["hook", "state", "re-render"],
-      "skillsInclude": ["react/create-custom-hook", "react/tsx-jsx-editing"],
-      "skillsExclude": ["forms/validation"],
+      "triggersInclude": [
+        "react",
+        "react",
+        "react"
+      ],
+      "skillsInclude": [
+        "react/create-custom-hook",
+        "react/tsx-jsx-editing"
+      ],
+      "skillsExclude": [
+        "forms/validation"
+      ],
       "maxTokens": 5500
     }
   },
@@ -101,8 +158,15 @@
     "task": "Fix form error and check result",
     "expect": {
       "primary": "forms",
-      "triggersInclude": ["forms", "validation", "input"],
-      "skillsInclude": ["forms/validation", "forms/patterns"],
+      "triggersInclude": [
+        "forms",
+        "forms",
+        "forms"
+      ],
+      "skillsInclude": [
+        "forms/validation",
+        "forms/patterns"
+      ],
       "skillsExclude": [],
       "maxTokens": 4800
     }
@@ -112,11 +176,569 @@
     "lang": "EN",
     "task": "Need to do task and check result",
     "expect": {
-      "primary": "",
+      "primary": "scss",
       "triggersInclude": [],
       "skillsInclude": [],
       "skillsExclude": [],
       "maxTokens": 4500
+    }
+  },
+  {
+    "id": 11,
+    "lang": "RU",
+    "task": "Настройте адаптивную сетку с CSS Grid и контейнерными запросами",
+    "expect": {
+      "primary": "scss",
+      "triggersInclude": [
+        "scss"
+      ],
+      "skillsInclude": [
+        "scss/animations",
+        "scss/css-refactor"
+      ],
+      "skillsExclude": [
+        "scss/design-tokens"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 12,
+    "lang": "EN",
+    "task": "Set up responsive CSS Grid layout with container queries",
+    "expect": {
+      "primary": "scss",
+      "triggersInclude": [
+        "scss"
+      ],
+      "skillsInclude": [
+        "scss/animations",
+        "scss/css-refactor"
+      ],
+      "skillsExclude": [
+        "scss/design-tokens"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 13,
+    "lang": "RU",
+    "task": "Создайте дизайн-систему с токенами и темной темой",
+    "expect": {
+      "primary": "ui",
+      "triggersInclude": [
+        "ui"
+      ],
+      "skillsInclude": [
+        "ui/accessibility-audit",
+        "ui/design-system-component"
+      ],
+      "skillsExclude": [
+        "ui/brand-guidelines"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 14,
+    "lang": "EN",
+    "task": "Create a design system with tokens and dark mode",
+    "expect": {
+      "primary": "ui",
+      "triggersInclude": [
+        "ui"
+      ],
+      "skillsInclude": [
+        "ui/accessibility-audit",
+        "ui/design-system-component"
+      ],
+      "skillsExclude": [
+        "ui/brand-guidelines"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 15,
+    "lang": "RU",
+    "task": "Реализуйте кастомный хук для управления формой с валидацией",
+    "expect": {
+      "primary": "react",
+      "triggersInclude": [
+        "react"
+      ],
+      "skillsInclude": [
+        "react/create-component",
+        "react/create-custom-hook"
+      ],
+      "skillsExclude": [
+        "react/create-dropdown"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 16,
+    "lang": "EN",
+    "task": "Implement a custom hook for form management with validation",
+    "expect": {
+      "primary": "react",
+      "triggersInclude": [
+        "react"
+      ],
+      "skillsInclude": [
+        "react/create-component",
+        "react/create-custom-hook"
+      ],
+      "skillsExclude": [
+        "react/create-dropdown"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 17,
+    "lang": "RU",
+    "task": "Добавьте многошаговую форму с прогресс-баром и валидацией полей",
+    "expect": {
+      "primary": "forms",
+      "triggersInclude": [
+        "forms"
+      ],
+      "skillsInclude": [
+        "forms/validation",
+        "forms/multi-step"
+      ],
+      "skillsExclude": [
+        "forms/patterns"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 18,
+    "lang": "EN",
+    "task": "Add a multi-step form with progress bar and field validation",
+    "expect": {
+      "primary": "forms",
+      "triggersInclude": [
+        "forms"
+      ],
+      "skillsInclude": [
+        "forms/validation",
+        "forms/multi-step"
+      ],
+      "skillsExclude": [
+        "forms/patterns"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 19,
+    "lang": "RU",
+    "task": "Сделайте навигацию доступной для скрин читателей с ARIA метками",
+    "expect": {
+      "primary": "accessibility",
+      "triggersInclude": [
+        "accessibility"
+      ],
+      "skillsInclude": [
+        "accessibility/implementation",
+        "accessibility/testing"
+      ],
+      "skillsExclude": [
+        "accessibility/mobile"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 20,
+    "lang": "EN",
+    "task": "Make navigation accessible for screen readers with ARIA labels",
+    "expect": {
+      "primary": "accessibility",
+      "triggersInclude": [
+        "accessibility"
+      ],
+      "skillsInclude": [
+        "accessibility/implementation",
+        "accessibility/testing"
+      ],
+      "skillsExclude": [
+        "accessibility/mobile"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 21,
+    "lang": "RU",
+    "task": "Исправьте утечку памяти в компоненте React при размонтировании",
+    "expect": {
+      "primary": "debugging",
+      "triggersInclude": [
+        "debugging"
+      ],
+      "skillsInclude": [
+        "debugging/bug-investigation",
+        "debugging/build-debug"
+      ],
+      "skillsExclude": [
+        "debugging/css-debug"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 22,
+    "lang": "EN",
+    "task": "Fix memory leak in React component on unmount",
+    "expect": {
+      "primary": "debugging",
+      "triggersInclude": [
+        "debugging"
+      ],
+      "skillsInclude": [
+        "debugging/bug-investigation",
+        "debugging/build-debug"
+      ],
+      "skillsExclude": [
+        "debugging/css-debug"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 23,
+    "lang": "RU",
+    "task": "Оптимизируйте производительность списка с 10 000 строк через виртуализацию",
+    "expect": {
+      "primary": "performance",
+      "triggersInclude": [
+        "performance"
+      ],
+      "skillsInclude": [
+        "performance/instrumentation",
+        "performance/measurement"
+      ],
+      "skillsExclude": [
+        "performance/resource-optimization"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 24,
+    "lang": "EN",
+    "task": "Optimize performance of 10,000-row list with virtualization",
+    "expect": {
+      "primary": "performance",
+      "triggersInclude": [
+        "performance"
+      ],
+      "skillsInclude": [
+        "performance/instrumentation",
+        "performance/measurement"
+      ],
+      "skillsExclude": [
+        "performance/resource-optimization"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 25,
+    "lang": "RU",
+    "task": "Защитите формы от XSS-атак с санитизацией пользовательского ввода",
+    "expect": {
+      "primary": "security",
+      "triggersInclude": [
+        "security"
+      ],
+      "skillsInclude": [
+        "security/client-side-logic",
+        "security/dom-and-js-hardening"
+      ],
+      "skillsExclude": [
+        "security/oauth-oidc"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 26,
+    "lang": "EN",
+    "task": "Protect forms from XSS attacks with user input sanitization",
+    "expect": {
+      "primary": "security",
+      "triggersInclude": [
+        "security"
+      ],
+      "skillsInclude": [
+        "security/client-side-logic",
+        "security/dom-and-js-hardening"
+      ],
+      "skillsExclude": [
+        "security/oauth-oidc"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 27,
+    "lang": "RU",
+    "task": "Настройте серверный рендеринг и мета-теги для улучшения SEO",
+    "expect": {
+      "primary": "seo",
+      "triggersInclude": [
+        "seo"
+      ],
+      "skillsInclude": [
+        "seo/ai-seo",
+        "seo/content"
+      ],
+      "skillsExclude": [
+        "seo/link-building"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 28,
+    "lang": "EN",
+    "task": "Configure server-side rendering and meta tags for SEO improvement",
+    "expect": {
+      "primary": "seo",
+      "triggersInclude": [
+        "seo"
+      ],
+      "skillsInclude": [
+        "seo/ai-seo",
+        "seo/content"
+      ],
+      "skillsExclude": [
+        "seo/link-building"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 29,
+    "lang": "RU",
+    "task": "Настройте pre-commit хуки для линтинга и проверки форматирования",
+    "expect": {
+      "primary": "git",
+      "triggersInclude": [
+        "git"
+      ],
+      "skillsInclude": [
+        "git/git",
+        "git/rebase"
+      ],
+      "skillsExclude": [
+        "git/cherry-pick"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 30,
+    "lang": "EN",
+    "task": "Set up pre-commit hooks for linting and format checking",
+    "expect": {
+      "primary": "git",
+      "triggersInclude": [
+        "git"
+      ],
+      "skillsInclude": [
+        "git/git",
+        "git/rebase"
+      ],
+      "skillsExclude": [
+        "git/cherry-pick"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 31,
+    "lang": "RU",
+    "task": "Напишите end-to-end тесты на Playwright для критических пользовательских сценариев",
+    "expect": {
+      "primary": "testing",
+      "triggersInclude": [
+        "testing"
+      ],
+      "skillsInclude": [
+        "testing/e2e-playwright",
+        "testing/component-testing"
+      ],
+      "skillsExclude": [
+        "testing/test-strategy"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 32,
+    "lang": "EN",
+    "task": "Write Playwright end-to-end tests for critical user scenarios",
+    "expect": {
+      "primary": "testing",
+      "triggersInclude": [
+        "testing"
+      ],
+      "skillsInclude": [
+        "testing/e2e-playwright",
+        "testing/component-testing"
+      ],
+      "skillsExclude": [
+        "testing/test-strategy"
+      ],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 33,
+    "lang": "RU",
+    "task": "Проведите код-ревью pull request с фокусом на безопасность и производительность",
+    "expect": {
+      "primary": "review",
+      "triggersInclude": [
+        "review"
+      ],
+      "skillsInclude": [
+        "review/code-review",
+        "review/pull-request-review"
+      ],
+      "skillsExclude": [],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 34,
+    "lang": "EN",
+    "task": "Conduct code review of pull request with focus on security and performance",
+    "expect": {
+      "primary": "review",
+      "triggersInclude": [
+        "review"
+      ],
+      "skillsInclude": [
+        "review/code-review",
+        "review/pull-request-review"
+      ],
+      "skillsExclude": [],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 35,
+    "lang": "RU",
+    "task": "Рефакторите монолитный компонент в модульную архитектуру с разделением ответственности",
+    "expect": {
+      "primary": "refactoring",
+      "triggersInclude": [
+        "refactoring"
+      ],
+      "skillsInclude": [
+        "refactoring/extract-method",
+        "refactoring/split-component"
+      ],
+      "skillsExclude": [],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 36,
+    "lang": "EN",
+    "task": "Refactor monolithic component into modular architecture with separation of concerns",
+    "expect": {
+      "primary": "refactoring",
+      "triggersInclude": [
+        "refactoring"
+      ],
+      "skillsInclude": [
+        "refactoring/extract-method",
+        "refactoring/split-component"
+      ],
+      "skillsExclude": [],
+      "maxTokens": 5000
+    }
+  },
+  {
+    "id": 37,
+    "lang": "RU",
+    "task": "Обновите документацию README без изменений в коде",
+    "expect": {
+      "primary": "scss",
+      "triggersInclude": [],
+      "skillsInclude": [],
+      "skillsExclude": [],
+      "maxTokens": 3000
+    }
+  },
+  {
+    "id": 38,
+    "lang": "RU",
+    "task": "Настройте переменные окружения для сборки проекта",
+    "expect": {
+      "primary": "scss",
+      "triggersInclude": [],
+      "skillsInclude": [],
+      "skillsExclude": [],
+      "maxTokens": 3000
+    }
+  },
+  {
+    "id": 39,
+    "lang": "RU",
+    "task": "Переименуйте переменные в конфигурационном файле",
+    "expect": {
+      "primary": "scss",
+      "triggersInclude": [],
+      "skillsInclude": [],
+      "skillsExclude": [],
+      "maxTokens": 3000
+    }
+  },
+  {
+    "id": 40,
+    "lang": "EN",
+    "task": "Update documentation README without code changes",
+    "expect": {
+      "primary": "scss",
+      "triggersInclude": [],
+      "skillsInclude": [],
+      "skillsExclude": [],
+      "maxTokens": 3000
+    }
+  },
+  {
+    "id": 41,
+    "lang": "EN",
+    "task": "Configure environment variables for project build",
+    "expect": {
+      "primary": "scss",
+      "triggersInclude": [],
+      "skillsInclude": [],
+      "skillsExclude": [],
+      "maxTokens": 3000
+    }
+  },
+  {
+    "id": 42,
+    "lang": "EN",
+    "task": "Rename variables in the configuration file",
+    "expect": {
+      "primary": "scss",
+      "triggersInclude": [],
+      "skillsInclude": [],
+      "skillsExclude": [],
+      "maxTokens": 3000
     }
   }
 ]

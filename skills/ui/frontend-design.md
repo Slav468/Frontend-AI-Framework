@@ -1,10 +1,29 @@
 ---
 name: Frontend Design
-description: Create deliberate, distinctive visual design that does not read as templated "AI slop". Choose an aesthetic direction, palette, typography and a signature
-element before writing code. Useful when building new UI or reshaping an existing page.
+description: Create deliberate, distinctive visual design that does not read as templated "AI slop". Choose an aesthetic direction, palette, typography and a signature element before writing code. Useful when building new UI or reshaping an existing page.
 tags:
   - ui
+  - design
+  - visual
+  - colors
+  - typography
+  - layout
 tier: core
+category: ui
+allowed-tools: [browser-use, cline]
+composes: [rules/design-tokens.yml]
+requires: [rules/*/a11y.yml]
+globs:
+  - '**/*.{ts,tsx,jsx,js,css,scss,md,mdx}'
+alwaysApply: false
+anti-patterns:
+  - 'Do NOT use generic "AI slop" aesthetics — purple gradients, centered-only layouts, uniform rounded corners, Inter-only typography.'
+  - 'Do NOT skip design tokens — hardcoded colors/fonts cause drift.'
+  - 'Do NOT ignore responsive behavior — design must work at all breakpoints.'
+examples:
+  - label: 'Landing page for coffee shop'
+    input: 'Warm palette, readable typography, grid layout'
+    output: 'Complete landing page: header, hero, features, testimonials, footer with CSS variables and responsive grid'
 ---
 
 # Frontend Design
@@ -76,6 +95,18 @@ visual distinctiveness matters.
 - Copy names user outcomes, keeps action names stable through flows, and
   errors/empty states carry their weight.
 - Responsive, keyboard-operable, `prefers-reduced-motion` respected.
+- Color palette is distinctive and documented with hex values.
+- Typography hierarchy is established (headings, body, captions).
+- Layout uses semantic HTML and responsive grid.
+- Code uses CSS variables, not hardcoded values.
+- Responsive behavior verified at all breakpoints (320/768/1024/1440).
+- Accessibility: contrast, focus, keyboard navigation.
+
+## See also
+
+- `skills/design/design-taste-frontend.md` — Design evaluation
+- `skills/design/web-design-guidelines.md` — Design guidelines
+- `skills/scss/tailwind-theme-builder.md` — Token-driven theming
 
 ## Done-when
 

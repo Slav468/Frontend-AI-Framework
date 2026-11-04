@@ -10,6 +10,3 @@
 *.yaml text eol=lf
 *.sh   text eol=lf
 *.md   text eol=lf
-
-# Husky shell scripts must stay LF + executable.
-.husky/pre-commit text eol=lf

@@ -9,6 +9,9 @@ adjacent:
   - architecture/analyze-project
   - architecture/codebase-design
   - architecture/dependency-review
+  - context/wayfinder
+  - context/to-spec
+  - context/to-tickets
 rules:
   - general/best-practices
   - styling/naming-methodology

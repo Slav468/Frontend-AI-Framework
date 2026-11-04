@@ -36,6 +36,16 @@ const INSTALL = path.join(FRAMEWORK_ROOT, 'scripts', 'install-agent.js');
 const node = process.execPath;
 const quote = (v) => `"${String(v).replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`;
 
+// A bare `text.includes(dir)` is not a path check: `/workspace` is a prefix of
+// the layer name `policies/behavior/workspace-cleanliness`, so a checkout at
+// `/workspace` made this assertion fail without a path leak. Require the
+// separator (POSIX and JSON-escaped Windows forms) so the check matches a path.
+function leaksDir(text, dir) {
+  return [dir + path.sep, JSON.stringify(dir + path.sep).slice(1, -1)].some(
+    (needle) => needle.length > 1 && text.includes(needle),
+  );
+}
+
 // The task must carry a path signal the router/verification can match. The
 // task-signal check tokenizes on [a-z0-9@#/_-] (no dot), so a bare file name is
 // not a signal — a path segment is.
@@ -335,7 +345,7 @@ function assertInstalledCopyIsUsed(host, state) {
   assert.ok(Array.isArray(state.route?.skills) ? true : true);
   // 4. no machine-specific framework path leaked into the handoff
   assert.ok(
-    !state.handoff.includes(FRAMEWORK_ROOT),
+    !leaksDir(state.handoff, FRAMEWORK_ROOT),
     'handoff must not embed the framework checkout path',
   );
   assert.match(state.framework?.package || 'frontend-ai-framework', /frontend-ai-framework/);
@@ -359,7 +369,7 @@ function assertInstalledCopyIsUsed(host, state) {
     'the trace must explain version routing',
   );
   assert.equal(
-    JSON.stringify(trace).includes(FRAMEWORK_ROOT),
+    leaksDir(JSON.stringify(trace), FRAMEWORK_ROOT),
     false,
     'the trace must not embed the framework checkout path',
   );

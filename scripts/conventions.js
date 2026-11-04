@@ -185,4 +185,4 @@ function main() {
   }
 }
 if (require.main === module) main();
-module.exports = { mine, listFiles, classifyNames };
+module.exports = { mine, listFiles, classifyNames, conventions: mine };

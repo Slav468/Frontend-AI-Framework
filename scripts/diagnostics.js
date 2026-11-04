@@ -190,4 +190,4 @@ function main() {
   if (r.status === 'BLOCKED' || r.status === 'ERROR') process.exit(1);
 }
 if (require.main === module) main();
-module.exports = { diagnose, result, item };
+module.exports = { diagnose, result, item, detect: diagnose };

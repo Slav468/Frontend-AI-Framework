@@ -103,7 +103,7 @@ test('P2: the runtime resolves the mode once per run and forwards it to decide()
 test('P3: the standalone loop resolves the mode through the same normalizer', () => {
   assert.match(
     loopSource,
-    /normalizeMode\(opts\.mode\|\|CONFIG\.rework\.mode\)/,
+    /normalizeMode\(\s*opts\.mode\s*\|\|\s*CONFIG\.rework\.mode\s*\)/,
     'the loop must use the identical resolution expression',
   );
   assert.match(loopSource, /feedbackLifecycle\.triggerRework\(decideInput\)/);
@@ -154,7 +154,7 @@ test('P5: both paths treat WAITING_FOR_REWORK as a park, not a BLOCKED stop', ()
   );
   assert.match(
     loopSource,
-    /decision\.action===feedbackLifecycle\.ACTION\.WAITING_FOR_REWORK/,
+    /decision\.action\s*===\s*feedbackLifecycle\.ACTION\.WAITING_FOR_REWORK/,
     'the loop must handle the parked action explicitly',
   );
   // And the terminal check must NOT include WAITING, or a park would be marked

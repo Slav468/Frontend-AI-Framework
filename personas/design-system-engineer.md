@@ -12,6 +12,9 @@ adjacent:
   - ui/typography-review
   - ui/spacing-review
   - scss/naming-methodology
+  - design/design-taste-frontend
+  - design/web-design-guidelines
+  - design/shadcn
 rules:
   - styling/design-system
   - styling/design-tokens

@@ -1,4 +1,5 @@
 name: ui
+# budget: 40000
 match:
   keywords:
     - 'понятно'
@@ -77,6 +78,7 @@ match:
 include:
   persona:
     - ui-engineer
+    - figma-implementation-specialist
   rules:
     - ui/uiux.md
     - ui/accessibility.md
@@ -99,6 +101,18 @@ include:
     - ui/spacing-review
     - ui/typography-review
     - ui/ux-improvement
+    - design/brandkit
+    - design/design-taste-frontend
+    - design/image-to-code
+    - design/shadcn
+    - design/ui-ux-pro-max
+    - design/web-design-guidelines
+    - ui/brand-guidelines
+    - ui/impeccable
+    - ui/shadcn-migrate-radix-to-base
+    - ui/theme-factory
+    - popups/modals
+    - ui/image-to-code
   playbooks:
     - modal-system
     - kanban

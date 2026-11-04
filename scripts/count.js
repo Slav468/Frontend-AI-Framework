@@ -291,4 +291,6 @@ if (!isCountOnly) {
   }
 }
 
-printInventory();
+module.exports = { check: printInventory, main: printInventory };
+
+if (require.main === module) printInventory();

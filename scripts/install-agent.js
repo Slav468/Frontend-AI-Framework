@@ -96,6 +96,10 @@ const FRAMEWORK_OWNED_CONTEXT = ['decisions.md', 'project-health.md', 'lessons.m
 // the full layer set is available per-project or from the repo.
 
 function countFiles(dir) {
+  // A layer the plan declares may legitimately be absent from a given checkout
+  // (or the copy of it may have been skipped). Counting zero is the honest
+  // answer; an unguarded scandir turned that into a crash with a stack trace.
+  if (!fs.existsSync(dir)) return 0;
   let n = 0;
   (function walk(d) {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
@@ -319,6 +323,8 @@ function main() {
   // project and only bought cross-adapter propagation, which a project with one
   // agent never used. What matters is the guarantee below: an edit survives.
 
+  const ownershipManifest =
+    ownership.readManifest(path.join(destRoot, 'agent-ownership.json')) || {};
   const ownershipNext = {};
   // Paths in installer output always use forward slashes. `path.relative` emits
   // the platform separator, so the same install printed `.cline\config` on Windows
@@ -329,6 +335,31 @@ function main() {
   }
 
   const preservedFiles = [];
+
+  // Write a framework file without clobbering a human edit. `expectedHash` is
+  // the manifest hash from the previous install; undefined means "not ours".
+  // This is the only place layer files are copied: without it the loop below
+  // records hashes for files that were never written and the install is empty.
+  function writeOwned(file, source, expectedHash) {
+    if (fs.existsSync(file) === false) {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.copyFileSync(source, file);
+      return 'WRITTEN';
+    }
+    if (expectedHash === undefined) {
+      // Present but never stamped: a human's file from before this manifest existed.
+      preservedFiles.push(displayPath(path.relative(projectRoot, file)));
+      return 'PRESERVED';
+    }
+    if (ownership.hashFile(file) === expectedHash) {
+      // Exactly what we wrote last time — still ours, safe to refresh.
+      fs.copyFileSync(source, file);
+      return 'WRITTEN';
+    }
+    // Content differs: the file has been edited. The project owns it now.
+    preservedFiles.push(displayPath(path.relative(projectRoot, file)));
+    return 'PRESERVED';
+  }
 
   const installedLayerDests = {};
   for (const layer of layers) {
@@ -346,6 +377,7 @@ function main() {
     for (const rel of ownership.listFiles(srcDir)) {
       const target = path.join(dest, rel);
       const source = path.join(srcDir, rel);
+      writeOwned(target, source, ownershipManifest.layers?.[layer]?.[rel]);
 
       // Record the hash of what the FRAMEWORK holds, never of what happens to be
       // on disk. Stamping the disk copy would make a preserved edit look
@@ -757,4 +789,12 @@ function main() {
   }
 }
 
-main();
+// A failed install must say what failed, not dump a stack trace at a user who
+// asked for a layer copy. `--debug` restores the trace for maintainers.
+try {
+  main();
+} catch (error) {
+  console.error(`install: ${error.message}`);
+  if (process.argv.includes('--debug') && error.stack) console.error(error.stack);
+  process.exit(1);
+}

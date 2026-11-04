@@ -92,6 +92,13 @@ include:
     - nextjs/deployment-review
     - nextjs/app-router-patterns
     - typescript/configure-path-aliases
+    - seo/ai-seo
+    - seo/copywriting
+    - seo/link-building
+    - seo/programmatic-seo
+    - seo/schema
+    - seo/seo-audit
+    - seo/site-architecture
   standards:
     - nextjs/nextjs.md
   playbooks:

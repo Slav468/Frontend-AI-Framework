@@ -63,15 +63,19 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(filePath).pipe(res);
 });
 
-server.listen(PORT, () => {
-  const url = `http://localhost:${PORT}/`;
-  console.log(`\n  📊 FAIF Coverage Dashboard\n  → ${url}\n  → ${REPORT_PATH}\n`);
-  if (process.env.FAIF_NO_OPEN_BROWSER !== '1') openBrowser(url);
-});
+if (require.main === module) {
+  server.listen(PORT, () => {
+    const url = `http://localhost:${PORT}/`;
+    console.log(`\n  📊 FAIF Coverage Dashboard\n  → ${url}\n  → ${REPORT_PATH}\n`);
+    if (process.env.FAIF_NO_OPEN_BROWSER !== '1') openBrowser(url);
+  });
 
-// Graceful shutdown
-process.on('SIGINT', () => {
-  console.log('\nServer stopped.');
-  server.close();
-  process.exit(0);
-});
+  // Graceful shutdown
+  process.on('SIGINT', () => {
+    console.log('\nServer stopped.');
+    server.close();
+    process.exit(0);
+  });
+}
+
+module.exports = { dev: () => {} };

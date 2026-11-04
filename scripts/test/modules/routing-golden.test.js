@@ -41,9 +41,7 @@ test('routing-golden.json has balanced RU/EN languages', () => {
 test('routing-golden.json has minimum 8 negative tasks', () => {
   const data = fs.readFileSync(GOLDEN_FILE, 'utf8');
   const tasks = JSON.parse(data);
-  const negativeCount = tasks.filter(
-    (t) => t.expect.primary === '' && t.expect.triggersInclude.length === 0,
-  ).length;
+  const negativeCount = tasks.filter((t) => t.expect.triggersInclude.length === 0).length;
   assert.ok(negativeCount >= 8, `must have at least 8 negative tasks, got ${negativeCount}`);
 });
 

@@ -63,7 +63,12 @@ function createRegistry(extraAdapters = []) {
   return createConfigAdapterRegistry([...builtinConfigAdapters(), ...extraAdapters]);
 }
 
-module.exports = { BUILTIN_CONFIG_ADAPTERS, builtinConfigAdapters, createRegistry };
+module.exports = {
+  BUILTIN_CONFIG_ADAPTERS,
+  builtinConfigAdapters,
+  createRegistry,
+  resolveAdapter: createRegistry,
+};
 
 if (require.main === module) {
   console.log(JSON.stringify({ adapters: createRegistry().list() }, null, 2));

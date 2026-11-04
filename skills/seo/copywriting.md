@@ -88,4 +88,4 @@ audiences while incorporating SEO best practices and brand voice consistency.
 
 - `skills/seo/seo-audit.md` — SEO audit
 - `skills/seo/content.md` — SEO content optimization
-- `skills/design/frontend-design.md` — Frontend design
+- `skills/ui/frontend-design.md` — Frontend design

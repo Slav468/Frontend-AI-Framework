@@ -25,7 +25,6 @@ const routes = {
   'context-quality': 'context-quality.js',
   'agent-readiness': 'agent-readiness.js',
   install: 'install-agent.js',
-  init: 'init-agent.js',
   agent: 'agent-command.js',
   feedback: 'feedback-command.js',
   versions: 'version-resolver.js',

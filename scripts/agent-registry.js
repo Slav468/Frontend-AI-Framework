@@ -106,5 +106,23 @@ if (require.main === module) {
   const root = path.resolve(
     process.argv.find((a) => a.startsWith('--project='))?.split('=')[1] || process.cwd(),
   );
-  console.log(JSON.stringify(build(root, []), null, 2));
+  const showHealth = process.argv.includes('--health');
+  const result = build(root, []);
+  if (showHealth) {
+    const unhealthy = result.agents.filter((a) => a.health?.status && a.health.status !== 'ok');
+    console.log(
+      JSON.stringify(
+        {
+          schemaVersion,
+          version: result.version,
+          agents: unhealthy,
+          fallbackPolicy: result.fallbackPolicy,
+        },
+        null,
+        2,
+      ),
+    );
+  } else {
+    console.log(JSON.stringify(result, null, 2));
+  }
 }

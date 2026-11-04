@@ -167,4 +167,5 @@ module.exports = {
   createGenericConfigAdapter,
   validateConfigAdapter,
   createConfigAdapterRegistry,
+  resolve: createConfigAdapterRegistry,
 };

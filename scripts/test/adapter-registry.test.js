@@ -203,14 +203,10 @@ test('R5: installer layer overrides name a real destination and a real layer', (
   // written inside <root>/<adapter>/…), so they are not repo paths and must not
   // be existence-checked against the checkout. What must hold is that each key
   // is a real framework layer and each value is a sane relative destination.
-  const layers = fs.readFileSync(path.join(SCRIPTS, 'install-agent.js'), 'utf8');
-  const declared = (layers.match(/const LAYERS = \[([\s\S]*?)\]/) || [])[1] || '';
-  const known = new Set(
-    declared
-      .split(',')
-      .map((s) => s.trim().replace(/^"|"$/g, ''))
-      .filter(Boolean),
-  );
+  // The layer set is imported, not parsed out of the installer source: a regex
+  // over `const LAYERS` silently produced an empty set once that constant moved,
+  // and every override then looked "unknown".
+  const known = require(path.join(SCRIPTS, 'framework-layers.js')).LAYER_SET;
 
   for (const id of registry.ADAPTER_IDS) {
     for (const [layer, dest] of Object.entries(registry.layersView(id))) {

@@ -278,4 +278,5 @@ module.exports = {
   e2eSpecsView,
   layersView,
   skipLayersPerProject,
+  adapterRegistry: get,
 };
