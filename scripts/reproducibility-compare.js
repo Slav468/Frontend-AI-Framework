@@ -2,15 +2,7 @@
 // FAIF Reproducibility Comparison v1 — read-only cross-run drift analysis.
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
-function arg(name, fallback = null) {
-  const p = `${name}=`;
-  const x = process.argv.find((a) => a.startsWith(p));
-  return x ? x.slice(p.length) : fallback;
-}
-function sha(v) {
-  return crypto.createHash('sha256').update(v).digest('hex');
-}
+const { arg, sha } = require('./cli');
 function load(ref) {
   const p = path.resolve(ref);
   if (!fs.existsSync(p)) throw new Error(`evidence not found: ${p}`);
@@ -90,12 +82,12 @@ function compare(leftRef, rightRef) {
   };
 }
 function main() {
-  const left = arg('--left'),
-    right = arg('--right');
+  const left = arg(process.argv, '--left'),
+    right = arg(process.argv, '--right');
   if (!left || !right)
     throw new Error('Usage: --left=<manifest> --right=<manifest> [--output=<file>]');
   const result = compare(left, right);
-  const out = arg('--output');
+  const out = arg(process.argv, '--output');
   if (out) {
     fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
     fs.writeFileSync(path.resolve(out), JSON.stringify(result, null, 2) + '\n');

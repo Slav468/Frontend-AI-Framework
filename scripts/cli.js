@@ -18,7 +18,7 @@ const crypto = require('crypto');
  * @returns {any} parsed value or fallback
  */
 function arg(argv, name, fallback = null) {
-  const p = `--${name}=`;
+  const p = `${name}=`;
   const hit = argv.find((a) => a.startsWith(p));
   return hit ? hit.slice(p.length) : fallback;
 }

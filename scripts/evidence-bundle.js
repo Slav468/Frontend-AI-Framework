@@ -2,18 +2,10 @@
 // FAIF Evidence Bundle v1 — packages machine-readable runtime evidence without rerunning agents.
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
+const { arg, sha } = require('./cli');
 const trace = require('./unified-trace');
 const integrity = require('./runtime-integrity');
 const repro = require('./reproducibility');
-function arg(name, fallback = null) {
-  const p = `${name}=`;
-  const x = process.argv.find((a) => a.startsWith(p));
-  return x ? x.slice(p.length) : fallback;
-}
-function sha(v) {
-  return crypto.createHash('sha256').update(v).digest('hex');
-}
 function build(project, runId) {
   project = path.resolve(project);
   const statePath = path.join(project, '.faif/runtime-state.json');
@@ -40,9 +32,10 @@ function build(project, runId) {
   };
 }
 function main() {
-  const project = arg('--project', process.cwd());
-  const id = arg('--run-id');
+  const project = arg(process.argv, '--project', process.cwd());
+  const id = arg(process.argv, '--run-id');
   const out = arg(
+    process.argv,
     '--output',
     path.join(path.resolve(project), '.faif', `evidence-bundle-${id || 'latest'}.json`),
   );

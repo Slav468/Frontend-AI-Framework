@@ -10,6 +10,7 @@
 //     (an IDE host agent whose host-owned command is optional) can be READY
 //     without one. An explicit agent id is never silently replaced by another.
 const fs = require('fs');
+const { arg } = require('./cli');
 const path = require('path');
 const { tokenize } = require('./secure-command');
 const preflight = require('./agent-preflight');
@@ -23,12 +24,6 @@ const PLACEHOLDERS = ['{task}', '{project}', '{handoff}'];
 const PROVIDERS = ['codex', 'claude', 'cline', 'cursor-agent', 'gemini'];
 
 // `--name value` and `--name=value` are both accepted, matching agent-command.js.
-function arg(name, fallback = null) {
-  const equals = process.argv.find((argument) => argument.startsWith(`${name}=`));
-  if (equals) return equals.slice(name.length + 1);
-  const index = process.argv.indexOf(name);
-  return index >= 0 && process.argv[index + 1] ? process.argv[index + 1] : fallback;
-}
 
 function checkProject(project) {
   const exists = fs.existsSync(project);
@@ -282,11 +277,13 @@ function build(root, options = {}) {
 
 if (require.main === module) {
   const root = path.resolve(__dirname, '..');
-  const result = build(root, {
-    project: arg('--project', root),
-    command: arg('--command'),
-    agent: arg('--agent'),
-    executionMode: arg('--execution-mode'),
+  const project = arg(process.argv, '--project', root);
+  console.error('DEBUG_READINESS: process.argv=', JSON.stringify(process.argv), 'project=', project);
+  const result = build(project, {
+    project: arg(process.argv, '--project', root),
+    command: arg(process.argv, '--command'),
+    agent: arg(process.argv, '--agent'),
+    executionMode: arg(process.argv, '--execution-mode'),
   });
   console.log(JSON.stringify(result, null, 2));
   process.exitCode = result.status === 'READY' ? 0 : 2;

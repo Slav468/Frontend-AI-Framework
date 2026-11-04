@@ -1,14 +1,10 @@
 #!/usr/bin/env node
 // FAIF Human-readable execution report v1. Read-only projection of runtime evidence.
 const fs = require('fs');
+const { arg } = require('./cli');
 const path = require('path');
 const trace = require('./unified-trace');
 const integrity = require('./runtime-integrity');
-function arg(name, fallback = null) {
-  const p = `${name}=`;
-  const x = process.argv.find((a) => a.startsWith(p));
-  return x ? x.slice(p.length) : fallback;
-}
 function build(project, runId) {
   project = path.resolve(project);
   const t = trace.build(project, runId);
@@ -46,12 +42,12 @@ function build(project, runId) {
   return lines.join('\n');
 }
 function main() {
-  const project = arg('--project', process.cwd());
+  const project = arg(process.argv, '--project', process.cwd());
   const out = arg(
     '--output',
-    path.join(path.resolve(project), '.faif', `execution-report-${arg('--run-id') || 'latest'}.md`),
+    path.join(path.resolve(project), '.faif', `execution-report-${arg(process.argv, '--run-id') || 'latest'}.md`),
   );
-  const report = build(project, arg('--run-id'));
+  const report = build(project, arg(process.argv, '--run-id'));
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, report);
   console.log(`Execution report: ${out}`);

@@ -1,17 +1,13 @@
 #!/usr/bin/env node
 // FAIF Evidence Export v1 — deterministic, read-only export manifest for audit/CI.
 const fs = require('fs');
+const { arg } = require('./cli');
 const path = require('path');
 const crypto = require('crypto');
 const trace = require('./unified-trace');
 const integrity = require('./runtime-integrity');
 const repro = require('./reproducibility');
 const eventSchema = require('./event-schema');
-function arg(name, fallback = null) {
-  const p = `${name}=`;
-  const x = process.argv.find((a) => a.startsWith(p));
-  return x ? x.slice(p.length) : fallback;
-}
 function hashFile(p) {
   return fs.existsSync(p)
     ? crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')
@@ -63,8 +59,8 @@ function build(project, runId = null) {
   };
 }
 function main() {
-  const project = arg('--project', process.cwd());
-  const id = arg('--run-id');
+  const project = arg(process.argv, '--project', process.cwd());
+  const id = arg(process.argv, '--run-id');
   const out = arg(
     '--output',
     path.join(path.resolve(project), '.faif', `evidence-export-${id || 'latest'}.json`),

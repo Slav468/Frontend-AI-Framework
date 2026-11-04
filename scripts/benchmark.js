@@ -6,6 +6,7 @@
 // Commands may use {task}, {project}, {result} placeholders.
 
 const fs = require('fs');
+const { arg } = require('./cli');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { tokenize } = require('./secure-command');
@@ -18,11 +19,6 @@ const ROOT = path.resolve(__dirname, '..');
 // benchmark-matrix.js already reads it this way; this keeps both runners on one
 // contract, and {result} now points at the same file.
 const RUNTIME_STATE_FILE = loadJson(path.join(ROOT, 'config', 'runtime-v2.json')).stateFile;
-function arg(name, fallback = null) {
-  const p = `${name}=`;
-  const hit = process.argv.find((a) => a.startsWith(p));
-  return hit ? hit.slice(p.length) : fallback;
-}
 function flag(name) {
   return process.argv.includes(name);
 }
@@ -97,13 +93,13 @@ function prepareProject(source, runDir) {
 }
 
 function main() {
-  const manifestPath = path.resolve(ROOT, arg('--manifest', 'benchmarks/tasks.json'));
+  const manifestPath = path.resolve(ROOT, arg(process.argv, '--manifest', 'benchmarks/tasks.json'));
   const manifest = loadJson(manifestPath);
-  const baselineCommand = arg('--baseline-command');
-  const faifCommand = arg('--faif-command');
+  const baselineCommand = arg(process.argv, '--baseline-command');
+  const faifCommand = arg(process.argv, '--faif-command');
   const execute = flag('--execute');
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const outputDir = path.resolve(ROOT, arg('--output', `.faif/benchmarks/${timestamp}`));
+  const outputDir = path.resolve(ROOT, arg(process.argv, '--output', `.faif/benchmarks/${timestamp}`));
   fs.mkdirSync(outputDir, { recursive: true });
 
   const report = {

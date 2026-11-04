@@ -271,8 +271,8 @@ function main() {
   if (args.global) {
     destRoot = resolveAgentHome(adapter, { global: true });
   } else {
-    const cwd = args.cwd || targetArg || process.cwd();
-    destRoot = resolveAgentHome(adapter, { global: false, cwd });
+    const cwd = args.cwd || args.project || targetArg || process.cwd();
+      destRoot = resolveAgentHome(adapter, { global: false, cwd });
   }
 
   const overrides = ADAPTER_OVERRIDES[adapter] || {};
@@ -281,7 +281,7 @@ function main() {
   const skipLayers = SKIP_LAYERS_PER_PROJECT[adapter] || [];
   // Declared here rather than further down: the canonical layer root below is
   // derived from it, and a later declaration would be in the temporal dead zone.
-  const projectRoot = args.global ? process.cwd() : args.cwd || targetArg || process.cwd();
+  const projectRoot = args.global ? process.cwd() : args.cwd || args.project || targetArg || process.cwd();
   // Copilot does not consume FAIF layer directories. It auto-loads only the paths
   // recorded in the Copilot Installation Contract (scripts/agent-install-copilot.js,
   // evidence-based). Copying policies/ rules/ standards/ … into .github/ would create
@@ -429,7 +429,12 @@ function main() {
   const runtimeScriptDest = path.join(destRoot, 'runtime', 'scripts');
   fs.mkdirSync(runtimeScriptDest, { recursive: true });
   for (const name of payload.scripts) {
-    fs.copyFileSync(path.join(ROOT, 'scripts', name), path.join(runtimeScriptDest, name));
+    if (name.includes('lib/cli.js')) {
+      console.log('DEBUG: copying', name, 'from', path.join(ROOT, 'scripts', name), 'to', path.join(runtimeScriptDest, name));
+    }
+    const destFile = path.join(runtimeScriptDest, name);
+    fs.mkdirSync(path.dirname(destFile), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, 'scripts', name), destFile);
   }
   if (payload.missingScripts.length > 0) {
     console.log(

@@ -3,20 +3,17 @@
 // The supplied implement/rework commands stand in for a real host coding agent; FAIF
 // never fabricates an external-agent result.
 const fs = require('fs');
+const { arg } = require('./cli');
 const path = require('path');
 const { execute } = require('./agent-executor');
 
-function arg(name, fallback = null) {
-  const hit = process.argv.find((a) => a.startsWith(`${name}=`));
-  return hit ? hit.slice(name.length + 1) : fallback;
-}
 
 async function main() {
-  const project = path.resolve(arg('--project', process.cwd()));
-  const task = arg('--task');
-  const implementCommand = arg('--implement-command');
-  const reworkCommand = arg('--rework-command');
-  const maxAttempts = Number(arg('--max-attempts', '3'));
+  const project = path.resolve(arg(process.argv, '--project', process.cwd()));
+  const task = arg(process.argv, '--task');
+  const implementCommand = arg(process.argv, '--implement-command');
+  const reworkCommand = arg(process.argv, '--rework-command');
+  const maxAttempts = Number(arg(process.argv, '--max-attempts', '3'));
   if (!task) throw new Error('--task is required');
   if (!implementCommand) throw new Error('--implement-command is required');
   if (!fs.existsSync(project)) throw new Error(`project does not exist: ${project}`);

@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { arg, sha, readJson } = require('../lib/cli');
+const { arg, sha, readJson } = require('./cli');
 const ROOT = path.resolve(__dirname, '..');
 const RUNTIME = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'runtime-v2.json'), 'utf8'));
 function fileMeta(p) {

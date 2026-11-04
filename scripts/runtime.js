@@ -4,6 +4,7 @@
 // FAIF never edits source code itself; an adapter supplies the implementation/rework command.
 
 const fs = require('fs');
+const { arg } = require('./cli');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { tokenize, resolveSpawn } = require('./secure-command');
@@ -55,11 +56,6 @@ const feedbackLifecycle = require('./feedback-lifecycle');
 const ROOT = path.resolve(__dirname, '..');
 const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'runtime-v2.json'), 'utf8'));
 
-function arg(name, fallback = null) {
-  const p = `${name}=`;
-  const hit = process.argv.find((a) => a.startsWith(p));
-  return hit ? hit.slice(p.length) : fallback;
-}
 function flag(name) {
   return process.argv.includes(name);
 }
@@ -1108,8 +1104,8 @@ async function run(root, task, opts = {}) {
 }
 
 async function main() {
-  const root = path.resolve(arg('--project', process.cwd()));
-  const task = arg('--task', taskFromArgs());
+  const root = path.resolve(arg(process.argv, '--project', process.cwd()));
+  const task = arg(process.argv, '--task', taskFromArgs());
   const paths = process.argv.flatMap((a, i, arr) =>
     a === '--path' && arr[i + 1] ? [arr[i + 1]] : [],
   );
@@ -1117,17 +1113,17 @@ async function main() {
     resume: flag('--resume'),
     force: flag('--force'),
     paths,
-    implementCommand: arg('--implement-command'),
-    fallbackCommands: arg('--fallback-commands') ? JSON.parse(arg('--fallback-commands')) : [],
-    reworkCommand: arg('--rework-command'),
-    reworkMode: arg('--rework-mode'),
+    implementCommand: arg(process.argv, '--implement-command'),
+    fallbackCommands: arg(process.argv, '--fallback-commands') ? JSON.parse(arg(process.argv, '--fallback-commands')) : [],
+    reworkCommand: arg(process.argv, '--rework-command'),
+    reworkMode: arg(process.argv, '--rework-mode'),
     manualTrigger: flag('--manual-rework'),
     judge: flag('--judge'),
-    provider: arg('--provider'),
-    model: arg('--model'),
-    maxAttempts: arg('--max-attempts'),
-    maxFiles: arg('--max-files'),
-    agentTimeoutMs: arg('--agent-timeout-ms'),
+    provider: arg(process.argv, '--provider'),
+    model: arg(process.argv, '--model'),
+    maxAttempts: arg(process.argv, '--max-attempts'),
+    maxFiles: arg(process.argv, '--max-files'),
+    agentTimeoutMs: arg(process.argv, '--agent-timeout-ms'),
   });
   if (flag('--json')) console.log(JSON.stringify(result, null, 2));
   else {
@@ -1147,7 +1143,7 @@ async function main() {
 }
 if (require.main === module)
   main().catch((e) => {
-    const root = path.resolve(arg('--project', process.cwd()));
+    const root = path.resolve(arg(process.argv, '--project', process.cwd()));
     const previous = loadState(root);
     if (previous?.runId) {
       const failed = {

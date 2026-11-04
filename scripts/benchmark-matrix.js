@@ -2,17 +2,13 @@
 // benchmark-matrix.js — repeated baseline-vs-FAIF benchmark orchestration.
 // It delegates actual coding to explicitly supplied agent commands; it never fabricates results.
 const fs = require('fs');
+const { arg } = require('./cli');
 const crypto = require('crypto');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { tokenize, resolveSpawn } = require('./secure-command');
 const ROOT = path.resolve(__dirname, '..');
 const RUNTIME_CONFIG = load(path.join(ROOT, 'config/runtime-v2.json'));
-function arg(name, fallback = null) {
-  const p = `${name}=`;
-  const hit = process.argv.find((a) => a.startsWith(p));
-  return hit ? hit.slice(p.length) : fallback;
-}
 function flag(name) {
   return process.argv.includes(name);
 }
@@ -211,9 +207,9 @@ function metrics(resultPath) {
   }
 }
 function main() {
-  const manifest = load(path.resolve(ROOT, arg('--manifest', 'benchmarks/tasks.json')));
-  const profiles = load(path.resolve(ROOT, arg('--agents', 'benchmarks/agents.example.json')));
-  const reps = Number(arg('--repetitions', profiles.repetitions || 3));
+  const manifest = load(path.resolve(ROOT, arg(process.argv, '--manifest', 'benchmarks/tasks.json')));
+  const profiles = load(path.resolve(ROOT, arg(process.argv, '--agents', 'benchmarks/agents.example.json')));
+  const reps = Number(arg(process.argv, '--repetitions', profiles.repetitions || 3));
   if (!Number.isInteger(reps) || reps < 1)
     throw new Error('--repetitions must be a positive integer');
   const checkOnly = flag('--check');
@@ -240,7 +236,7 @@ function main() {
   const execute = flag('--execute');
   const out = path.resolve(
     ROOT,
-    arg('--output', `.faif/benchmarks/matrix-${new Date().toISOString().replace(/[:.]/g, '-')}`),
+    arg(process.argv, '--output', `.faif/benchmarks/matrix-${new Date().toISOString().replace(/[:.]/g, '-')}`),
   );
   fs.mkdirSync(out, { recursive: true });
   const report = {

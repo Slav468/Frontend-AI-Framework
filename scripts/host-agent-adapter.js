@@ -2,16 +2,13 @@
 // Generic host coding-agent adapter. FAIF owns the contract; the host owns the CLI.
 // No provider-specific SDK/API is assumed. The exact command is supplied by the host.
 const fs = require('fs');
+const { arg } = require('./cli');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { tokenize, resolveSpawn } = require('./secure-command');
 const agentPaths = require('./agent-paths');
 
 const CONTRACT_VERSION = 1;
-function arg(name, fallback = null) {
-  const hit = process.argv.find((a) => a.startsWith(`${name}=`));
-  return hit ? hit.slice(name.length + 1) : fallback;
-}
 
 function render(command, values) {
   return command
@@ -51,12 +48,12 @@ function runHostAgent({ command, task, project, handoff = '', timeoutMs = 30 * 6
   };
 }
 function main() {
-  const project = path.resolve(arg('--project', process.cwd()));
-  const task = arg('--task');
-  const command = arg('--command', process.env.FAIF_HOST_AGENT_COMMAND || '');
-  const handoff = arg('--handoff', '');
+  const project = path.resolve(arg(process.argv, '--project', process.cwd()));
+  const task = arg(process.argv, '--task');
+  const command = arg(process.argv, '--command', process.env.FAIF_HOST_AGENT_COMMAND || '');
+  const handoff = arg(process.argv, '--handoff', '');
   const timeoutMs = Number(
-    arg('--timeout-ms', process.env.FAIF_HOST_AGENT_TIMEOUT_MS || 30 * 60 * 1000),
+    arg(process.argv, '--timeout-ms', process.env.FAIF_HOST_AGENT_TIMEOUT_MS || 30 * 60 * 1000),
   );
   if (!task) throw new Error('--task is required');
   if (!fs.existsSync(project)) throw new Error(`project does not exist: ${project}`);

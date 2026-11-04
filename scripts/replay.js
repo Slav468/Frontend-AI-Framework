@@ -2,16 +2,8 @@
 // Replay is evidence replay: it reconstructs and validates an existing run without re-running an agent.
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
+const { arg, sha } = require('./cli');
 const traceBuilder = require('./unified-trace');
-function arg(name, fallback = null) {
-  const p = `${name}=`;
-  const hit = process.argv.find((a) => a.startsWith(p));
-  return hit ? hit.slice(p.length) : fallback;
-}
-function sha(v) {
-  return crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex');
-}
 function replay(project, runId) {
   const trace = traceBuilder.build(project, runId);
   const checks = {
@@ -36,10 +28,10 @@ function replay(project, runId) {
   };
 }
 function main() {
-  const project = path.resolve(arg('--project', process.cwd()));
-  const result = replay(project, arg('--run-id'));
+  const project = path.resolve(arg(process.argv, '--project', process.cwd()));
+  const result = replay(project, arg(process.argv, '--run-id'));
   const out = path.resolve(
-    arg('--output', path.join(project, '.faif', `replay-${result.runId}.json`)),
+    arg(process.argv, '--output', path.join(project, '.faif', `replay-${result.runId}.json`)),
   );
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, JSON.stringify(result, null, 2) + '\n');

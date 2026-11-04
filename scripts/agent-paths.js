@@ -30,7 +30,7 @@ const AGENTS = adapterRegistry.agentsView();
 // Parses argv for global/cwd flags, returns { global, cwd, positional }.
 
 function parseArgs(argv) {
-  const result = { global: false, cwd: null, mode: null, positional: [] };
+  const result = { global: false, cwd: null, project: null, mode: null, positional: [] };
   const args = argv.slice(2); // skip node + script
   for (const arg of args) {
     if (arg === '--global' || arg === '-g') {
@@ -39,6 +39,8 @@ function parseArgs(argv) {
       // next arg is path
     } else if (arg.startsWith('--cwd=')) {
       result.cwd = arg.slice(6);
+    } else if (arg.startsWith('--project=')) {
+      result.project = arg.slice(10);
     } else if (arg.startsWith('--mode=')) {
       // explicit install profile; validated by the installer, never inferred
       result.mode = arg.slice(7);

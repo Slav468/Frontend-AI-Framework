@@ -2,13 +2,9 @@
 // Deterministic benchmark failure taxonomy. It classifies observable failures
 // only; it does not infer agent intent or fabricate missing evidence.
 const fs = require('fs');
+const { arg } = require('./cli');
 const path = require('path');
 
-function arg(name, fallback = null) {
-  const prefix = `${name}=`;
-  const hit = process.argv.find((a) => a.startsWith(prefix));
-  return hit ? hit.slice(prefix.length) : fallback;
-}
 function load(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
@@ -40,7 +36,7 @@ function summarize(rows) {
   return counts;
 }
 function main() {
-  const input = path.resolve(arg('--input'));
+  const input = path.resolve(arg(process.argv, '--input'));
   if (!input) throw new Error('--input=<matrix-report.json> is required');
   const report = load(input);
   const rows = (report.runs || []).map((run) => ({
@@ -53,7 +49,7 @@ function main() {
     evidence: run.runtimeEvidence || null,
   }));
   const output = path.resolve(
-    arg('--output', path.join(path.dirname(input), 'failure-taxonomy.json')),
+    arg(process.argv, '--output', path.join(path.dirname(input), 'failure-taxonomy.json')),
   );
   const result = {
     schemaVersion: 1,

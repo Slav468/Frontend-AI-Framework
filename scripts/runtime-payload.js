@@ -103,6 +103,7 @@ const ENTRYPOINTS = [
   'risk.js',
   'version-resolver.js',
   'agent-paths.js',
+  'cli.js',
 ];
 
 const REQUIRE_LOCAL = /require\(['"]\.\/([^'"]+)['"]\)/g;

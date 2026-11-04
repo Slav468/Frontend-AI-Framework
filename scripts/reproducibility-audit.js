@@ -2,15 +2,7 @@
 // FAIF Reproducibility Audit v1 — validates reproducibility manifests without re-running agents.
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
-function arg(name, fallback = null) {
-  const p = `${name}=`;
-  const x = process.argv.find((a) => a.startsWith(p));
-  return x ? x.slice(p.length) : fallback;
-}
-function sha(v) {
-  return crypto.createHash('sha256').update(v).digest('hex');
-}
+const { arg, sha, readJson } = require('./cli');
 function load(ref) {
   const p = path.resolve(ref);
   if (!fs.existsSync(p)) throw new Error(`manifest not found: ${p}`);
@@ -67,7 +59,7 @@ function audit(m) {
   };
 }
 function main() {
-  const ref = arg('--manifest');
+  const ref = arg(process.argv, '--manifest');
   if (!ref) throw new Error('Usage: --manifest=<reproducibility-manifest.json>');
   const r = audit(load(ref));
   console.log(JSON.stringify(r, null, 2));

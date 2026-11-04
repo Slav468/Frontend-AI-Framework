@@ -4,6 +4,7 @@
 // FAIF does not call proprietary host APIs; the host agent performs implementation.
 
 const fs = require('fs');
+const { arg } = require('./cli');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { tokenize, resolveSpawn } = require('./secure-command');
@@ -15,12 +16,8 @@ const { review: selfReview } = require('./self-review');
 const agentPaths = require('./agent-paths');
 const CONTRACT_VERSION = 1;
 
-function arg(name, fallback = null) {
-  const hit = process.argv.find((a) => a.startsWith(`${name}=`));
-  return hit ? hit.slice(name.length + 1) : fallback;
-}
 function inputJson() {
-  const raw = arg('--input');
+  const raw = arg(process.argv, '--input');
   if (raw) return JSON.parse(fs.readFileSync(path.resolve(raw), 'utf8'));
   if (!process.stdin.isTTY) {
     const data = fs.readFileSync(0, 'utf8').trim();

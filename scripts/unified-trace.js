@@ -2,20 +2,12 @@
 // Build a deterministic, read-only execution trace from one runtime run.
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
+const { arg, sha } = require('./cli');
 const CONFIG = JSON.parse(
   fs.readFileSync(path.join(__dirname, '..', 'config', 'runtime-v2.json'), 'utf8'),
 );
-function arg(name, fallback = null) {
-  const p = `${name}=`;
-  const hit = process.argv.find((a) => a.startsWith(p));
-  return hit ? hit.slice(p.length) : fallback;
-}
 function load(p) {
   return JSON.parse(fs.readFileSync(p, 'utf8'));
-}
-function sha(value) {
-  return crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 }
 function build(project, runId = null) {
   const statePath = path.join(project, CONFIG.stateFile);
@@ -57,10 +49,10 @@ function build(project, runId = null) {
   return trace;
 }
 function main() {
-  const project = path.resolve(arg('--project', process.cwd()));
-  const trace = build(project, arg('--run-id'));
+  const project = path.resolve(arg(process.argv, '--project', process.cwd()));
+  const trace = build(project, arg(process.argv, '--run-id'));
   const out = path.resolve(
-    arg('--output', path.join(project, '.faif', `runtime-trace-${trace.runId}.json`)),
+    arg(process.argv, '--output', path.join(project, '.faif', `runtime-trace-${trace.runId}.json`)),
   );
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, JSON.stringify(trace, null, 2) + '\n');

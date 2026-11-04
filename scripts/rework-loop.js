@@ -12,6 +12,7 @@
 // claiming it fixed.
 
 const fs = require('fs');
+const { arg } = require('./cli');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { tokenize, resolveSpawn } = require('./secure-command');
@@ -23,11 +24,6 @@ const ROOT = path.resolve(__dirname, '..');
 const CONFIG = JSON.parse(
   fs.readFileSync(path.join(ROOT, 'config', 'verification-v2.json'), 'utf8'),
 );
-function arg(name, fallback = null) {
-  const p = `${name}=`;
-  const x = process.argv.find((a) => a.startsWith(p));
-  return x ? x.slice(p.length) : fallback;
-}
 function flag(name) {
   return process.argv.includes(name);
 }
@@ -229,16 +225,16 @@ async function run(root, task, opts = {}) {
 async function main() {
   const positional = process.argv.slice(2).filter((a) => !a.startsWith('--') && !a.includes('='));
   const root = path.resolve(positional[0] || process.cwd());
-  const task = arg('--task');
+  const task = arg(process.argv, '--task');
   const manualTrigger = flag('--manual-rework');
   const result = await run(root, task, {
     judge: flag('--judge'),
-    provider: arg('--provider'),
-    model: arg('--model'),
-    maxAttempts: arg('--max-attempts'),
-    maxFiles: Number(arg('--max-files', 12)),
-    reworkCommand: arg('--rework-command'),
-    mode: arg('--rework-mode'),
+    provider: arg(process.argv, '--provider'),
+    model: arg(process.argv, '--model'),
+    maxAttempts: arg(process.argv, '--max-attempts'),
+    maxFiles: Number(arg(process.argv, '--max-files', 12)),
+    reworkCommand: arg(process.argv, '--rework-command'),
+    mode: arg(process.argv, '--rework-mode'),
     manualTrigger,
   });
   if (flag('--json')) console.log(JSON.stringify(result, null, 2));
