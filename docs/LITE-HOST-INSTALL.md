@@ -1,6 +1,6 @@
 # Lite-host install
 
-**Status:** implemented · full host 65 scripts · lite host 59 scripts
+**Status:** implemented · full host 66 scripts · lite host 60 scripts
 **Scope:** a second, explicit installation profile that ships only the mandatory core.
 
 ---
@@ -10,7 +10,7 @@
 |                                         | Full (default)               | Lite                     |
 | --------------------------------------- | ---------------------------- | ------------------------ |
 | what ships                              | core + optional capabilities | core only                |
-| scripts                                 | 61                           | 55                       |
+| scripts                                 | 66                           | 60                       |
 | config                                  | 42                           | 42                       |
 | agent config                            | 7                            | 7                        |
 | bootstrap mentions the execution bridge | yes                          | no (it is not installed) |
@@ -46,7 +46,7 @@ is a payload bug` → exit 1).
 
 ## 4. Core closure
 
-59 modules: lifecycle (`runtime.js`), context (`context-engine.js` + children),
+60 modules: lifecycle (`runtime.js`), context (`context-engine.js` + children),
 routing (`route-task.js`, `repo-intel.js`), agent abstraction (`agent-adapter-*`,
 `agent-detector-*`, `agent-selection.js`), verification, impact/risk/review,
 integrity + events, and the evidence cohort. `plan().core` is derived, never
@@ -138,8 +138,8 @@ the small fixed set is a documented exception to the static scan.
 
 | Test  | Locks                                                                                                                                                                                                        |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| L1    | full install unchanged: 63 scripts, all core + optional, bootstrap still advertises the bridge                                                                                                               |
-| L2/L3 | lite install succeeds and contains exactly the 57 core files                                                                                                                                                 |
+| L1    | full install unchanged: 66 scripts, all core + optional, bootstrap still advertises the bridge                                                                                                               |
+| L2/L3 | lite install succeeds and contains exactly the 60 core files                                                                                                                                                 |
 | L4/L5 | lite excludes every optional module and all tooling, and nothing left behind requires them                                                                                                                   |
 | L6/L7 | lite config + agent-config closure complete; the closure is derived, not "copy all"                                                                                                                          |
 | L8    | the lite lifecycle loads no framework-checkout module (`foreignModules = 0`) and the trace carries no checkout path                                                                                          |

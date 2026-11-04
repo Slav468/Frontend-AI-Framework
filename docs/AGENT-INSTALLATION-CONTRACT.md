@@ -114,7 +114,7 @@ node scripts/install-agent.js cline --cwd="/path/to/project" --both
 
 Every command above installs the **full** host, which is the default. A host that
 needs only the mandatory core installs the **lite** profile instead — same command
-plus `--mode=lite` (55 scripts instead of 61). See `docs/LITE-HOST-INSTALL.md`.
+plus `--mode=lite` (60 scripts instead of 66). See `docs/LITE-HOST-INSTALL.md`.
 
 The same scopes are available through the linked `faif` CLI, which accepts the
 identical flags and works from any directory (`npm link` in the FAIF repository
