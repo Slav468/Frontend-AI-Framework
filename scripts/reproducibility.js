@@ -2,25 +2,10 @@
 // FAIF Reproducibility Manifest v1 — deterministic environment/config/context snapshot.
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
 const { execFileSync } = require('child_process');
+const { arg, sha, readJson } = require('../lib/cli');
 const ROOT = path.resolve(__dirname, '..');
 const RUNTIME = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'runtime-v2.json'), 'utf8'));
-function arg(name, fallback = null) {
-  const p = `${name}=`;
-  const x = process.argv.find((a) => a.startsWith(p));
-  return x ? x.slice(p.length) : fallback;
-}
-function sha(v) {
-  return crypto.createHash('sha256').update(v).digest('hex');
-}
-function readJson(p) {
-  try {
-    return JSON.parse(fs.readFileSync(p, 'utf8'));
-  } catch {
-    return null;
-  }
-}
 function fileMeta(p) {
   if (!fs.existsSync(p)) return null;
   const b = fs.readFileSync(p);
@@ -91,16 +76,17 @@ function build(project, runId = null) {
   return manifest;
 }
 function main() {
-  const project = arg('--project', process.cwd());
+  const project = arg(process.argv, '--project', process.cwd());
   const out = arg(
+    process.argv,
     '--output',
     path.join(
       path.resolve(project),
       '.faif',
-      `reproducibility-${arg('--run-id') || 'latest'}.json`,
+      `reproducibility-${arg(process.argv, '--run-id') || 'latest'}.json`,
     ),
   );
-  const m = build(project, arg('--run-id'));
+  const m = build(project, arg(process.argv, '--run-id'));
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, JSON.stringify(m, null, 2) + '\n');
   console.log(`Reproducibility manifest: ${out}`);

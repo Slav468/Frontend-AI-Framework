@@ -451,7 +451,7 @@ Error: Cannot find module '/workspace/scripts/init-agent.js'
 
 70 скиллов (26 %) не подключаются ни одним триггером и существуют только за счёт `ORPHAN_ALLOWLIST` в `scripts/coverage.js` (у каждой записи есть причина «explicit invocation only»). Формально гейт зелёный, фактически обещание «load only the relevant slice» покрывает три четверти библиотеки.
 
-Отдельная проблема — неоднозначные имена: `skills/design/frontend-design.md` (сирота) и `skills/ui/frontend-design.md` (в триггере `ui.yaml`). README (`## Frontend skills layer`) называет «frontend-design» без категории, команды `/create-page` и `/implement-figma` ссылаются на `ui/frontend-design`, а агент может загрузить любой из двух.
+Отдельная проблема — неоднозначные имена: `skills/ui/frontend-design.md` (сирота) и `skills/ui/frontend-design.md` (в триггере `ui.yaml`). README (`## Frontend skills layer`) называет «frontend-design» без категории, команды `/create-page` и `/implement-figma` ссылаются на `ui/frontend-design`, а агент может загрузить любой из двух.
 
 **Рекомендации:**
 
