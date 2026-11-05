@@ -2,6 +2,8 @@ name: refactoring
 match:
   keywords:
     - 'refactor'
+    - 'рефактор'
+    - 'отрефактор'
     - 'рефакторинг'
     - 'restructure'
     - 'cleanup'

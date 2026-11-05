@@ -3,6 +3,8 @@ match:
   keywords:
     - 'debug'
     - 'bug'
+    - 'баг'
+    - 'баги'
     - 'fix'
     - 'error'
     - 'broken'

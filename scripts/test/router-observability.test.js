@@ -197,14 +197,42 @@ test('RO 5b: generic phrase "сделай быстро" must not select any trig
   );
 });
 
-test('RO 6: Russian GSAP task selects no trigger (no gsap trigger yet)', () => {
-  const trace = routeTrace('добавь анимацию появления блоков на скролле через GSAP ScrollTrigger', {
+test('RO 6: Russian GSAP task selects animation trigger', () => {
+  const trace = routeTrace('добавь анимацию появления блоков на скролле через GSAP ScrollTrigger, сделай быстро', {
     cwd: ROOT,
     env: { FAIF_ROOT: ROOT },
   });
+  const technicalTriggers = [
+    'javascript',
+    'typescript',
+    'ui',
+    'scss',
+    'nextjs',
+    'react',
+    'api',
+    'architecture',
+    'debugging',
+    'clean-code',
+    'context',
+    'forms',
+    'git',
+    'html',
+    'markdown',
+    'performance',
+    'planning',
+    'refactoring',
+    'review',
+    'security',
+    'seo',
+    'testing',
+  ];
   assert.ok(
-    !trace.decisions.primaryTrigger || trace.decisions.primaryTrigger !== 'ui',
-    'generic GSAP keywords should not match ui trigger',
+    !technicalTriggers.includes(trace.decisions.primaryTrigger),
+    `GSAP task should not match generic trigger, got ${trace.decisions.primaryTrigger}`,
+  );
+  assert.ok(
+    trace.decisions.primaryTrigger === 'animation',
+    `GSAP task should select animation trigger, got ${trace.decisions.primaryTrigger}`,
   );
 });
 
@@ -269,5 +297,38 @@ test('RO 8: Russian Vite task does not match any technical trigger (vite trigger
   assert.ok(
     !technicalTriggers.includes(trace.decisions.primaryTrigger),
     `vite task should not match any technical trigger, got ${trace.decisions.primaryTrigger}`,
+  );
+});
+
+test('RO 9: Russian "отрефактори" selects refactoring trigger', () => {
+  const trace = routeTrace('отрефактори этот код', {
+    cwd: ROOT,
+    env: { FAIF_ROOT: ROOT },
+  });
+  assert.ok(
+    trace.decisions.primaryTrigger === 'refactoring' || trace.decisions.primaryTrigger === 'architecture',
+    `refactoring task should select refactoring or architecture trigger, got ${trace.decisions.primaryTrigger}`,
+  );
+});
+
+test('RO 10: Russian "сделай форму" selects forms trigger', () => {
+  const trace = routeTrace('сделай форму для входа с валидацией', {
+    cwd: ROOT,
+    env: { FAIF_ROOT: ROOT },
+  });
+  assert.ok(
+    trace.decisions.primaryTrigger === 'forms',
+    `forms task should select forms trigger, got ${trace.decisions.primaryTrigger}`,
+  );
+});
+
+test('RO 11: Russian "найди баг" selects debugging trigger', () => {
+  const trace = routeTrace('найди баг в форме', {
+    cwd: ROOT,
+    env: { FAIF_ROOT: ROOT },
+  });
+  assert.ok(
+    trace.decisions.primaryTrigger === 'debugging',
+    `debug task should select debugging trigger, got ${trace.decisions.primaryTrigger}`,
   );
 });
