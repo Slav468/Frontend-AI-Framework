@@ -72,6 +72,8 @@ try {
   );
 } catch {
   // Never block a commit because the router could not answer.
+  // Report the failure visibly so the user knows rules-in-play output is missing.
+  console.error('pre-commit: WARNING — context-engine failed; rules-in-play report skipped.');
   process.exit(0);
 }
 
@@ -79,6 +81,8 @@ let r;
 try {
   r = JSON.parse(out);
 } catch {
+  // JSON parse failure — report visibly but never block the commit.
+  console.error('pre-commit: WARNING — could not parse context-engine output; rules-in-play report skipped.');
   process.exit(0);
 }
 
