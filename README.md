@@ -14,6 +14,7 @@ repository's own gates run.
 - Full usage guide: [USAGE.md](USAGE.md) (RU) · [USAGE.en.md](USAGE.en.md) (EN)
 - Documentation index: [docs/README.md](docs/README.md)
 - Release history: [CHANGELOG.md](CHANGELOG.md) · Inventory: [MANIFEST.json](MANIFEST.json)
+- AI-friendly docs: [AGENTS.md](AGENTS.md) · [llms.txt](llms.txt) · [llms-full.txt](llms-full.txt)
 
 ## What FAIF does
 

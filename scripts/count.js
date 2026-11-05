@@ -25,6 +25,10 @@ const USAGE_FILES = [USAGE_PATH, USAGE_EN_PATH];
 // counted — otherwise the count drifts between a fresh CI checkout and a local
 // dev machine that has regenerated the file.
 const IGNORED_FILES = new Set(['coverage-report.html']);
+// AI-friendly root files that every coding agent should be able to discover.
+// Counted separately from the content layers so the Layer inventory table is
+// unaffected, but reported in MANIFEST.json for discoverability.
+const ROOT_FILES = ['AGENTS.md', 'llms.txt', 'llms-full.txt'];
 const LAYERS = [
   'policies',
   'triggers',
@@ -62,6 +66,9 @@ function countFiles(dir) {
 
 const content = {};
 for (const layer of LAYERS) content[layer] = countFiles(layer);
+content['root_files'] = ROOT_FILES.filter((f) =>
+  fs.existsSync(path.join(root, f))
+).length;
 
 function parseCount(seg) {
   // accepts "17 files  " | "5" | " 13 files" -> integer
