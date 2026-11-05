@@ -1,0 +1,26 @@
+name: build
+match:
+  paths:
+    - '**/vite.config.*'
+    - '**/vite.config'
+  keywords:
+    - 'Vite'
+    - 'vite'
+    - 'rollupOptions'
+    - 'css.preprocessorOptions'
+    - 'VITE_'
+    - 'base:'
+    - 'rollup'
+    - 'build'
+    - 'bundle'
+include:
+  persona:
+    - frontend-architect
+  rules:
+    - frontend/vite.md
+  skills:
+    - javascript/browser-apis
+  standards:
+    - javascript/javascript.md
+  playbooks:
+    - release/prepare-release

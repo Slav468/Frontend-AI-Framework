@@ -1,0 +1,23 @@
+name: animation
+match:
+  keywords:
+    - 'GSAP'
+    - 'ScrollTrigger'
+    - 'timeline'
+    - 'scrub'
+    - 'animate'
+    - 'animation'
+    - 'motion'
+    - 'tween'
+    - 'ease'
+include:
+  persona:
+    - frontend-mentor
+  rules:
+    - styling/animations.md
+  skills:
+    - animation/gsap-core
+    - animation/gsap-scrolltrigger
+    - performance/render-performance
+  standards:
+    - styling/scss.md
