@@ -1,0 +1,141 @@
+{
+  "comment": "Consolidated adapter configuration. Replaces the per-adapter boilerplate in 18 files (agent-adapter-*.js, agent-detector-*.js, agent-readiness-provider-*.js). Each entry describes one adapter's execution, detection and readiness parameters.",
+  "adapters": {
+    "cline": {
+      "adapter": {
+        "adapterId": "cline",
+        "agentId": "cline",
+        "description": "Cline IDE host agent (handoff-first; optional host-owned CLI command)",
+        "executionMode": "handoff",
+        "executionModes": ["handoff", "process"],
+        "command": "input => input.command || null",
+        "detection": { "detectorId": "executable:cline", "executableCandidates": ["cline"] }
+      },
+      "detector": {
+        "detectorId": "executable:cline",
+        "agentId": "cline",
+        "description": "Cline host-agent executable detection (shell-free PATH lookup)",
+        "candidates": ["cline"]
+      },
+      "readiness": {
+        "readinessId": "cline-readiness",
+        "agentId": "cline",
+        "description": "Cline readiness: handoff-first, with an optional host-owned CLI command",
+        "notes": [
+          "Cline is a host agent: handoff readiness needs no command, and a missing CLI is not a blocker in handoff mode.",
+          "Installation diagnostics belong to doctor.js, not to readiness."
+        ]
+      }
+    },
+    "codex": {
+      "adapter": {
+        "adapterId": "codex",
+        "agentId": "codex",
+        "description": "Codex CLI (host-owned command template, shell-free execution)",
+        "executionMode": "process",
+        "executionModes": ["process"],
+        "command": "input, deps => input.command || (deps.env || process.env).FAIF_CODEX_COMMAND || (deps.env || process.env).FAIF_HOST_AGENT_COMMAND || null",
+        "detection": { "detectorId": "executable:codex", "executableCandidates": ["codex"] }
+      },
+      "detector": {
+        "detectorId": "executable:codex",
+        "agentId": "codex",
+        "description": "Codex CLI executable detection (shell-free PATH lookup)",
+        "candidates": ["codex"]
+      },
+      "readiness": {
+        "readinessId": "codex-readiness",
+        "agentId": "codex",
+        "description": "codex readiness: a host-owned command is required",
+        "notes": [
+          "Runs in process mode: configure FAIF_HOST_AGENT_COMMAND or FAIF_CODEX_COMMAND.",
+          "The executable is codex; see scripts/agent-detector-codex.js."
+        ]
+      }
+    },
+    "claude": {
+      "adapter": {
+        "adapterId": "claude",
+        "agentId": "claude",
+        "description": "Claude Code (host-owned command template, shell-free execution)",
+        "executionMode": "process",
+        "executionModes": ["process"]
+      },
+      "detector": {
+        "detectorId": "executable:claude",
+        "agentId": "claude",
+        "description": "Claude Code executable detection (shell-free PATH lookup)",
+        "candidates": ["claude"]
+      },
+      "readiness": {
+        "readinessId": "claude-readiness",
+        "agentId": "claude",
+        "description": "claude readiness: a host-owned command is required",
+        "notes": []
+      }
+    },
+    "cursor": {
+      "adapter": {
+        "adapterId": "cursor",
+        "agentId": "cursor",
+        "description": "Cursor (cursor-agent CLI; host-owned command template, shell-free execution)",
+        "executionMode": "process",
+        "executionModes": ["process"]
+      },
+      "detector": {
+        "detectorId": "executable:cursor",
+        "agentId": "cursor",
+        "description": "Cursor executable detection (shell-free PATH lookup)",
+        "candidates": ["cursor"]
+      },
+      "readiness": {
+        "readinessId": "cursor-readiness",
+        "agentId": "cursor",
+        "description": "cursor readiness: a host-owned command is required",
+        "notes": []
+      }
+    },
+    "gemini": {
+      "adapter": {
+        "adapterId": "gemini",
+        "agentId": "gemini",
+        "description": "Gemini CLI (host-owned command template, shell-free execution)",
+        "executionMode": "process",
+        "executionModes": ["process"]
+      },
+      "detector": {
+        "detectorId": "executable:gemini",
+        "agentId": "gemini",
+        "description": "Gemini CLI executable detection (shell-free PATH lookup)",
+        "candidates": ["gemini"]
+      },
+      "readiness": {
+        "readinessId": "gemini-readiness",
+        "agentId": "gemini",
+        "description": "gemini readiness: a host-owned command is required",
+        "notes": []
+      }
+    },
+    "copilot": {
+      "adapter": {
+        "adapterId": "copilot",
+        "agentId": "copilot",
+        "description": "GitHub Copilot CLI (host-owned command template, shell-free execution)",
+        "executionMode": "process",
+        "detection": { "detectorId": "copilot-cli", "executableCandidates": ["copilot", "copilot.cmd", "copilot.exe"] }
+      },
+      "detector": {
+        "detectorId": "copilot-cli",
+        "agentId": "copilot",
+        "description": "GitHub Copilot CLI executable detection (shell-free PATH lookup)",
+        "candidates": ["copilot", "copilot.cmd", "copilot.exe"]
+      },
+      "readiness": {
+        "readinessId": "copilot-readiness",
+        "agentId": "copilot",
+        "description": "copilot readiness: a host-owned command is required",
+        "notes": []
+      }
+    }
+  }
+}

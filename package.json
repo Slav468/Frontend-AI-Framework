@@ -112,7 +112,8 @@
     "install:global": "node scripts/install-agent.js --global",
     "install:project": "node scripts/install-agent.js --project",
     "install:both": "node scripts/install-agent.js --both",
-    "faif": "node scripts/faif-cli.js"
+    "faif": "node scripts/faif-cli.js",
+    "type-check": "tsc --noEmit"
   },
   "engines": {
     "node": ">=22.13.0"
@@ -122,6 +123,7 @@
     "markdownlint-cli": "^0.50.0",
     "postcss-scss": "^4.0.9",
     "stylelint": "^17.16.0",
-    "stylelint-prettier": "^5.0.3"
+    "stylelint-prettier": "^5.0.3",
+    "typescript": "^5.0.0"
   }
 }

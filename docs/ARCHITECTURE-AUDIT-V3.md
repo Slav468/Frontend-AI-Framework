@@ -1,5 +1,7 @@
 # FAIF Architecture & Runtime Audit v3
 
+> **Status: HISTORICAL SNAPSHOT** — describes state at commit `99056e2` (v1.5.1), audit date 2026-09-24. Baseline was an extracted archive, not the live repository. For current guidance see `ARCHITECTURE-FULL-AUDIT.md` and the code itself.
+
 **Audit type:** architecture / runtime / complexity / coverage review  
 **Baseline:** `Frontend-AI-Framework-main(3).zip`  
 **Repository version:** `1.5.1`  

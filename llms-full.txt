@@ -1,0 +1,225 @@
+# Frontend AI Framework (FAIF) — full documentation index
+Agent-agnostic engineering framework for coding agents. Zero runtime dependencies.
+Serves Cline, Copilot, Cursor, Claude Code, Codex, Gemini.
+Version: 1.8.0
+
+This file expands `llms.txt` with every major document and directory in the
+repository. Prefer `llms.txt` for a quick start; use this file when you need the
+complete surface.
+
+## Core
+- [AGENTS.md](./AGENTS.md) — how AI agents navigate, change and validate this repository.
+- [README.md](./README.md) — project overview, quick start, layer inventory.
+- [USAGE.md](./USAGE.md) — full usage guide (Russian).
+- [USAGE.en.md](./USAGE.en.md) — full usage guide (English).
+- [CONTRIBUTING.md](./CONTRIBUTING.md) — where a change belongs, branch/commit/release rules.
+- [CHANGELOG.md](./CHANGELOG.md) — release history.
+- [MANIFEST.json](./MANIFEST.json) — layer inventory counts.
+- [package.json](./package.json) — version (1.8.0) and all npm scripts.
+- [.gitignore](./.gitignore) — ignored paths.
+- [.prettierrc.json](./.prettierrc.json) — Prettier config.
+- [.prettierignore](./.prettierignore) — Prettier ignore list.
+- [.markdownlint.json](./.markdownlint.json) — markdownlint config.
+- [eslint.config.cjs](./eslint.config.cjs) — ESLint flat config.
+- [stylelint.config.js](./stylelint.config.js) — Stylelint config.
+
+## Documentation index (docs/)
+- [docs/README.md](./docs/README.md) — documentation index; separates current guidance from historical snapshots.
+- [docs/AUTHORING.md](./docs/AUTHORING.md) — how to add a skill/rule/workflow so gates stay green.
+- [docs/markdown-style.md](./docs/markdown-style.md) — house style for markdown.
+- [docs/markdown-basics.md](./docs/markdown-basics.md) — markdown syntax.
+- [docs/markdown-reference.md](./docs/markdown-reference.md) — markdown quick reference.
+- [docs/markdownlint-tech-debt-task.md](./docs/markdownlint-tech-debt-task.md) — tracked tech-debt task.
+- [docs/testing-strategy.md](./docs/testing-strategy.md) — test pyramid for validators and runtime.
+- [docs/FAIF-CLI.md](./docs/FAIF-CLI.md) — the `faif` dispatcher and its routes.
+- [docs/gaps.md](./docs/gaps.md) — framework gaps from real usage.
+- [docs/knowledge-depth-metrics.md](./docs/knowledge-depth-metrics.md) — depth metric (Russian).
+- [docs/examples-benchmarks.md](./docs/examples-benchmarks.md) — benchmark numbers for examples.
+- [docs/REAL-AGENT-READINESS.md](./docs/REAL-AGENT-READINESS.md) — host-side real-agent boundary.
+- [docs/LITE-HOST-INSTALL.md](./docs/LITE-HOST-INSTALL.md) — lite host install.
+- [docs/ARCHITECTURE-REFERENCE-P9.md](./docs/ARCHITECTURE-REFERENCE-P9.md) — architecture reference.
+- [docs/DEVELOPER-EXPERIENCE-P8.md](./docs/DEVELOPER-EXPERIENCE-P8.md) — developer experience.
+- [docs/EXTENSION-API-P9.md](./docs/EXTENSION-API-P9.md) — extension API.
+- [docs/EVIDENCE-EXPORT-P6.md](./docs/EVIDENCE-EXPORT-P6.md) — evidence export.
+- [docs/EVIDENCE-SCHEMA-P6.md](./docs/EVIDENCE-SCHEMA-P6.md) — evidence schema.
+
+## Contracts and architecture
+- [docs/AGENT-INSTALLATION-CONTRACT.md](./docs/AGENT-INSTALLATION-CONTRACT.md) — global vs project install, path resolution.
+- [docs/AGENT-ADAPTER-CONTRACT.md](./docs/AGENT-ADAPTER-CONTRACT.md) — what an adapter must provide.
+- [docs/AGENT-DETECTION-READINESS.md](./docs/AGENT-DETECTION-READINESS.md) — adapter id vs executable, readiness.
+- [docs/AGENT-EXECUTION-V2.md](./docs/AGENT-EXECUTION-V2.md) — execution layer contract v2.
+- [docs/AGENT-RUNTIME-V2.md](./docs/AGENT-RUNTIME-V2.md) — the execution layer contract.
+- [docs/AGENT-HOOKS.md](./docs/AGENT-HOOKS.md) — wiring the pre-commit hook.
+- [docs/AGENT-ROUTING-P5.md](./docs/AGENT-ROUTING-P5.md) — agent routing.
+- [docs/CONFIGURATION-LAYER.md](./docs/CONFIGURATION-LAYER.md) — how project configuration is resolved.
+- [docs/CONTEXT-ENGINE-V2.md](./docs/CONTEXT-ENGINE-V2.md) — context engine v2.
+- [docs/CONTEXT-QUALITY-P2.md](./docs/CONTEXT-QUALITY-P2.md) — context quality.
+- [docs/CONTEXT-QUALITY-METRICS-D6.md](./docs/CONTEXT-QUALITY-METRICS-D6.md) — context quality metrics.
+- [docs/COPILOT-INSTALLATION.md](./docs/COPILOT-INSTALLATION.md) — Copilot placement (native-config-only).
+- [ARCHITECTURE-FULL-AUDIT.md](./ARCHITECTURE-FULL-AUDIT.md) — full architecture audit.
+- [docs/ARCHITECTURE-AUDIT-V3.md](./docs/ARCHITECTURE-AUDIT-V3.md) — architecture audit v3.
+- [docs/FAIF-V2-AUDIT.md](./docs/FAIF-V2-AUDIT.md) — FAIF v2 audit.
+- [docs/FINAL-RUNTIME-AUDIT.md](./docs/FINAL-RUNTIME-AUDIT.md) — final runtime audit.
+- [docs/LONG-RUNNING-RUNTIME.md](./docs/LONG-RUNNING-RUNTIME.md) — long-running runtime.
+- [docs/MEMORY-V2.md](./docs/MEMORY-V2.md) — memory v2.
+- [docs/VERIFICATION-ENGINE-V2.md](./docs/VERIFICATION-ENGINE-V2.md) — verification engine v2.
+- [docs/VERIFICATION-ENGINE-V2-1.md](./docs/VERIFICATION-ENGINE-V2-1.md) — verification engine v2.1.
+- [docs/VERIFICATION-JUDGE-V2.md](./docs/VERIFICATION-JUDGE-V2.md) — verification judge v2.
+- [docs/VERIFICATION-HARDENING-P3.md](./docs/VERIFICATION-HARDENING-P3.md) — verification hardening.
+
+## Installation contracts (adapters)
+- [adapters/cline/README.md](./adapters/cline/README.md) — Cline adapter v2.
+- [adapters/claude/README.md](./adapters/claude/README.md) — Claude adapter.
+- [adapters/cursor/README.md](./adapters/cursor/README.md) — Cursor adapter.
+- [adapters/codex/README.md](./adapters/codex/README.md) — Codex adapter.
+- [adapters/gemini/README.md](./adapters/gemini/README.md) — Gemini adapter.
+
+## Context layer
+- [context/README.md](./context/README.md) — one fact, one place, source in line.
+- [context/api.md](./context/api.md) — API facts.
+- [context/architecture.md](./context/architecture.md) — architecture facts.
+- [context/conventions.md](./context/conventions.md) — naming/structure conventions.
+- [context/decisions.md](./context/decisions.md) — key decisions and reasons.
+- [context/dependencies.md](./context/dependencies.md) — dependency facts.
+- [context/design-system.md](./context/design-system.md) — design system facts.
+- [context/folder-structure.md](./context/folder-structure.md) — folder structure facts.
+- [context/lessons.md](./context/lessons.md) — lessons learned.
+- [context/project-context.md](./context/project-context.md) — project context.
+- [context/project-health.md](./context/project-health.md) — current project health status.
+- [context/stack.md](./context/stack.md) — stack: framework, language, styling, tests, package manager.
+- [context/task-state.md](./context/task-state.md) — task state.
+
+## Commands
+- [commands/analyze-project.md](./commands/analyze-project.md)
+- [commands/clarify-task.md](./commands/clarify-task.md)
+- [commands/create-component.md](./commands/create-component.md)
+- [commands/create-feature.md](./commands/create-feature.md)
+- [commands/create-form.md](./commands/create-form.md)
+- [commands/create-page.md](./commands/create-page.md)
+- [commands/debug.md](./commands/debug.md)
+- [commands/doctor.md](./commands/doctor.md)
+- [commands/implement-figma.md](./commands/implement-figma.md)
+- [commands/init-context.md](./commands/init-context.md)
+- [commands/mentor.md](./commands/mentor.md)
+- [commands/onboard.md](./commands/onboard.md)
+- [commands/performance-audit.md](./commands/performance-audit.md)
+- [commands/prepare-release.md](./commands/prepare-release.md)
+- [commands/refactor.md](./commands/refactor.md)
+- [commands/report-gap.md](./commands/report-gap.md)
+- [commands/review-code.md](./commands/review-code.md)
+- [commands/security-audit.md](./commands/security-audit.md)
+- [commands/sync-context.md](./commands/sync-context.md)
+- [commands/triage-feedback.md](./commands/triage-feedback.md)
+- [commands/write-docs.md](./commands/write-docs.md)
+- [commands/write-markdown.md](./commands/write-markdown.md)
+- [commands/a11y-audit.md](./commands/a11y-audit.md)
+
+## Triggers
+- [triggers/INDEX.md](./triggers/INDEX.md) — routing match → include set.
+- [triggers/accessibility.yaml](./triggers/accessibility.yaml)
+- [triggers/api.yaml](./triggers/api.yaml)
+- [triggers/architecture.yaml](./triggers/architecture.yaml)
+- [triggers/behavior.yaml](./triggers/behavior.yaml)
+- [triggers/clean-code.yaml](./triggers/clean-code.yaml)
+- [triggers/context.yaml](./triggers/context.yaml)
+- [triggers/debugging.yaml](./triggers/debugging.yaml)
+- [triggers/forms.yaml](./triggers/forms.yaml)
+- [triggers/git.yaml](./triggers/git.yaml)
+- [triggers/html.yaml](./triggers/html.yaml)
+- [triggers/javascript.yaml](./triggers/javascript.yaml)
+- [triggers/markdown.yaml](./triggers/markdown.yaml)
+- [triggers/nextjs.yaml](./triggers/nextjs.yaml)
+- [triggers/performance.yaml](./triggers/performance.yaml)
+- [triggers/planning.yaml](./triggers/planning.yaml)
+- [triggers/react.yaml](./triggers/react.yaml)
+- [triggers/refactoring.yaml](./triggers/refactoring.yaml)
+- [triggers/review.yaml](./triggers/review.yaml)
+- [triggers/scss.yaml](./triggers/scss.yaml)
+- [triggers/security.yaml](./triggers/security.yaml)
+- [triggers/seo.yaml](./triggers/seo.yaml)
+- [triggers/testing.yaml](./triggers/testing.yaml)
+- [triggers/typescript.yaml](./triggers/typescript.yaml)
+- [triggers/ui.yaml](./triggers/ui.yaml)
+
+## Personas
+- [personas/README.md](./personas/README.md) — reviewer lenses.
+- [personas/accessibility-expert.md](./personas/accessibility-expert.md)
+- [personas/code-reviewer.md](./personas/code-reviewer.md)
+- [personas/css-engineer.md](./personas/css-engineer.md)
+- [personas/debugging-expert.md](./personas/debugging-expert.md)
+- [personas/design-system-engineer.md](./personas/design-system-engineer.md)
+- [personas/figma-implementation-specialist.md](./personas/figma-implementation-specialist.md)
+- [personas/frontend-architect.md](./personas/frontend-architect.md)
+- [personas/frontend-mentor.md](./personas/frontend-mentor.md)
+- [personas/javascript-expert.md](./personas/javascript-expert.md)
+- [personas/nextjs-engineer.md](./personas/nextjs-engineer.md)
+- [personas/performance-engineer.md](./personas/performance-engineer.md)
+- [personas/planner.md](./personas/planner.md)
+- [personas/react-engineer.md](./personas/react-engineer.md)
+- [personas/refactoring-specialist.md](./personas/refactoring-specialist.md)
+- [personas/security-reviewer.md](./personas/security-reviewer.md)
+- [personas/senior-frontend-engineer.md](./personas/senior-frontend-engineer.md)
+- [personas/test-engineer.md](./personas/test-engineer.md)
+- [personas/typescript-expert.md](./personas/typescript-expert.md)
+- [personas/ui-engineer.md](./personas/ui-engineer.md)
+
+## Skills
+- [skills/CONTRACT.md](./skills/CONTRACT.md) — capability contract for skills.
+- [skills/README.md](./skills/README.md) — skills index.
+
+## Rules and standards
+- [rules/README.md](./rules/README.md) — always-on guidance.
+- [standards/README.md](./standards/README.md) — quality bars.
+
+## Workflows and playbooks
+- [workflows/CONTRACT.md](./workflows/CONTRACT.md) — workflow contract.
+- [workflows/README.md](./workflows/README.md) — canonical processes.
+- [playbooks/README.md](./playbooks/README.md) — end-to-end scenarios.
+
+## Templates, snippets, checklists, examples, prompts
+- [templates/README.md](./templates/README.md)
+- [snippets/README.md](./snippets/README.md)
+- [checklists/accessibility.md](./checklists/accessibility.md) — checklists (11).
+- [examples/SearchInput.tsx](./examples/SearchInput.tsx) — examples (46).
+- [prompts/analyze-project.md](./prompts/analyze-project.md) — prompts (9).
+
+## Policies
+- [policies/security/security-policy.md](./policies/security/security-policy.md) — non-negotiable constraints.
+
+## Scripts (selected)
+- [scripts/health.js](./scripts/health.js) — health check (version drift, manifest sync).
+- [scripts/doctor.js](./scripts/doctor.js) — verify an install.
+- [scripts/install-agent.js](./scripts/install-agent.js) — agent installer.
+- [scripts/runtime.js](./scripts/runtime.js) — deterministic runtime.
+- [scripts/context-engine.js](./scripts/context-engine.js) — context engine.
+- [scripts/route-task.js](./scripts/route-task.js) — route a task.
+- [scripts/repo-intel.js](./scripts/repo-intel.js) — repository intelligence.
+- [scripts/adapter-registry.js](./scripts/adapter-registry.js) — adapter registry.
+- [scripts/agent-readiness.js](./scripts/agent-readiness.js) — agent readiness.
+- [scripts/agent-detection.js](./scripts/agent-detection.js) — agent detection.
+- [scripts/refscheck.js](./scripts/refscheck.js) — reference checker.
+- [scripts/consistency-check.js](./scripts/consistency-check.js) — consistency check.
+- [scripts/simcheck.js](./scripts/simcheck.js) — similarity check.
+- [scripts/yamlcheck.js](./scripts/yamlcheck.js) — YAML checker.
+- [scripts/fmcheck.js](./scripts/fmcheck.js) — front-matter checker.
+- [scripts/lint-markdown.js](./scripts/lint-markdown.js) — markdown linter.
+- [scripts/usage-sync-check.js](./scripts/usage-sync-check.js) — usage sync check.
+- [scripts/count.js](./scripts/count.js) — manifest counter.
+- [scripts/security-audit.js](./scripts/security-audit.js) — security audit.
+- [scripts/security-review-preflight.js](./scripts/security-review-preflight.js) — security review preflight.
+
+## Audits and historical snapshots (docs/audit/, docs/archive/, docs/dev-notes/)
+- [docs/audit/LINTERS-AUDIT.md](./docs/audit/LINTERS-AUDIT.md) — audit index.
+- [docs/archive/CHANGELOG-legacy-v2.md](./docs/archive/CHANGELOG-legacy-v2.md) — archive index.
+- [docs/dev-notes/LESSON-001.md](./docs/dev-notes/LESSON-001.md) — development lessons (LESSON-*).
+- [docs/adr/README.md](./docs/adr/README.md) — architectural decision records.
+
+## Evals and tests
+- [docs/eval-tasks/golden-dataset.json](./docs/eval-tasks/golden-dataset.json) — machine-readable eval inputs.
+- [docs/evals/README.md](./docs/evals/README.md) — reference tasks, results, trend log.
+- [benchmarks/baseline-run.js](./benchmarks/baseline-run.js) — benchmarks.
+
+## Community and legal
+- [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md) — code of conduct.
+- [LICENSE](./LICENSE) — license.
+- [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) — third-party notices.
