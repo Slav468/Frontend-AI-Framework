@@ -24,4 +24,7 @@ export interface RefscheckResult {
 }
 
 /** Run refscheck against a target directory. Returns results without exiting. */
-export function checkRefs(targetDir?: string, layoutName?: 'root' | 'cline' | 'cursor'): RefscheckResult;
+export function checkRefs(
+  targetDir?: string,
+  layoutName?: 'root' | 'cline' | 'cursor',
+): RefscheckResult;

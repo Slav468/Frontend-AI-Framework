@@ -82,7 +82,9 @@ try {
   r = JSON.parse(out);
 } catch {
   // JSON parse failure — report visibly but never block the commit.
-  console.error('pre-commit: WARNING — could not parse context-engine output; rules-in-play report skipped.');
+  console.error(
+    'pre-commit: WARNING — could not parse context-engine output; rules-in-play report skipped.',
+  );
   process.exit(0);
 }
 

@@ -66,9 +66,7 @@ function countFiles(dir) {
 
 const content = {};
 for (const layer of LAYERS) content[layer] = countFiles(layer);
-content['root_files'] = ROOT_FILES.filter((f) =>
-  fs.existsSync(path.join(root, f))
-).length;
+content['root_files'] = ROOT_FILES.filter((f) => fs.existsSync(path.join(root, f))).length;
 
 function parseCount(seg) {
   // accepts "17 files  " | "5" | " 13 files" -> integer

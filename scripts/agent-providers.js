@@ -87,8 +87,7 @@ function buildCommand(commandDesc, id) {
   }
   const envVar = envVarById[id];
   if (envVar) {
-    return (input, deps) =>
-      input.command || (deps.env || process.env)[envVar] || null;
+    return (input, deps) => input.command || (deps.env || process.env)[envVar] || null;
   }
   // Fallback for unknown adapters
   return (input) => input.command || null;
@@ -101,7 +100,10 @@ const detectionOverrides = {
   claude: { candidates: ['claude'] },
   cursor: { candidates: ['cursor-agent'] },
   gemini: { candidates: ['gemini'] },
-  copilot: { candidates: ['copilot', 'copilot.cmd', 'copilot.exe'], loaderEnv: 'FAIF_COPILOT_LOADER_PATH' }
+  copilot: {
+    candidates: ['copilot', 'copilot.cmd', 'copilot.exe'],
+    loaderEnv: 'FAIF_COPILOT_LOADER_PATH',
+  },
 };
 
 // --------------------------------------------------------------- build all

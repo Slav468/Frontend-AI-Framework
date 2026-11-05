@@ -15,9 +15,14 @@ test('route: classifyTask identifies create tasks', () => {
 
 test('route: scoreTrigger returns path and keyword evidence', () => {
   const trigger = route.parseTrigger('react.yaml');
-  const score = route.scoreTrigger(trigger, 'Create a React component', ['src/components/Button.tsx']);
+  const score = route.scoreTrigger(trigger, 'Create a React component', [
+    'src/components/Button.tsx',
+  ]);
   assert.ok(score.score > 0, 'react trigger should score for React task');
-  assert.ok(score.reasons.some((r) => r.startsWith('path:')), 'should have path evidence');
+  assert.ok(
+    score.reasons.some((r) => r.startsWith('path:')),
+    'should have path evidence',
+  );
 });
 
 test('route: complexityForTask returns valid levels', () => {
