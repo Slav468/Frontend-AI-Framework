@@ -245,9 +245,13 @@ function evidenceHandoffLines(runtime) {
     active.push(`Regression test candidates: ${rtcCandidates}`);
   }
 
-  // 4. Validation portfolio - always active
+  // 4. Validation portfolio
   const vpSelected = runtime.portfolio?.selected || [];
-  active.push(`Validation portfolio: ${vpSelected.join(', ') || 'standard'}`);
+  if (vpSelected.length === 0) {
+    idle.push(`Validation portfolio: standard`);
+  } else {
+    active.push(`Validation portfolio: ${vpSelected.join(', ')}`);
+  }
 
   // 5. Test effectiveness
   const teEffective = runtime.testEffectiveness?.effective ?? 0;
@@ -759,6 +763,7 @@ async function run(root, task, opts = {}) {
           state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
           release();
           return state;
+  writeStageActivity(root, runId, state);
         }
       } else {
         state.status = 'IMPLEMENTATION_HANDOFF';
@@ -766,6 +771,7 @@ async function run(root, task, opts = {}) {
         state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
         release();
         return state;
+  writeStageActivity(root, runId, state);
       }
     }
 
@@ -1087,6 +1093,7 @@ async function run(root, task, opts = {}) {
         state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
         release();
         return state;
+  writeStageActivity(root, runId, state);
       }
 
       contextFeedback.record(root, {
@@ -1127,6 +1134,7 @@ async function run(root, task, opts = {}) {
         state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
         release();
         return state;
+  writeStageActivity(root, runId, state);
       }
 
       if (
@@ -1150,6 +1158,7 @@ async function run(root, task, opts = {}) {
         state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
         release();
         return state;
+  writeStageActivity(root, runId, state);
       }
 
       state.status = 'REWORKING';
@@ -1216,6 +1225,7 @@ async function run(root, task, opts = {}) {
         state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
         release();
         return state;
+  writeStageActivity(root, runId, state);
       }
     }
     state.status = 'FAIL';
@@ -1224,6 +1234,7 @@ async function run(root, task, opts = {}) {
     state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
     release();
     return state;
+  writeStageActivity(root, runId, state);
   } catch (e) {
     const current = loadState(root);
     const failed = {
@@ -1326,4 +1337,4 @@ if (require.main === module)
     process.exit(1);
   });
 
-module.exports = { run, renderHandoff, isHighRisk };
+module.exports = { run, renderHandoff, isHighRisk, evidenceHandoffLines };

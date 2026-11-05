@@ -108,6 +108,7 @@
     "architecture:audit": "node scripts/architecture-audit.js",
     "resources:check": "node scripts/resource-limits.js",
     "hardening:audit": "node scripts/hardening-audit.js",
+    "runtime:stages": "node scripts/stage-activity.js",
     "large-repo:smoke": "node scripts/large-repo-smoke.js",
     "install:global": "node scripts/install-agent.js --global",
     "install:project": "node scripts/install-agent.js --project",
