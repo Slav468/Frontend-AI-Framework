@@ -3,6 +3,7 @@
   "maxTriggers": 3,
   "softBudgetTokens": 18000,
   "hardBudgetTokens": 35000,
+  "alwaysOnBudgetTokens": 8000,
   "defaultPersona": "senior-frontend-engineer",
   "alwaysOn": [
     "policies/behavior/anti-sycophancy",
