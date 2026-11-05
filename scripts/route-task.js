@@ -143,14 +143,18 @@ function classifyTask(task) {
 // Uses (?:^|[^a-zа-я0-9]) ... (?:[^a-zа-я0-9]|$) so the keyword is bounded by
 // non-word characters on both sides. Escapes regex metacharacters in the keyword.
 function wordMatch(haystack, needle) {
-  // Split into words and check if any word starts with the needle.
-  // This handles Russian declensions (форм -> форма, форме, формы;
-  // баг -> бага, баге, баги; рефактор -> рефакторинг, отрефактор).
-  const words = haystack.toLowerCase().split(/[^a-zа-я0-9]+/);
-  for (const word of words) {
-    if (word.startsWith(needle.toLowerCase())) return true;
+  if (needle.length >= 3 && needle.length <= 8) {
+    const prefixRe = new RegExp(
+      '(?:^|[^a-zа-я0-9])' + needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[a-zа-я0-9]*',
+      'i',
+    );
+    if (prefixRe.test(haystack)) return true;
   }
-  return false;
+  const re = new RegExp(
+    '(?:^|[^a-zа-я0-9])' + needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:[^a-zа-я0-9]|$)',
+    'i',
+  );
+  return re.test(haystack);
 }
 function scoreTrigger(trigger, task, filePaths) {
   const lower = task.toLowerCase();
