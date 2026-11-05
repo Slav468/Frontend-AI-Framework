@@ -138,6 +138,18 @@ function classifyTask(task) {
   return sorted[0] && sorted[0][1] > 0 ? sorted[0][0] : 'edit';
 }
 
+// Word-boundary match so that a generic keyword like "тест" does not fire
+// inside "контекст", and "быстро" does not fire inside any longer word.
+// Uses (?:^|[^a-zа-я0-9]) ... (?:[^a-zа-я0-9]|$) so the keyword is bounded by
+// non-word characters on both sides. Escapes regex metacharacters in the keyword.
+function wordMatch(haystack, needle) {
+  const re = new RegExp(
+    `(?:^|[^a-zа-я0-9])${needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:[^a-zа-я0-9]|$)`,
+    'i'
+  );
+  return re.test(haystack);
+}
+
 function scoreTrigger(trigger, task, filePaths) {
   const lower = task.toLowerCase();
   let score = CONFIG.triggerPriority[trigger.name] || 0;
@@ -155,7 +167,7 @@ function scoreTrigger(trigger, task, filePaths) {
   }
   for (const kw of trigger.keywords) {
     const k = kw.toLowerCase();
-    if (!lower.includes(k)) continue;
+    if (!wordMatch(lower, k)) continue;
     const strong = k.includes(' ') || k.length >= 8;
     score += strong ? 35 : 12;
     reasons.push(`keyword:${kw}`);
