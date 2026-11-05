@@ -145,7 +145,7 @@ function classifyTask(task) {
 function wordMatch(haystack, needle) {
   const re = new RegExp(
     `(?:^|[^a-zа-я0-9])${needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:[^a-zа-я0-9]|$)`,
-    'i'
+    'i',
   );
   return re.test(haystack);
 }

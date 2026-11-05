@@ -93,8 +93,14 @@ test('RO 2: version-aware routing resolves React major family', () => {
   // Version-aware routing should resolve react to some rule family
   const reactDecision = trace.versions.decisions.find((d) => d.technology === 'react');
   assert.ok(reactDecision, 'react version decision should be present');
-  assert.ok(reactDecision.ruleFamily, `react should resolve to a rule family, got ${reactDecision.ruleFamily}`);
-  assert.ok(reactDecision.ruleFamily.includes('react'), `rule family should contain 'react', got ${reactDecision.ruleFamily}`);
+  assert.ok(
+    reactDecision.ruleFamily,
+    `react should resolve to a rule family, got ${reactDecision.ruleFamily}`,
+  );
+  assert.ok(
+    reactDecision.ruleFamily.includes('react'),
+    `rule family should contain 'react', got ${reactDecision.ruleFamily}`,
+  );
 });
 
 test('RO 3: the trace contains no machine-specific path', () => {
@@ -161,35 +167,107 @@ test('RO 5: the router trace does not depend on a host agent', () => {
 
 test('RO 5b: generic phrase "сделай быстро" must not select any trigger', () => {
   const trace = routeTrace('сделай быстро', { cwd: ROOT, env: { FAIF_ROOT: ROOT } });
-  const technicalTriggers = ['javascript', 'typescript', 'ui', 'scss', 'nextjs', 'react', 'api', 'architecture', 'debugging', 'clean-code', 'context', 'forms', 'git', 'html', 'markdown', 'performance', 'planning', 'refactoring', 'review', 'security', 'seo', 'testing'];
+  const technicalTriggers = [
+    'javascript',
+    'typescript',
+    'ui',
+    'scss',
+    'nextjs',
+    'react',
+    'api',
+    'architecture',
+    'debugging',
+    'clean-code',
+    'context',
+    'forms',
+    'git',
+    'html',
+    'markdown',
+    'performance',
+    'planning',
+    'refactoring',
+    'review',
+    'security',
+    'seo',
+    'testing',
+  ];
   assert.ok(
     !technicalTriggers.includes(trace.decisions.primaryTrigger),
-    `generic phrase "сделай быстро" should not select a trigger, got ${trace.decisions.primaryTrigger}`
+    `generic phrase "сделай быстро" should not select a trigger, got ${trace.decisions.primaryTrigger}`,
   );
 });
 
 test('RO 6: Russian GSAP task selects no trigger (no gsap trigger yet)', () => {
-  const trace = routeTrace('добавь анимацию появления блоков на скролле через GSAP ScrollTrigger', { cwd: ROOT, env: { FAIF_ROOT: ROOT } });
+  const trace = routeTrace('добавь анимацию появления блоков на скролле через GSAP ScrollTrigger', {
+    cwd: ROOT,
+    env: { FAIF_ROOT: ROOT },
+  });
   assert.ok(
     !trace.decisions.primaryTrigger || trace.decisions.primaryTrigger !== 'ui',
-    'generic GSAP keywords should not match ui trigger'
+    'generic GSAP keywords should not match ui trigger',
   );
 });
 
 test('RO 7: Russian generic phrase without technical words should not match scss trigger', () => {
   const trace = routeTrace('сделай контейнер', { cwd: ROOT, env: { FAIF_ROOT: ROOT } });
-  const technicalTriggers = ['javascript', 'typescript', 'ui', 'scss', 'nextjs', 'react', 'api', 'architecture', 'debugging', 'clean-code', 'context', 'forms', 'git', 'html', 'markdown', 'performance', 'planning', 'refactoring', 'review', 'security', 'seo', 'testing'];
+  const technicalTriggers = [
+    'javascript',
+    'typescript',
+    'ui',
+    'scss',
+    'nextjs',
+    'react',
+    'api',
+    'architecture',
+    'debugging',
+    'clean-code',
+    'context',
+    'forms',
+    'git',
+    'html',
+    'markdown',
+    'performance',
+    'planning',
+    'refactoring',
+    'review',
+    'security',
+    'seo',
+    'testing',
+  ];
   assert.ok(
     !technicalTriggers.includes(trace.decisions.primaryTrigger),
-    `generic phrase should not select scss trigger, got ${trace.decisions.primaryTrigger}`
+    `generic phrase should not select scss trigger, got ${trace.decisions.primaryTrigger}`,
   );
 });
 
 test('RO 8: Russian Vite task does not match any technical trigger (vite trigger not yet added)', () => {
   const trace = routeTrace('сделай vite проект', { cwd: ROOT, env: { FAIF_ROOT: ROOT } });
-  const technicalTriggers = ['javascript', 'typescript', 'ui', 'scss', 'nextjs', 'react', 'api', 'architecture', 'debugging', 'clean-code', 'context', 'forms', 'git', 'html', 'markdown', 'performance', 'planning', 'refactoring', 'review', 'security', 'seo', 'testing'];
+  const technicalTriggers = [
+    'javascript',
+    'typescript',
+    'ui',
+    'scss',
+    'nextjs',
+    'react',
+    'api',
+    'architecture',
+    'debugging',
+    'clean-code',
+    'context',
+    'forms',
+    'git',
+    'html',
+    'markdown',
+    'performance',
+    'planning',
+    'refactoring',
+    'review',
+    'security',
+    'seo',
+    'testing',
+  ];
   assert.ok(
     !technicalTriggers.includes(trace.decisions.primaryTrigger),
-    `vite task should not match any technical trigger, got ${trace.decisions.primaryTrigger}`
+    `vite task should not match any technical trigger, got ${trace.decisions.primaryTrigger}`,
   );
 });
