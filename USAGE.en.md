@@ -1,6 +1,6 @@
 # Frontend AI Framework — Usage Guide
 
-*Language: English*
+Language: English
 
 > Framework version: **v1.8.0**. This document is the single entry point: it
 > explains the project to both a human and an AI agent. For a short overview

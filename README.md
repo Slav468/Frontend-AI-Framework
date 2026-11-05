@@ -1,6 +1,6 @@
 # Frontend AI Framework v1.8.0
 
-*Language: English*
+Language: English
 
 An **agent-agnostic engineering framework** for coding agents. It ships rules,
 skills, personas, standards and verification gates as installable layers, and a
