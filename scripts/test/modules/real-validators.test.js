@@ -130,7 +130,10 @@ test('both validation chains reference scripts that exist and never repeat a ste
     for (const step of steps) {
       const m = step.match(/^node\s+(scripts\/[\w./-]+\.js)/);
       if (!m) continue;
-      assert.ok(fs.existsSync(path.join(ROOT, m[1])), `${chain} references a missing script: ${m[1]}`);
+      assert.ok(
+        fs.existsSync(path.join(ROOT, m[1])),
+        `${chain} references a missing script: ${m[1]}`,
+      );
     }
   }
 });
