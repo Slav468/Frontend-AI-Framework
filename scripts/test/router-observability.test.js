@@ -198,10 +198,13 @@ test('RO 5b: generic phrase "сделай быстро" must not select any trig
 });
 
 test('RO 6: Russian GSAP task selects animation trigger', () => {
-  const trace = routeTrace('добавь анимацию появления блоков на скролле через GSAP ScrollTrigger, сделай быстро', {
-    cwd: ROOT,
-    env: { FAIF_ROOT: ROOT },
-  });
+  const trace = routeTrace(
+    'добавь анимацию появления блоков на скролле через GSAP ScrollTrigger, сделай быстро',
+    {
+      cwd: ROOT,
+      env: { FAIF_ROOT: ROOT },
+    },
+  );
   const technicalTriggers = [
     'javascript',
     'typescript',
@@ -306,7 +309,8 @@ test('RO 9: Russian "отрефактори" selects refactoring trigger', () =>
     env: { FAIF_ROOT: ROOT },
   });
   assert.ok(
-    trace.decisions.primaryTrigger === 'refactoring' || trace.decisions.primaryTrigger === 'architecture',
+    trace.decisions.primaryTrigger === 'refactoring' ||
+      trace.decisions.primaryTrigger === 'architecture',
     `refactoring task should select refactoring or architecture trigger, got ${trace.decisions.primaryTrigger}`,
   );
 });
