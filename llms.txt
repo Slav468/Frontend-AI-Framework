@@ -1,0 +1,75 @@
+# Frontend AI Framework (FAIF)
+Agent-agnostic engineering framework for coding agents: rules, skills, personas, policies, triggers, commands, workflows and a deterministic runtime. Zero runtime dependencies. Serves Cline, Copilot, Cursor, Claude Code, Codex, Gemini.
+
+## Core
+- [AGENTS.md](./AGENTS.md) — how AI agents navigate, change and validate this repository.
+- [README.md](./README.md) — project overview, quick start, layer inventory.
+- [USAGE.md](./USAGE.md) — full usage guide (Russian).
+- [USAGE.en.md](./USAGE.en.md) — full usage guide (English).
+- [CONTRIBUTING.md](./CONTRIBUTING.md) — where a change belongs, branch/commit/release rules.
+- [CHANGELOG.md](./CHANGELOG.md) — release history.
+- [MANIFEST.json](./MANIFEST.json) — layer inventory counts.
+- [package.json](./package.json) — version (1.8.0) and all npm scripts.
+
+## Documentation index
+- [docs/README.md](./docs/README.md) — documentation index; separates current guidance from historical snapshots.
+- [docs/AUTHORING.md](./docs/AUTHORING.md) — how to add a skill/rule/workflow so gates stay green.
+- [docs/markdown-style.md](./docs/markdown-style.md) — house style for markdown.
+- [docs/markdown-basics.md](./docs/markdown-basics.md) — markdown syntax.
+- [docs/testing-strategy.md](./docs/testing-strategy.md) — test pyramid for validators and runtime.
+- [docs/FAIF-CLI.md](./docs/FAIF-CLI.md) — the `faif` dispatcher and its routes.
+- [docs/gaps.md](./docs/gaps.md) — framework gaps from real usage.
+
+## Installation contracts
+- [docs/AGENT-INSTALLATION-CONTRACT.md](./docs/AGENT-INSTALLATION-CONTRACT.md) — global vs project install, path resolution.
+- [docs/AGENT-ADAPTER-CONTRACT.md](./docs/AGENT-ADAPTER-CONTRACT.md) — what an adapter must provide.
+- [docs/AGENT-DETECTION-READINESS.md](./docs/AGENT-DETECTION-READINESS.md) — adapter id vs executable, readiness.
+- [docs/COPILOT-INSTALLATION.md](./docs/COPILOT-INSTALLATION.md) — Copilot placement (native-config-only).
+- [adapters/cline/README.md](./adapters/cline/README.md) — Cline adapter v2.
+
+## Context layer
+- [context/README.md](./context/README.md) — one fact, one place, source in line.
+- [context/stack.md](./context/stack.md) — stack: framework, language, styling, tests, package manager.
+- [context/decisions.md](./context/decisions.md) — key decisions and reasons.
+- [context/conventions.md](./context/conventions.md) — naming/structure conventions.
+- [context/project-health.md](./context/project-health.md) — current project health status.
+
+## Commands
+- [commands/analyze-project.md](./commands/analyze-project.md)
+- [commands/clarify-task.md](./commands/clarify-task.md)
+- [commands/create-component.md](./commands/create-component.md)
+- [commands/create-feature.md](./commands/create-feature.md)
+- [commands/create-page.md](./commands/create-page.md)
+- [commands/debug.md](./commands/debug.md)
+- [commands/review-code.md](./commands/review-code.md)
+- [commands/security-audit.md](./commands/security-audit.md)
+- [commands/a11y-audit.md](./commands/a11y-audit.md)
+- [commands/prepare-release.md](./commands/prepare-release.md)
+- [commands/refactor.md](./commands/refactor.md)
+- [commands/sync-context.md](./commands/sync-context.md)
+- [commands/init-context.md](./commands/init-context.md)
+- [commands/write-docs.md](./commands/write-docs.md)
+- [commands/report-gap.md](./commands/report-gap.md)
+
+## Architecture and audit
+- [ARCHITECTURE-FULL-AUDIT.md](./ARCHITECTURE-FULL-AUDIT.md) — full architecture audit.
+- [docs/AGENT-RUNTIME-V2.md](./docs/AGENT-RUNTIME-V2.md) — the execution layer contract.
+- [docs/AGENT-EXECUTION-V2.md](./docs/AGENT-EXECUTION-V2.md) — execution layer contract v2.
+- [docs/CONFIGURATION-LAYER.md](./docs/CONFIGURATION-LAYER.md) — how project configuration is resolved.
+- [docs/REAL-AGENT-READINESS.md](./docs/REAL-AGENT-READINESS.md) — host-side real-agent boundary.
+
+## Personas, skills, triggers
+- [personas/README.md](./personas/README.md) — reviewer lenses (20).
+- [skills/CONTRACT.md](./skills/CONTRACT.md) — capability contract for skills.
+- [skills/README.md](./skills/README.md) — skills index (274).
+- [triggers/INDEX.md](./triggers/INDEX.md) — routing match → include set (25 YAML).
+
+## Other layers
+- [rules/README.md](./rules/README.md) — always-on guidance (56).
+- [standards/README.md](./standards/README.md) — quality bars (14).
+- [workflows/README.md](./workflows/README.md) — canonical processes (51).
+- [playbooks/README.md](./playbooks/README.md) — end-to-end scenarios (31).
+- [templates/README.md](./templates/README.md) — scaffolding (43).
+- [snippets/README.md](./snippets/README.md) — support snippets (54).
+- [checklists/accessibility.md](./checklists/accessibility.md) — checklists (11).
+- [prompts/analyze-project.md](./prompts/analyze-project.md) — prompts (9).

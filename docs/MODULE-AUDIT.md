@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 156    |
-| total lines                               | 30 912 |
+| total lines                               | 31 180 |
 | npm entry points                          | 93     |
 | libraries (used via `require`, no entry)  | 63     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1110,7 +1110,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
      below are judgement and are hand-kept. Refresh with --sync. -->
 <!-- regenerate: node scripts/module-inventory.js --sync -->
 
-### Agent layer — registry, detection, readiness, execution adapters — 39 modules, 5455 lines
+### Agent layer — registry, detection, readiness, execution adapters — 39 modules, 5167 lines
 
 | module                                | lines | role    | npm entry       |
 | ------------------------------------- | ----- | ------- | --------------- |
@@ -1120,7 +1120,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `agent-detection.js`                  | 515   | library | —               |
 | `agent-paths.js`                      | 414   | library | —               |
 | `agent-readiness-provider-generic.js` | 437   | library | —               |
-| `agent-readiness.js`                  | 305   | entry   | agent:readiness |
+| `agent-readiness.js`                  | 298   | entry   | agent:readiness |
 | `agent-installation.js`               | 219   | library | —               |
 | `agent-contract.js`                   | 209   | library | —               |
 | `agent-executor.js`                   | 204   | entry   | agent:run       |
@@ -1135,24 +1135,24 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `agent-readiness-registry.js`         | 70    | library | —               |
 | `agent-adapter-registry.js`           | 60    | library | —               |
 | `agent-preflight.js`                  | 39    | entry   | agent:preflight |
-| `agent-adapter-copilot.js`            | 23    | library | —               |
-| `agent-readiness-provider-cline.js`   | 22    | library | —               |
-| `agent-adapter-cursor.js`             | 24    | library | —               |
-| `agent-detector-copilot.js`           | 20    | library | —               |
-| `agent-adapter-cline.js`              | 19    | library | —               |
-| `agent-detector-cline.js`             | 19    | library | —               |
-| `agent-adapter-claude.js`             | 22    | library | —               |
-| `agent-adapter-codex.js`              | 22    | library | —               |
-| `agent-adapter-gemini.js`             | 22    | library | —               |
-| `agent-detector-cursor.js`            | 16    | library | —               |
-| `agent-readiness-provider-claude.js`  | 16    | library | —               |
-| `agent-readiness-provider-codex.js`   | 16    | library | —               |
-| `agent-readiness-provider-cursor.js`  | 16    | library | —               |
-| `agent-readiness-provider-gemini.js`  | 16    | library | —               |
+| `agent-adapter-copilot.js`            | 2     | library | —               |
+| `agent-readiness-provider-cline.js`   | 2     | library | —               |
+| `agent-adapter-cursor.js`             | 2     | library | —               |
+| `agent-detector-copilot.js`           | 2     | library | —               |
+| `agent-adapter-cline.js`              | 2     | library | —               |
+| `agent-detector-cline.js`             | 2     | library | —               |
+| `agent-adapter-claude.js`             | 2     | library | —               |
+| `agent-adapter-codex.js`              | 2     | library | —               |
+| `agent-adapter-gemini.js`             | 2     | library | —               |
+| `agent-detector-cursor.js`            | 2     | library | —               |
+| `agent-readiness-provider-claude.js`  | 2     | library | —               |
+| `agent-readiness-provider-codex.js`   | 2     | library | —               |
+| `agent-readiness-provider-cursor.js`  | 2     | library | —               |
+| `agent-readiness-provider-gemini.js`  | 2     | library | —               |
 | `agent-adapter-process-command.js`    | 15    | library | —               |
-| `agent-detector-claude.js`            | 14    | library | —               |
-| `agent-detector-codex.js`             | 14    | library | —               |
-| `agent-detector-gemini.js`            | 14    | library | —               |
+| `agent-detector-claude.js`            | 2     | library | —               |
+| `agent-detector-codex.js`             | 2     | library | —               |
+| `agent-detector-gemini.js`            | 2     | library | —               |
 
 <!-- purpose:start -->
 
@@ -1179,27 +1179,24 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 - `agent-readiness-registry.js` — Built-in readiness provider catalog — the composition root that binds readiness ids to implementations, mirroring scripts/agent-d…
 - `agent-adapter-registry.js` — Built-in adapter catalog — the composition root that binds adapter ids to implementations. Core FAIF code resolves adapters throu…
 - `agent-preflight.js` — Detect whether the current host has a usable coding-agent executable configured. Executable lookup is delegated to the Detection…
-- `agent-adapter-copilot.js` — Copilot CLI adapter: the non-interactive command template is host-owned — FAIF never invents provider flags. The template comes f…
-- `agent-readiness-provider-cline.js` — Cline readiness provider. Cline is an IDE host agent, so its default FAIF boundary is `handoff`: FAIF prepares routing, context a…
-- `agent-adapter-cursor.js` — Cursor adapter: `cursor-agent` is a process-mode headless CLI (distinct from the Cursor IDE itself), matching the host-command bo…
-- `agent-detector-copilot.js` — Copilot detection: GitHub Copilot CLI is a process-mode agent whose entry point is either the `copilot` executable or the npm loa…
-- `agent-adapter-cline.js` — Cline adapter: Cline is an IDE host agent. FAIF's execution boundary for Cline is the handoff artifact — FAIF prepares routing, c…
-- `agent-detector-cline.js` — Cline detection: provider-specific executable knowledge lives here, the Detection Contract owns the result shape. This detector n…
-- `agent-adapter-claude.js` — Claude Code adapter: a process-mode agent, matching the host-command boundary scripts/agent-preflight.js already establishes (FAI…
-- `agent-adapter-codex.js` — Codex CLI adapter: a process-mode agent, matching the host-command boundary scripts/agent-preflight.js already establishes (FAIF_…
-- `agent-adapter-gemini.js` — Gemini CLI adapter: a process-mode agent, matching the host-command boundary scripts/agent-preflight.js already establishes (FAIF…
-- `agent-detector-cursor.js` — Cursor detection: Cursor's headless agent executable is `cursor-agent`, not `cursor` — the same name scripts/agent-preflight.js a…
-- `agent-readiness-provider-claude.js` — claude readiness provider. Process-mode agent: readiness requires a host-owned non-interactive command (readiness never invents
-  f…
-- `agent-readiness-provider-codex.js` — codex readiness provider. Process-mode agent: readiness requires a host-owned non-interactive command (readiness never invents fl…
-- `agent-readiness-provider-cursor.js` — cursor readiness provider. Process-mode agent: readiness requires a host-owned non-interactive command (readiness never invents
-  f…
-- `agent-readiness-provider-gemini.js` — gemini readiness provider. Process-mode agent: readiness requires a host-owned non-interactive command (readiness never invents
-  f…
+- `agent-adapter-copilot.js` — —
+- `agent-readiness-provider-cline.js` — —
+- `agent-adapter-cursor.js` — —
+- `agent-detector-copilot.js` — —
+- `agent-adapter-cline.js` — —
+- `agent-detector-cline.js` — —
+- `agent-adapter-claude.js` — —
+- `agent-adapter-codex.js` — —
+- `agent-adapter-gemini.js` — —
+- `agent-detector-cursor.js` — —
+- `agent-readiness-provider-claude.js` — —
+- `agent-readiness-provider-codex.js` — —
+- `agent-readiness-provider-cursor.js` — —
+- `agent-readiness-provider-gemini.js` — —
 - `agent-adapter-process-command.js` — Default provider-neutral adapter: a host-owned command executed shell-free. A descriptor without an explicit execution.adapterId…
-- `agent-detector-claude.js` — Claude Code detection: a shell-free PATH lookup for the `claude` executable, matching the provider list already used by scripts/a…
-- `agent-detector-codex.js` — Codex CLI detection: a shell-free PATH lookup for the `codex` executable, matching the provider list already used by scripts/agen…
-- `agent-detector-gemini.js` — Gemini CLI detection: a shell-free PATH lookup for the `gemini` executable, matching the provider list already used by scripts/ag…
+- `agent-detector-claude.js` — —
+- `agent-detector-codex.js` — —
+- `agent-detector-gemini.js` — —
 
 <!-- purpose:end -->
 
@@ -1259,12 +1256,12 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 ### Eval harness and staleness — 4 modules, 613 lines
 
-| module               | lines | role    | npm entry |
-| -------------------- | ----- | ------- | --------- |
-| `evals-staleness.js` | 225   | entry   | validate  |
-| `evals-check.js`     | 75    | entry   | validate  |
-| `evals-ci.js`        | 205   | entry   | evals:ci  |
-| `docs-sync.js`       | 108   | library | —         |
+| module               | lines | role    | npm entry   |
+| -------------------- | ----- | ------- | ----------- |
+| `evals-staleness.js` | 225   | entry   | validate    |
+| `evals-check.js`     | 75    | entry   | evals:check |
+| `evals-ci.js`        | 205   | entry   | evals:ci    |
+| `docs-sync.js`       | 108   | library | —           |
 
 <!-- purpose:start -->
 
@@ -1289,13 +1286,13 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 21106 lines
+### Core and validators — 97 modules, 21662 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
-| `install-agent.js`             | 815   | entry   | install:agent             |
-| `route-task.js`                | 753   | entry   | route-task                |
-| `runtime.js`                   | 1179  | entry   | runtime                   |
+| `install-agent.js`             | 862   | entry   | install:agent             |
+| `route-task.js`                | 771   | entry   | route-task                |
+| `runtime.js`                   | 1393  | entry   | runtime                   |
 | `detect-context.js`            | 451   | library | —                         |
 | `scenarioify-data.js`          | 337   | library | —                         |
 | `report-gap.js`                | 415   | entry   | report-gap                |
@@ -1303,7 +1300,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `release.js`                   | 332   | entry   | release                   |
 | `build-coverage.js`            | 329   | entry   | coverage:html             |
 | `doctor.js`                    | 363   | entry   | doctor                    |
-| `coverage.js`                  | 514   | entry   | validate                  |
+| `coverage.js`                  | 514   | entry   | coverage                  |
 | `regression.js`                | 489   | entry   | validate                  |
 | `stylecheck.js`                | 388   | entry   | validate                  |
 | `export-to-cline.js`           | 272   | entry   | export:cline-skills       |
@@ -1318,14 +1315,14 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `evidence.js`                  | 967   | entry   | evidence                  |
 | `skillify-data.js`             | 169   | library | —                         |
 | `onboard.js`                   | 212   | entry   | onboard                   |
-| `linkcheck.js`                 | 257   | entry   | validate                  |
-| `count.js`                     | 297   | entry   | validate                  |
-| `health.js`                    | 309   | entry   | health                    |
-| `repo-intel.js`                | 320   | entry   | repo-intel                |
+| `linkcheck.js`                 | 257   | library | —                         |
+| `count.js`                     | 411   | entry   | manifest                  |
+| `health.js`                    | 354   | entry   | health                    |
+| `repo-intel.js`                | 326   | entry   | repo-intel                |
 | `policy-index.js`              | 184   | library | —                         |
 | `refscheck.js`                 | 226   | entry   | validate                  |
 | `rework-loop.js`               | 261   | entry   | verify:loop               |
-| `workspace-check.js`           | 155   | entry   | validate                  |
+| `workspace-check.js`           | 155   | library | —                         |
 | `release-readiness.js`         | 156   | entry   | release:readiness         |
 | `config-adapter-contract.js`   | 172   | library | —                         |
 | `module-inventory.js`          | 465   | library | —                         |
@@ -1334,14 +1331,14 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `project-content.js`           | 151   | library | —                         |
 | `ownership.js`                 | 136   | library | —                         |
 | `simcheck.js`                  | 153   | entry   | validate                  |
-| `scan-contract.js`             | 39    | entry   | validate                  |
+| `scan-contract.js`             | 39    | library | —                         |
 | `memory-quality.js`            | 258   | library | —                         |
 | `skillify.js`                  | 111   | entry   | skillify                  |
 | `impact.js`                    | 157   | entry   | impact                    |
 | `adapter-runtime.js`           | 164   | library | —                         |
 | `memory.js`                    | 143   | library | —                         |
 | `learning-loop.js`             | 274   | entry   | learning:analyze          |
-| `validate-parallel.js`         | 104   | entry   | validate:fast             |
+| `validate-parallel.js`         | 216   | entry   | validate:fast             |
 | `knowledge-depth-metrics.js`   | 101   | library | —                         |
 | `secure-command.js`            | 117   | library | —                         |
 | `replication.js`               | 421   | entry   | replication               |
@@ -1375,7 +1372,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `diagnostics.js`               | 194   | entry   | diagnostics               |
 | `reproducibility.js`           | 103   | entry   | repro                     |
 | `unified-trace.js`             | 72    | entry   | trace                     |
-| `usage-sync-check.js`          | 32    | entry   | validate                  |
+| `usage-sync-check.js`          | 32    | entry   | usage-sync-check          |
 | `event-schema.js`              | 63    | library | —                         |
 | `yamlcheck.js`                 | 23    | entry   | validate                  |
 | `integration-suite.js`         | 21    | entry   | integration               |

@@ -47,6 +47,7 @@ snapshots are deliberately left as history rather than rewritten.
 | [MEMORY-V2.md](MEMORY-V2.md)                                                                                                      | the memory layer                    |
 | [EXTENSION-API-P9.md](EXTENSION-API-P9.md)                                                                                        | extension points                    |
 | [RUNTIME-OPTIONAL-ENTRYPOINTS.md](RUNTIME-OPTIONAL-ENTRYPOINTS.md)                                                                | optional entry points               |
+| [CONFIG-VERSIONING.md](CONFIG-VERSIONING.md)                                                                                      | config v1/v2 versioning policy      |
 
 ## Platform, agents and release
 
@@ -66,7 +67,8 @@ snapshots are deliberately left as history rather than rewritten.
 [markdown-basics.md](markdown-basics.md) (syntax),
 [markdown-style.md](markdown-style.md) (house style),
 [markdown-reference.md](markdown-reference.md) (quick reference),
-[knowledge-depth-metrics.md](knowledge-depth-metrics.md) (depth metric, RU).
+[knowledge-depth-metrics.md](knowledge-depth-metrics.md) (depth metric, RU),
+[LANGUAGE-INDEX.md](LANGUAGE-INDEX.md) (language index, RU/EN).
 
 ## Historical snapshots
 

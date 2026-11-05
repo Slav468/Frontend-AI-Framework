@@ -1,34 +1,26 @@
-# Context Layer — что куда писать
+# Context Layer — where to write project facts
 
-`context/` — единственное место, где агент хранит факты о проекте. Файлы
-загружаются как память (artifacts/context). Правило: **каждый факт живёт в
-одном месте** — это предотвращает «расползание памяти» и рассинхрон.
+`context/` is the only place where the agent stores project facts. Files are
+loaded as memory (artifacts/context). Rule: **each fact lives in one place** —
+this prevents "memory sprawl" and desynchronization.
 
-## Routing-таблица
+## Routing table
 
-| Факт                                                        | Куда                               | Пример                                                         |
-| ----------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------- |
-| Стек: фреймворк, язык, стилизация, тесты, пакетный менеджер | `stack.md`                         | `\| Styling \| SCSS + CSS Modules \|`                          |
-| Ключевые решения и их причины                               | `decisions.md`                     | «Выбрали TanStack Query — cache API и дедупликация из коробки» |
-| ADR (Architecture Decision Records)                         | `docs/adr/`                        | TL;DR в decisions.md, полный текст в ADR-файле                 |
-| Соглашения об именовании/структуре                          | `conventions.md`                   | «kebab-case файлы, named exports»                              |
-| Пробелы фреймворка (чего агенту не хватило)                 | `docs/gaps.md` через `/report-gap` | «Нет скилла для storybook»                                     |
-| Версии и лимиты (Node, деплой, окружения)                   | `stack.md` + `dependencies.md`     | `\| Runtime \| Node 22 \|`                                     |
-| Текущий статус/health проекта (≠ стек)                      | `project-health.md`                | «e2e падает на CI, проявляется 2/10»                           |
-| Временные / не проверенные факты                            | ничего — не кэшировать             | если не уверен, не пиши                                        |
+| Fact                                                        | Where                               | Example                                                         |
+|-------------------------------------------------------------|-------------------------------------|-----------------------------------------------------------------|
+| Stack: framework, language, styling, tests, package manager | `stack.md`                          | `\| Styling \| SCSS + CSS Modules \|`                            |
+| Key decisions and their reasons                             | `decisions.md`                      | "Chose TanStack Query — cache API and deduplication out of the box" |
+| ADR (Architecture Decision Records)                         | `docs/adr/`                         | TL;DR in decisions.md, full text in ADR file                    |
+| Naming/structure conventions                                | `conventions.md`                    | "kebab-case files, named exports"                               |
+| Framework gaps (what the agent lacked)                      | `docs/gaps.md` via `/report-gap`    | "No skill for storybook"                                        |
+| Versions and limits (Node, deployment, environments)        | `stack.md` + `dependencies.md`      | `\| Runtime \| Node 22 \|`                                       |
+| Current project health status (≠ stack)                     | `project-health.md`                 | "e2e fails on CI, occurs 2/10"                                  |
+| Temporary / unverified facts                                | nothing — do not cache              | if unsure, don't write                                          |
 
-## Принципы
+## Principles
 
-1. **Один факт — одно место.** Решение появляется в `decisions.md` ИЛИ в
-   ADR, не в обоих. Стек — только в `stack.md`. Пробел — только в `gaps.md`.
-2. **Не кэшируй устаревающее.** Если факт меняется с каждой установкой
-   (`node_modules`, версии dev-зависимостей) — либо обновляй через
-   `detect-context`, либо не пиши в context.
-3. **Сверяй с реальностью.** Факт должен соответствовать коду/package.json.
-   `detect-context.js --deep` помечает устаревшие `stack.md` как
-   `⚠ CONFLICTS with package.json`.
-4. **Источник — в строке.** Каждый факт несёт источник: `confirmed from:
-   user|package.json|detect-context|docs`. Факт без источника — не факт.
-
-5. **Устаревший факт → обнови или удали.** Не оставляй рядом старый и новый
-   вариант — это путь к «хаосу памяти».
+1. **One fact — one place.** A decision appears in `decisions.md` OR in an ADR, not both. Stack — only in `stack.md`. Gap — only in `gaps.md`.
+2. **Don't cache outdated information.** If a fact changes with every installation (`node_modules`, dev dependency versions) — either update it via `detect-context` or don't write it to context.
+3. **Verify against reality.** A fact must match code/package.json. `detect-context.js --deep` marks outdated `stack.md` as `⚠ CONFLICTS with package.json`.
+4. **Source in line.** Every fact carries a source: `confirmed from: user|package.json|detect-context|docs`. A fact without a source is not a fact.
+5. **Outdated fact → update or delete.** Don't leave old and new variants side by side — that's the path to "memory chaos".

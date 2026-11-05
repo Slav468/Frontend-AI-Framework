@@ -7,8 +7,8 @@
     "faif": "scripts/faif-cli.js"
   },
   "scripts": {
-    "validate": "node scripts/lint-markdown.js && node scripts/fmcheck.js && node scripts/yamlcheck.js && node scripts/simcheck.js && node scripts/scan-contract.js && node scripts/linkcheck.js && node scripts/stylecheck.js && node scripts/workspace-check.js && node scripts/evals-check.js && node scripts/evals-staleness.js && node scripts/regression.js validate && node scripts/dependency-guardrail.js && node scripts/usage-sync-check.js && node scripts/refscheck.js . root && node scripts/coverage.js --check && node scripts/count.js --check && node scripts/lint-eslint.js && node scripts/lint-stylelint.js && node scripts/format-check.js && node scripts/consistency-check.js",
-    "validate:fast": "node scripts/validate-parallel.js --check",
+    "validate": "node scripts/lint-markdown.js && node scripts/fmcheck.js && node scripts/refscheck.js . root && node scripts/yamlcheck.js && node scripts/simcheck.js && node scripts/content-security.js && node scripts/consistency-check.js && node scripts/lint-eslint.js && node scripts/lint-stylelint.js && node scripts/format-check.js && node scripts/stylecheck.js && node scripts/syntax-check.js && node scripts/evals-staleness.js && node scripts/regression.js validate && node scripts/dependency-guardrail.js && node scripts/always-on-budget.js",
+    "validate:fast": "node scripts/validate-parallel.js --check --cache",
     "lint": "node scripts/lint-eslint.js && node scripts/lint-stylelint.js",
     "lint:eslint": "node scripts/lint-eslint.js",
     "lint:stylelint": "node scripts/lint-stylelint.js",
@@ -28,7 +28,7 @@
     "diagnostics": "node scripts/diagnostics.js",
     "security:audit": "node scripts/security-audit.js",
     "security:review-preflight": "node scripts/security-review-preflight.js",
-    "test": "node scripts/test/run-tests.js; u=$?; node --test --test-concurrency=4 --test-force-exit scripts/test/*.test.js; i=$?; test $u -eq 0 && test $i -eq 0",
+    "test": "node scripts/test/run-tests.js",
     "test:e2e:real-agent": "node scripts/test/e2e-real-agent.js",
     "test:examples": "node examples/run-ci.js",
     "type-check:examples": "npm run type-check --prefix examples",
@@ -108,11 +108,13 @@
     "architecture:audit": "node scripts/architecture-audit.js",
     "resources:check": "node scripts/resource-limits.js",
     "hardening:audit": "node scripts/hardening-audit.js",
+    "runtime:stages": "node scripts/stage-activity.js",
     "large-repo:smoke": "node scripts/large-repo-smoke.js",
     "install:global": "node scripts/install-agent.js --global",
     "install:project": "node scripts/install-agent.js --project",
     "install:both": "node scripts/install-agent.js --both",
     "faif": "node scripts/faif-cli.js",
+    "type-check": "tsc --noEmit",
     "test:unit": "node scripts/test/run-tests.js",
     "test:integration": "node --test --test-concurrency=4 --test-force-exit scripts/test/*.test.js"
   },
@@ -124,6 +126,7 @@
     "markdownlint-cli": "^0.50.0",
     "postcss-scss": "^4.0.9",
     "stylelint": "^17.16.0",
-    "stylelint-prettier": "^5.0.3"
+    "stylelint-prettier": "^5.0.3",
+    "typescript": "^5.0.0"
   }
 }

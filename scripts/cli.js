@@ -18,14 +18,19 @@ const crypto = require('crypto');
  * @returns {any} parsed value or fallback
  */
 function arg(argv, name, fallback = null) {
-  const p = `--${name}=`;
-  const hitEq = argv.find((a) => a.startsWith(p));
-  const hitSpace = argv.find((a) => a === `--${name}`);
-  const hit = hitEq || hitSpace;
-  if (hitEq) return hitEq.slice(p.length);
-  if (hitSpace) {
-    const idx = argv.indexOf(hitSpace);
-    return argv[idx + 1] || fallback;
+  // Callers pass either 'project' or '--project'; normalise the dashes once so
+  // both conventions resolve. A duplicated prefix (`----project=`) silently
+  // matched nothing and every `--project=` fell back to process.cwd().
+  const bare = String(name).replace(/^-+/, '');
+  const eq = `--${bare}=`;
+  const space = `--${bare}`;
+  const hitEq = argv.find((a) => a.startsWith(eq));
+  if (hitEq) return hitEq.slice(eq.length);
+  const idx = argv.indexOf(space);
+  if (idx >= 0) {
+    const next = argv[idx + 1];
+    if (next !== undefined && !next.startsWith('--')) return next;
+    return fallback;
   }
   return fallback;
 }

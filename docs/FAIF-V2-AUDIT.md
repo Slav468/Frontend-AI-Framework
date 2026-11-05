@@ -1,5 +1,7 @@
 # FAIF v2 — Frontend AI Framework audit and implementation report
 
+> **Status: HISTORICAL SNAPSHOT** — describes state at v1.4.9 (commit `bffd1cf`). The v2 routing overlay described here was implemented in later releases; see `config/routing-v2.json` and `scripts/route-task.js` for the current contract.
+
 ## Executive result
 
 The v1.4.9 repository is structurally healthy: the existing validation suite passes, all 161 skills are reachable, all 30 playbooks are reachable, and all 15 eval

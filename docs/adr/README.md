@@ -17,6 +17,7 @@ A log of the architectural decisions made in this project, following the
 | #   | Title                                                       | Status   |
 | --- | ----------------------------------------------------------- | -------- |
 | 001 | [Canonical frontend stack](001-canonical-frontend-stack.md) | Accepted |
+| 003 | [Stage removal — keep-or-remove](003-stage-removal-keep-or-remove.md) | Accepted |
 
 ## Usage
 

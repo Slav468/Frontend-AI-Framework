@@ -28,3 +28,4 @@ test.out
 validate.out
 # Temporary build / smoke scripts (not shipped)
 .tmp-*
+.validate-cache.json

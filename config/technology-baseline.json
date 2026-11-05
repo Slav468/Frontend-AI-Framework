@@ -65,6 +65,18 @@
       "supportedMajors": [5],
       "detection": { "sources": ["lockfile", "manifest"] },
       "ruleFamily": {}
+    },
+    "gsap": {
+      "package": "gsap",
+      "supportedMajors": [3],
+      "detection": { "sources": ["lockfile", "manifest"] },
+      "ruleFamily": { "generic": "frontend/gsap" }
+    },
+    "jquery": {
+      "package": "jquery",
+      "supportedMajors": [3],
+      "detection": { "sources": ["lockfile", "manifest"] },
+      "ruleFamily": { "generic": "frontend/jquery" }
     }
   },
   "compatGroups": [

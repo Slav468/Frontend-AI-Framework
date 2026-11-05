@@ -8,6 +8,7 @@
 //
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const root = path.resolve(__dirname, '..');
 const README = path.join(root, 'README.md');
@@ -25,6 +26,10 @@ const USAGE_FILES = [USAGE_PATH, USAGE_EN_PATH];
 // counted — otherwise the count drifts between a fresh CI checkout and a local
 // dev machine that has regenerated the file.
 const IGNORED_FILES = new Set(['coverage-report.html']);
+// AI-friendly root files that every coding agent should be able to discover.
+// Counted separately from the content layers so the Layer inventory table is
+// unaffected, but reported in MANIFEST.json for discoverability.
+const ROOT_FILES = ['AGENTS.md', 'llms.txt', 'llms-full.txt'];
 const LAYERS = [
   'policies',
   'triggers',
@@ -60,8 +65,35 @@ function countFiles(dir) {
   return n;
 }
 
+// SHA-256 of all file contents in a layer directory, concatenated in sorted
+// order. Changes whenever any file in the layer is added, removed, or modified.
+// Used for layer versioning so consumers can detect which layer drifted.
+function layerHash(dir) {
+  const dirPath = path.join(root, dir);
+  if (!fs.existsSync(dirPath)) return null;
+  const files = [];
+  (function walk(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (e.isDirectory() && (e.name === 'node_modules' || e.name === '.git')) continue;
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (!IGNORED_FILES.has(e.name)) files.push(p);
+    }
+  })(dirPath);
+  files.sort();
+  const h = crypto.createHash('sha256');
+  for (const f of files) h.update(fs.readFileSync(f));
+  h.update(dir); // include layer name so renaming a layer changes the hash
+  return h.digest('hex');
+}
+
 const content = {};
-for (const layer of LAYERS) content[layer] = countFiles(layer);
+const layerVersions = {};
+for (const layer of LAYERS) {
+  content[layer] = countFiles(layer);
+  layerVersions[layer] = layerHash(layer);
+}
+content['root_files'] = ROOT_FILES.filter((f) => fs.existsSync(path.join(root, f))).length;
 
 function parseCount(seg) {
   // accepts "17 files  " | "5" | " 13 files" -> integer
@@ -201,6 +233,22 @@ function writeManifest() {
       changed++;
     }
   }
+  const prevVersions = manifest.layer_versions || {};
+  let versionChanged = 0;
+  for (const layer of LAYERS) {
+    const h = layerVersions[layer];
+    if (prevVersions[layer] !== h) {
+      if (prevVersions[layer] !== undefined) {
+        console.log(
+          `  version ${layer}: ${(prevVersions[layer] || 'absent').slice(0, 8)} -> ${h.slice(0, 8)}`,
+        );
+      }
+      prevVersions[layer] = h;
+      versionChanged++;
+    }
+  }
+  manifest.layer_versions = prevVersions;
+  if (versionChanged > 0) changed += versionChanged;
   fs.writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2) + '\n');
   console.log(`MANIFEST: ${changed} count(s) updated.`);
 }
@@ -227,6 +275,9 @@ if (isCheck) {
   for (const layer of LAYERS) {
     if (manifest.content[layer] !== content[layer]) {
       drift.push(`MANIFEST ${layer}: ${manifest.content[layer]} != ${content[layer]} on disk`);
+    }
+    if (manifest.layer_versions?.[layer] !== layerVersions[layer]) {
+      drift.push(`MANIFEST layer_versions.${layer} drifted (hash mismatch)`);
     }
   }
   const readme = fs.readFileSync(README, 'utf8');
@@ -291,6 +342,69 @@ if (!isCountOnly) {
   }
 }
 
-module.exports = { check: printInventory, main: printInventory };
-
 if (require.main === module) printInventory();
+
+// --------------------------------------------------------------- module exports
+// Exposed for programmatic consumers and TypeScript typings (count.d.ts).
+module.exports = {
+  content,
+  layerVersions,
+  layerHash,
+  LAYERS,
+  ROOT_FILES,
+  IGNORED_FILES,
+  parseCount,
+  readmeRows,
+  usageRows,
+  syncReadme,
+  syncUsage,
+  writeManifest,
+  printInventory,
+  check: () => {
+    // Re-run the --check guard inline for programmatic consumers.
+    const isCheck = true;
+    if (isCheck) {
+      let drift = [];
+      const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
+      const v = pkgVersion();
+      if (v !== null && manifest.version !== v) {
+        drift.push(`MANIFEST version: ${manifest.version} != ${v} in package.json`);
+      }
+      for (const layer of LAYERS) {
+        if (manifest.content[layer] !== content[layer]) {
+          drift.push(`MANIFEST ${layer}: ${manifest.content[layer]} != ${content[layer]} on disk`);
+        }
+      }
+      const readme = fs.readFileSync(README, 'utf8');
+      const rows = readmeRows(readme);
+      for (const layer of LAYERS) {
+        const row = rows.get(layer);
+        if (!row) drift.push(`README missing inventory row for ${layer}/`);
+        else if (row.count !== content[layer]) {
+          drift.push(`README ${layer}: ${row.count} != ${content[layer]} on disk`);
+        }
+      }
+      for (const usageFile of USAGE_FILES) {
+        if (!fs.existsSync(usageFile)) continue;
+        const label = path.basename(usageFile);
+        const usage = fs.readFileSync(usageFile, 'utf8');
+        const urows = usageRows(usage);
+        for (const layer of LAYERS) {
+          const row = urows.get(layer);
+          if (!row) drift.push(`${label} missing inventory row for \`${layer}/\``);
+          else if (row.count !== content[layer]) {
+            drift.push(`${label} \`${layer}/\`: ${row.count} != ${content[layer]} on disk`);
+          }
+        }
+      }
+      if (drift.length) {
+        console.error('README/MANIFEST/USAGE drift detected:\n- ' + drift.join('\n- '));
+        process.exit(1);
+      }
+      console.log('count check: README, MANIFEST, USAGE.md and USAGE.en.md in sync with disk.');
+      process.exit(0);
+    }
+  },
+  pkgVersion,
+  countFiles,
+};

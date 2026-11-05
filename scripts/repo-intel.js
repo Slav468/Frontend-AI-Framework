@@ -108,6 +108,12 @@ function detectFramework(deps) {
       version: versionOf(deps.vite),
       evidence: 'package.json:vite+vue',
     };
+  if (deps.vite && !deps.react && !deps.vue)
+    return {
+      name: 'Vite (vanilla)',
+      version: versionOf(deps.vite),
+      evidence: 'package.json:vite',
+    };
   if (deps.react)
     return { name: 'React', version: versionOf(deps.react), evidence: 'package.json:react' };
   if (deps.vue) return { name: 'Vue', version: versionOf(deps.vue), evidence: 'package.json:vue' };

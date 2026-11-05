@@ -224,6 +224,7 @@ checkTagDrift();
 checkReleaseDrift();
 if (!quick) checkCounts();
 checkArtifacts();
+checkAlwaysOnBudget();
 
 // --- 8. module-inventory sync -------------------------------------------
 // docs/MODULE-AUDIT.md must match the actual scripts/ inventory. Running
@@ -272,6 +273,50 @@ function checkFaifRoutes() {
       ? `missing route target files: ${missing.join(', ')}`
       : 'all faif-cli route targets exist',
   );
+}
+// --- 6b. always-on budget ---------------------------------------------------
+function checkAlwaysOnBudget() {
+  const routingPath = path.join(root, 'config', 'routing-v2.json');
+  if (!fs.existsSync(routingPath))
+    return notes.push('routing-v2.json absent — always-on budget check skipped');
+  const routing = JSON.parse(fs.readFileSync(routingPath, 'utf8'));
+  const alwaysOn = routing.alwaysOn || [];
+  const budget = routing.alwaysOnBudgetTokens || 8000;
+  if (!Array.isArray(alwaysOn) || alwaysOn.length === 0)
+    return notes.push('alwaysOn empty — always-on budget check skipped');
+
+  let totalTokens = 0;
+  let fail = false;
+  const problems = [];
+
+  for (const ref of alwaysOn) {
+    const file = path.join(root, ref + '.md');
+    if (!fs.existsSync(file)) {
+      problems.push(`MISSING always-on file: ${ref}.md`);
+      fail = true;
+      continue;
+    }
+    const tokens = Math.ceil(fs.readFileSync(file, 'utf8').length / 4);
+    totalTokens += tokens;
+  }
+
+  const ratio = totalTokens / budget;
+  const flag = ratio >= 0.8 ? '  WARN' : '';
+  console.log(
+    `  always-on layer: ${totalTokens} tokens / ${budget} budget${flag} (${alwaysOn.length} file(s))`,
+  );
+
+  if (fail) {
+    report('always-on-budget', false, problems.join('; '));
+  } else if (ratio >= 0.8) {
+    report(
+      'always-on-budget',
+      true,
+      `always-on layer uses ${totalTokens} tokens (${Math.round(ratio * 100)}% of budget) — approaching limit`,
+    );
+  } else {
+    report('always-on-budget', true, `always-on layer uses ${totalTokens} / ${budget} tokens`);
+  }
 }
 // --- 6. docs sync (delegates to scripts/docs-sync.js) -----------------
 // Keeps the documented contracts (eval catalog, Node floor, improvement
