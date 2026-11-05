@@ -47,6 +47,7 @@ snapshots are deliberately left as history rather than rewritten.
 | [MEMORY-V2.md](MEMORY-V2.md)                                                                                                      | the memory layer                    |
 | [EXTENSION-API-P9.md](EXTENSION-API-P9.md)                                                                                        | extension points                    |
 | [RUNTIME-OPTIONAL-ENTRYPOINTS.md](RUNTIME-OPTIONAL-ENTRYPOINTS.md)                                                                | optional entry points               |
+| [CONFIG-VERSIONING.md](CONFIG-VERSIONING.md)                                                                                      | config v1/v2 versioning policy      |
 
 ## Platform, agents and release
 
