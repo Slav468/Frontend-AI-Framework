@@ -1,59 +1,56 @@
 # /report-gap
 
-Зафиксировать пробел в фреймворке: случай, когда ни один скилл/правило/workflow не покрыл задачу. Это команда для **честного** самоанализа — не для жалоб на проект, а для
-улучшения базы знаний.
+Record a gap in the framework: a case where no skill/rule/workflow covered the task. This command is for **honest** self-analysis — not for complaining about the project, but for improving the knowledge base.
 
-Целевой лог зависит от окружения:
+Target log depends on environment:
 
-- **в установленном хосте** (спроектированный случай): запись уходит в локальный feedback-store `.faif/feedback/<type>/` и позже экспортируется в фреймворк;
-- **в репозитории FAIF**: классический лог `docs/gaps.md`.
+- **in an installed host** (designed case): record goes to local feedback-store `.faif/feedback/<type>/` and is later exported to the framework;
+- **in FAIF repo**: classic log `docs/gaps.md`.
 
 ## Behavior
 
-1. Спросите себя: задача была выполнена **без** подходящего скилла/правила? Если да — запишите пробел:
+1. Ask yourself: was the task completed **without** a suitable skill/rule/workflow? If yes — record the gap:
 
    ```bash
    npm run report-gap
    ```
 
-   Неинтерактивно (в хосте или в репозитории FAIF):
+   Non-interactive (in host or FAIF repo):
 
    ```bash
-   report-gap --add "<задача>" "<чего не хватало>" "<контекст>" "<ожидание>"
+   report-gap --add "<task>" "<what was missing>" "<context>" "<expectation>"
    ```
 
-   Дополнительные флаги хост-режима: `--type=gap|lesson|incident`, `--component=..`, `--severity=low|medium|high|critical`, `--impact=..`, `--source=..`.
+   Additional host-mode flags: `--type=gap|lesson|incident`, `--component=..`, `--severity=low|medium|high|critical`, `--impact=..`, `--source=..`.
 
-2. Поля записи (JSON-схема хост-сторы): **id** (`GAP-YYYYMMDD-NNN`), **createdAt**, **source**, **project**, **type**, **severity**, **component**, **problem** (задача),
-   **evidence** (чего не хватало + контекст), **impact**, **proposedResolution** (ожидание), **status**.
+2. Record fields (host-store JSON schema): **id** (`GAP-YYYYMMDD-NNN`), **createdAt**, **source**, **project**, **type**, **severity**, **component**, **problem** (the task), **evidence** (what was missing + context), **impact**, **proposedResolution** (expectation), **status**.
 
-3. Если пробел уже зафиксирован — не плодите дубликаты: найдите через `report-gap --list` и закройте `report-gap --resolve <id>`.
+3. If the gap is already recorded — don't create duplicates: find it via `report-gap --list` and close it with `report-gap --resolve <id>`.
 
-4. Периодически просматривайте локальные записи: `report-gap --list`. Открытые записи — кандидаты на новые скиллы/триггеры.
+4. Periodically review local records: `report-gap --list`. Open records are candidates for new skills/triggers.
 
-5. Экспорт в фреймворк (human-in-the-loop: автоматически фреймворк не меняется):
+5. Export to the framework (human-in-the-loop: the framework does not change automatically):
 
    ```bash
    faif feedback export
-   # или: node <adapter>/runtime/scripts/feedback-command.js export
+   # or: node <adapter>/runtime/scripts/feedback-command.js export
    ```
 
-Экспорт идемпотентен по id. Цель (`feedback/inbox/`) берётся из `FAIF_HOME` или из `.faif/config/feedback.json` (записывает установщик). Без настроенной цели — статус
-`DEFERRED`, записи остаются локально, повторный экспорт возможен позже.
+   Export is idempotent by id. Target (`feedback/inbox/`) is taken from `FAIF_HOME` or `.faif/config/feedback.json` (written by installer). Without a configured target — status `DEFERRED`, records stay locally, re-export possible later.
 
 ## Resources
 
-- Хост-стор: `.faif/feedback/{gaps,lessons,incidents}/` (JSON по одной записи на файл)
-- Инбокс фреймворка: `feedback/inbox/` → human review → улучшение
-- Обработка инбокса: `/triage-feedback`
-- Скрипты: `scripts/report-gap.js` (`--add`, `--list`, `--resolve`), `scripts/feedback-store.js`, `scripts/feedback-command.js` (`list`, `triage`, `resolve`, `export`)
-- Режимы: в репозитории FAIF `--add/--list/--resolve` пишут в `docs/gaps.md` (прежнее поведение)
-- Политика: `policies/behavior/verification-before-completion.md`
+- Host store: `.faif/feedback/{gaps,lessons,incidents}/` (one JSON record per file)
+- Framework inbox: `feedback/inbox/` → human review → improvement
+- Inbox processing: `/triage-feedback`
+- Scripts: `scripts/report-gap.js` (`--add`, `--list`, `--resolve`), `scripts/feedback-store.js`, `scripts/feedback-command.js` (`list`, `triage`, `resolve`, `export`)
+- Modes: in FAIF repo `--add/--list/--resolve` write to `docs/gaps.md` (previous behavior)
+- Policy: `policies/behavior/verification-before-completion.md`
 
 ## Done-when
 
-- [ ] Пробел создан: хост — JSON во `.faif/feedback/gaps/` со всеми полями схемы; репо FAIF — секция в `docs/gaps.md`
-- [ ] Дубликаты не созданы: похожие записи сначала просмотрены через `--list`
-- [ ] Запись экспортирована в инбокс фреймворка: `node scripts/feedback-command.js export`
-- [ ] Запись либо `open` (требует улучшения), либо `resolved` (пробел уже закрыт)
-- [ ] Хост: при готовности выполнен `feedback export` (статус `DEFERRED` допустим — это не потеря данных)
+- [ ] Gap created: host — JSON in `.faif/feedback/gaps/` with all schema fields; FAIF repo — section in `docs/gaps.md`
+- [ ] No duplicates created: similar records reviewed first via `--list`
+- [ ] Record exported to framework inbox: `node scripts/feedback-command.js export`
+- [ ] Record is either `open` (requires improvement) or `resolved` (gap already closed)
+- [ ] Host: `feedback export` executed when ready (status `DEFERRED` allowed — this is not data loss)

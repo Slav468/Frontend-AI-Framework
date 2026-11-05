@@ -1,54 +1,43 @@
 # /onboard
 
-Интерактивное интервью для нового проекта: задаёт вопросы о стеке, которые
-автодетектор не может выяснить из кода, и заполняет `context/stack.md` тегами
-`confirmed from: user (<дата>)`, а затем запускает автодетектор для всего, что
-можно доказать кодом.
+Interactive interview for a new project: asks stack questions the autodetector cannot determine from code, and fills `context/stack.md` with `confirmed from: user (<date>)` tags, then runs the autodetector for everything provable from code.
 
 ## When to use
 
-- Новый проект (greenfield или existing) — правильнее `/init-context` для
-  полного контекста; `/onboard` — быстрый путь, когда нужен только стек.
-- Когда в `context/stack.md` остались поля `needs human`, а пользователь на
-  связи и готов ответить на 5-7 вопросов одним заходом.
+- New project (greenfield or existing) — `/init-context` is more appropriate for full context; `/onboard` is the fast path when only the stack is needed.
+- When `context/stack.md` still has `needs human` fields and the user is online and ready to answer 5-7 questions in one batch.
 
 ## Behavior
 
-1. Выполните:
+1. Run:
 
    ```bash
    node <framework>/scripts/onboard.js <project-root>
    ```
 
-   (или из фреймворка: `npm run onboard -- <project-root>`).
+   (or from FAIF: `npm run onboard -- <project-root>`).
 
-2. Скрипт задаёт вопросы по: фреймворку, языку, стилизации, состоянию,
-   тестированию и пакетному менеджеру. Пропущенный ответ (Enter) оставляет
-   поле `needs human`.
-3. Ответы записываются в `context/stack.md` как `confirmed from: user (<дата>)` — только
-   в строки с маркером достоверности; человеческие правки не перезаписываются.
-4. Затем скрипт запускает `detect-context.js --deep` против корня проекта:
-   он дополняет факты, доказуемые кодом (`package.json`, `tsconfig.json`,
-   lockfile, lint-конфиги) и добавляет idempotent-секции в
-   `context/folder-structure.md` и `context/conventions.md`.
-5. Итог печатается — это и есть заполненный `context/stack.md`.
+2. The script asks about: framework, language, styling, state, testing, and package manager. A skipped answer (Enter) leaves the field `needs human`.
+
+3. Answers are written to `context/stack.md` as `confirmed from: user (<date>)` — only to lines with the reliability marker; human edits are not overwritten.
+
+4. The script then runs `detect-context.js --deep` against the project root: it supplements facts provable from code (`package.json`, `tsconfig.json`, lockfile, lint configs) and adds idempotent sections to `context/folder-structure.md` and `context/conventions.md`.
+
+5. The result is printed — this is the filled `context/stack.md`.
 
 ## Rules
 
-- Никогда не выдумывать факты: поле остаётся `needs human`, если пользователь
-  не назвал значение (`policies/context/context-truthfulness.md`).
-- Спрашивать только важное, одним батчем, допрос исключён
-  (`policies/context/clarify-policy.md`).
+- Never invent facts: the field remains `needs human` if the user did not state the value (`policies/context/context-truthfulness.md`).
+- Ask only what matters, in one batch, no interrogation (`policies/context/clarify-policy.md`).
 
 ## Resources
 
-- Скрипт: `scripts/onboard.js`
-- Детектор: `scripts/detect-context.js` (`--deep`)
-- Шаблон: `context/stack.md`
+- Script: `scripts/onboard.js`
+- Detector: `scripts/detect-context.js` (`--deep`)
+- Template: `context/stack.md`
 
 ## Done-when
 
-- [ ] `context/stack.md` создан или обновлён; каждый ответ пользователя помечен
-      `confirmed from: user (<дата>)`
-- [ ] Поля без ответа остались `needs human`, ничего не выдумано
-- [ ] `detect-context.js --deep` отработал, факты из кода дополнены
+- [ ] `context/stack.md` created or updated; each user answer marked `confirmed from: user (<date>)`
+- [ ] Fields without an answer remain `needs human`, nothing invented
+- [ ] `detect-context.js --deep` ran, facts from code supplemented

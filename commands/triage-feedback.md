@@ -1,69 +1,62 @@
 # /triage-feedback
 
-Разобрать входящую обратную связь в `feedback/inbox/`. Это **вторая** половина цикла: `/report-gap` создаёт запись, `/triage-feedback` принимает по ней решение.
+Process incoming feedback in `feedback/inbox/`. This is the **second** half of the cycle: `/report-gap` creates a record, `/triage-feedback` makes a decision on it.
 
-Инбокс наполняют хосты, и он растёт сам. Без ревью он превращается в свалку и перестаёт быть сигналом.
+The inbox is filled by hosts and grows on its own. Without review it turns into a dump and stops being a signal.
 
 ## Behavior
 
-1. Возьми очередь ревью — она уже отсортирована по убыванию severity, внутри severity старые раньше:
+1. Take the review queue — it's already sorted by descending severity, within severity older first:
 
    ```bash
    node scripts/feedback-command.js triage --inbox
    ```
 
-2. Для каждой записи проверь **воспроизводимость**. Запись без проверки — мнение, а не находка. Не воспроизвелась — это не баг, а спор о вкусе: `rejected`.
+2. For each record, check **reproducibility**. A record without verification is an opinion, not a finding. Not reproducible — this is not a bug, it's a matter of taste: `rejected`.
 
-3. Ищи дубликаты **до** начала работы. `triage` сам сопоставляет очередь с архивом: при совпадении `component` и текста `problem` он печатает `already recorded as <id>
-  [<status>]`, а при частичном совпадении — `possibly related`. Точное совпадение — это дубль, спорь не нужен; частичное — повод посмотреть глазами. Найден дубль —
-   `duplicate` со ссылкой на исходный id.
+3. Look for duplicates **before** starting work. `triage` matches the queue against the archive: on matching `component` and `problem` text it prints `already recorded as <id> [<status>]`, and on partial match — `possibly related`. Exact match is a duplicate, no dispute needed; partial match — reason to look with your own eyes. Found a duplicate — `duplicate` with a link to the original id.
 
-4. Выбери ровно один исход:
+4. Choose exactly one outcome:
 
-   | Статус      | Когда                                                                  |
-   | ----------- | ---------------------------------------------------------------------- |
-   | `resolved`  | находка верна **и** исправление сделано в этом же проходе              |
-   | `deferred`  | верна, но не в этом проходе — принята в работу позже                   |
-   | `duplicate` | совпадает с существующей записью; укажи её id                          |
-   | `rejected`  | не воспроизвелась, или это сознательное проектное решение, а не пробел |
+   | Status     | When                                                                  |
+   | ---------- | ----------------------------------------------------------------------|
+   | `resolved` | finding is valid **and** the fix was made in this same pass           |
+   | `deferred` | valid, but not in this pass — accepted for later work                 |
+   | `duplicate`| matches an existing record; state its id                              |
+   | `rejected` | not reproducible, or a deliberate project decision, not a gap         |
 
    ```bash
    node scripts/feedback-command.js resolve <id> --inbox --status=resolved \
-     --note="добавлено требование фолбэка к var()" \
+     --note="added fallback requirement to var()" \
      --file=standards/ui/ui.md
 
-   # дубль обязан называть оригинал
+   # a duplicate must name the original
    node scripts/feedback-command.js resolve <id> --inbox --status=duplicate \
-     --note="тот же пробел" --duplicate-of=<первичный-id>
+     --note="same gap" --duplicate-of=<primary-id>
    ```
 
-   `--file` записывается в `resolvedBy.files` — это машиночитаемая ссылка «пробел закрыт правкой вот этого файла», ради которой существует архив. Если файл упомянут в
-   `--note`, ссылка достроится автоматически, но явный `--file` надёжнее.
+   `--file` is written to `resolvedBy.files` — a machine-readable link "gap closed by editing this file", which is why the archive exists. If the file is mentioned in `--note`, the link is built automatically, but explicit `--file` is more reliable.
 
-5. Закрытая запись **переезжает** из `feedback/inbox/` в `feedback/archive/` — очередь остаётся только из `open`. Запись не удаляется: архив в git, он и не даёт закрытой
-   находке вернуться как новой.
+5. A closed record **moves** from `feedback/inbox/` to `feedback/archive/` — the queue remains only `open`. The record is not deleted: the archive is in git, and it does not let a closed finding come back as new.
 
-6. **Закрытие — последний шаг, не первый.** Нельзя поставить `resolved` раньше, чем изменение действительно сделано: статус без факта правки делает очередь бессмысленной.
-   Для `rejected`, `duplicate` и `deferred` `--note` обязателен — команда откажется без него, потому что молчаливое решение ничем не отличается от забытой записи.
+6. **Closing is the last step, not the first.** Do not set `resolved` before the change is actually made: status without a fact of editing makes the queue meaningless. For `rejected`, `duplicate`, and `deferred` `--note` is mandatory — the command refuses without it, because a silent decision is no different from a forgotten record.
 
-7. Изменение, на котором основана находка, должно быть **проверяемым**: правка правила или кода плюс тест, который до неё падал. Находка без проверяемого артефакта —
-   мнение.
+7. The change on which the finding is based must be **verifiable**: a rule or code change plus a test that failed before it. A finding without a verifiable artifact is an opinion.
 
 ## Resources
 
-- Очередь: `feedback/inbox/` (плоско, по одному JSON на запись, в git) — только `open`
-- Архив: `feedback/archive/` — закрытые записи, в git, источник дедупликации
-- Скрипты: `scripts/feedback-command.js` (`triage --inbox`, `resolve <id> --inbox`, `list`, `export`), `scripts/feedback-store.js` (`listInbox`, `archiveOf`,
-  `findSimilar`, `resolveEntry`, `TERMINAL_STATUSES`)
-- Создание записи: `/report-gap`
-- Политика: `policies/behavior/verification-before-completion.md`
-- Статусы: `open` → `resolved` | `rejected` | `duplicate` | `deferred`; при закрытии пишутся `resolution`, `resolvedAt` и `resolvedBy` (`files`, `duplicateOf`)
+- Queue: `feedback/inbox/` (flat, one JSON per record, in git) — only `open`
+- Archive: `feedback/archive/` — closed records, in git, deduplication source
+- Scripts: `scripts/feedback-command.js` (`triage --inbox`, `resolve <id> --inbox`, `list`, `export`), `scripts/feedback-store.js` (`listInbox`, `archiveOf`, `findSimilar`, `resolveEntry`, `TERMINAL_STATUSES`)
+- Record creation: `/report-gap`
+- Policy: `policies/behavior/verification-before-completion.md`
+- Statuses: `open` → `resolved` | `rejected` | `duplicate` | `deferred`; on closing, `resolution`, `resolvedAt`, and `resolvedBy` (`files`, `duplicateOf`) are written
 
 ## Done-when
 
-- [ ] Очередь разобрана: `triage --inbox` показывает `open: 0` либо обоснованный остаток
-- [ ] Для каждой закрытой записи проставлен статус **и** `--note`
-- [ ] Для каждой `resolved` указан изменённый файл (`--file`), а не только проза в `--note`
-- [ ] Дубликаты помечены `duplicate` со ссылкой на первичную запись (`--duplicate-of`)
-- [ ] Каждая `resolved` подкреплена изменением в репозитории, а не только заметкой
-- [ ] Нет записей, молча переведённых в терминальный статус без следа
+- [ ] Queue processed: `triage --inbox` shows `open: 0` or a justified remainder
+- [ ] For each closed record, status **and** `--note` are set
+- [ ] For each `resolved`, the changed file (`--file`) is indicated, not just prose in `--note`
+- [ ] Duplicates marked `duplicate` with a link to the primary record (`--duplicate-of`)
+- [ ] Each `resolved` is backed by a repository change, not just a note
+- [ ] No records silently moved to terminal status without a trace
