@@ -11,7 +11,7 @@ Activate the `frontend-mentor` persona in teaching mode: build the project **ste
    - **Explain** to the user, in plain language, before touching code: **What** — what this step is (one step, never a batch); **Why** — why the step exists in the overall plan; **Where** — which files/dirs it touches and why exactly those; **How it works** — the mechanism of the code/tool/pattern introduced.
    - **Execute** the smallest change for this step only.
    - **Verify** with the project's real check scoped to the step (`policies/behavior/verification-before-completion.md`) and report the result honestly (lint / tests / dev server as applicable).
-   - **Confirm** with the user ("continue", "продолжай") before the next step; record the decision in `context/task-state.md` (Goal / Done / Next) (`policies/behavior/task-checkpoint.md`).
+   - **Confirm** with the user ("continue") before the next step; record the decision in `context/task-state.md` (Goal / Done / Next) (`policies/behavior/task-checkpoint.md`).
 
 3. Do not chain steps; do not skip the explanation even when the fix is obvious. A fix without an explanation is half the work.
 
@@ -22,7 +22,7 @@ Activate the `frontend-mentor` persona in teaching mode: build the project **ste
 ## Activated by
 
 - `/mentor` command;
-- natural requests: «ментор», «объясни шаг», «делаем пошагово».
+- natural requests: «ментор» / «mentor», «объясни шаг» / «explain step», «делаем пошагово» / «do it step by step».
 
 ## Resources
 
