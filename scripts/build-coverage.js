@@ -326,3 +326,5 @@ if (process.argv.includes('--open')) {
 }
 
 process.exit(0);
+
+module.exports = { buildCoverage, default: buildCoverage };

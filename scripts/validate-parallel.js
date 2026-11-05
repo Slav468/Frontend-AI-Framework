@@ -213,3 +213,5 @@ console.log(
 
   if (isCheck) process.exit(allPassed ? 0 : 1);
 })();
+
+module.exports = { VALIDATORS };
