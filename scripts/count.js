@@ -299,3 +299,66 @@ if (!isCountOnly) {
 }
 
 printInventory();
+
+// --------------------------------------------------------------- module exports
+// Exposed for programmatic consumers and TypeScript typings (count.d.ts).
+module.exports = {
+  content,
+  LAYERS,
+  ROOT_FILES,
+  IGNORED_FILES,
+  parseCount,
+  readmeRows,
+  usageRows,
+  syncReadme,
+  syncUsage,
+  writeManifest,
+  printInventory,
+  check: () => {
+    // Re-run the --check guard inline for programmatic consumers.
+    const isCheck = true;
+    if (isCheck) {
+      let drift = [];
+      const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
+      const v = pkgVersion();
+      if (v !== null && manifest.version !== v) {
+        drift.push(`MANIFEST version: ${manifest.version} != ${v} in package.json`);
+      }
+      for (const layer of LAYERS) {
+        if (manifest.content[layer] !== content[layer]) {
+          drift.push(`MANIFEST ${layer}: ${manifest.content[layer]} != ${content[layer]} on disk`);
+        }
+      }
+      const readme = fs.readFileSync(README, 'utf8');
+      const rows = readmeRows(readme);
+      for (const layer of LAYERS) {
+        const row = rows.get(layer);
+        if (!row) drift.push(`README missing inventory row for ${layer}/`);
+        else if (row.count !== content[layer]) {
+          drift.push(`README ${layer}: ${row.count} != ${content[layer]} on disk`);
+        }
+      }
+      for (const usageFile of USAGE_FILES) {
+        if (!fs.existsSync(usageFile)) continue;
+        const label = path.basename(usageFile);
+        const usage = fs.readFileSync(usageFile, 'utf8');
+        const urows = usageRows(usage);
+        for (const layer of LAYERS) {
+          const row = urows.get(layer);
+          if (!row) drift.push(`${label} missing inventory row for \`${layer}/\``);
+          else if (row.count !== content[layer]) {
+            drift.push(`${label} \`${layer}/\`: ${row.count} != ${content[layer]} on disk`);
+          }
+        }
+      }
+      if (drift.length) {
+        console.error('README/MANIFEST/USAGE drift detected:\n- ' + drift.join('\n- '));
+        process.exit(1);
+      }
+      console.log('count check: README, MANIFEST, USAGE.md and USAGE.en.md in sync with disk.');
+      process.exit(0);
+    }
+  },
+  pkgVersion,
+  countFiles,
+};
