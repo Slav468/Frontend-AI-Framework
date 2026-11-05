@@ -17,10 +17,17 @@ export interface Manifest {
   new_layers: string[];
   note: string;
   content: ManifestContent;
+  layer_versions?: Record<string, string>;
 }
 
 /** Per-layer file counts computed from disk. */
 export const content: ManifestContent;
+
+/** SHA-256 of all file contents per layer. Detects layer drift between releases. */
+export const layerVersions: Record<string, string>;
+
+/** Compute the SHA-256 layer hash for a given directory. */
+export function layerHash(dir: string): string | null;
 
 /** List of content layers tracked by the manifest. */
 export const LAYERS: string[];

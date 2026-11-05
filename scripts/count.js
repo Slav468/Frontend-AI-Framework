@@ -8,6 +8,7 @@
 //
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const root = path.resolve(__dirname, '..');
 const README = path.join(root, 'README.md');
@@ -64,8 +65,34 @@ function countFiles(dir) {
   return n;
 }
 
+// SHA-256 of all file contents in a layer directory, concatenated in sorted
+// order. Changes whenever any file in the layer is added, removed, or modified.
+// Used for layer versioning so consumers can detect which layer drifted.
+function layerHash(dir) {
+  const dirPath = path.join(root, dir);
+  if (!fs.existsSync(dirPath)) return null;
+  const files = [];
+  (function walk(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (e.isDirectory() && (e.name === 'node_modules' || e.name === '.git')) continue;
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (!IGNORED_FILES.has(e.name)) files.push(p);
+    }
+  })(dirPath);
+  files.sort();
+  const h = crypto.createHash('sha256');
+  for (const f of files) h.update(fs.readFileSync(f));
+  h.update(dir); // include layer name so renaming a layer changes the hash
+  return h.digest('hex');
+}
+
 const content = {};
-for (const layer of LAYERS) content[layer] = countFiles(layer);
+const layerVersions = {};
+for (const layer of LAYERS) {
+  content[layer] = countFiles(layer);
+  layerVersions[layer] = layerHash(layer);
+}
 content['root_files'] = ROOT_FILES.filter((f) => fs.existsSync(path.join(root, f))).length;
 
 function parseCount(seg) {
@@ -206,6 +233,22 @@ function writeManifest() {
       changed++;
     }
   }
+  const prevVersions = manifest.layer_versions || {};
+  let versionChanged = 0;
+  for (const layer of LAYERS) {
+    const h = layerVersions[layer];
+    if (prevVersions[layer] !== h) {
+      if (prevVersions[layer] !== undefined) {
+        console.log(
+          `  version ${layer}: ${(prevVersions[layer] || 'absent').slice(0, 8)} -> ${h.slice(0, 8)}`,
+        );
+      }
+      prevVersions[layer] = h;
+      versionChanged++;
+    }
+  }
+  manifest.layer_versions = prevVersions;
+  if (versionChanged > 0) changed += versionChanged;
   fs.writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2) + '\n');
   console.log(`MANIFEST: ${changed} count(s) updated.`);
 }
@@ -232,6 +275,9 @@ if (isCheck) {
   for (const layer of LAYERS) {
     if (manifest.content[layer] !== content[layer]) {
       drift.push(`MANIFEST ${layer}: ${manifest.content[layer]} != ${content[layer]} on disk`);
+    }
+    if (manifest.layer_versions?.[layer] !== layerVersions[layer]) {
+      drift.push(`MANIFEST layer_versions.${layer} drifted (hash mismatch)`);
     }
   }
   const readme = fs.readFileSync(README, 'utf8');
@@ -302,6 +348,8 @@ printInventory();
 // Exposed for programmatic consumers and TypeScript typings (count.d.ts).
 module.exports = {
   content,
+  layerVersions,
+  layerHash,
   LAYERS,
   ROOT_FILES,
   IGNORED_FILES,
