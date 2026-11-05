@@ -113,7 +113,10 @@ function computeCacheKey() {
     // Not a git repo or git unavailable: fall back to full hash
     try {
       const { execSync } = require('child_process');
-      const all = execSync('find . -type f -not -path "./node_modules/*" -not -path "./.git/*"', { cwd: root, encoding: 'utf8' })
+      const all = execSync('find . -type f -not -path "./node_modules/*" -not -path "./.git/*"', {
+        cwd: root,
+        encoding: 'utf8',
+      })
         .trim()
         .split('\n')
         .filter(Boolean)
@@ -142,12 +145,8 @@ function saveCache(cacheKey, results) {
   try {
     fs.writeFileSync(
       CACHE_FILE,
-      JSON.stringify(
-        { cacheKey, results, timestamp: Date.now() },
-        null,
-        2
-      ),
-      'utf8'
+      JSON.stringify({ cacheKey, results, timestamp: Date.now() }, null, 2),
+      'utf8',
     );
   } catch {}
 }
