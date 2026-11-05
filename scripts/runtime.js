@@ -209,7 +209,173 @@ function describeFramework(root) {
   };
 }
 
-function renderHandoff(runtime) {
+function evidenceHandoffLines(runtime) {
+  const active = [];
+  const idle = [];
+
+  const isNeutralStatus = (status) => {
+    return status === 'UNKNOWN' || status === 'ADVISORY_ONLY' || status === 'PASS';
+  };
+
+  const isZero = (val) => val === 0 || val === '0';
+
+  // 1. Evidence quality
+  const eqLevel = runtime.evidenceQuality?.level || 'UNKNOWN';
+  const eqScore = runtime.evidenceQuality?.score ?? 'n/a';
+  const eqScoreZero = (eqScore === 0 || eqScore === '0');
+  if (isNeutralStatus(eqLevel) && eqScoreZero) {
+    idle.push(`Evidence quality: ${eqLevel} (${eqScore})`);
+  } else {
+    active.push(`Evidence quality: ${eqLevel} (${eqScore})`);
+  }
+
+  // 2. Learned validation policies
+  const lvPolicies = runtime.validationPolicy?.policies || 0;
+  if (isZero(lvPolicies)) {
+    idle.push(`Learned validation policies: ${lvPolicies}`);
+  } else {
+    active.push(`Learned validation policies: ${lvPolicies}`);
+  }
+
+  // 3. Regression test candidates
+  const rtcCandidates = runtime.testSynthesis?.candidates || 0;
+  if (isZero(rtcCandidates)) {
+    idle.push(`Regression test candidates: ${rtcCandidates}`);
+  } else {
+    active.push(`Regression test candidates: ${rtcCandidates}`);
+  }
+
+  // 4. Validation portfolio - always active
+  const vpSelected = runtime.portfolio?.selected || [];
+  active.push(`Validation portfolio: ${vpSelected.join(', ') || 'standard'}`);
+
+  // 5. Test effectiveness
+  const teEffective = runtime.testEffectiveness?.effective ?? 0;
+  const teObserved = runtime.testEffectiveness?.testsObserved ?? 0;
+  if (isZero(teEffective) && isZero(teObserved)) {
+    idle.push(`Test effectiveness: ${teEffective} effective / ${teObserved} observed`);
+  } else {
+    active.push(`Test effectiveness: ${teEffective} effective / ${teObserved} observed`);
+  }
+
+  // 6. Causal evidence graph
+  const ceNodes = runtime.causal?.nodes ?? 0;
+  const ceEdges = runtime.causal?.edges ?? 0;
+  if (isZero(ceEdges)) {
+    idle.push(`Causal evidence graph: ${ceNodes} nodes / ${ceEdges} edges`);
+  } else {
+    active.push(`Causal evidence graph: ${ceNodes} nodes / ${ceEdges} edges`);
+  }
+
+  // 7. Evidence provenance
+  const epRecords = runtime.provenance?.records ?? 0;
+  if (isZero(epRecords)) {
+    idle.push(`Evidence provenance: ${epRecords} records`);
+  } else {
+    active.push(`Evidence provenance: ${epRecords} records`);
+  }
+
+  // 8. Counterfactual experiments
+  const cfTotal = runtime.counterfactual?.summary?.total ?? 0;
+  const cfMatched = runtime.counterfactual?.summary?.matched ?? 0;
+  if (isZero(cfTotal) && isZero(cfMatched)) {
+    idle.push(`Counterfactual experiments: ${cfTotal} (${cfMatched} matched)`);
+  } else {
+    active.push(`Counterfactual experiments: ${cfTotal} (${cfMatched} matched)`);
+  }
+
+  // 9. Experiment designs
+  const edDesigns = runtime.experimentDesign?.summary?.designs ?? 0;
+  if (isZero(edDesigns)) {
+    idle.push(`Experiment designs: ${edDesigns}`);
+  } else {
+    active.push(`Experiment designs: ${edDesigns}`);
+  }
+
+  // 10. Experiment execution evidence
+  const eeRecords = runtime.experimentExecution?.records ?? 0;
+  const eeExperiments = runtime.experimentExecution?.experiments ?? 0;
+  if (isZero(eeRecords) && isZero(eeExperiments)) {
+    idle.push(`Experiment execution evidence: ${eeRecords} records / ${eeExperiments} experiments`);
+  } else {
+    active.push(`Experiment execution evidence: ${eeRecords} records / ${eeExperiments} experiments`);
+  }
+
+  // 11. Statistical outcomes
+  const soObservations = runtime.statisticalOutcome?.summary?.observations ?? 0;
+  const soSufficient = runtime.statisticalOutcome?.summary?.sufficientExperiments ?? 0;
+  if (isZero(soObservations) && isZero(soSufficient)) {
+    idle.push(`Statistical outcomes: ${soObservations} observations / ${soSufficient} sufficient experiments`);
+  } else {
+    active.push(`Statistical outcomes: ${soObservations} observations / ${soSufficient} sufficient experiments`);
+  }
+
+  // 12. Provenance reconciliation
+  const prStatus = runtime.provenanceReconciliation?.status || 'UNKNOWN';
+  const prUnresolved = runtime.provenanceReconciliation?.summary?.unresolved ?? 0;
+  if (isNeutralStatus(prStatus) && isZero(prUnresolved)) {
+    idle.push(`Provenance reconciliation: ${prStatus} (${prUnresolved} unresolved)`);
+  } else {
+    active.push(`Provenance reconciliation: ${prStatus} (${prUnresolved} unresolved)`);
+  }
+
+  // 13. Experiment reproducibility
+  const erReproducible = runtime.experimentReproducibility?.summary?.reproducibleGroups ?? 0;
+  const erGroups = runtime.experimentReproducibility?.summary?.groups ?? 0;
+  if (isZero(erReproducible) && isZero(erGroups)) {
+    idle.push(`Experiment reproducibility: ${erReproducible}/${erGroups} groups reproducible`);
+  } else {
+    active.push(`Experiment reproducibility: ${erReproducible}/${erGroups} groups reproducible`);
+  }
+
+  // 14. Evidence quality gates
+  const eqgStatus = runtime.evidenceQualityGates?.status || 'UNKNOWN';
+  const eqgPromotion = runtime.evidenceQualityGates?.promotion || 'ADVISORY_ONLY';
+  if (isNeutralStatus(eqgStatus)) {
+    idle.push(`Evidence quality gates: ${eqgStatus} (${eqgPromotion})`);
+  } else {
+    active.push(`Evidence quality gates: ${eqgStatus} (${eqgPromotion})`);
+  }
+
+  // 15. Replication queue
+  const rqEligible = runtime.replicationQueue?.summary?.eligible ?? 0;
+  const rqBlocked = runtime.replicationQueue?.summary?.blocked ?? 0;
+  if (isZero(rqEligible) && isZero(rqBlocked)) {
+    idle.push(`Replication queue: ${rqEligible} eligible / ${rqBlocked} blocked`);
+  } else {
+    active.push(`Replication queue: ${rqEligible} eligible / ${rqBlocked} blocked`);
+  }
+
+  // 16. Evidence retention
+  const erArchiveRecommended = runtime.evidenceRetention?.summary?.archiveRecommended ?? 0;
+  if (isZero(erArchiveRecommended)) {
+    idle.push(`Evidence retention: ${erArchiveRecommended} archive recommendations`);
+  } else {
+    active.push(`Evidence retention: ${erArchiveRecommended} archive recommendations`);
+  }
+
+  // 17. Worker results
+  const wrMatched = runtime.workerResultReconciliation?.matched?.length ?? 0;
+  if (isZero(wrMatched)) {
+    idle.push(`Worker results: ${wrMatched} reconciled`);
+  } else {
+    active.push(`Worker results: ${wrMatched} reconciled`);
+  }
+
+  // 18. Archive integrity
+  const aiStatus = runtime.archiveIntegrity?.status || 'UNKNOWN';
+  const aiCheckedEntries = runtime.archiveIntegrity?.summary?.checkedEntries ?? 0;
+  if (isNeutralStatus(aiStatus) && isZero(aiCheckedEntries)) {
+    idle.push(`Archive integrity: ${aiStatus} (${aiCheckedEntries} checked)`);
+  } else {
+    active.push(`Archive integrity: ${aiStatus} (${aiCheckedEntries} checked)`);
+  }
+
+  return { active, idle };
+}
+
+function renderHandoff(runtime) {  const { active: evidenceLines, idle: evidenceIdleLines } = evidenceHandoffLines(runtime);
+
   return [
     'FAIF RUNTIME HANDOFF',
     `Task: ${runtime.task}`,
@@ -236,25 +402,8 @@ function renderHandoff(runtime) {
     `Targeted regression profiles: ${(runtime.regression?.targetedProfiles || []).join(', ') || 'none'}`,
     `Decision conflicts: ${runtime.regression?.conflicts || 0}`,
     `Adaptive validation: ${(runtime.regression?.adaptiveRecommended || []).join(', ') || 'none'}`,
-    `Evidence quality: ${runtime.evidenceQuality?.level || 'UNKNOWN'} (${runtime.evidenceQuality?.score ?? 'n/a'})`,
-    `Learned validation policies: ${runtime.validationPolicy?.policies || 0}`,
-    `Regression test candidates: ${runtime.testSynthesis?.candidates || 0}`,
-    `Validation portfolio: ${(runtime.portfolio?.selected || []).join(', ') || 'standard'}`,
-    `Test effectiveness: ${runtime.testEffectiveness?.effective ?? 0} effective / ${runtime.testEffectiveness?.testsObserved ?? 0} observed`,
-    `Causal evidence graph: ${runtime.causal?.nodes ?? 0} nodes / ${runtime.causal?.edges ?? 0} edges`,
-    `Evidence provenance: ${runtime.provenance?.records ?? 0} records`,
-    `Counterfactual experiments: ${runtime.counterfactual?.summary?.total ?? 0} (${runtime.counterfactual?.summary?.matched ?? 0} matched)`,
-    `Experiment designs: ${runtime.experimentDesign?.summary?.designs ?? 0}`,
-    `Experiment execution evidence: ${runtime.experimentExecution?.records ?? 0} records / ${runtime.experimentExecution?.experiments ?? 0} experiments`,
-    `Statistical outcomes: ${runtime.statisticalOutcome?.summary?.observations ?? 0} observations / ${runtime.statisticalOutcome?.summary?.sufficientExperiments ?? 0} sufficient experiments`,
-    `Provenance reconciliation: ${runtime.provenanceReconciliation?.status || 'UNKNOWN'} (${runtime.provenanceReconciliation?.summary?.unresolved ?? 0} unresolved)`,
-    `Experiment reproducibility: ${runtime.experimentReproducibility?.summary?.reproducibleGroups ?? 0}/${runtime.experimentReproducibility?.summary?.groups ?? 0} groups reproducible`,
-    `Evidence quality gates: ${runtime.evidenceQualityGates?.status || 'UNKNOWN'} (${runtime.evidenceQualityGates?.promotion || 'ADVISORY_ONLY'})`,
-    `Replication queue: ${runtime.replicationQueue?.summary?.eligible ?? 0} eligible / ${runtime.replicationQueue?.summary?.blocked ?? 0} blocked`,
-    `Evidence retention: ${runtime.evidenceRetention?.summary?.archiveRecommended ?? 0} archive recommendations`,
-    `Worker results: ${runtime.workerResultReconciliation?.matched?.length ?? 0} reconciled`,
-    `Archive integrity: ${runtime.archiveIntegrity?.status || 'UNKNOWN'} (${runtime.archiveIntegrity?.summary?.checkedEntries ?? 0} checked)`,
-    `Conventions: ${(runtime.context?.repository?.conventionMiner?.conventions || []).map((c) => `${c.kind}=${c.value}`).join('; ') || 'none'}`,
+    ...evidenceLines,
+    ...(evidenceIdleLines.length > 0 ? ['Evidence layers: no data yet (' + evidenceIdleLines.length + ' idle; see .faif/runtime-state.json)'] : []),    `Conventions: ${(runtime.context?.repository?.conventionMiner?.conventions || []).map((c) => `${c.kind}=${c.value}`).join('; ') || 'none'}`,
     `Dependency compatibility: ${(runtime.context?.repository?.dependencyIntelligence?.compatibility || []).map((c) => `${c.rule}:${c.status}`).join('; ') || 'none'}`,
     `Review checks: ${(runtime.constraints?.review?.checks || []).join(', ') || 'standard'}`,
     '',
