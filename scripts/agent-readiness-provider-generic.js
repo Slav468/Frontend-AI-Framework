@@ -58,7 +58,7 @@ function warn(id, code, message, source, detail) {
 function projectExists(project) {
   try {
     return fs.existsSync(project) && fs.statSync(project).isDirectory();
-  } catch (error) {
+  } catch (_error) {
     return false;
   }
 }

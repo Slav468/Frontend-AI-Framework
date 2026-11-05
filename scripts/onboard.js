@@ -158,7 +158,7 @@ async function run() {
                 ']: ',
             )
           ).trim();
-        } catch (err) {
+        } catch (_err) {
           // stdin closed (EOF) — stop the interview gracefully.
           skipped += QUESTIONS.length - QUESTIONS.indexOf(q);
           break;

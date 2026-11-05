@@ -26,7 +26,7 @@ function loadAgentSkillsConfig(projectRoot) {
     if (!fs.existsSync(configPath)) continue;
     try {
       return JSON.parse(fs.readFileSync(configPath, 'utf8'));
-    } catch (e) {
+    } catch (_e) {
       // Invalid file: fall through to the next candidate / default.
     }
   }
@@ -38,7 +38,7 @@ function loadAgentSkillsConfig(projectRoot) {
 // Skill names are canonical cat/name (matching route-task.skillGroups).
 // hostBuiltins + profile.host are host-agent skills (not repo files), always
 // present in the host, so they are unioned in unconditionally.
-function resolveSkills(skillsConfig, task, profile = 'react-agent', taskType = 'create') {
+function resolveSkills(skillsConfig, _task, profile = 'react-agent', _taskType = 'create') {
   const core = skillsConfig.core || [];
   const profileNames = skillsConfig.compose?.[profile] || [];
   const profiles = skillsConfig.profiles || {};

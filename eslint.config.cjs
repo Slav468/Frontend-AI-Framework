@@ -68,7 +68,15 @@ module.exports = [
       'no-undef': 'warn',
       // Report unused vars, including args used after first definition and
       // caught errors that are referenced.
-      'no-unused-vars': ['warn', { args: 'after-used', caughtErrors: 'all' }],
+      'no-unused-vars': [
+        'warn',
+        {
+          args: 'after-used',
+          argsIgnorePattern: '^_',
+          caughtErrors: 'all',
+          caughtErrorsIgnorePattern: '^_',
+        },
+      ],
       // `no-console` stays off: everything under scripts/ is a CLI that prints.
     },
   },

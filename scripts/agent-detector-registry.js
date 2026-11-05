@@ -47,7 +47,7 @@ function adapterHints(descriptor) {
     const hints =
       adapter.detection && typeof adapter.detection === 'object' ? adapter.detection : {};
     return { ...hints, adapterId };
-  } catch (error) {
+  } catch (_error) {
     return { adapterId };
   }
 }

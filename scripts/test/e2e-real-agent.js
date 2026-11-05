@@ -37,7 +37,9 @@ function readInstallationManifest() {
   if (fs.existsSync(manifestPath)) {
     try {
       return JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-    } catch (_) {}
+    } catch (_err) {
+      // could not parse - return default
+    }
   }
   return { agents: {} };
 }
@@ -50,7 +52,7 @@ function resolveAdapterRoot(adapter) {
       try {
         const cfg = JSON.parse(fs.readFileSync(agentConfigPath, 'utf8'));
         if (cfg.agentSettings?.nativeConfigDir) return cfg.agentSettings.nativeConfigDir;
-      } catch (_) {}
+      } catch (_err) {}
     }
     return `.${adapter}`;
   }
@@ -68,7 +70,7 @@ function getInstalledRuntimeDir(root, fallbackAdapter) {
     try {
       const loc = JSON.parse(fs.readFileSync(locFile, 'utf8'));
       if (loc && loc.hostRuntimeDir) return path.join(root, loc.hostRuntimeDir);
-    } catch (_) {}
+    } catch (_err) {}
   }
   const defaultRoot = resolveAdapterRoot(fallbackAdapter);
   const candidates = [

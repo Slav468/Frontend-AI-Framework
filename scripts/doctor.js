@@ -268,7 +268,7 @@ function main() {
       const parsed = JSON.parse(fs.readFileSync(hostPkg, 'utf8'));
       npmNote =
         parsed.scripts && parsed.scripts['report-gap'] ? 'npm script OK' : 'npm script absent';
-    } catch (err) {
+    } catch (_err) {
       npmNote = 'npm script unreadable';
     }
   }
@@ -342,7 +342,7 @@ function main() {
             ' — review: node scripts/feedback-command.js triage --inbox',
         );
       }
-    } catch (err) {
+    } catch (_err) {
       // A missing or unreadable store is not a reason to fail the install check.
     }
   }

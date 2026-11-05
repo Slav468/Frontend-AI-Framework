@@ -70,7 +70,7 @@ function contentItems(include) {
   return items;
 }
 
-function calculateMetrics({ task, include, reasons = [], repository = {}, budget = {} }) {
+function calculateMetrics({ task, include, reasons = [], _repository = {}, budget = {} }) {
   const items = contentItems(include);
   const taskTokens = new Set(extractTaskTerms(task));
   const taskSignalRefs = new Set(

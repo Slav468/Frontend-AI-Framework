@@ -98,7 +98,7 @@ function resolveWindowsExecutable(file, deps) {
         executableProbe: deps.executableProbe,
       }) || file
     );
-  } catch (error) {
+  } catch (_error) {
     // Resolution must never turn into a new failure mode: if the lookup cannot run,
     // the original name is handed back and the spawn reports its usual ENOENT.
     return file;

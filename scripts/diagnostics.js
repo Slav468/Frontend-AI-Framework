@@ -12,7 +12,7 @@ function item(code, severity, message, details = {}, remediation = []) {
 function exists(p) {
   return fs.existsSync(p);
 }
-function diagnose(project = process.cwd(), opts = {}) {
+function diagnose(project = process.cwd(), _opts = {}) {
   project = path.resolve(project);
   const faif = path.join(project, '.faif');
   const out = [];

@@ -237,7 +237,7 @@ function childProcessScripts(source) {
 function readSource(file) {
   try {
     return fs.readFileSync(file, 'utf8');
-  } catch (err) {
+  } catch (_err) {
     return null;
   }
 }

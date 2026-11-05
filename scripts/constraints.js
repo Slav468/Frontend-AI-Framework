@@ -82,7 +82,7 @@ function dependencyConstraint(c) {
     };
   return null;
 }
-function buildImplementationRules({ repo, task, files, risk, impact }) {
+function buildImplementationRules({ repo, _task, files, risk, impact }) {
   const out = [];
   for (const c of repo.conventionMiner?.conventions || []) {
     const x = conventionConstraint(c);

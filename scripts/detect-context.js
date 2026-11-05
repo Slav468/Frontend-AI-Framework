@@ -234,7 +234,7 @@ function syncStackMd(detected) {
   return changed;
 }
 
-function syncDependenciesMd(pkg) {
+function syncDependenciesMd(_pkg) {
   const depFile = path.join(contextDir, 'dependencies.md');
   if (!fs.existsSync(depFile)) {
     console.log('No context/dependencies.md found. Skipping.');

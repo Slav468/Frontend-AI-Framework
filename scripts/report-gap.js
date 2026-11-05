@@ -37,7 +37,7 @@ function hostMode() {
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
     return pkg.name !== 'frontend-ai-framework';
-  } catch (err) {
+  } catch (_err) {
     return true;
   }
 }

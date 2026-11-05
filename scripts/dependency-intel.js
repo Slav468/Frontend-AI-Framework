@@ -17,7 +17,7 @@ function readBaseline() {
     if (!fs.existsSync(candidate)) continue;
     try {
       return JSON.parse(fs.readFileSync(candidate, 'utf8'));
-    } catch (err) {
+    } catch (_err) {
       /* unreadable baseline -> fallback */
     }
   }

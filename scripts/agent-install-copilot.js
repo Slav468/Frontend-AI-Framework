@@ -167,7 +167,7 @@ function readArtifact(level, artifact, options = {}) {
         content = fs.readFileSync(file, 'utf8');
       }
     }
-  } catch (error) {
+  } catch (_error) {
     readable = false;
   }
   return {
@@ -252,7 +252,7 @@ function readStamp(level, options = {}) {
   try {
     if (!fs.existsSync(file)) return null;
     return JSON.parse(fs.readFileSync(file, 'utf8'));
-  } catch (error) {
+  } catch (_error) {
     return null;
   }
 }
@@ -266,7 +266,7 @@ function listSources(frameworkRoot, layerNames) {
       let entries = [];
       try {
         entries = fs.readdirSync(current, { withFileTypes: true });
-      } catch (error) {
+      } catch (_error) {
         return;
       }
       for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
@@ -280,7 +280,7 @@ function listSources(frameworkRoot, layerNames) {
   return files;
 }
 
-function renderInstructions({ title, intro, sources, frameworkRoot, applyTo }) {
+function renderInstructions({ title, intro, sources, _frameworkRoot, applyTo }) {
   const lines = [
     '---',
     `name: ${title}`,
@@ -337,7 +337,7 @@ function renderSkill({ name, description, frameworkRoot, scope }) {
   ].join('\n');
 }
 
-function buildArtifactContents(level, artifact, { frameworkRoot, project }) {
+function buildArtifactContents(level, artifact, { frameworkRoot, _project }) {
   if (artifact.id === 'personal-instructions' || artifact.id === 'repo-instructions') {
     const layers =
       level === 'global' ? ['policies', 'rules', 'workflows'] : ['policies', 'rules', 'workflows'];
@@ -418,7 +418,7 @@ function installLevel(level, options = {}) {
     if (current.exists && current.readable) {
       try {
         currentContent = fs.readFileSync(file, 'utf8');
-      } catch (error) {
+      } catch (_error) {
         currentContent = null;
       }
     }

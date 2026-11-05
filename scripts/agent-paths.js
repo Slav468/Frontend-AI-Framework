@@ -141,7 +141,7 @@ function frameworkLocationPath(projectRoot) {
 function readJsonSafe(file) {
   try {
     return JSON.parse(fs.readFileSync(file, 'utf8'));
-  } catch (err) {
+  } catch (_err) {
     return null;
   }
 }
@@ -174,7 +174,7 @@ function discoverFrameworkNear(projectRoot) {
   let entries = [];
   try {
     entries = fs.readdirSync(parent, { withFileTypes: true });
-  } catch (err) {
+  } catch (_err) {
     return null;
   }
   for (const entry of entries) {
@@ -272,7 +272,7 @@ function countPresent(dir, names) {
   for (const name of names) {
     try {
       if (fs.existsSync(path.join(dir, name))) found += 1;
-    } catch (err) {
+    } catch (_err) {
       // unreadable candidate simply does not contribute
     }
   }

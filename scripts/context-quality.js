@@ -33,7 +33,7 @@ function loadConfig(root = ROOT) {
       thresholds: { ...DEFAULTS.thresholds, ...(parsed.thresholds || {}) },
       optimization: { ...DEFAULTS.optimization, ...(parsed.optimization || {}) },
     };
-  } catch (_) {
+  } catch (_error) {
     return DEFAULTS;
   }
 }

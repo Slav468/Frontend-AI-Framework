@@ -13,9 +13,7 @@ test('always-on-budget.js parses without errors', () => {
 
 test('always-on-budget: all alwaysOn files exist', () => {
   const fs = require('fs');
-  const routing = JSON.parse(
-    fs.readFileSync(path.join(ROOT, 'config', 'routing-v2.json'), 'utf8'),
-  );
+  const routing = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'routing-v2.json'), 'utf8'));
   const alwaysOn = routing.alwaysOn || [];
   const root = ROOT;
   for (const ref of alwaysOn) {
@@ -26,9 +24,7 @@ test('always-on-budget: all alwaysOn files exist', () => {
 
 test('always-on-budget: total within budget', () => {
   const fs = require('fs');
-  const routing = JSON.parse(
-    fs.readFileSync(path.join(ROOT, 'config', 'routing-v2.json'), 'utf8'),
-  );
+  const routing = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'routing-v2.json'), 'utf8'));
   const alwaysOn = routing.alwaysOn || [];
   const budget = routing.alwaysOnBudgetTokens || 8000;
   const root = ROOT;

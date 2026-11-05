@@ -28,7 +28,7 @@ function supportedContractVersion(version) {
   return SUPPORTED_CONTRACT_VERSIONS.includes(version);
 }
 
-function createDescriptor(agent, registry = {}) {
+function createDescriptor(agent, _registry = {}) {
   if (!agent || typeof agent.id !== 'string' || !agent.id.trim()) {
     throw selectionError('AGENT_DESCRIPTOR_INVALID', 'agent id is required');
   }

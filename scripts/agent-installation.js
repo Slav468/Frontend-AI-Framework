@@ -154,7 +154,7 @@ function provisionProjectAgent(projectRoot, agentId) {
   let parsed = null;
   try {
     parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
-  } catch (error) {
+  } catch (_error) {
     parsed = null;
   }
   const merged = mergeAgentRegistry(parsed, entry);

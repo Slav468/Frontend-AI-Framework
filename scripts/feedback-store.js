@@ -338,7 +338,7 @@ function findEntry(storeRoot, id) {
     if (fs.existsSync(file)) {
       try {
         return { entry: JSON.parse(fs.readFileSync(file, 'utf8')), file: file };
-      } catch (err) {
+      } catch (_err) {
         return { entry: null, file: file };
       }
     }
@@ -517,7 +517,7 @@ function exportEntries(storeRoot, inboxDir, archiveDir) {
       let existing = null;
       try {
         existing = JSON.parse(fs.readFileSync(target, 'utf8'));
-      } catch (err) {
+      } catch (_err) {
         existing = null;
       }
       if (existing && JSON.stringify(canonical(existing)) === JSON.stringify(canonical(entry))) {

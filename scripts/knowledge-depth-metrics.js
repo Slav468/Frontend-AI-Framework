@@ -33,7 +33,7 @@ files.forEach((f) => {
   if (!groups[t]) groups[t] = [];
   try {
     groups[t].push({ file: f, size: fs.statSync(f).size });
-  } catch (e) {
+  } catch (_e) {
     /* файл недоступен — пропускаем */
   }
 });

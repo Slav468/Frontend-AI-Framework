@@ -238,7 +238,7 @@ function isMarkedSkillDir(dir) {
   const file = path.join(dir, 'SKILL.md');
   try {
     return fs.readFileSync(file, 'utf8').includes('faif-export:');
-  } catch (err) {
+  } catch (_err) {
     return false;
   }
 }
@@ -249,7 +249,7 @@ function collectSkillDirs(root, rel = '', out = []) {
   let entries;
   try {
     entries = fs.readdirSync(path.join(root, rel), { withFileTypes: true });
-  } catch (err) {
+  } catch (_err) {
     return out;
   }
   for (const entry of entries) {
@@ -268,7 +268,7 @@ function removeEmptyDirs(root, rel = '') {
   let entries;
   try {
     entries = fs.readdirSync(path.join(root, rel), { withFileTypes: true });
-  } catch (err) {
+  } catch (_err) {
     return 0;
   }
   let removed = 0;
@@ -282,7 +282,7 @@ function removeEmptyDirs(root, rel = '') {
         fs.rmdirSync(path.join(root, rel));
         removed++;
       }
-    } catch (err) {
+    } catch (_err) {
       // raced or already gone — nothing to do
     }
   }

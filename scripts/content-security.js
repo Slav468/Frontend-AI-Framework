@@ -116,14 +116,15 @@ let filesTotal = 0;
 for (const d of dirs) {
   const files = [];
   const scanDir = d === '' ? root : path.join(root, d);
-  walk(scanDir, files, root); // root = repo root, so rel is repo-relative
+  walk(scanDir, files, scanDir); // scanDir = directory root, so rel is dir-relative
   for (const { p, rel } of files) {
     filesTotal++;
-    if (ALLOWLIST.has(rel)) continue;
+    const repoRel = d === '' ? rel : path.join(d, rel).replace(/\\/g, '/');
+    if (ALLOWLIST.has(repoRel)) continue;
     const raw = fs.readFileSync(p, 'utf8');
     const hits = findUnsafe(raw);
     for (const hit of hits) {
-      problems.push(`${d}/${rel}: unsafe pattern "${hit}"`);
+      problems.push(`${repoRel}: unsafe pattern "${hit}"`);
     }
   }
 }

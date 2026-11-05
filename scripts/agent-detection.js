@@ -106,7 +106,7 @@ function isFile(file, deps = {}) {
   const fsApi = deps.fsApi || fs;
   try {
     return fsApi.statSync(file).isFile();
-  } catch (error) {
+  } catch (_error) {
     return false;
   }
 }
@@ -118,7 +118,7 @@ function isExecutableFile(file, deps = {}) {
   try {
     fsApi.accessSync(file, fs.constants.X_OK);
     return true;
-  } catch (error) {
+  } catch (_error) {
     return false;
   }
 }

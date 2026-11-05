@@ -55,7 +55,7 @@ function detect(root) {
   if (fs.existsSync(pkgPath)) {
     try {
       pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
-    } catch (err) {
+    } catch (_err) {
       pkg = null;
     }
   }

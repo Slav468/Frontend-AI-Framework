@@ -91,7 +91,7 @@ function readManifest(root) {
   if (!fs.existsSync(file)) return null;
   try {
     return collect(JSON.parse(fs.readFileSync(file, 'utf8')));
-  } catch (err) {
+  } catch (_err) {
     return null;
   }
 }
@@ -117,7 +117,7 @@ function snapshotManifest(root) {
     try {
       const raw = JSON.parse(fs.readFileSync(snapshot, 'utf8'));
       return { source: SNAPSHOT_RELATIVE, manifest: raw.dependencies || {} };
-    } catch (err) {
+    } catch (_err) {
       // unreadable snapshot → fall through to the committed manifest
     }
   }
@@ -125,7 +125,7 @@ function snapshotManifest(root) {
   if (git.status === 0) {
     try {
       return { source: 'git:HEAD:package.json', manifest: collect(JSON.parse(git.stdout)) };
-    } catch (err) {
+    } catch (_err) {
       return null;
     }
   }

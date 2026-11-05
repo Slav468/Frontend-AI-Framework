@@ -144,7 +144,7 @@ function gitSha() {
   return r.status === 0 ? r.stdout.trim() : 'unknown';
 }
 
-function runExportSkills(args) {
+function runExportSkills(_args) {
   // Cline reads skills only from the global home (~/.cline/skills/), never
   // per-project — so a GLOBAL install exports there. Project installs never
   // touch the global catalog (matching this file's header promise). Default
@@ -648,7 +648,7 @@ function main() {
     if (fs.existsSync(fbConfigPath)) {
       try {
         fbConfig = JSON.parse(fs.readFileSync(fbConfigPath, 'utf8'));
-      } catch (err) {
+      } catch (_err) {
         fbConfig = {};
       }
     }

@@ -9,7 +9,7 @@ const names = ['codex', 'claude', 'cline', 'cursor-agent', 'gemini', 'copilot'];
 function executable(name) {
   try {
     return Boolean(detection.findExecutable(name));
-  } catch (error) {
+  } catch (_error) {
     return false;
   }
 }

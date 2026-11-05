@@ -185,7 +185,7 @@ test('dev.js starts an HTTP server and serves the coverage dashboard', async () 
   } finally {
     try {
       process.kill(-server.pid, 'SIGTERM');
-    } catch (_) {}
+    } catch (_err) {}
     server.kill('SIGTERM');
   }
 });
