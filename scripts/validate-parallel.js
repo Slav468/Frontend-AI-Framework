@@ -48,6 +48,7 @@ const VALIDATORS = [
   { name: 'evals-stale', script: 'evals-staleness.js', args: [] },
   { name: 'regression', script: 'regression.js', args: ['validate'] },
   { name: 'dependency-guardrail', script: 'dependency-guardrail.js', args: [] },
+  { name: 'always-on-budget', script: 'always-on-budget.js', args: [] },
   { name: 'usage-sync', script: 'usage-sync-check.js', args: [] },
 ];
 

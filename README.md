@@ -220,8 +220,8 @@ These documents explicitly preserve the host-owned boundary for real coding-agen
 
 | Command                                     | Purpose                                                        |
 | ------------------------------------------- | -------------------------------------------------------------- |
-| `npm run validate`                          | all 14 content + policy validators, sequential                 |
-| `npm run validate:fast`                     | blocking release gate — the same 14 validators                 |
+| `npm run validate`                          | all 18 content + policy validators, sequential                 |
+| `npm run validate:fast`                     | blocking release gate — the same 18 validators                 |
 | `npm run health`                            | repo health: scripts, version + release drift, manifest sync, artifacts |
 | `npm test`                                  | validator test suite                                           |
 | `npm run evals:check` / `npm run evals:run` | validate eval tasks / run the reference-task harness           |
