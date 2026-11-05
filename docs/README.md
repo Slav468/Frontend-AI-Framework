@@ -67,7 +67,8 @@ snapshots are deliberately left as history rather than rewritten.
 [markdown-basics.md](markdown-basics.md) (syntax),
 [markdown-style.md](markdown-style.md) (house style),
 [markdown-reference.md](markdown-reference.md) (quick reference),
-[knowledge-depth-metrics.md](knowledge-depth-metrics.md) (depth metric, RU).
+[knowledge-depth-metrics.md](knowledge-depth-metrics.md) (depth metric, RU),
+[LANGUAGE-INDEX.md](LANGUAGE-INDEX.md) (language index, RU/EN).
 
 ## Historical snapshots
 

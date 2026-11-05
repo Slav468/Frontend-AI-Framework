@@ -12,6 +12,9 @@ consistent and every gate green.
 4. Use lowercase kebab-case filenames.
 5. Keep each document focused on one responsibility.
 6. Update the changelog for meaningful changes (see "Versioning & releases").
+7. Write each document in one language only — do not mix Russian and English in
+   the same file. Indicate the language in the heading, e.g. `# Title (EN)` or
+   `# Заголовок (RU)`. See docs/LANGUAGE-INDEX.md for the language index.
 
 ## Where a change belongs
 
