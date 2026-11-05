@@ -9,6 +9,7 @@ const { spawnSync } = require('child_process');
 const { tokenize, resolveSpawn } = require('./secure-command');
 const agentPaths = require('./agent-paths');
 const crypto = require('crypto');
+const os = require('os');
 const { buildReport } = require('./verification');
 const verificationMetrics = require('./verification-metrics');
 const { judge } = require('./verification-judge');
@@ -153,7 +154,7 @@ function acquireLock(root, runId, opts = {}) {
       }
     }
   }
-}
+
 function releaseLock(root, runId) {
   const file = lockPath(root);
   try {
@@ -1351,4 +1352,45 @@ if (require.main === module)
     process.exit(1);
   });
 
-module.exports = { run, renderHandoff, isHighRisk, evidenceHandoffLines };
+
+
+function writeStageActivity(root, runId, state) {
+  const stageActivityPath = path.join(root, '.faif', 'stage-activity.jsonl');
+
+  const projectRoot = path.resolve(root);
+  const projectName = path.basename(projectRoot);
+  const projectId = crypto.createHash('sha256').update(projectRoot).digest('hex').slice(0, 8);
+
+  const tmpDir = os.tmpdir();
+  const rootAbs = path.resolve(root);
+  let kind = 'real';
+  if (rootAbs.startsWith(tmpDir)) {
+    kind = 'test';
+  } else if (rootAbs.includes(path.join('benchmarks', 'fixture')) || rootAbs.includes(path.join('tests', 'fixtures'))) {
+    kind = 'fixture';
+  }
+
+  const entry = {
+    schemaVersion: 2,
+    project: {
+      name: projectName,
+      id: projectId,
+    },
+    kind,
+    runId,
+    ts: new Date().toISOString(),
+    stages: state ? state.stages || {} : {},
+  };
+
+  try {
+    fs.appendFileSync(stageActivityPath, JSON.stringify(entry) + '\n');
+  } catch {
+    // Silently ignore write errors
+  }
+}
+
+function rootAbsStartsWith(root, tmpDir) {
+  const rootAbs = path.resolve(root);
+  return rootAbs.startsWith(tmpDir);
+}}module.exports = { run, renderHandoff, isHighRisk, evidenceHandoffLines, writeStageActivity };
+module.exports = { run, renderHandoff, isHighRisk, evidenceHandoffLines, writeStageActivity };
