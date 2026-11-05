@@ -4,6 +4,25 @@
 
 ### Changed
 
+- `scripts/stage-activity.js` (`npm run runtime:stages`) — project-aware report:
+  the repeatable `--from <path>` flag merges several `stage-activity.jsonl`
+  exports (duplicates by `runId` are dropped), the header shows the number of
+  runs and the number of **different real projects** (distinct by `project.id`),
+  per-stage lines show runs, active share and last activity date, and every
+  never-active stage ends with `candidate for removal review` (≥30 runs on ≥3
+  real projects) or `insufficient data (runs X/30, projects Y/3)`. Old records
+  without `project`/`kind` count as `kind: unknown` and never as real projects;
+  malformed JSONL lines are skipped and counted as `N skipped lines`.
+  `--include-fixtures` adds fixture/test runs, `--json` gives machine output.
+- `scripts/runtime.js` — `writeStageActivity` records are schema version 2 with
+  `project` (`name` = folder basename, `id` = first 8 hex of sha256 of the
+  absolute path — the path itself is never written) and `kind: real|fixture|test`
+  (fixture: inside `benchmarks/fixture` or `tests/fixtures`; test: inside
+  `os.tmpdir()`; otherwise real). Also fixed an unclosed block in `acquireLock`
+  that made the module fail to load.
+- `scripts/syntax-check.js` (new) — `node --check` for every `scripts/**/*.js`,
+  added to `npm run validate` and `validate:fast`, so a broken / unloadable
+  runtime is rejected at commit time instead of silently reaching `main`.
 - `package.json` — the `lint-staged` block is gone. Its only caller was the stray
   `.husky/_` hook removed above, and the repository formats and lints through
   `npm run lint` / `format:check` inside `npm run validate`, so the config sat

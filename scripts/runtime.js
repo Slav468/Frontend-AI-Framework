@@ -154,6 +154,7 @@ function acquireLock(root, runId, opts = {}) {
       }
     }
   }
+}
 
 function releaseLock(root, runId) {
   const file = lockPath(root);
@@ -1352,8 +1353,6 @@ if (require.main === module)
     process.exit(1);
   });
 
-
-
 function writeStageActivity(root, runId, state) {
   const stageActivityPath = path.join(root, '.faif', 'stage-activity.jsonl');
 
@@ -1366,7 +1365,10 @@ function writeStageActivity(root, runId, state) {
   let kind = 'real';
   if (rootAbs.startsWith(tmpDir)) {
     kind = 'test';
-  } else if (rootAbs.includes(path.join('benchmarks', 'fixture')) || rootAbs.includes(path.join('tests', 'fixtures'))) {
+  } else if (
+    rootAbs.includes(path.join('benchmarks', 'fixture')) ||
+    rootAbs.includes(path.join('tests', 'fixtures'))
+  ) {
     kind = 'fixture';
   }
 
@@ -1389,8 +1391,4 @@ function writeStageActivity(root, runId, state) {
   }
 }
 
-function rootAbsStartsWith(root, tmpDir) {
-  const rootAbs = path.resolve(root);
-  return rootAbs.startsWith(tmpDir);
-}}module.exports = { run, renderHandoff, isHighRisk, evidenceHandoffLines, writeStageActivity };
 module.exports = { run, renderHandoff, isHighRisk, evidenceHandoffLines, writeStageActivity };
