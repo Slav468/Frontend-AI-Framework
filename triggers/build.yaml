@@ -22,5 +22,3 @@ include:
     - javascript/browser-apis
   standards:
     - javascript/javascript.md
-  playbooks:
-    - release/prepare-release

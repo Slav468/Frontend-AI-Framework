@@ -18,6 +18,6 @@ include:
   skills:
     - animation/gsap-core
     - animation/gsap-scrolltrigger
-    - performance/render-performance
+    - performance/profiling.md
   standards:
-    - styling/scss.md
+    - scss/scss.md
