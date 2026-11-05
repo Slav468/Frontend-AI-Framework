@@ -19,14 +19,24 @@ const root = path.resolve(process.env.FAIF_ROOT || process.cwd());
 const stageActivityPath = path.join(root, '.faif', 'stage-activity.jsonl');
 
 const ALL_STAGES = [
-  'context', 'router', 'agent', 'verification', 'rework',
-  'impact', 'evidence', 'replication', 'memory',
+  'context',
+  'router',
+  'agent',
+  'verification',
+  'rework',
+  'impact',
+  'evidence',
+  'replication',
+  'memory',
 ];
 
 function loadStageActivity() {
   try {
     const raw = fs.readFileSync(stageActivityPath, 'utf-8');
-    return raw.split('\n').filter(Boolean).map(line => JSON.parse(line));
+    return raw
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => JSON.parse(line));
   } catch {
     return [];
   }
@@ -38,7 +48,9 @@ function main() {
 
   if (totalRuns === 0) {
     console.log('stage-activity: no data yet (no runs recorded yet)');
-    console.log('  Run `node scripts/runtime.js --project <root> --task \"<task>\"` to record activity.');
+    console.log(
+      '  Run `node scripts/runtime.js --project <root> --task \"<task>\"` to record activity.',
+    );
     process.exit(0);
   }
 
@@ -56,16 +68,15 @@ function main() {
   console.log(`stage-activity: ${totalRuns} run(s) recorded`);
   console.log('');
 
-  let allActive = true;
   const neverActive = [];
   for (const stage of ALL_STAGES) {
     const s = stageStats[stage];
     const pct = totalRuns > 0 ? Math.round((s.active / s.total) * 100) : 0;
     const bar = '#'.repeat(Math.round(pct / 2)).padEnd(50, ' ');
-    const status = s.active === 0 ? ' NEVER ACTIVE' : s.active === s.total ? ' ALWAYS ACTIVE' : ' PARTIAL';
+    const status =
+      s.active === 0 ? ' NEVER ACTIVE' : s.active === s.total ? ' ALWAYS ACTIVE' : ' PARTIAL';
     console.log(`  ${stage.padEnd(20)} [${bar}] ${pct}% (${s.active}/${s.total})${status}`);
     if (s.active === 0) {
-      allActive = false;
       neverActive.push(stage);
     }
   }

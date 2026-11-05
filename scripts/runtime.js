@@ -222,7 +222,7 @@ function evidenceHandoffLines(runtime) {
   // 1. Evidence quality
   const eqLevel = runtime.evidenceQuality?.level || 'UNKNOWN';
   const eqScore = runtime.evidenceQuality?.score ?? 'n/a';
-  const eqScoreZero = (eqScore === 0 || eqScore === '0');
+  const eqScoreZero = eqScore === 0 || eqScore === '0';
   if (isNeutralStatus(eqLevel) && eqScoreZero) {
     idle.push(`Evidence quality: ${eqLevel} (${eqScore})`);
   } else {
@@ -302,16 +302,22 @@ function evidenceHandoffLines(runtime) {
   if (isZero(eeRecords) && isZero(eeExperiments)) {
     idle.push(`Experiment execution evidence: ${eeRecords} records / ${eeExperiments} experiments`);
   } else {
-    active.push(`Experiment execution evidence: ${eeRecords} records / ${eeExperiments} experiments`);
+    active.push(
+      `Experiment execution evidence: ${eeRecords} records / ${eeExperiments} experiments`,
+    );
   }
 
   // 11. Statistical outcomes
   const soObservations = runtime.statisticalOutcome?.summary?.observations ?? 0;
   const soSufficient = runtime.statisticalOutcome?.summary?.sufficientExperiments ?? 0;
   if (isZero(soObservations) && isZero(soSufficient)) {
-    idle.push(`Statistical outcomes: ${soObservations} observations / ${soSufficient} sufficient experiments`);
+    idle.push(
+      `Statistical outcomes: ${soObservations} observations / ${soSufficient} sufficient experiments`,
+    );
   } else {
-    active.push(`Statistical outcomes: ${soObservations} observations / ${soSufficient} sufficient experiments`);
+    active.push(
+      `Statistical outcomes: ${soObservations} observations / ${soSufficient} sufficient experiments`,
+    );
   }
 
   // 12. Provenance reconciliation
@@ -378,7 +384,8 @@ function evidenceHandoffLines(runtime) {
   return { active, idle };
 }
 
-function renderHandoff(runtime) {  const { active: evidenceLines, idle: evidenceIdleLines } = evidenceHandoffLines(runtime);
+function renderHandoff(runtime) {
+  const { active: evidenceLines, idle: evidenceIdleLines } = evidenceHandoffLines(runtime);
 
   return [
     'FAIF RUNTIME HANDOFF',
@@ -407,7 +414,14 @@ function renderHandoff(runtime) {  const { active: evidenceLines, idle: evidence
     `Decision conflicts: ${runtime.regression?.conflicts || 0}`,
     `Adaptive validation: ${(runtime.regression?.adaptiveRecommended || []).join(', ') || 'none'}`,
     ...evidenceLines,
-    ...(evidenceIdleLines.length > 0 ? ['Evidence layers: no data yet (' + evidenceIdleLines.length + ' idle; see .faif/runtime-state.json)'] : []),    `Conventions: ${(runtime.context?.repository?.conventionMiner?.conventions || []).map((c) => `${c.kind}=${c.value}`).join('; ') || 'none'}`,
+    ...(evidenceIdleLines.length > 0
+      ? [
+          'Evidence layers: no data yet (' +
+            evidenceIdleLines.length +
+            ' idle; see .faif/runtime-state.json)',
+        ]
+      : []),
+    `Conventions: ${(runtime.context?.repository?.conventionMiner?.conventions || []).map((c) => `${c.kind}=${c.value}`).join('; ') || 'none'}`,
     `Dependency compatibility: ${(runtime.context?.repository?.dependencyIntelligence?.compatibility || []).map((c) => `${c.rule}:${c.status}`).join('; ') || 'none'}`,
     `Review checks: ${(runtime.constraints?.review?.checks || []).join(', ') || 'standard'}`,
     '',
@@ -763,7 +777,7 @@ async function run(root, task, opts = {}) {
           state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
           release();
           return state;
-  writeStageActivity(root, runId, state);
+          writeStageActivity(root, runId, state);
         }
       } else {
         state.status = 'IMPLEMENTATION_HANDOFF';
@@ -771,7 +785,7 @@ async function run(root, task, opts = {}) {
         state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
         release();
         return state;
-  writeStageActivity(root, runId, state);
+        writeStageActivity(root, runId, state);
       }
     }
 
@@ -1093,7 +1107,7 @@ async function run(root, task, opts = {}) {
         state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
         release();
         return state;
-  writeStageActivity(root, runId, state);
+        writeStageActivity(root, runId, state);
       }
 
       contextFeedback.record(root, {
@@ -1134,7 +1148,7 @@ async function run(root, task, opts = {}) {
         state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
         release();
         return state;
-  writeStageActivity(root, runId, state);
+        writeStageActivity(root, runId, state);
       }
 
       if (
@@ -1158,7 +1172,7 @@ async function run(root, task, opts = {}) {
         state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
         release();
         return state;
-  writeStageActivity(root, runId, state);
+        writeStageActivity(root, runId, state);
       }
 
       state.status = 'REWORKING';
@@ -1225,7 +1239,7 @@ async function run(root, task, opts = {}) {
         state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
         release();
         return state;
-  writeStageActivity(root, runId, state);
+        writeStageActivity(root, runId, state);
       }
     }
     state.status = 'FAIL';
@@ -1234,7 +1248,7 @@ async function run(root, task, opts = {}) {
     state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
     release();
     return state;
-  writeStageActivity(root, runId, state);
+    writeStageActivity(root, runId, state);
   } catch (e) {
     const current = loadState(root);
     const failed = {

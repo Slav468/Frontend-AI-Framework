@@ -14,7 +14,11 @@ test('stage-activity.js runs without error on missing file', () => {
     cwd: tmp,
     encoding: 'utf8',
   });
-  assert.equal(result.status, 0, `stage-activity.js should exit 0 on missing file: ${result.stderr}`);
+  assert.equal(
+    result.status,
+    0,
+    `stage-activity.js should exit 0 on missing file: ${result.stderr}`,
+  );
   assert.ok(result.stdout.includes('no data yet'), 'Should report no data yet');
 });
 
@@ -23,10 +27,21 @@ test('stage-activity.js reports active stages', () => {
   const faifDir = path.join(tmp, '.faif');
   fs.mkdirSync(faifDir, { recursive: true });
   // Write sample stage-activity.jsonl
-  fs.writeFileSync(path.join(faifDir, 'stage-activity.jsonl'), [
-    JSON.stringify({ runId: 'run1', ts: '2026-01-01T00:00:00Z', stages: { context: true, router: false, agent: true } }),
-    JSON.stringify({ runId: 'run2', ts: '2026-01-02T00:00:00Z', stages: { context: false, router: true, agent: false } }),
-  ].join('\n'));
+  fs.writeFileSync(
+    path.join(faifDir, 'stage-activity.jsonl'),
+    [
+      JSON.stringify({
+        runId: 'run1',
+        ts: '2026-01-01T00:00:00Z',
+        stages: { context: true, router: false, agent: true },
+      }),
+      JSON.stringify({
+        runId: 'run2',
+        ts: '2026-01-02T00:00:00Z',
+        stages: { context: false, router: true, agent: false },
+      }),
+    ].join('\n'),
+  );
   const result = require('node:child_process').spawnSync(process.execPath, [SCRIPT], {
     cwd: tmp,
     encoding: 'utf8',
@@ -44,9 +59,16 @@ test('stage-activity.js identifies never-active stages', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faif-stage-'));
   const faifDir = path.join(tmp, '.faif');
   fs.mkdirSync(faifDir, { recursive: true });
-  fs.writeFileSync(path.join(faifDir, 'stage-activity.jsonl'), [
-    JSON.stringify({ runId: 'run1', ts: '2026-01-01T00:00:00Z', stages: { context: true, router: false, agent: false } }),
-  ].join('\n'));
+  fs.writeFileSync(
+    path.join(faifDir, 'stage-activity.jsonl'),
+    [
+      JSON.stringify({
+        runId: 'run1',
+        ts: '2026-01-01T00:00:00Z',
+        stages: { context: true, router: false, agent: false },
+      }),
+    ].join('\n'),
+  );
   const result = require('node:child_process').spawnSync(process.execPath, [SCRIPT], {
     cwd: tmp,
     encoding: 'utf8',
@@ -87,7 +109,10 @@ test('evidenceHandoffLines function works correctly', () => {
   };
 
   const { active, idle } = evidenceHandoffLines(runtime1);
-  assert.ok(active.length === 0, `Expected no active lines, got ${active.length}: ${active.join(', ')}`);
+  assert.ok(
+    active.length === 0,
+    `Expected no active lines, got ${active.length}: ${active.join(', ')}`,
+  );
   assert.ok(idle.length > 0, `Expected some idle lines, got ${idle.length}`);
   // All 18 evidence lines should be idle
   assert.ok(idle.length === 18, `Expected 18 idle lines, got ${idle.length}`);
@@ -121,8 +146,10 @@ test('evidenceHandoffLines shows active lines for non-zero values', () => {
 
   const { active, idle } = evidenceHandoffLines(runtime1);
   // Evidence quality has score=5 (non-zero), so should be active
-  assert.ok(active.some(line => line.includes('Evidence quality: PASS (5)')),
-    `Expected evidence quality line in active, got: ${active.join(', ')}`);
+  assert.ok(
+    active.some((line) => line.includes('Evidence quality: PASS (5)')),
+    `Expected evidence quality line in active, got: ${active.join(', ')}`,
+  );
   // All others should be idle
   assert.ok(idle.length > active.length, `Expected more idle than active lines`);
 });
