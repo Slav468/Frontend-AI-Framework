@@ -19,9 +19,12 @@
 
 const { spawn } = require('child_process');
 const { resolve } = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
 const root = resolve(__dirname, '..');
 const scriptsDir = __dirname;
 const node = process.execPath;
+const CACHE_FILE = resolve(root, '.validate-cache.json');
 
 // Validator definitions:
 // - name: display name
@@ -88,13 +91,95 @@ function runValidator(v) {
   });
 }
 
+// Cache key: SHA-256 of all tracked source files. If unchanged, skip validators.
+function computeCacheKey() {
+  const h = crypto.createHash('sha256');
+  try {
+    const { execSync } = require('child_process');
+    const files = execSync('git ls-files', { cwd: root, encoding: 'utf8' })
+      .trim()
+      .split('\n')
+      .filter(Boolean)
+      .sort();
+    for (const f of files) {
+      const p = resolve(root, f);
+      try {
+        h.update(f);
+        h.update(String(fs.statSync(p).mtimeMs));
+        h.update(String(fs.statSync(p).size));
+      } catch {}
+    }
+  } catch {
+    // Not a git repo or git unavailable: fall back to full hash
+    try {
+      const { execSync } = require('child_process');
+      const all = execSync('find . -type f -not -path "./node_modules/*" -not -path "./.git/*"', { cwd: root, encoding: 'utf8' })
+        .trim()
+        .split('\n')
+        .filter(Boolean)
+        .sort();
+      for (const f of all) {
+        h.update(f);
+        try {
+          h.update(String(fs.statSync(resolve(root, f)).mtimeMs));
+          h.update(String(fs.statSync(resolve(root, f)).size));
+        } catch {}
+      }
+    } catch {}
+  }
+  return h.digest('hex');
+}
+
+function loadCache() {
+  try {
+    const raw = fs.readFileSync(CACHE_FILE, 'utf8');
+    return JSON.parse(raw);
+  } catch {}
+  return null;
+}
+
+function saveCache(cacheKey, results) {
+  try {
+    fs.writeFileSync(
+      CACHE_FILE,
+      JSON.stringify(
+        { cacheKey, results, timestamp: Date.now() },
+        null,
+        2
+      ),
+      'utf8'
+    );
+  } catch {}
+}
+
 const isCheck = process.argv.includes('--check');
+const useCache = process.argv.includes('--cache');
 
 console.log(
   `⚡ Release-gate validation (${VALIDATORS.length} phase-1 + ${SEQUENTIAL.length} phase-2)\n`,
 );
 
 (async () => {
+  // Try cache first
+  if (useCache) {
+    const cache = loadCache();
+    const cacheKey = computeCacheKey();
+    if (cache && cache.cacheKey === cacheKey && cache.results) {
+      console.log('⚡ Cache hit — skipping validators (files unchanged since last run)\n');
+      const allPassed = cache.results.every((r) => r.passed);
+      const failed = cache.results.filter((r) => !r).length;
+      console.log(`\n── Summary: ${cache.results.length} validators, ${failed} failed ──`);
+      if (allPassed) {
+        console.log('✅ All validators passed (cached).');
+      } else {
+        console.log(`❌ ${failed} validator(s) failed (cached).`);
+      }
+      if (isCheck) process.exit(allPassed ? 0 : 1);
+      return;
+    }
+    console.log('⚡ Cache miss — running validators\n');
+  }
+
   // -- Phase 1: independent validators (run in parallel) --
   console.log('-- Phase 1: independent validators --');
   const parallelResults = await Promise.all(VALIDATORS.map((v) => runValidator(v)));
@@ -119,6 +204,10 @@ console.log(
     console.log('✅ All validators passed.');
   } else {
     console.log(`❌ ${failed} validator(s) failed.`);
+  }
+
+  if (useCache && allPassed) {
+    saveCache(computeCacheKey(), [...parallelResults, ...sequentialResults]);
   }
 
   if (isCheck) process.exit(allPassed ? 0 : 1);
