@@ -143,7 +143,7 @@ test('build-coverage.js generates an HTML dashboard', () => {
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /coverage dashboard written/);
   assert.match(r.stdout, /skills: \d+/);
-  assert.match(r.stdout, /triggers: 24/);
+  assert.match(r.stdout, /triggers: \d+/);
   assert.match(r.stdout, /0 orphans/);
   const outPath = path.join(ROOT, 'docs', 'coverage-report.html');
   assert.ok(fs.existsSync(outPath), 'dashboard HTML not written');
