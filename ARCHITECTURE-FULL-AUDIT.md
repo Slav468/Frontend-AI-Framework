@@ -1,5 +1,7 @@
 # FAIF Full Architecture Audit
 
+> **Status: HISTORICAL SNAPSHOT** — describes state at commit `f505126` (branch `main`), audit date 2026-09-28. Working tree was dirty at audit time. For current guidance see the code and `docs/README.md`.
+
 Audit date: 2026-09-28
 Commit: `f505126` (`fix(copilot): align installation with the real Copilot contract`)
 Branch: `main`
