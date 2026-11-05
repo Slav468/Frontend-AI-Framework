@@ -33,8 +33,16 @@ test('version-resolver: resolveTechnology returns resolution object', () => {
 });
 
 test('version-resolver: selectRuleFamily returns decision', () => {
-  const spec = { ruleFamily: { byMajor: { '18': 'frontend/react-18', '19': 'frontend/react-19' }, generic: null } };
-  const resolution = { major: 18, majorSource: 'declared', name: 'react', status: 'declared-only', confidence: 'medium' };
+  const spec = {
+    ruleFamily: { byMajor: { 18: 'frontend/react-18', 19: 'frontend/react-19' }, generic: null },
+  };
+  const resolution = {
+    major: 18,
+    majorSource: 'declared',
+    name: 'react',
+    status: 'declared-only',
+    confidence: 'medium',
+  };
   const decision = resolver.selectRuleFamily(spec, resolution);
   assert.ok(decision.ruleFamily, 'ruleFamily should be present');
   assert.ok(typeof decision.status === 'string', 'status should be a string');

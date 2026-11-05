@@ -9,15 +9,11 @@ const SCRIPT = path.join(__dirname, '../../context-engine.js');
 const node = process.execPath;
 
 function runContextEngine(args, opts = {}) {
-  return spawnSync(
-    node,
-    [SCRIPT, ...args],
-    {
-      cwd: opts.cwd || path.join(__dirname, '../../../'),
-      encoding: 'utf8',
-      ...opts,
-    }
-  );
+  return spawnSync(node, [SCRIPT, ...args], {
+    cwd: opts.cwd || path.join(__dirname, '../../../'),
+    encoding: 'utf8',
+    ...opts,
+  });
 }
 
 test('context-engine: rejects missing task', () => {

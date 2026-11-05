@@ -10,7 +10,10 @@ const pkgPath = path.join(process.cwd(), 'package.json');
 const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
 
 test('verification: buildReport returns structured report', () => {
-  const report = verification.buildReport(process.cwd(), 'test task', { noRun: true, maxFiles: 10 });
+  const report = verification.buildReport(process.cwd(), 'test task', {
+    noRun: true,
+    maxFiles: 10,
+  });
   assert.ok(report, 'buildReport should return result');
   assert.ok(typeof report.status === 'string', 'status should be a string');
 });
