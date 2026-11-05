@@ -34,7 +34,7 @@ verifies the result.
 | `playbooks/` | End-to-end scenarios (31) |
 | `templates/`, `snippets/`, `checklists/`, `examples/`, `prompts/` | Scaffolding and support layers |
 | `adapters/` | Platform bridges: cline, claude, cursor, codex, gemini (5) |
-| `docs/` | Authoring guides, install contracts, ADRs, audits, evals (209) |
+| `docs/` | Authoring guides, install contracts, ADRs, audits, evals (211) |
 | `scripts/` | Zero-dependency validators and generators |
 | `config/` | Installation and resource configuration |
 | `memory/` | Project memory artifacts |
@@ -53,7 +53,7 @@ Counts come from `MANIFEST.json` (regenerate with `npm run manifest`).
 | `CONTRIBUTING.md` | Where a change belongs, branch/commit/release rules |
 | `CHANGELOG.md` | Release history |
 | `MANIFEST.json` | Layer inventory counts |
-| `ARCHITECTURE-FULL-AUDIT.md` | Full architecture audit |
+| `docs/archive/ARCHITECTURE-FULL-AUDIT.md` | Full architecture audit |
 | `docs/README.md` | Documentation index (current guidance vs historical snapshots) |
 | `docs/AGENT-INSTALLATION-CONTRACT.md` | Global vs project install, path resolution |
 | `docs/AGENT-ADAPTER-CONTRACT.md` | What an adapter must provide |
@@ -127,7 +127,7 @@ Before touching anything under `scripts/`, run
 - `main` is **not** a working branch. Never commit directly to `main`.
 - Cut a branch first (`feat/…`, `fix/…`, kebab-case) and merge via pull
   request.
-- This work is on branch `cline/28263b8q`.
+
 - Activate the pre-commit hook once per clone:
 
 ```bash

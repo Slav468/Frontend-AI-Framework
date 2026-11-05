@@ -29,7 +29,7 @@ language. It is not exhaustive — 699 of 806 `.md` files contain Russian text.
 | [README.md](./../README.md) | Project overview, quick start, layer inventory |
 | [USAGE.md](./USAGE.md) | Full usage guide (Russian) |
 | [CHANGELOG.md](./../CHANGELOG.md) | Release history |
-| [ARCHITECTURE-FULL-AUDIT.md](./../ARCHITECTURE-FULL-AUDIT.md) | Full architecture audit |
+| [ARCHITECTURE-FULL-AUDIT.md](./archive/ARCHITECTURE-FULL-AUDIT.md) | Full architecture audit |
 | [THIRD_PARTY_NOTICES.md](./../THIRD_PARTY_NOTICES.md) | Third-party notices |
 
 ## How language is determined
