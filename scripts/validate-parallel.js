@@ -17,7 +17,7 @@
 //
 // Dependencies: none (pure Node.js, no npm install needed).
 
-const { spawnSync } = require('child_process');
+const { spawn } = require('child_process');
 const { resolve } = require('path');
 const root = resolve(__dirname, '..');
 const scriptsDir = __dirname;
@@ -57,48 +57,69 @@ const SEQUENTIAL = [
 ];
 
 function runValidator(v) {
-  const start = Date.now();
-  const r = spawnSync(node, [resolve(scriptsDir, v.script), ...v.args], {
-    cwd: root,
-    encoding: 'utf8',
-    timeout: 60000,
+  return new Promise((resolve) => {
+    const start = Date.now();
+    const child = spawn(node, [resolve(scriptsDir, v.script), ...v.args], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (d) => {
+      stdout += d;
+    });
+    child.stderr.on('data', (d) => {
+      stderr += d;
+    });
+    child.on('close', (code) => {
+      const elapsed = Date.now() - start;
+      const passed = code === 0;
+      const status = passed ? '✓' : '✗';
+      console.log(`  ${status} ${v.name.padEnd(14)} (${elapsed}ms)`);
+      if (!passed && stderr) process.stderr.write(stderr);
+      if (!passed && stdout) process.stderr.write(stdout);
+      resolve(passed);
+    });
+    child.on('error', (err) => {
+      const elapsed = Date.now() - start;
+      console.log(`  ✗ ${v.name.padEnd(14)} (${elapsed}ms) spawn error: ${err.message}`);
+      resolve(false);
+    });
   });
-  const elapsed = Date.now() - start;
-  const passed = r.status === 0;
-  const status = passed ? '✓' : '✗';
-  console.log(`  ${status} ${v.name.padEnd(14)} (${elapsed}ms)`);
-  if (!passed && r.stderr) process.stderr.write(r.stderr);
-  if (!passed && r.stdout) process.stderr.write(r.stdout);
-  return passed;
 }
 
 const isCheck = process.argv.includes('--check');
 
 console.log(
-  `⚡ Release-gate validation (${VALIDATORS.length} phase-1 + ${SEQUENTIAL.length} phase-2, sequential)\n`,
+  `⚡ Release-gate validation (${VALIDATORS.length} phase-1 + ${SEQUENTIAL.length} phase-2)\n`,
 );
 
-// -- Phase 1: independent validators -----------------------------------
-console.log('-- Phase 1: independent validators --');
-const parallelResults = VALIDATORS.map((v) => runValidator(v));
-const parallelPassed = parallelResults.every(Boolean);
+(async () => {
+  // -- Phase 1: independent validators (run in parallel) --
+  console.log('-- Phase 1: independent validators --');
+  const parallelResults = await Promise.all(VALIDATORS.map((v) => runValidator(v)));
+  const parallelPassed = parallelResults.every(Boolean);
 
-// -- Phase 2: reference + inventory validators ---------------------------
-console.log('\n-- Phase 2: reference + inventory validators --');
-const sequentialResults = SEQUENTIAL.map((v) => runValidator(v));
-const sequentialPassed = sequentialResults.every(Boolean);
+  // -- Phase 2: reference + inventory validators (must run sequentially) --
+  console.log('\n-- Phase 2: reference + inventory validators --');
+  const sequentialResults = [];
+  for (const v of SEQUENTIAL) {
+    sequentialResults.push(await runValidator(v));
+  }
+  const sequentialPassed = sequentialResults.every(Boolean);
 
-// ── Summary ──────────────────────────────────────────────────────────────
-const allPassed = parallelPassed && sequentialPassed;
-const total = VALIDATORS.length + SEQUENTIAL.length;
-const failed =
-  parallelResults.filter((r) => !r).length + sequentialResults.filter((r) => !r).length;
+  // ── Summary ──────────────────────────────────────────────────────────────
+  const allPassed = parallelPassed && sequentialPassed;
+  const total = VALIDATORS.length + SEQUENTIAL.length;
+  const failed =
+    parallelResults.filter((r) => !r).length + sequentialResults.filter((r) => !r).length;
 
-console.log(`\n── Summary: ${total} validators, ${failed} failed ──`);
-if (allPassed) {
-  console.log('✅ All validators passed.');
-} else {
-  console.log(`❌ ${failed} validator(s) failed.`);
-}
+  console.log(`\n── Summary: ${total} validators, ${failed} failed ──`);
+  if (allPassed) {
+    console.log('✅ All validators passed.');
+  } else {
+    console.log(`❌ ${failed} validator(s) failed.`);
+  }
 
-if (isCheck) process.exit(allPassed ? 0 : 1);
+  if (isCheck) process.exit(allPassed ? 0 : 1);
+})();
