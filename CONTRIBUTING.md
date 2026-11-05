@@ -15,19 +15,20 @@ consistent and every gate green.
 
 ## Where a change belongs
 
-| Path                                                              | Contents                                                                                 | Notable gates                                   |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `rules/`, `standards/`                                            | always-on guidance and verifiable quality bars                                           | markdownlint + simcheck                              |
-| `skills/`                                                         | capability deltas over `skills/CONTRACT.md`                                              | simcheck + coverage (orphans, token budget)     |
-| `workflows/`, `playbooks/`                                        | canonical processes and end-to-end scenarios                                             | markdownlint + simcheck                              |
-| `personas/`, `commands/`                                          | reviewer lenses and `/`-style entry points                                               | refscheck + routing tests                       |
-| `triggers/`                                                       | routing: `match` → token-budgeted `include` set                                          | yamlcheck + refscheck                           |
-| `policies/`, `context/`                                           | non-negotiable constraints; project facts                                                | markdownlint + simcheck                              |
-| `templates/`, `snippets/`, `checklists/`, `examples/`, `prompts/` | scaffolding and support layers                                                           | count + simcheck                                |
-| `adapters/`                                                       | platform bridges (cline, claude, cursor, codex, gemini)                                  | contract tests (`npm test`)                     |
-| `docs/`                                                           | authoring guides, ADRs, foundation docs, evals                                           | markdownlint + linkcheck (release gate)         |
-| root files                                                        | `README.md`, `USAGE.md` / `USAGE.en.md`, `CHANGELOG.md`, `MANIFEST.json`, `package.json` | `npm run health` (version drift, manifest sync) |
-| `scripts/`                                                        | zero-dependency validators and generators                                                | stylecheck (release gate) + `npm test`          |
+| Path                                                              | Contents                                                                                                                                   | Notable gates                                   |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| `rules/`, `standards/`                                            | always-on guidance and verifiable quality bars                                                                                             | markdownlint + simcheck                         |
+| `skills/`                                                         | capability deltas over `skills/CONTRACT.md`                                                                                                | simcheck + coverage (orphans, token budget)     |
+| `workflows/`, `playbooks/`                                        | canonical processes and end-to-end scenarios                                                                                               | markdownlint + simcheck                         |
+| `personas/`, `commands/`                                          | reviewer lenses and `/`-style entry points                                                                                                 | refscheck + routing tests                       |
+| `triggers/`                                                       | routing: `match` → token-budgeted `include` set                                                                                            | yamlcheck + refscheck                           |
+| `policies/`, `context/`                                           | non-negotiable constraints; project facts                                                                                                  | markdownlint + simcheck                         |
+| `templates/`, `snippets/`, `checklists/`, `examples/`, `prompts/` | scaffolding and support layers                                                                                                             | count + simcheck                                |
+| `adapters/`                                                       | platform bridges (cline, claude, cursor, codex, gemini)                                                                                    | contract tests (`npm test`)                     |
+| `docs/`                                                           | authoring guides, ADRs, foundation docs, evals                                                                                             | markdownlint + linkcheck (release gate)         |
+| root files                                                        | `README.md`, `USAGE.md` / `USAGE.en.md`, `CHANGELOG.md`, `MANIFEST.json`, `package.json`                                                   | `npm run health` (version drift, manifest sync) |
+| `config/`                                                         | configuration files: `*-v1.json` (baseline contract), `*-v2.json` (extended intelligence layer), `layers.yaml`, `technology-baseline.json` | health + count sync                             |
+| `scripts/`                                                        | zero-dependency validators and generators                                                                                                  | stylecheck (release gate) + `npm test`          |
 
 Layer counts in README's "Layer inventory" are generated — never edit them by
 hand, run `npm run manifest` (`scripts/count.js`).
@@ -126,7 +127,7 @@ conventions: [docs/markdown-style.md](docs/markdown-style.md).
 README/USAGE are mirrors — `npm run health` fails on any drift.
 
 1. Land work under an unreleased section of `CHANGELOG.md` — `## X.Y.Z
-   (unreleased)`, newest first, strictly descending, no duplicates.
+(unreleased)`, newest first, strictly descending, no duplicates.
    `npm run release -- --changelog Added` (also `Changed` | `Fixed` |
    `Removed` | `Breaking`) folds conventional commits since the last tag into
    that section.
