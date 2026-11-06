@@ -7,7 +7,7 @@
     "faif": "scripts/faif-cli.js"
   },
   "scripts": {
-    "validate": "node scripts/lint-markdown.js && node scripts/fmcheck.js && node scripts/refscheck.js . root && node scripts/yamlcheck.js && node scripts/simcheck.js && node scripts/content-security.js && node scripts/consistency-check.js && node scripts/lint-eslint.js && node scripts/lint-stylelint.js && node scripts/format-check.js && node scripts/stylecheck.js && node scripts/syntax-check.js && node scripts/evals-staleness.js && node scripts/regression.js validate && node scripts/dependency-guardrail.js && node scripts/always-on-budget.js && node scripts/scan-contract.js",
+    "validate": "node scripts/lint-markdown.js && node scripts/fmcheck.js && node scripts/refscheck.js . root && node scripts/yamlcheck.js && node scripts/simcheck.js && node scripts/content-security.js && node scripts/consistency-check.js && node scripts/lint-eslint.js && node scripts/lint-stylelint.js && node scripts/format-check.js && node scripts/stylecheck.js && node scripts/syntax-check.js && node scripts/evals-staleness.js && node scripts/regression.js validate && node scripts/dependency-guardrail.js && node scripts/always-on-budget.js && node scripts/scan-contract.js && node scripts/linkcheck.js && node scripts/workspace-check.js && node scripts/evals-check.js && node scripts/usage-sync-check.js",
     "validate:fast": "node scripts/validate-parallel.js --check --cache",
     "lint": "node scripts/lint-eslint.js && node scripts/lint-stylelint.js",
     "lint:eslint": "node scripts/lint-eslint.js",

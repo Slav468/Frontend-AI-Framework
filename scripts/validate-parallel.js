@@ -51,6 +51,10 @@ const VALIDATORS = [
   { name: 'dependency-guardrail', script: 'dependency-guardrail.js', args: [] },
   { name: 'always-on-budget', script: 'always-on-budget.js', args: [] },
   { name: 'usage-sync', script: 'usage-sync-check.js', args: [] },
+  { name: 'consistency-check', script: 'consistency-check.js', args: [] },
+  { name: 'lint-eslint', script: 'lint-eslint.js', args: [] },
+  { name: 'lint-stylelint', script: 'lint-stylelint.js', args: [] },
+  { name: 'format-check', script: 'format-check.js', args: [] },
 ];
 
 // Phase 2 — these resolve references and read the whole-repo inventory, so they run
