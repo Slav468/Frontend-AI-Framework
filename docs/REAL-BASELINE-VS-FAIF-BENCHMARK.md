@@ -67,6 +67,12 @@ satisfies each one — so the gate is a real requirement, not a trap (asserted b
 state before the agent runs, so the recorded diff is _only the agent's work_;
 installation is timed on its own (`installMs`) and stays visible in the run's history.
 
+**Second fixture (vanilla stack)** — `benchmarks/fixture-vanilla/` (Vite multi-page,
+SCSS, BEM, vanilla JS + GSAP/ScrollTrigger, no React). It ships its own
+`tasks-vanilla.json` with 4 tasks (T1–T4) and a deterministic `gate.js`. This fixture
+is described in `benchmarks/tasks-vanilla.json`; no results are reported for it yet
+(see §11, limitation 5).
+
 **Excluded from the comparison:** the FAIF runtime's own metrics (attempts, context
 tokens, decision trace) exist only for the FAIF variant. A baseline run produces no
 FAIF state at all, so the comparison surface is the gate verdict, the git diff and
@@ -199,6 +205,9 @@ is described in §11.6.
    affects any Windows host using a bare agent command and is recorded as a finding —
    it was deliberately not fixed here, because a production runtime change is out of
    scope for a benchmark task.**
+7. **Vanilla fixture has no results yet.** `benchmarks/fixture-vanilla/` and its 4 gate
+   checks (T1–T4) exist, but no runs have been executed against it. It is available for
+   future baseline-vs-FAIF comparisons on a real Vite + SCSS + BEM + vanilla JS stack.
 
 ## 12. Conclusions
 

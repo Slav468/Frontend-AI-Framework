@@ -138,6 +138,79 @@ test('both validation chains reference scripts that exist and never repeat a ste
   }
 });
 
+test('validator list parity: config/validators.json matches npm run validate chain', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'validators.json'), 'utf8'));
+
+  // Map validator name -> script filename (single source of truth mapping).
+  const nameToScript = {
+    'syntax-check': 'syntax-check.js',
+    'lint-markdown': 'lint-markdown.js',
+    fmcheck: 'fmcheck.js',
+    yamlcheck: 'yamlcheck.js',
+    simcheck: 'simcheck.js',
+    'scan-contract': 'scan-contract.js',
+    'content-security': 'content-security.js',
+    linkcheck: 'linkcheck.js',
+    stylecheck: 'stylecheck.js',
+    'workspace-check': 'workspace-check.js',
+    'evals-check': 'evals-check.js',
+    'evals-staleness': 'evals-staleness.js',
+    regression: 'regression.js',
+    'dependency-guardrail': 'dependency-guardrail.js',
+    'always-on-budget': 'always-on-budget.js',
+    'usage-sync-check': 'usage-sync-check.js',
+    'consistency-check': 'consistency-check.js',
+    'lint-eslint': 'lint-eslint.js',
+    'lint-stylelint': 'lint-stylelint.js',
+    'format-check': 'format-check.js',
+    refscheck: 'refscheck.js',
+    coverage: 'coverage.js',
+    count: 'count.js',
+  };
+
+  // Collect every validator script from config/validators.json.
+  const configScripts = new Set();
+  for (const phase of ['phase1', 'phase2']) {
+    for (const name of cfg[phase]) {
+      assert.ok(name in nameToScript, `Unknown validator ${name} in config/validators.json`);
+      configScripts.add(nameToScript[name]);
+    }
+  }
+
+  // Collect every script referenced by the `npm run validate` chain.
+  const validateChain = pkg.scripts.validate
+    .split('&&')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const chainScripts = new Set();
+  for (const step of validateChain) {
+    const m = step.match(/^node\s+(scripts\/[\w./-]+\.js)/);
+    if (!m) continue;
+    chainScripts.add(path.basename(m[1]));
+  }
+
+  // Every config validator must be in the validate chain (and on disk).
+  for (const script of configScripts) {
+    assert.ok(
+      chainScripts.has(script),
+      `Validator ${script} from config/validators.json missing from npm run validate`,
+    );
+    assert.ok(
+      fs.existsSync(path.join(ROOT, 'scripts', script)),
+      `Validator script missing on disk: scripts/${script}`,
+    );
+  }
+
+  // Every script in the validate chain must be a known config validator.
+  for (const script of chainScripts) {
+    assert.ok(
+      [...configScripts].includes(script),
+      `Script ${script} in npm run validate is not in config/validators.json`,
+    );
+  }
+});
+
 test('build-coverage.js generates an HTML dashboard', () => {
   const r = run('build-coverage.js');
   assert.equal(r.status, 0, r.stdout + r.stderr);

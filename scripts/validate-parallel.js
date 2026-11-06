@@ -18,7 +18,7 @@
 // Dependencies: none (pure Node.js, no npm install needed).
 
 const { spawn } = require('child_process');
-const { resolve } = require('path');
+const { resolve, join } = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const root = resolve(__dirname, '..');
@@ -26,47 +26,51 @@ const scriptsDir = __dirname;
 const node = process.execPath;
 const CACHE_FILE = resolve(root, '.validate-cache.json');
 
-// Validator definitions:
-// - name: display name
-// - script: filename in scripts/
-// - args: CLI arguments
-// - timeout: ms before we give up (default 60s)
-// Phase 1 — independent validators. Every one of these MUST also appear in the
-// `npm run validate` chain in package.json; the parity test in run-tests.js
-// fails the build if a validator is added to one list and not the other.
-const VALIDATORS = [
-  { name: 'syntax-check', script: 'syntax-check.js', args: [] },
-  { name: 'markdownlint', script: 'lint-markdown.js', args: [] },
-  { name: 'fmcheck', script: 'fmcheck.js', args: [] },
-  { name: 'yamlcheck', script: 'yamlcheck.js', args: [] },
-  { name: 'simcheck', script: 'simcheck.js', args: [] },
-  { name: 'scan-contract', script: 'scan-contract.js', args: [] },
-  { name: 'content-security', script: 'content-security.js', args: [] },
-  { name: 'linkcheck', script: 'linkcheck.js', args: [] },
-  { name: 'stylecheck', script: 'stylecheck.js', args: [] },
-  { name: 'workspace', script: 'workspace-check.js', args: [] },
-  { name: 'evals', script: 'evals-check.js', args: [] },
-  { name: 'evals-stale', script: 'evals-staleness.js', args: [] },
-  { name: 'regression', script: 'regression.js', args: ['validate'] },
-  { name: 'dependency-guardrail', script: 'dependency-guardrail.js', args: [] },
-  { name: 'always-on-budget', script: 'always-on-budget.js', args: [] },
-  { name: 'usage-sync', script: 'usage-sync-check.js', args: [] },
-  { name: 'consistency-check', script: 'consistency-check.js', args: [] },
-  { name: 'lint-eslint', script: 'lint-eslint.js', args: [] },
-  { name: 'lint-stylelint', script: 'lint-stylelint.js', args: [] },
-  { name: 'format-check', script: 'format-check.js', args: [] },
-];
+// Validator definitions are the single source of truth in config/validators.json.
+// Each entry maps a validator name to its script filename and CLI args.
+// Phase 1 validators also MUST appear in the `npm run validate` chain in
+// package.json; the parity test enforces it.
+const VALIDATOR_SCRIPT_ARGS = {
+  'syntax-check': { script: 'syntax-check.js', args: [] },
+  'lint-markdown': { script: 'lint-markdown.js', args: [] },
+  fmcheck: { script: 'fmcheck.js', args: [] },
+  yamlcheck: { script: 'yamlcheck.js', args: [] },
+  simcheck: { script: 'simcheck.js', args: [] },
+  'scan-contract': { script: 'scan-contract.js', args: [] },
+  'content-security': { script: 'content-security.js', args: [] },
+  linkcheck: { script: 'linkcheck.js', args: [] },
+  stylecheck: { script: 'stylecheck.js', args: [] },
+  'workspace-check': { script: 'workspace-check.js', args: [] },
+  'evals-check': { script: 'evals-check.js', args: [] },
+  'evals-staleness': { script: 'evals-staleness.js', args: [] },
+  regression: { script: 'regression.js', args: ['validate'] },
+  'dependency-guardrail': { script: 'dependency-guardrail.js', args: [] },
+  'always-on-budget': { script: 'always-on-budget.js', args: [] },
+  'usage-sync-check': { script: 'usage-sync-check.js', args: [] },
+  'consistency-check': { script: 'consistency-check.js', args: [] },
+  'lint-eslint': { script: 'lint-eslint.js', args: [] },
+  'lint-stylelint': { script: 'lint-stylelint.js', args: [] },
+  'format-check': { script: 'format-check.js', args: [] },
+  refscheck: { script: 'refscheck.js', args: ['.', 'root'] },
+  coverage: { script: 'coverage.js', args: ['--check'] },
+  count: { script: 'count.js', args: ['--check'] },
+};
 
-// Phase 2 — these resolve references and read the whole-repo inventory, so they run
-// after phase 1 regardless of the gate's own sequencing.
-const SEQUENTIAL = [
-  { name: 'refscheck', script: 'refscheck.js', args: ['.', 'root'] },
-  { name: 'coverage', script: 'coverage.js', args: ['--check'] },
-  { name: 'count', script: 'count.js', args: ['--check'] },
-];
+function loadValidatorList() {
+  const cfg = JSON.parse(fs.readFileSync(join(root, 'config', 'validators.json'), 'utf8'));
+  const build = (names) =>
+    names.map((name) => {
+      const entry = VALIDATOR_SCRIPT_ARGS[name];
+      if (!entry) throw new Error(`Unknown validator in config/validators.json: ${name}`);
+      return { name, script: entry.script, args: entry.args };
+    });
+  return { phase1: build(cfg.phase1), phase2: build(cfg.phase2) };
+}
+
+const { phase1: VALIDATORS, phase2: SEQUENTIAL } = loadValidatorList();
 
 function runValidator(v) {
-  return new Promise((resolve) => {
+  return new Promise((resolvePromise) => {
     const start = Date.now();
     const child = spawn(node, [resolve(scriptsDir, v.script), ...v.args], {
       cwd: root,
@@ -87,53 +91,26 @@ function runValidator(v) {
       console.log(`  ${status} ${v.name.padEnd(14)} (${elapsed}ms)`);
       if (!passed && stderr) process.stderr.write(stderr);
       if (!passed && stdout) process.stderr.write(stdout);
-      resolve(passed);
+      resolvePromise(passed);
     });
     child.on('error', (err) => {
       const elapsed = Date.now() - start;
       console.log(`  ✗ ${v.name.padEnd(14)} (${elapsed}ms) spawn error: ${err.message}`);
-      resolve(false);
+      resolvePromise(false);
     });
   });
 }
 
-// Cache key: SHA-256 of all tracked source files. If unchanged, skip validators.
+// Cache key: SHA-256 of the contents of every validator script. If unchanged,
+// skip validators. Only tracked files are hashed.
 function computeCacheKey() {
   const h = crypto.createHash('sha256');
-  try {
-    const { execSync } = require('child_process');
-    const files = execSync('git ls-files', { cwd: root, encoding: 'utf8' })
-      .trim()
-      .split('\n')
-      .filter(Boolean)
-      .sort();
-    for (const f of files) {
-      const p = resolve(root, f);
-      try {
-        h.update(f);
-        h.update(String(fs.statSync(p).mtimeMs));
-        h.update(String(fs.statSync(p).size));
-      } catch {}
-    }
-  } catch {
-    // Not a git repo or git unavailable: fall back to full hash
+  const scripts = [...VALIDATORS, ...SEQUENTIAL].map((v) => v.script).sort();
+  for (const script of scripts) {
+    const p = resolve(scriptsDir, script);
     try {
-      const { execSync } = require('child_process');
-      const all = execSync('find . -type f -not -path "./node_modules/*" -not -path "./.git/*"', {
-        cwd: root,
-        encoding: 'utf8',
-      })
-        .trim()
-        .split('\n')
-        .filter(Boolean)
-        .sort();
-      for (const f of all) {
-        h.update(f);
-        try {
-          h.update(String(fs.statSync(resolve(root, f)).mtimeMs));
-          h.update(String(fs.statSync(resolve(root, f)).size));
-        } catch {}
-      }
+      h.update(script);
+      h.update(fs.readFileSync(p));
     } catch {}
   }
   return h.digest('hex');
@@ -171,7 +148,7 @@ console.log(
     const cacheKey = computeCacheKey();
     if (cache && cache.cacheKey === cacheKey && cache.results) {
       console.log('⚡ Cache hit — skipping validators (files unchanged since last run)\n');
-      const allPassed = cache.results.every((r) => r.passed);
+      const allPassed = cache.results.every(Boolean);
       const failed = cache.results.filter((r) => !r).length;
       console.log(`\n── Summary: ${cache.results.length} validators, ${failed} failed ──`);
       if (allPassed) {

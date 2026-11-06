@@ -11,8 +11,8 @@ match:
     - 'VITE_'
     - 'base:'
     - 'rollup'
-    - 'build'
-    - 'bundle'
+    - 'vite build'
+    - 'npm run build'
 include:
   persona:
     - frontend-architect

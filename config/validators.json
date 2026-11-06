@@ -1,0 +1,29 @@
+{
+  "phase1": [
+    "syntax-check",
+    "lint-markdown",
+    "fmcheck",
+    "yamlcheck",
+    "simcheck",
+    "scan-contract",
+    "content-security",
+    "linkcheck",
+    "stylecheck",
+    "workspace-check",
+    "evals-check",
+    "evals-staleness",
+    "regression",
+    "dependency-guardrail",
+    "always-on-budget",
+    "usage-sync-check",
+    "consistency-check",
+    "lint-eslint",
+    "lint-stylelint",
+    "format-check"
+  ],
+  "phase2": [
+    "refscheck",
+    "coverage",
+    "count"
+  ]
+}

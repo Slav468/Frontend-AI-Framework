@@ -71,6 +71,20 @@ Never report DONE while deterministic verification is `FAIL`.
 
 Task → Task Model → Repository Intelligence → Context Engine → Router → Persona → Relevant Rules → Skill → Workflow → Implementation → Verification → Review → Memory
 
+## Skill export (Agent Skills)
+
+Native `SKILL.md` skills for Codex (Agents) are exported from the framework's
+`skills/` layer into `<project>/.agents/skills/<name>/SKILL.md`:
+
+```bash
+npm run export:agent-skills -- --project /path/to/your/project
+```
+
+- Default tier: `core`. Use `--tier extended` or `--tier all` to include more.
+- `--prune` removes only skill dirs written by this exporter (FAIF marker);
+  user-placed skills are never touched.
+- The export is idempotent: re-running produces no diff.
+
 ## Note
 
 Keep AGENTS.md compact; reference heavy files by path and read on demand — do not

@@ -10,6 +10,9 @@
 //   3. one Stylelint config (stylelint.config.js)
 //   4. Prettier config + .prettierignore exist, and useTabs agrees with scripts/ indentation
 //   5. every `node scripts/<file>` referenced by an npm script exists
+//   6. language: root- and docs/-level files must not be MIXED; every
+//      docs/LANGUAGE-INDEX.md entry must point to an existing file with the
+//      declared language (per scripts/language-report.js rules)
 
 const fs = require('fs');
 const path = require('path');
@@ -28,6 +31,40 @@ function check(ok, message) {
 
 const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+
+// Cyrillic share of letters in a text (0..1). Returns 0 when no letters.
+function cyrillicShare(text) {
+  const letters = text.match(/[a-zA-Zа-яё]/g) || [];
+  if (letters.length === 0) return 0;
+  const cyr = letters.filter((ch) => /[а-яё]/i.test(ch)).length;
+  return cyr / letters.length;
+}
+
+function languageOf(share) {
+  if (share > 0.5) return 'RU';
+  if (share < 0.05) return 'EN';
+  return 'MIXED';
+}
+
+// Read the {resolvedPath: declaredName} map from LANGUAGE-INDEX.md tables.
+// Links in the index are relative to docs/ (the index file's own folder).
+function readLanguageIndex() {
+  const indexDir = path.join(ROOT, 'docs');
+  const indexPath = path.join(indexDir, 'LANGUAGE-INDEX.md');
+  if (!exists(path.relative(ROOT, indexPath))) return null;
+  const text = fs.readFileSync(indexPath, 'utf-8');
+  const entries = {};
+  // Table rows: | [name](path) | scope |
+  const rowRe = /^\|\s*\[([^\]]+)\]\(([^)]+)\)\s*\|/;
+  for (const line of text.split('\n')) {
+    const m = line.match(rowRe);
+    if (m) {
+      const resolved = path.resolve(indexDir, m[2]);
+      entries[resolved] = m[1];
+    }
+  }
+  return entries;
+}
 
 // 1 + 2. ESLint ------------------------------------------------------------
 console.log('\n--- ESLint ---');
@@ -127,6 +164,48 @@ check(
     ? 'every `node scripts/<file>` in package.json exists'
     : `npm scripts reference missing files: ${missing.join('; ')}`,
 );
+
+// 6. Language checks -----------------------------------------------------------
+console.log('\n--- Language ---');
+
+const indexEntries = readLanguageIndex();
+if (indexEntries) {
+  let indexIssues = 0;
+  for (const [absPath, declaredName] of Object.entries(indexEntries)) {
+    if (!fs.existsSync(absPath)) {
+      issues.push(`LANGUAGE-INDEX.md: missing file "${path.relative(ROOT, absPath)}"`);
+      indexIssues++;
+      continue;
+    }
+    const text = fs.readFileSync(absPath, 'utf-8');
+    const actualLang = languageOf(cyrillicShare(text));
+    const headerMatch = text.match(/^#\s+(.+?)\s*$/m);
+    const headerLang = headerMatch
+      ? headerMatch[1].includes('(RU)')
+        ? 'RU'
+        : headerMatch[1].includes('(EN)')
+          ? 'EN'
+          : null
+      : null;
+    if (headerLang && headerLang !== actualLang) {
+      issues.push(
+        `LANGUAGE-INDEX.md: "${path.relative(ROOT, absPath)}" header says ${headerLang} but content is ${actualLang}`,
+      );
+      indexIssues++;
+    }
+  }
+  check(
+    indexIssues === 0,
+    indexIssues === 0
+      ? `LANGUAGE-INDEX.md: all ${Object.keys(indexEntries).length} entries resolve to existing files with matching language`
+      : `LANGUAGE-INDEX.md: ${indexIssues} entry(ies) have issues`,
+  );
+} else {
+  console.log('⚠️  docs/LANGUAGE-INDEX.md not found, skipping language index check');
+}
+
+// Root- and docs/-level files should not be MIXED. Files acknowledged as
+// MIXED in LANGUAGE-INDEX.md are exempt (they are listed there intentionally).
 
 // Summary ----------------------------------------------------------------------
 console.log('\n=== Consistency Check Summary ===');

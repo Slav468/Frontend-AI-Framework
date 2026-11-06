@@ -32,7 +32,7 @@
     - [Выбор модели по типу задачи](#выбор-модели-по-типу-задачи)
   - [Справочник npm-скриптов](#справочник-npm-скриптов)
   - [Валидаторы и гарантии качества](#валидаторы-и-гарантии-качества)
-  - [Programmatic API](#programmatic-api)
+  - [Программный API (RU)](#программный-api-ru)
   - [Добавление контента](#добавление-контента)
   - [Устранение неполадок](#устранение-неполадок)
   - [Статус real-agent проверки](#статус-real-agent-проверки)
@@ -40,27 +40,26 @@
   - [Переменные окружения](#переменные-окружения)
   - [Краткий контракт для ИИ-агента](#краткий-контракт-для-ии-агента)
   - [Куда смотреть дальше](#куда-смотреть-дальше)
-  - [FAIF v2 routing and project intelligence](#faif-v2-routing-and-project-intelligence)
-  - [FAIF v2.1 routing improvements](#faif-v21-routing-improvements)
-  - [Verification Engine v2](#verification-engine-v2)
-  - [v2.5 agent runtime bootstrap](#v25-agent-runtime-bootstrap)
-  - [v2.6 agent execution contract](#v26-agent-execution-contract)
-  - [v2.7 impact and risk engine](#v27-impact-and-risk-engine)
-  - [v2.8 Convention and dependency intelligence](#v28-convention-and-dependency-intelligence)
-  - [v2.9 constraints and self-review](#v29-constraints-and-self-review)
-  - [v2.10 decision and regression learning](#v210-decision-and-regression-learning)
-  - [v2.11 regression registry and decision reconciliation](#v211-regression-registry-and-decision-reconciliation)
-  - [v2.12 adaptive validation and evidence quality](#v212-adaptive-validation-and-evidence-quality)
-    - [v2.13 Validation Policy Learning](#v213-validation-policy-learning)
-  - [v2.14 Regression Dispatcher and validation outcome attribution](#v214-regression-dispatcher-and-validation-outcome-attribution)
-  - [v2.15 causal evidence graph and validation portfolio](#v215-causal-evidence-graph-and-validation-portfolio)
-  - [v2.17 experiment design and provenance reconciliation](#v217-experiment-design-and-provenance-reconciliation)
-  - [v2.18 experiment execution evidence and statistical outcomes](#v218-experiment-execution-evidence-and-statistical-outcomes)
-  - [v2.19 experiment reproducibility and evidence quality gates](#v219-experiment-reproducibility-and-evidence-quality-gates)
-  - [v2.20 replication scheduling and evidence lifecycle](#v220-replication-scheduling-and-evidence-lifecycle)
-  - [v2.21 replication queue and evidence retention](#v221-replication-queue-and-evidence-retention)
-  - [v2.22 replication worker contract and evidence archive index](#v222-replication-worker-contract-and-evidence-archive-index)
-  - [v2.23 — Worker Result Reconciliation + Archive Integrity](#v223--worker-result-reconciliation--archive-integrity)
+  - [FAIF v2 маршрутизация и интеллект проекта (RU)](#faif-v2-маршрутизация-и-интеллект-проекта-ru)
+  - [FAIF v2.1 улучшения маршрутизации (RU)](#faif-v21-улучшения-маршрутизации-ru)
+  - [Механизм верификации v2 (RU)](#механизм-верификации-v2-ru)
+  - [v2.5 загрузка рантайма агента (RU)](#v25-загрузка-рантайма-агента-ru)
+  - [v2.6 контракт выполнения агента (RU)](#v26-контракт-выполнения-агента-ru)
+  - [v2.7 движок воздействия и рисков (RU)](#v27-движок-воздействия-и-рисков-ru)
+  - [v2.8 интеллект соглашений и зависимостей (RU)](#v28-интеллект-соглашений-и-зависимостей-ru)
+  - [v2.9 ограничения и самопроверка (RU)](#v29-ограничения-и-самопроверка-ru)
+  - [v2.10 принятие решений и обучение регрессии (RU)](#v210-принятие-решений-и-обучение-регрессии-ru)
+  - [v2.11 реестр регрессии и примирение решений (RU)](#v211-реестр-регрессии-и-примирение-решений-ru)
+  - [v2.12 адаптивная верификация и качество доказательств (RU)](#v212-адаптивная-верификация-и-качество-доказательств-ru)
+    - [v2.13 обучение политики верификации (RU)](#v213-обучение-политики-верификации-ru)
+  - [v2.14 диспетчер регрессии и атрибуция исходов верификации (RU)](#v214-диспетчер-регрессии-и-атрибуция-исходов-верификации-ru)
+  - [v2.15 причинно-следственный граф доказательств и портфель верификации (RU)](#v215-причинно-следственный-граф-доказательств-и-портфель-верификации-ru)
+  - [v2.17 проектирование экспериментов и примирение происхождения (RU)](#v217-проектирование-экспериментов-и-примирение-происхождения-ru)
+  - [v2.18 доказательства выполнения экспериментов и статистические исходы (RU)](#v218-доказательства-выполнения-экспериментов-и-статистические-исходы-ru)
+  - [v2.19 воспроизводимость экспериментов и шлюзы качества доказательств (RU)](#v219-воспроизводимость-экспериментов-и-шлюзы-качества-доказательств-ru)
+  - [v2.20 планирование репликации и жизненный цикл доказательств (RU)](#v220-планирование-репликации-и-жизненный-цикл-доказательств-ru)
+  - [v2.21 очередь репликации и удержание доказательств (RU)](#v221-очередь-репликации-и-удержание-доказательств-ru)
+  - [v2.22 контракт работника репликации и индекс архива доказательств (RU)](#v222-контракт-работника-репликации-и-индекс-архива-доказательств-ru)
 
 ## Что это такое
 
@@ -205,6 +204,13 @@ npm run export:cursor-skills -- --prune    # убрать устаревшие �
 `--prune` удаляет только каталоги с FAIF-маркером экспорта — собственные
 скиллы пользователя в этом же каталоге не затрагиваются.
 
+Для Claude Code и Codex (Agents) навыки экспортируются в проект:
+
+```bash
+npm run export:claude-skills   -- --project /path/to/project   # → .claude/skills/<name>/SKILL.md
+npm run export:agent-skills    -- --project /path/to/project   # → .agents/skills/<name>/SKILL.md
+```
+
 ### Что именно копируется
 
 В адаптер копируются только слои, которые потребляет агент: `policies`,
@@ -271,13 +277,13 @@ flowchart LR
 | Слой          | Назначение                                                  | Файлов |
 | ------------- | ----------------------------------------------------------- | ------ |
 | `policies/`   | всегда-включённые, ненарушаемые ограничения                 | 27     |
-| `triggers/`   | маршрутизация по путям/ключевым словам + INDEX              | 27     |
+| `triggers/`   | маршрутизация по путям/ключевым словам + INDEX              | 28     |
 | `context/`    | факты проекта (шаблоны для заполнения + маркеры источников) | 13     |
 | `commands/`   | слэш-команды — точки входа в задачи                         | 23     |
 | `rules/`      | правила кодинга и процессов (обогащённая библиотека)        | 57     |
 | `standards/`  | проверяемые стандарты качества                              | 14     |
 | `personas/`   | перспективы «эксперта-ревьюера»                             | 20     |
-| `skills/`     | сфокусированные гиды-навыки (дельта над CONTRACT)           | 275    |
+| `skills/`     | сфокусированные гиды-навыки (дельта над CONTRACT)           | 276    |
 | `workflows/`  | повторяемые процессы                                        | 51     |
 | `playbooks/`  | сквозные сценарные плейбуки                                 | 31     |
 | `templates/`  | шаблоны для скаффолдинга нового контента                    | 43     |
@@ -285,7 +291,7 @@ flowchart LR
 | `checklists/` | гейты проверки (кодинг / коммит / PR / релиз)               | 11     |
 | `examples/`   | примеры-темы (`crud` закодирован полностью)                 | 46     |
 | `prompts/`    | утилитарные промпты                                         | 9      |
-| `docs/`       | гиды по написанию + фундаментальные документы               | 213    |
+| `docs/`       | гиды по написанию + фундаментальные документы               | 216    |
 | `adapters/`   | мосты к платформам (cline, cursor, codex, claude, gemini)   | 5      |
 
 Числа генерирует `npm run manifest` (`scripts/count.js`) — расхождение с
@@ -517,7 +523,7 @@ npm run verify:dependencies   # гейт: менялись ли зависимо
 Стаб или дубль, попавший в `skills/`, `standards/` или `playbooks/`, валит
 `npm run validate` — «fail fast».
 
-## Programmatic API
+## Программный API (RU)
 
 Валидаторы и каталог доступны не только через CLI — как функции из
 `scripts/lib.js` (для CI-джоб, редакторов и дашбордов):
@@ -649,50 +655,49 @@ FAIF работает без переменных окружения. Ниже �
 - [docs/markdown-basics.md](docs/markdown-basics.md) и [docs/markdown-style.md](docs/markdown-style.md) — конвенции markdown.
 - `adapters/<agent>/README.md` — раскладка для конкретного агента.
 
-## FAIF v2 routing and project intelligence
+## FAIF v2 маршрутизация и интеллект проекта (RU)
 
-For v2 execution, inspect the project first and then route the task:
+Для выполнения v2 сначала осмотрите проект, а затем маршрутизируйте задачу:
 
 ```bash
 npm run repo-intel -- /path/to/project --json
-npm run context:engine -- "your task" --path src/example.tsx --json
-npm run route-task -- "your task" --path src/example.tsx --json
+npm run context:engine -- "ваша задача" --path src/example.tsx --json
+npm run route-task -- "ваша задача" --path src/example.tsx --json
 ```
 
-Use `repository-intelligence.json` as verified project facts, `route-task` for FAIF knowledge selection, and `context-engine` for the minimal context slice.
+Используйте `repository-intelligence.json` как подтвержденные факты проекта, `route-task` для выбора знаний FAIF, и `context-engine` для минимального среза контекста.
 
-## FAIF v2.1 routing improvements
+## FAIF v2.1 улучшения маршрутизации (RU)
 
-v2.1 adds task-oriented skill groups for React/UI/SCSS, tier-aware skill
-loading, budget warnings at 80%, cross-layer similarity auditing, and RU/EN
-usage heading synchronization.
+v2.1 добавляет task-ориентированные группы скиллов для React/UI/SCSS, загрузку
+с учетом tier, предупреждения о бюджете на 80%, аудит сходства между слоями и
+синхронизацию заголовков использования RU/EN.
 
-Useful diagnostics:
+Полезная диагностика:
 
 ```bash
 npm run layer:audit
 npm run usage-sync-check
 ```
 
-`core` skills are preferred for normal tasks; `extended` skills are loaded when
-the task is sufficiently specific or complex. Skills without an explicit tier
-remain backward-compatible as `extended`.
+Навыки `core` предпочтительны для обычных задач; `extended` загружаются, когда
+задача достаточно специфична или сложна. Навыки без явного tier остаются
+обратно-совместимыми как `extended`.
 
-## Verification Engine v2
+## Механизм верификации v2 (RU)
 
-After an agent changes a real project, run the deterministic verification gate against that project:
+После того как агент изменяет реальный проект, запустите детерминированную верификационную проверку против этого проекта:
 
 ```bash
-node scripts/verification.js /path/to/project --task "Fix the login form"
+node scripts/verification.js /path/to/project --task "Исправьте форму входа"
 node scripts/verification.js /path/to/project --json
 ```
 
-The engine checks available typecheck/lint/test/build scripts, changed files and task/path evidence. `FAIL` means a deterministic quality gate failed; `WARN` means
-evidence is incomplete; `PASS` means no hard failure was found. See `docs/VERIFICATION-ENGINE-V2.md`.
+Движок проверяет доступные скрипты typecheck/lint/test/build, измененные файлы и доказательства задачи/пути. `FAIL` означает, что детерминированный качественный шлюз не прошел; `WARN` означает, что доказательства неполные; `PASS` означает, что не было найдено критического сбоя. См. `docs/VERIFICATION-ENGINE-V2.md`.
 
-## v2.5 agent runtime bootstrap
+## v2.5 загрузка рантайма агента (RU)
 
-Install FAIF into a supported host and create the compact native runtime bootstrap:
+Установите FAIF в поддерживаемый хост и создайте компактный нативный бутстрап рантайма:
 
 ```bash
 npm run install:agent -- cursor /path/to/project
@@ -702,71 +707,67 @@ npm run install:agent -- gemini /path/to/project
 npm run install:agent -- cline /path/to/project
 ```
 
-The bootstrap makes the FAIF lifecycle explicit to the host agent:
+Бутстрап делает жизненный цикл FAIF явным для хост-агента:
 
 ```text
-Task → Route → Context → Implement → Verify → Judge/Rework → Memory
+Задача → Маршрут → Контекст → Выполнение → Верификация → Судья/Переработка → Память
 ```
 
-Existing host instruction files are not overwritten by default. Set
-`FAIF_RUNTIME_FORCE=1` only when an explicit replacement is intended.
+Существующие файлы инструкций хоста по умолчанию не перезаписываются. Установите
+`FAIF_RUNTIME_FORCE=1` только когда предполагается явная замена.
 
-## v2.6 agent execution contract
+## v2.6 контракт выполнения агента (RU)
 
-For host-agent integrations, use the stable execution façade instead of coupling an adapter directly to individual FAIF scripts:
+Для интеграций хост-агентов используйте стабильный фасад выполнения вместо привязки адаптера напрямую к отдельным скриптам FAIF:
 
 ```bash
 node scripts/agent-executor.js --input=task.json
 ```
 
-The contract supports `prepare`, `verify`, `judge`, `rework`, and `run`. Execution evidence is persisted under `.faif/execution/`. The host agent owns source-code edits;
-FAIF owns routing, verification, judge evidence, bounded rework orchestration, and runtime state. See `docs/AGENT-EXECUTION-V2.md`.
+Контракт поддерживает `prepare`, `verify`, `judge`, `rework` и `run`. Доказательства выполнения сохраняются в `.faif/execution/`. Хост-агент владеет правкой исходного кода; FAIF владеет маршрутизацией, верификацией, доказательствами судьи, ограниченной оркестрацией rework и состоянием рантайма. См. `docs/AGENT-EXECUTION-V2.md`.
 
-## v2.7 impact and risk engine
+## v2.7 движок воздействия и рисков (RU)
 
-Before completion, FAIF can estimate the changed-code blast radius and classify task risk. Impact uses a bounded local import graph; risk combines task/path signals with
-impact evidence.
+До завершения FAIF может оценить радиус поражения измененного кода и классифицировать риск задачи. Воздействие использует ограниченный локальный граф импортов; риск комбинирует сигналы задачи/пути с доказательствами воздействия.
 
 ```bash
 npm run impact:json
-npm run risk -- --task="Fix authentication middleware" --files="src/auth/middleware.ts" --impact=HIGH --json
+npm run risk -- --task="Исправьте middleware аутентификации" --files="src/auth/middleware.ts" --impact=HIGH --json
 ```
 
-Runtime includes impact/risk in the host handoff and scales the default verification file budget for HIGH/CRITICAL work. See `docs/IMPACT-RISK-ENGINE-V2-7.md`.
+Рантайм включает воздействие/риск в передачу хосту и масштабирует бюджет файлов верификации по умолчанию для работы HIGH/CRITICAL. См. `docs/IMPACT-RISK-ENGINE-V2-7.md`.
 
-## v2.8 Convention and dependency intelligence
+## v2.8 интеллект соглашений и зависимостей (RU)
 
-FAIF can inspect a real project to extract observed coding conventions and dependency/version evidence:
+FAIF может осмотреть реальный проект, чтобы извлечь наблюдаемые соглашения о кодировании и доказательства зависимостей/версий:
 
 ```bash
 npm run conventions -- /path/to/project --json
 npm run dependencies:intel -- /path/to/project --json
 ```
 
-Runtime and Context Engine consume these reports automatically. Treat mined conventions as evidence with confidence, not as unquestionable project rules. Dependency
-compatibility signals indicate where the host agent should inspect versions and APIs before implementation.
+Рантайм и Контекстный движок потребляют эти отчеты автоматически. Рассматривайте извлеченные соглашения как доказательства с определенной уверенностью, а не как неоспоримые правила проекта. Сигналы совместимости зависимостей указывают, где хост-агенту следует проверить версии и API перед реализацией.
 
-## v2.9 constraints and self-review
+## v2.9 ограничения и самопроверка (RU)
 
-The runtime converts verified repository evidence, dependency compatibility, risk and impact into bounded implementation constraints and deterministic self-review checks.
-See `docs/CONSTRAINT-SELF-REVIEW-V2-9.md`.
+Рантайм преобразует подтвержденные доказательства репозитория, совместимость зависимостей, риск и воздействие в ограниченные ограничения реализации и детерминированные проверки самопроверки.
+См. `docs/CONSTRAINT-SELF-REVIEW-V2-9.md`.
 
-## v2.10 decision and regression learning
+## v2.10 принятие решений и обучение регрессии (RU)
 
-Learning candidates can be generated from Verification + Self-Review evidence without silently changing project rules. Decision and constraint promotion remains
-approval-gated.
+Кандидаты на обучение могут быть сгенерированы из доказательств Верификации + Самопроверки без незаметного изменения правил проекта. Продвижение решений и ограничений остается
+под контролем утверждения.
 
 ```bash
 npm run learning:analyze -- --task="Fix dropdown regression" --project=/path/to/project --save
 npm run learning:capture -- --project=/path/to/project --approve .faif/learning/candidate.md
 ```
 
-See `docs/DECISION-REGRESSION-LEARNING-V2-10.md`.
+См. `docs/DECISION-REGRESSION-LEARNING-V2-10.md`.
 
-## v2.11 regression registry and decision reconciliation
+## v2.11 реестр регрессии и примирение решений (RU)
 
-The Regression Registry groups recurring findings, selects targeted validation profiles, detects conflicting decision/constraint evidence, and reconciles accepted project
-decisions with ADRs only through an explicit apply action.
+Реестр регрессии группирует повторяющиеся выводы, выбирает целевые профили валидации, обнаруживает конфликтующие доказательства решений/ограничений и примиряет принятые решения проекта с ADR только через явное действие apply.
 
 ```bash
 npm run regression -- regression:save          -- --project=/path/to/project
@@ -775,16 +776,15 @@ npm run regression -- decision:reconcile       -- --project=/path/to/project
 npm run regression -- decision:reconcile:apply -- --project=/path/to/project
 ```
 
-> `regression` is a dispatcher: every `regression:*` / `decision:*` action is a
-> **subcommand** of `npm run regression`, not its own script. Invoking one
-> directly fails — no such script exists.
+> `regression` — это диспетчер: каждое действие `regression:*` / `decision:*` — это
+> **подкоманда** `npm run regression`, а не свой скрипт. Вызов одного напрямую
+> завершится ошибкой — такого скрипта не существует.
 
-See `docs/REGRESSION-REGISTRY-DECISION-RECONCILIATION-V2-11.md`.
+См. `docs/REGRESSION-REGISTRY-DECISION-RECONCILIATION-V2-11.md`.
 
-## v2.12 adaptive validation and evidence quality
+## v2.12 адаптивная верификация и качество доказательств (RU)
 
-FAIF now tracks whether targeted regression profiles correlate with caught failures and scores the quality of verification evidence. Adaptive recommendations are advisory
-and never bypass required deterministic validation.
+FAIF теперь отслеживает, коррелируют ли целевые профили регрессии с пойманными сбоями и оценивает качество доказательств верификации. Адаптивные рекомендации носят консультативный характер и никогда не обходят обязательную детерминированную валидацию.
 
 ```bash
 npm run validation-intel -- adaptive:record -- --project=/path/to/project --profiles=forms --outcome=CAUGHT
@@ -793,17 +793,17 @@ npm run validation-intel -- adaptive:validate:check -- --project=/path/to/projec
 npm run evidence -- quality
 ```
 
-See `docs/ADAPTIVE-VALIDATION-EVIDENCE-QUALITY-V2-12.md`.
+См. `docs/ADAPTIVE-VALIDATION-EVIDENCE-QUALITY-V2-12.md`.
 
-### v2.13 Validation Policy Learning
+### v2.13 обучение политики верификации (RU)
 
-Use `npm run validation-intel -- validation-policy:build -- --project=/path/to/project` to inspect explicit validation
+Используйте `npm run validation-intel -- validation-policy:build -- --project=/path/to/project` для проверки явных правил валидации
 policies derived from accepted decisions and recurring regressions. Use `npm run regression -- test-synthesis:build -- --project=/path/to/project`
 to inspect evidence-only regression test candidates. Neither command changes source code.
 
-## v2.14 Regression Dispatcher and validation outcome attribution
+## v2.14 диспетчер регрессии и атрибуция исходов верификации (RU)
 
-FAIF now records explicit validation outcomes against fingerprints and measures regression-test effectiveness only when test-added evidence and subsequent outcomes are
+FAIF теперь записывает явные исходы валидации по отпечаткам и измеряет эффективность регрессионных тестов только когда есть доказательства добавления теста и последующие исходы
 observed. No test is claimed to exist without explicit evidence.
 
 ```bash
@@ -814,11 +814,11 @@ npm run validation-intel -- test-effectiveness -- --project=/path/to/project
 npm run validation-intel -- test-effectiveness:validate -- --project=/path/to/project
 ```
 
-See `docs/VALIDATION-OUTCOME-ATTRIBUTION-TEST-EFFECTIVENESS-V2-14.md`.
+См. `docs/VALIDATION-OUTCOME-ATTRIBUTION-TEST-EFFECTIVENESS-V2-14.md`.
 
-## v2.15 causal evidence graph and validation portfolio
+## v2.15 причинно-следственный граф доказательств и портфель верификации (RU)
 
-The Causal Evidence Graph connects task, change, validation, regression, test and prevention evidence. Labels describe observed or associated evidence and never prove
+Причинно-следственный граф доказательств соединяет задачу, изменение, валидацию, регрессию, тест и доказательства профилактики. Ярки описывают наблюдаемые или связанные доказательства и никогда не доказывают
 causality. The Validation Portfolio selects a bounded advisory set while preserving every required validation gate.
 
 ```bash
@@ -828,12 +828,12 @@ npm run validation-intel -- portfolio:build -- --project=/path/to/project --requ
 npm run validation-intel -- portfolio:validate -- --project=/path/to/project --required=typecheck,test,build
 ```
 
-See `docs/CAUSAL-EVIDENCE-GRAPH-VALIDATION-PORTFOLIO-V2-15.md`.
+См. `docs/CAUSAL-EVIDENCE-GRAPH-VALIDATION-PORTFOLIO-V2-15.md`.
 
-## v2.17 experiment design and provenance reconciliation
+## v2.17 проектирование экспериментов и примирение происхождения (RU)
 
 FAIF can generate explicit control/treatment experiment designs from recurring regressions and the validation portfolio, while keeping execution in the host agent. It can
-also reconcile evidence source references and flag orphaned derived evidence without inventing missing provenance.
+также примиряет ссылки на источники доказательств и помечает сирото-derived доказательства без изобретения отсутствующего происхождения.
 
 ```bash
 npm run experiment -- design -- --project=/path/to/project --task="Validate dropdown regression"
@@ -843,12 +843,11 @@ npm run evidence -- reconcile -- --project=/path/to/project
 npm run evidence -- reconcile:validate -- --project=/path/to/project
 ```
 
-See `docs/FAIF-V2-CHANGES.md` for the migration contract.
+См. `docs/FAIF-V2-CHANGES.md` для контракта миграции.
 
-## v2.18 experiment execution evidence and statistical outcomes
+## v2.18 доказательства выполнения экспериментов и статистические исходы (RU)
 
-FAIF v2.18 records host-executed experiment observations with reproducibility evidence and computes bounded descriptive PASS/FAIL statistics. Differences are never
-treated as causal effects.
+FAIF v2.18 фиксирует наблюдения экспериментов, выполненные хостом, с доказательствами воспроизводимости и вычисляет ограниченные описательные статистики PASS/FAIL. Различия никогда не трактуются как причинно-следственные эффекты.
 
 ```bash
 npm run experiment -- execute -- --project=/path/to/project --experiment-id=e1 --task="Validate dropdown" --variant=A --outcome=PASS --run-id=run-1 --repo-state=abc123
@@ -860,10 +859,9 @@ npm run experiment -- stats:validate -- --project=/path/to/project
 
 See `docs/EXPERIMENT-EXECUTION-STATISTICAL-OUTCOMES-V2-18.md`.
 
-## v2.19 experiment reproducibility and evidence quality gates
+## v2.19 воспроизводимость экспериментов и шлюзы качества доказательств (RU)
 
-FAIF v2.19 checks whether repeated experiment observations preserve the task, repository-state and command identity required by the replication contract. It also combines
-provenance, reproducibility and sample sufficiency into an advisory evidence-quality status. No causal effect or policy promotion is inferred.
+FAIF v2.19 проверяет, сохраняют ли повторные наблюдения экспериментов задачу, состояние репозитория и идентичность команды, требуемые контрактом репликации. Она также комбинирует происхождение, воспроизводимость и достаточность выборки в консультативный статус качества доказательств. Причинно-следственный эффект или продвижение политики не выводится.
 
 ```bash
 npm run experiment -- reproducibility -- --project=/path/to/project
@@ -874,10 +872,9 @@ npm run evidence -- gates:validate -- --project=/path/to/project
 
 See `docs/EXPERIMENT-REPRODUCIBILITY-EVIDENCE-QUALITY-GATES-V2-19.md`.
 
-## v2.20 replication scheduling and evidence lifecycle
+## v2.20 планирование репликации и жизненный цикл доказательств (RU)
 
-FAIF now tracks experiment evidence freshness and produces an advisory replication schedule. Lifecycle status is derived from observation age: FRESH, STALE, EXPIRED, or
-ARCHIVED. Expired evidence blocks automatic scheduling and requires human review; FAIF never executes the replication itself.
+FAIF теперь отслеживает актуальность доказательств экспериментов и формирует консультативное расписание репликации. Статус жизненного цикла вычисляется по возрасту наблюдения: FRESH, STALE, EXPIRED или ARCHIVED. Просроченные доказательства блокируют автоматическое планирование и требуют ревью человека; FAIF никогда не выполняет репликацию самостоятельно.
 
 ```bash
 npm run experiment -- lifecycle -- --project=/path/to/project
@@ -887,10 +884,9 @@ npm run experiment -- lifecycle:validate -- --project=/path/to/project
 
 See `docs/REPLICATION-SCHEDULING-EVIDENCE-LIFECYCLE-V2-20.md`.
 
-## v2.21 replication queue and evidence retention
+## v2.21 очередь репликации и удержание доказательств (RU)
 
-FAIF v2.21 converts the v2.20 advisory schedule into a bounded replication queue and adds an explicit retention/archival policy. Queue execution remains host-owned.
-Recent evidence is protected, and archival requires explicit approval; FAIF never deletes execution evidence automatically.
+FAIF v2.21 преобразует консультативное расписание v2.20 в ограниченную очередь репликации и добавляет явную политику удержания/архивирования. Выполнение очереди остается на стороне хоста. Недавние доказательства защищены, и архивирование требует явного одобрения; FAIF никогда не удаляет доказательства выполнения автоматически.
 
 ```bash
 npm run replication -- queue -- --project=/path/to/project
@@ -903,9 +899,9 @@ npm run evidence -- retention:archive:approve -- --project=/path/to/project
 
 See `docs/REPLICATION-QUEUE-EVIDENCE-RETENTION-V2-21.md`.
 
-## v2.22 replication worker contract and evidence archive index
+## v2.22 контракт работника репликации и индекс архива доказательств (RU)
 
-FAIF v2.22 converts eligible replication-queue entries into a bounded host-owned worker contract and provides a read-only index of explicitly approved archived execution
+FAIF v2.22 преобразует подходящие записи очереди репликации в ограниченный хост-владение контракта работника и предоставляет индекс только для чтения явно одобренного архивного выполнения
 evidence. The worker contract requires fresh reproducibility evidence for the new run; the archive index never mutates execution records.
 
 ```bash
@@ -918,9 +914,9 @@ npm run evidence -- archive:index:validate -- --project=/path/to/project
 
 See `docs/REPLICATION-WORKER-ARCHIVE-INDEX-V2-22.md`.
 
-## v2.23 — Worker Result Reconciliation + Archive Integrity
+## v2.23 — примирение исходов работника + целостность архива (RU)
 
-Use worker-result reconciliation after a host agent executes a replication contract. The result must match the issued experiment/task/variant identity and provide fresh
+Используйте примирение исходов работника после того, как хост-агент выполнит контракт репликации. Исход должен совпадать с выданной идентичностью эксперимента/задачи/варианта и предоставлять актуальные
 reproducibility evidence. Reusing the baseline repository, environment, command or input fingerprint is invalid.
 
 ```bash

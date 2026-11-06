@@ -143,7 +143,10 @@ function classifyTask(task) {
 // Uses (?:^|[^a-zа-я0-9]) ... (?:[^a-zа-я0-9]|$) so the keyword is bounded by
 // non-word characters on both sides. Escapes regex metacharacters in the keyword.
 function wordMatch(haystack, needle) {
-  if (needle.length >= 3 && needle.length <= 8) {
+  const isCyrillic = /[а-яё]/i.test(needle);
+  // Prefix match (needle + trailing word chars) only for Cyrillic keys, so a
+  // short Latin keyword like "api" does not match inside "apiary".
+  if (isCyrillic && needle.length >= 3 && needle.length <= 8) {
     const prefixRe = new RegExp(
       '(?:^|[^a-zа-я0-9])' + needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[a-zа-я0-9]*',
       'i',
