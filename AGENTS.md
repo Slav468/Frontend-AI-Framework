@@ -34,7 +34,7 @@ verifies the result.
 | `playbooks/` | End-to-end scenarios (31) |
 | `templates/`, `snippets/`, `checklists/`, `examples/`, `prompts/` | Scaffolding and support layers |
 | `adapters/` | Platform bridges: cline, claude, cursor, codex, gemini (5) |
-| `docs/` | Authoring guides, install contracts, ADRs, audits, evals (211) |
+| `docs/` | Authoring guides, install contracts, ADRs, audits, evals (217) |
 | `scripts/` | Zero-dependency validators and generators |
 | `config/` | Installation and resource configuration |
 | `memory/` | Project memory artifacts |

@@ -287,6 +287,116 @@ test('kind: tmpdir path is test, benchmarks/fixture or tests/fixtures path is fi
   }
 });
 
+test('runtime run writes stage-activity record with non-empty stages map', () => {
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, '.faif'), { recursive: true });
+  const result = spawnSync(node, [RUNTIME, '--project', tmp, '--task', 'smoke', '--json'], {
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 0, `runtime.js should exit 0: ${result.stderr}`);
+  const log = path.join(tmp, '.faif', 'stage-activity.jsonl');
+  assert.ok(fs.existsSync(log), 'stage-activity.jsonl should be created in --project');
+  const lines = fs.readFileSync(log, 'utf-8').trim().split('\n').filter(Boolean);
+  assert.ok(lines.length > 0, 'expected at least one stage-activity record');
+  const entry = JSON.parse(lines[lines.length - 1]);
+  assert.equal(entry.schemaVersion, 2);
+  assert.equal(entry.kind, 'test');
+  const stages = entry.stages || {};
+  const active = Object.entries(stages).filter(([, v]) => v === true);
+  assert.ok(active.length > 0, `Expected non-empty stages map, got: ${JSON.stringify(stages)}`);
+  assert.ok(stages.context === true, 'context stage should be active: ' + JSON.stringify(stages));
+  assert.ok(stages.router === true, 'router stage should be active: ' + JSON.stringify(stages));
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('runtime run writes stage-activity record with all stages initialised to false', () => {
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, '.faif'), { recursive: true });
+  const result = spawnSync(node, [RUNTIME, '--project', tmp, '--task', 'smoke', '--json'], {
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 0, `runtime.js should exit 0: ${result.stderr}`);
+  const log = path.join(tmp, '.faif', 'stage-activity.jsonl');
+  assert.ok(fs.existsSync(log), 'stage-activity.jsonl should be created in --project');
+  const lines = fs.readFileSync(log, 'utf-8').trim().split('\n').filter(Boolean);
+  assert.ok(lines.length > 0, 'expected at least one stage-activity record');
+  const entry = JSON.parse(lines[lines.length - 1]);
+  assert.equal(entry.schemaVersion, 2);
+  assert.equal(entry.kind, 'test');
+  const stages = entry.stages || {};
+  for (const name of require(RUNTIME).STAGE_NAMES) {
+    assert.ok(name in stages, `Stage ${name} missing from stages map: ${JSON.stringify(stages)}`);
+  }
+  const idle = Object.entries(stages).filter(([, v]) => v === false);
+  assert.ok(idle.length > 0, `Expected some idle stages, got: ${JSON.stringify(stages)}`);
+  assert.ok(stages.context === true, 'context stage should be active: ' + JSON.stringify(stages));
+  assert.ok(stages.router === true, 'router stage should be active: ' + JSON.stringify(stages));
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('runtime second run appends a second record with a different runId', () => {
+  const tmp = makeTmp();
+  fs.mkdirSync(path.join(tmp, '.faif'), { recursive: true });
+  const args1 = [RUNTIME, '--project', tmp, '--task', 'smoke-alpha', '--json'];
+  const args2 = [RUNTIME, '--project', tmp, '--task', 'smoke-beta', '--json'];
+  const first = spawnSync(node, args1, { encoding: 'utf8' });
+  assert.equal(first.status, 0, `first run should exit 0: ${first.stderr}`);
+  const second = spawnSync(node, args2, { encoding: 'utf8' });
+  assert.equal(second.status, 0, `second run should exit 0: ${second.stderr}`);
+  const log = path.join(tmp, '.faif', 'stage-activity.jsonl');
+  const lines = fs.readFileSync(log, 'utf-8').trim().split('\n').filter(Boolean);
+  assert.equal(lines.length, 2, 'expected exactly two records, got: ' + lines.length);
+  const ids = lines.map((l) => JSON.parse(l).runId);
+  assert.notEqual(ids[0], ids[1], 'runIds must differ between runs');
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('runtime: .faif as a regular file does not change the exit code', () => {
+  const tmp = makeTmp();
+  fs.writeFileSync(path.join(tmp, '.faif'), 'not a directory');
+  const result = spawnSync(node, [RUNTIME, '--project', tmp, '--task', 'smoke', '--json'], {
+    encoding: 'utf8',
+  });
+  assert.equal(
+    result.status,
+    0,
+    `runtime.js should exit 0 even when .faif is a file: ${result.stderr}`,
+  );
+  assert.ok(
+    !fs.existsSync(path.join(process.cwd(), '.faif', 'stage-activity.jsonl')),
+    'nothing written to cwd',
+  );
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('runtime:stages report shows runs and projects from several real projects', () => {
+  const sandbox = path.join(ROOT, '.sa-t1-sandbox');
+  const roots = [];
+  try {
+    for (let i = 0; i < 3; i++) {
+      const root = path.join(sandbox, 'proj-' + i);
+      fs.mkdirSync(path.join(root, '.faif'), { recursive: true });
+      const { writeStageActivity } = require(RUNTIME);
+      writeStageActivity(root, 'run-proj-' + i, {
+        stages: { context: true, router: true, agent: i === 0 },
+      });
+      roots.push(root);
+    }
+    const files = roots.map((r) => path.join(r, '.faif', 'stage-activity.jsonl'));
+    const result = spawnSync(
+      node,
+      [SCRIPT, '--from', files[0], '--from', files[1], '--from', files[2]],
+      { cwd: os.tmpdir(), encoding: 'utf8' },
+    );
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(result.stdout.includes('3 run(s) recorded'), result.stdout);
+    assert.ok(result.stdout.includes('real projects: 3'), result.stdout);
+    assert.ok(result.stdout.includes('context'), result.stdout);
+  } finally {
+    fs.rmSync(sandbox, { recursive: true, force: true });
+  }
+});
+
 test('stage-activity.js tests never write to the real project file', () => {
   assert.ok(
     !fs.existsSync(path.join(ROOT, '.faif', 'stage-activity.jsonl')),

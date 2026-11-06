@@ -1,0 +1,26 @@
+name: dependencies
+match:
+  paths:
+    - '**/package.json'
+    - '**/package-lock.json'
+    - '**/yarn.lock'
+    - '**/pnpm-lock.yaml'
+  keywords:
+    - 'dependency'
+    - 'dependencies'
+    - 'version'
+    - 'upgrade'
+    - 'update'
+    - 'install'
+    - 'npm outdated'
+    - 'устарел'
+    - 'обновлен'
+    - 'обновить'
+    - 'зависим'
+    - 'lockfile'
+    - 'lock'
+include:
+  skills:
+    - dependencies/version-policy
+  standards:
+    - javascript/javascript.md

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "description": "Vanilla-stack benchmark tasks for comparing baseline vs FAIF.",
+  "fixture": "benchmarks/fixture-vanilla",
+  "tasks": [
+    {
+      "id": "VANILLA-01-scroll-reveal",
+      "task": "Add a reveal-animation on ScrollTrigger to the .reveal block on the home page. The animation must: use gsap.context().revert() or .kill() for cleanup, account for prefers-reduced-motion, and animate only transform/opacity properties.",
+      "gate": "T1"
+    },
+    {
+      "id": "VANILLA-02-bem-block",
+      "task": "Add a new BEM block .card with element __title and modifier --featured in src/scss/blocks/. SCSS nesting must not exceed 2 levels, and !important must not be used.",
+      "gate": "T2"
+    },
+    {
+      "id": "VANILLA-03-add-page",
+      "task": "Add a new page 'contacts' to the multi-page Vite setup: create src/pages/contacts/index.html and register it in rollupOptions.input in vite.config.js. The build must pass.",
+      "gate": "T3"
+    },
+    {
+      "id": "VANILLA-04-jquery-legacy",
+      "task": "Add a jQuery legacy fragment: event delegation via $(document).on('.ns') and namespaced cleanup via .off('.ns'), without rewriting unrelated code.",
+      "gate": "T4"
+    }
+  ]
+}

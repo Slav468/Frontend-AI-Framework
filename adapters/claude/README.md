@@ -70,3 +70,17 @@ Never report DONE while deterministic verification is `FAIL`.
 ## Runtime model (same as framework)
 
 Task → Task Model → Repository Intelligence → Context Engine → Router → Persona → Relevant Rules → Skill → Workflow → Implementation → Verification → Review → Memory
+
+## Skill export (Agent Skills)
+
+Native `SKILL.md` skills for Claude Code are exported from the framework's
+`skills/` layer into `<project>/.claude/skills/<name>/SKILL.md`:
+
+```bash
+npm run export:claude-skills -- --project /path/to/your/project
+```
+
+- Default tier: `core`. Use `--tier extended` or `--tier all` to include more.
+- `--prune` removes only skill dirs written by this exporter (FAIF marker);
+  user-placed skills are never touched.
+- The export is idempotent: re-running produces no diff.

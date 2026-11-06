@@ -30,9 +30,14 @@ function readJson(p) {
 }
 function finalize(root, runId) {
   const state = readJson(file(root, CONFIG.stateFile));
-  if (!state || !state.runId) throw new Error('runtime state is missing or invalid');
+  if (!state || !state.runId)
+    return { status: 'FAIL', manifest: null, reason: 'runtime state is missing or invalid' };
   if (runId && state.runId !== runId)
-    throw new Error(`runId mismatch: expected ${runId}, got ${state.runId}`);
+    return {
+      status: 'FAIL',
+      manifest: null,
+      reason: `runId mismatch: expected ${runId}, got ${state.runId}`,
+    };
   const manifest = {
     schemaVersion: 1,
     runId: state.runId,

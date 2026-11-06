@@ -12,6 +12,9 @@ match:
     - 'localStorage'
     - 'fetch'
     - 'делегирование'
+    - 'jquery'
+    - 'jQuery'
+    - 'обработчик событий'
 include:
   persona:
     - javascript-expert

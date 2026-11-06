@@ -46,6 +46,7 @@ module.exports = [
       '**/node_modules/**',
       'examples/**',
       'benchmarks/fixture/**',
+      'benchmarks/fixture-vanilla/**',
       'docs/**',
       'memory/**',
       'feedback/**',
@@ -66,6 +67,9 @@ module.exports = [
       // 'warn' (not 'error') so the gate stays green while legacy scripts are
       // migrated; promote to 'error' once no-undef warnings reach zero.
       'no-undef': 'warn',
+      // Catch code that can never run (e.g. statements after `return`) — the
+      // class of bug that broke `writeStageActivity` in T1.
+      'no-unreachable': 'error',
       // Report unused vars, including args used after first definition and
       // caught errors that are referenced.
       'no-unused-vars': [

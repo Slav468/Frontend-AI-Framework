@@ -11,6 +11,9 @@ match:
     - 'responsive'
     - 'BEM'
     - 'стили'
+    - 'отступ'
+    - 'вёрстк'
+    - 'верстк'
     - 'theme'
     - 'design system'
 include:

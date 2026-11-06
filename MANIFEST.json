@@ -10,13 +10,13 @@
   "note": "Since v1.2.0 the canonical library is unpacked as top-level layers; trigger includes resolve literally against them. Since v1.3.0 the enriched Cline-installation library was backported: new layers checklists/, examples/, prompts/ plus additions and richer versions across rules/, skills/, workflows/, templates/, snippets/.",
   "content": {
     "policies": 27,
-    "triggers": 27,
+    "triggers": 28,
     "context": 13,
     "commands": 23,
     "rules": 57,
     "standards": 14,
     "personas": 20,
-    "skills": 275,
+    "skills": 276,
     "workflows": 51,
     "playbooks": 31,
     "templates": 43,
@@ -25,18 +25,18 @@
     "examples": 46,
     "prompts": 9,
     "adapters": 5,
-    "docs": 213,
+    "docs": 216,
     "root_files": 3
   },
   "layer_versions": {
-    "policies": "ec06efce2e9fa3e7e12b5183a56df3b660d6854a1354aaab130f52012238b1cf",
-    "triggers": "3e92586d2a7253411ad02524eaca9a4822c09c0eb97c9883695e849fe6768c1c",
+    "policies": "ebce6137a474677a4c2966864b98ca8a88ee7e98eccbfc4e5207a2a5de6f3fb6",
+    "triggers": "3a2783fe7eaefe6a767fe0853f9697d48a9b0e273b131b511014d3948b19e4d8",
     "context": "f2065573c941950e43898c7bdc42fcd64dff02ab119ed44f8262bb8b95114572",
     "commands": "fcb2f122eacd28fb82e1c4460d4a56ef3c608b7f5d27297a9a6ad6ef05ae5188",
     "rules": "baf218db2258af022bc7eaddd54126e5d9e007e4ea12a94ec535e00027a444c1",
     "standards": "4a695510424bbede0fe64fd15d4cacbee8fa06eac4a5b412b9eba6ba208fd2bc",
     "personas": "4f6596aed4487c17805a2d09234782a4b0e88d64c4eb2a13a08e5e364f214fc0",
-    "skills": "08c088e4c2b0ff2f249eafbd77e86b9e839c8d9b7e578530164f82ece13dc2a4",
+    "skills": "e861ed79cd88834a225a5fdc3cb69ea25c90df1189c9e36f708531f03fd88fdd",
     "workflows": "2abc0da2bf171433060898abcaf603f37cd6d901ddbc40aded73c73c6a61012a",
     "playbooks": "dfef3956988145c53cdf09bfd26d103bf1ed00f0f90f9e195ccd5a4b84dfa338",
     "templates": "0691c446c49bf787d3e93a225aaaf505fc0ae3b0b78e5dbef9e11a9fa71213b7",
@@ -44,7 +44,7 @@
     "checklists": "fb76fa9bb844ed8dd2ce25ab4d959e1fabcf12bb67bfd1249818bbe53b8735cd",
     "examples": "546860be6e2ac3f8624030165eceb778892ceb7116b95e67db9d83233cc16a20",
     "prompts": "df9e33d101193b626277826f7b76783668a52965a992491f1fbc8cd3a59085e3",
-    "docs": "5d810ba0349494327c4f43abf5cc5f9f73b14c4da40b229ecfc46da235ae4e4f",
-    "adapters": "dee099dd3528bad34e613d8e2e0a667eb77537fd432419176ba5f61b4f974c0f"
+    "docs": "152aacce3b5786b4eca070b00d9a71b464386d30e775c7a26623349a004b4daf",
+    "adapters": "9ffa712ea38940c9764e6c02fb3b8716055079a9ae6becdedad1642898454624"
   }
 }

@@ -57,6 +57,42 @@ const feedbackLifecycle = require('./feedback-lifecycle');
 const ROOT = path.resolve(__dirname, '..');
 const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'runtime-v2.json'), 'utf8'));
 
+// Canonical list of execution stages recorded in stage-activity.jsonl.
+// Kept in sync with scripts/stage-activity.js ALL_STAGES.
+const STAGE_NAMES = [
+  'context',
+  'router',
+  'agent',
+  'verification',
+  'rework',
+  'impact',
+  'evidence',
+  'replication',
+  'memory',
+];
+
+// Returns every stage initialised to `false` (idle). A stage is flipped to
+// `true` when the runtime actually reaches it during a run.
+function initialStages() {
+  const stages = {};
+  for (const name of STAGE_NAMES) stages[name] = false;
+  return stages;
+}
+
+// Returns the stage-activity map for `state`: every known stage initialised
+// to `false`, then overridden by any values already present in `state.stages`.
+// Used both when writing stage-activity.jsonl and when rendering the handoff,
+// so the two never diverge on which stages exist.
+function evidenceStageActivity(state) {
+  const stages = initialStages();
+  if (state && state.stages && typeof state.stages === 'object') {
+    for (const name of Object.keys(state.stages)) {
+      if (name in stages) stages[name] = !!state.stages[name];
+    }
+  }
+  return stages;
+}
+
 function flag(name) {
   return process.argv.includes(name);
 }
@@ -75,7 +111,12 @@ function runJson(script, args, cwd) {
 }
 function writeEvent(root, event) {
   const dir = path.join(root, '.faif');
-  fs.mkdirSync(dir, { recursive: true });
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+  } catch (e) {
+    if (e.code === 'EEXIST' && fs.statSync(dir).isFile()) return; // .faif is a file — skip event logging
+    throw e;
+  }
   const eventFile = path.join(root, CONFIG.eventsFile);
   if (fs.existsSync(eventFile) && fs.statSync(eventFile).size > resourceLimits.CONFIG.maxEventBytes)
     throw new Error('RESOURCE_LIMIT:EVENT_LOG_TOO_LARGE');
@@ -102,7 +143,12 @@ function lockPath(root) {
 }
 function acquireLock(root, runId, opts = {}) {
   const dir = path.join(root, '.faif');
-  fs.mkdirSync(dir, { recursive: true });
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+  } catch (e) {
+    if (e.code === 'EEXIST' && fs.statSync(dir).isFile()) return true; // .faif is a file — skip locking
+    throw e;
+  }
   const file = lockPath(root);
   const staleMs = Number(opts.lockStaleMs || 15 * 60 * 1000);
   try {
@@ -167,7 +213,12 @@ function maybeInjectFailure(opts, stage) {
 function saveState(root, state) {
   runtimeIntegrity.invalidate(root);
   const file = path.join(root, CONFIG.stateFile);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+  } catch (e) {
+    if (e.code === 'EEXIST' && fs.statSync(path.dirname(file)).isFile()) return; // .faif is a file — skip state save
+    throw e;
+  }
   const tmp = `${file}.tmp`;
   const serialized = JSON.stringify(state, null, 2) + '\n';
   if (Buffer.byteLength(serialized) > resourceLimits.CONFIG.maxStateBytes)
@@ -499,7 +550,9 @@ async function run(root, task, opts = {}) {
           startedAt: new Date().toISOString(),
           attempts: [],
           risk,
+          stages: initialStages(),
         };
+    if (!state.stages) state.stages = initialStages();
     writeEvent(root, {
       type: resume ? 'runtime.resume' : 'runtime.start',
       runId,
@@ -582,6 +635,7 @@ async function run(root, task, opts = {}) {
     maybeInjectFailure(opts, 'context');
     const route = context.route;
     state.route = route;
+    state.stages.router = true;
     state.risk = analyzeRisk(task, paths, 'LOW');
     state.context = {
       selected: context.selected,
@@ -596,6 +650,8 @@ async function run(root, task, opts = {}) {
       feedback: context.feedback || null,
       configuration: context.configuration || null,
     };
+    state.stages.context = true;
+    state.stages.memory = true;
     const initialRegistry = regressionRegistry.buildRegistry(root);
     state.regression = {
       targetedProfiles: initialRegistry.summary.targetedProfiles || [],
@@ -622,6 +678,7 @@ async function run(root, task, opts = {}) {
     state.replicationQueue = replicationQueue.queue(root);
     state.evidenceRetention = evidenceRetention.analyse(root);
     state.replicationWorker = replicationWorker.prepare(root);
+    state.stages.replication = true;
     state.evidenceArchiveIndex = evidenceArchiveIndex.build(root);
     state.workerResultReconciliation = workerResultReconciliation.reconcile(root);
     state.archiveIntegrity = archiveIntegrity.check(root);
@@ -684,6 +741,7 @@ async function run(root, task, opts = {}) {
       // --implement-command is a deterministic bridge for CLI integrations/tests.
       if (opts.implementCommand) {
         state.status = 'IMPLEMENTING';
+        state.stages.agent = true;
         saveState(root, state);
         maybeInjectFailure(opts, 'implementation');
         const command = opts.implementCommand
@@ -773,23 +831,24 @@ async function run(root, task, opts = {}) {
           writeEvent(root, { type: 'runtime.failed', runId, status: state.status });
           saveState(root, state);
           state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
+          writeStageActivity(root, runId, state);
           release();
           return state;
-          writeStageActivity(root, runId, state);
         }
       } else {
         state.status = 'IMPLEMENTATION_HANDOFF';
         saveState(root, state);
         state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
+        writeStageActivity(root, runId, state);
         release();
         return state;
-        writeStageActivity(root, runId, state);
       }
     }
 
     maybeInjectFailure(opts, 'impact-risk');
     const impact = analyzeImpact(root, null);
     state.impact = impact;
+    state.stages.impact = true;
     state.risk = analyzeRisk(task, [...paths, ...impact.changedFiles], impact.impact);
     state.constraints = buildConstraints(task, root, impact.changedFiles);
     const registryAfterChange = regressionRegistry.buildRegistry(root);
@@ -841,6 +900,7 @@ async function run(root, task, opts = {}) {
     const maxAttempts = Number(opts.maxAttempts || CONFIG.maxReworkAttempts);
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       state.status = 'VERIFYING';
+      state.stages.verification = true;
       state.verificationStartedAt = new Date().toISOString();
       saveState(root, state);
       maybeInjectFailure(opts, 'verifying');
@@ -887,6 +947,7 @@ async function run(root, task, opts = {}) {
       });
       row.evidenceQuality = evidenceQuality;
       state.evidenceQuality = evidenceQuality;
+      state.stages.evidence = true;
       const profileOutcome =
         verification.status === 'FAIL'
           ? 'CAUGHT'
@@ -1103,9 +1164,9 @@ async function run(root, task, opts = {}) {
         writeEvent(root, { type: 'runtime.complete', runId, status: 'PASS', attempt });
         saveState(root, state);
         state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
+        writeStageActivity(root, runId, state);
         release();
         return state;
-        writeStageActivity(root, runId, state);
       }
 
       contextFeedback.record(root, {
@@ -1144,9 +1205,9 @@ async function run(root, task, opts = {}) {
         writeEvent(root, { type: 'runtime.failed', runId, status: state.status });
         saveState(root, state);
         state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
+        writeStageActivity(root, runId, state);
         release();
         return state;
-        writeStageActivity(root, runId, state);
       }
 
       if (
@@ -1168,12 +1229,13 @@ async function run(root, task, opts = {}) {
         writeEvent(root, { type: 'runtime.failed', runId, status: state.status });
         saveState(root, state);
         state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
+        writeStageActivity(root, runId, state);
         release();
         return state;
-        writeStageActivity(root, runId, state);
       }
 
       state.status = 'REWORKING';
+      state.stages.rework = true;
       saveState(root, state);
       maybeInjectFailure(opts, 'reworking');
       // The agent receives only the issues that are still unresolved, each with a
@@ -1235,18 +1297,18 @@ async function run(root, task, opts = {}) {
         writeEvent(root, { type: 'runtime.failed', runId, status: state.status });
         saveState(root, state);
         state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
+        writeStageActivity(root, runId, state);
         release();
         return state;
-        writeStageActivity(root, runId, state);
       }
     }
     state.status = 'FAIL';
     writeEvent(root, { type: 'runtime.failed', runId, status: state.status });
     saveState(root, state);
     state.evidenceIntegrity = runtimeIntegrity.finalize(root, runId);
+    writeStageActivity(root, runId, state);
     release();
     return state;
-    writeStageActivity(root, runId, state);
   } catch (e) {
     const current = loadState(root);
     const failed = {
@@ -1379,7 +1441,7 @@ function writeStageActivity(root, runId, state) {
     kind,
     runId,
     ts: new Date().toISOString(),
-    stages: state ? state.stages || {} : {},
+    stages: evidenceStageActivity(state),
   };
 
   try {
@@ -1389,4 +1451,13 @@ function writeStageActivity(root, runId, state) {
   }
 }
 
-module.exports = { run, renderHandoff, isHighRisk, evidenceHandoffLines, writeStageActivity };
+module.exports = {
+  run,
+  renderHandoff,
+  isHighRisk,
+  evidenceHandoffLines,
+  writeStageActivity,
+  evidenceStageActivity,
+  initialStages,
+  STAGE_NAMES,
+};
