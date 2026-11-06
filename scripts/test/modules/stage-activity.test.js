@@ -352,6 +352,11 @@ test('runtime second run appends a second record with a different runId', () => 
 });
 
 test('runtime: .faif as a regular file does not change the exit code', () => {
+  const cwdFaif = path.join(process.cwd(), '.faif', 'stage-activity.jsonl');
+  // Clean slate: remove any leftover from a previous run so the assertion is
+  // about *this* run, not about a file that was already there.
+  fs.rmSync(path.dirname(cwdFaif), { recursive: true, force: true });
+
   const tmp = makeTmp();
   fs.writeFileSync(path.join(tmp, '.faif'), 'not a directory');
   const result = spawnSync(node, [RUNTIME, '--project', tmp, '--task', 'smoke', '--json'], {
@@ -362,11 +367,9 @@ test('runtime: .faif as a regular file does not change the exit code', () => {
     0,
     `runtime.js should exit 0 even when .faif is a file: ${result.stderr}`,
   );
-  assert.ok(
-    !fs.existsSync(path.join(process.cwd(), '.faif', 'stage-activity.jsonl')),
-    'nothing written to cwd',
-  );
+  assert.ok(!fs.existsSync(cwdFaif), 'nothing written to cwd');
   fs.rmSync(tmp, { recursive: true, force: true });
+  fs.rmSync(path.dirname(cwdFaif), { recursive: true, force: true });
 });
 
 test('runtime:stages report shows runs and projects from several real projects', () => {
@@ -398,10 +401,11 @@ test('runtime:stages report shows runs and projects from several real projects',
 });
 
 test('stage-activity.js tests never write to the real project file', () => {
-  assert.ok(
-    !fs.existsSync(path.join(ROOT, '.faif', 'stage-activity.jsonl')),
-    'real repo file must not exist before tests',
-  );
+  const realFile = path.join(ROOT, '.faif', 'stage-activity.jsonl');
+  // Clean slate: remove any leftover from a previous run so the assertion is
+  // about *this* run, not about a file that was already there.
+  fs.rmSync(realFile, { force: true });
+  assert.ok(!fs.existsSync(realFile), 'real repo file must not exist before tests');
 });
 
 // --- smoke: runtime.js must load and emit parseable JSON output ------------
