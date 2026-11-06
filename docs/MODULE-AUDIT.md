@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 156    |
-| total lines                               | 31 180 |
+| total lines                               | 31 242 |
 | npm entry points                          | 93     |
 | libraries (used via `require`, no entry)  | 63     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1200,14 +1200,14 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Runtime harness — ownership, long-run, integrity, audit — 5 modules, 763 lines
+### Runtime harness — ownership, long-run, integrity, audit — 5 modules, 768 lines
 
 | module                        | lines | role    | npm entry           |
 | ----------------------------- | ----- | ------- | ------------------- |
 | `runtime-payload.js`          | 407   | library | —                   |
 | `runtime-long-run.js`         | 102   | entry   | runtime:long-run    |
 | `runtime-final-audit.js`      | 119   | entry   | runtime:final-audit |
-| `runtime-integrity.js`        | 129   | entry   | runtime:integrity   |
+| `runtime-integrity.js`        | 134   | entry   | runtime:integrity   |
 | `runtime-long-run-fixture.js` | 6     | library | —                   |
 
 <!-- purpose:start -->
@@ -1259,7 +1259,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | module               | lines | role    | npm entry   |
 | -------------------- | ----- | ------- | ----------- |
 | `evals-staleness.js` | 225   | entry   | validate    |
-| `evals-check.js`     | 75    | entry   | evals:check |
+| `evals-check.js`     | 75    | entry   | validate    |
 | `evals-ci.js`        | 205   | entry   | evals:ci    |
 | `docs-sync.js`       | 108   | library | —           |
 
@@ -1286,13 +1286,13 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 21662 lines
+### Core and validators — 97 modules, 21719 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
 | `install-agent.js`             | 862   | entry   | install:agent             |
-| `route-task.js`                | 771   | entry   | route-task                |
-| `runtime.js`                   | 1393  | entry   | runtime                   |
+| `route-task.js`                | 774   | entry   | route-task                |
+| `runtime.js`                   | 1464  | entry   | runtime                   |
 | `detect-context.js`            | 451   | library | —                         |
 | `scenarioify-data.js`          | 337   | library | —                         |
 | `report-gap.js`                | 415   | entry   | report-gap                |
@@ -1300,11 +1300,11 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `release.js`                   | 332   | entry   | release                   |
 | `build-coverage.js`            | 329   | entry   | coverage:html             |
 | `doctor.js`                    | 363   | entry   | doctor                    |
-| `coverage.js`                  | 514   | entry   | coverage                  |
+| `coverage.js`                  | 514   | entry   | validate                  |
 | `regression.js`                | 489   | entry   | validate                  |
 | `stylecheck.js`                | 388   | entry   | validate                  |
-| `export-to-cline.js`           | 272   | entry   | export:cline-skills       |
-| `export-to-cursor.js`          | 442   | entry   | export:cursor-skills      |
+| `export-to-cline.js`           | 272   | library | —                         |
+| `export-to-cursor.js`          | 442   | library | —                         |
 | `dependency-guardrail.js`      | 286   | entry   | validate                  |
 | `adapter-registry.js`          | 283   | library | —                         |
 | `validation-intel.js`          | 918   | entry   | validation-intel          |
@@ -1315,14 +1315,14 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `evidence.js`                  | 967   | entry   | evidence                  |
 | `skillify-data.js`             | 169   | library | —                         |
 | `onboard.js`                   | 212   | entry   | onboard                   |
-| `linkcheck.js`                 | 257   | library | —                         |
-| `count.js`                     | 411   | entry   | manifest                  |
+| `linkcheck.js`                 | 257   | entry   | validate                  |
+| `count.js`                     | 411   | entry   | validate                  |
 | `health.js`                    | 354   | entry   | health                    |
 | `repo-intel.js`                | 326   | entry   | repo-intel                |
 | `policy-index.js`              | 184   | library | —                         |
 | `refscheck.js`                 | 226   | entry   | validate                  |
 | `rework-loop.js`               | 261   | entry   | verify:loop               |
-| `workspace-check.js`           | 155   | library | —                         |
+| `workspace-check.js`           | 155   | entry   | validate                  |
 | `release-readiness.js`         | 156   | entry   | release:readiness         |
 | `config-adapter-contract.js`   | 172   | library | —                         |
 | `module-inventory.js`          | 465   | library | —                         |
@@ -1331,14 +1331,14 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `project-content.js`           | 151   | library | —                         |
 | `ownership.js`                 | 136   | library | —                         |
 | `simcheck.js`                  | 153   | entry   | validate                  |
-| `scan-contract.js`             | 39    | library | —                         |
+| `scan-contract.js`             | 39    | entry   | validate                  |
 | `memory-quality.js`            | 258   | library | —                         |
 | `skillify.js`                  | 111   | entry   | skillify                  |
 | `impact.js`                    | 157   | entry   | impact                    |
 | `adapter-runtime.js`           | 164   | library | —                         |
 | `memory.js`                    | 143   | library | —                         |
 | `learning-loop.js`             | 274   | entry   | learning:analyze          |
-| `validate-parallel.js`         | 216   | entry   | validate:fast             |
+| `validate-parallel.js`         | 199   | entry   | validate:fast             |
 | `knowledge-depth-metrics.js`   | 101   | library | —                         |
 | `secure-command.js`            | 117   | library | —                         |
 | `replication.js`               | 421   | entry   | replication               |
@@ -1372,7 +1372,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `diagnostics.js`               | 194   | entry   | diagnostics               |
 | `reproducibility.js`           | 103   | entry   | repro                     |
 | `unified-trace.js`             | 72    | entry   | trace                     |
-| `usage-sync-check.js`          | 32    | entry   | usage-sync-check          |
+| `usage-sync-check.js`          | 32    | entry   | validate                  |
 | `event-schema.js`              | 63    | library | —                         |
 | `yamlcheck.js`                 | 23    | entry   | validate                  |
 | `integration-suite.js`         | 21    | entry   | integration               |
