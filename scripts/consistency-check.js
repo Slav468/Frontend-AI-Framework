@@ -171,7 +171,7 @@ console.log('\n--- Language ---');
 const indexEntries = readLanguageIndex();
 if (indexEntries) {
   let indexIssues = 0;
-  for (const [absPath, declaredName] of Object.entries(indexEntries)) {
+  for (const [absPath] of Object.entries(indexEntries)) {
     if (!fs.existsSync(absPath)) {
       issues.push(`LANGUAGE-INDEX.md: missing file "${path.relative(ROOT, absPath)}"`);
       indexIssues++;
