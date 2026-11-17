@@ -80,7 +80,16 @@ function layerHash(dir) {
       else if (!IGNORED_FILES.has(e.name)) files.push(p);
     }
   })(dirPath);
-  files.sort();
+  // Sort by the POSIX-normalized RELATIVE path, not the absolute one:
+  // path.join yields '\' on Windows and '/' on POSIX, and absolute-path sort
+  // order flips when a file and a directory share a name prefix
+  // (docs/api.md vs docs/api/x.md). The layer hash must be identical on every
+  // OS — MANIFEST hashes are compared across Windows checkouts and CI/Linux.
+  files.sort((a, b) => {
+    const ra = path.relative(root, a).split(path.sep).join('/');
+    const rb = path.relative(root, b).split(path.sep).join('/');
+    return ra < rb ? -1 : ra > rb ? 1 : 0;
+  });
   const h = crypto.createHash('sha256');
   for (const f of files) h.update(fs.readFileSync(f));
   h.update(dir); // include layer name so renaming a layer changes the hash

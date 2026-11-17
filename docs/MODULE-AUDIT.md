@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 156    |
-| total lines                               | 31 242 |
+| total lines                               | 31 326 |
 | npm entry points                          | 93     |
 | libraries (used via `require`, no entry)  | 63     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1110,7 +1110,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
      below are judgement and are hand-kept. Refresh with --sync. -->
 <!-- regenerate: node scripts/module-inventory.js --sync -->
 
-### Agent layer — registry, detection, readiness, execution adapters — 39 modules, 5167 lines
+### Agent layer — registry, detection, readiness, execution adapters — 39 modules, 5176 lines
 
 | module                                | lines | role    | npm entry       |
 | ------------------------------------- | ----- | ------- | --------------- |
@@ -1129,11 +1129,11 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `agent-command.js`                    | 95    | library | —               |
 | `agent-registry.js`                   | 129   | entry   | agent:registry  |
 | `agent-fallback.js`                   | 84    | library | —               |
-| `agent-detector-registry.js`          | 85    | library | —               |
+| `agent-detector-registry.js`          | 88    | library | —               |
 | `agent-adapter-smoke.js`              | 67    | entry   | agent:smoke     |
 | `agent-config-probe.js`               | 49    | library | —               |
-| `agent-readiness-registry.js`         | 70    | library | —               |
-| `agent-adapter-registry.js`           | 60    | library | —               |
+| `agent-readiness-registry.js`         | 73    | library | —               |
+| `agent-adapter-registry.js`           | 63    | library | —               |
 | `agent-preflight.js`                  | 39    | entry   | agent:preflight |
 | `agent-adapter-copilot.js`            | 2     | library | —               |
 | `agent-readiness-provider-cline.js`   | 2     | library | —               |
@@ -1286,11 +1286,11 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 21719 lines
+### Core and validators — 97 modules, 21794 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
-| `install-agent.js`             | 862   | entry   | install:agent             |
+| `install-agent.js`             | 894   | entry   | install:agent             |
 | `route-task.js`                | 774   | entry   | route-task                |
 | `runtime.js`                   | 1464  | entry   | runtime                   |
 | `detect-context.js`            | 451   | library | —                         |
@@ -1306,7 +1306,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `export-to-cline.js`           | 272   | library | —                         |
 | `export-to-cursor.js`          | 442   | library | —                         |
 | `dependency-guardrail.js`      | 286   | entry   | validate                  |
-| `adapter-registry.js`          | 283   | library | —                         |
+| `adapter-registry.js`          | 312   | library | —                         |
 | `validation-intel.js`          | 918   | entry   | validation-intel          |
 | `config-resolver.js`           | 312   | library | —                         |
 | `verification.js`              | 290   | entry   | agent:verify              |
@@ -1316,7 +1316,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `skillify-data.js`             | 169   | library | —                         |
 | `onboard.js`                   | 212   | entry   | onboard                   |
 | `linkcheck.js`                 | 257   | entry   | validate                  |
-| `count.js`                     | 411   | entry   | validate                  |
+| `count.js`                     | 420   | entry   | validate                  |
 | `health.js`                    | 354   | entry   | health                    |
 | `repo-intel.js`                | 326   | entry   | repo-intel                |
 | `policy-index.js`              | 184   | library | —                         |
@@ -1358,7 +1358,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `self-review.js`               | 94    | entry   | self-review               |
 | `config-adapter-copilot.js`    | 45    | library | —                         |
 | `risk.js`                      | 90    | entry   | risk                      |
-| `config-adapter-registry.js`   | 76    | library | —                         |
+| `config-adapter-registry.js`   | 81    | library | —                         |
 | `security-audit.js`            | 86    | entry   | security:audit            |
 | `dependency-intel.js`          | 189   | entry   | dependencies:intel        |
 | `faif-cli.js`                  | 44    | entry   | faif                      |
