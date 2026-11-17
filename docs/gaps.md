@@ -67,3 +67,19 @@ _(пусто — первые записи появятся после выпо�
   import/resolver → tsconfigPath). `workflows/development/project-init.md`
   шаг 4 теперь ссылается на навык. Верификация: `tsc --noEmit` + `npm run
   lint` + `npm run build`.
+
+## GAP-20261117-001 — Добавление zcode-адаптера: прогон npm test на Windows
+
+- **Missing**: Идемпотентный тест export-skills падал на Windows: snap-ключи собираются через path.join (backslash), а читаются через rel.split('/')
+- **Context**: scripts/test/modules/export-skills.test.js, тест 'is idempotent'
+- **Expected**: Ожидается split по обоим разделителям; исправлено на rel.split(/[\/]/)
+- **Status**: resolved
+- **Reported**: 20261117
+
+## GAP-20261117-002 — Прогон npm test на Windows оставляет мусор в checkout
+
+- **Missing**: stage-activity kind-тест удалял только листовые папки песочницы, оставляя скелет .sa-kind-sandbox/benchmarks/ в репозитории
+- **Context**: scripts/test/modules/stage-activity.test.js, finally-блок
+- **Expected**: Песочница удаляется целиком по корню (как .sa-t1-sandbox на строке 399); исправлено
+- **Status**: resolved
+- **Reported**: 20261117
