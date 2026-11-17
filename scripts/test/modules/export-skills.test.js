@@ -81,7 +81,8 @@ test('export-skills: is idempotent — second run produces no diff', () => {
     assert.equal(r2.status, 0, 'second export should exit 0');
     let diffs = 0;
     for (const [rel, content1] of Object.entries(snap1)) {
-      const [cat, slug] = rel.split('/');
+      // path.join yields "\" separators on Windows; accept both.
+      const [cat, slug] = rel.split(/[\\/]/);
       const p = path.join(skillsDir, cat, slug, 'SKILL.md');
       const content2 = fs.readFileSync(p, 'utf8');
       if (content1 !== content2) diffs++;

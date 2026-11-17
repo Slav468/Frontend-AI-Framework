@@ -283,7 +283,10 @@ test('kind: tmpdir path is test, benchmarks/fixture or tests/fixtures path is fi
       assert.ok(!line.includes(path.resolve(root)), 'no absolute path in ' + line);
     }
   } finally {
-    for (const root of Object.values(roots)) fs.rmSync(root, { recursive: true, force: true });
+    // Remove the whole sandbox root, not just the leaf projects: deleting the
+    // leaves left an empty `.sa-kind-sandbox/benchmarks/` skeleton behind in
+    // the checkout after every test run.
+    fs.rmSync(path.join(ROOT, '.sa-kind-sandbox'), { recursive: true, force: true });
   }
 });
 
