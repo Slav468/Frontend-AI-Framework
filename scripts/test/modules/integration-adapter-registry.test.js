@@ -12,6 +12,7 @@ test('adapter-registry: all expected adapters are registered', () => {
   assert.ok(ids.includes('codex'), 'codex adapter registered');
   assert.ok(ids.includes('gemini'), 'gemini adapter registered');
   assert.ok(ids.includes('copilot'), 'copilot adapter registered');
+  assert.ok(ids.includes('zcode'), 'zcode adapter registered');
 });
 
 test('adapter-registry: get returns correct descriptors', () => {
@@ -57,6 +58,7 @@ test('adapter-registry: views are derived and consistent', () => {
   assert.ok(rootsList.includes('.gemini'), '.gemini root present');
   assert.ok(rootsList.includes('.agents'), '.agents root present');
   assert.ok(rootsList.includes('.github'), '.github root present');
+  assert.ok(rootsList.includes('.zcode'), '.zcode root present');
 });
 
 test('adapter-registry: layersView returns per-adapter layer overrides', () => {
@@ -71,5 +73,6 @@ test('adapter-registry: layersView returns per-adapter layer overrides', () => {
 test('adapter-registry: skipLayersPerProject returns per-adapter skip lists', () => {
   assert.deepEqual(registry.skipLayersPerProject('cline'), ['skills']);
   assert.deepEqual(registry.skipLayersPerProject('cursor'), ['skills']);
+  assert.deepEqual(registry.skipLayersPerProject('zcode'), ['skills']);
   assert.deepEqual(registry.skipLayersPerProject('copilot'), []);
 });

@@ -56,6 +56,12 @@ function codexHome() {
   return homeUnder('.agents', 'codex');
 }
 
+// ZCode keeps its user config and skills under ~/.zcode (config at
+// ~/.zcode/cli/config.json, skills at ~/.zcode/skills).
+function zcodeHome() {
+  return homeUnder('.zcode');
+}
+
 function copilotHome() {
   // GitHub Copilot CLI's confirmed user config directory. Its own settings.json
   // lives there and is user-owned; FAIF writes only the files it owns. The
@@ -173,6 +179,29 @@ const ADAPTERS = {
     bootstrap: { file: 'agents/faif.agent.md', dir: '.github', globalDir: '' },
     skillsSubdir: null,
     layers: {},
+  },
+  zcode: {
+    id: 'zcode',
+    name: 'ZCode',
+    env: 'ZCODE_HOME',
+    default: zcodeHome,
+    adapterRoot: '.zcode',
+    runtimeRoot: '.zcode/runtime',
+    // ZCode auto-loads AGENTS.md: the workspace file from the project root
+    // (searched upward from cwd) or the user default ~/.zcode/AGENTS.md.
+    // Create-if-absent in adapter-runtime keeps a project's hand-written
+    // AGENTS.md (e.g. deploy-safety rules) untouched; the installer prints
+    // the manual-merge note instead.
+    bootstrap: { file: 'AGENTS.md', dir: '' },
+    skillsSubdir: null,
+    layers: { policies: 'rules/policies' },
+    // ZCode discovers skills as <skills-root>/<name>/SKILL.md, never as raw
+    // .md files, so copying the canonical skills layer would produce files
+    // no one reads. Skills are exported in the native Agent Skills format
+    // (flat layout) by export-to-zcode.js (project install →
+    // <project>/.zcode/skills, global install → ~/.zcode/skills) — the same
+    // "skip the raw layer, export natively" contract Cursor and Cline have.
+    skipLayersPerProject: ['skills'],
   },
 };
 

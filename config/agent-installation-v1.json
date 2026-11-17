@@ -110,6 +110,24 @@
       ],
       "globalSkills": "core",
       "projectSkills": "all"
+    },
+    "zcode": {
+      "globalLayers": ["policies", "rules", "workflows"],
+      "projectLayers": [
+        "policies",
+        "rules",
+        "standards",
+        "personas",
+        "workflows",
+        "playbooks",
+        "checklists",
+        "commands",
+        "triggers",
+        "context",
+        "runtime"
+      ],
+      "globalSkills": "core",
+      "projectSkills": "all"
     }
   }
 }

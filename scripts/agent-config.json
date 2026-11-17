@@ -136,6 +136,27 @@
         "description": "copilot readiness: a host-owned command is required",
         "notes": []
       }
+    },
+    "zcode": {
+      "adapter": {
+        "adapterId": "zcode",
+        "agentId": "zcode",
+        "description": "ZCode (host-owned command template, shell-free execution)",
+        "executionMode": "process",
+        "executionModes": ["process"]
+      },
+      "detector": {
+        "detectorId": "executable:zcode",
+        "agentId": "zcode",
+        "description": "ZCode executable detection (shell-free PATH lookup)",
+        "candidates": ["zcode"]
+      },
+      "readiness": {
+        "readinessId": "zcode-readiness",
+        "agentId": "zcode",
+        "description": "zcode readiness: a host-owned command is required",
+        "notes": []
+      }
     }
   }
 }

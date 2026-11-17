@@ -12,6 +12,7 @@ const codexAdapter = require('./agent-adapter-codex');
 const claudeAdapter = require('./agent-adapter-claude');
 const geminiAdapter = require('./agent-adapter-gemini');
 const cursorAdapter = require('./agent-adapter-cursor');
+const zcodeAdapter = require('./agent-adapter-zcode');
 
 const BUILTIN_ADAPTER_IDS = Object.freeze([
   'process-command',
@@ -21,6 +22,7 @@ const BUILTIN_ADAPTER_IDS = Object.freeze([
   'claude',
   'gemini',
   'cursor',
+  'zcode',
 ]);
 
 function builtinAdapters() {
@@ -32,6 +34,7 @@ function builtinAdapters() {
     claudeAdapter,
     geminiAdapter,
     cursorAdapter,
+    zcodeAdapter,
   ];
 }
 

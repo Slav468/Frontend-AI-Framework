@@ -62,6 +62,45 @@ test('export-skills: agents target writes SKILL.md files in .agents/skills', () 
   }
 });
 
+test('export-skills: zcode target writes FLAT SKILL.md layout in .zcode/skills', () => {
+  const tmp = makeTmp();
+  try {
+    const r = runExport('zcode', tmp);
+    assert.equal(r.status, 0, `export should exit 0: ${r.stderr}`);
+    const skillsDir = path.join(tmp, '.zcode', 'skills');
+    assert.ok(fs.existsSync(skillsDir), 'skills dir should be created');
+    // Flat layout: <skills>/<slug>/SKILL.md, no category nesting level.
+    const entries = fs.readdirSync(skillsDir);
+    const skillDirs = entries.filter((d) => fs.existsSync(path.join(skillsDir, d, 'SKILL.md')));
+    assert.ok(skillDirs.length > 0, 'expected at least one exported skill dir');
+    let totalSkills = 0;
+    for (const slug of skillDirs) {
+      const p = path.join(skillsDir, slug, 'SKILL.md');
+      const content = fs.readFileSync(p, 'utf8');
+      assert.ok(content.includes('name:'), `SKILL.md should have name frontmatter: ${p}`);
+      assert.ok(
+        content.includes('description:'),
+        `SKILL.md should have description frontmatter: ${p}`,
+      );
+      assert.ok(
+        content.includes('faif-export:'),
+        `SKILL.md should carry the FAIF export marker: ${p}`,
+      );
+      assert.ok(
+        !content.includes('faif-export: frontend-ai-framework (regenerate: npm run export:cursor'),
+        'zcode export must not carry the cursor marker',
+      );
+      // Folder name equals the `name:` slug (agentskills.io rule).
+      const nameMatch = content.match(/^name:\s*(.+)$/m);
+      assert.equal(nameMatch[1].trim(), slug, `folder/slug mismatch: ${p}`);
+      totalSkills++;
+    }
+    assert.ok(totalSkills > 0, 'expected at least one exported skill');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test('export-skills: is idempotent — second run produces no diff', () => {
   const tmp = makeTmp();
   try {

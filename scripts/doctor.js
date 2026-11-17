@@ -85,7 +85,7 @@ function main() {
   if (!stampDir) {
     console.log(`no agent-version.json found under ${base}`);
     console.log(
-      'install first: npm run install:agent -- <cline|cursor|codex|claude|gemini|copilot>',
+      'install first: npm run install:agent -- <cline|cursor|codex|claude|gemini|copilot|zcode>',
     );
     process.exit(1);
   }

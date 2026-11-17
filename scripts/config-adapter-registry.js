@@ -51,6 +51,11 @@ const BUILTIN_CONFIG_ADAPTERS = Object.freeze([
     nativeConfigDir: '.claude',
     description: 'Claude Code native rules + settings',
   },
+  {
+    agentId: 'zcode',
+    nativeConfigDir: '.zcode',
+    description: 'ZCode native rules + settings',
+  },
 ]);
 
 function builtinConfigAdapters() {

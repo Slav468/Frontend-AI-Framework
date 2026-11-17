@@ -1,0 +1,15 @@
+{
+  "configLayer": "agent-defaults",
+  "agentId": "zcode",
+  "description": "ZCode: process-mode agent executed via a host-owned command (FAIF_ZCODE_COMMAND or FAIF_HOST_AGENT_COMMAND). See scripts/agent-adapter-zcode.js.",
+  "rules": [],
+  "skills": [],
+  "workflows": [],
+  "policies": [],
+  "commands": [],
+  "agentSettings": {
+    "defaultExecutionMode": "process",
+    "nativeConfigDir": ".zcode"
+  },
+  "runtimeSettings": {}
+}

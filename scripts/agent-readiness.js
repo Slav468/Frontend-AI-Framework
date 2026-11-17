@@ -21,7 +21,7 @@ const readinessContract = require('./agent-readiness-contract');
 
 const SCHEMA_VERSION = 1;
 const PLACEHOLDERS = ['{task}', '{project}', '{handoff}'];
-const PROVIDERS = ['codex', 'claude', 'cline', 'cursor-agent', 'gemini'];
+const PROVIDERS = ['codex', 'claude', 'cline', 'cursor-agent', 'gemini', 'zcode'];
 
 // `--name value` and `--name=value` are both accepted, matching agent-command.js.
 

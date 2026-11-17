@@ -65,25 +65,32 @@ for (let i = 0; i < argv.length; i++) {
 if (flags.help) {
   const script = path.basename(__filename);
   console.log(
-    `export-skills.js — export FAIF skills as Agent Skills\n\nUsage:\n  node ${script} --target claude|agents|cursor|cline [flags]\n\nFlags:\n  --target <t>     export target: claude, agents, cursor, cline (required)\n  --project <dir>  project root (default: cwd)\n  --tier <t>       core | extended | all (default: core)\n  --prune          remove FAIF-marked skill dirs missing from this export\n  --dry-run, -n    show what would be done, don't write files\n  --stats, -s      show category breakdown\n  --help, -h       show this message\n\nTarget layout:\n  claude  → <project>/.claude/skills/<name>/SKILL.md\n  agents  → <project>/.agents/skills/<name>/SKILL.md\n  cursor  → delegates to export-to-cursor.js (thin wrapper)\n  cline   → delegates to export-to-cline.js   (thin wrapper)\n`,
+    `export-skills.js — export FAIF skills as Agent Skills\n\nUsage:\n  node ${script} --target claude|agents|cursor|cline|zcode [flags]\n\nFlags:\n  --target <t>     export target: claude, agents, cursor, cline, zcode (required)\n  --project <dir>  project root (default: cwd)\n  --tier <t>       core | extended | all (default: core)\n  --prune          remove FAIF-marked skill dirs missing from this export\n  --dry-run, -n    show what would be done, don't write files\n  --stats, -s      show category breakdown\n  --help, -h       show this message\n\nTarget layout:\n  claude  → <project>/.claude/skills/<name>/SKILL.md\n  agents  → <project>/.agents/skills/<name>/SKILL.md\n  cursor  → delegates to export-to-cursor.js (thin wrapper)\n  cline   → delegates to export-to-cline.js   (thin wrapper)\n  zcode   → delegates to export-to-zcode.js   (thin wrapper)\n`,
   );
   process.exit(0);
 }
 
 if (!flags.target) {
-  console.error('--target is required: claude, agents, cursor or cline');
-  console.error('Usage: node scripts/export-skills.js --target claude|agents|cursor|cline [flags]');
+  console.error('--target is required: claude, agents, cursor, cline or zcode');
+  console.error(
+    'Usage: node scripts/export-skills.js --target claude|agents|cursor|cline|zcode [flags]',
+  );
   process.exit(1);
 }
 
-if (!['claude', 'agents', 'cursor', 'cline'].includes(flags.target)) {
-  console.error(`Unknown target "${flags.target}": must be claude, agents, cursor or cline`);
+if (!['claude', 'agents', 'cursor', 'cline', 'zcode'].includes(flags.target)) {
+  console.error(`Unknown target "${flags.target}": must be claude, agents, cursor, cline or zcode`);
   process.exit(1);
 }
 
-// Delegates to the existing per-agent exporters for cursor and cline.
-if (flags.target === 'cursor' || flags.target === 'cline') {
-  const wrapper = flags.target === 'cursor' ? 'export-to-cursor.js' : 'export-to-cline.js';
+// Delegates to the existing per-agent exporters for cursor, cline and zcode.
+if (flags.target === 'cursor' || flags.target === 'cline' || flags.target === 'zcode') {
+  const wrapper =
+    flags.target === 'cursor'
+      ? 'export-to-cursor.js'
+      : flags.target === 'cline'
+        ? 'export-to-cline.js'
+        : 'export-to-zcode.js';
   const wrapperArgs = [];
   if (flags.project)
     wrapperArgs.push('--target', path.join(flags.project, `.${flags.target}`, 'skills'));

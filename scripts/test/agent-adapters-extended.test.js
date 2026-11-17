@@ -23,6 +23,7 @@ const NEW_AGENTS = [
   { agentId: 'claude', executable: 'claude', envVar: 'FAIF_CLAUDE_COMMAND' },
   { agentId: 'gemini', executable: 'gemini', envVar: 'FAIF_GEMINI_COMMAND' },
   { agentId: 'cursor', executable: 'cursor-agent', envVar: 'FAIF_CURSOR_AGENT_COMMAND' },
+  { agentId: 'zcode', executable: 'zcode', envVar: 'FAIF_ZCODE_COMMAND' },
 ];
 
 function makeProject() {

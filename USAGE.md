@@ -292,7 +292,7 @@ flowchart LR
 | `examples/`   | примеры-темы (`crud` закодирован полностью)                 | 46     |
 | `prompts/`    | утилитарные промпты                                         | 9      |
 | `docs/`       | гиды по написанию + фундаментальные документы               | 216    |
-| `adapters/`   | мосты к платформам (cline, cursor, codex, claude, gemini)   | 5      |
+| `adapters/`   | мосты к платформам (cline, cursor, codex, claude, gemini)   | 6      |
 
 Числа генерирует `npm run manifest` (`scripts/count.js`) — расхождение с
 `MANIFEST.json` означает, что репозиторий рассинхронизирован.

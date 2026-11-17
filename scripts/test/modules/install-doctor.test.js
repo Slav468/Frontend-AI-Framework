@@ -37,6 +37,49 @@ test('install-agent installs a cline copy with a stamp, doctor passes on it', ()
   assert.match(doctor.stdout, /OK: install matches/);
 });
 
+test('install-agent installs a zcode copy with a stamp, doctor passes on it', () => {
+  const tmp = makeTmp();
+  const r = run('install-agent.js', ['zcode', tmp], {
+    env: isolatedHomeEnv(tmp),
+  });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /installed \d+ files/);
+  const stamp = path.join(tmp, '.zcode', 'agent-version.json');
+  assert.ok(fs.existsSync(stamp), 'stamp not written');
+  const stampJson = JSON.parse(fs.readFileSync(stamp, 'utf8'));
+  assert.equal(stampJson.adapter, 'zcode');
+  assert.equal(stampJson.installationScope, 'project');
+  // Skills are delivered as a native export, not a raw layer copy —
+  // the stamp records the skipped raw layer the same way cursor's does.
+  assert.equal(stampJson.skillsInstalled, false);
+  const skillsDir = path.join(tmp, '.zcode', 'skills');
+  assert.ok(fs.existsSync(skillsDir), '.zcode/skills not exported');
+  const skillDirs = fs
+    .readdirSync(skillsDir)
+    .filter((d) => fs.existsSync(path.join(skillsDir, d, 'SKILL.md')));
+  assert.ok(skillDirs.length > 0, 'expected exported skills');
+  // The bootstrap lands at the project root and is created when absent.
+  assert.ok(fs.existsSync(path.join(tmp, 'AGENTS.md')), 'AGENTS.md bootstrap not written');
+  const doctor = run('doctor.js', [path.join(tmp, '.zcode')]);
+  assert.equal(doctor.status, 0, doctor.stdout + doctor.stderr);
+  assert.match(doctor.stdout, /OK: install matches/);
+});
+
+test('zcode install never overwrites a pre-existing AGENTS.md', () => {
+  const tmp = makeTmp();
+  const rules = '# AGENTS.md\n\nПрод-деплой только после явного «да».\n';
+  fs.writeFileSync(path.join(tmp, 'AGENTS.md'), rules);
+  const r = run('install-agent.js', ['zcode', tmp], {
+    env: isolatedHomeEnv(tmp),
+  });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(
+    fs.readFileSync(path.join(tmp, 'AGENTS.md'), 'utf8'),
+    rules,
+    'existing AGENTS.md must stay byte-identical',
+  );
+});
+
 test('global cline install copies only Cline-native layers (rules, workflows)', () => {
   const tmp = makeTmp();
   const r = spawnSync(node, [path.join(SCRIPTS, 'install-agent.js'), 'cline', '--global'], {

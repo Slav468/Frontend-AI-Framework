@@ -29,7 +29,7 @@ const registry = require(path.join(SCRIPTS, 'adapter-registry.js'));
 
 // The adapters that existed before the registry was introduced. A rename or a
 // dropped adapter must be a deliberate, visible change here.
-const EXPECTED_IDS = ['cline', 'claude', 'cursor', 'gemini', 'codex', 'copilot'];
+const EXPECTED_IDS = ['cline', 'claude', 'cursor', 'gemini', 'codex', 'copilot', 'zcode'];
 
 // The identity each adapter had before consolidation, recorded verbatim. These
 // are the values callers and installed hosts depend on.
@@ -81,6 +81,14 @@ const EXPECTED = {
     runtimeRoot: '.github/runtime',
     file: 'agents/faif.agent.md',
     dir: '.github',
+  },
+  zcode: {
+    name: 'ZCode',
+    env: 'ZCODE_HOME',
+    adapterRoot: '.zcode',
+    runtimeRoot: '.zcode/runtime',
+    file: 'AGENTS.md',
+    dir: '',
   },
 };
 
@@ -140,6 +148,10 @@ test('R2: the pre-consolidation identity of every adapter is preserved', () => {
   // layer is skipped the same way Cline's is — export-to-cursor.js delivers
   // the converted form instead.
   assert.deepEqual(registry.skipLayersPerProject('cursor'), ['skills']);
+  // ZCode reads skills only as <skills-root>/<name>/SKILL.md (flat layout),
+  // so the raw layer is skipped the same way — export-to-zcode.js delivers
+  // the converted form instead.
+  assert.deepEqual(registry.skipLayersPerProject('zcode'), ['skills']);
 });
 
 test('R3: every consumer is a derived view, not a restated table', () => {
@@ -180,7 +192,15 @@ test('R3: every consumer is a derived view, not a restated table', () => {
 
   // doctor's roots are the first path segment of each adapter root.
   const roots = registry.adapterRootsView();
-  assert.deepEqual(roots, ['.cline', '.claude', '.cursor', '.gemini', '.agents', '.github']);
+  assert.deepEqual(roots, [
+    '.cline',
+    '.claude',
+    '.cursor',
+    '.gemini',
+    '.agents',
+    '.github',
+    '.zcode',
+  ]);
   assert.equal(new Set(roots).size, roots.length, 'roots must be de-duplicated');
 });
 

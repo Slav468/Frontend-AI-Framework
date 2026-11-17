@@ -16,6 +16,7 @@ const codexDetector = require('./agent-detector-codex');
 const claudeDetector = require('./agent-detector-claude');
 const geminiDetector = require('./agent-detector-gemini');
 const cursorDetector = require('./agent-detector-cursor');
+const zcodeDetector = require('./agent-detector-zcode');
 
 const BUILTIN_DETECTOR_IDS = Object.freeze([
   'executable:cline',
@@ -24,6 +25,7 @@ const BUILTIN_DETECTOR_IDS = Object.freeze([
   'executable:claude',
   'executable:gemini',
   'executable:cursor',
+  'executable:zcode',
 ]);
 
 function builtinDetectors() {
@@ -34,6 +36,7 @@ function builtinDetectors() {
     claudeDetector,
     geminiDetector,
     cursorDetector,
+    zcodeDetector,
   ];
 }
 

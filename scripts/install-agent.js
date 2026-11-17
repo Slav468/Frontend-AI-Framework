@@ -200,6 +200,36 @@ function runExportCursorSkills(args, destRoot) {
   }
 }
 
+// ZCode reads skills as <skills-root>/<name>/SKILL.md (Agent Skills standard,
+// flat layout), never as raw .md files — so the skills layer is not copied
+// for this adapter (adapter-registry `skipLayersPerProject`) and a converted
+// export is the only skills a ZCode install gets. Per-project → the
+// project's own .zcode/skills with every tier (that is where ZCode looks
+// for workspace skills); global → the documented global root ~/.zcode/skills
+// with the core tier. FAIF_EXPORT_TIER overrides both, as for Cline/Cursor.
+function runExportZcodeSkills(args, destRoot) {
+  const exportArgs = [path.join(__dirname, 'export-to-zcode.js'), '--prune'];
+  if (args.global) {
+    exportArgs.push('--global');
+  } else {
+    exportArgs.push('--target', path.join(destRoot, 'skills'));
+  }
+  const tier = process.env.FAIF_EXPORT_TIER;
+  if (tier && ['core', 'extended', 'all'].includes(tier)) {
+    exportArgs.push('--tier', tier);
+  }
+
+  const r = spawnSync('node', exportArgs, {
+    cwd: ROOT,
+    encoding: 'utf8',
+    stdio: 'inherit',
+  });
+
+  if (r.status !== 0) {
+    console.error('warning: zcode skill export failed, continuing anyway');
+  }
+}
+
 function main() {
   const args = parseArgs(process.argv);
   if (process.argv.includes('--help') || process.argv.includes('-h')) {
@@ -842,6 +872,8 @@ function main() {
     );
   } else if (adapter === 'cursor') {
     runExportCursorSkills(args, destRoot);
+  } else if (adapter === 'zcode') {
+    runExportZcodeSkills(args, destRoot);
   }
 }
 

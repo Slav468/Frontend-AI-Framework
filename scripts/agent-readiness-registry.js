@@ -22,6 +22,7 @@ const codexProvider = require('./agent-readiness-provider-codex');
 const claudeProvider = require('./agent-readiness-provider-claude');
 const geminiProvider = require('./agent-readiness-provider-gemini');
 const cursorProvider = require('./agent-readiness-provider-cursor');
+const zcodeProvider = require('./agent-readiness-provider-zcode');
 
 const BUILTIN_READINESS_IDS = Object.freeze([
   'agent-readiness',
@@ -31,6 +32,7 @@ const BUILTIN_READINESS_IDS = Object.freeze([
   'claude-readiness',
   'gemini-readiness',
   'cursor-readiness',
+  'zcode-readiness',
 ]);
 
 function builtinProviders() {
@@ -42,6 +44,7 @@ function builtinProviders() {
     claudeProvider,
     geminiProvider,
     cursorProvider,
+    zcodeProvider,
   ];
 }
 
