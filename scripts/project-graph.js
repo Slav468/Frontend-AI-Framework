@@ -348,7 +348,53 @@ function markdown(graph) {
   return out.join('\n');
 }
 
+// Query the committed graph instead of regenerating it: prints every node
+// whose id matches the pattern plus its inbound/outbound edges. Read-only —
+// answers "what loads what" without touching the artifacts.
+function query(pattern, asJson) {
+  const jsonPath = path.join(ROOT, 'docs', 'PROJECT-GRAPH.json');
+  if (!fs.existsSync(jsonPath)) {
+    console.error('docs/PROJECT-GRAPH.json not found — run `npm run project:graph` first.');
+    process.exit(1);
+  }
+  const graph = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+  const needle = pattern.toLowerCase();
+  const hits = graph.nodes.filter((n) => n.id.toLowerCase().includes(needle));
+  const related = graph.edges.filter(
+    (e) => hits.some((n) => n.id === e.from) || hits.some((n) => n.id === e.to),
+  );
+  if (asJson) {
+    console.log(JSON.stringify({ pattern, nodes: hits, edges: related }, null, 2));
+    return;
+  }
+  if (!hits.length) {
+    console.log(`no nodes match "${pattern}"`);
+    return;
+  }
+  for (const n of hits) {
+    console.log(
+      `${n.id}  [${n.type}]${n.tier ? ' tier:' + n.tier : ''}${n.file ? ' ' + n.file : ''}`,
+    );
+  }
+  console.log(`\nedges (${related.length}):`);
+  for (const e of related.sort(
+    (a, b) => a.type.localeCompare(b.type) || a.from.localeCompare(b.from),
+  ))
+    console.log(`  ${e.type}: ${e.from} -> ${e.to}`);
+}
+
 function main() {
+  const argv = process.argv.slice(2);
+  const qi = argv.indexOf('--query');
+  if (qi !== -1) {
+    const pattern = argv[qi + 1];
+    if (!pattern) {
+      console.error('Usage: node scripts/project-graph.js --query <id-substring> [--json]');
+      process.exit(1);
+    }
+    query(pattern, argv.includes('--json'));
+    return;
+  }
   const graph = build();
   const jsonPath = path.join(ROOT, 'docs', 'PROJECT-GRAPH.json');
   const mdPath = path.join(ROOT, 'docs', 'PROJECT-MAP.md');
@@ -360,4 +406,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { build, markdown, mermaid };
+module.exports = { build, markdown, mermaid, query };

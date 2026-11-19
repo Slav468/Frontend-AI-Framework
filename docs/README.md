@@ -26,6 +26,7 @@ snapshots are deliberately left as history rather than rewritten.
 | [GREENFIELD-COMPATIBLE-SET.md](GREENFIELD-COMPATIBLE-SET.md)     | the declared stack baseline                                |
 | [gaps.md](gaps.md)                                               | framework gaps from real usage (`npm run report-gap`)      |
 | [PROJECT-MAP.md](PROJECT-MAP.md)                                 | generated project map; graph twin in PROJECT-GRAPH.json (`npm run project:graph`) |
+| [ARCHITECTURE-INDEX.md](ARCHITECTURE-INDEX.md)                   | subsystem → phase-report → code map for the V2/P series |
 
 ## Contracts and architecture
 
