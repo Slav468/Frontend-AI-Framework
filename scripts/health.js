@@ -237,10 +237,15 @@ function checkModuleInventorySync() {
     cwd: root,
     encoding: 'utf8',
   });
-  if (sync.status !== 0)
-    return notes.push(
-      `module-inventory.js --sync failed: ${(sync.stderr || '').trim().slice(-200)}`,
-    );
+  if (sync.status !== 0) {
+    // module-inventory reports on stdout (orphan lists, sync counts) and only
+    // exits non-zero to gate — e.g. orphan modules make every mode, --sync
+    // included, exit 1 with an empty stderr. Printing stderr alone therefore
+    // produced "module-inventory.js --sync failed: " with the actual reason
+    // invisible; tail stdout first, stderr second.
+    const detail = ((sync.stdout || '') + '\n' + (sync.stderr || '')).trim().slice(-200);
+    return notes.push(`module-inventory.js --sync exited ${sync.status}: ${detail}`);
+  }
   const after = fs.readFileSync(path.join(root, 'docs', 'MODULE-AUDIT.md'), 'utf8');
   report(
     'module-inventory-sync',
