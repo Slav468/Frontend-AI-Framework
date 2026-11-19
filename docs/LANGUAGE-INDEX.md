@@ -34,7 +34,6 @@ language. It is not exhaustive — of 810 `.md` files, 74 are Russian (RU),
 |----------|-------|
 | [USAGE.md](../USAGE.md) | Full usage guide (Russian) |
 | [docs/evals/README.md](./evals/README.md) | Eval index (Russian) |
-| [FAIF-plan-dorabotki.md](../FAIF-plan-dorabotki.md) | FAIF improvement plan (Russian) |
 | [docs/examples-benchmarks.md](./examples-benchmarks.md) | Examples and benchmarks (Russian) |
 | [docs/markdown-basics.md](./markdown-basics.md) | Markdown basics (Russian) |
 
