@@ -1,7 +1,7 @@
 ---
 name: LLM Streaming
 description: Consume streamed completions correctly — incremental rendering, backpressure and memory bounds, abort handling, and error recovery mid-stream. Use when a UI shows tokens as they arrive or a long generation must not block the caller.
-tier: core
+tier: extended
 tags:
   - prompting
   - ai
