@@ -53,6 +53,7 @@ Counts come from `MANIFEST.json` (regenerate with `npm run manifest`).
 | `CONTRIBUTING.md` | Where a change belongs, branch/commit/release rules |
 | `CHANGELOG.md` | Release history |
 | `MANIFEST.json` | Layer inventory counts |
+| `docs/PROJECT-GRAPH.json` + `docs/PROJECT-MAP.md` | Full content-layer graph and map (`npm run project:graph`) |
 | `docs/archive/ARCHITECTURE-FULL-AUDIT.md` | Full architecture audit |
 | `docs/README.md` | Documentation index (current guidance vs historical snapshots) |
 | `docs/AGENT-INSTALLATION-CONTRACT.md` | Global vs project install, path resolution |

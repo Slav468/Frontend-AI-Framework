@@ -6,6 +6,17 @@
   "bin": {
     "faif": "scripts/faif-cli.js"
   },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "devDependencies": {
+    "eslint": "^10.14.0",
+    "markdownlint-cli": "^0.50.0",
+    "postcss-scss": "^4.0.9",
+    "stylelint": "^18.0.0",
+    "stylelint-prettier": "^5.0.3",
+    "typescript": "^7.0.2"
+  },
   "scripts": {
     "validate": "node scripts/lint-markdown.js && node scripts/fmcheck.js && node scripts/refscheck.js . root && node scripts/yamlcheck.js && node scripts/simcheck.js && node scripts/content-security.js && node scripts/consistency-check.js && node scripts/lint-eslint.js && node scripts/lint-stylelint.js && node scripts/format-check.js && node scripts/stylecheck.js && node scripts/syntax-check.js && node scripts/evals-staleness.js && node scripts/regression.js validate && node scripts/dependency-guardrail.js && node scripts/always-on-budget.js && node scripts/scan-contract.js && node scripts/linkcheck.js && node scripts/workspace-check.js && node scripts/evals-check.js && node scripts/usage-sync-check.js && node scripts/coverage.js --check && node scripts/count.js --check",
     "validate:fast": "node scripts/validate-parallel.js --check --cache",
@@ -20,6 +31,7 @@
     "validate:cline": "node scripts/refscheck.js . cline",
     "validate:cursor": "node scripts/refscheck.js cursor",
     "manifest": "node scripts/count.js",
+    "project:graph": "node scripts/project-graph.js",
     "skillify": "node scripts/skillify.js",
     "scenarioify": "node scripts/scenarioify.js",
     "markdown": "node scripts/lint-markdown.js",
@@ -120,16 +132,5 @@
     "faif": "node scripts/faif-cli.js",
     "test:unit": "node scripts/test/run-tests.js",
     "test:integration": "node --test --test-concurrency=4 --test-force-exit scripts/test/*.test.js"
-  },
-  "engines": {
-    "node": ">=22.13.0"
-  },
-  "devDependencies": {
-    "eslint": "^10.14.0",
-    "markdownlint-cli": "^0.50.0",
-    "postcss-scss": "^4.0.9",
-    "stylelint": "^18.0.0",
-    "stylelint-prettier": "^5.0.3",
-    "typescript": "^7.0.2"
   }
 }

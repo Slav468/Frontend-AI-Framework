@@ -1,0 +1,4929 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-19T14:36:46.321Z",
+  "counts": {
+    "nodes": 514,
+    "edges": 456,
+    "byType": {
+      "command": 23,
+      "config": 1,
+      "context": 13,
+      "persona": 20,
+      "playbook": 31,
+      "policy": 22,
+      "rule": 36,
+      "skill": 274,
+      "standard": 12,
+      "trigger": 31,
+      "workflow": 51
+    },
+    "byEdgeType": {
+      "always-on": 12,
+      "includes-commands": 9,
+      "includes-personas": 25,
+      "includes-playbooks": 37,
+      "includes-policies": 11,
+      "includes-rules": 41,
+      "includes-skills": 293,
+      "includes-standards": 18,
+      "includes-workflows": 10
+    }
+  },
+  "nodes": [
+    {
+      "id": "command:a11y-audit",
+      "type": "command",
+      "file": "commands/a11y-audit.md"
+    },
+    {
+      "id": "command:analyze-project",
+      "type": "command",
+      "file": "commands/analyze-project.md"
+    },
+    {
+      "id": "command:clarify-task",
+      "type": "command",
+      "file": "commands/clarify-task.md"
+    },
+    {
+      "id": "command:create-component",
+      "type": "command",
+      "file": "commands/create-component.md"
+    },
+    {
+      "id": "command:create-feature",
+      "type": "command",
+      "file": "commands/create-feature.md"
+    },
+    {
+      "id": "command:create-form",
+      "type": "command",
+      "file": "commands/create-form.md"
+    },
+    {
+      "id": "command:create-page",
+      "type": "command",
+      "file": "commands/create-page.md"
+    },
+    {
+      "id": "command:debug",
+      "type": "command",
+      "file": "commands/debug.md"
+    },
+    {
+      "id": "command:doctor",
+      "type": "command",
+      "file": "commands/doctor.md"
+    },
+    {
+      "id": "command:implement-figma",
+      "type": "command",
+      "file": "commands/implement-figma.md"
+    },
+    {
+      "id": "command:init-context",
+      "type": "command",
+      "file": "commands/init-context.md"
+    },
+    {
+      "id": "command:mentor",
+      "type": "command",
+      "file": "commands/mentor.md"
+    },
+    {
+      "id": "command:onboard",
+      "type": "command",
+      "file": "commands/onboard.md"
+    },
+    {
+      "id": "command:performance-audit",
+      "type": "command",
+      "file": "commands/performance-audit.md"
+    },
+    {
+      "id": "command:prepare-release",
+      "type": "command",
+      "file": "commands/prepare-release.md"
+    },
+    {
+      "id": "command:refactor",
+      "type": "command",
+      "file": "commands/refactor.md"
+    },
+    {
+      "id": "command:report-gap",
+      "type": "command",
+      "file": "commands/report-gap.md"
+    },
+    {
+      "id": "command:review-code",
+      "type": "command",
+      "file": "commands/review-code.md"
+    },
+    {
+      "id": "command:security-audit",
+      "type": "command",
+      "file": "commands/security-audit.md"
+    },
+    {
+      "id": "command:sync-context",
+      "type": "command",
+      "file": "commands/sync-context.md"
+    },
+    {
+      "id": "command:triage-feedback",
+      "type": "command",
+      "file": "commands/triage-feedback.md"
+    },
+    {
+      "id": "command:write-docs",
+      "type": "command",
+      "file": "commands/write-docs.md"
+    },
+    {
+      "id": "command:write-markdown",
+      "type": "command",
+      "file": "commands/write-markdown.md"
+    },
+    {
+      "id": "config:routing-v2",
+      "type": "config",
+      "alwaysOn": 12,
+      "priorities": 24
+    },
+    {
+      "id": "context:api",
+      "type": "context",
+      "file": "context/api.md"
+    },
+    {
+      "id": "context:architecture",
+      "type": "context",
+      "file": "context/architecture.md"
+    },
+    {
+      "id": "context:conventions",
+      "type": "context",
+      "file": "context/conventions.md"
+    },
+    {
+      "id": "context:decisions",
+      "type": "context",
+      "file": "context/decisions.md"
+    },
+    {
+      "id": "context:dependencies",
+      "type": "context",
+      "file": "context/dependencies.md"
+    },
+    {
+      "id": "context:design-system",
+      "type": "context",
+      "file": "context/design-system.md"
+    },
+    {
+      "id": "context:folder-structure",
+      "type": "context",
+      "file": "context/folder-structure.md"
+    },
+    {
+      "id": "context:lessons",
+      "type": "context",
+      "file": "context/lessons.md"
+    },
+    {
+      "id": "context:project-context",
+      "type": "context",
+      "file": "context/project-context.md"
+    },
+    {
+      "id": "context:project-health",
+      "type": "context",
+      "file": "context/project-health.md"
+    },
+    {
+      "id": "context:README",
+      "type": "context",
+      "file": "context/README.md"
+    },
+    {
+      "id": "context:stack",
+      "type": "context",
+      "file": "context/stack.md"
+    },
+    {
+      "id": "context:task-state",
+      "type": "context",
+      "file": "context/task-state.md"
+    },
+    {
+      "id": "persona:accessibility-expert",
+      "type": "persona",
+      "file": "personas/accessibility-expert.md"
+    },
+    {
+      "id": "persona:code-reviewer",
+      "type": "persona",
+      "file": "personas/code-reviewer.md"
+    },
+    {
+      "id": "persona:css-engineer",
+      "type": "persona",
+      "file": "personas/css-engineer.md"
+    },
+    {
+      "id": "persona:debugging-expert",
+      "type": "persona",
+      "file": "personas/debugging-expert.md"
+    },
+    {
+      "id": "persona:design-system-engineer",
+      "type": "persona",
+      "file": "personas/design-system-engineer.md"
+    },
+    {
+      "id": "persona:figma-implementation-specialist",
+      "type": "persona",
+      "file": "personas/figma-implementation-specialist.md"
+    },
+    {
+      "id": "persona:frontend-architect",
+      "type": "persona",
+      "file": "personas/frontend-architect.md"
+    },
+    {
+      "id": "persona:frontend-mentor",
+      "type": "persona",
+      "file": "personas/frontend-mentor.md"
+    },
+    {
+      "id": "persona:javascript-expert",
+      "type": "persona",
+      "file": "personas/javascript-expert.md"
+    },
+    {
+      "id": "persona:nextjs-engineer",
+      "type": "persona",
+      "file": "personas/nextjs-engineer.md"
+    },
+    {
+      "id": "persona:performance-engineer",
+      "type": "persona",
+      "file": "personas/performance-engineer.md"
+    },
+    {
+      "id": "persona:planner",
+      "type": "persona",
+      "file": "personas/planner.md"
+    },
+    {
+      "id": "persona:react-engineer",
+      "type": "persona",
+      "file": "personas/react-engineer.md"
+    },
+    {
+      "id": "persona:README",
+      "type": "persona",
+      "file": "personas/README.md"
+    },
+    {
+      "id": "persona:refactoring-specialist",
+      "type": "persona",
+      "file": "personas/refactoring-specialist.md"
+    },
+    {
+      "id": "persona:security-reviewer",
+      "type": "persona",
+      "file": "personas/security-reviewer.md"
+    },
+    {
+      "id": "persona:senior-frontend-engineer",
+      "type": "persona",
+      "file": "personas/senior-frontend-engineer.md"
+    },
+    {
+      "id": "persona:test-engineer",
+      "type": "persona",
+      "file": "personas/test-engineer.md"
+    },
+    {
+      "id": "persona:typescript-expert",
+      "type": "persona",
+      "file": "personas/typescript-expert.md"
+    },
+    {
+      "id": "persona:ui-engineer",
+      "type": "persona",
+      "file": "personas/ui-engineer.md"
+    },
+    {
+      "id": "playbook:activity-feed",
+      "type": "playbook",
+      "file": "playbooks/activity-feed.md"
+    },
+    {
+      "id": "playbook:admin-panel",
+      "type": "playbook",
+      "file": "playbooks/admin-panel.md"
+    },
+    {
+      "id": "playbook:authentication",
+      "type": "playbook",
+      "file": "playbooks/authentication.md"
+    },
+    {
+      "id": "playbook:authorization",
+      "type": "playbook",
+      "file": "playbooks/authorization.md"
+    },
+    {
+      "id": "playbook:blog",
+      "type": "playbook",
+      "file": "playbooks/blog.md"
+    },
+    {
+      "id": "playbook:charts",
+      "type": "playbook",
+      "file": "playbooks/charts.md"
+    },
+    {
+      "id": "playbook:crud",
+      "type": "playbook",
+      "file": "playbooks/crud.md"
+    },
+    {
+      "id": "playbook:dashboard",
+      "type": "playbook",
+      "file": "playbooks/dashboard.md"
+    },
+    {
+      "id": "playbook:design-system",
+      "type": "playbook",
+      "file": "playbooks/design-system.md"
+    },
+    {
+      "id": "playbook:ecommerce",
+      "type": "playbook",
+      "file": "playbooks/ecommerce.md"
+    },
+    {
+      "id": "playbook:error-monitoring",
+      "type": "playbook",
+      "file": "playbooks/error-monitoring.md"
+    },
+    {
+      "id": "playbook:feature-flags",
+      "type": "playbook",
+      "file": "playbooks/feature-flags.md"
+    },
+    {
+      "id": "playbook:file-upload",
+      "type": "playbook",
+      "file": "playbooks/file-upload.md"
+    },
+    {
+      "id": "playbook:forms",
+      "type": "playbook",
+      "file": "playbooks/forms.md"
+    },
+    {
+      "id": "playbook:infinite-scroll",
+      "type": "playbook",
+      "file": "playbooks/infinite-scroll.md"
+    },
+    {
+      "id": "playbook:kanban",
+      "type": "playbook",
+      "file": "playbooks/kanban.md"
+    },
+    {
+      "id": "playbook:landing-page",
+      "type": "playbook",
+      "file": "playbooks/landing-page.md"
+    },
+    {
+      "id": "playbook:localization",
+      "type": "playbook",
+      "file": "playbooks/localization.md"
+    },
+    {
+      "id": "playbook:modal-system",
+      "type": "playbook",
+      "file": "playbooks/modal-system.md"
+    },
+    {
+      "id": "playbook:multi-step-form",
+      "type": "playbook",
+      "file": "playbooks/multi-step-form.md"
+    },
+    {
+      "id": "playbook:notifications",
+      "type": "playbook",
+      "file": "playbooks/notifications.md"
+    },
+    {
+      "id": "playbook:notifications-center",
+      "type": "playbook",
+      "file": "playbooks/notifications-center.md"
+    },
+    {
+      "id": "playbook:offline-mode",
+      "type": "playbook",
+      "file": "playbooks/offline-mode.md"
+    },
+    {
+      "id": "playbook:pagination",
+      "type": "playbook",
+      "file": "playbooks/pagination.md"
+    },
+    {
+      "id": "playbook:pwa",
+      "type": "playbook",
+      "file": "playbooks/pwa.md"
+    },
+    {
+      "id": "playbook:README",
+      "type": "playbook",
+      "file": "playbooks/README.md"
+    },
+    {
+      "id": "playbook:role-management",
+      "type": "playbook",
+      "file": "playbooks/role-management.md"
+    },
+    {
+      "id": "playbook:search",
+      "type": "playbook",
+      "file": "playbooks/search.md"
+    },
+    {
+      "id": "playbook:settings",
+      "type": "playbook",
+      "file": "playbooks/settings.md"
+    },
+    {
+      "id": "playbook:table-heavy-ui",
+      "type": "playbook",
+      "file": "playbooks/table-heavy-ui.md"
+    },
+    {
+      "id": "playbook:theme",
+      "type": "playbook",
+      "file": "playbooks/theme.md"
+    },
+    {
+      "id": "policy:behavior/anti-sycophancy",
+      "type": "policy",
+      "file": "policies/behavior/anti-sycophancy.md",
+      "alwaysOn": true
+    },
+    {
+      "id": "policy:behavior/ask-when-blocked",
+      "type": "policy",
+      "file": "policies/behavior/ask-when-blocked.md",
+      "alwaysOn": true
+    },
+    {
+      "id": "policy:behavior/complexity-minimalism",
+      "type": "policy",
+      "file": "policies/behavior/complexity-minimalism.md",
+      "alwaysOn": true
+    },
+    {
+      "id": "policy:behavior/escape-the-loop",
+      "type": "policy",
+      "file": "policies/behavior/escape-the-loop.md",
+      "alwaysOn": true
+    },
+    {
+      "id": "policy:behavior/incremental-delivery",
+      "type": "policy",
+      "file": "policies/behavior/incremental-delivery.md"
+    },
+    {
+      "id": "policy:behavior/persona-routing",
+      "type": "policy",
+      "file": "policies/behavior/persona-routing.md",
+      "alwaysOn": true
+    },
+    {
+      "id": "policy:behavior/read-context-before-work",
+      "type": "policy",
+      "file": "policies/behavior/read-context-before-work.md"
+    },
+    {
+      "id": "policy:behavior/task-checkpoint",
+      "type": "policy",
+      "file": "policies/behavior/task-checkpoint.md"
+    },
+    {
+      "id": "policy:behavior/test-driven",
+      "type": "policy",
+      "file": "policies/behavior/test-driven.md",
+      "alwaysOn": true
+    },
+    {
+      "id": "policy:behavior/verification-before-completion",
+      "type": "policy",
+      "file": "policies/behavior/verification-before-completion.md",
+      "alwaysOn": true
+    },
+    {
+      "id": "policy:behavior/workspace-cleanliness",
+      "type": "policy",
+      "file": "policies/behavior/workspace-cleanliness.md",
+      "alwaysOn": true
+    },
+    {
+      "id": "policy:context/clarify-policy",
+      "type": "policy",
+      "file": "policies/context/clarify-policy.md"
+    },
+    {
+      "id": "policy:context/context-truthfulness",
+      "type": "policy",
+      "file": "policies/context/context-truthfulness.md"
+    },
+    {
+      "id": "policy:context/lessons-loop",
+      "type": "policy",
+      "file": "policies/context/lessons-loop.md"
+    },
+    {
+      "id": "policy:dependencies/dependency-policy",
+      "type": "policy",
+      "file": "policies/dependencies/dependency-policy.md",
+      "alwaysOn": true
+    },
+    {
+      "id": "policy:dependencies/version-policy",
+      "type": "policy",
+      "file": "policies/dependencies/version-policy.md",
+      "alwaysOn": true
+    },
+    {
+      "id": "policy:git/commit-policy",
+      "type": "policy",
+      "file": "policies/git/commit-policy.md"
+    },
+    {
+      "id": "policy:git/git-policy",
+      "type": "policy",
+      "file": "policies/git/git-policy.md"
+    },
+    {
+      "id": "policy:markdown/markdown-policy",
+      "type": "policy",
+      "file": "policies/markdown/markdown-policy.md"
+    },
+    {
+      "id": "policy:production/production-policy",
+      "type": "policy",
+      "file": "policies/production/production-policy.md",
+      "alwaysOn": true
+    },
+    {
+      "id": "policy:security/data-handling-policy",
+      "type": "policy",
+      "file": "policies/security/data-handling-policy.md"
+    },
+    {
+      "id": "policy:security/security-policy",
+      "type": "policy",
+      "file": "policies/security/security-policy.md"
+    },
+    {
+      "id": "rule:architecture/architecture",
+      "type": "rule",
+      "file": "rules/architecture/architecture.md"
+    },
+    {
+      "id": "rule:architecture/modularity",
+      "type": "rule",
+      "file": "rules/architecture/modularity.md"
+    },
+    {
+      "id": "rule:architecture/refactoring",
+      "type": "rule",
+      "file": "rules/architecture/refactoring.md"
+    },
+    {
+      "id": "rule:frontend/api",
+      "type": "rule",
+      "file": "rules/frontend/api.md"
+    },
+    {
+      "id": "rule:frontend/error-handling",
+      "type": "rule",
+      "file": "rules/frontend/error-handling.md"
+    },
+    {
+      "id": "rule:frontend/hooks",
+      "type": "rule",
+      "file": "rules/frontend/hooks.md"
+    },
+    {
+      "id": "rule:frontend/javascript",
+      "type": "rule",
+      "file": "rules/frontend/javascript.md"
+    },
+    {
+      "id": "rule:frontend/nextjs",
+      "type": "rule",
+      "file": "rules/frontend/nextjs.md"
+    },
+    {
+      "id": "rule:frontend/nextjs-data-caching",
+      "type": "rule",
+      "file": "rules/frontend/nextjs-data-caching.md"
+    },
+    {
+      "id": "rule:frontend/performance",
+      "type": "rule",
+      "file": "rules/frontend/performance.md"
+    },
+    {
+      "id": "rule:frontend/react",
+      "type": "rule",
+      "file": "rules/frontend/react.md"
+    },
+    {
+      "id": "rule:frontend/react-18",
+      "type": "rule",
+      "file": "rules/frontend/react-18.md"
+    },
+    {
+      "id": "rule:frontend/react-19",
+      "type": "rule",
+      "file": "rules/frontend/react-19.md"
+    },
+    {
+      "id": "rule:frontend/security",
+      "type": "rule",
+      "file": "rules/frontend/security.md"
+    },
+    {
+      "id": "rule:frontend/testing",
+      "type": "rule",
+      "file": "rules/frontend/testing.md"
+    },
+    {
+      "id": "rule:frontend/typescript",
+      "type": "rule",
+      "file": "rules/frontend/typescript.md"
+    },
+    {
+      "id": "rule:frontend/vite",
+      "type": "rule",
+      "file": "rules/frontend/vite.md"
+    },
+    {
+      "id": "rule:general/best-practices",
+      "type": "rule",
+      "file": "rules/general/best-practices.md"
+    },
+    {
+      "id": "rule:general/code-quality",
+      "type": "rule",
+      "file": "rules/general/code-quality.md"
+    },
+    {
+      "id": "rule:general/documentation",
+      "type": "rule",
+      "file": "rules/general/documentation.md"
+    },
+    {
+      "id": "rule:general/git",
+      "type": "rule",
+      "file": "rules/general/git.md"
+    },
+    {
+      "id": "rule:general/markdown",
+      "type": "rule",
+      "file": "rules/general/markdown.md"
+    },
+    {
+      "id": "rule:general/naming",
+      "type": "rule",
+      "file": "rules/general/naming.md"
+    },
+    {
+      "id": "rule:general/senior-mindset",
+      "type": "rule",
+      "file": "rules/general/senior-mindset.md"
+    },
+    {
+      "id": "rule:styling/animations",
+      "type": "rule",
+      "file": "rules/styling/animations.md"
+    },
+    {
+      "id": "rule:styling/css",
+      "type": "rule",
+      "file": "rules/styling/css.md"
+    },
+    {
+      "id": "rule:styling/naming-methodology",
+      "type": "rule",
+      "file": "rules/styling/naming-methodology.md"
+    },
+    {
+      "id": "rule:styling/responsive",
+      "type": "rule",
+      "file": "rules/styling/responsive.md"
+    },
+    {
+      "id": "rule:styling/scss",
+      "type": "rule",
+      "file": "rules/styling/scss.md"
+    },
+    {
+      "id": "rule:styling/scss-architecture",
+      "type": "rule",
+      "file": "rules/styling/scss-architecture.md"
+    },
+    {
+      "id": "rule:ui/accessibility",
+      "type": "rule",
+      "file": "rules/ui/accessibility.md"
+    },
+    {
+      "id": "rule:ui/figma",
+      "type": "rule",
+      "file": "rules/ui/figma.md"
+    },
+    {
+      "id": "rule:ui/forms",
+      "type": "rule",
+      "file": "rules/ui/forms.md"
+    },
+    {
+      "id": "rule:ui/html",
+      "type": "rule",
+      "file": "rules/ui/html.md"
+    },
+    {
+      "id": "rule:ui/seo",
+      "type": "rule",
+      "file": "rules/ui/seo.md"
+    },
+    {
+      "id": "rule:ui/uiux",
+      "type": "rule",
+      "file": "rules/ui/uiux.md"
+    },
+    {
+      "id": "skill:accessibility/implementation",
+      "type": "skill",
+      "file": "skills/accessibility/implementation.md"
+    },
+    {
+      "id": "skill:accessibility/mobile",
+      "type": "skill",
+      "file": "skills/accessibility/mobile.md"
+    },
+    {
+      "id": "skill:accessibility/testing",
+      "type": "skill",
+      "file": "skills/accessibility/testing.md"
+    },
+    {
+      "id": "skill:animation/gsap-core",
+      "type": "skill",
+      "file": "skills/animation/gsap-core.md"
+    },
+    {
+      "id": "skill:animation/gsap-scrolltrigger",
+      "type": "skill",
+      "file": "skills/animation/gsap-scrolltrigger.md"
+    },
+    {
+      "id": "skill:api/api-migration",
+      "type": "skill",
+      "file": "skills/api/api-migration.md"
+    },
+    {
+      "id": "skill:api/api-review",
+      "type": "skill",
+      "file": "skills/api/api-review.md"
+    },
+    {
+      "id": "skill:api/authentication",
+      "type": "skill",
+      "file": "skills/api/authentication.md"
+    },
+    {
+      "id": "skill:api/authorization",
+      "type": "skill",
+      "file": "skills/api/authorization.md"
+    },
+    {
+      "id": "skill:api/caching",
+      "type": "skill",
+      "file": "skills/api/caching.md"
+    },
+    {
+      "id": "skill:api/create-api-service",
+      "type": "skill",
+      "file": "skills/api/create-api-service.md"
+    },
+    {
+      "id": "skill:api/error-normalization",
+      "type": "skill",
+      "file": "skills/api/error-normalization.md"
+    },
+    {
+      "id": "skill:api/file-upload",
+      "type": "skill",
+      "file": "skills/api/file-upload.md"
+    },
+    {
+      "id": "skill:api/infinite-query",
+      "type": "skill",
+      "file": "skills/api/infinite-query.md"
+    },
+    {
+      "id": "skill:api/mcp-builder",
+      "type": "skill",
+      "file": "skills/api/mcp-builder.md"
+    },
+    {
+      "id": "skill:api/pagination",
+      "type": "skill",
+      "file": "skills/api/pagination.md"
+    },
+    {
+      "id": "skill:api/supabase-postgres-best-practices",
+      "type": "skill",
+      "file": "skills/api/supabase-postgres-best-practices.md"
+    },
+    {
+      "id": "skill:api/websocket-integration",
+      "type": "skill",
+      "file": "skills/api/websocket-integration.md"
+    },
+    {
+      "id": "skill:architecture/analyze-project",
+      "type": "skill",
+      "file": "skills/architecture/analyze-project.md"
+    },
+    {
+      "id": "skill:architecture/architecture-review",
+      "type": "skill",
+      "file": "skills/architecture/architecture-review.md"
+    },
+    {
+      "id": "skill:architecture/codebase-design",
+      "type": "skill",
+      "file": "skills/architecture/codebase-design.md"
+    },
+    {
+      "id": "skill:architecture/create-feature",
+      "type": "skill",
+      "file": "skills/architecture/create-feature.md"
+    },
+    {
+      "id": "skill:architecture/dependency-review",
+      "type": "skill",
+      "file": "skills/architecture/dependency-review.md"
+    },
+    {
+      "id": "skill:architecture/dependency-upgrade",
+      "type": "skill",
+      "file": "skills/architecture/dependency-upgrade.md"
+    },
+    {
+      "id": "skill:architecture/domain-modeling",
+      "type": "skill",
+      "file": "skills/architecture/domain-modeling.md"
+    },
+    {
+      "id": "skill:architecture/extract-module",
+      "type": "skill",
+      "file": "skills/architecture/extract-module.md"
+    },
+    {
+      "id": "skill:architecture/folder-structure-review",
+      "type": "skill",
+      "file": "skills/architecture/folder-structure-review.md"
+    },
+    {
+      "id": "skill:architecture/implement",
+      "type": "skill",
+      "file": "skills/architecture/implement.md"
+    },
+    {
+      "id": "skill:architecture/improve-codebase-architecture",
+      "type": "skill",
+      "file": "skills/architecture/improve-codebase-architecture.md"
+    },
+    {
+      "id": "skill:architecture/migration-plan",
+      "type": "skill",
+      "file": "skills/architecture/migration-plan.md"
+    },
+    {
+      "id": "skill:architecture/reduce-coupling",
+      "type": "skill",
+      "file": "skills/architecture/reduce-coupling.md"
+    },
+    {
+      "id": "skill:architecture/scalability-review",
+      "type": "skill",
+      "file": "skills/architecture/scalability-review.md"
+    },
+    {
+      "id": "skill:architecture/shared-code-review",
+      "type": "skill",
+      "file": "skills/architecture/shared-code-review.md"
+    },
+    {
+      "id": "skill:architecture/split-component",
+      "type": "skill",
+      "file": "skills/architecture/split-component.md"
+    },
+    {
+      "id": "skill:architecture/split-feature",
+      "type": "skill",
+      "file": "skills/architecture/split-feature.md"
+    },
+    {
+      "id": "skill:architecture/technical-debt",
+      "type": "skill",
+      "file": "skills/architecture/technical-debt.md"
+    },
+    {
+      "id": "skill:automation/agent-browser",
+      "type": "skill",
+      "file": "skills/automation/agent-browser.md"
+    },
+    {
+      "id": "skill:automation/browser-use-qa",
+      "type": "skill",
+      "file": "skills/automation/browser-use-qa.md"
+    },
+    {
+      "id": "skill:automation/dispatching-parallel-agents",
+      "type": "skill",
+      "file": "skills/automation/dispatching-parallel-agents.md"
+    },
+    {
+      "id": "skill:automation/executing-plans",
+      "type": "skill",
+      "file": "skills/automation/executing-plans.md"
+    },
+    {
+      "id": "skill:automation/find-skills",
+      "type": "skill",
+      "file": "skills/automation/find-skills.md"
+    },
+    {
+      "id": "skill:automation/lazy-dev-mode",
+      "type": "skill",
+      "file": "skills/automation/lazy-dev-mode.md"
+    },
+    {
+      "id": "skill:automation/mcp-builder",
+      "type": "skill",
+      "file": "skills/automation/mcp-builder.md"
+    },
+    {
+      "id": "skill:automation/ponytail",
+      "type": "skill",
+      "file": "skills/automation/ponytail.md"
+    },
+    {
+      "id": "skill:automation/prototype",
+      "type": "skill",
+      "file": "skills/automation/prototype.md"
+    },
+    {
+      "id": "skill:automation/remote-browser",
+      "type": "skill",
+      "file": "skills/automation/remote-browser.md"
+    },
+    {
+      "id": "skill:automation/skill-creator",
+      "type": "skill",
+      "file": "skills/automation/skill-creator.md"
+    },
+    {
+      "id": "skill:automation/subagent-driven-development",
+      "type": "skill",
+      "file": "skills/automation/subagent-driven-development.md"
+    },
+    {
+      "id": "skill:behavior/grill-me",
+      "type": "skill",
+      "file": "skills/behavior/grill-me.md"
+    },
+    {
+      "id": "skill:behavior/incremental-delivery",
+      "type": "skill",
+      "file": "skills/behavior/incremental-delivery.md"
+    },
+    {
+      "id": "skill:behavior/review-cycle",
+      "type": "skill",
+      "file": "skills/behavior/review-cycle.md"
+    },
+    {
+      "id": "skill:behavior/tdd",
+      "type": "skill",
+      "file": "skills/behavior/tdd.md"
+    },
+    {
+      "id": "skill:behavior/teach",
+      "type": "skill",
+      "file": "skills/behavior/teach.md"
+    },
+    {
+      "id": "skill:behavior/test-driven",
+      "type": "skill",
+      "file": "skills/behavior/test-driven.md"
+    },
+    {
+      "id": "skill:context/decision-making",
+      "type": "skill",
+      "file": "skills/context/decision-making.md"
+    },
+    {
+      "id": "skill:context/find-skills",
+      "type": "skill",
+      "file": "skills/context/find-skills.md"
+    },
+    {
+      "id": "skill:context/grill-with-docs",
+      "type": "skill",
+      "file": "skills/context/grill-with-docs.md"
+    },
+    {
+      "id": "skill:context/handoff",
+      "type": "skill",
+      "file": "skills/context/handoff.md"
+    },
+    {
+      "id": "skill:context/project-analysis",
+      "type": "skill",
+      "file": "skills/context/project-analysis.md"
+    },
+    {
+      "id": "skill:context/research",
+      "type": "skill",
+      "file": "skills/context/research.md"
+    },
+    {
+      "id": "skill:context/sync",
+      "type": "skill",
+      "file": "skills/context/sync.md"
+    },
+    {
+      "id": "skill:context/to-spec",
+      "type": "skill",
+      "file": "skills/context/to-spec.md"
+    },
+    {
+      "id": "skill:context/to-tickets",
+      "type": "skill",
+      "file": "skills/context/to-tickets.md"
+    },
+    {
+      "id": "skill:context/wayfinder",
+      "type": "skill",
+      "file": "skills/context/wayfinder.md"
+    },
+    {
+      "id": "skill:debugging/bug-investigation",
+      "type": "skill",
+      "file": "skills/debugging/bug-investigation.md"
+    },
+    {
+      "id": "skill:debugging/build-debug",
+      "type": "skill",
+      "file": "skills/debugging/build-debug.md"
+    },
+    {
+      "id": "skill:debugging/css-debug",
+      "type": "skill",
+      "file": "skills/debugging/css-debug.md"
+    },
+    {
+      "id": "skill:debugging/debug-explainer",
+      "type": "skill",
+      "file": "skills/debugging/debug-explainer.md"
+    },
+    {
+      "id": "skill:debugging/debug-process",
+      "type": "skill",
+      "file": "skills/debugging/debug-process.md"
+    },
+    {
+      "id": "skill:debugging/diagnosing-bugs",
+      "type": "skill",
+      "file": "skills/debugging/diagnosing-bugs.md"
+    },
+    {
+      "id": "skill:debugging/diagnosing-superpowers",
+      "type": "skill",
+      "file": "skills/debugging/diagnosing-superpowers.md"
+    },
+    {
+      "id": "skill:debugging/hydration-debug",
+      "type": "skill",
+      "file": "skills/debugging/hydration-debug.md"
+    },
+    {
+      "id": "skill:debugging/memory-leak-debug",
+      "type": "skill",
+      "file": "skills/debugging/memory-leak-debug.md"
+    },
+    {
+      "id": "skill:debugging/network-debug",
+      "type": "skill",
+      "file": "skills/debugging/network-debug.md"
+    },
+    {
+      "id": "skill:debugging/performance-debug",
+      "type": "skill",
+      "file": "skills/debugging/performance-debug.md"
+    },
+    {
+      "id": "skill:debugging/production-debug",
+      "type": "skill",
+      "file": "skills/debugging/production-debug.md"
+    },
+    {
+      "id": "skill:debugging/regression-analysis",
+      "type": "skill",
+      "file": "skills/debugging/regression-analysis.md"
+    },
+    {
+      "id": "skill:debugging/render-debug",
+      "type": "skill",
+      "file": "skills/debugging/render-debug.md"
+    },
+    {
+      "id": "skill:debugging/root-cause-analysis",
+      "type": "skill",
+      "file": "skills/debugging/root-cause-analysis.md"
+    },
+    {
+      "id": "skill:debugging/state-debug",
+      "type": "skill",
+      "file": "skills/debugging/state-debug.md"
+    },
+    {
+      "id": "skill:debugging/systematic-debugging",
+      "type": "skill",
+      "file": "skills/debugging/systematic-debugging.md"
+    },
+    {
+      "id": "skill:dependencies/version-policy",
+      "type": "skill",
+      "file": "skills/dependencies/version-policy.md"
+    },
+    {
+      "id": "skill:design/brandkit",
+      "type": "skill",
+      "file": "skills/design/brandkit.md"
+    },
+    {
+      "id": "skill:design/design-taste-frontend",
+      "type": "skill",
+      "file": "skills/design/design-taste-frontend.md"
+    },
+    {
+      "id": "skill:design/image-to-code",
+      "type": "skill",
+      "file": "skills/design/image-to-code.md"
+    },
+    {
+      "id": "skill:design/shadcn",
+      "type": "skill",
+      "file": "skills/design/shadcn.md"
+    },
+    {
+      "id": "skill:design/ui-ux-pro-max",
+      "type": "skill",
+      "file": "skills/design/ui-ux-pro-max.md"
+    },
+    {
+      "id": "skill:design/web-design-guidelines",
+      "type": "skill",
+      "file": "skills/design/web-design-guidelines.md"
+    },
+    {
+      "id": "skill:documents/doc-coauthoring",
+      "type": "skill",
+      "file": "skills/documents/doc-coauthoring.md"
+    },
+    {
+      "id": "skill:documents/docx",
+      "type": "skill",
+      "file": "skills/documents/docx.md"
+    },
+    {
+      "id": "skill:documents/pdf",
+      "type": "skill",
+      "file": "skills/documents/pdf.md"
+    },
+    {
+      "id": "skill:documents/pptx",
+      "type": "skill",
+      "file": "skills/documents/pptx.md"
+    },
+    {
+      "id": "skill:documents/xlsx",
+      "type": "skill",
+      "file": "skills/documents/xlsx.md"
+    },
+    {
+      "id": "skill:forms/multi-step",
+      "type": "skill",
+      "file": "skills/forms/multi-step.md"
+    },
+    {
+      "id": "skill:forms/patterns",
+      "type": "skill",
+      "file": "skills/forms/patterns.md"
+    },
+    {
+      "id": "skill:forms/validation",
+      "type": "skill",
+      "file": "skills/forms/validation.md"
+    },
+    {
+      "id": "skill:git/cherry-pick",
+      "type": "skill",
+      "file": "skills/git/cherry-pick.md"
+    },
+    {
+      "id": "skill:git/git",
+      "type": "skill",
+      "file": "skills/git/git.md"
+    },
+    {
+      "id": "skill:git/rebase",
+      "type": "skill",
+      "file": "skills/git/rebase.md"
+    },
+    {
+      "id": "skill:git/resolving-merge-conflicts",
+      "type": "skill",
+      "file": "skills/git/resolving-merge-conflicts.md"
+    },
+    {
+      "id": "skill:git/using-git-worktrees",
+      "type": "skill",
+      "file": "skills/git/using-git-worktrees.md"
+    },
+    {
+      "id": "skill:html/accessibility",
+      "type": "skill",
+      "file": "skills/html/accessibility.md"
+    },
+    {
+      "id": "skill:html/create-semantic-layout",
+      "type": "skill",
+      "file": "skills/html/create-semantic-layout.md"
+    },
+    {
+      "id": "skill:html/forms-and-validation",
+      "type": "skill",
+      "file": "skills/html/forms-and-validation.md"
+    },
+    {
+      "id": "skill:html/native-interactive",
+      "type": "skill",
+      "file": "skills/html/native-interactive.md"
+    },
+    {
+      "id": "skill:html/security",
+      "type": "skill",
+      "file": "skills/html/security.md"
+    },
+    {
+      "id": "skill:image/optimization",
+      "type": "skill",
+      "file": "skills/image/optimization.md"
+    },
+    {
+      "id": "skill:javascript/algorithmic-art",
+      "type": "skill",
+      "file": "skills/javascript/algorithmic-art.md"
+    },
+    {
+      "id": "skill:javascript/async-best-practices",
+      "type": "skill",
+      "file": "skills/javascript/async-best-practices.md"
+    },
+    {
+      "id": "skill:javascript/browser-apis",
+      "type": "skill",
+      "file": "skills/javascript/browser-apis.md"
+    },
+    {
+      "id": "skill:javascript/dom-performance",
+      "type": "skill",
+      "file": "skills/javascript/dom-performance.md"
+    },
+    {
+      "id": "skill:javascript/error-handling",
+      "type": "skill",
+      "file": "skills/javascript/error-handling.md"
+    },
+    {
+      "id": "skill:javascript/jquery-legacy",
+      "type": "skill",
+      "file": "skills/javascript/jquery-legacy.md"
+    },
+    {
+      "id": "skill:javascript/race-conditions",
+      "type": "skill",
+      "file": "skills/javascript/race-conditions.md"
+    },
+    {
+      "id": "skill:javascript/security",
+      "type": "skill",
+      "file": "skills/javascript/security.md"
+    },
+    {
+      "id": "skill:javascript/testing",
+      "type": "skill",
+      "file": "skills/javascript/testing.md"
+    },
+    {
+      "id": "skill:javascript/vanilla-patterns",
+      "type": "skill",
+      "file": "skills/javascript/vanilla-patterns.md"
+    },
+    {
+      "id": "skill:markdown/docs",
+      "type": "skill",
+      "file": "skills/markdown/docs.md"
+    },
+    {
+      "id": "skill:markdown/format-markdown",
+      "type": "skill",
+      "file": "skills/markdown/format-markdown.md"
+    },
+    {
+      "id": "skill:markdown/structure",
+      "type": "skill",
+      "file": "skills/markdown/structure.md"
+    },
+    {
+      "id": "skill:marketing/ab-testing",
+      "type": "skill",
+      "file": "skills/marketing/ab-testing.md"
+    },
+    {
+      "id": "skill:marketing/analytics",
+      "type": "skill",
+      "file": "skills/marketing/analytics.md"
+    },
+    {
+      "id": "skill:marketing/copywriting",
+      "type": "skill",
+      "file": "skills/marketing/copywriting.md"
+    },
+    {
+      "id": "skill:marketing/cro",
+      "type": "skill",
+      "file": "skills/marketing/cro.md"
+    },
+    {
+      "id": "skill:nextjs/app-router-patterns",
+      "type": "skill",
+      "file": "skills/nextjs/app-router-patterns.md"
+    },
+    {
+      "id": "skill:nextjs/create-client-component",
+      "type": "skill",
+      "file": "skills/nextjs/create-client-component.md"
+    },
+    {
+      "id": "skill:nextjs/create-layout",
+      "type": "skill",
+      "file": "skills/nextjs/create-layout.md"
+    },
+    {
+      "id": "skill:nextjs/create-page",
+      "type": "skill",
+      "file": "skills/nextjs/create-page.md"
+    },
+    {
+      "id": "skill:nextjs/create-route-handler",
+      "type": "skill",
+      "file": "skills/nextjs/create-route-handler.md"
+    },
+    {
+      "id": "skill:nextjs/create-server-component",
+      "type": "skill",
+      "file": "skills/nextjs/create-server-component.md"
+    },
+    {
+      "id": "skill:nextjs/deployment-review",
+      "type": "skill",
+      "file": "skills/nextjs/deployment-review.md"
+    },
+    {
+      "id": "skill:nextjs/image-optimization",
+      "type": "skill",
+      "file": "skills/nextjs/image-optimization.md"
+    },
+    {
+      "id": "skill:nextjs/metadata",
+      "type": "skill",
+      "file": "skills/nextjs/metadata.md"
+    },
+    {
+      "id": "skill:nextjs/middleware",
+      "type": "skill",
+      "file": "skills/nextjs/middleware.md"
+    },
+    {
+      "id": "skill:nextjs/seo",
+      "type": "skill",
+      "file": "skills/nextjs/seo.md"
+    },
+    {
+      "id": "skill:optimization/bundle-analysis",
+      "type": "skill",
+      "file": "skills/optimization/bundle-analysis.md"
+    },
+    {
+      "id": "skill:optimization/cache-optimization",
+      "type": "skill",
+      "file": "skills/optimization/cache-optimization.md"
+    },
+    {
+      "id": "skill:optimization/code-splitting",
+      "type": "skill",
+      "file": "skills/optimization/code-splitting.md"
+    },
+    {
+      "id": "skill:optimization/core-web-vitals",
+      "type": "skill",
+      "file": "skills/optimization/core-web-vitals.md"
+    },
+    {
+      "id": "skill:optimization/dependency-optimization",
+      "type": "skill",
+      "file": "skills/optimization/dependency-optimization.md"
+    },
+    {
+      "id": "skill:optimization/font-optimization",
+      "type": "skill",
+      "file": "skills/optimization/font-optimization.md"
+    },
+    {
+      "id": "skill:optimization/images",
+      "type": "skill",
+      "file": "skills/optimization/images.md"
+    },
+    {
+      "id": "skill:optimization/lazy-loading",
+      "type": "skill",
+      "file": "skills/optimization/lazy-loading.md"
+    },
+    {
+      "id": "skill:optimization/lighthouse",
+      "type": "skill",
+      "file": "skills/optimization/lighthouse.md"
+    },
+    {
+      "id": "skill:optimization/network-optimization",
+      "type": "skill",
+      "file": "skills/optimization/network-optimization.md"
+    },
+    {
+      "id": "skill:optimization/performance-audit",
+      "type": "skill",
+      "file": "skills/optimization/performance-audit.md"
+    },
+    {
+      "id": "skill:optimization/render-optimization",
+      "type": "skill",
+      "file": "skills/optimization/render-optimization.md"
+    },
+    {
+      "id": "skill:performance/instrumentation",
+      "type": "skill",
+      "file": "skills/performance/instrumentation.md"
+    },
+    {
+      "id": "skill:performance/measurement",
+      "type": "skill",
+      "file": "skills/performance/measurement.md"
+    },
+    {
+      "id": "skill:performance/profiling",
+      "type": "skill",
+      "file": "skills/performance/profiling.md"
+    },
+    {
+      "id": "skill:performance/resource-optimization",
+      "type": "skill",
+      "file": "skills/performance/resource-optimization.md"
+    },
+    {
+      "id": "skill:planning/finishing-a-development-branch",
+      "type": "skill",
+      "file": "skills/planning/finishing-a-development-branch.md"
+    },
+    {
+      "id": "skill:planning/wayfinder",
+      "type": "skill",
+      "file": "skills/planning/wayfinder.md"
+    },
+    {
+      "id": "skill:planning/writing-plans",
+      "type": "skill",
+      "file": "skills/planning/writing-plans.md"
+    },
+    {
+      "id": "skill:popups/modals",
+      "type": "skill",
+      "file": "skills/popups/modals.md"
+    },
+    {
+      "id": "skill:prompting/llm-streaming",
+      "type": "skill",
+      "file": "skills/prompting/llm-streaming.md"
+    },
+    {
+      "id": "skill:prompting/prompt-engineering",
+      "type": "skill",
+      "file": "skills/prompting/prompt-engineering.md"
+    },
+    {
+      "id": "skill:quality/accessibility-review",
+      "type": "skill",
+      "file": "skills/quality/accessibility-review.md"
+    },
+    {
+      "id": "skill:quality/code-review",
+      "type": "skill",
+      "file": "skills/quality/code-review.md"
+    },
+    {
+      "id": "skill:quality/consistency-review",
+      "type": "skill",
+      "file": "skills/quality/consistency-review.md"
+    },
+    {
+      "id": "skill:quality/dead-code-review",
+      "type": "skill",
+      "file": "skills/quality/dead-code-review.md"
+    },
+    {
+      "id": "skill:quality/nextjs-review",
+      "type": "skill",
+      "file": "skills/quality/nextjs-review.md"
+    },
+    {
+      "id": "skill:quality/production-review",
+      "type": "skill",
+      "file": "skills/quality/production-review.md"
+    },
+    {
+      "id": "skill:quality/react-review",
+      "type": "skill",
+      "file": "skills/quality/react-review.md"
+    },
+    {
+      "id": "skill:quality/receiving-code-review",
+      "type": "skill",
+      "file": "skills/quality/receiving-code-review.md"
+    },
+    {
+      "id": "skill:quality/requesting-code-review",
+      "type": "skill",
+      "file": "skills/quality/requesting-code-review.md"
+    },
+    {
+      "id": "skill:quality/scss-review",
+      "type": "skill",
+      "file": "skills/quality/scss-review.md"
+    },
+    {
+      "id": "skill:quality/security-review",
+      "type": "skill",
+      "file": "skills/quality/security-review.md"
+    },
+    {
+      "id": "skill:quality/seo-review",
+      "type": "skill",
+      "file": "skills/quality/seo-review.md"
+    },
+    {
+      "id": "skill:quality/test-review",
+      "type": "skill",
+      "file": "skills/quality/test-review.md"
+    },
+    {
+      "id": "skill:quality/typescript-review",
+      "type": "skill",
+      "file": "skills/quality/typescript-review.md"
+    },
+    {
+      "id": "skill:quality/verification-before-completion",
+      "type": "skill",
+      "file": "skills/quality/verification-before-completion.md"
+    },
+    {
+      "id": "skill:react/component-composition",
+      "type": "skill",
+      "file": "skills/react/component-composition.md"
+    },
+    {
+      "id": "skill:react/create-component",
+      "type": "skill",
+      "file": "skills/react/create-component.md"
+    },
+    {
+      "id": "skill:react/create-context",
+      "type": "skill",
+      "file": "skills/react/create-context.md"
+    },
+    {
+      "id": "skill:react/create-custom-hook",
+      "type": "skill",
+      "file": "skills/react/create-custom-hook.md"
+    },
+    {
+      "id": "skill:react/create-dropdown",
+      "type": "skill",
+      "file": "skills/react/create-dropdown.md"
+    },
+    {
+      "id": "skill:react/create-form",
+      "type": "skill",
+      "file": "skills/react/create-form.md"
+    },
+    {
+      "id": "skill:react/create-modal",
+      "type": "skill",
+      "file": "skills/react/create-modal.md"
+    },
+    {
+      "id": "skill:react/create-pagination",
+      "type": "skill",
+      "file": "skills/react/create-pagination.md"
+    },
+    {
+      "id": "skill:react/create-provider",
+      "type": "skill",
+      "file": "skills/react/create-provider.md"
+    },
+    {
+      "id": "skill:react/create-table",
+      "type": "skill",
+      "file": "skills/react/create-table.md"
+    },
+    {
+      "id": "skill:react/create-tabs",
+      "type": "skill",
+      "file": "skills/react/create-tabs.md"
+    },
+    {
+      "id": "skill:react/data-fetching",
+      "type": "skill",
+      "file": "skills/react/data-fetching.md"
+    },
+    {
+      "id": "skill:react/debug-react",
+      "type": "skill",
+      "file": "skills/react/debug-react.md"
+    },
+    {
+      "id": "skill:react/design-tokens",
+      "type": "skill",
+      "file": "skills/react/design-tokens.md"
+    },
+    {
+      "id": "skill:react/jsx-security",
+      "type": "skill",
+      "file": "skills/react/jsx-security.md"
+    },
+    {
+      "id": "skill:react/optimize-rendering",
+      "type": "skill",
+      "file": "skills/react/optimize-rendering.md"
+    },
+    {
+      "id": "skill:react/performance",
+      "type": "skill",
+      "file": "skills/react/performance.md"
+    },
+    {
+      "id": "skill:react/refactor-component",
+      "type": "skill",
+      "file": "skills/react/refactor-component.md"
+    },
+    {
+      "id": "skill:react/styling",
+      "type": "skill",
+      "file": "skills/react/styling.md"
+    },
+    {
+      "id": "skill:react/tsx-jsx-editing",
+      "type": "skill",
+      "file": "skills/react/tsx-jsx-editing.md"
+    },
+    {
+      "id": "skill:scss/animations",
+      "type": "skill",
+      "file": "skills/scss/animations.md"
+    },
+    {
+      "id": "skill:scss/create-component-styles",
+      "type": "skill",
+      "file": "skills/scss/create-component-styles.md"
+    },
+    {
+      "id": "skill:scss/css-refactor",
+      "type": "skill",
+      "file": "skills/scss/css-refactor.md"
+    },
+    {
+      "id": "skill:scss/css-review",
+      "type": "skill",
+      "file": "skills/scss/css-review.md"
+    },
+    {
+      "id": "skill:scss/design-tokens",
+      "type": "skill",
+      "file": "skills/scss/design-tokens.md"
+    },
+    {
+      "id": "skill:scss/flex-layout",
+      "type": "skill",
+      "file": "skills/scss/flex-layout.md"
+    },
+    {
+      "id": "skill:scss/grid-layout",
+      "type": "skill",
+      "file": "skills/scss/grid-layout.md"
+    },
+    {
+      "id": "skill:scss/modern-css",
+      "type": "skill",
+      "file": "skills/scss/modern-css.md"
+    },
+    {
+      "id": "skill:scss/naming-methodology",
+      "type": "skill",
+      "file": "skills/scss/naming-methodology.md"
+    },
+    {
+      "id": "skill:scss/reduce-specificity",
+      "type": "skill",
+      "file": "skills/scss/reduce-specificity.md"
+    },
+    {
+      "id": "skill:scss/responsive-layout",
+      "type": "skill",
+      "file": "skills/scss/responsive-layout.md"
+    },
+    {
+      "id": "skill:scss/scss-architecture",
+      "type": "skill",
+      "file": "skills/scss/scss-architecture.md"
+    },
+    {
+      "id": "skill:scss/scss-review",
+      "type": "skill",
+      "file": "skills/scss/scss-review.md"
+    },
+    {
+      "id": "skill:scss/style-debug",
+      "type": "skill",
+      "file": "skills/scss/style-debug.md"
+    },
+    {
+      "id": "skill:scss/tailwind-theme-builder",
+      "type": "skill",
+      "file": "skills/scss/tailwind-theme-builder.md"
+    },
+    {
+      "id": "skill:scss/theme-system",
+      "type": "skill",
+      "file": "skills/scss/theme-system.md"
+    },
+    {
+      "id": "skill:security/client-side-logic",
+      "type": "skill",
+      "file": "skills/security/client-side-logic.md"
+    },
+    {
+      "id": "skill:security/dependency-scanning",
+      "type": "skill",
+      "file": "skills/security/dependency-scanning.md"
+    },
+    {
+      "id": "skill:security/dom-and-js-hardening",
+      "type": "skill",
+      "file": "skills/security/dom-and-js-hardening.md"
+    },
+    {
+      "id": "skill:security/oauth-oidc",
+      "type": "skill",
+      "file": "skills/security/oauth-oidc.md"
+    },
+    {
+      "id": "skill:security/oauth-security",
+      "type": "skill",
+      "file": "skills/security/oauth-security.md"
+    },
+    {
+      "id": "skill:security/rate-limiting",
+      "type": "skill",
+      "file": "skills/security/rate-limiting.md"
+    },
+    {
+      "id": "skill:security/secure-error-handling",
+      "type": "skill",
+      "file": "skills/security/secure-error-handling.md"
+    },
+    {
+      "id": "skill:security/secure-session",
+      "type": "skill",
+      "file": "skills/security/secure-session.md"
+    },
+    {
+      "id": "skill:security/session-lifecycle",
+      "type": "skill",
+      "file": "skills/security/session-lifecycle.md"
+    },
+    {
+      "id": "skill:seo/ai-seo",
+      "type": "skill",
+      "file": "skills/seo/ai-seo.md"
+    },
+    {
+      "id": "skill:seo/content",
+      "type": "skill",
+      "file": "skills/seo/content.md"
+    },
+    {
+      "id": "skill:seo/copywriting",
+      "type": "skill",
+      "file": "skills/seo/copywriting.md"
+    },
+    {
+      "id": "skill:seo/link-building",
+      "type": "skill",
+      "file": "skills/seo/link-building.md"
+    },
+    {
+      "id": "skill:seo/migration",
+      "type": "skill",
+      "file": "skills/seo/migration.md"
+    },
+    {
+      "id": "skill:seo/programmatic-seo",
+      "type": "skill",
+      "file": "skills/seo/programmatic-seo.md"
+    },
+    {
+      "id": "skill:seo/schema",
+      "type": "skill",
+      "file": "skills/seo/schema.md"
+    },
+    {
+      "id": "skill:seo/seo-audit",
+      "type": "skill",
+      "file": "skills/seo/seo-audit.md"
+    },
+    {
+      "id": "skill:seo/site-architecture",
+      "type": "skill",
+      "file": "skills/seo/site-architecture.md"
+    },
+    {
+      "id": "skill:seo/technical",
+      "type": "skill",
+      "file": "skills/seo/technical.md"
+    },
+    {
+      "id": "skill:social/social",
+      "type": "skill",
+      "file": "skills/social/social.md"
+    },
+    {
+      "id": "skill:testing/a11y-testing",
+      "type": "skill",
+      "file": "skills/testing/a11y-testing.md"
+    },
+    {
+      "id": "skill:testing/component-testing",
+      "type": "skill",
+      "file": "skills/testing/component-testing.md"
+    },
+    {
+      "id": "skill:testing/e2e-playwright",
+      "type": "skill",
+      "file": "skills/testing/e2e-playwright.md"
+    },
+    {
+      "id": "skill:testing/mock-boundaries",
+      "type": "skill",
+      "file": "skills/testing/mock-boundaries.md"
+    },
+    {
+      "id": "skill:testing/test-strategy",
+      "type": "skill",
+      "file": "skills/testing/test-strategy.md"
+    },
+    {
+      "id": "skill:testing/webapp-testing",
+      "type": "skill",
+      "file": "skills/testing/webapp-testing.md"
+    },
+    {
+      "id": "skill:typescript/api-contracts",
+      "type": "skill",
+      "file": "skills/typescript/api-contracts.md"
+    },
+    {
+      "id": "skill:typescript/api-types",
+      "type": "skill",
+      "file": "skills/typescript/api-types.md"
+    },
+    {
+      "id": "skill:typescript/configure-path-aliases",
+      "type": "skill",
+      "file": "skills/typescript/configure-path-aliases.md"
+    },
+    {
+      "id": "skill:typescript/create-types",
+      "type": "skill",
+      "file": "skills/typescript/create-types.md"
+    },
+    {
+      "id": "skill:typescript/design-generics",
+      "type": "skill",
+      "file": "skills/typescript/design-generics.md"
+    },
+    {
+      "id": "skill:typescript/discriminated-unions",
+      "type": "skill",
+      "file": "skills/typescript/discriminated-unions.md"
+    },
+    {
+      "id": "skill:typescript/refactor-types",
+      "type": "skill",
+      "file": "skills/typescript/refactor-types.md"
+    },
+    {
+      "id": "skill:typescript/remove-any",
+      "type": "skill",
+      "file": "skills/typescript/remove-any.md"
+    },
+    {
+      "id": "skill:typescript/runtime-validation",
+      "type": "skill",
+      "file": "skills/typescript/runtime-validation.md"
+    },
+    {
+      "id": "skill:typescript/security",
+      "type": "skill",
+      "file": "skills/typescript/security.md"
+    },
+    {
+      "id": "skill:typescript/testing",
+      "type": "skill",
+      "file": "skills/typescript/testing.md"
+    },
+    {
+      "id": "skill:typescript/type-narrowing",
+      "type": "skill",
+      "file": "skills/typescript/type-narrowing.md"
+    },
+    {
+      "id": "skill:typescript/type-review",
+      "type": "skill",
+      "file": "skills/typescript/type-review.md"
+    },
+    {
+      "id": "skill:typescript/type-safe-errors",
+      "type": "skill",
+      "file": "skills/typescript/type-safe-errors.md"
+    },
+    {
+      "id": "skill:typescript/typescript-debug",
+      "type": "skill",
+      "file": "skills/typescript/typescript-debug.md"
+    },
+    {
+      "id": "skill:typescript/utility-types",
+      "type": "skill",
+      "file": "skills/typescript/utility-types.md"
+    },
+    {
+      "id": "skill:typescript/validation",
+      "type": "skill",
+      "file": "skills/typescript/validation.md"
+    },
+    {
+      "id": "skill:ui/accessibility-audit",
+      "type": "skill",
+      "file": "skills/ui/accessibility-audit.md"
+    },
+    {
+      "id": "skill:ui/brand-guidelines",
+      "type": "skill",
+      "file": "skills/ui/brand-guidelines.md"
+    },
+    {
+      "id": "skill:ui/design-system-component",
+      "type": "skill",
+      "file": "skills/ui/design-system-component.md"
+    },
+    {
+      "id": "skill:ui/empty-states",
+      "type": "skill",
+      "file": "skills/ui/empty-states.md"
+    },
+    {
+      "id": "skill:ui/figma-to-code",
+      "type": "skill",
+      "file": "skills/ui/figma-to-code.md"
+    },
+    {
+      "id": "skill:ui/form-ux",
+      "type": "skill",
+      "file": "skills/ui/form-ux.md"
+    },
+    {
+      "id": "skill:ui/frontend-design",
+      "type": "skill",
+      "file": "skills/ui/frontend-design.md"
+    },
+    {
+      "id": "skill:ui/image-to-code",
+      "type": "skill",
+      "file": "skills/ui/image-to-code.md"
+    },
+    {
+      "id": "skill:ui/impeccable",
+      "type": "skill",
+      "file": "skills/ui/impeccable.md"
+    },
+    {
+      "id": "skill:ui/interaction-states",
+      "type": "skill",
+      "file": "skills/ui/interaction-states.md"
+    },
+    {
+      "id": "skill:ui/interface-guidelines",
+      "type": "skill",
+      "file": "skills/ui/interface-guidelines.md"
+    },
+    {
+      "id": "skill:ui/loading-states",
+      "type": "skill",
+      "file": "skills/ui/loading-states.md"
+    },
+    {
+      "id": "skill:ui/pixel-perfect",
+      "type": "skill",
+      "file": "skills/ui/pixel-perfect.md"
+    },
+    {
+      "id": "skill:ui/product-showcase",
+      "type": "skill",
+      "file": "skills/ui/product-showcase.md"
+    },
+    {
+      "id": "skill:ui/responsive-review",
+      "type": "skill",
+      "file": "skills/ui/responsive-review.md"
+    },
+    {
+      "id": "skill:ui/shadcn-blocks",
+      "type": "skill",
+      "file": "skills/ui/shadcn-blocks.md"
+    },
+    {
+      "id": "skill:ui/shadcn-migrate-radix-to-base",
+      "type": "skill",
+      "file": "skills/ui/shadcn-migrate-radix-to-base.md"
+    },
+    {
+      "id": "skill:ui/spacing-review",
+      "type": "skill",
+      "file": "skills/ui/spacing-review.md"
+    },
+    {
+      "id": "skill:ui/theme-factory",
+      "type": "skill",
+      "file": "skills/ui/theme-factory.md"
+    },
+    {
+      "id": "skill:ui/typography-review",
+      "type": "skill",
+      "file": "skills/ui/typography-review.md"
+    },
+    {
+      "id": "skill:ui/ui-review",
+      "type": "skill",
+      "file": "skills/ui/ui-review.md"
+    },
+    {
+      "id": "skill:ui/ux-improvement",
+      "type": "skill",
+      "file": "skills/ui/ux-improvement.md"
+    },
+    {
+      "id": "skill:ui/web-artifacts-builder",
+      "type": "skill",
+      "file": "skills/ui/web-artifacts-builder.md"
+    },
+    {
+      "id": "standard:accessibility/accessibility",
+      "type": "standard",
+      "file": "standards/accessibility/accessibility.md"
+    },
+    {
+      "id": "standard:architecture/architecture",
+      "type": "standard",
+      "file": "standards/architecture/architecture.md"
+    },
+    {
+      "id": "standard:git/git",
+      "type": "standard",
+      "file": "standards/git/git.md"
+    },
+    {
+      "id": "standard:javascript/javascript",
+      "type": "standard",
+      "file": "standards/javascript/javascript.md"
+    },
+    {
+      "id": "standard:nextjs/nextjs",
+      "type": "standard",
+      "file": "standards/nextjs/nextjs.md"
+    },
+    {
+      "id": "standard:performance/performance",
+      "type": "standard",
+      "file": "standards/performance/performance.md"
+    },
+    {
+      "id": "standard:react/react",
+      "type": "standard",
+      "file": "standards/react/react.md"
+    },
+    {
+      "id": "standard:scss/scss",
+      "type": "standard",
+      "file": "standards/scss/scss.md"
+    },
+    {
+      "id": "standard:security/security",
+      "type": "standard",
+      "file": "standards/security/security.md"
+    },
+    {
+      "id": "standard:seo/seo",
+      "type": "standard",
+      "file": "standards/seo/seo.md"
+    },
+    {
+      "id": "standard:typescript/typescript",
+      "type": "standard",
+      "file": "standards/typescript/typescript.md"
+    },
+    {
+      "id": "standard:ui/ui",
+      "type": "standard",
+      "file": "standards/ui/ui.md"
+    },
+    {
+      "id": "trigger:accessibility",
+      "type": "trigger",
+      "keywords": 16,
+      "priority": 86
+    },
+    {
+      "id": "trigger:animation",
+      "type": "trigger",
+      "keywords": 13,
+      "priority": 0
+    },
+    {
+      "id": "trigger:api",
+      "type": "trigger",
+      "keywords": 6,
+      "priority": 88
+    },
+    {
+      "id": "trigger:architecture",
+      "type": "trigger",
+      "keywords": 10,
+      "priority": 80
+    },
+    {
+      "id": "trigger:automation",
+      "type": "trigger",
+      "keywords": 10,
+      "priority": 0
+    },
+    {
+      "id": "trigger:behavior",
+      "type": "trigger",
+      "keywords": 18,
+      "priority": 40
+    },
+    {
+      "id": "trigger:build",
+      "type": "trigger",
+      "keywords": 9,
+      "priority": 0
+    },
+    {
+      "id": "trigger:clean-code",
+      "type": "trigger",
+      "keywords": 10,
+      "priority": 0
+    },
+    {
+      "id": "trigger:content",
+      "type": "trigger",
+      "keywords": 11,
+      "priority": 70
+    },
+    {
+      "id": "trigger:context",
+      "type": "trigger",
+      "keywords": 9,
+      "priority": 45
+    },
+    {
+      "id": "trigger:debugging",
+      "type": "trigger",
+      "keywords": 17,
+      "priority": 85
+    },
+    {
+      "id": "trigger:dependencies",
+      "type": "trigger",
+      "keywords": 13,
+      "priority": 0
+    },
+    {
+      "id": "trigger:forms",
+      "type": "trigger",
+      "keywords": 14,
+      "priority": 84
+    },
+    {
+      "id": "trigger:git",
+      "type": "trigger",
+      "keywords": 9,
+      "priority": 50
+    },
+    {
+      "id": "trigger:html",
+      "type": "trigger",
+      "keywords": 5,
+      "priority": 65
+    },
+    {
+      "id": "trigger:javascript",
+      "type": "trigger",
+      "keywords": 11,
+      "priority": 70
+    },
+    {
+      "id": "trigger:markdown",
+      "type": "trigger",
+      "keywords": 4,
+      "priority": 30
+    },
+    {
+      "id": "trigger:nextjs",
+      "type": "trigger",
+      "keywords": 6,
+      "priority": 100
+    },
+    {
+      "id": "trigger:performance",
+      "type": "trigger",
+      "keywords": 13,
+      "priority": 76
+    },
+    {
+      "id": "trigger:planning",
+      "type": "trigger",
+      "keywords": 5,
+      "priority": 0
+    },
+    {
+      "id": "trigger:prompting",
+      "type": "trigger",
+      "keywords": 6,
+      "priority": 0
+    },
+    {
+      "id": "trigger:react",
+      "type": "trigger",
+      "keywords": 20,
+      "priority": 95
+    },
+    {
+      "id": "trigger:refactoring",
+      "type": "trigger",
+      "keywords": 8,
+      "priority": 81
+    },
+    {
+      "id": "trigger:review",
+      "type": "trigger",
+      "keywords": 6,
+      "priority": 66
+    },
+    {
+      "id": "trigger:scss",
+      "type": "trigger",
+      "keywords": 14,
+      "priority": 90
+    },
+    {
+      "id": "trigger:security",
+      "type": "trigger",
+      "keywords": 15,
+      "priority": 76
+    },
+    {
+      "id": "trigger:seo",
+      "type": "trigger",
+      "keywords": 8,
+      "priority": 74
+    },
+    {
+      "id": "trigger:teaching",
+      "type": "trigger",
+      "keywords": 9,
+      "priority": 87
+    },
+    {
+      "id": "trigger:testing",
+      "type": "trigger",
+      "keywords": 8,
+      "priority": 82
+    },
+    {
+      "id": "trigger:typescript",
+      "type": "trigger",
+      "keywords": 3,
+      "priority": 90
+    },
+    {
+      "id": "trigger:ui",
+      "type": "trigger",
+      "keywords": 17,
+      "priority": 90
+    },
+    {
+      "id": "workflow:analysis/accessibility-baseline",
+      "type": "workflow",
+      "file": "workflows/analysis/accessibility-baseline.md"
+    },
+    {
+      "id": "workflow:analysis/architecture-analysis",
+      "type": "workflow",
+      "file": "workflows/analysis/architecture-analysis.md"
+    },
+    {
+      "id": "workflow:analysis/clarify-task",
+      "type": "workflow",
+      "file": "workflows/analysis/clarify-task.md"
+    },
+    {
+      "id": "workflow:analysis/dependency-analysis",
+      "type": "workflow",
+      "file": "workflows/analysis/dependency-analysis.md"
+    },
+    {
+      "id": "workflow:analysis/init-context",
+      "type": "workflow",
+      "file": "workflows/analysis/init-context.md"
+    },
+    {
+      "id": "workflow:analysis/performance-baseline",
+      "type": "workflow",
+      "file": "workflows/analysis/performance-baseline.md"
+    },
+    {
+      "id": "workflow:analysis/project-analysis",
+      "type": "workflow",
+      "file": "workflows/analysis/project-analysis.md"
+    },
+    {
+      "id": "workflow:analysis/requirements-analysis",
+      "type": "workflow",
+      "file": "workflows/analysis/requirements-analysis.md"
+    },
+    {
+      "id": "workflow:analysis/risk-analysis",
+      "type": "workflow",
+      "file": "workflows/analysis/risk-analysis.md"
+    },
+    {
+      "id": "workflow:analysis/sync-context",
+      "type": "workflow",
+      "file": "workflows/analysis/sync-context.md"
+    },
+    {
+      "id": "workflow:analysis/technical-feasibility",
+      "type": "workflow",
+      "file": "workflows/analysis/technical-feasibility.md"
+    },
+    {
+      "id": "workflow:CONTRACT",
+      "type": "workflow",
+      "file": "workflows/CONTRACT.md"
+    },
+    {
+      "id": "workflow:development/api-integration",
+      "type": "workflow",
+      "file": "workflows/development/api-integration.md"
+    },
+    {
+      "id": "workflow:development/component-development",
+      "type": "workflow",
+      "file": "workflows/development/component-development.md"
+    },
+    {
+      "id": "workflow:development/design-system-change",
+      "type": "workflow",
+      "file": "workflows/development/design-system-change.md"
+    },
+    {
+      "id": "workflow:development/feature-development",
+      "type": "workflow",
+      "file": "workflows/development/feature-development.md"
+    },
+    {
+      "id": "workflow:development/figma-implementation",
+      "type": "workflow",
+      "file": "workflows/development/figma-implementation.md"
+    },
+    {
+      "id": "workflow:development/form-development",
+      "type": "workflow",
+      "file": "workflows/development/form-development.md"
+    },
+    {
+      "id": "workflow:development/project-init",
+      "type": "workflow",
+      "file": "workflows/development/project-init.md"
+    },
+    {
+      "id": "workflow:development/responsive-implementation",
+      "type": "workflow",
+      "file": "workflows/development/responsive-implementation.md"
+    },
+    {
+      "id": "workflow:development/state-management",
+      "type": "workflow",
+      "file": "workflows/development/state-management.md"
+    },
+    {
+      "id": "workflow:development/teaching",
+      "type": "workflow",
+      "file": "workflows/development/teaching.md"
+    },
+    {
+      "id": "workflow:maintenance/accessibility-improvement",
+      "type": "workflow",
+      "file": "workflows/maintenance/accessibility-improvement.md"
+    },
+    {
+      "id": "workflow:maintenance/bug-fix",
+      "type": "workflow",
+      "file": "workflows/maintenance/bug-fix.md"
+    },
+    {
+      "id": "workflow:maintenance/dependency-update",
+      "type": "workflow",
+      "file": "workflows/maintenance/dependency-update.md"
+    },
+    {
+      "id": "workflow:maintenance/legacy-cleanup",
+      "type": "workflow",
+      "file": "workflows/maintenance/legacy-cleanup.md"
+    },
+    {
+      "id": "workflow:maintenance/migration",
+      "type": "workflow",
+      "file": "workflows/maintenance/migration.md"
+    },
+    {
+      "id": "workflow:maintenance/performance-optimization",
+      "type": "workflow",
+      "file": "workflows/maintenance/performance-optimization.md"
+    },
+    {
+      "id": "workflow:maintenance/refactoring",
+      "type": "workflow",
+      "file": "workflows/maintenance/refactoring.md"
+    },
+    {
+      "id": "workflow:maintenance/technical-debt",
+      "type": "workflow",
+      "file": "workflows/maintenance/technical-debt.md"
+    },
+    {
+      "id": "workflow:README",
+      "type": "workflow",
+      "file": "workflows/README.md"
+    },
+    {
+      "id": "workflow:release/documentation-update",
+      "type": "workflow",
+      "file": "workflows/release/documentation-update.md"
+    },
+    {
+      "id": "workflow:release/hotfix",
+      "type": "workflow",
+      "file": "workflows/release/hotfix.md"
+    },
+    {
+      "id": "workflow:release/incident-review",
+      "type": "workflow",
+      "file": "workflows/release/incident-review.md"
+    },
+    {
+      "id": "workflow:release/post-release-verification",
+      "type": "workflow",
+      "file": "workflows/release/post-release-verification.md"
+    },
+    {
+      "id": "workflow:release/pull-request",
+      "type": "workflow",
+      "file": "workflows/release/pull-request.md"
+    },
+    {
+      "id": "workflow:release/release-preparation",
+      "type": "workflow",
+      "file": "workflows/release/release-preparation.md"
+    },
+    {
+      "id": "workflow:release/release-process",
+      "type": "workflow",
+      "file": "workflows/release/release-process.md"
+    },
+    {
+      "id": "workflow:release/release-retrospective",
+      "type": "workflow",
+      "file": "workflows/release/release-retrospective.md"
+    },
+    {
+      "id": "workflow:release/rollback",
+      "type": "workflow",
+      "file": "workflows/release/rollback.md"
+    },
+    {
+      "id": "workflow:review/accessibility-audit",
+      "type": "workflow",
+      "file": "workflows/review/accessibility-audit.md"
+    },
+    {
+      "id": "workflow:review/accessibility-review",
+      "type": "workflow",
+      "file": "workflows/review/accessibility-review.md"
+    },
+    {
+      "id": "workflow:review/architecture-review",
+      "type": "workflow",
+      "file": "workflows/review/architecture-review.md"
+    },
+    {
+      "id": "workflow:review/code-review",
+      "type": "workflow",
+      "file": "workflows/review/code-review.md"
+    },
+    {
+      "id": "workflow:review/performance-review",
+      "type": "workflow",
+      "file": "workflows/review/performance-review.md"
+    },
+    {
+      "id": "workflow:review/production-readiness",
+      "type": "workflow",
+      "file": "workflows/review/production-readiness.md"
+    },
+    {
+      "id": "workflow:review/security-audit",
+      "type": "workflow",
+      "file": "workflows/review/security-audit.md"
+    },
+    {
+      "id": "workflow:review/security-review",
+      "type": "workflow",
+      "file": "workflows/review/security-review.md"
+    },
+    {
+      "id": "workflow:review/seo-review",
+      "type": "workflow",
+      "file": "workflows/review/seo-review.md"
+    },
+    {
+      "id": "workflow:review/test-review",
+      "type": "workflow",
+      "file": "workflows/review/test-review.md"
+    },
+    {
+      "id": "workflow:writing/write-docs",
+      "type": "workflow",
+      "file": "workflows/writing/write-docs.md"
+    }
+  ],
+  "edges": [
+    {
+      "from": "config:routing-v2",
+      "to": "policy:behavior/anti-sycophancy",
+      "type": "always-on"
+    },
+    {
+      "from": "config:routing-v2",
+      "to": "policy:behavior/ask-when-blocked",
+      "type": "always-on"
+    },
+    {
+      "from": "config:routing-v2",
+      "to": "policy:behavior/complexity-minimalism",
+      "type": "always-on"
+    },
+    {
+      "from": "config:routing-v2",
+      "to": "policy:behavior/escape-the-loop",
+      "type": "always-on"
+    },
+    {
+      "from": "config:routing-v2",
+      "to": "policy:behavior/persona-routing",
+      "type": "always-on"
+    },
+    {
+      "from": "config:routing-v2",
+      "to": "policy:behavior/test-driven",
+      "type": "always-on"
+    },
+    {
+      "from": "config:routing-v2",
+      "to": "policy:behavior/verification-before-completion",
+      "type": "always-on"
+    },
+    {
+      "from": "config:routing-v2",
+      "to": "policy:behavior/workspace-cleanliness",
+      "type": "always-on"
+    },
+    {
+      "from": "config:routing-v2",
+      "to": "policy:context/context-truthfulness",
+      "type": "always-on"
+    },
+    {
+      "from": "config:routing-v2",
+      "to": "policy:dependencies/dependency-policy",
+      "type": "always-on"
+    },
+    {
+      "from": "config:routing-v2",
+      "to": "policy:dependencies/version-policy",
+      "type": "always-on"
+    },
+    {
+      "from": "config:routing-v2",
+      "to": "policy:production/production-policy",
+      "type": "always-on"
+    },
+    {
+      "from": "trigger:behavior",
+      "to": "command:clarify-task",
+      "type": "includes-commands"
+    },
+    {
+      "from": "trigger:behavior",
+      "to": "command:report-gap",
+      "type": "includes-commands"
+    },
+    {
+      "from": "trigger:context",
+      "to": "command:clarify-task",
+      "type": "includes-commands"
+    },
+    {
+      "from": "trigger:context",
+      "to": "command:init-context",
+      "type": "includes-commands"
+    },
+    {
+      "from": "trigger:context",
+      "to": "command:onboard",
+      "type": "includes-commands"
+    },
+    {
+      "from": "trigger:context",
+      "to": "command:sync-context",
+      "type": "includes-commands"
+    },
+    {
+      "from": "trigger:context",
+      "to": "command:write-docs",
+      "type": "includes-commands"
+    },
+    {
+      "from": "trigger:markdown",
+      "to": "command:write-markdown",
+      "type": "includes-commands"
+    },
+    {
+      "from": "trigger:teaching",
+      "to": "command:mentor",
+      "type": "includes-commands"
+    },
+    {
+      "from": "trigger:accessibility",
+      "to": "persona:accessibility-expert",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:animation",
+      "to": "persona:frontend-mentor",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "persona:frontend-architect",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "persona:planner",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:build",
+      "to": "persona:frontend-architect",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:clean-code",
+      "to": "persona:code-reviewer",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:clean-code",
+      "to": "persona:refactoring-specialist",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "persona:debugging-expert",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "persona:frontend-mentor",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:javascript",
+      "to": "persona:javascript-expert",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "persona:nextjs-engineer",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "persona:performance-engineer",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:planning",
+      "to": "persona:planner",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:react",
+      "to": "persona:react-engineer",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:refactoring",
+      "to": "persona:planner",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:refactoring",
+      "to": "persona:refactoring-specialist",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:review",
+      "to": "persona:code-reviewer",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "persona:css-engineer",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "persona:design-system-engineer",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:security",
+      "to": "persona:security-reviewer",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:teaching",
+      "to": "persona:frontend-mentor",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:testing",
+      "to": "persona:test-engineer",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:typescript",
+      "to": "persona:typescript-expert",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "persona:figma-implementation-specialist",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "persona:ui-engineer",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:api",
+      "to": "playbook:activity-feed",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:api",
+      "to": "playbook:authentication",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:api",
+      "to": "playbook:authorization",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:api",
+      "to": "playbook:crud",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:api",
+      "to": "playbook:file-upload",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:api",
+      "to": "playbook:infinite-scroll",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:api",
+      "to": "playbook:pagination",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:api",
+      "to": "playbook:search",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "playbook:feature-flags",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "playbook:error-monitoring",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:forms",
+      "to": "playbook:file-upload",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:forms",
+      "to": "playbook:forms",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:forms",
+      "to": "playbook:multi-step-form",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:forms",
+      "to": "playbook:settings",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "playbook:blog",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "playbook:ecommerce",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "playbook:landing-page",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "playbook:localization",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "playbook:offline-mode",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "playbook:pwa",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "playbook:design-system",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "playbook:theme",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:security",
+      "to": "playbook:authentication",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:security",
+      "to": "playbook:authorization",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:security",
+      "to": "playbook:role-management",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:seo",
+      "to": "playbook:blog",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:seo",
+      "to": "playbook:landing-page",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "playbook:activity-feed",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "playbook:admin-panel",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "playbook:charts",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "playbook:dashboard",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "playbook:infinite-scroll",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "playbook:kanban",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "playbook:modal-system",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "playbook:notifications",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "playbook:notifications-center",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "playbook:table-heavy-ui",
+      "type": "includes-playbooks"
+    },
+    {
+      "from": "trigger:behavior",
+      "to": "policy:behavior/incremental-delivery",
+      "type": "includes-policies"
+    },
+    {
+      "from": "trigger:behavior",
+      "to": "policy:behavior/read-context-before-work",
+      "type": "includes-policies"
+    },
+    {
+      "from": "trigger:behavior",
+      "to": "policy:behavior/task-checkpoint",
+      "type": "includes-policies"
+    },
+    {
+      "from": "trigger:behavior",
+      "to": "policy:context/lessons-loop",
+      "type": "includes-policies"
+    },
+    {
+      "from": "trigger:context",
+      "to": "policy:context/clarify-policy",
+      "type": "includes-policies"
+    },
+    {
+      "from": "trigger:context",
+      "to": "policy:context/context-truthfulness",
+      "type": "includes-policies"
+    },
+    {
+      "from": "trigger:git",
+      "to": "policy:git/commit-policy",
+      "type": "includes-policies"
+    },
+    {
+      "from": "trigger:git",
+      "to": "policy:git/git-policy",
+      "type": "includes-policies"
+    },
+    {
+      "from": "trigger:markdown",
+      "to": "policy:markdown/markdown-policy",
+      "type": "includes-policies"
+    },
+    {
+      "from": "trigger:security",
+      "to": "policy:security/data-handling-policy",
+      "type": "includes-policies"
+    },
+    {
+      "from": "trigger:security",
+      "to": "policy:security/security-policy",
+      "type": "includes-policies"
+    },
+    {
+      "from": "trigger:accessibility",
+      "to": "rule:ui/accessibility",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:animation",
+      "to": "rule:styling/animations",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:api",
+      "to": "rule:frontend/api",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:api",
+      "to": "rule:frontend/security",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "rule:architecture/architecture",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "rule:architecture/modularity",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "rule:architecture/refactoring",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:build",
+      "to": "rule:frontend/vite",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:clean-code",
+      "to": "rule:general/best-practices",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:clean-code",
+      "to": "rule:general/code-quality",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:clean-code",
+      "to": "rule:general/documentation",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:clean-code",
+      "to": "rule:general/naming",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "rule:frontend/error-handling",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "rule:general/senior-mindset",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:forms",
+      "to": "rule:ui/forms",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:git",
+      "to": "rule:general/git",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:html",
+      "to": "rule:ui/accessibility",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:html",
+      "to": "rule:ui/html",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:javascript",
+      "to": "rule:frontend/error-handling",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:javascript",
+      "to": "rule:frontend/javascript",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:markdown",
+      "to": "rule:general/markdown",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "rule:frontend/nextjs",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "rule:frontend/nextjs-data-caching",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "rule:frontend/performance",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:react",
+      "to": "rule:frontend/hooks",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:react",
+      "to": "rule:frontend/react",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:react",
+      "to": "rule:frontend/react-18",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:react",
+      "to": "rule:frontend/react-19",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:refactoring",
+      "to": "rule:architecture/refactoring",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "rule:styling/css",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "rule:styling/naming-methodology",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "rule:styling/responsive",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "rule:styling/scss",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "rule:styling/scss-architecture",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:security",
+      "to": "rule:frontend/security",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:seo",
+      "to": "rule:ui/seo",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:testing",
+      "to": "rule:frontend/testing",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:typescript",
+      "to": "rule:frontend/typescript",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "rule:ui/accessibility",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "rule:ui/figma",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "rule:ui/uiux",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:accessibility",
+      "to": "skill:accessibility/implementation",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:accessibility",
+      "to": "skill:accessibility/mobile",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:accessibility",
+      "to": "skill:accessibility/testing",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:accessibility",
+      "to": "skill:quality/accessibility-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:animation",
+      "to": "skill:animation/gsap-core",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:animation",
+      "to": "skill:animation/gsap-scrolltrigger",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:animation",
+      "to": "skill:performance/profiling",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:api",
+      "to": "skill:api/api-migration",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:api",
+      "to": "skill:api/api-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:api",
+      "to": "skill:api/authentication",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:api",
+      "to": "skill:api/authorization",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:api",
+      "to": "skill:api/caching",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:api",
+      "to": "skill:api/create-api-service",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:api",
+      "to": "skill:api/error-normalization",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:api",
+      "to": "skill:api/file-upload",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:api",
+      "to": "skill:api/infinite-query",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:api",
+      "to": "skill:api/mcp-builder",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:api",
+      "to": "skill:api/pagination",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:api",
+      "to": "skill:api/supabase-postgres-best-practices",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:api",
+      "to": "skill:api/websocket-integration",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "skill:architecture/codebase-design",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "skill:architecture/create-feature",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "skill:architecture/dependency-upgrade",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "skill:architecture/domain-modeling",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "skill:architecture/extract-module",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "skill:architecture/folder-structure-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "skill:architecture/implement",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "skill:architecture/improve-codebase-architecture",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "skill:architecture/migration-plan",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "skill:architecture/reduce-coupling",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "skill:architecture/scalability-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "skill:architecture/shared-code-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "skill:architecture/split-component",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "skill:architecture/split-feature",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "skill:architecture/technical-debt",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:automation",
+      "to": "skill:automation/agent-browser",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:automation",
+      "to": "skill:automation/browser-use-qa",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:automation",
+      "to": "skill:automation/dispatching-parallel-agents",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:automation",
+      "to": "skill:automation/executing-plans",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:automation",
+      "to": "skill:automation/find-skills",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:automation",
+      "to": "skill:automation/lazy-dev-mode",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:automation",
+      "to": "skill:automation/mcp-builder",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:automation",
+      "to": "skill:automation/ponytail",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:automation",
+      "to": "skill:automation/prototype",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:automation",
+      "to": "skill:automation/remote-browser",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:automation",
+      "to": "skill:automation/skill-creator",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:automation",
+      "to": "skill:automation/subagent-driven-development",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:behavior",
+      "to": "skill:behavior/grill-me",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:behavior",
+      "to": "skill:behavior/incremental-delivery",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:behavior",
+      "to": "skill:behavior/review-cycle",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:behavior",
+      "to": "skill:behavior/tdd",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:behavior",
+      "to": "skill:behavior/test-driven",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:behavior",
+      "to": "skill:quality/verification-before-completion",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:build",
+      "to": "skill:javascript/browser-apis",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:clean-code",
+      "to": "skill:quality/code-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:clean-code",
+      "to": "skill:quality/consistency-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:clean-code",
+      "to": "skill:quality/dead-code-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:content",
+      "to": "skill:marketing/ab-testing",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:content",
+      "to": "skill:marketing/analytics",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:content",
+      "to": "skill:marketing/copywriting",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:content",
+      "to": "skill:marketing/cro",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:content",
+      "to": "skill:social/social",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:context",
+      "to": "skill:architecture/analyze-project",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:context",
+      "to": "skill:context/decision-making",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:context",
+      "to": "skill:context/project-analysis",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:context",
+      "to": "skill:context/sync",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:context",
+      "to": "skill:documents/doc-coauthoring",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:context",
+      "to": "skill:documents/docx",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:context",
+      "to": "skill:documents/pdf",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:context",
+      "to": "skill:documents/pptx",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:context",
+      "to": "skill:documents/xlsx",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "skill:debugging/bug-investigation",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "skill:debugging/build-debug",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "skill:debugging/css-debug",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "skill:debugging/debug-explainer",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "skill:debugging/debug-process",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "skill:debugging/diagnosing-bugs",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "skill:debugging/diagnosing-superpowers",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "skill:debugging/hydration-debug",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "skill:debugging/memory-leak-debug",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "skill:debugging/network-debug",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "skill:debugging/performance-debug",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "skill:debugging/production-debug",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "skill:debugging/regression-analysis",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "skill:debugging/render-debug",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "skill:debugging/root-cause-analysis",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "skill:debugging/state-debug",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "skill:debugging/systematic-debugging",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "skill:react/debug-react",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:debugging",
+      "to": "skill:typescript/typescript-debug",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:dependencies",
+      "to": "skill:dependencies/version-policy",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:forms",
+      "to": "skill:forms/multi-step",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:forms",
+      "to": "skill:forms/patterns",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:forms",
+      "to": "skill:forms/validation",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:forms",
+      "to": "skill:react/create-form",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:forms",
+      "to": "skill:ui/form-ux",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:git",
+      "to": "skill:git/cherry-pick",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:git",
+      "to": "skill:git/git",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:git",
+      "to": "skill:git/rebase",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:git",
+      "to": "skill:git/resolving-merge-conflicts",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:git",
+      "to": "skill:git/using-git-worktrees",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:html",
+      "to": "skill:html/accessibility",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:html",
+      "to": "skill:html/create-semantic-layout",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:html",
+      "to": "skill:html/forms-and-validation",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:html",
+      "to": "skill:html/native-interactive",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:html",
+      "to": "skill:html/security",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:javascript",
+      "to": "skill:javascript/algorithmic-art",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:javascript",
+      "to": "skill:javascript/async-best-practices",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:javascript",
+      "to": "skill:javascript/browser-apis",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:javascript",
+      "to": "skill:javascript/dom-performance",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:javascript",
+      "to": "skill:javascript/error-handling",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:javascript",
+      "to": "skill:javascript/jquery-legacy",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:javascript",
+      "to": "skill:javascript/race-conditions",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:javascript",
+      "to": "skill:javascript/security",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:javascript",
+      "to": "skill:javascript/testing",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:javascript",
+      "to": "skill:javascript/vanilla-patterns",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:markdown",
+      "to": "skill:markdown/docs",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:markdown",
+      "to": "skill:markdown/format-markdown",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:markdown",
+      "to": "skill:markdown/structure",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "skill:nextjs/app-router-patterns",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "skill:nextjs/create-client-component",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "skill:nextjs/create-layout",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "skill:nextjs/create-page",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "skill:nextjs/create-route-handler",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "skill:nextjs/create-server-component",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "skill:nextjs/deployment-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "skill:nextjs/image-optimization",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "skill:nextjs/metadata",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "skill:nextjs/middleware",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "skill:nextjs/seo",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "skill:seo/ai-seo",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "skill:seo/copywriting",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "skill:seo/link-building",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "skill:seo/programmatic-seo",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "skill:seo/schema",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "skill:seo/seo-audit",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "skill:seo/site-architecture",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "skill:typescript/configure-path-aliases",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "skill:image/optimization",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "skill:optimization/bundle-analysis",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "skill:optimization/cache-optimization",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "skill:optimization/code-splitting",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "skill:optimization/core-web-vitals",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "skill:optimization/dependency-optimization",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "skill:optimization/font-optimization",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "skill:optimization/images",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "skill:optimization/lazy-loading",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "skill:optimization/lighthouse",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "skill:optimization/network-optimization",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "skill:optimization/performance-audit",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "skill:optimization/render-optimization",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "skill:performance/instrumentation",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "skill:performance/measurement",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "skill:performance/profiling",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "skill:performance/resource-optimization",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:planning",
+      "to": "skill:context/find-skills",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:planning",
+      "to": "skill:context/grill-with-docs",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:planning",
+      "to": "skill:context/handoff",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:planning",
+      "to": "skill:context/research",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:planning",
+      "to": "skill:context/to-spec",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:planning",
+      "to": "skill:context/to-tickets",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:planning",
+      "to": "skill:context/wayfinder",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:planning",
+      "to": "skill:planning/finishing-a-development-branch",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:planning",
+      "to": "skill:planning/wayfinder",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:planning",
+      "to": "skill:planning/writing-plans",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:prompting",
+      "to": "skill:prompting/llm-streaming",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:prompting",
+      "to": "skill:prompting/prompt-engineering",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:react",
+      "to": "skill:react/component-composition",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:react",
+      "to": "skill:react/create-component",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:react",
+      "to": "skill:react/create-context",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:react",
+      "to": "skill:react/create-custom-hook",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:react",
+      "to": "skill:react/create-dropdown",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:react",
+      "to": "skill:react/create-modal",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:react",
+      "to": "skill:react/create-pagination",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:react",
+      "to": "skill:react/create-provider",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:react",
+      "to": "skill:react/create-table",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:react",
+      "to": "skill:react/create-tabs",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:react",
+      "to": "skill:react/data-fetching",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:react",
+      "to": "skill:react/design-tokens",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:react",
+      "to": "skill:react/jsx-security",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:react",
+      "to": "skill:react/optimize-rendering",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:react",
+      "to": "skill:react/performance",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:react",
+      "to": "skill:react/refactor-component",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:react",
+      "to": "skill:react/styling",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:react",
+      "to": "skill:react/tsx-jsx-editing",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:refactoring",
+      "to": "skill:architecture/extract-module",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:refactoring",
+      "to": "skill:architecture/split-component",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:refactoring",
+      "to": "skill:react/refactor-component",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:refactoring",
+      "to": "skill:scss/css-refactor",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:refactoring",
+      "to": "skill:typescript/refactor-types",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:refactoring",
+      "to": "skill:typescript/remove-any",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:review",
+      "to": "skill:architecture/architecture-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:review",
+      "to": "skill:architecture/dependency-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:review",
+      "to": "skill:quality/accessibility-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:review",
+      "to": "skill:quality/code-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:review",
+      "to": "skill:quality/consistency-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:review",
+      "to": "skill:quality/dead-code-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:review",
+      "to": "skill:quality/nextjs-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:review",
+      "to": "skill:quality/production-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:review",
+      "to": "skill:quality/react-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:review",
+      "to": "skill:quality/receiving-code-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:review",
+      "to": "skill:quality/requesting-code-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:review",
+      "to": "skill:quality/scss-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:review",
+      "to": "skill:quality/security-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:review",
+      "to": "skill:quality/seo-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:review",
+      "to": "skill:quality/test-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:review",
+      "to": "skill:quality/typescript-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "skill:scss/animations",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "skill:scss/create-component-styles",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "skill:scss/css-refactor",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "skill:scss/css-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "skill:scss/design-tokens",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "skill:scss/flex-layout",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "skill:scss/grid-layout",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "skill:scss/modern-css",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "skill:scss/naming-methodology",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "skill:scss/reduce-specificity",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "skill:scss/responsive-layout",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "skill:scss/scss-architecture",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "skill:scss/scss-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "skill:scss/style-debug",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "skill:scss/tailwind-theme-builder",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "skill:scss/theme-system",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:security",
+      "to": "skill:quality/security-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:security",
+      "to": "skill:security/client-side-logic",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:security",
+      "to": "skill:security/dependency-scanning",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:security",
+      "to": "skill:security/dom-and-js-hardening",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:security",
+      "to": "skill:security/oauth-oidc",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:security",
+      "to": "skill:security/oauth-security",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:security",
+      "to": "skill:security/rate-limiting",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:security",
+      "to": "skill:security/secure-error-handling",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:security",
+      "to": "skill:security/secure-session",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:security",
+      "to": "skill:security/session-lifecycle",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:seo",
+      "to": "skill:nextjs/image-optimization",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:seo",
+      "to": "skill:nextjs/metadata",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:seo",
+      "to": "skill:nextjs/seo",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:seo",
+      "to": "skill:quality/seo-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:seo",
+      "to": "skill:seo/content",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:seo",
+      "to": "skill:seo/migration",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:seo",
+      "to": "skill:seo/technical",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:teaching",
+      "to": "skill:behavior/teach",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:testing",
+      "to": "skill:quality/test-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:testing",
+      "to": "skill:testing/a11y-testing",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:testing",
+      "to": "skill:testing/component-testing",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:testing",
+      "to": "skill:testing/e2e-playwright",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:testing",
+      "to": "skill:testing/mock-boundaries",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:testing",
+      "to": "skill:testing/test-strategy",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:testing",
+      "to": "skill:testing/webapp-testing",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:typescript",
+      "to": "skill:typescript/api-contracts",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:typescript",
+      "to": "skill:typescript/api-types",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:typescript",
+      "to": "skill:typescript/configure-path-aliases",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:typescript",
+      "to": "skill:typescript/create-types",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:typescript",
+      "to": "skill:typescript/design-generics",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:typescript",
+      "to": "skill:typescript/discriminated-unions",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:typescript",
+      "to": "skill:typescript/refactor-types",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:typescript",
+      "to": "skill:typescript/remove-any",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:typescript",
+      "to": "skill:typescript/runtime-validation",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:typescript",
+      "to": "skill:typescript/security",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:typescript",
+      "to": "skill:typescript/testing",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:typescript",
+      "to": "skill:typescript/type-narrowing",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:typescript",
+      "to": "skill:typescript/type-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:typescript",
+      "to": "skill:typescript/type-safe-errors",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:typescript",
+      "to": "skill:typescript/utility-types",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:typescript",
+      "to": "skill:typescript/validation",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:design/brandkit",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:design/design-taste-frontend",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:design/image-to-code",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:design/shadcn",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:design/ui-ux-pro-max",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:design/web-design-guidelines",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:popups/modals",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/accessibility-audit",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/brand-guidelines",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/design-system-component",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/empty-states",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/figma-to-code",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/frontend-design",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/image-to-code",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/impeccable",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/interaction-states",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/interface-guidelines",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/loading-states",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/pixel-perfect",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/product-showcase",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/responsive-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/shadcn-blocks",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/shadcn-migrate-radix-to-base",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/spacing-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/theme-factory",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/typography-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/ui-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/ux-improvement",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:ui",
+      "to": "skill:ui/web-artifacts-builder",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:accessibility",
+      "to": "standard:accessibility/accessibility",
+      "type": "includes-standards"
+    },
+    {
+      "from": "trigger:animation",
+      "to": "standard:scss/scss",
+      "type": "includes-standards"
+    },
+    {
+      "from": "trigger:architecture",
+      "to": "standard:architecture/architecture",
+      "type": "includes-standards"
+    },
+    {
+      "from": "trigger:build",
+      "to": "standard:javascript/javascript",
+      "type": "includes-standards"
+    },
+    {
+      "from": "trigger:dependencies",
+      "to": "standard:javascript/javascript",
+      "type": "includes-standards"
+    },
+    {
+      "from": "trigger:forms",
+      "to": "standard:accessibility/accessibility",
+      "type": "includes-standards"
+    },
+    {
+      "from": "trigger:forms",
+      "to": "standard:ui/ui",
+      "type": "includes-standards"
+    },
+    {
+      "from": "trigger:git",
+      "to": "standard:git/git",
+      "type": "includes-standards"
+    },
+    {
+      "from": "trigger:html",
+      "to": "standard:accessibility/accessibility",
+      "type": "includes-standards"
+    },
+    {
+      "from": "trigger:html",
+      "to": "standard:ui/ui",
+      "type": "includes-standards"
+    },
+    {
+      "from": "trigger:javascript",
+      "to": "standard:javascript/javascript",
+      "type": "includes-standards"
+    },
+    {
+      "from": "trigger:nextjs",
+      "to": "standard:nextjs/nextjs",
+      "type": "includes-standards"
+    },
+    {
+      "from": "trigger:performance",
+      "to": "standard:performance/performance",
+      "type": "includes-standards"
+    },
+    {
+      "from": "trigger:react",
+      "to": "standard:react/react",
+      "type": "includes-standards"
+    },
+    {
+      "from": "trigger:react",
+      "to": "standard:typescript/typescript",
+      "type": "includes-standards"
+    },
+    {
+      "from": "trigger:scss",
+      "to": "standard:scss/scss",
+      "type": "includes-standards"
+    },
+    {
+      "from": "trigger:security",
+      "to": "standard:security/security",
+      "type": "includes-standards"
+    },
+    {
+      "from": "trigger:seo",
+      "to": "standard:seo/seo",
+      "type": "includes-standards"
+    },
+    {
+      "from": "trigger:clean-code",
+      "to": "workflow:maintenance/refactoring",
+      "type": "includes-workflows"
+    },
+    {
+      "from": "trigger:context",
+      "to": "workflow:analysis/clarify-task",
+      "type": "includes-workflows"
+    },
+    {
+      "from": "trigger:context",
+      "to": "workflow:analysis/init-context",
+      "type": "includes-workflows"
+    },
+    {
+      "from": "trigger:context",
+      "to": "workflow:analysis/sync-context",
+      "type": "includes-workflows"
+    },
+    {
+      "from": "trigger:context",
+      "to": "workflow:writing/write-docs",
+      "type": "includes-workflows"
+    },
+    {
+      "from": "trigger:git",
+      "to": "workflow:release/pull-request",
+      "type": "includes-workflows"
+    },
+    {
+      "from": "trigger:markdown",
+      "to": "workflow:writing/write-docs",
+      "type": "includes-workflows"
+    },
+    {
+      "from": "trigger:refactoring",
+      "to": "workflow:maintenance/refactoring",
+      "type": "includes-workflows"
+    },
+    {
+      "from": "trigger:review",
+      "to": "workflow:review/code-review",
+      "type": "includes-workflows"
+    },
+    {
+      "from": "trigger:teaching",
+      "to": "workflow:development/teaching",
+      "type": "includes-workflows"
+    }
+  ]
+}

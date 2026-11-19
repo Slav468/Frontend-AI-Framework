@@ -18,6 +18,7 @@ Agent-agnostic engineering framework for coding agents: rules, skills, personas,
 - [docs/markdown-basics.md](./docs/markdown-basics.md) — markdown syntax.
 - [docs/testing-strategy.md](./docs/testing-strategy.md) — test pyramid for validators and runtime.
 - [docs/FAIF-CLI.md](./docs/FAIF-CLI.md) — the `faif` dispatcher and its routes.
+- [docs/PROJECT-MAP.md](./docs/PROJECT-MAP.md) — full project map: graph of triggers, skills, policies and their wiring (JSON twin: docs/PROJECT-GRAPH.json).
 - [docs/gaps.md](./docs/gaps.md) — framework gaps from real usage.
 
 ## Installation contracts
