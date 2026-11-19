@@ -36,7 +36,7 @@ result and records terminal evidence.
 
 ```bash
 npm run trace -- --project=.
-npm run evidence:events -- --project=.
+node scripts/unified-trace.js --project=.
 npm run runtime:integrity -- --project=.
 npm run repro -- --project=.
 npm run diagnostics -- --project=.
@@ -45,7 +45,7 @@ npm run diagnostics -- --project=.
 ## 5. Export an audit bundle
 
 ```bash
-npm run evidence:export -- --project=.
+node scripts/evidence-export.js --project=.
 npm run evidence:bundle -- --project=.
 npm run report -- --project=.
 ```
@@ -55,8 +55,8 @@ Exports are read-only projections. They do not rerun implementation.
 ## 6. Compare runs
 
 ```bash
-npm run repro:compare -- --left=.faif/reproducibility-<run-a>.json --right=.faif/reproducibility-<run-b>.json
-npm run repro:audit -- --manifest=.faif/reproducibility-<run-a>.json
+node scripts/reproducibility-compare.js -- --left=.faif/reproducibility-<run-a>.json --right=.faif/reproducibility-<run-b>.json
+node scripts/reproducibility-audit.js -- --manifest=.faif/reproducibility-<run-a>.json
 ```
 
 The comparison reports evidence drift by source, environment, runtime, agent, configuration, context, task and state. It does not claim causal attribution.

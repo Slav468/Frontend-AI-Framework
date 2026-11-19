@@ -93,7 +93,7 @@ extracted during analysis (`confirmed from: <path>`), never invented.
 - **Status:** accepted
 - **Context:** The `skills/behavior/test-driven.md` skill defines test-driven
   development behavior for the framework; tests must cover all documented rules.
-- **Decision:** Expanded test coverage for the skill layer: `node scripts/mdcheck.js`
+- **Decision:** Expanded test coverage for the skill layer: `node scripts/mdcheck.js` (script removed 2026-11 in #72 — superseded by `npm run markdown`)
   (structural markdown), `npm run validate` (manifest+drift guard), and the
   skill-level test runner (`node scripts/test/run-tests.js` — 345 pass, 0 fail).
 - **Consequences:** All validation scripts exit 0; no remaining formatting or

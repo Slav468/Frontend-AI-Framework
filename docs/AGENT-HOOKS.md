@@ -1,6 +1,6 @@
 # Agent hooks
 
-`scripts/hook-pre-commit.js` prints the rules that apply to the files in your
+`.githooks/pre-commit.js` prints the rules that apply to the files in your
 commit: the triggers that scored, the policies, rules, skills and commands they
 pull in, and the context files worth reading. It runs on the one moment that
 happens anyway.

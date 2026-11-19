@@ -78,21 +78,20 @@ professional craft from amateur work. Every pixel, transition, and state is inte
 - RTL support (logical properties, not physical)
 - Dark mode (semantic tokens, not hardcoded colors)
 
-## Quality Gates (Automated)
+## Quality Gates
 
-```bash
-# Visual regression
-npm run test:visual
+Run the project's **own** gates — script names differ per stack, so read
+`package.json` first instead of assuming:
 
-# Accessibility
-npm run test:a11y
-
-# Lint design tokens
-npm run lint:tokens
-
-# Bundle size (components)
-npm run size:components
-```
+- **Visual regression** — screenshot suites (Playwright snapshots, Storybook
+  tests, or whatever the project uses) on the changed components
+- **Accessibility** — axe-core scan or the project's a11y suite on every
+  touched state
+- **Design tokens** — if the project lints tokens (Stylelint rules, custom
+  lint), run that; otherwise verify by grep that no raw colors/hardcoded
+  values escaped the token layer
+- **Bundle size** — only when the project tracks it (size-limit or similar);
+  on untracked projects, note the delta in the report instead
 
 ## Review Checklist
 

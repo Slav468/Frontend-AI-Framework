@@ -165,7 +165,7 @@ shared contract` запрещает появление собственной к
 
 ## P2 — Гейт синхронизации docs со скриптами
 
-- Файл: `scripts/docs-sync.js` (`npm run docs-sync`); вызывается из
+- Файл: `scripts/docs-sync.js`; гейт `docs-sync` в `npm run health`, вызывается из
   `scripts/health.js` (пункт 6).
 - Проверки: каталог evals не пуст; `evals:ci` задокументирован в
   `docs/evals/README.md`; Node-контракт в `GREENFIELD-COMPATIBLE-SET.md` —

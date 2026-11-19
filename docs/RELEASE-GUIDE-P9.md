@@ -17,7 +17,7 @@ Record the exact test and validator counts in the release notes.
 Verify:
 
 ```bash
-npm run evidence:events
+node scripts/unified-trace.js
 npm run runtime:integrity
 npm run diagnostics
 ```
@@ -29,8 +29,8 @@ Schema, integrity and diagnostics failures must be resolved before release.
 Audit a representative terminal run and compare at least two manifests:
 
 ```bash
-npm run repro:audit -- --manifest=.faif/reproducibility-<run-id>.json
-npm run repro:compare -- --left=<run-a> --right=<run-b>
+node scripts/reproducibility-audit.js -- --manifest=.faif/reproducibility-<run-id>.json
+node scripts/reproducibility-compare.js -- --left=<run-a> --right=<run-b>
 ```
 
 Document material drift; do not infer causality without independent evidence.

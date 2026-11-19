@@ -52,6 +52,7 @@ const VALIDATOR_SCRIPT_ARGS = {
   'lint-stylelint': { script: 'lint-stylelint.js', args: [] },
   'format-check': { script: 'format-check.js', args: [] },
   refscheck: { script: 'refscheck.js', args: ['.', 'root'] },
+  'reference-check': { script: 'reference-check.js', args: [] },
   coverage: { script: 'coverage.js', args: ['--check'] },
   count: { script: 'count.js', args: ['--check'] },
 };

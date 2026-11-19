@@ -1,5 +1,5 @@
 // scripts/dev.js — zero-dependency local dev server for the FAIF dashboard.
-// Usage: npm run dev
+// Usage: node scripts/dev.js
 // Opens http://localhost:3000/ in the default browser.
 
 const http = require('http');

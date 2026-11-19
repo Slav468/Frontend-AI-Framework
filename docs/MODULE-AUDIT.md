@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 156    |
-| total lines                               | 31 371 |
+| total lines                               | 31 372 |
 | npm entry points                          | 93     |
 | libraries (used via `require`, no entry)  | 63     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1286,7 +1286,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 21795 lines
+### Core and validators — 97 modules, 21796 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1338,7 +1338,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `adapter-runtime.js`           | 164   | library | —                         |
 | `memory.js`                    | 143   | library | —                         |
 | `learning-loop.js`             | 274   | entry   | learning:analyze          |
-| `validate-parallel.js`         | 199   | entry   | validate:fast             |
+| `validate-parallel.js`         | 200   | entry   | validate:fast             |
 | `knowledge-depth-metrics.js`   | 101   | library | —                         |
 | `secure-command.js`            | 117   | library | —                         |
 | `replication.js`               | 421   | entry   | replication               |
@@ -1446,7 +1446,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 - `constraints.js` — FAIF Constraint Engine v2.9. Turns repository evidence, dependency compatibility, risk and impact into
 - `host-records.js` — host-records.js — where a host keeps the records it owns, in ONE place. Before this module the host's own records were addressed…
 - `scenarioify.js` — scenarioify — replace the identical generic body shared by all playbooks with scenario-specific content (purpose, specifics, pitf…
-- `dev.js` — scripts/dev.js — zero-dependency local dev server for the FAIF dashboard. Usage: npm run dev
+- `dev.js` — scripts/dev.js — zero-dependency local dev server for the FAIF dashboard. Usage: node scripts/dev.js
 - `prune-evals-results.js` — Retention for eval results: keep only the last N result files per eval. Called automatically after `npm run evals:run`. Root: FAI…
 - `active-agent.js` — Project-local FAIF active-agent state. No machine-global source of truth.
 - `sync-agent-config.js` — sync-agent-config.js — Config Resolver -> Config Adapter -> native agent files. Canonical Framework Config
