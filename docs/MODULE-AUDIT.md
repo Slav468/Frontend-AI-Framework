@@ -22,10 +22,10 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
-| modules under `scripts/`                  | 156    |
-| total lines                               | 31 372 |
-| npm entry points                          | 93     |
-| libraries (used via `require`, no entry)  | 63     |
+| modules under `scripts/`                  | 177    |
+| total lines                               | 31 406 |
+| npm entry points                          | 92     |
+| libraries (used via `require`, no entry)  | 85     |
 | orphans (no entry, referenced by nothing) | 0      |
 | test suites                               | 36     |
 
@@ -1286,7 +1286,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 21796 lines
+### Core and validators — 97 modules, 21830 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1325,7 +1325,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `workspace-check.js`           | 155   | entry   | validate                  |
 | `release-readiness.js`         | 156   | entry   | release:readiness         |
 | `config-adapter-contract.js`   | 172   | library | —                         |
-| `module-inventory.js`          | 465   | library | —                         |
+| `module-inventory.js`          | 498   | library | —                         |
 | `experiment.js`                | 770   | entry   | experiment                |
 | `lib.js`                       | 131   | library | —                         |
 | `project-content.js`           | 151   | library | —                         |
@@ -1361,7 +1361,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `config-adapter-registry.js`   | 81    | library | —                         |
 | `security-audit.js`            | 86    | entry   | security:audit            |
 | `dependency-intel.js`          | 189   | entry   | dependencies:intel        |
-| `faif-cli.js`                  | 44    | entry   | faif                      |
+| `faif-cli.js`                  | 45    | entry   | faif                      |
 | `security-review-preflight.js` | 69    | entry   | security:review-preflight |
 | `fmcheck.js`                   | 45    | entry   | validate                  |
 | `layer-audit.js`               | 67    | entry   | layer:audit               |

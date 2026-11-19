@@ -242,7 +242,8 @@ function purposeList(mods) {
  * is why this updates the cell instead of regenerating the section.
  */
 function syncDoc(file) {
-  const byName = new Map(build().modules.map((m) => [m.name, m]));
+  const report = build();
+  const byName = new Map(report.modules.map((m) => [m.name, m]));
   const lines = fs.readFileSync(file, 'utf8').split('\n');
   let updated = 0;
   const missing = [];
@@ -355,9 +356,41 @@ function syncDoc(file) {
   const doc = refreshHeadings(out.join('\n'), () => updated);
   fs.writeFileSync(
     file,
-    refreshShapeTotal(doc, () => updated),
+    refreshSummaryRows(
+      refreshShapeTotal(doc, () => updated),
+      report,
+      () => updated,
+    ),
   );
   return updated;
+}
+
+/**
+ * The other Shape-table rows (module count, npm entry points, libraries,
+ * orphans) are the same arithmetic as the family tables, one level up — but
+ * unlike "total lines" they were left hand-kept and silently drifted (156
+ * modules vs the real 175). Sync them from the report like everything else.
+ */
+function refreshSummaryRows(text, report, bump) {
+  const rows = [
+    ['modules under `scripts/`', report.moduleCount],
+    ['npm entry points', report.entries],
+    ['libraries (used via `require`, no entry)', report.libraries],
+    ['orphans (no entry, referenced by nothing)', report.orphans.length],
+  ];
+  let out = text;
+  for (const [label, value] of rows) {
+    const labelRe = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    out = out.replace(
+      new RegExp('(\\| ' + labelRe + ' +\\| +)([\\d ]+)( \\|)'),
+      (m, head, current, tail) => {
+        if (Number(current.replace(/ /g, '')) === value) return m;
+        bump();
+        return head + value + tail;
+      },
+    );
+  }
+  return out;
 }
 
 /**

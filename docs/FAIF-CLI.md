@@ -13,6 +13,8 @@ faif install <agent> [--global | --cwd=<project> | --both]
 faif trace --project=<project> --run-id=<run-id>
 faif replay --project=<project> --run-id=<run-id>
 faif benchmark --check
+faif graph --query trigger:behavior   # query the committed project map
+faif graph                            # regenerate docs/PROJECT-GRAPH.json + PROJECT-MAP.md
 faif report --project=<project> --run-id=<run-id>
 faif bundle --project=<project> --run-id=<run-id>
 faif repro --project=<project> --run-id=<run-id>

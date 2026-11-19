@@ -14,6 +14,7 @@ const routes = {
   trace: 'unified-trace.js',
   replay: 'replay.js',
   benchmark: 'benchmark-matrix.js',
+  graph: 'project-graph.js',
   report: 'execution-report.js',
   bundle: 'evidence-bundle.js',
   repro: 'reproducibility.js',

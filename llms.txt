@@ -19,6 +19,7 @@ Agent-agnostic engineering framework for coding agents: rules, skills, personas,
 - [docs/testing-strategy.md](./docs/testing-strategy.md) — test pyramid for validators and runtime.
 - [docs/FAIF-CLI.md](./docs/FAIF-CLI.md) — the `faif` dispatcher and its routes.
 - [docs/PROJECT-MAP.md](./docs/PROJECT-MAP.md) — full project map: graph of triggers, skills, policies and their wiring (JSON twin: docs/PROJECT-GRAPH.json).
+- [docs/ARCHITECTURE-INDEX.md](./docs/ARCHITECTURE-INDEX.md) — subsystem → phase-report → code map for the V2/P architecture series.
 - [docs/gaps.md](./docs/gaps.md) — framework gaps from real usage.
 
 ## Installation contracts
