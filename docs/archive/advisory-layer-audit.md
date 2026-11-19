@@ -3,7 +3,7 @@
 Scope: the 25 advisory-cohort modules added across v2.12–v2.23
 (provenance / experiment / replication / evidence / validation-intel),
 measured as of commit `9f085d9` for
-[IMPROVEMENT-PLAN.md](IMPROVEMENT-PLAN.md) task C1.
+[IMPROVEMENT-PLAN.md](../IMPROVEMENT-PLAN.md) task C1.
 
 Method: a throwaway script parsed `package.json` (npm entries per file),
 scanned every `scripts/**/*.js` for `require()` edges, checked which modules

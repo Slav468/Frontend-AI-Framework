@@ -39,7 +39,7 @@ The audit inspected:
 - `scripts/runtime.js` and execution-oriented scripts;
 - repository-intelligence and context-engine paths;
 - routing configuration and persona/skill/playbook coverage;
-- `docs/advisory-layer-audit.md`;
+- `docs/archive/advisory-layer-audit.md`;
 - `docs/FAIF-V2-AUDIT.md`;
 - `docs/IMPROVEMENT-PLAN.md`;
 - examples and executable example infrastructure;
