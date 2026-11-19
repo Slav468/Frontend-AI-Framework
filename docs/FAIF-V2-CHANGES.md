@@ -57,7 +57,7 @@ Added:
 ```text
 config/routing-v2.json
 scripts/route-task.js
-profiles/frontend-developer-v2.md
+docs/archive/PROFILE-FRONTEND-DEVELOPER-V2.md
 ```
 
 The router:
@@ -104,7 +104,7 @@ This prevents loading multiple incompatible version-specific rule sets at the sa
 Added:
 
 ```text
-profiles/frontend-developer-v2.md
+docs/archive/PROFILE-FRONTEND-DEVELOPER-V2.md
 ```
 
 The profile defines a compact production flow:
