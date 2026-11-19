@@ -31,13 +31,63 @@
       "добавь",
       "реализуй"
     ],
-    "edit": ["edit", "change", "update", "modify", "измен", "поменяй", "обнови"],
-    "debug": ["debug", "bug", "fix", "error", "broken", "не работает", "ошибка", "исправь"],
-    "refactor": ["refactor", "restructure", "cleanup", "рефакторинг", "перепиши", "вынеси"],
-    "review": ["review", "audit", "code review", "проверь", "аудит", "ревью"],
-    "explain": ["explain", "what is", "how does", "объясни", "что такое", "как работает"],
-    "test": ["test", "testing", "spec", "тест", "тестирование"],
-    "architecture": ["architecture", "design", "structure", "архитектура", "структура"]
+    "edit": [
+      "edit",
+      "change",
+      "update",
+      "modify",
+      "измен",
+      "поменяй",
+      "обнови"
+    ],
+    "debug": [
+      "debug",
+      "bug",
+      "fix",
+      "error",
+      "broken",
+      "не работает",
+      "ошибка",
+      "исправь"
+    ],
+    "refactor": [
+      "refactor",
+      "restructure",
+      "cleanup",
+      "рефакторинг",
+      "перепиши",
+      "вынеси"
+    ],
+    "review": [
+      "review",
+      "audit",
+      "code review",
+      "проверь",
+      "аудит",
+      "ревью"
+    ],
+    "explain": [
+      "explain",
+      "what is",
+      "how does",
+      "объясни",
+      "что такое",
+      "как работает"
+    ],
+    "test": [
+      "test",
+      "testing",
+      "spec",
+      "тест",
+      "тестирование"
+    ],
+    "architecture": [
+      "architecture",
+      "design",
+      "structure",
+      "архитектура",
+      "структура"
+    ]
   },
   "triggerPriority": {
     "nextjs": 100,
@@ -51,13 +101,13 @@
     "testing": 82,
     "debugging": 85,
     "architecture": 80,
-    "refactoring": 78,
+    "refactoring": 81,
     "performance": 76,
     "security": 76,
     "seo": 74,
     "javascript": 70,
     "html": 65,
-    "review": 64,
+    "review": 66,
     "git": 50,
     "context": 45,
     "behavior": 40,
@@ -122,9 +172,19 @@
           "react/create-table",
           "react/create-tabs"
         ],
-        "optimize": ["react/optimize-rendering", "react/performance", "react/refactor-component"],
-        "debug": ["react/tsx-jsx-editing", "react/jsx-security", "react/styling"],
-        "data": ["react/data-fetching"]
+        "optimize": [
+          "react/optimize-rendering",
+          "react/performance",
+          "react/refactor-component"
+        ],
+        "debug": [
+          "react/tsx-jsx-editing",
+          "react/jsx-security",
+          "react/styling"
+        ],
+        "data": [
+          "react/data-fetching"
+        ]
       },
       "ui": {
         "create": [
@@ -141,15 +201,41 @@
           "ui/typography-review",
           "ui/accessibility-audit"
         ],
-        "figma": ["ui/figma-to-code", "ui/pixel-perfect"],
-        "ux": ["ui/interface-guidelines", "ui/ux-improvement"]
+        "figma": [
+          "ui/figma-to-code",
+          "ui/pixel-perfect"
+        ],
+        "ux": [
+          "ui/interface-guidelines",
+          "ui/ux-improvement"
+        ]
       },
       "scss": {
-        "create": ["scss/create-component-styles", "scss/flex-layout", "scss/grid-layout"],
-        "refactor": ["scss/css-refactor", "scss/reduce-specificity", "scss/scss-architecture"],
-        "review": ["scss/css-review", "scss/scss-review", "scss/style-debug"],
-        "theme": ["scss/design-tokens", "scss/theme-system", "scss/tailwind-theme-builder"],
-        "responsive": ["scss/responsive-layout", "scss/modern-css", "scss/animations"]
+        "create": [
+          "scss/create-component-styles",
+          "scss/flex-layout",
+          "scss/grid-layout"
+        ],
+        "refactor": [
+          "scss/css-refactor",
+          "scss/reduce-specificity",
+          "scss/scss-architecture"
+        ],
+        "review": [
+          "scss/css-review",
+          "scss/scss-review",
+          "scss/style-debug"
+        ],
+        "theme": [
+          "scss/design-tokens",
+          "scss/theme-system",
+          "scss/tailwind-theme-builder"
+        ],
+        "responsive": [
+          "scss/responsive-layout",
+          "scss/modern-css",
+          "scss/animations"
+        ]
       }
     }
   }

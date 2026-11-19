@@ -15,7 +15,9 @@ match:
     - 'класс'
     - 'компонент'
     - 'разметка'
-    - ' ARIA'
+    - 'ARIA'
+    - 'aria'
+    - 'доступ'
     - 'screen'
     - 'reader'
 include:

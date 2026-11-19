@@ -8,6 +8,12 @@ match:
   keywords:
     - 'test'
     - 'testing'
+    - 'tests'
+    - 'playwright'
+    - 'e2e'
+    - 'тест'
+    - 'покрыти'
+    - 'юнит'
 include:
   persona:
     - test-engineer

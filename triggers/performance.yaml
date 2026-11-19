@@ -4,6 +4,8 @@ match:
     - '**/*.tsx'
     - '**/*.{ts,js}'
   keywords:
+    - 'performance'
+    - 'optimize'
     - 'оптимизац'
     - 'производительн'
     - 'тормоз'

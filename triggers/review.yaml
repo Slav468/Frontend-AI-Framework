@@ -4,6 +4,9 @@ match:
     - 'review'
     - 'audit'
     - 'code review'
+    - 'ревью'
+    - 'код-ревью'
+    - 'аудит'
 include:
   persona:
     - code-reviewer
