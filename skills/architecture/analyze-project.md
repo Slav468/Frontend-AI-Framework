@@ -31,9 +31,17 @@ conventions, boundaries and known traps, saved where future tasks read first.
    answer is "inconsistently, mostly X".
 4. **Note the traps**: generated code, legacy zones to not touch, env
    requirements, build quirks. Traps unstated get rediscovered painfully.
-5. **Record**: update `context/stack.md`, `context/decisions.md`
+5. **Graph declarative wiring when the project has it.** Repos that route
+   through declarative includes (triggers, route tables, plugin configs —
+   anything of the shape "config entry → file loaded") are best mapped as a
+   graph, not prose: nodes per routed file with type and attributes, typed
+   edges per include, emitted as machine-readable JSON plus a mermaid
+   overview. A graph can be validated (dangling include = missing node) and
+   diffed, which prose cannot. Reference implementation:
+   `scripts/project-graph.js` in this repository.
+6. **Record**: update `context/stack.md`, `context/decisions.md`
    (`/sync-context`). The output is the context files, not a chat answer.
-6. **Date and re-check the map**: stamp each file with when it was
+7. **Date and re-check the map**: stamp each file with when it was
    verified and what it must not outlive (major upgrade, layer removal) —
    a stale context file that reads confident is worse than none, so the
    next reader knows what to re-confirm first.
