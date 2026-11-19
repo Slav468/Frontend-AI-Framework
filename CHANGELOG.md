@@ -1,6 +1,28 @@
 # Changelog
 
-## 1.9.0 (unreleased)
+## 1.9.0 (2026-11-19)
+
+### Added
+
+- `scripts/project-graph.js` (`npm run project:graph`) — the full project map
+  for AI consumption: `docs/PROJECT-GRAPH.json` (514 nodes, 456 typed edges —
+  triggers, skills with tier/category, policies, personas, workflows,
+  playbooks, commands, standards, rules, context files, the routing config;
+  edges `includes-<section>`, `always-on`, `rule-ref`) and
+  `docs/PROJECT-MAP.md` (stats, trigger table with priorities, skills by
+  category with the tier split, a mermaid wiring overview). The include
+  resolver is suffix-agnostic (trigger includes inconsistently carry `.md`),
+  node ids are canonical, and an unresolvable reference becomes a `ref` node
+  instead of a dangling edge. Guarded by a 6-test module: every include edge
+  resolves to an existing node, there are no unresolved refs, every skill
+  node points at a real file, every trigger file is represented — a content
+  change that breaks the wiring now fails the suite instead of drifting
+  silently. Indexed in `llms.txt`, `docs/README.md` and `AGENTS.md`.
+- `skills/architecture/analyze-project.md` — a Method step for repos with
+  declarative wiring: map them as a machine-readable graph (nodes + typed
+  edges, JSON plus a mermaid overview), because a dangling include becomes a
+  missing node and the map itself becomes checkable — which prose cannot be.
+  Reference implementation: `scripts/project-graph.js`.
 
 ### Changed
 
@@ -36,6 +58,63 @@
   `format:fix`, `consistency`, `evals:staleness`, `manifest -- --check`,
   `resources:check`, `health -- --quick`) stop being invisible surface.
 
+- Trigger routing: Cyrillic keyword stems longer than 8 characters were dead
+  — the prefix matcher capped stems at 3–8 chars, so «производительн» (14)
+  and «оптимизац» (9) could never match inflected Russian («производительност
+  ь», «оптимизируйте»). Cap raised to 14; English mirrors added for keys that
+  existed only in Russian (`tests`, `playwright`, `e2e`, `performance`,
+  `optimize`, `sanitization`, `pre-commit`, `memory leak`, `unmount`,
+  `ревью`, `код-ревью`, `аудит`, `консистентн`, `согласован`); priorities
+  recalibrated (`review` 66, `refactoring` 81, `teaching` 87, `content` 70).
+- The golden routing dataset is now true and enforced: 28 of 43 cases routed
+  to a different trigger than `expect.primary` claimed (eight rows carried
+  copy-pasted `primary: "scss"` expectations, others predated the keyword
+  gaps) — expectations corrected, a consistency case added (43 total), and a
+  new test routes every golden task in-process through the real scorer and
+  asserts the primary trigger. Mismatches: 28/43 → **0/43**.
+- Trigger `behavior` slimmed from 39771/50000 tokens (80%) to
+  **10226/35000 (29%)**: 7 of its 11 policies were already always-on (deduped
+  at runtime but counted against the budget), and 20 of its 26 skills
+  belonged to other domains. Four new triggers carry the moved domains —
+  `teaching` (frontend-mentor persona, teach workflow, mentor command),
+  `automation` (12 skills), `content` (marketing + social),
+  `prompting` (prompt-engineering + llm-streaming) — and the
+  `# budget: 50000` override is gone.
+- `anthropics/skills` provenance removed: the upstream repository grants no
+  license, so all 13 derived skills were rewritten in-repo as original
+  content in the FAIF contract style. Category `anthropic/` →
+  `skills/prompting/`; `documents/*`, `ui/theme-factory`,
+  `ui/web-artifacts-builder`, `ui/brand-guidelines`, `testing/webapp-testing`,
+  `context/find-skills` and `api/mcp-builder` rewritten (the literal
+  "Apply Anthropic brand" example replaced with a neutral one);
+  `find-skills` now searches the FAIF catalog first and requires a license
+  check before installing from community catalogs. `THIRD_PARTY_NOTICES.md`
+  verified against upstream (SPDX, GitHub API): five sources are MIT and stay
+  attributed with links and a distribution note; `anthropics/skills` is
+  recorded as removed.
+- Tier policy: 12 domain/integration skills demoted from `core` to `extended`
+  (marketing ×4, social, design/brandkit, ui/web-artifacts-builder,
+  api/mcp-builder — an orphan-allowlist skill that was globally shipped —,
+  automation/skill-creator with its malformed
+  `tier: core | extended` frontmatter fixed, seo/copywriting, prompting ×2).
+  Core drops 75 → 64; the global pack stays navigable; every demoted skill
+  remains reachable through its trigger.
+- `THIRD_PARTY_NOTICES.md` rewritten from all-«TO VERIFY» to verified
+  licenses with links, a distribution requirement (ship the upstream license
+  texts), and the removal record for the rewritten `anthropics/skills`
+  content.
+- `scripts/health.js` — a non-zero `module-inventory.js --sync` exit now
+  reports the exit code and tails **stdout before stderr**: module-inventory
+  reports on stdout and gates on orphans, so the old stderr-only tail printed
+  `failed:` with the actual reason invisible.
+- `scripts/benchmark-matrix.js` — agent-command profile resolution: explicit
+  `--agents` wins, then the gitignored `benchmarks/agents.json` (host
+  profile), then the committed `agents.stub.json` dry-run profile. A bare
+  `npm run benchmark:matrix:check` used to read the placeholder template and
+  fail in every fresh checkout; the report now records
+  `agentsProfile.source`, and an `--execute` run against the stub warns that
+  results are not reportable.
+
 ### Removed
 
 - `count` and `count:json` — both ran `scripts/count.js`, exactly like `manifest`,
@@ -67,6 +146,23 @@
   parser looked for `N passed`, which the `node:test` runner never prints, and
   the floor it carried (`minTests: 42`) was two orders of magnitude below the
   actual suite.
+
+- `scripts/feedback-providers.js` — a consolidation facade whose own header
+  promised `feedback-store`/`feedback-lifecycle` would re-export from it (a
+  `require` cycle); two weeks old, referenced by nothing. Its orphan status
+  was also what made every `module-inventory.js` mode exit non-zero.
+- Root `tsconfig.json` + the `type-check` npm script — a gate that could not
+  fail: `tsc --noEmit` over `scripts/**`, which holds no TypeScript, with
+  `checkJs` disabled. CI never called it; the real check is and stays
+  `type-check:examples`.
+- `profiles/frontend-developer-v2.md` — an orphan not counted by any layer
+  inventory and referenced only by historical v2 audit docs; archived to
+  `docs/archive/PROFILE-FRONTEND-DEVELOPER-V2.md`.
+- Root `FAIF-plan-dorabotki.md` — the remediation plan (T1–T8) completed and
+  merged; archived to `docs/archive/FAIF-PLAN-DORABOTKI-2026-11.md` with a
+  header stating what landed. The one remaining item (T9, the evidence-stage
+  decision) is an owner decision over collected runtime data, not a repo
+  task.
 
 ## 1.8.0 (2026-11-03)
 
