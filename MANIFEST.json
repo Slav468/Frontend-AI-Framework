@@ -10,7 +10,7 @@
   "note": "Since v1.2.0 the canonical library is unpacked as top-level layers; trigger includes resolve literally against them. Since v1.3.0 the enriched Cline-installation library was backported: new layers checklists/, examples/, prompts/ plus additions and richer versions across rules/, skills/, workflows/, templates/, snippets/.",
   "content": {
     "policies": 27,
-    "triggers": 28,
+    "triggers": 32,
     "context": 13,
     "commands": 23,
     "rules": 57,
@@ -30,7 +30,7 @@
   },
   "layer_versions": {
     "policies": "ebce6137a474677a4c2966864b98ca8a88ee7e98eccbfc4e5207a2a5de6f3fb6",
-    "triggers": "7f1dbf7a4d821438b41e4812ea793b252deee0943283e46b8b14aa82a2c1ddde",
+    "triggers": "a7390c9d7e11fbcbebc1c0a93cd82cdb092d144d34d980b918105a99dd423776",
     "context": "f2065573c941950e43898c7bdc42fcd64dff02ab119ed44f8262bb8b95114572",
     "commands": "fcb2f122eacd28fb82e1c4460d4a56ef3c608b7f5d27297a9a6ad6ef05ae5188",
     "rules": "baf218db2258af022bc7eaddd54126e5d9e007e4ea12a94ec535e00027a444c1",

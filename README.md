@@ -240,7 +240,7 @@ Full command reference: [USAGE.md](USAGE.md) (RU) · [USAGE.en.md](USAGE.en.md) 
 | Layer       | Purpose                                               | Count     |
 | ----------- | ----------------------------------------------------- | --------- |
 | policies/   | always-on, non-negotiable                             | 27 files  |
-| triggers/   | topic routing (paths/keywords) + INDEX                | 28 files |
+| triggers/   | topic routing (paths/keywords) + INDEX                | 32 files |
 | context/    | project facts (fill-in templates + sourcing)          | 13 files  |
 | commands/   | `/`-style task entry points                           | 23 files  |
 | rules/      | coding & process rules (enriched library)             | 57 files |

@@ -1,0 +1,21 @@
+name: content
+match:
+  keywords:
+    - 'marketing'
+    - 'copywriting'
+    - 'landing copy'
+    - 'a/b тест'
+    - 'ab-тест'
+    - 'аналитика'
+    - 'конверси'
+    - 'воронк'
+    - 'копирайт'
+    - 'соцсет'
+    - 'social media'
+include:
+  skills:
+    - marketing/ab-testing
+    - marketing/analytics
+    - marketing/copywriting
+    - marketing/cro
+    - social/social
