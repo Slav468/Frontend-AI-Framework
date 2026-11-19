@@ -5,6 +5,11 @@ version: 2
 
 # Frontend Developer v2 Profile
 
+> **ARCHIVED 2026-11-19.** Historical v2 execution profile: not a counted
+> layer (absent from `AGENTS.md` layer table and `LAYERS` in
+> `scripts/count.js`), unreferenced by triggers, personas or scripts. Kept
+> for history; the live persona layer is `personas/`.
+
 This profile is the recommended execution mode for day-to-day frontend work.
 It keeps the existing FAIF catalog but changes **how context is selected**.
 

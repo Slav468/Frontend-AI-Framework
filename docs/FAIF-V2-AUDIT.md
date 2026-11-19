@@ -124,7 +124,7 @@ The v2 layer is additive so existing installations remain compatible.
 ## Added files
 
 - `config/routing-v2.json` — routing policy, budgets, priorities and version families.
-- `profiles/frontend-developer-v2.md` — compact production execution profile.
+- `docs/archive/PROFILE-FRONTEND-DEVELOPER-V2.md` — archived v2 execution profile (not a counted layer).
 - `docs/ROUTING-V2.md` — routing design and runtime contract.
 - `scripts/route-task.js` — deterministic routing diagnostic and route builder.
 

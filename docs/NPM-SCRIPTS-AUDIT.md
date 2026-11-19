@@ -90,7 +90,7 @@ returns 43 files; 40 of them are transient benchmark arms under `.faif/`.
 | Script       | Command                         | Purpose                                                            |
 | ------------ | ------------------------------- | ------------------------------------------------------------------ |
 | `test`       | `vitest run`                    | React/TS example tests. CI step "Examples: tests" with `CI: true`. |
-| `type-check` | `tsc --noEmit -p tsconfig.json` | Type check. CI step "Examples: type-check".                        |
+| `type-check` | removed 2026-11-19              | Root gate was vacuous (no TS in `scripts/`, `checkJs` off); the real check is `type-check:examples`. |
 
 **benchmarks/fixture/package.json** (5)
 

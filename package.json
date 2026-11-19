@@ -118,7 +118,6 @@
     "install:project": "node scripts/install-agent.js --project",
     "install:both": "node scripts/install-agent.js --both",
     "faif": "node scripts/faif-cli.js",
-    "type-check": "tsc --noEmit",
     "test:unit": "node scripts/test/run-tests.js",
     "test:integration": "node --test --test-concurrency=4 --test-force-exit scripts/test/*.test.js"
   },
