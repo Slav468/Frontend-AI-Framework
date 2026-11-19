@@ -165,6 +165,7 @@ test('validator list parity: config/validators.json matches npm run validate cha
     'lint-stylelint': 'lint-stylelint.js',
     'format-check': 'format-check.js',
     refscheck: 'refscheck.js',
+    'reference-check': 'reference-check.js',
     coverage: 'coverage.js',
     count: 'count.js',
   };

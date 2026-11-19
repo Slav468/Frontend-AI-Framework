@@ -60,17 +60,11 @@ When you change something, update the context **in the same PR**:
 
 ### 3. Automate where possible
 
-```json
-// package.json
-{
-  "scripts": {
-    "context:check": "node scripts/context-drift-check.js",
-    "context:update": "node scripts/context-update.js"
-  }
-}
-```
-
-Script checks:
+In FAIF-managed projects, `/sync-context` does the drift pass: it re-checks
+the context files against the repository and reports what moved. Wire the
+same idea into the project's own tooling where it exists — a drift check is
+just a diff between what `package.json` (or the equivalent manifest) says and
+what `context/stack.md` claims:
 
 - All deps in `package.json` listed in `context/stack.md`
 - All ADRs in `docs/adr/` referenced in `context/decisions.md`

@@ -31,12 +31,12 @@
   "layer_versions": {
     "policies": "ebce6137a474677a4c2966864b98ca8a88ee7e98eccbfc4e5207a2a5de6f3fb6",
     "triggers": "d83e3c5a4a2a0161390a532304846c285328623017e0e209929087758cccbd6a",
-    "context": "f2065573c941950e43898c7bdc42fcd64dff02ab119ed44f8262bb8b95114572",
+    "context": "7f02ab1262fa2337d6aa6af0498b1e342db356595e9abcb767bdb23413b6556d",
     "commands": "fcb2f122eacd28fb82e1c4460d4a56ef3c608b7f5d27297a9a6ad6ef05ae5188",
     "rules": "baf218db2258af022bc7eaddd54126e5d9e007e4ea12a94ec535e00027a444c1",
     "standards": "4a695510424bbede0fe64fd15d4cacbee8fa06eac4a5b412b9eba6ba208fd2bc",
     "personas": "4f6596aed4487c17805a2d09234782a4b0e88d64c4eb2a13a08e5e364f214fc0",
-    "skills": "1ec2e1d32d2e70a3804035ab0f11b4f73ebe0a2643c70ff093f3f4cc730ceaf0",
+    "skills": "b47a14df9c4cbdc618b48b920ce6faeed01b3285c848c18a3bf8e84336b6dc95",
     "workflows": "2abc0da2bf171433060898abcaf603f37cd6d901ddbc40aded73c73c6a61012a",
     "playbooks": "dfef3956988145c53cdf09bfd26d103bf1ed00f0f90f9e195ccd5a4b84dfa338",
     "templates": "0691c446c49bf787d3e93a225aaaf505fc0ae3b0b78e5dbef9e11a9fa71213b7",
@@ -44,7 +44,7 @@
     "checklists": "fb76fa9bb844ed8dd2ce25ab4d959e1fabcf12bb67bfd1249818bbe53b8735cd",
     "examples": "546860be6e2ac3f8624030165eceb778892ceb7116b95e67db9d83233cc16a20",
     "prompts": "df9e33d101193b626277826f7b76783668a52965a992491f1fbc8cd3a59085e3",
-    "docs": "d89cd3dcf1e182246435cdacfceefbabb6b579b3ade277eb430463e7506c58bc",
+    "docs": "bb546517b75df334af1eafc471bb1d79d45ddcffe2b38e8abfa951159b1cda2e",
     "adapters": "eca12610930dcc0b2b10e050e81740504197d8099df2514766015390e0c045b7"
   }
 }

@@ -32,6 +32,7 @@ const NAME_TO_SCRIPT = {
   'lint-stylelint': 'lint-stylelint.js',
   'format-check': 'format-check.js',
   refscheck: 'refscheck.js',
+  'reference-check': 'reference-check.js',
   coverage: 'coverage.js',
   count: 'count.js',
 };

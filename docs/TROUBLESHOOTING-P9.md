@@ -25,7 +25,7 @@ Check `.faif/runtime.lock`. A stale lock is recoverable by the runtime when the 
 **Meaning:** runtime events do not satisfy the versioned event contract.
 
 ```bash
-npm run evidence:events -- --project=.
+node scripts/unified-trace.js --project=.
 npm run diagnostics -- --project=.
 ```
 
@@ -47,7 +47,7 @@ Integrity failure is fail-closed. Do not manually edit terminal evidence to make
 Run:
 
 ```bash
-npm run repro:audit -- --manifest=.faif/reproducibility-<run-id>.json
+node scripts/reproducibility-audit.js -- --manifest=.faif/reproducibility-<run-id>.json
 ```
 
 Common causes are missing environment/config evidence or a snapshot hash mismatch.

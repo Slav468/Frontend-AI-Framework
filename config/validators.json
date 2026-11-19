@@ -23,6 +23,7 @@
   ],
   "phase2": [
     "refscheck",
+    "reference-check",
     "coverage",
     "count"
   ]
