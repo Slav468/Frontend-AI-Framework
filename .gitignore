@@ -29,3 +29,7 @@ validate.out
 # Temporary build / smoke scripts (not shipped)
 .tmp-*
 .validate-cache.json
+
+# >>> faif managed block — regenerate with `npm run install:agent`
+.zcode/
+# <<< faif managed block
