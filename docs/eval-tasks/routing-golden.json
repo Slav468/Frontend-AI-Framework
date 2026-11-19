@@ -84,7 +84,7 @@
     "lang": "RU",
     "task": "Нужно сделать задачу и проверить результат",
     "expect": {
-      "primary": "scss",
+      "primary": "default",
       "triggersInclude": [],
       "skillsInclude": [],
       "skillsExclude": [],
@@ -176,7 +176,7 @@
     "lang": "EN",
     "task": "Need to do task and check result",
     "expect": {
-      "primary": "scss",
+      "primary": "default",
       "triggersInclude": [],
       "skillsInclude": [],
       "skillsExclude": [],
@@ -674,8 +674,10 @@
     "lang": "RU",
     "task": "Обновите документацию README без изменений в коде",
     "expect": {
-      "primary": "scss",
-      "triggersInclude": [],
+      "primary": "context",
+      "triggersInclude": [
+        "context"
+      ],
       "skillsInclude": [],
       "skillsExclude": [],
       "maxTokens": 3000
@@ -686,7 +688,7 @@
     "lang": "RU",
     "task": "Настройте переменные окружения для сборки проекта",
     "expect": {
-      "primary": "scss",
+      "primary": "default",
       "triggersInclude": [],
       "skillsInclude": [],
       "skillsExclude": [],
@@ -698,7 +700,7 @@
     "lang": "RU",
     "task": "Переименуйте переменные в конфигурационном файле",
     "expect": {
-      "primary": "scss",
+      "primary": "default",
       "triggersInclude": [],
       "skillsInclude": [],
       "skillsExclude": [],
@@ -710,8 +712,10 @@
     "lang": "EN",
     "task": "Update documentation README without code changes",
     "expect": {
-      "primary": "scss",
-      "triggersInclude": [],
+      "primary": "context",
+      "triggersInclude": [
+        "context"
+      ],
       "skillsInclude": [],
       "skillsExclude": [],
       "maxTokens": 3000
@@ -722,7 +726,7 @@
     "lang": "EN",
     "task": "Configure environment variables for project build",
     "expect": {
-      "primary": "scss",
+      "primary": "default",
       "triggersInclude": [],
       "skillsInclude": [],
       "skillsExclude": [],
@@ -734,11 +738,27 @@
     "lang": "EN",
     "task": "Rename variables in the configuration file",
     "expect": {
-      "primary": "scss",
+      "primary": "default",
       "triggersInclude": [],
       "skillsInclude": [],
       "skillsExclude": [],
       "maxTokens": 3000
+    }
+  },
+  {
+    "id": 43,
+    "lang": "RU",
+    "task": "Проверь консистентность слоёв триггера behavior и покажи summary",
+    "expect": {
+      "primary": "clean-code",
+      "triggersInclude": [
+        "clean-code"
+      ],
+      "skillsInclude": [
+        "quality/consistency-review"
+      ],
+      "skillsExclude": [],
+      "maxTokens": 10000
     }
   }
 ]

@@ -9,6 +9,8 @@ match:
     - 'bad code'
     - 'убрать дублирование'
     - 'улучшить читаемость'
+    - 'консистентн'
+    - 'согласован'
 include:
   rules:
     - general/code-quality

@@ -2,6 +2,12 @@ name: ui
 # budget: 40000
 match:
   keywords:
+    - 'hover'
+    - 'карточк'
+    - 'design system'
+    - 'дизайн-систем'
+    - 'токен'
+    - 'dark mode'
     - 'Figma'
     - 'UI'
     - 'UX'

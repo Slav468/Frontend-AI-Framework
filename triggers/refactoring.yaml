@@ -2,6 +2,8 @@ name: refactoring
 match:
   keywords:
     - 'refactor'
+    - 'монолитн'
+    - 'monolithic'
     - 'рефактор'
     - 'отрефактор'
     - 'рефакторинг'

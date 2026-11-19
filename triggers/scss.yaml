@@ -5,6 +5,9 @@ match:
     - '**/*.sass'
     - '**/*.css'
   keywords:
+    - 'цвет кнопки'
+    - 'button color'
+    - 'сетк'
     - 'SCSS'
     - 'CSS'
     - 'styles'

@@ -145,8 +145,13 @@ function classifyTask(task) {
 function wordMatch(haystack, needle) {
   const isCyrillic = /[а-яё]/i.test(needle);
   // Prefix match (needle + trailing word chars) only for Cyrillic keys, so a
-  // short Latin keyword like "api" does not match inside "apiary".
-  if (isCyrillic && needle.length >= 3 && needle.length <= 8) {
+  // short Latin keyword like "api" does not match inside "apiary". The cap
+  // covers Russian stems as they are actually written in the triggers:
+  // «оптимизац» (9) up to «производительн» (14). The old cap of 8 made every
+  // longer stem dead — it required the stem to appear as a whole word, which
+  // an inflected Russian task text never produces («производительность»,
+  // «оптимизируйте»).
+  if (isCyrillic && needle.length >= 3 && needle.length <= 14) {
     const prefixRe = new RegExp(
       '(?:^|[^a-zа-я0-9])' + needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[a-zа-я0-9]*',
       'i',
