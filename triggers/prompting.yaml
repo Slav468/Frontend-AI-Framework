@@ -1,0 +1,13 @@
+name: prompting
+match:
+  keywords:
+    - 'prompt engineering'
+    - 'prompt'
+    - 'промпт'
+    - 'инженерия промптов'
+    - 'llm'
+    - 'стриминг ответов'
+include:
+  skills:
+    - prompting/prompt-engineering
+    - prompting/llm-streaming

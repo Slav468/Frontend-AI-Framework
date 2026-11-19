@@ -251,8 +251,8 @@
       "automation/subagent-driven-development"
     ],
     "ai": [
-      "anthropic/anthropic-prompt-engineering",
-      "anthropic/anthropic-streaming",
+      "prompting/prompt-engineering",
+      "prompting/llm-streaming",
       "javascript/algorithmic-art",
       "ui/theme-factory",
       "ui/web-artifacts-builder"

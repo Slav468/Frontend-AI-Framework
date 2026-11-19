@@ -1,48 +1,59 @@
 # Third Party Notices
 
-This project includes software and materials from the following third-party sources. Each entry is labeled "TO VERIFY" — the license must be confirmed before public release.
+This project incorporates skills and materials adapted from the third-party
+sources below. Licenses were verified against the upstream repositories
+(2026-11-19); each is MIT, which permits use and modification with the
+license and copyright notice preserved. When this repository is distributed,
+ship the upstream license texts together with this file.
 
 ## Sources
 
 ### 1. obra/superpowers
 
-- **License**: TO VERIFY
-- **Notes**: Original source of superpowers methodology
-- **Modified**: Yes (conventions adapted to FAIF format)
+- **License**: MIT — <https://github.com/obra/superpowers>
+- **Notes**: Original source of the superpowers methodology; conventions
+  adapted to FAIF format
 
 ### 2. coreyhaines31/marketingskills
 
-- **License**: TO VERIFY
-- **Notes**: Marketing skills collection
-- **Modified**: Yes (reorganized for skills taxonomy)
+- **License**: MIT — <https://github.com/coreyhaines31/marketingskills>
+- **Notes**: Marketing skills collection; reorganized for the FAIF skills
+  taxonomy (`marketing/*`, `social/*`)
 
-### 3. anthropics/skills
+### 3. browser-use/browser-use
 
-- **License**: TO VERIFY
-- **Notes**: Anthropic skills framework
-- **Modified**: Yes (frontmatter restructured, tier assignments updated)
+- **License**: MIT — <https://github.com/browser-use/browser-use>
+- **Notes**: Browser automation utilities; API paths adapted, tier
+  assignments updated (`automation/*`)
 
-### 4. browser-use/browser-use
+### 4. dietrichgebert/ponytail
 
-- **License**: TO VERIFY
-- **Notes**: Browser automation utilities
-- **Modified**: Yes (API paths adapted, tier assignments updated)
+- **License**: MIT — <https://github.com/dietrichgebert/ponytail>
+- **Notes**: Ponytail CSS-in-JS methodology; conventions mapped to FAIF
+  tiers (`automation/ponytail`)
 
-### 5. dietrichgebert/ponytail
+### 5. shadcn-ui/ui
 
-- **License**: TO VERIFY
-- **Notes**: Ponytail CSS-in-JS methodology
-- **Modified**: Yes (conventions mapped to FAIF tiers)
+- **License**: MIT — <https://github.com/shadcn-ui/ui>
+- **Notes**: UI component library; component names and workflows adapted
+  (`ui/*`)
 
-### 6. shadcn-ui/ui
+## Formerly derived, rewritten in-repo
 
-- **License**: TO VERIFY
-- **Notes**: UI component library
-- **Modified**: Yes (component names and workflows adapted)
+Skills originally adapted from `anthropics/skills` (no license granted by
+the upstream repository) were **fully rewritten in-repo** as original
+content and are no longer derived from it:
+
+- `skills/prompting/prompt-engineering.md` (was `anthropic-prompt-engineering`)
+- `skills/prompting/llm-streaming.md` (was `anthropic-streaming`)
+- `skills/prompting/*`, `skills/documents/*` (docx, xlsx, pdf, pptx, doc-coauthoring),
+  `skills/context/find-skills.md`, `skills/api/mcp-builder.md`,
+  `skills/ui/*` (theme-factory, web-artifacts-builder, brand-guidelines),
+  `skills/testing/webapp-testing.md`
 
 ## Convention Compliance
 
-All modified skills now follow the canonical convention from:
+All modified skills follow the canonical convention from:
 
 - `templates/skill.md`
 - `skills/CONTRACT.md`
@@ -62,19 +73,13 @@ All modified skills now follow the canonical convention from:
 - `## Done-when`
 - `## See also`
 
-## Quality Gates
-
-All new and modified skills pass `npm run validate` with zero issues since the task that added these skills.
-
 ## Verification Status
 
-| Source                        | License   | Status  |
-| ----------------------------- | --------- | ------- |
-| obra/superpowers              | TO VERIFY | Pending |
-| coreyhaines31/marketingskills | TO VERIFY | Pending |
-| anthropics/skills             | TO VERIFY | Pending |
-| browser-use/browser-use       | TO VERIFY | Pending |
-| dietrichgebert/ponytail       | TO VERIFY | Pending |
-| shadcn-ui/ui                  | TO VERIFY | Pending |
-
-All licenses must be verified before public release. No licenses were invented — each is marked "TO VERIFY" for confirmation.
+| Source                        | License | Status              |
+| ----------------------------- | ------- | ------------------- |
+| obra/superpowers              | MIT     | Verified 2026-11-19 |
+| coreyhaines31/marketingskills | MIT     | Verified 2026-11-19 |
+| browser-use/browser-use       | MIT     | Verified 2026-11-19 |
+| dietrichgebert/ponytail       | MIT     | Verified 2026-11-19 |
+| shadcn-ui/ui                  | MIT     | Verified 2026-11-19 |
+| anthropics/skills             | none    | Removed — content rewritten in-repo |
