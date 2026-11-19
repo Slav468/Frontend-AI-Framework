@@ -85,6 +85,20 @@ Before an execution run, validate that both real agent commands are configured a
 npm run benchmark:matrix:check -- --agents=benchmarks/agents.json --repetitions=3
 ```
 
+Without an explicit `--agents` the profile resolves in a fixed order — first
+existing file wins:
+
+1. `benchmarks/agents.json` — host-specific real commands (gitignored);
+2. `benchmarks/agents.stub.json` — the committed dry-run plumbing profile;
+3. `benchmarks/agents.example.json` — a placeholder template, which keeps the
+   preflight failing so a template is never mistaken for a configured benchmark.
+
+So a bare `npm run benchmark:matrix:check` in a fresh checkout passes against
+the stub (and says so), while a real benchmark still requires a configured
+`benchmarks/agents.json`. The report records which profile was used in
+`agentsProfile.source` (`host`, `stub`, `example` or `explicit`), and an
+`--execute` run against the stub prints a not-reportable warning.
+
 The matrix runner copies each manifest project into every isolated run directory before invoking the agent. FAIF runtime state is read from the configured
 `config/runtime-v2.json` state path rather than from a hard-coded filename. This keeps benchmark runs reproducible when the runtime state location changes.
 

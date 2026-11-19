@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 156    |
-| total lines                               | 31 326 |
+| total lines                               | 31 370 |
 | npm entry points                          | 93     |
 | libraries (used via `require`, no entry)  | 63     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1272,11 +1272,11 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Benchmark plan and matrix — 2 modules, 536 lines
+### Benchmark plan and matrix — 2 modules, 580 lines
 
 | module                | lines | role  | npm entry        |
 | --------------------- | ----- | ----- | ---------------- |
-| `benchmark-matrix.js` | 354   | entry | benchmark:matrix |
+| `benchmark-matrix.js` | 398   | entry | benchmark:matrix |
 | `benchmark.js`        | 182   | entry | benchmark        |
 
 <!-- purpose:start -->

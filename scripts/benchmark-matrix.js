@@ -1,6 +1,12 @@
 #!/usr/bin/env node
 // benchmark-matrix.js — repeated baseline-vs-FAIF benchmark orchestration.
 // It delegates actual coding to explicitly supplied agent commands; it never fabricates results.
+//
+// Agent-command profile resolution (--agents or, when omitted, first existing):
+//   1. benchmarks/agents.json        host-specific real commands (gitignored)
+//   2. benchmarks/agents.stub.json   committed dry-run plumbing profile
+//   3. benchmarks/agents.example.json placeholder template — keeps failing the
+//      preflight so a template is never mistaken for a configured benchmark
 const fs = require('fs');
 const { arg } = require('./cli');
 const crypto = require('crypto');
@@ -206,13 +212,38 @@ function metrics(resultPath) {
     return null;
   }
 }
+// Agent-command profile resolution. benchmarks/agents.json carries real,
+// host-specific commands and is gitignored on purpose; agents.stub.json is the
+// committed dry-run plumbing profile (never reportable) and agents.example.json
+// is only a placeholder template. Reading the example unconditionally made a
+// bare `benchmark:matrix:check` fail in every fresh checkout — an explicit
+// --agents wins, then the host profile if one exists, then the stub.
+function resolveAgentsProfile(explicit) {
+  const candidates = explicit
+    ? [explicit]
+    : ['benchmarks/agents.json', 'benchmarks/agents.stub.json', 'benchmarks/agents.example.json'];
+  for (const rel of candidates) {
+    if (!fs.existsSync(path.resolve(ROOT, rel))) continue;
+    const source = explicit
+      ? 'explicit'
+      : rel.endsWith('agents.stub.json')
+        ? 'stub'
+        : rel.endsWith('agents.example.json')
+          ? 'example'
+          : 'host';
+    return { rel, path: path.resolve(ROOT, rel), source };
+  }
+  throw new Error(
+    `No agents profile found (looked for: ${candidates.join(', ')}). ` +
+      'Copy benchmarks/agents.example.json to benchmarks/agents.json and fill in real agent commands.',
+  );
+}
 function main() {
   const manifest = load(
     path.resolve(ROOT, arg(process.argv, '--manifest', 'benchmarks/tasks.json')),
   );
-  const profiles = load(
-    path.resolve(ROOT, arg(process.argv, '--agents', 'benchmarks/agents.example.json')),
-  );
+  const profile = resolveAgentsProfile(arg(process.argv, '--agents', null));
+  const profiles = load(profile.path);
   const reps = Number(arg(process.argv, '--repetitions', profiles.repetitions || 3));
   if (!Number.isInteger(reps) || reps < 1)
     throw new Error('--repetitions must be a positive integer');
@@ -229,12 +260,20 @@ function main() {
   }
   if (checkOnly) {
     if (missing.length) {
-      console.error(`Benchmark matrix preflight failed\n- ${missing.join('\n- ')}`);
+      console.error(
+        `Benchmark matrix preflight failed (${profile.rel})\n- ${missing.join('\n- ')}`,
+      );
       process.exit(2);
     }
     console.log(
-      `Benchmark matrix preflight OK: ${reps} repetitions, ${manifest.tasks?.length || 0} tasks, baseline + FAIF commands configured.`,
+      `Benchmark matrix preflight OK (${profile.rel}): ${reps} repetitions, ${
+        manifest.tasks?.length || 0
+      } tasks, baseline + FAIF commands configured.`,
     );
+    if (profile.source === 'stub')
+      console.log(
+        'Note: stub dry-run profile — benchmarks/agents.json is not configured. Copy benchmarks/agents.example.json and fill in real agent commands for a reportable benchmark.',
+      );
     return;
   }
   const execute = flag('--execute');
@@ -253,8 +292,13 @@ function main() {
     repetitions: reps,
     startedAt: new Date().toISOString(),
     runtimeStateFile: RUNTIME_CONFIG.stateFile,
+    agentsProfile: { path: profile.rel, source: profile.source },
     runs: [],
   };
+  if (execute && profile.source === 'stub')
+    console.warn(
+      'WARNING: executing with the stub dry-run profile — results are plumbing evidence, not reportable benchmark numbers.',
+    );
   for (const task of manifest.tasks || [])
     for (let rep = 1; rep <= reps; rep++)
       for (const variant of ['baseline', 'faif']) {
