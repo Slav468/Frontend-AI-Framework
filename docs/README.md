@@ -43,7 +43,7 @@ snapshots are deliberately left as history rather than rewritten.
 | [REPOSITORY-INTELLIGENCE-V2.md](REPOSITORY-INTELLIGENCE-V2.md)                                                                    | `npm run repo-intel` facts          |
 | [VERIFICATION-ENGINE-V2.md](VERIFICATION-ENGINE-V2.md) · [VERIFICATION-ENGINE-V2-1.md](VERIFICATION-ENGINE-V2-1.md)                 | deterministic verification gates    |
 | [VERIFICATION-JUDGE-V2.md](VERIFICATION-JUDGE-V2.md)                                                                              | the judge provider contract         |
-| [EVIDENCE-SCHEMA-P6.md](EVIDENCE-SCHEMA-P6.md) · [EVIDENCE-EXPORT-P6.md](EVIDENCE-EXPORT-P6.md) · [EVIDENCE-BUNDLE.md](EVIDENCE-BUNDLE.md) | event schema, export, bundle |
+| [archive/EVIDENCE-SCHEMA-P6.md](archive/EVIDENCE-SCHEMA-P6.md) · [archive/EVIDENCE-EXPORT-P6.md](archive/EVIDENCE-EXPORT-P6.md) · [EVIDENCE-BUNDLE.md](EVIDENCE-BUNDLE.md) | event schema, export, bundle |
 | [REPRODUCIBILITY-MANIFEST.md](REPRODUCIBILITY-MANIFEST.md)                                                                        | manifest for a reproducible run     |
 | [MEMORY-V2.md](MEMORY-V2.md)                                                                                                      | the memory layer                    |
 | [EXTENSION-API-P9.md](EXTENSION-API-P9.md)                                                                                        | extension points                    |

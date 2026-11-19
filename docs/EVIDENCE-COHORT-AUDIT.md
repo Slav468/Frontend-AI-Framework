@@ -31,7 +31,7 @@ see `scripts/runtime-payload.js`).
 
 Supporting dispatchers: in-file comments such as `// (was scripts/evidence-retention.js)`
 and `// (was scripts/test-effectiveness.js)` show the cohort was already consolidated
-into these entry points, as proposed in `docs/advisory-layer-audit.md`.
+into these entry points, as proposed in `docs/archive/advisory-layer-audit.md`.
 
 **Not a violation:** the six core cohort modules are production runtime components.
 `runtime.js` requires them at module scope and calls them unconditionally inside

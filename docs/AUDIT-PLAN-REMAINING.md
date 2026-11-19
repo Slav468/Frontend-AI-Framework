@@ -115,7 +115,7 @@ against the source and is **false**:
   returns `MD013` count 0.
 - The project's own `mdcheck.js` is clean on all four files.
 - An attempt to "repack" two tables (`context/stack.md`,
-  `docs/advisory-layer-audit.md`) to shorten them broke `MD060` column
+  `docs/archive/advisory-layer-audit.md`) to shorten them broke `MD060` column
   alignment (17 errors, enforced by `mdcheck.js`) and was reverted — exactly
   the evidence that these lines are not debt but exempt table rows.
 
