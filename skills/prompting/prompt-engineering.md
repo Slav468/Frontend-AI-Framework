@@ -1,7 +1,7 @@
 ---
 name: Prompt Engineering
 description: Structure LLM prompts so the model returns predictable, parseable output — role framing, few-shot patterns, deterministic settings, and schema-first output contracts. Use when a feature calls an LLM API or a task asks for prompt work.
-tier: core
+tier: extended
 tags:
   - prompting
   - ai

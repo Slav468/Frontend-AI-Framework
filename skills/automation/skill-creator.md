@@ -44,7 +44,7 @@ Skills are reusable, versioned, and shareable across projects and teams.
 ---
 name: skill-name # Kebab-case, unique
 description: One-sentence purpose + key value
-tier: core | extended # core = always available, extended = specialized
+tier: extended
 tags: [tag1, tag2, tag3] # Searchable keywords
 categories: [cat1, cat2] # Organizational grouping
 composes: [rules/...] # Rules this skill composes

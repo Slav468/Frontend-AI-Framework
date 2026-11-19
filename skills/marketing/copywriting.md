@@ -1,7 +1,7 @@
 ---
 name: copywriting
 description: Write persuasive, conversion-focused marketing copy for landing pages, emails, ads, and product pages — benefits-led, scannable, and tuned to the audience.
-tier: core
+tier: extended
 tags:
   - marketing
   - copywriting

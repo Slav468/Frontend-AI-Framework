@@ -1,7 +1,7 @@
 ---
 name: MCP Builder
 description: Build Model Context Protocol servers and clients — tool definitions with JSON-Schema parameters, transports (stdio/SSE/WebSocket), JSON-RPC 2.0 error handling and lifecycle. Use when an agent host needs standardized access to your tools.
-tier: core
+tier: extended
 tags:
   - mcp
   - ai-agents

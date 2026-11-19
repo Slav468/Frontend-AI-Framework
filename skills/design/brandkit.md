@@ -1,7 +1,7 @@
 ---
 name: Brand Kit
 description: Defines and maintains a brand's visual identity — logo, color palette, typography, and visual assets. Ensures consistency across all touchpoints and materials.
-tier: core
+tier: extended
 tags:
   - brand
   - design

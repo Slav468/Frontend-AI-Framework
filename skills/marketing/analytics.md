@@ -2,7 +2,7 @@
 name: Marketing Analytics
 description: Instrument, query, and interpret marketing performance data across SEO, content, social, email, and paid — producing dashboards, growth insights, and
 experiment-ready metrics.
-tier: core
+tier: extended
 tags:
   - marketing
   - analytics
