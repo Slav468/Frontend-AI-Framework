@@ -1,0 +1,21 @@
+name: teaching
+match:
+  keywords:
+    - 'teach'
+    - 'teaching'
+    - 'walk me through'
+    - 'пошагово'
+    - 'объясни'
+    - 'ментор'
+    - 'настав'
+    - 'поясни'
+    - 'изучи и объясни'
+include:
+  personas:
+    - frontend-mentor
+  workflows:
+    - development/teaching
+  skills:
+    - behavior/teach
+  commands:
+    - mentor

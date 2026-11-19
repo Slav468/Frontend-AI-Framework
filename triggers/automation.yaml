@@ -1,0 +1,27 @@
+name: automation
+match:
+  keywords:
+    - 'automate'
+    - 'automation'
+    - 'subagent'
+    - 'sub-agent'
+    - 'mcp'
+    - 'skill creator'
+    - 'browser automation'
+    - 'headless'
+    - 'автоматиза'
+    - 'автономный агент'
+include:
+  skills:
+    - automation/agent-browser
+    - automation/browser-use-qa
+    - automation/dispatching-parallel-agents
+    - automation/executing-plans
+    - automation/find-skills
+    - automation/lazy-dev-mode
+    - automation/mcp-builder
+    - automation/ponytail
+    - automation/prototype
+    - automation/remote-browser
+    - automation/skill-creator
+    - automation/subagent-driven-development

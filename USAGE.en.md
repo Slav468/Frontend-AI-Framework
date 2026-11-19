@@ -276,7 +276,7 @@ flowchart LR
 | Layer         | Purpose                                                 | Files |
 | ------------- | ------------------------------------------------------- | ----- |
 | `policies/`   | always-on, non-negotiable constraints                   | 27    |
-| `triggers/`   | topic routing (paths/keywords) + INDEX                  | 28    |
+| `triggers/`   | topic routing (paths/keywords) + INDEX                  | 32    |
 | `context/`    | project facts (fill-in templates + sourcing markers)    | 13    |
 | `commands/`   | slash commands — task entry points                      | 23    |
 | `rules/`      | coding & process rules (enriched library)               | 57    |

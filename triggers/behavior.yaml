@@ -1,5 +1,4 @@
 name: behavior
-# budget: 50000
 match:
   keywords:
     - 'behave'
@@ -20,25 +19,13 @@ match:
     - 'milestone'
     - 'break this down'
     - 'large feature'
-    - 'ментор'
-    - 'объясни'
-    - 'пошагово'
-    - 'teach me'
-    - 'walk me through'
 include:
-  personas:
-    - frontend-mentor
-  workflows:
-    - development/teaching
   policies:
-    - behavior/anti-sycophancy
-    - behavior/ask-when-blocked
-    - behavior/complexity-minimalism
-    - behavior/escape-the-loop
+    # The other behavior policies (anti-sycophancy, ask-when-blocked,
+    # complexity-minimalism, escape-the-loop, verification-before-completion,
+    # workspace-cleanliness, test-driven) are always-on in routing-v2.json —
+    # listing them here again only inflated this trigger's token budget.
     - behavior/read-context-before-work
-    - behavior/verification-before-completion
-    - behavior/workspace-cleanliness
-    - behavior/test-driven
     - behavior/task-checkpoint
     - behavior/incremental-delivery
     - context/lessons-loop
@@ -48,28 +35,7 @@ include:
     - behavior/review-cycle
     - behavior/grill-me
     - behavior/tdd
-    - behavior/teach
-    - automation/agent-browser
-    - automation/browser-use-qa
-    - automation/dispatching-parallel-agents
-    - automation/executing-plans
-    - automation/find-skills
-    - automation/lazy-dev-mode
-    - automation/mcp-builder
-    - automation/ponytail
-    - automation/prototype
-    - automation/remote-browser
-    - automation/skill-creator
-    - automation/subagent-driven-development
-    - marketing/ab-testing
-    - marketing/analytics
-    - marketing/copywriting
-    - marketing/cro
-    - social/social
-    - anthropic/anthropic-prompt-engineering
-    - anthropic/anthropic-streaming
     - quality/verification-before-completion
   commands:
     - clarify-task
-    - mentor
     - report-gap
