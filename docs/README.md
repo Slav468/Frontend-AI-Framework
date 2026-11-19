@@ -25,6 +25,7 @@ snapshots are deliberately left as history rather than rewritten.
 | [CONFIGURATION-LAYER.md](CONFIGURATION-LAYER.md)                 | how project configuration is resolved                      |
 | [GREENFIELD-COMPATIBLE-SET.md](GREENFIELD-COMPATIBLE-SET.md)     | the declared stack baseline                                |
 | [gaps.md](gaps.md)                                               | framework gaps from real usage (`npm run report-gap`)      |
+| [PROJECT-MAP.md](PROJECT-MAP.md)                                 | generated project map; graph twin in PROJECT-GRAPH.json (`npm run project:graph`) |
 
 ## Contracts and architecture
 
