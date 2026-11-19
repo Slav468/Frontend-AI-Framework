@@ -1,11 +1,7 @@
 ---
 name: Theme Factory
-description: Apply consistent, professional color and font themes to artifacts (slides, docs, reports, landing pages). Choose from preset themes or generate a custom
-theme on-the-fly.
+description: Apply a consistent color-and-typography theme to an artifact — pick a preset or generate a custom theme on the fly, then verify contrast. Use when a deck, doc, report or landing page needs one coherent visual identity.
 tier: extended
-source: anthropics/skills
-license: source-available - verify
-modified: 2026-10-31
 tags:
   - theme
   - styling
@@ -21,56 +17,61 @@ globs:
   - '**/*.{ts,tsx,jsx,js,css,scss,html,md,mdx}'
 alwaysApply: false
 anti-patterns:
-  - 'Do NOT mix themes within a single artifact — pick one theme and apply it consistently.'
-  - 'Do NOT use inline colors copied from a theme; apply through design tokens.'
-  - 'Do NOT skip contrast and readability verification after applying a theme.'
+  - 'Do NOT mix themes within one artifact — one theme, applied everywhere.'
+  - 'Do NOT copy theme colors inline by hand — route them through design
+     tokens so a retheme is a token swap.'
+  - 'Do NOT skip the contrast check after applying — a pretty palette that
+     fails WCAG is a bug, not a style.'
 examples:
-  - label: 'Apply Ocean Depths theme to a slide deck'
-    input: 'Slide deck needs professional maritime styling'
-    output: 'Theme applied: Ocean Depths palette with consistent colors and fonts across all slides'
+  - label: 'Theme a slide deck'
+    input: 'Deck needs a coherent professional identity'
+    output: 'One palette and font pair applied across every slide, contrast
+      verified at WCAG AA'
 ---
 
 # Theme Factory
 
 ## Purpose
 
-Apply consistent, professional styling to artifacts using curated themes. Each theme includes a cohesive color palette, complementary font pairings, and a distinct visual
-identity suitable for different contexts and audiences.
+Give an artifact one coherent visual identity: a curated or custom theme —
+color palette plus heading/body font pairing — applied consistently and
+verified for readability.
 
 ## When To Use
 
-- Styling slide decks, docs, reports, or HTML landing pages
-- Applying a consistent visual identity across an artifact
-- When a preset theme matches the desired aesthetic better than custom styling
-- Generating a custom theme when none of the presets fit
+- Styling slide decks, docs, reports or landing pages
+- A consistent identity must span a whole artifact
+- No brand spec exists (see `skills/ui/brand-guidelines.md` when one does)
+- The presets do not fit and a custom theme is needed
 
 ## Method
 
-1. **Show the theme options** — present available themes so the user can choose visually.
-2. **Ask for theme selection** — get explicit confirmation before applying.
-3. **Read the theme specification** — colors (hex codes), font pairings (headings + body), visual identity notes.
-4. **Apply the theme consistently** — colors and fonts throughout the artifact, maintaining the theme's visual identity.
-5. **Verify contrast and readability** — ensure text is legible on all backgrounds.
-6. **If no preset fits, generate a custom theme** — name it descriptively based on its color/font character, then apply it.
+1. **Offer the options.** Present available preset themes so the choice is
+   visual, not from memory.
+2. **Get an explicit pick.** Apply only after the user confirms the theme.
+3. **Apply from the specification.** Colors as exact hex codes, fonts as the
+   declared heading/body pairing — consistently across every element of the
+   artifact.
+4. **Verify contrast and readability** on every text/background pairing
+   after application, not before.
+5. **Generate custom when nothing fits.** Build a palette with deliberate
+   color relationships, name it descriptively, apply it the same way.
 
 ## Checkpoints
 
-- One theme selected and applied consistently across the entire artifact
-- Colors from the theme specification (hex codes) used, not approximated
-- Font pairings applied (headings and body)
-- Contrast and readability verified after application
-- Custom theme named descriptively when generated
+- [ ] One theme applied across the entire artifact
+- [ ] Colors and fonts taken from the theme specification verbatim
+- [ ] Contrast verified at WCAG AA after application
+- [ ] Custom themes (if any) named and recorded
 
 ## Done-when
 
-- Theme applied to all relevant elements in the artifact
-- Visual identity is consistent and matches the chosen theme
-- Accessibility contrast ratios meet WCAG AA minimum
-- User has confirmed the theme choice
+- The whole artifact carries one visual identity
+- Readability confirmed on all backgrounds
+- The user has confirmed the theme choice
 
 ## See also
 
-- `skills/ui/frontend-design.md` — Choosing a distinctive aesthetic direction
-- `skills/scss/tailwind-theme-builder.md` — Token-driven Tailwind theming
-- `skills/scss/design-tokens.md` — Design token system
-- `rules/styling/design-tokens.md` — Design token rules
+- `skills/ui/brand-guidelines.md` — when a real brand spec exists
+- `skills/scss/tailwind-theme-builder.md` — token-driven Tailwind theming
+- `skills/scss/design-tokens.md` — the token system themes map to

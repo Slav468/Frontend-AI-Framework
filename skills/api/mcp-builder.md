@@ -1,6 +1,6 @@
 ---
 name: MCP Builder
-description: Builds Model Context Protocol (MCP) servers and clients. Defines context, prompts, and tool integration for AI agent communication and system integration.
+description: Build Model Context Protocol servers and clients — tool definitions with JSON-Schema parameters, transports (stdio/SSE/WebSocket), JSON-RPC 2.0 error handling and lifecycle. Use when an agent host needs standardized access to your tools.
 tier: core
 tags:
   - mcp
@@ -12,198 +12,66 @@ allowed-tools: [browser-use, cline]
 composes: [rules/*/api.yml]
 requires: [rules/*/general.yml]
 anti-patterns:
-  - 'Do NOT expose raw database access — wrap with business logic and validation.'
-  - 'Do NOT skip input validation — agents can send malformed requests.'
-  - 'Do NOT omit tool descriptions — they are the agent documentation.'
+  - 'Do NOT expose raw database or filesystem access as a tool — wrap it in
+     business logic with validation and least-privilege scopes.'
+  - 'Do NOT ship a tool without a precise description — for the agent the
+     description is the documentation; vague tools get called wrongly.'
+  - 'Do NOT validate input by trusting the caller — agents send malformed
+     arguments like any other client.'
 ---
 
 # MCP Builder
 
+## Purpose
+
+Stand up a Model Context Protocol integration: a server exposing tools,
+prompts and resources, or a client consuming one, with correct JSON-RPC 2.0
+framing, lifecycle and error semantics.
+
 ## When To Use
 
-- When you need to enable AI agent communication using the Model Context Protocol
-- When building backend services that require standardized agent-to-agent messaging
-- When you want to create reusable MCP servers or clients for your application
-- When integrating Anthropic Claude, OpenAI, or other AI models that support MCP
-- When you need protocol-defined tool usage between different AI systems
+- An agent host needs standardized access to your domain tools
+- Two AI systems must exchange protocol-defined tool calls
+- A reusable MCP server/client is part of the product surface
+- An existing integration must add tools, resources or prompts correctly
 
 ## Method
 
-### MCP Server Configuration
-
-```typescript
-interface MCPServerConfig {
-  name: string;
-  version: string;
-  description: string;
-  capabilities: {
-    roots?: boolean;
-    sampling?: boolean;
-    logging?: boolean;
-  };
-  transport: 'stdio' | 'sse' | 'websocket';
-  port?: number;
-  host?: string;
-}
-```
-
-### MCP Client Configuration
-
-```typescript
-interface MCPClientConfig {
-  serverName: string;
-  serverUrl: string;
-  authentication?: {
-    type: 'none' | 'api_key' | 'personal_access_token';
-    token?: string;
-  };
-  defaultTimeout: number;
-  maxRetries: number;
-}
-```
-
-### Tool Definitions
-
-```typescript
-interface MCPTool {
-  name: string;
-  description: string;
-  parameters: {
-    type: 'object';
-    properties: Record<string, unknown>;
-    required?: string[];
-  };
-}
-```
-
-### Example Tool Definition
-
-```json
-{
-  "name": "get_weather",
-  "description": "Get weather information for a location",
-  "parameters": {
-    "type": "object",
-    "properties": {
-      "location": {
-        "type": "string",
-        "description": "City and country code"
-      },
-      "units": {
-        "type": "string",
-        "enum": ["celsius", "fahrenheit"]
-      }
-    },
-    "required": ["location"]
-  }
-}
-```
-
-### Server Lifecycle States
-
-```typescript
-enum MCPServerState {
-  Initializing = 'initializing',
-  Running = 'running',
-  Stopped = 'stopped',
-  Error = 'error',
-}
-```
-
-### Connection Management
-
-1. Initialize — Set up server with configuration
-2. Start — Begin listening for connections
-3. Handle requests — Process incoming MCP protocol messages
-4. Response — Send structured responses back to client
-5. Error handling — Manage connection drops, protocol errors
-
-### Client-Server Communication
-
-```typescript
-async function sendMCPMessage(message: unknown): Promise<unknown> {
-  // Serialize message following MCP protocol
-  // Send to server
-  // Parse response
-  // Return normalized result
-  return message;
-}
-```
-
-### Error Types
-
-- **ParseError** (-32700): Invalid JSON — Log and disconnect
-- **InvalidRequest** (-32600): Invalid request format — Return error response
-- **MethodNotFound** (-32601): Unknown method — Tell client method doesn't exist
-- **InvalidParams** (-32602): Wrong parameter types — Return specific error
-- **InternalError** (-32603): Server internal error — Generic error message
-- **ServerError** (Server-specific): Server-specific errors — Map to appropriate error
-
-## Markup & States
-
-### MCP Server Status Display
-
-```typescript
-interface MCPServerStatus {
-  isConnected: boolean;
-  serverName: string;
-  connectedAt: Date | null;
-  lastError: string | null;
-  capabilities: string[];
-}
-```
-
-### UI States
-
-- **Disconnected**: No server connection — Connect button, server status offline
-- **Connecting**: Attempting connection — Spinner, Connecting text
-- **Connected**: Active connection — Disconnect button, live status
-- **Error**: Connection or protocol error — Error icon, Retry button
-- **Rate Limited**: Too many requests — Warning icon, Wait message
-
-### Protocol Message Format
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "tools/call",
-  "params": {
-    "name": "get_weather",
-    "arguments": { "location": "New York" }
-  }
-}
-```
+1. **Model tools as typed contracts.** Each tool: name, description written
+   for the calling agent, and JSON-Schema parameters (`type: 'object'`,
+   `properties`, `required`). The schema is the validation — enforce it on
+   entry.
+2. **Keep capabilities explicit.** Declare what the server supports
+   (roots, sampling, logging) in the initialize handshake instead of
+   implying it; the client picks transports (stdio for local, SSE or
+   WebSocket for remote) with timeouts and retry bounds configured.
+3. **Map errors to JSON-RPC 2.0 codes.** Parse −32700, invalid request
+   −32600, unknown method −32601, invalid params −32602, internal −32603;
+   reserve server-specific ranges for domain errors and return actionable
+   messages, not stack traces.
+4. **Manage the lifecycle as states.** initializing → running → stopped,
+   with error as a first-class state: a dropped connection must be
+   reconnectable, and a failed tool call must leave the server serving.
+5. **Test against two clients.** One reference client plus one alternative
+   transport; a server that only works with the client it was developed
+   against is not done.
 
 ## Checkpoints
 
-- MCP server initializes without crashes on start
-- Server responds to standard MCP initialization requests
-- Tool definitions are valid and parsable by clients
-- Connection handling works across transport types (stdio, SSE, websocket)
-- Error responses follow JSON-RPC 2.0 format
-- No `any` types in TypeScript examples
-- Accessibility considerations addressed (if UI-exposed)
-- Component responsive at breakpoints (320/768/1024/1440)
-- No console errors in browser
-- Skill documented in skills/README.md
-- core-skills-extract.json updated if new
-- Pull request created and reviewed
+- [ ] Tool descriptions describe when and how to call, not just what it is
+- [ ] Every tool validates arguments against its schema before executing
+- [ ] Error responses are JSON-RPC 2.0 conformant with useful messages
+- [ ] Reconnect and timeout behaviour defined per transport
+- [ ] Verified with at least two client implementations
 
 ## Done-when
 
-- MCP server can be started and stopped reliably
-- Client can successfully call registered tools
-- Tool responses are properly formatted and structured
-- Error handling covers all MCP protocol error codes
-- No `any` types in TypeScript examples
-- Performance acceptable (connection < 1s, tool response < 2s)
-- Tested with at least 2 different AI model providers
-- Documentation updated in skills/README.md
-- core-skills-extract.json updated if new
-- Pull request created and reviewed
+- Server starts, serves tool calls and stops cleanly across transports
+- Tool responses are schema-valid and error paths return correct codes
+- Connection latency and tool response time meet the stated budgets
+- Security review passed: no unscoped access behind a tool
 
 ## See also
 
-- skills/automation/mcp-builder.md — MCP builder automation skill
-- skills/api/create-api-service.md — Create typed API service
+- `skills/api/create-api-service.md` — typed service layer under the tools
+- Model Context Protocol specification — protocol reference

@@ -1,10 +1,7 @@
 ---
 name: doc-coauthoring
-description: Collaborative document authoring — structure, draft, review, and refine documents with AI assistance while maintaining human control over content and intent.
+description: Co-author documents with AI assistance while the human keeps authorship — clarify intent, agree the outline, draft section by section, then run explicit review passes. Use for specs, RFCs, proposals and guides.
 tier: extended
-source: anthropics/skills
-license: source-available - verify
-modified: 2026-10-31
 tags: [documents, collaboration, writing, editing, coauthoring, review]
 categories: [documents, writing, collaboration]
 composes: [rules/design-tokens.yml]
@@ -13,121 +10,69 @@ globs:
   - '**/*.{md,mdx,txt,docx}'
 alwaysApply: false
 anti-patterns:
-  - 'Do NOT let AI write the final version without human review.'
-  - 'Do NOT skip structure phase — outline before drafting.'
-  - 'Do NOT accept suggestions that change the intended meaning.'
+  - 'Do NOT generate the whole document in one shot — sections reviewed one
+     at a time is what keeps the author in control.'
+  - 'Do NOT draft before the outline is approved — structure changes after
+     drafting cost ten times the effort.'
+  - 'Do NOT let a suggestion silently change the intended meaning — edits
+     that alter claims go back to the author, not into the text.'
 examples:
-  - label: 'Co-author a technical specification'
-      input: 'Rough notes on API requirements'
-      output: 'Structured spec with clear sections, reviewed and refined iteratively'
+  - label: 'Technical specification from rough notes'
+    input: 'Bullet notes on API requirements'
+    output: 'Outline approved, sections drafted and reviewed one by one,
+      consistent terminology, ready for review'
 ---
 
 # Document Co-Authoring
 
 ## Purpose
 
-Collaboratively create high-quality documents with AI assistance while maintaining human authorship and control.
-AI helps with structure, drafting, editing, and refinement — the human provides intent, expertise, and final approval.
+Produce high-quality documents in a human-led, AI-assisted loop: the human
+owns intent, expertise and approval; the assistant contributes structure,
+drafting, editing and gap-finding. Control stays with the author throughout.
 
 ## When To Use
 
 - Technical specifications and RFCs
-- Project proposals and plans
+- Project proposals, plans and reports
 - Documentation and guides
-- Reports and white papers
-- Any document requiring clarity and precision
+- Any document where clarity and precision matter
 
-## Co-Authoring Workflow
+## Method
 
-### 1. Clarify Intent (Human Leads)
-
-- What is the document's purpose?
-- Who is the audience?
-- What outcome should it drive?
-- What are the key messages?
-
-### 2. Structure Together
-
-```txt
-AI: "Based on your goals, here's a proposed outline:
-1. Executive Summary
-2. Problem Statement
-3. Proposed Solution
-   2.1 Architecture
-   2.2 API Design
-   2.3 Data Model
-4. Implementation Plan
-5. Risks & Mitigations
-6. Success Metrics
-
-Should we adjust any section?"
-```
-
-### 3. Draft Iteratively (Section by Section)
-
-- Human provides key points/bullet for a section
-- AI expands into prose
-- Human reviews, edits, approves
-- Move to next section
-
-### 4. Review & Refine
-
-- **Clarity pass** — Simplify language, remove jargon
-- **Completeness pass** — Check against outline, fill gaps
-- **Consistency pass** — Terminology, formatting, tone
-- **Actionability pass** — Clear next steps, owners, dates
-
-### 5. Final Polish
-
-- Formatting consistency
-- Cross-references work
-- Executive summary matches detail
-- Ready for intended audience
-
-## AI Roles in Co-Authoring
-
-| Role           | AI Does                                   | Human Does                            |
-| -------------- | ----------------------------------------- | ------------------------------------- |
-| **Structurer** | Propose outlines, organize ideas          | Approve/modify structure              |
-| **Drafter**    | Expand bullets to prose, suggest phrasing | Provide key points, approve drafts    |
-| **Editor**     | Fix grammar, improve flow, suggest cuts   | Accept/reject changes, maintain voice |
-| **Critic**     | Find gaps, contradictions, unclear parts  | Resolve issues, make decisions        |
-| **Formatter**  | Apply consistent styles, TOC, references  | Verify final output                   |
-
-## Best Practices
-
-- **One section at a time** — Don't generate entire doc in one shot
-- **Explicit checkpoints** — "Review section 2 before I continue"
-- **Version control** — Track changes, can revert
-- **Separate content from style** — Focus on substance first
-- **Human owns the 'why'** — AI handles the 'how'
-
-## Anti-patterns
-
-- Do NOT let AI write the final version without human review
-- Do NOT skip structure phase — outline before drafting
-- Do NOT accept suggestions that change the intended meaning
-- Do NOT use AI for fact-checking without verification
-- Do NOT lose your voice — AI should amplify, not replace
+1. **Clarify intent before anything else.** Purpose, audience, desired
+   outcome and key messages — stated by the author, echoed back for
+   confirmation.
+2. **Agree the outline, then freeze it.** The assistant proposes structure;
+   the author edits and approves. Drafting starts only on an approved
+   outline.
+3. **Draft one section at a time.** Author gives the key points for a
+   section; the assistant expands them to prose; the author reviews and
+   approves before the next section begins. Explicit checkpoints, not a
+   continuous stream.
+4. **Run named review passes.** Clarity (cut jargon), completeness (check
+   against the outline), consistency (terminology, tone, formatting),
+   actionability (next steps, owners). One pass at a time, in that order.
+5. **Finish with polish and verification.** Cross-references resolve, the
+   summary still matches the detail, formatting is uniform; the author gives
+   the final approval.
 
 ## Checkpoints
 
-- [ ] Document purpose and audience are clarified before writing
-- [ ] Outline is reviewed and approved by human collaborator
-- [ ] Each section is drafted and reviewed before moving to the next
-- [ ] Clarity, completeness, and consistency passes are applied
-- [ ] Cross-references are verified to work
-- [ ] Executive summary matches the detailed content
+- [ ] Purpose and audience confirmed by the author before drafting
+- [ ] Outline reviewed and approved before the first section
+- [ ] Every section reviewed before the next one starts
+- [ ] Four review passes completed and visible in history
+- [ ] Cross-references verified working
 
 ## Done-when
 
-- Document passes all review passes (clarity, completeness, consistency, actionability)
-- Human collaborator approves the final version
-- Document is formatted consistently and ready for the intended audience
+- All review passes are done and the author has approved the final version
+- The document is formatted consistently and ready for its audience
+- The author recognises the text as theirs — amplified, not replaced
 
-## Combines With
+## See also
 
-- `markdown/docs` for Markdown document workflows
-- `documents/docx` for Word document output
-- `planning/writing-plans` for planning documents
-- `planning/copywriting` for persuasive writing
+- `skills/documents/docx.md` — producing the Word deliverable
+- `planning/writing-plans` — planning documents
+- `planning/copywriting` — persuasive writing

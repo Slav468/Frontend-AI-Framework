@@ -1,12 +1,11 @@
 ---
 name: Find Skills
-description: Find ready-made AI skills for your task and show the installation command. First run the skill if the AI agent can't do something and you don't know the tool name. Describe the task in simple words — the skill will suggest a suitable tool and installation command.
+description: Locate an existing skill for a task before building anything new — search the FAIF catalog first, then community catalogs with a license check. Use at task start when the needed capability may already exist.
 tier: extended
 tags:
   - search
   - discovery
-  - installation
-  - tool-finding
+  - skills
 category: context
 allowed-tools: [browser-use, cline]
 composes: [rules/*/general.yml]
@@ -15,57 +14,59 @@ globs:
   - '**/*.{md,txt}'
 alwaysApply: false
 anti-patterns:
-  - 'Do NOT guess skill names — search the catalog first.'
-  - 'Do NOT skip installation verification — confirm the skill works after adding.'
+  - 'Do NOT guess skill names — search the catalog; a wrong guess silently
+     loads the wrong context.'
+  - 'Do NOT install a community skill without checking its license — no
+     license means no right to reuse the content.'
 examples:
-  - label: 'Add authentication to React app'
-      input: 'Need authentication for React app'
-      output: 'Suggests: npx skills add auth-oidc'
+  - label: 'Add authentication to a React app'
+    input: 'Need authentication for a React app'
+    output: 'Catalog search finds an auth skill; the install command and the
+      trigger that will load it are shown together'
 ---
 
 # Find Skills
 
 ## Purpose
 
-Discover and install ready-made AI skills for your task when you don't know which tool or approach to use.
+Before writing a custom solution, establish whether a suitable skill already
+exists — in this repository's catalog first, then in curated community
+catalogs — and how to install or route to it.
 
 ## When To Use
 
-- First step in a new task when you're unsure which skills are available
-- When the AI agent can't accomplish something and you need tool guidance
-- To discover skills you didn't know existed
-- Before building custom solutions that might already exist
+- Task start, when the needed capability might already be covered
+- The agent could not accomplish something and a missing skill is suspected
+- Before building a new skill (reuse beats duplication)
 
 ## Method
 
-1. **Analyze the task description** — Understand what you're trying to accomplish
-2. **Search the skill catalog** — Match needs to the most appropriate existing skills
-3. **Provide installation commands** — Show the `npx skills add <skill-name>` command
-4. **Guide next steps** — Advise on how to use the suggested skill effectively
-
-## Data Sources
-
-- mattpocock/skills
-- vercel-labs/skills
-- anthropics/skills
-- FAIF built-in skills
+1. **Search the FAIF catalog first.** `skills/README.md` is the index;
+   `node scripts/route-task.js "<task>"` shows which trigger and skills the
+   router would load — if the answer is `default`, the capability is likely
+   missing.
+2. **Then search community catalogs.** Several public skill catalogs exist;
+   before installing, verify the source repository grants a license — no
+   license means the content may not be reused.
+3. **Show the install path together with the load path.** An installed skill
+   is useful only if a trigger or command actually loads it; state both.
+4. **Verify after install.** Run the skill once on a sample task and confirm
+   it loads (the router or agent log shows it) before declaring success.
 
 ## Checkpoints
 
-- Task requirements are clearly understood
-- Relevant skills are identified from catalog
-- Installation commands are accurate and tested
-- Skill compatibility with current project is verified
+- [ ] FAIF catalog searched before external catalogs
+- [ ] License of any external skill verified before install
+- [ ] Install command and the trigger/command that will load it both stated
+- [ ] Skill verified to load and run on a sample task
 
 ## Done-when
 
-- Appropriate skill is recommended for the task
-- Installation command works without errors
-- User can immediately use the suggested skill
-- No custom solution was built when existing skill suffices
+- The task uses an existing skill — or the decision to build custom is
+  recorded with the reason
+- No custom solution duplicated an existing skill
 
 ## See also
 
-- `skills/automation/skill-creator.md` — Create custom skills
-- `skills/automation/find-skills.md` — Automation skill discovery
-- `skills/context/grill-with-docs.md` — Plan verification
+- `skills/automation/skill-creator.md` — when nothing fits, create properly
+- `skills/CONTRACT.md` — the shape every skill must follow

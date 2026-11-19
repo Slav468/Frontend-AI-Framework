@@ -39,15 +39,6 @@ const BUDGET_WARNING_RATIO = 0.8;
 const ORPHAN_ALLOWLIST = new Map([
   // skills available for explicit agent invocation (command, handoff, direct
   // reference) but not trigger-routed — each entry has a reason.
-  // ---- anthropic ----
-  [
-    'anthropic/anthropic-prompt-engineering',
-    'explicit invocation only — Claude prompt engineering patterns',
-  ],
-  [
-    'anthropic/anthropic-streaming',
-    'explicit invocation only — Claude streaming response patterns',
-  ],
 
   // ---- api ----
   ['api/mcp-builder', 'explicit invocation only — MCP server tooling and scaffolding'],
