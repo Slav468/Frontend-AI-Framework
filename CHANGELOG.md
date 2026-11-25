@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.9.1 (unreleased)
+
+### Fixed
+
+- `scripts/shared/frontmatter.js` (new), `scripts/export-to-zcode.js`,
+  `scripts/export-to-cursor.js`, `scripts/export-to-cline.js`,
+  `scripts/fmcheck.js` — skill descriptions are read through one shared
+  parser. Each exporter had its own per-line regex that saw only the value
+  on the key's own line, so of 274 skills 9 were skipped as "no description"
+  (text on the following lines), 7 were exported with the description
+  `">-"`, and 11 were cut after their first line. All 274 are written now,
+  27 of them with a description that used to be lost or cut. Two fixes came
+  with it in the Cline export: the description is JSON-encoded like in the
+  other two (a colon in `ui/impeccable` produced invalid YAML), and `tags`
+  holds only the `tags:` list — it used to absorb the items of
+  `anti-patterns`, `globs` and `examples` for 76 skills. `fmcheck.js` reads
+  the description through the same parser, so a skill whose description the
+  parser cannot read fails validation before export. Still open: 59 skills
+  whose description continues at column 0 (invalid YAML in the source) stay
+  cut after their first line — `GAP-20261125-005`. Guarded by
+  `scripts/test/modules/frontmatter.test.js` and
+  `scripts/test/modules/export-descriptions.test.js`.
+
 ## 1.9.0 (2026-11-19)
 
 ### Added
