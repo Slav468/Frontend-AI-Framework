@@ -12,7 +12,8 @@
 //      that resolves outside the root (defense in depth).
 //   3. Frontmatter follows the Agent Skills open standard: `name` (lowercase
 //      slug, <=64 chars, equals the parent folder) + `description`
-//      (see https://agentskills.io/specification)
+//      (see https://agentskills.io/specification). A description written on
+//      the following lines or as a block scalar is read in full.
 //   4. Skips FAIF skills without a description in frontmatter
 //   5. Every generated file carries a FAIF marker comment, so --prune removes
 //      only skill dirs THIS exporter wrote and never a user's own skills.
@@ -39,6 +40,8 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+
+const { parseFrontmatter } = require('./shared/frontmatter');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -168,45 +171,6 @@ function readSkills() {
   return skills;
 }
 
-function parseFrontmatter(content) {
-  // Normalize CRLF: "(.*)$" in the per-line regex below cannot match a
-  // trailing \r (dot excludes line terminators), which silently dropped
-  // name/description for CRLF-checked-out skills.
-  if (!content.replace(/\r\n/g, '\n').startsWith('---')) return {};
-  content = content.replace(/\r\n/g, '\n');
-  const end = content.indexOf('---', 3);
-  if (end === -1) return {};
-  const yaml = content.slice(4, end);
-  const obj = {};
-
-  for (const line of yaml.split('\n')) {
-    const m = line.match(/^(\w+):\s*(.*)$/);
-    if (!m) continue;
-    const [, key, val] = m;
-    if (key === 'tags') {
-      if (val.trim()) {
-        obj[key] = val
-          .replace(/^\[|\]$/g, '')
-          .split(',')
-          .map((t) => t.trim().replace(/^['"]|['"]$/g, ''))
-          .filter((t) => t.length > 0);
-      } else {
-        obj[key] = [];
-      }
-    } else {
-      obj[key] = val.trim().replace(/^['"]|['"]$/g, '');
-    }
-  }
-
-  // matchAll (not a manual exec loop) walks the tag lines of list-style YAML.
-  for (const m2 of yaml.matchAll(/^\s+-\s+(.+)$/gm)) {
-    const tag = m2[1].trim().replace(/^['"]|['"]$/g, '');
-    if (tag && !(obj.tags || []).includes(tag)) (obj.tags = obj.tags || []).push(tag);
-  }
-
-  return obj;
-}
-
 function extractTitle(content) {
   const m = content.replace(/\r\n/g, '\n').match(/^#\s+(.+)$/m);
   return m ? m[1] : 'Untitled';
@@ -235,7 +199,8 @@ function slugify(name) {
 
 function buildSkillMd(skill, slug) {
   const fm = parseFrontmatter(skill.content);
-  if (!fm.description) return null;
+  // No usable description: missing, blank, or not a scalar.
+  if (typeof fm.description !== 'string' || !fm.description) return null;
 
   const title = extractTitle(skill.content);
   const body = extractBody(skill.content);
