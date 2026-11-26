@@ -5,7 +5,9 @@
 //   2. Generates Cline UI Skill format: <home>/skills/<name>/SKILL.md
 //      (title from H1, description from frontmatter, body as content).
 //      A description written on the following lines or as a block scalar is
-//      read in full.
+//      read in full. The layout is flat, so a duplicate file name is
+//      disambiguated to <category>-<slug>, like in export-to-zcode.js — no
+//      skill is lost to a same-named one in another category.
 //   3. Preserves existing Cline-native skills (no FAIF frontmatter)
 //   4. Skips FAIF skills without a description in frontmatter
 //   5. Tier filter: skills carry an optional `tier:` frontmatter field
@@ -158,6 +160,16 @@ function buildSkillMd(skill) {
 
 // ─── main ─────────────────────────────────────────────────────────────────────
 
+// The Agent Skills name rule: 1-64 chars, [a-z0-9-], no leading/trailing
+// hyphen, no "--". FAIF skill file names are already slugs, but the exporter
+// normalizes anyway so one odd filename cannot produce an invalid skill.
+function slugify(name) {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 function main() {
   const skills = readSkills();
   console.log(`found ${skills.length} FAIF skills in ${ROOT}/skills/`);
@@ -172,9 +184,16 @@ function main() {
   let skipped = 0;
   const skippedNames = [];
   let filtered = 0;
+  let invalid = 0;
+  const invalidNames = [];
+  let duplicates = 0;
+  const duplicateNames = [];
+  let disambiguated = 0;
+  const disambiguatedNames = [];
   const byCat = {};
   const byTier = { core: 0, extended: 0 };
   const writtenNames = new Set();
+  const seenSlugs = new Set();
 
   for (const skill of skills) {
     const fm = parseFrontmatter(skill.content);
@@ -183,6 +202,31 @@ function main() {
       filtered++;
       continue;
     }
+
+    const slug = slugify(skill.name);
+    if (!slug || slug.length > 64) {
+      invalid++;
+      invalidNames.push(`${skill.cat}/${skill.name}`);
+      continue;
+    }
+
+    // The flat layout names a skill by the single folder holding SKILL.md, so
+    // two categories shipping the same file name would collide in Cline's UI.
+    // The first (sorted) category keeps the plain slug; later ones are
+    // disambiguated to <category>-<slug>, as in export-to-zcode.js.
+    let finalSlug = slug;
+    if (seenSlugs.has(finalSlug)) {
+      const alt = slugify(`${skill.cat}-${skill.name}`);
+      if (!alt || alt.length > 64 || seenSlugs.has(alt)) {
+        duplicates++;
+        duplicateNames.push(`${skill.cat}/${skill.name} (${slug})`);
+        continue;
+      }
+      disambiguated++;
+      disambiguatedNames.push(`${skill.cat}/${skill.name} → ${alt}`);
+      finalSlug = alt;
+    }
+    seenSlugs.add(finalSlug);
 
     const skillMd = buildSkillMd(skill);
     if (!skillMd) {
@@ -193,10 +237,10 @@ function main() {
 
     byCat[skill.cat] = (byCat[skill.cat] || 0) + 1;
     byTier[tier]++;
-    writtenNames.add(skill.name);
+    writtenNames.add(finalSlug);
 
     if (!flags.dryRun) {
-      const outDir = path.join(SKILLS_OUT, skill.name);
+      const outDir = path.join(SKILLS_OUT, finalSlug);
       fs.mkdirSync(outDir, { recursive: true });
       fs.writeFileSync(path.join(outDir, 'SKILL.md'), skillMd, 'utf8');
     }
@@ -224,6 +268,18 @@ function main() {
     if (skipped > 0) {
       console.log(`skipped ${skipped} skills (no description):`);
       skippedNames.forEach((n) => console.log(`  - ${n}`));
+    }
+    if (invalid > 0) {
+      console.log(`skipped ${invalid} skills (invalid name slug):`);
+      invalidNames.forEach((n) => console.log(`  - ${n}`));
+    }
+    if (duplicates > 0) {
+      console.log(`skipped ${duplicates} duplicate skill name(s):`);
+      duplicateNames.forEach((n) => console.log(`  - ${n}`));
+    }
+    if (disambiguated > 0) {
+      console.log(`disambiguated ${disambiguated} duplicate skill name(s) as <category>-<slug>:`);
+      disambiguatedNames.forEach((n) => console.log(`  - ${n}`));
     }
     if (filtered > 0) console.log(`filtered ${filtered} skills (tier: ${flags.tier})`);
   }

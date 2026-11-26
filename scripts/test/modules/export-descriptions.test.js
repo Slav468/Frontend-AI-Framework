@@ -80,8 +80,10 @@ const EXPORTERS = [
     args: () => ['--global', '--tier', 'all'],
     env: (tmp) => ({ CLINE_HOME: path.join(tmp, 'home') }),
     out: (tmp) => path.join(tmp, 'home', 'skills'),
-    oneFilePerSkill: false,
-    writesTags: false,
+    // The flat layout disambiguates duplicate names to <category>-<slug>,
+    // so every skill gets its own folder here too.
+    oneFilePerSkill: true,
+    writesTags: true,
   },
   {
     // export-skills.js keeps its own output format (claude/agents targets);
@@ -149,7 +151,9 @@ function checkWrittenTags(out, skills) {
   }
 }
 
-// Spot checks on the flat Cline layout.
+// Spot checks on the flat Cline layout. The first sorted category keeps the
+// plain slug, so react/design-tokens stays `design-tokens` and scss moves to
+// `scss-design-tokens`.
 function checkClineSpots(out) {
   assert.match(descriptionOf(path.join(out, 'structure', 'SKILL.md')), /grows: one H1 title/);
   const impeccable = path.join(out, 'impeccable', 'SKILL.md');
@@ -161,5 +165,16 @@ function checkClineSpots(out) {
     'detail',
     'quality',
     'perfectionism',
+  ]);
+  const designTokens = descriptionOf(path.join(out, 'design-tokens', 'SKILL.md'));
+  assert.match(designTokens, /Integrating design tokens with React/);
+  assert.deepStrictEqual(tagsOf(path.join(out, 'design-tokens', 'SKILL.md')), ['react', 'scss']);
+  assert.match(
+    descriptionOf(path.join(out, 'scss-design-tokens', 'SKILL.md')),
+    /Define and evolve the design token scale/,
+  );
+  assert.deepStrictEqual(tagsOf(path.join(out, 'scss-design-tokens', 'SKILL.md')), [
+    'scss',
+    'design-system',
   ]);
 }
