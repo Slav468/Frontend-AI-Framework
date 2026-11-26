@@ -81,6 +81,17 @@ const EXPORTERS = [
     env: (tmp) => ({ CLINE_HOME: path.join(tmp, 'home') }),
     out: (tmp) => path.join(tmp, 'home', 'skills'),
     oneFilePerSkill: false,
+    writesTags: false,
+  },
+  {
+    // export-skills.js keeps its own output format (claude/agents targets);
+    // cursor, cline and zcode are thin wrappers around the exporters above.
+    script: 'export-skills.js',
+    args: (tmp) => ['--target', 'claude', '--project', tmp, '--tier', 'all'],
+    env: () => ({}),
+    out: (tmp) => path.join(tmp, '.claude', 'skills'),
+    oneFilePerSkill: true,
+    writesTags: true,
   },
 ];
 
@@ -108,39 +119,38 @@ for (const exporter of EXPORTERS) {
         assert.doesNotMatch(description, /^[>|][+-]?$/, `${file}: not a block indicator`);
       }
 
-      if (exporter.script === 'export-to-cline.js') checkClineTags(out, skills);
+      if (exporter.writesTags) checkWrittenTags(out, skills);
+      if (exporter.script === 'export-to-cline.js') checkClineSpots(out);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
   });
 }
 
-// Cline writes `<category> + tags:` and lays skills out flat, so same-named
-// skills overwrite each other. The description tells which source won; its
-// tags must be that source's category plus its own `tags:` list — and never
-// an item of another key's list (`anti-patterns`, `globs`, `examples`).
-function checkClineTags(out, skills) {
-  const sources = {};
-  for (const skill of skills) (sources[skill.name] = sources[skill.name] || []).push(skill);
-
+// Descriptions are unique across the corpus, so each written SKILL.md maps to
+// exactly one source skill. A tags-writing exporter must output that skill's
+// category plus its own `tags:` list — never an item of another key's list
+// (`anti-patterns`, `globs`, `examples`).
+function checkWrittenTags(out, skills) {
+  assert.ok(
+    unique(skills.map((skill) => skill.fm.description)).length === skills.length,
+    'descriptions are unique across the corpus',
+  );
+  const byDescription = new Map(skills.map((skill) => [skill.fm.description, skill]));
   for (const file of listSkillFiles(out)) {
-    const name = path.basename(path.dirname(file));
     const description = descriptionOf(file);
-    const tags = tagsOf(file);
-    const winners = (sources[name] || []).filter((skill) => skill.fm.description === description);
-    assert.ok(winners.length > 0, `${file}: its description belongs to a skill named ${name}`);
-    assert.ok(
-      winners.some((skill) => {
-        const expected = unique([
-          skill.cat,
-          ...(Array.isArray(skill.fm.tags) ? skill.fm.tags : []),
-        ]);
-        return JSON.stringify(expected) === JSON.stringify(tags);
-      }),
-      `${file}: tags ${JSON.stringify(tags)} are the winning skill's category and tags`,
-    );
+    const skill = byDescription.get(description);
+    assert.ok(skill, `${file}: its description belongs to a source skill`);
+    const expected = unique([
+      skill.cat,
+      ...(Array.isArray(skill.fm.tags) ? skill.fm.tags : [skill.fm.tags].filter(Boolean)),
+    ]);
+    assert.deepStrictEqual(tagsOf(file), expected, `${file}: tags are the source skill's`);
   }
+}
 
+// Spot checks on the flat Cline layout.
+function checkClineSpots(out) {
   assert.match(descriptionOf(path.join(out, 'structure', 'SKILL.md')), /grows: one H1 title/);
   const impeccable = path.join(out, 'impeccable', 'SKILL.md');
   assert.match(descriptionOf(impeccable), /attention to detail: pixel-perfect/);
@@ -152,9 +162,4 @@ function checkClineTags(out, skills) {
     'quality',
     'perfectionism',
   ]);
-  // When scss/design-tokens is the one that won the `design-tokens` slot.
-  const designTokens = path.join(out, 'design-tokens', 'SKILL.md');
-  if (descriptionOf(designTokens).startsWith('Define and evolve the design token scale')) {
-    assert.deepStrictEqual(tagsOf(designTokens), ['scss', 'design-system']);
-  }
 }

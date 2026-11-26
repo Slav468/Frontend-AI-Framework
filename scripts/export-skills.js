@@ -22,12 +22,18 @@
 // Every written SKILL.md carries a FAIF marker comment so --prune removes only
 // skill dirs THIS exporter wrote and never a user's own skills.
 //
+// Descriptions are read through scripts/shared/frontmatter.js, so a
+// description on the following lines or as a block scalar is exported in full
+// (GAP-20261125-003).
+//
 // Zero-dependency, plain Node.js.
 'use strict';
 
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
+
+const { parseFrontmatter } = require('./shared/frontmatter');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -126,20 +132,6 @@ const FAIF_MARKER =
   flags.target +
   '-skills; edit the source skill in the framework, not this copy) -->';
 
-function parseFrontmatter(content) {
-  const normalized = content.replace(/\r\n/g, '\n');
-  if (!normalized.startsWith('---')) return {};
-  const end = normalized.indexOf('---', 3);
-  if (end === -1) return {};
-  const yaml = normalized.slice(4, end);
-  const obj = {};
-  for (const line of yaml.split('\n')) {
-    const m = line.match(/^([a-zA-Z_-]+):\s*(.*)$/);
-    if (m) obj[m[1].trim()] = m[2].trim();
-  }
-  return obj;
-}
-
 function extractTitle(content) {
   const m = content.match(/^#\s+(.+)$/m);
   return m ? m[1].trim() : 'Untitled';
@@ -155,19 +147,25 @@ function extractBody(content) {
 
 function buildSkillMd(skill) {
   const fm = parseFrontmatter(skill.content);
-  if (!fm.description) return null;
+  // No usable description: missing, blank, or not a scalar.
+  if (typeof fm.description !== 'string' || !fm.description) return null;
   if (fm.description.length > 1024) return null;
 
   const title = extractTitle(skill.content);
   const body = extractBody(skill.content);
+  // `tags:` is a list; a plain `tags: scss` line is one tag, not characters.
+  const tags = Array.isArray(fm.tags) ? fm.tags : fm.tags ? [fm.tags] : [];
   const allTags = [skill.cat];
-  for (const t of fm.tags || []) {
+  for (const t of tags) {
     if (t && !allTags.includes(t)) allTags.push(t);
   }
 
   let out = '---\n';
   out += `name: ${slugify(skill.name)}\n`;
-  out += `description: ${fm.description}\n`;
+  // JSON-encoded, as in export-to-zcode.js: a JSON string is a valid YAML
+  // double-quoted scalar, so a colon or quote in the text cannot break the
+  // frontmatter.
+  out += `description: ${JSON.stringify(fm.description)}\n`;
   out += 'tags:\n';
   for (const t of allTags) out += `  - ${t}\n`;
   out += '---\n\n';
