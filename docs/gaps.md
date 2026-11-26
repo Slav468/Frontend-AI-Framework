@@ -111,8 +111,19 @@ _(пусто — первые записи появятся после выпо�
 - **Missing**: `scripts/adapter-runtime.js`, строка 98: генерирует `node <runtime>/feedback-command.js export`, а файл устанавливается в `<runtime>/scripts/feedback-command.js`; соседние команды шаблона указаны с `/scripts/`
 - **Context**: Project-установка zcode (FAIF 1.9.0 @ 201f0a9). В созданном `AGENTS.md` команда `node .zcode/runtime/feedback-command.js export` падает с `MODULE_NOT_FOUND`: файл лежит в `.zcode/runtime/scripts/`. Там же (строки 82 и 84) `agent-executor.js` указан относительно каталога адаптера (`runtime/scripts/agent-executor.js`), а остальные команды — относительно корня проекта.
 - **Expected**: Шаблон указывает `.zcode/runtime/scripts/feedback-command.js`; все команды bootstrap даны от одной точки отсчёта — корня проекта.
-- **Status**: open
+- **Status**: resolved
 - **Reported**: 20261125
+- **Resolved**: `scripts/adapter-runtime.js` строит все три команды от того же
+  корня, что и остальные пять: `node ${frameworkRoot}/scripts/agent-executor.js`
+  (строки 82 и 84) и `node ${frameworkRoot}/scripts/feedback-command.js export`
+  (строка 98); для project-установки это `<runtimeRoot>/scripts/…`. Проверено
+  установкой zcode (full и lite) и cline (full) во временный проект: в
+  bootstrap 8 команд в full и 5 в lite, все ведут к существующему файлу;
+  `agent-executor.js` отвечает контрактом, `feedback-command.js list` даёт
+  код 0, прежний путь `<runtime>/feedback-command.js` — ошибку загрузчика.
+  Тест `scripts/test/modules/bootstrap-paths.test.js`: 7 адаптеров × 2 режима.
+  Не менялось: для глобальной установки команда остаётся
+  `node runtime/feedback-command.js export` — GAP-20261125-006.
 
 ## GAP-20261125-003 — Экспорт скиллов в claude/agents: export-skills.js не читает многострочное description
 
@@ -135,5 +146,13 @@ _(пусто — первые записи появятся после выпо�
 - **Missing**: `skills/<категория>/<имя>.md`: у 59 скиллов длинное `description:` разорвано на две строки, и вторая стоит без отступа. Для YAML это невалидная запись, построчные парсеры берут только первую строку. `scripts/fmcheck.js` такую запись не замечает
 - **Context**: Проверено 25.11.2026 (FAIF 1.9.0 @ 201f0a9): 59 скиллов, у каждого одно продолжение. Пример: `react/create-form` уходит в экспорт как «…form stack (react-hook-form + zod or». Из core-уровня 9: `architecture/analyze-project`, `architecture/architecture-review`, `architecture/create-feature`, `architecture/technical-debt`, `behavior/grill-me`, `optimization/performance-audit`, `performance/profiling`, `quality/consistency-review`, `testing/test-strategy` — они стоят в глобальном `~/.zcode/skills` с обрезанным описанием. Родственная закрытая запись: GAP-20261125-001
 - **Expected**: Продолжение склеено в одну строку в исходниках (валидный YAML); правило в `fmcheck.js` ловит строку вне ключа и отступа; корпусный тест сравнивает описание каждого скилла с эталоном.
+- **Status**: open
+- **Reported**: 20261125
+
+## GAP-20261125-006 — Глобальная установка: команда feedback-command.js в bootstrap остаётся без /scripts/
+
+- **Missing**: `scripts/adapter-runtime.js`, строка 98: при `frameworkRoot: "runtime"` (глобальная установка) шаблон даёт `node runtime/feedback-command.js export`, а установщик кладёт файл в `<home>/runtime/scripts/feedback-command.js`; соседние команды в том же шаблоне идут с `runtime/scripts/`
+- **Context**: Проверено по коду 25.11.2026 (FAIF 1.9.0 + правка GAP-20261125-002), не запуском: глобальную установку не выполняли. В project-установке путь исправлен — `GAP-20261125-002`; формулировку для глобальной установки сознательно не меняли, чтобы правка не выходила за рамки этой записи.
+- **Expected**: `Framework-level operations: node runtime/scripts/feedback-command.js export` — с тем же сегментом `scripts/`, что у остальных команд шаблона; покрыто тестом `scripts/test/modules/bootstrap-paths.test.js` для `frameworkRoot: "runtime"`.
 - **Status**: open
 - **Reported**: 20261125

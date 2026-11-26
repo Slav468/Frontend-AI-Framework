@@ -22,6 +22,16 @@
   cut after their first line — `GAP-20261125-005`. Guarded by
   `scripts/test/modules/frontmatter.test.js` and
   `scripts/test/modules/export-descriptions.test.js`.
+- `scripts/adapter-runtime.js` — every `node …js` command in the generated
+  bootstrap is written from the project root. The execution bridge was named
+  relative to the adapter directory (`runtime/scripts/agent-executor.js`) and
+  the feedback command missed its `scripts/` segment
+  (`<runtime>/feedback-command.js`), so both failed with `MODULE_NOT_FOUND` in
+  a project install while the five lifecycle commands next to them worked.
+  All eight now read `<runtimeRoot>/scripts/<name>`; a global install keeps
+  its wording (`GAP-20261125-006`). Guarded by
+  `scripts/test/modules/bootstrap-paths.test.js` for all seven adapters in
+  both modes.
 
 ## 1.9.0 (2026-11-19)
 
