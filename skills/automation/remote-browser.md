@@ -1,7 +1,6 @@
 ---
 name: Remote Browser
-description: Controls an isolated Browser Use Cloud browser from a sandboxed machine. Use when local Chrome is unavailable and an isolated browser is needed for
-automation, scraping, or testing.
+description: Controls an isolated Browser Use Cloud browser from a sandboxed machine. Use when local Chrome is unavailable and an isolated browser is needed for automation, scraping, or testing.
 tier: extended
 source: browser-use/browser-use
 license: unknown - verify

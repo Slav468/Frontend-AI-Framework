@@ -1,7 +1,6 @@
 ---
 name: Grill Me
-description: Asks precise questions and validates ideas for weak points. Useful before starting a project when you need to clarify goals, requirements, and risks. Helps
-surface unclear requirements, risks, and unnecessary assumptions before investing time and money.
+description: Asks precise questions and validates ideas for weak points. Useful before starting a project when you need to clarify goals, requirements, and risks. Helps surface unclear requirements, risks, and unnecessary assumptions before investing time and money.
 tier: core
 tags:
   - planning

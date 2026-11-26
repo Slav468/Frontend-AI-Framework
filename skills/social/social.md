@@ -1,7 +1,6 @@
 ---
 name: Social Content
-description: Create, schedule, and optimize social media content across platforms (LinkedIn, Twitter/X, Instagram, TikTok, Facebook), including short-form video,
-engagement strategies, and social listening.
+description: Create, schedule, and optimize social media content across platforms (LinkedIn, Twitter/X, Instagram, TikTok, Facebook), including short-form video, engagement strategies, and social listening.
 tier: extended
 tags:
   - social

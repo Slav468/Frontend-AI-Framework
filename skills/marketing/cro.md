@@ -1,7 +1,6 @@
 ---
 name: Conversion Rate Optimization (CRO)
-description: Systematically improve conversion rates through heuristic evaluation, friction mapping, hypothesis prioritization, and structured experimentation — without
-sacrificing SEO or accessibility.
+description: Systematically improve conversion rates through heuristic evaluation, friction mapping, hypothesis prioritization, and structured experimentation — without sacrificing SEO or accessibility.
 tier: extended
 tags:
   - marketing

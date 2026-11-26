@@ -35,6 +35,56 @@ test('fmcheck exits 1 and reports bad frontmatter', () => {
   assert.match(r.stdout, /bad fm: 1/);
 });
 
+test('fmcheck exits 1 on a description the shared parser cannot read', () => {
+  const tmp = makeTmp();
+  try {
+    fs.mkdirSync(path.join(tmp, 'skills'));
+    // A block scalar with no content, and a description that is a list.
+    fs.writeFileSync(
+      path.join(tmp, 'skills', 'empty-block.md'),
+      '---\nname: Empty Block\ndescription: >-\ntier: core\n---\n\n# Empty Block\n',
+    );
+    fs.writeFileSync(
+      path.join(tmp, 'skills', 'list.md'),
+      '---\nname: List\ndescription:\n  - not\n  - a scalar\n---\n\n# List\n',
+    );
+    // The multi-line forms the parser does read keep passing.
+    fs.writeFileSync(
+      path.join(tmp, 'skills', 'good.md'),
+      '---\nname: Good\ndescription:\n  Written on\n  the following lines.\n---\n\n# Good\n',
+    );
+    const r = run('fmcheck.js', [], { cwd: tmp });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stdout, /bad fm: 2/);
+    assert.match(r.stdout, /skills checked: 3/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('fmcheck exits 1 when a description continues at column 0', () => {
+  const tmp = makeTmp();
+  try {
+    fs.mkdirSync(path.join(tmp, 'skills'));
+    // The tail sits at column 0: invalid YAML — every per-line parser reads
+    // only the first line and the description silently loses its tail.
+    fs.writeFileSync(
+      path.join(tmp, 'skills', 'stray.md'),
+      '---\nname: Stray\ndescription: Build a form that never\nloses user input.\n---\n\n# Stray\n',
+    );
+    fs.writeFileSync(
+      path.join(tmp, 'skills', 'good.md'),
+      '---\nname: Good\ndescription: A single-line description.\n---\n\n# Good\n',
+    );
+    const r = run('fmcheck.js', [], { cwd: tmp });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stdout, /bad fm: 1/);
+    assert.match(r.stdout, /strayLine: true/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test('simcheck exits 1 on stub and duplicate content', () => {
   const tmp = makeTmp();
   fixtureScript(tmp, 'simcheck.js');

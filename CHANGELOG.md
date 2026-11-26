@@ -1,5 +1,58 @@
 # Changelog
 
+## 1.9.1 (unreleased)
+
+### Fixed
+
+- `scripts/shared/frontmatter.js` (new), `scripts/export-to-zcode.js`,
+  `scripts/export-to-cursor.js`, `scripts/export-to-cline.js`,
+  `scripts/fmcheck.js` — skill descriptions are read through one shared
+  parser. Each exporter had its own per-line regex that saw only the value
+  on the key's own line, so of 274 skills 9 were skipped as "no description"
+  (text on the following lines), 7 were exported with the description
+  `">-"`, and 11 were cut after their first line. All 274 are written now,
+  27 of them with a description that used to be lost or cut. Two fixes came
+  with it in the Cline export: the description is JSON-encoded like in the
+  other two (a colon in `ui/impeccable` produced invalid YAML), and `tags`
+  holds only the `tags:` list — it used to absorb the items of
+  `anti-patterns`, `globs` and `examples` for 76 skills. `fmcheck.js` reads
+  the description through the same parser, so a skill whose description the
+  parser cannot read fails validation before export. Still open: 59 skills
+  whose description continues at column 0 (invalid YAML in the source) stay
+  cut after their first line — `GAP-20261125-005`. Guarded by
+  `scripts/test/modules/frontmatter.test.js` and
+  `scripts/test/modules/export-descriptions.test.js`.
+- `scripts/export-skills.js` — the claude/agents targets read descriptions
+  through the shared parser and JSON-encode them: written 274 against 265,
+  no skill skipped. The old inline-`tags` handling iterated the value
+  character by character (a skill like `ui/impeccable` got 30 one-character
+  tags); `tags` is read as the list it is (`GAP-20261125-003`).
+- `scripts/export-to-cline.js` — duplicate skill names are disambiguated to
+  `<category>-<slug>`, as in the other two exporters. The flat layout used
+  to write every skill under its plain name, so 12 skills were overwritten
+  by same-named ones from other categories and never reached the disk
+  (255 SKILL.md for 265 written). 274 written, 274 on disk
+  (`GAP-20261125-004`).
+- `skills/` — 60 files (59 skills plus `skills/CONTRACT.md`) had a
+  description wrapped onto a second line at column 0: invalid YAML that
+  every parser read only to its first line, so exports carried
+  descriptions cut mid-sentence ("…(react-hook-form + zod or" for
+  `react/create-form`); nine are core tier and sat in global installs with
+  the cut text. The continuations are joined into the description line.
+  `fmcheck.js` now flags a frontmatter line that is neither a key, nor
+  indented, nor blank, and the corpus test guards the shape over all 275
+  files (`GAP-20261125-005`).
+- `scripts/adapter-runtime.js` — every `node …js` command in the generated
+  bootstrap is written from the project root. The execution bridge was named
+  relative to the adapter directory (`runtime/scripts/agent-executor.js`) and
+  the feedback command missed its `scripts/` segment
+  (`<runtime>/feedback-command.js`), so both failed with `MODULE_NOT_FOUND` in
+  a project install while the five lifecycle commands next to them worked.
+  All eight now read `<runtimeRoot>/scripts/<name>`. A global install names
+  the same shape the installer writes (`<home>/runtime/scripts/…`), verified
+  by a `ZCODE_HOME` redirect into a temp dir; both forms are guarded by
+  `scripts/test/modules/bootstrap-paths.test.js` for all seven adapters.
+
 ## 1.9.0 (2026-11-19)
 
 ### Added

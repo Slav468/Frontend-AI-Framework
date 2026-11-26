@@ -77,11 +77,13 @@ function common(agent, frameworkRoot, info, lite = false) {
     '',
     'Use the FAIF execution adapter as the stable machine-readable bridge. The host agent owns source-code edits; FAIF owns routing, impact/risk evidence, verification, judge evidence and state.',
     '',
+    // Every command is written the way the five above are: from the project
+    // root, into <runtimeRoot>/scripts/.
     lite
       ? 'This is a lite host: the optional execution bridge is not installed. The host agent performs source-code edits directly and the FAIF lifecycle is available through the runtime entrypoint.'
-      : 'Prepare: `node runtime/scripts/agent-executor.js --input=task.json`',
+      : `Prepare: \`node ${frameworkRoot}/scripts/agent-executor.js --input=task.json\``,
     '',
-    lite ? '' : 'Run: `node runtime/scripts/agent-executor.js --input=execution.json`',
+    lite ? '' : `Run: \`node ${frameworkRoot}/scripts/agent-executor.js --input=execution.json\``,
     '',
     lite
       ? ''
@@ -95,7 +97,7 @@ function common(agent, frameworkRoot, info, lite = false) {
     `Host runtime (authoritative for task execution): ${frameworkRoot}`,
     lite
       ? 'Framework-level operations: not installed in a lite host — the FAIF source locator below still describes where the framework lives, and runtime-level commands remain available.'
-      : `Framework-level operations: node ${frameworkRoot}/feedback-command.js export — the script resolves the framework itself, no path needed here`,
+      : `Framework-level operations: node ${frameworkRoot}/scripts/feedback-command.js export — the script resolves the framework itself, no path needed here`,
     'Locate the FAIF source: FAIF_ROOT env → FAIF_HOME env → .faif/config/framework-location.json (relative locator + package identity) → a FAIF checkout next to the project.',
     src.locator
       ? `Recorded locator: ${src.locator} (relative; verified at install time)`

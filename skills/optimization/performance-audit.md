@@ -1,7 +1,6 @@
 ---
 name: Performance Audit
-description: Audit performance measurement-first — profile, isolate the dominant bottleneck (bundle, network, render, images, fonts), fix it and prove the delta with
-numbers.
+description: Audit performance measurement-first — profile, isolate the dominant bottleneck (bundle, network, render, images, fonts), fix it and prove the delta with numbers.
 tier: core
 tags:
   - optimization

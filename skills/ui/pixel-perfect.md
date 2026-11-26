@@ -1,7 +1,6 @@
 ---
 name: Pixel Perfect
-description: Match a design mock precisely — measurements, tokens, alignment rhythm — while knowing the few places where the browser legitimately diverges from the
-picture.
+description: Match a design mock precisely — measurements, tokens, alignment rhythm — while knowing the few places where the browser legitimately diverges from the picture.
 tags:
   - ui
 tier: extended

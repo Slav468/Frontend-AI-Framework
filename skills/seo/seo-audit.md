@@ -1,7 +1,6 @@
 ---
 name: SEO Audit
-description: Audit a website or specific pages for organic search issues — crawlability, technical health, on-page optimization, content quality, and authority — then
-deliver a prioritized action plan with fixable recommendations.
+description: Audit a website or specific pages for organic search issues — crawlability, technical health, on-page optimization, content quality, and authority — then deliver a prioritized action plan with fixable recommendations.
 tier: extended
 tags:
   - seo

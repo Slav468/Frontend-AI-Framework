@@ -1,7 +1,6 @@
 ---
 name: Middleware
-description: Write Next.js middleware that runs at the edge for every matched request — auth redirects, header injection, A/B routing — scoped narrowly and failing open
-where safe.
+description: Write Next.js middleware that runs at the edge for every matched request — auth redirects, header injection, A/B routing — scoped narrowly and failing open where safe.
 tags:
   - nextjs
 tier: extended

@@ -1,7 +1,6 @@
 ---
 name: Modern CSS
-description: Modern CSS capabilities done right — OKLCH color, anchor positioning, Popover API, scroll-driven animations, color-mix, :has() — with progressive enhancement
-and fallbacks.
+description: Modern CSS capabilities done right — OKLCH color, anchor positioning, Popover API, scroll-driven animations, color-mix, :has() — with progressive enhancement and fallbacks.
 tags:
   - scss
   - css

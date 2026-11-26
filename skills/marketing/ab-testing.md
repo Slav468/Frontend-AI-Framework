@@ -1,7 +1,6 @@
 ---
 name: A/B Testing
-description: Design, execute, and interpret A/B (and multivariate) tests with correct sample sizes, statistical methodology, and guardrail analysis — then ship winning
-variants safely.
+description: Design, execute, and interpret A/B (and multivariate) tests with correct sample sizes, statistical methodology, and guardrail analysis — then ship winning variants safely.
 tier: extended
 tags:
   - marketing
