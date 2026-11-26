@@ -22,6 +22,26 @@
   cut after their first line — `GAP-20261125-005`. Guarded by
   `scripts/test/modules/frontmatter.test.js` and
   `scripts/test/modules/export-descriptions.test.js`.
+- `scripts/export-skills.js` — the claude/agents targets read descriptions
+  through the shared parser and JSON-encode them: written 274 against 265,
+  no skill skipped. The old inline-`tags` handling iterated the value
+  character by character (a skill like `ui/impeccable` got 30 one-character
+  tags); `tags` is read as the list it is (`GAP-20261125-003`).
+- `scripts/export-to-cline.js` — duplicate skill names are disambiguated to
+  `<category>-<slug>`, as in the other two exporters. The flat layout used
+  to write every skill under its plain name, so 12 skills were overwritten
+  by same-named ones from other categories and never reached the disk
+  (255 SKILL.md for 265 written). 274 written, 274 on disk
+  (`GAP-20261125-004`).
+- `skills/` — 60 files (59 skills plus `skills/CONTRACT.md`) had a
+  description wrapped onto a second line at column 0: invalid YAML that
+  every parser read only to its first line, so exports carried
+  descriptions cut mid-sentence ("…(react-hook-form + zod or" for
+  `react/create-form`); nine are core tier and sat in global installs with
+  the cut text. The continuations are joined into the description line.
+  `fmcheck.js` now flags a frontmatter line that is neither a key, nor
+  indented, nor blank, and the corpus test guards the shape over all 275
+  files (`GAP-20261125-005`).
 - `scripts/adapter-runtime.js` — every `node …js` command in the generated
   bootstrap is written from the project root. The execution bridge was named
   relative to the adapter directory (`runtime/scripts/agent-executor.js`) and

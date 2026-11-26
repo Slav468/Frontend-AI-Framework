@@ -136,24 +136,49 @@ _(пусто — первые записи появятся после выпо�
 - **Missing**: `scripts/export-skills.js`, `parseFrontmatter` (строка 129): тот же построчный разбор, что исправлен в GAP-20261125-001. У экспортёра свой формат вывода (tags строкой, description без кодирования), поэтому на общий парсер он не переведён в том же PR
 - **Context**: Проверено запуском 25.11.2026 (FAIF 1.9.0 @ 201f0a9, `--target claude --project <tmp> --tier all`): found 274, written 265, skipped 9, у 7 описание `>-`. Затронуты те же формы описания, что в GAP-20261125-001 и в GAP-20261125-005 (продолжение в колонке 0). Тот же построчный разбор (`^(\w+):\s*(.*)$` или `^description:\s*(.+)$`) остаётся в `scripts/route-task.js`, `scripts/skillify.js` и `scripts/cli.js` — тоже не переведены на общий парсер.
 - **Expected**: `export-skills.js` использует `scripts/shared/frontmatter.js`; `tags` в SKILL.md остаются корректными для списочной записи; описание кодируется так, чтобы двоеточие или кавычки в тексте не ломали YAML. Покрыт тем же корпусным тестом.
-- **Status**: open
+- **Status**: resolved
 - **Reported**: 20261125
+- **Resolved**: `scripts/export-skills.js` переведён на
+  `scripts/shared/frontmatter.js`, описание кодируется через
+  `JSON.stringify`. Claude-экспорт даёт written 274 (было 265); попутно
+  починены теги: старый парсер оставлял значение `tags: [a, b]` строкой, и
+  цикл по символам писал по односимвольному тегу (у `ui/impeccable` — 30
+  штук), теперь теги берутся списком. Покрытие — четвёртая строка таблицы в
+  `scripts/test/modules/export-descriptions.test.js`. Построчный разбор
+  остаётся в `scripts/route-task.js`, `scripts/skillify.js` и
+  `scripts/cli.js` — они не пишут SKILL.md и в эту запись не входят.
 
 ## GAP-20261125-004 — Cline-экспорт: одноимённые скиллы перезаписывают друг друга и не попадают на диск
 
 - **Missing**: `scripts/export-to-cline.js`: нет переименования дубликатов в `<category>-<slug>`, которое делают `export-to-zcode.js` и `export-to-cursor.js`; `SKILL.md` пишется в `skills/<slug>/`
 - **Context**: Проверено запуском 25.11.2026 (FAIF 1.9.0 @ 201f0a9, `CLINE_HOME=<tmp>`, `--global --tier all`): written 265, на диске 255 SKILL.md. Дублируются 12 имён: `automation/mcp-builder`, `context/find-skills`, `javascript/security`, `javascript/testing`, `planning/wayfinder`, `scss/design-tokens`, `scss/scss-review`, `seo/copywriting`, `typescript/security`, `typescript/testing`, `typescript/validation`, `ui/image-to-code`. После исправления описаний (GAP-20261125-001): written 274, на диске 262.
 - **Expected**: Cline-экспорт применяет то же переименование дубликатов, что zcode и cursor; на диске столько же `SKILL.md`, сколько записано.
-- **Status**: open
+- **Status**: resolved
 - **Reported**: 20261125
+- **Resolved**: `scripts/export-to-cline.js` применяет ту же схему, что zcode:
+  первая по алфавиту категория держит чистый слаг, остальные получают
+  `<category>-<slug>` (12 дублей: `scss/design-tokens → scss-design-tokens`
+  и т.д.); `--prune` считает финальные слаги. Верификация: written 274,
+  на диске 274; в тесте `export-descriptions.test.js` cline проверяется как
+  «один файл на скилл» с проверкой тегов каждого файла.
 
 ## GAP-20261125-005 — Описание скилла обрезается: продолжение description стоит в колонке 0 (59 скиллов)
 
 - **Missing**: `skills/<категория>/<имя>.md`: у 59 скиллов длинное `description:` разорвано на две строки, и вторая стоит без отступа. Для YAML это невалидная запись, построчные парсеры берут только первую строку. `scripts/fmcheck.js` такую запись не замечает
 - **Context**: Проверено 25.11.2026 (FAIF 1.9.0 @ 201f0a9): 59 скиллов, у каждого одно продолжение. Пример: `react/create-form` уходит в экспорт как «…form stack (react-hook-form + zod or». Из core-уровня 9: `architecture/analyze-project`, `architecture/architecture-review`, `architecture/create-feature`, `architecture/technical-debt`, `behavior/grill-me`, `optimization/performance-audit`, `performance/profiling`, `quality/consistency-review`, `testing/test-strategy` — они стоят в глобальном `~/.zcode/skills` с обрезанным описанием. Родственная закрытая запись: GAP-20261125-001
 - **Expected**: Продолжение склеено в одну строку в исходниках (валидный YAML); правило в `fmcheck.js` ловит строку вне ключа и отступа; корпусный тест сравнивает описание каждого скилла с эталоном.
-- **Status**: open
+- **Status**: resolved
 - **Reported**: 20261125
+- **Resolved**: Продолжение склеено в строку `description:` в 60 файлах — 59
+  скиллов и `skills/CONTRACT.md`, который валидатор тоже читает (запись в
+  Missing говорила про 59; CONTRACT.md нашёлся при правке). Правило в
+  `scripts/fmcheck.js`: строка frontmatter вне ключа и отступа — `bad fm`,
+  фикстурный тест в `failure-paths.test.js`. Ограждение в
+  `frontmatter.test.js`: корпусный тест ловит колонку-0 по всем 275 файлам и
+  держит эталонные значения (`react/create-form`, `api/caching`,
+  `scss/animations`, `markdown/docs`). Снятие кавычек в общем парсере
+  сведено к парным — иначе склеенные `…code."` и `…authors'` теряли
+  закрывающую кавычку.
 
 ## GAP-20261125-006 — Глобальная установка: команда feedback-command.js в bootstrap остаётся без /scripts/
 
