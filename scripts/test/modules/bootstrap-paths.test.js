@@ -29,3 +29,18 @@ for (const id of adapterRegistry.ADAPTER_IDS) {
     });
   }
 }
+
+// A global install passes frameworkRoot: 'runtime' and the installer puts the
+// scripts in <home>/runtime/scripts/ — the same shape the bootstrap must name.
+for (const id of adapterRegistry.ADAPTER_IDS) {
+  test(`bootstrap paths: ${id} (global) — commands resolve inside the home runtime`, () => {
+    const text = adapterRuntime.common(id, 'runtime', {}, false);
+    const paths = [...text.matchAll(COMMAND)].map((m) => m[1]);
+    assert.ok(paths.length >= 5);
+    for (const p of paths) {
+      assert.equal(p, `runtime/scripts/${path.posix.basename(p)}`);
+      assert.ok(fs.existsSync(path.join(SCRIPTS, path.posix.basename(p))), p);
+    }
+    assert.ok(paths.includes('runtime/scripts/feedback-command.js'));
+  });
+}

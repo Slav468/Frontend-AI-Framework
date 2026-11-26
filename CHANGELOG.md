@@ -28,10 +28,10 @@
   the feedback command missed its `scripts/` segment
   (`<runtime>/feedback-command.js`), so both failed with `MODULE_NOT_FOUND` in
   a project install while the five lifecycle commands next to them worked.
-  All eight now read `<runtimeRoot>/scripts/<name>`; a global install keeps
-  its wording (`GAP-20261125-006`). Guarded by
-  `scripts/test/modules/bootstrap-paths.test.js` for all seven adapters in
-  both modes.
+  All eight now read `<runtimeRoot>/scripts/<name>`. A global install names
+  the same shape the installer writes (`<home>/runtime/scripts/…`), verified
+  by a `ZCODE_HOME` redirect into a temp dir; both forms are guarded by
+  `scripts/test/modules/bootstrap-paths.test.js` for all seven adapters.
 
 ## 1.9.0 (2026-11-19)
 

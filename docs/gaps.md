@@ -122,8 +122,14 @@ _(пусто — первые записи появятся после выпо�
   `agent-executor.js` отвечает контрактом, `feedback-command.js list` даёт
   код 0, прежний путь `<runtime>/feedback-command.js` — ошибку загрузчика.
   Тест `scripts/test/modules/bootstrap-paths.test.js`: 7 адаптеров × 2 режима.
-  Не менялось: для глобальной установки команда остаётся
-  `node runtime/feedback-command.js export` — GAP-20261125-006.
+- **GAP-20261125-006, глобальная форма**: правка починила и её — строка 98
+  интерполирует `${frameworkRoot}/scripts/feedback-command.js`, при
+  `frameworkRoot: 'runtime'` (глобальная установка) получается
+  `runtime/scripts/feedback-command.js` — ровно туда, куда установщик кладёт
+  файл. Проверено глобальной установкой zcode с `ZCODE_HOME` во временный
+  каталог: команда в bootstrap с сегментом `scripts/`, файл на месте,
+  `feedback-command.js list` запускается от корня home. Тест расширен: форма
+  `frameworkRoot: 'runtime'` покрывается для всех семи адаптеров.
 
 ## GAP-20261125-003 — Экспорт скиллов в claude/agents: export-skills.js не читает многострочное description
 
@@ -154,5 +160,13 @@ _(пусто — первые записи появятся после выпо�
 - **Missing**: `scripts/adapter-runtime.js`, строка 98: при `frameworkRoot: "runtime"` (глобальная установка) шаблон даёт `node runtime/feedback-command.js export`, а установщик кладёт файл в `<home>/runtime/scripts/feedback-command.js`; соседние команды в том же шаблоне идут с `runtime/scripts/`
 - **Context**: Проверено по коду 25.11.2026 (FAIF 1.9.0 + правка GAP-20261125-002), не запуском: глобальную установку не выполняли. В project-установке путь исправлен — `GAP-20261125-002`; формулировку для глобальной установки сознательно не меняли, чтобы правка не выходила за рамки этой записи.
 - **Expected**: `Framework-level operations: node runtime/scripts/feedback-command.js export` — с тем же сегментом `scripts/`, что у остальных команд шаблона; покрыто тестом `scripts/test/modules/bootstrap-paths.test.js` для `frameworkRoot: "runtime"`.
-- **Status**: open
+- **Status**: resolved
 - **Reported**: 20261125
+- **Resolved**: Код менять не пришлось — правка GAP-20261125-002 починила и
+  эту форму: строка 98 интерполирует `${frameworkRoot}/scripts/`, при
+  `frameworkRoot: 'runtime'` bootstrap даёт
+  `node runtime/scripts/feedback-command.js export`. Проверено глобальной
+  установкой zcode с `ZCODE_HOME` во временный каталог: файл на месте,
+  `feedback-command.js list` запускается от корня home. В
+  `scripts/test/modules/bootstrap-paths.test.js` добавлена форма
+  `frameworkRoot: 'runtime'` — все семь адаптеров.
