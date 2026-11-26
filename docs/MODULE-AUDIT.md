@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 177    |
-| total lines                               | 31 346 |
+| total lines                               | 31 414 |
 | npm entry points                          | 92     |
 | libraries (used via `require`, no entry)  | 85     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1286,7 +1286,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 21770 lines
+### Core and validators — 97 modules, 21838 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1303,7 +1303,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `coverage.js`                  | 505   | entry   | validate                  |
 | `regression.js`                | 489   | entry   | validate                  |
 | `stylecheck.js`                | 388   | entry   | validate                  |
-| `export-to-cline.js`           | 241   | library | —                         |
+| `export-to-cline.js`           | 297   | library | —                         |
 | `export-to-cursor.js`          | 407   | library | —                         |
 | `dependency-guardrail.js`      | 286   | entry   | validate                  |
 | `adapter-registry.js`          | 312   | library | —                         |
@@ -1363,7 +1363,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `dependency-intel.js`          | 189   | entry   | dependencies:intel        |
 | `faif-cli.js`                  | 45    | entry   | faif                      |
 | `security-review-preflight.js` | 69    | entry   | security:review-preflight |
-| `fmcheck.js`                   | 49    | entry   | validate                  |
+| `fmcheck.js`                   | 61    | entry   | validate                  |
 | `layer-audit.js`               | 67    | entry   | layer:audit               |
 | `package-manager.js`           | 34    | library | —                         |
 | `verification-confidence.js`   | 90    | library | —                         |
