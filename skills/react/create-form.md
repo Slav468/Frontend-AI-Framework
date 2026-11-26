@@ -1,7 +1,6 @@
 ---
 name: Create Form
-description: Build a typed, validated React form with controlled submission states and accessible errors using the project's form stack (react-hook-form + zod or
-equivalent). Produces a form that is keyboard-accessible, announces errors and never loses user input.
+description: Build a typed, validated React form with controlled submission states and accessible errors using the project's form stack (react-hook-form + zod or equivalent). Produces a form that is keyboard-accessible, announces errors and never loses user input.
 tags:
   - react
   - forms

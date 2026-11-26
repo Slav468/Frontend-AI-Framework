@@ -89,6 +89,39 @@ test('frontmatter.js: only a whole line closes the block', () => {
   });
 });
 
+test('frontmatter.js: quotes inside a value survive', () => {
+  const fm = parseFrontmatter(
+    block('description: Follow the rule "do not rewrite."', 'tier: core'),
+  );
+  assert.equal(fm.description, 'Follow the rule "do not rewrite."');
+  const sq = parseFrontmatter(block("description: Keep the authors' styles.", 'tier: core'));
+  assert.equal(sq.description, "Keep the authors' styles.");
+});
+
+test('frontmatter.js: every skill frontmatter is well-formed YAML', () => {
+  // A line that is neither a key, nor indented, nor blank is a continuation
+  // written at column 0 — invalid YAML that every per-line parser cuts after
+  // the description's first line (GAP-20261125-005).
+  const check = (file, content) => {
+    const lines = content.replace(/\r\n/g, '\n').split('\n');
+    const end = lines.findIndex((l, i) => i > 0 && l === '---');
+    if (end === -1) return; // no frontmatter — nothing to keep well-formed
+    for (const line of lines.slice(1, end)) {
+      if (line === '' || /^\s/.test(line) || /^[\w-]+:/.test(line)) continue;
+      assert.fail(`${file}: column-0 line outside a key: ${JSON.stringify(line)}`);
+    }
+  };
+  check('CONTRACT.md', fs.readFileSync(path.join(SKILLS, 'CONTRACT.md'), 'utf8'));
+  for (const cat of fs.readdirSync(SKILLS).sort()) {
+    const catDir = path.join(SKILLS, cat);
+    if (!fs.statSync(catDir).isDirectory() || cat === 'CONTRACT') continue;
+    for (const file of fs.readdirSync(catDir).sort()) {
+      if (!file.endsWith('.md') || file === 'README.md') continue;
+      check(`${cat}/${file}`, fs.readFileSync(path.join(catDir, file), 'utf8'));
+    }
+  }
+});
+
 test('frontmatter.js: every skill carries a real description', () => {
   const descriptions = {};
   for (const cat of fs.readdirSync(SKILLS).sort()) {
@@ -123,5 +156,11 @@ test('frontmatter.js: every skill carries a real description', () => {
     descriptions['api/caching'],
     'Cache API responses with correct keys, TTLs, and invalidation so repeat views are ' +
       'instant without serving stale data.',
+  );
+  assert.equal(
+    descriptions['react/create-form'],
+    'Build a typed, validated React form with controlled submission states and accessible ' +
+      "errors using the project's form stack (react-hook-form + zod or equivalent). Produces " +
+      'a form that is keyboard-accessible, announces errors and never loses user input.',
   );
 });

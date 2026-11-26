@@ -1,7 +1,6 @@
 ---
 name: Figma To Code
-description: Convert Figma designs to code faithfully — tokens, layers, variants and responsive intent mapped to real components, with deviations reported instead of
-guessed.
+description: Convert Figma designs to code faithfully — tokens, layers, variants and responsive intent mapped to real components, with deviations reported instead of guessed.
 tags:
   - ui
 tier: extended

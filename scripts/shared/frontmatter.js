@@ -18,9 +18,14 @@ const LIST_ITEM = /^\s+-\s+(.*)$/;
 // `|`, `|-`, `|+`, `>`, `>-`, `>+` — alone on the key line.
 const BLOCK_INDICATOR = /^[>|][+-]?$/;
 
-// Removes one pair of surrounding quotes. Quote marks inside the text stay.
+// Removes a pair of surrounding quotes — same quote character on both ends.
+// A quote inside the text stays: `rule "do not rewrite."` keeps its closing
+// mark, which a blind trailing-strip would eat.
 function unquote(value) {
-  return value.trim().replace(/^['"]|['"]$/g, '');
+  const t = value.trim();
+  const q = t[0];
+  if ((q === '"' || q === "'") && t.endsWith(q)) return t.slice(1, -1);
+  return t;
 }
 
 // Splits a flow list — `[a, "b c"]` — on the commas outside quotes.

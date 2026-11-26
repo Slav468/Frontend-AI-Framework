@@ -1,7 +1,6 @@
 ---
 name: Implement
-description: Translate a design or specification into working code. Provides implementation guidance, component structure, and ensures code follows team conventions and
-best practices.
+description: Translate a design or specification into working code. Provides implementation guidance, component structure, and ensures code follows team conventions and best practices.
 tier: extended
 tags:
   - implementation

@@ -1,7 +1,6 @@
 ---
 name: Debug React
-description: Systematically debug React-specific failures — stale closures, effect loops, state mysteries, hydration mismatches — with the profiler/components tree, not
-guesswork.
+description: Systematically debug React-specific failures — stale closures, effect loops, state mysteries, hydration mismatches — with the profiler/components tree, not guesswork.
 tags:
   - react
   - debugging

@@ -1,7 +1,6 @@
 ---
 name: Lazy Dev Mode
-description: Lazy senior developer mode — the smallest change that fully solves the task, with a reply a busy human understands in one read. Use on any coding task
-(writing, fixing, refactoring, reviewing, choosing dependencies).
+description: Lazy senior developer mode — the smallest change that fully solves the task, with a reply a busy human understands in one read. Use on any coding task (writing, fixing, refactoring, reviewing, choosing dependencies).
 tier: extended
 tags:
   - ponytail

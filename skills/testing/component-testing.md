@@ -1,7 +1,6 @@
 ---
 name: Component Testing
-description: Test React components through user behavior with React Testing Library — queries by role/name, async interactions, and resisting testing-library
-anti-patterns.
+description: Test React components through user behavior with React Testing Library — queries by role/name, async interactions, and resisting testing-library anti-patterns.
 tags:
   - testing
   - react

@@ -1,7 +1,6 @@
 ---
 name: Theme System
-description: Design theming with CSS custom properties as the runtime contract and SCSS variables as build-time only — dark mode, density and brand switching without
-FOUC.
+description: Design theming with CSS custom properties as the runtime contract and SCSS variables as build-time only — dark mode, density and brand switching without FOUC.
 tags:
   - scss
 tier: extended

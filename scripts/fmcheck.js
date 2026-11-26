@@ -24,16 +24,28 @@ for (const f of files) {
   // is empty, a bare block indicator or a list fails here, not in the export.
   const description = fm && parseFrontmatter(t).description;
   const hasDesc = typeof description === 'string' && description.trim() !== '';
+  // A line that is neither a key, nor indented, nor blank is a continuation
+  // written at column 0: invalid YAML whose first line alone is what every
+  // parser reads, so the description silently loses its tail (GAP-20261125-005).
+  let strayLine = false;
+  if (fm) {
+    for (const line of fm[1].split('\n')) {
+      if (line === '' || /^\s/.test(line) || /^[\w-]+:/.test(line)) continue;
+      strayLine = true;
+      break;
+    }
+  }
   const tierM = fm && fm[1].match(/^tier:\s*(\S+)/m);
   const tier = tierM ? tierM[1] : 'extended';
   if (tier === 'core') core++;
   let tierOk = true;
   if (tierM && !VALID_TIERS.includes(tierM[1])) tierOk = false;
-  if (!hasName || !hasDesc || !tierOk) {
+  if (!hasName || !hasDesc || !tierOk || strayLine) {
     console.log('bad fm:', path.basename(f), {
       name: hasName,
       desc: hasDesc,
       tier: tierOk ? tier : tierM[1],
+      strayLine,
     });
     bad++;
   }

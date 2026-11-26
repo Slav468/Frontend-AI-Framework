@@ -1,7 +1,6 @@
 ---
 name: Design Generics
-description: Write generics that earn their complexity — inference first, constraints where structure is relied on, defaults where sensible — and no single-use type
-theater.
+description: Write generics that earn their complexity — inference first, constraints where structure is relied on, defaults where sensible — and no single-use type theater.
 tags:
   - typescript
 tier: extended

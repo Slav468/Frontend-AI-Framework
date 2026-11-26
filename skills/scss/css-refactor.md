@@ -1,7 +1,6 @@
 ---
 name: Css Refactor
-description: Restructure existing CSS without visual change — screenshot-based baseline, specificity reduction, token extraction, dead selector removal — one safe move at
-a time.
+description: Restructure existing CSS without visual change — screenshot-based baseline, specificity reduction, token extraction, dead selector removal — one safe move at a time.
 tags:
   - scss
 tier: extended

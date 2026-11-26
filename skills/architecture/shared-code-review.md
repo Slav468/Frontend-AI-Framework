@@ -1,7 +1,6 @@
 ---
 name: Shared Code Review
-description: Review shared/lib code for promotion-worthiness — used twice with one shape, no feature leakage, no premature abstractions — before it hardens into
-everyone's dependency.
+description: Review shared/lib code for promotion-worthiness — used twice with one shape, no feature leakage, no premature abstractions — before it hardens into everyone's dependency.
 tags:
   - architecture
 tier: extended

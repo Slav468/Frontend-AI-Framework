@@ -1,7 +1,6 @@
 ---
 name: Technical SEO
-description: Make pages crawlable, renderable, and understandable by search engines — metadata, structured data, sitemap/robots, canonicals, mobile-friendly, JavaScript
-SEO.
+description: Make pages crawlable, renderable, and understandable by search engines — metadata, structured data, sitemap/robots, canonicals, mobile-friendly, JavaScript SEO.
 tier: extended
 tags:
   - seo

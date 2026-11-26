@@ -1,7 +1,6 @@
 ---
 name: Copywriting
-description: Creates compelling marketing copy and text content for web pages, ads, emails, and campaigns. Focuses on persuasion, clarity, engagement, and conversion with
-target audiences. Incorporates SEO best practices, audience analysis, and brand voice consistency.
+description: Creates compelling marketing copy and text content for web pages, ads, emails, and campaigns. Focuses on persuasion, clarity, engagement, and conversion with target audiences. Incorporates SEO best practices, audience analysis, and brand voice consistency.
 tier: extended
 tags:
   - copywriting
