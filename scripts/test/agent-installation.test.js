@@ -118,7 +118,11 @@ test('reinstall preserves a locally edited layer file', () => {
   const again = install();
   assert.equal(again.status, 0, `${again.stdout}\n${again.stderr}`);
   assert.match(again.stdout, /content: kept \d+ locally modified file/);
-  assert.match(again.stdout, /code-quality.md/);
+  assert.match(again.stdout, /code-quality\.md/);
+  // One physical file must be reported ONCE: the installer used to count the
+  // same edit under two path spellings (.cline/rules/… and rules\…).
+  const mentions = (again.stdout.match(/code-quality\.md/g) || []).length;
+  assert.equal(mentions, 1, `the preserved file must be reported once: ${mentions}`);
   assert.match(fs.readFileSync(edited, 'utf8'), /LOCAL EDIT/);
 });
 
