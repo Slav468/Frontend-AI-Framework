@@ -102,16 +102,18 @@ test('invalid adapters fail validation deterministically, including shell polici
 });
 test('adapter identity and the supported agent are exposed by the built-in registry', () => {
   const registry = adapterRegistry.createRegistry();
+  // Cross-check the registry catalog against scripts/agent-config.json via
+  // agent-providers: adding an adapter to the config extends both without
+  // touching this test (set equality — the registry owns the order).
+  const providers = require(path.join(SCRIPTS, 'agent-providers.js'));
+  const sorted = (ids) => [...ids].sort();
   assert.deepEqual(
-    registry.list().map((entry) => entry.adapterId),
-    ['process-command', 'cline', 'copilot', 'codex', 'claude', 'gemini', 'cursor'],
+    sorted(registry.list().map((entry) => entry.adapterId)),
+    sorted(['process-command', ...providers.AGENT_IDS]),
   );
-  assert.equal(registry.resolve('cline').agentId, 'cline');
-  assert.equal(registry.resolve('copilot').agentId, 'copilot');
-  assert.equal(registry.resolve('codex').agentId, 'codex');
-  assert.equal(registry.resolve('claude').agentId, 'claude');
-  assert.equal(registry.resolve('gemini').agentId, 'gemini');
-  assert.equal(registry.resolve('cursor').agentId, 'cursor');
+  for (const agentId of providers.AGENT_IDS) {
+    assert.equal(registry.resolve(agentId).agentId, agentId);
+  }
   assert.equal(registry.resolve('process-command').agentId, '*');
   assert.equal(registry.get('missing'), null);
   assert.equal(clineAdapter.executionMode, 'handoff');

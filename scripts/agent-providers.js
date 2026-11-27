@@ -37,7 +37,7 @@ function buildAdapter(id, entry) {
     description: a.description || '',
     executionMode: a.executionMode || 'process',
     executionModes: a.executionModes || ['process'],
-    command: buildCommand(a.command || '', id),
+    command: buildCommandFunction(id),
     detection: {
       detectorId: detection.detectorId || `executable:${id}`,
       executableCandidates: override.candidates || detection.executableCandidates || [id],
@@ -68,30 +68,37 @@ function buildReadiness(id, entry) {
   });
 }
 
+// Per-adapter env fallbacks — THE single source for the command chain and for
+// every test/preflight that derives the adapter list. An adapter appears here
+// exactly when its command resolves through `FAIF_<ID>_COMMAND` and the shared
+// host command; adding one is all a new adapter needs for command resolution.
+const COMMAND_ENV_BY_ID = Object.freeze({
+  codex: 'FAIF_CODEX_COMMAND',
+  claude: 'FAIF_CLAUDE_COMMAND',
+  cursor: 'FAIF_CURSOR_AGENT_COMMAND',
+  gemini: 'FAIF_GEMINI_COMMAND',
+  copilot: 'FAIF_HOST_AGENT_COMMAND',
+  zcode: 'FAIF_ZCODE_COMMAND',
+});
+
 // `command` in JSON is stored as a string description because JSON cannot hold
-// functions. For adapters that need a custom command function, the entry
-// overrides are applied below after the generic build.
-function buildCommand(commandDesc, id) {
-  if (!commandDesc) return undefined;
-  // Per-adapter env fallbacks:
-  const envVarById = {
-    codex: 'FAIF_CODEX_COMMAND',
-    claude: 'FAIF_CLAUDE_COMMAND',
-    cursor: 'FAIF_CURSOR_AGENT_COMMAND',
-    gemini: 'FAIF_GEMINI_COMMAND',
-    copilot: 'FAIF_HOST_AGENT_COMMAND',
-    zcode: 'FAIF_ZCODE_COMMAND',
-  };
-  // Default: cline-style `input.command || null`
+// functions. The chain is synthesized generically from COMMAND_ENV_BY_ID, so a
+// config entry does not need a per-adapter command expression at all:
+//   input.command → FAIF_<ID>_COMMAND → FAIF_HOST_AGENT_COMMAND → null.
+// Cline is the exception (its contract is input-only by design).
+function buildCommandFunction(id) {
   if (id === 'cline') {
     return (input) => input.command || null;
   }
-  const envVar = envVarById[id];
-  if (envVar) {
-    return (input, deps) => input.command || (deps.env || process.env)[envVar] || null;
+  const envVar = COMMAND_ENV_BY_ID[id];
+  if (!envVar) {
+    return (input) => input.command || null;
   }
-  // Fallback for unknown adapters
-  return (input) => input.command || null;
+  return (input, deps) =>
+    input.command ||
+    (deps.env || process.env)[envVar] ||
+    (deps.env || process.env).FAIF_HOST_AGENT_COMMAND ||
+    null;
 }
 
 // Per-adapter detection overrides (candidates, loaderEnv)
@@ -122,7 +129,14 @@ for (const [id, entry] of Object.entries(config.adapters)) {
 
 // --------------------------------------------------------------- exports
 
+// The adapter catalog is the single source of truth: AGENT_IDS derives from
+// scripts/agent-config.json, so adding an adapter extends every registry,
+// the preflight probe and the derived tests without touching them.
+const AGENT_IDS = Object.freeze(Object.keys(adapters));
+
 module.exports = {
+  AGENT_IDS,
+  COMMAND_ENV_BY_ID,
   adapters,
   detectors,
   readinessProviders,

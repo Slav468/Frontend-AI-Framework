@@ -8,8 +8,16 @@
   "technologies": {
     "react": {
       "package": "react",
-      "supportedMajors": [18, 19],
-      "detection": { "sources": ["lockfile", "manifest"] },
+      "supportedMajors": [
+        18,
+        19
+      ],
+      "detection": {
+        "sources": [
+          "lockfile",
+          "manifest"
+        ]
+      },
       "ruleFamily": {
         "generic": "frontend/react",
         "byMajor": {
@@ -20,77 +28,168 @@
     },
     "next": {
       "package": "next",
-      "supportedMajors": [14, 15, 16],
-      "detection": { "sources": ["lockfile", "manifest"] },
-      "ruleFamily": { "generic": "frontend/nextjs" }
+      "supportedMajors": [
+        14,
+        15,
+        16
+      ],
+      "detection": {
+        "sources": [
+          "lockfile",
+          "manifest"
+        ]
+      },
+      "ruleFamily": {
+        "generic": "frontend/nextjs"
+      }
     },
     "typescript": {
       "package": "typescript",
-      "supportedMajors": [5, 6],
-      "detection": { "sources": ["lockfile", "manifest"] },
-      "ruleFamily": { "generic": "frontend/typescript" }
+      "supportedMajors": [
+        5,
+        6
+      ],
+      "detection": {
+        "sources": [
+          "lockfile",
+          "manifest"
+        ]
+      },
+      "ruleFamily": {
+        "generic": "frontend/typescript"
+      }
     },
     "vite": {
       "package": "vite",
-      "supportedMajors": [5, 6, 7, 8],
-      "detection": { "sources": ["lockfile", "manifest"] },
+      "supportedMajors": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "detection": {
+        "sources": [
+          "lockfile",
+          "manifest"
+        ]
+      },
       "ruleFamily": {}
     },
     "vitest": {
       "package": "vitest",
-      "supportedMajors": [4, 5],
-      "detection": { "sources": ["lockfile", "manifest"] },
+      "supportedMajors": [
+        4,
+        5
+      ],
+      "detection": {
+        "sources": [
+          "lockfile",
+          "manifest"
+        ]
+      },
       "ruleFamily": {}
     },
     "eslint": {
       "package": "eslint",
-      "supportedMajors": [9, 10],
-      "detection": { "sources": ["lockfile", "manifest"] },
+      "supportedMajors": [
+        9,
+        10
+      ],
+      "detection": {
+        "sources": [
+          "lockfile",
+          "manifest"
+        ]
+      },
       "ruleFamily": {}
     },
     "sass": {
       "package": "sass",
-      "supportedMajors": [1],
-      "detection": { "sources": ["lockfile", "manifest"] },
+      "supportedMajors": [
+        1
+      ],
+      "detection": {
+        "sources": [
+          "lockfile",
+          "manifest"
+        ]
+      },
       "ruleFamily": {}
     },
     "@tanstack/react-query": {
       "package": "@tanstack/react-query",
-      "supportedMajors": [5],
-      "detection": { "sources": ["lockfile", "manifest"] },
+      "supportedMajors": [
+        5
+      ],
+      "detection": {
+        "sources": [
+          "lockfile",
+          "manifest"
+        ]
+      },
       "ruleFamily": {}
     },
     "zustand": {
       "package": "zustand",
-      "supportedMajors": [5],
-      "detection": { "sources": ["lockfile", "manifest"] },
+      "supportedMajors": [
+        5
+      ],
+      "detection": {
+        "sources": [
+          "lockfile",
+          "manifest"
+        ]
+      },
       "ruleFamily": {}
     },
     "gsap": {
       "package": "gsap",
-      "supportedMajors": [3],
-      "detection": { "sources": ["lockfile", "manifest"] },
-      "ruleFamily": { "generic": "frontend/gsap" }
+      "supportedMajors": [
+        3
+      ],
+      "detection": {
+        "sources": [
+          "lockfile",
+          "manifest"
+        ]
+      },
+      "ruleFamily": {}
     },
     "jquery": {
       "package": "jquery",
-      "supportedMajors": [3],
-      "detection": { "sources": ["lockfile", "manifest"] },
-      "ruleFamily": { "generic": "frontend/jquery" }
+      "supportedMajors": [
+        3
+      ],
+      "detection": {
+        "sources": [
+          "lockfile",
+          "manifest"
+        ]
+      },
+      "ruleFamily": {}
     }
   },
   "compatGroups": [
     {
       "id": "react-next",
-      "members": ["react", "next"],
+      "members": [
+        "react",
+        "next"
+      ],
       "rules": [
         {
-          "when": { "reactMajor": 19, "nextMajorMin": 15 },
+          "when": {
+            "reactMajor": 19,
+            "nextMajorMin": 15
+          },
           "status": "compatible-signal",
           "reason": "React 19 with Next.js 15+"
         },
         {
-          "when": { "reactMajor": 19, "nextMajorMax": 14 },
+          "when": {
+            "reactMajor": 19,
+            "nextMajorMax": 14
+          },
           "status": "review",
           "reason": "React 19 with an older Next.js major requires compatibility review"
         }
@@ -101,7 +200,9 @@
     {
       "id": "typescript-7-typescript-eslint",
       "technology": "typescript",
-      "blockedMajors": [7],
+      "blockedMajors": [
+        7
+      ],
       "conflictsWith": "typescript-eslint (peer range excludes the next major)",
       "status": "blocked",
       "evidence": "docs/feedback/inbox/GAP-20260927-005",

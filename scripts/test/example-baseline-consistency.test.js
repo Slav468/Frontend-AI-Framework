@@ -29,7 +29,9 @@ const plan = require(path.join(ROOT, 'scripts', 'runtime-payload.js')).plan(ROOT
 const markdownFiles = [];
 (function walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === 'node_modules') continue;
+    // Archives are records of what used to be true: a historical claim about
+    // the payload shape is not a claim about the CURRENT planner output.
+    if (entry.name === 'node_modules' || entry.name === 'archive') continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(full);
     else if (entry.name.endsWith('.md')) markdownFiles.push(full);
