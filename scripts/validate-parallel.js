@@ -102,8 +102,15 @@ function runValidator(v) {
   });
 }
 
-// Cache key: SHA-256 of the contents of every validator script. If unchanged,
-// skip validators. Only tracked files are hashed.
+// Cache key: SHA-256 of the validator scripts themselves PLUS the content
+// mirrors the validators scan. MANIFEST.json's layer hashes cover every
+// counted content layer (docs, skills, rules, …) and change whenever any of
+// them does; package.json covers version/dependency claims. The old
+// script-only key reported "cached pass" while documents had drifted —
+// EVAL runs trusted that false green until the full pre-commit gate said
+// otherwise.
+const CONTENT_KEY_FILES = ['MANIFEST.json', 'package.json'];
+
 function computeCacheKey() {
   const h = crypto.createHash('sha256');
   const scripts = [...VALIDATORS, ...SEQUENTIAL].map((v) => v.script).sort();
@@ -112,6 +119,12 @@ function computeCacheKey() {
     try {
       h.update(script);
       h.update(fs.readFileSync(p));
+    } catch {}
+  }
+  for (const name of CONTENT_KEY_FILES) {
+    try {
+      h.update(name);
+      h.update(fs.readFileSync(resolve(root, name)));
     } catch {}
   }
   return h.digest('hex');
@@ -138,62 +151,68 @@ function saveCache(cacheKey, results) {
 const isCheck = process.argv.includes('--check');
 const useCache = process.argv.includes('--cache');
 
-console.log(
-  `⚡ Release-gate validation (${VALIDATORS.length} phase-1 + ${SEQUENTIAL.length} phase-2)\n`,
-);
+// The CLI body runs only as a script: tests require this module to probe
+// computeCacheKey directly and must not trigger a full gate run.
+function main() {
+  console.log(
+    `⚡ Release-gate validation (${VALIDATORS.length} phase-1 + ${SEQUENTIAL.length} phase-2)\n`,
+  );
 
-(async () => {
-  // Try cache first
-  if (useCache) {
-    const cache = loadCache();
-    const cacheKey = computeCacheKey();
-    if (cache && cache.cacheKey === cacheKey && cache.results) {
-      console.log('⚡ Cache hit — skipping validators (files unchanged since last run)\n');
-      const allPassed = cache.results.every(Boolean);
-      const failed = cache.results.filter((r) => !r).length;
-      console.log(`\n── Summary: ${cache.results.length} validators, ${failed} failed ──`);
-      if (allPassed) {
-        console.log('✅ All validators passed (cached).');
-      } else {
-        console.log(`❌ ${failed} validator(s) failed (cached).`);
+  return (async () => {
+    // Try cache first
+    if (useCache) {
+      const cache = loadCache();
+      const cacheKey = computeCacheKey();
+      if (cache && cache.cacheKey === cacheKey && cache.results) {
+        console.log('⚡ Cache hit — skipping validators (files unchanged since last run)\n');
+        const allPassed = cache.results.every(Boolean);
+        const failed = cache.results.filter((r) => !r).length;
+        console.log(`\n── Summary: ${cache.results.length} validators, ${failed} failed ──`);
+        if (allPassed) {
+          console.log('✅ All validators passed (cached).');
+        } else {
+          console.log(`❌ ${failed} validator(s) failed (cached).`);
+        }
+        if (isCheck) process.exit(allPassed ? 0 : 1);
+        return;
       }
-      if (isCheck) process.exit(allPassed ? 0 : 1);
-      return;
+      console.log('⚡ Cache miss — running validators\n');
     }
-    console.log('⚡ Cache miss — running validators\n');
-  }
 
-  // -- Phase 1: independent validators (run in parallel) --
-  console.log('-- Phase 1: independent validators --');
-  const parallelResults = await Promise.all(VALIDATORS.map((v) => runValidator(v)));
-  const parallelPassed = parallelResults.every(Boolean);
+    // -- Phase 1: independent validators (run in parallel) --
+    console.log('-- Phase 1: independent validators --');
+    const parallelResults = await Promise.all(VALIDATORS.map((v) => runValidator(v)));
+    const parallelPassed = parallelResults.every(Boolean);
 
-  // -- Phase 2: reference + inventory validators (must run sequentially) --
-  console.log('\n-- Phase 2: reference + inventory validators --');
-  const sequentialResults = [];
-  for (const v of SEQUENTIAL) {
-    sequentialResults.push(await runValidator(v));
-  }
-  const sequentialPassed = sequentialResults.every(Boolean);
+    // -- Phase 2: reference + inventory validators (must run sequentially) --
+    console.log('\n-- Phase 2: reference + inventory validators --');
+    const sequentialResults = [];
+    for (const v of SEQUENTIAL) {
+      sequentialResults.push(await runValidator(v));
+    }
+    const sequentialPassed = sequentialResults.every(Boolean);
 
-  // ── Summary ──────────────────────────────────────────────────────────────
-  const allPassed = parallelPassed && sequentialPassed;
-  const total = VALIDATORS.length + SEQUENTIAL.length;
-  const failed =
-    parallelResults.filter((r) => !r).length + sequentialResults.filter((r) => !r).length;
+    // ── Summary ──────────────────────────────────────────────────────────────
+    const allPassed = parallelPassed && sequentialPassed;
+    const total = VALIDATORS.length + SEQUENTIAL.length;
+    const failed =
+      parallelResults.filter((r) => !r).length + sequentialResults.filter((r) => !r).length;
 
-  console.log(`\n── Summary: ${total} validators, ${failed} failed ──`);
-  if (allPassed) {
-    console.log('✅ All validators passed.');
-  } else {
-    console.log(`❌ ${failed} validator(s) failed.`);
-  }
+    console.log(`\n── Summary: ${total} validators, ${failed} failed ──`);
+    if (allPassed) {
+      console.log('✅ All validators passed.');
+    } else {
+      console.log(`❌ ${failed} validator(s) failed.`);
+    }
 
-  if (useCache && allPassed) {
-    saveCache(computeCacheKey(), [...parallelResults, ...sequentialResults]);
-  }
+    if (useCache && allPassed) {
+      saveCache(computeCacheKey(), [...parallelResults, ...sequentialResults]);
+    }
 
-  if (isCheck) process.exit(allPassed ? 0 : 1);
-})();
+    if (isCheck) process.exit(allPassed ? 0 : 1);
+  })();
+}
 
-module.exports = { VALIDATORS };
+if (require.main === module) main();
+
+module.exports = { VALIDATORS, computeCacheKey };
