@@ -110,8 +110,11 @@ git config core.hooksPath .githooks
 chmod +x .githooks/pre-commit   # macOS/Linux only
 ```
 
-Every commit then runs the release gate (`npm run validate:fast`) and prints the
-rules in play for the changed files. A failing gate blocks the commit.
+Every commit then runs the full uncached release gate (`validate-parallel.js
+--check` — the same validator set as `npm run validate`, no cache) and prints
+the rules in play for the changed files. A failing gate blocks the commit.
+`npm run validate:fast` is the same gate with a content-hashed cache for
+local iteration.
 
 Beyond the local gates, CI additionally enforces `npm run evals:ci` (every
 eval result must carry usable provenance — agent + commit — be fresher than
