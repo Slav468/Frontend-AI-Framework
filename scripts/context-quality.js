@@ -135,6 +135,37 @@ function optimize(include, metrics, config = DEFAULTS) {
   for (const [type, refs] of Object.entries(include || {}))
     out[type] = Array.isArray(refs) ? [...refs] : refs;
   const actions = [];
+  // Over the SOFT budget: deterministic trim before advice. EVAL-17
+  // (GAP-20261127-001) measured 19228 > preferred 18000 retained untouched
+  // with taskTermCoverage 0 — within-hard is not a licence to ship an
+  // over-soft include. Layers are trimmed least-load-bearing first
+  // (skills beyond the preserved core, then standards, then rules);
+  // personas and policies are behavioral guarantees and are never trimmed.
+  const size = metrics?.size || {};
+  const soft = Number(size.preferredTokens || 0);
+  const estimated = Number(size.estimatedTokens || 0);
+  const selectedItems = Number(size.selectedItems || 0);
+  if (soft > 0 && estimated > soft && selectedItems > 0) {
+    const perItem = estimated / selectedItems;
+    let toRemove = Math.ceil((estimated - soft) / perItem);
+    const removedFrom = {};
+    for (const type of ['skills', 'standards', 'rules']) {
+      if (toRemove <= 0) break;
+      const refs = out[type];
+      if (!Array.isArray(refs)) continue;
+      const keepCount = type === 'skills' ? Math.min(4, refs.length) : 0;
+      const removable = refs.length - keepCount;
+      if (removable <= 0) continue;
+      const cut = Math.min(removable, toRemove);
+      refs.length = refs.length - cut;
+      toRemove -= cut;
+      removedFrom[type] = cut;
+    }
+    const removed = Object.values(removedFrom).reduce((n, x) => n + x, 0);
+    if (removed > 0) {
+      actions.push({ id: 'trim-to-soft-budget', removed, removedFrom });
+    }
+  }
   const util = Number(metrics?.size?.utilization || 0);
   if (util > 1) {
     if (Array.isArray(out.skills)) {

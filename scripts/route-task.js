@@ -164,8 +164,44 @@ function wordMatch(haystack, needle) {
   );
   return re.test(haystack);
 }
+// Negation-aware matching: a keyword inside a NEGATED phrase is not a task
+// signal. «Не меняй конфигурацию, документацию, зависимости …» is an
+// instruction NOT to touch documentation — routing a React-component task to
+// the `context` trigger because the negated enumeration mentions
+// «документацию» is the defect EVAL-17 measured (GAP-20261127-001).
+//
+// Scope rules (deterministic, no NLP):
+// - a negation cue opens a negated span;
+// - the span runs to the end of the sentence, ended early by a contrast
+//   marker or a positive imperative — «…не хочу переписывать тесты, добавь
+//   компонент» keeps «компонент» matchable, because the imperative starts a
+//   new instruction the cue does not govern.
+const NEGATION_CUE = /(?:^|[.;!?,\s])(не|нельзя|без|кроме|избегай|избегайте|запрещено|нет)\s/i;
+const SPAN_END =
+  /(?:^|[.;!?,\s])(но|однако|зато|вместо|добавь|добавьте|создай|создайте|сделай|напиши|напишите|реализуй|реализуйте|исправь|исправьте|обнови|обновите|перепиши|перенеси|удали|замени|отрефактори)\s/i;
+
+function nonNegatedTask(lower) {
+  let out = '';
+  for (const sentence of lower.split(/(?<=[.!?])\s*/)) {
+    const cue = sentence.match(NEGATION_CUE);
+    if (!cue) {
+      out += sentence + ' ';
+      continue;
+    }
+    const cueStart = cue.index + cue[1].length;
+    const rest = sentence.slice(cueStart);
+    const imperative = rest.match(SPAN_END);
+    const spanEnd = imperative
+      ? cueStart + imperative.index + imperative[1].length
+      : sentence.length;
+    out +=
+      sentence.slice(0, cueStart) + ' '.repeat(spanEnd - cueStart) + sentence.slice(spanEnd) + ' ';
+  }
+  return out;
+}
+
 function scoreTrigger(trigger, task, filePaths) {
-  const lower = task.toLowerCase();
+  const lower = nonNegatedTask(task.toLowerCase());
   let score = CONFIG.triggerPriority[trigger.name] || 0;
   const reasons = [];
   let pathHits = 0;
