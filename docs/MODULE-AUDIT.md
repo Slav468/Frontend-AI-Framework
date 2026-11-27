@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 177    |
-| total lines                               | 31 414 |
+| total lines                               | 31 481 |
 | npm entry points                          | 92     |
 | libraries (used via `require`, no entry)  | 85     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1236,13 +1236,13 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Context — engine, metrics, feedback hints — 4 modules, 851 lines
+### Context — engine, metrics, feedback hints — 4 modules, 882 lines
 
 | module                | lines | role    | npm entry       |
 | --------------------- | ----- | ------- | --------------- |
 | `context-metrics.js`  | 244   | entry   | context:metrics |
 | `context-engine.js`   | 362   | entry   | context:detect  |
-| `context-quality.js`  | 182   | library | —               |
+| `context-quality.js`  | 213   | library | —               |
 | `context-feedback.js` | 63    | library | —               |
 
 <!-- purpose:start -->
@@ -1286,12 +1286,12 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 21838 lines
+### Core and validators — 97 modules, 21874 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
 | `install-agent.js`             | 894   | entry   | install:agent             |
-| `route-task.js`                | 779   | entry   | route-task                |
+| `route-task.js`                | 815   | entry   | route-task                |
 | `runtime.js`                   | 1464  | entry   | runtime                   |
 | `detect-context.js`            | 451   | library | —                         |
 | `scenarioify-data.js`          | 337   | library | —                         |
