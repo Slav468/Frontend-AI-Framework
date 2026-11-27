@@ -269,89 +269,96 @@ function printInventory() {
   }
 }
 
-const isCountOnly = process.argv.includes('--count-only');
-const isCheck = process.argv.includes('--check');
+// The CLI body runs only as a script. Requiring this module as a library
+// (count.test.js does) must stay side-effect free — the body used to write
+// MANIFEST.json/README on load, silently dirtying the worktree mid-test.
+function main() {
+  const isCountOnly = process.argv.includes('--count-only');
+  const isCheck = process.argv.includes('--check');
 
-if (isCheck) {
-  // CI guard: README and MANIFEST must match disk, and MANIFEST version must
-  // match package.json. No writes.
-  let drift = [];
-  const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
-  const v = pkgVersion();
-  if (v !== null && manifest.version !== v) {
-    drift.push(`MANIFEST version: ${manifest.version} != ${v} in package.json`);
-  }
-  for (const layer of LAYERS) {
-    if (manifest.content[layer] !== content[layer]) {
-      drift.push(`MANIFEST ${layer}: ${manifest.content[layer]} != ${content[layer]} on disk`);
+  if (isCheck) {
+    // CI guard: README and MANIFEST must match disk, and MANIFEST version must
+    // match package.json. No writes.
+    let drift = [];
+    const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
+    const v = pkgVersion();
+    if (v !== null && manifest.version !== v) {
+      drift.push(`MANIFEST version: ${manifest.version} != ${v} in package.json`);
     }
-    if (manifest.layer_versions?.[layer] !== layerVersions[layer]) {
-      drift.push(`MANIFEST layer_versions.${layer} drifted (hash mismatch)`);
-    }
-  }
-  const readme = fs.readFileSync(README, 'utf8');
-  const rows = readmeRows(readme);
-  for (const layer of LAYERS) {
-    const row = rows.get(layer);
-    if (!row) drift.push(`README missing inventory row for ${layer}/`);
-    else if (row.count !== content[layer]) {
-      drift.push(`README ${layer}: ${row.count} != ${content[layer]} on disk`);
-    }
-  }
-  // USAGE.md (RU) and USAGE.en.md (EN) layer-inventory tables must track the
-  // same counts as README/MANIFEST. Each USAGE file is optional: skip files
-  // absent from the repo root instead of throwing (keeps fixture checks clean).
-  for (const usageFile of USAGE_FILES) {
-    if (!fs.existsSync(usageFile)) continue;
-    const label = path.basename(usageFile);
-    const usage = fs.readFileSync(usageFile, 'utf8');
-    const urows = usageRows(usage);
     for (const layer of LAYERS) {
-      const row = urows.get(layer);
-      if (!row) drift.push(`${label} missing inventory row for \`${layer}/\``);
+      if (manifest.content[layer] !== content[layer]) {
+        drift.push(`MANIFEST ${layer}: ${manifest.content[layer]} != ${content[layer]} on disk`);
+      }
+      if (manifest.layer_versions?.[layer] !== layerVersions[layer]) {
+        drift.push(`MANIFEST layer_versions.${layer} drifted (hash mismatch)`);
+      }
+    }
+    const readme = fs.readFileSync(README, 'utf8');
+    const rows = readmeRows(readme);
+    for (const layer of LAYERS) {
+      const row = rows.get(layer);
+      if (!row) drift.push(`README missing inventory row for ${layer}/`);
       else if (row.count !== content[layer]) {
-        drift.push(`${label} \`${layer}/\`: ${row.count} != ${content[layer]} on disk`);
+        drift.push(`README ${layer}: ${row.count} != ${content[layer]} on disk`);
+      }
+    }
+    // USAGE.md (RU) and USAGE.en.md (EN) layer-inventory tables must track the
+    // same counts as README/MANIFEST. Each USAGE file is optional: skip files
+    // absent from the repo root instead of throwing (keeps fixture checks clean).
+    for (const usageFile of USAGE_FILES) {
+      if (!fs.existsSync(usageFile)) continue;
+      const label = path.basename(usageFile);
+      const usage = fs.readFileSync(usageFile, 'utf8');
+      const urows = usageRows(usage);
+      for (const layer of LAYERS) {
+        const row = urows.get(layer);
+        if (!row) drift.push(`${label} missing inventory row for \`${layer}/\``);
+        else if (row.count !== content[layer]) {
+          drift.push(`${label} \`${layer}/\`: ${row.count} != ${content[layer]} on disk`);
+        }
+      }
+    }
+    if (drift.length) {
+      console.error('README/MANIFEST/USAGE drift detected:\n- ' + drift.join('\n- '));
+      console.error('Run `npm run manifest` to resync.');
+      process.exit(1);
+    }
+    console.log('count check: README, MANIFEST, USAGE.md and USAGE.en.md in sync with disk.');
+    process.exit(0);
+  }
+
+  if (!isCountOnly) {
+    writeManifest();
+  }
+
+  if (!isCountOnly) {
+    const readme = fs.readFileSync(README, 'utf8');
+    const synced = syncReadme(readme, content);
+    if (synced !== readme) {
+      fs.writeFileSync(README, synced);
+      console.log('README: layer-inventory counts synced.');
+    } else {
+      console.log('README: layer-inventory already in sync.');
+    }
+
+    for (const usageFile of USAGE_FILES) {
+      if (!fs.existsSync(usageFile)) continue;
+      const label = path.basename(usageFile);
+      const usageText = fs.readFileSync(usageFile, 'utf8');
+      const usynced = syncUsage(usageText, content);
+      if (usynced !== usageText) {
+        fs.writeFileSync(usageFile, usynced);
+        console.log(`${label}: layer-inventory counts synced.`);
+      } else {
+        console.log(`${label}: layer-inventory already in sync.`);
       }
     }
   }
-  if (drift.length) {
-    console.error('README/MANIFEST/USAGE drift detected:\n- ' + drift.join('\n- '));
-    console.error('Run `npm run manifest` to resync.');
-    process.exit(1);
-  }
-  console.log('count check: README, MANIFEST, USAGE.md and USAGE.en.md in sync with disk.');
-  process.exit(0);
+
+  printInventory();
 }
 
-if (!isCountOnly) {
-  writeManifest();
-}
-
-if (!isCountOnly) {
-  const readme = fs.readFileSync(README, 'utf8');
-  const synced = syncReadme(readme, content);
-  if (synced !== readme) {
-    fs.writeFileSync(README, synced);
-    console.log('README: layer-inventory counts synced.');
-  } else {
-    console.log('README: layer-inventory already in sync.');
-  }
-
-  for (const usageFile of USAGE_FILES) {
-    if (!fs.existsSync(usageFile)) continue;
-    const label = path.basename(usageFile);
-    const usageText = fs.readFileSync(usageFile, 'utf8');
-    const usynced = syncUsage(usageText, content);
-    if (usynced !== usageText) {
-      fs.writeFileSync(usageFile, usynced);
-      console.log(`${label}: layer-inventory counts synced.`);
-    } else {
-      console.log(`${label}: layer-inventory already in sync.`);
-    }
-  }
-}
-
-if (require.main === module) printInventory();
+if (require.main === module) main();
 
 // --------------------------------------------------------------- module exports
 // Exposed for programmatic consumers and TypeScript typings (count.d.ts).

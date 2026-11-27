@@ -150,7 +150,7 @@ if (require.main === module) {
   const projectRoot = path.resolve(process.argv[3] || process.cwd());
   if (!agent) {
     console.error(
-      'usage: node scripts/adapter-runtime.js <cline|cursor|codex|claude|gemini|copilot> [project] [--global]',
+      'usage: node scripts/adapter-runtime.js <cline|cursor|codex|claude|gemini|copilot|zcode> [project] [--global]',
     );
     process.exit(1);
   }
