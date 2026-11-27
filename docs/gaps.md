@@ -195,3 +195,11 @@ _(пусто — первые записи появятся после выпо�
   `feedback-command.js list` запускается от корня home. В
   `scripts/test/modules/bootstrap-paths.test.js` добавлена форма
   `frameworkRoot: 'runtime'` — все семь адаптеров.
+
+## GAP-20261127-001 — Контекст-конвейер: route-task тянет documents/* из негативной фразы, engine держит 19228 > preferred 18000 при taskTermCoverage 0
+
+- **Missing**: `scripts/route-task.js` и `scripts/context-engine.js`: (1) route-task включил `documents/xlsx|docx|pptx` в задачу про React-компонент — совпадение по слову «документацию» из НЕГАТИВНОЙ фразы задачи; (2) context-engine при пустом покрытии task-термов (matchedTaskTerms 0 из 12) держит estimatedTokens 19228 > preferred 18000, degradation не срабатывает (changed=false)
+- **Context**: Проверено реальными прогонами 2026-11-27 (FAIF 1.9.1 @ 5e46b2e5, eval EVAL-17): JSON обеих команд сохранён; повтор на проекте с context/stack.md — те же 19228. Vue/Angular/Next/SEO/backend при этом не затягиваются — только documents/* и бюджет.
+- **Expected**: Негативные фразы не матчатся как сигналы; include привязан к терминам задачи (taskTermCoverage > 0) либо degradation урезает до preferred; в include не попадают нерелевантные категории (documents/* в код-задаче)
+- **Status**: open
+- **Reported**: 20261127
