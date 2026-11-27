@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.9.2 (2026-11-27)
+
+### Fixed
+
+- `scripts/count.js` — requiring the module as a library no longer executes
+  the CLI body: `npm test` used to rewrite MANIFEST.json on load, silently
+  fixing a stale manifest and dirtying the worktree mid-test. Guarded by a
+  planted-manifest sentinel in `count.test.js`.
+- `scripts/validate-parallel.js` — the validate:fast cache key now hashes
+  MANIFEST.json (layer hashes cover every counted content layer) and
+  package.json, not only the validator scripts: content edits no longer
+  report a false ``cached pass``. `computeCacheKey` is exported under a
+  `require.main` guard for tests.
+- `scripts/install-agent.js` — a user-edited layer file was counted twice in
+  the kept-files report under two path spellings (installed path and raw
+  layer path); one physical edit is reported once.
+
+### Changed
+
+- `AGENTS.md` / `CONTRIBUTING.md` / `scripts/adapter-runtime.js` — aligned
+  with 1.9.1: version, layer counters, ZCode in the served-agents and usage
+  lists, and the pre-commit gate description (full uncached run, not
+  validate:fast).
+
 ## 1.9.1 (2026-11-26)
 
 ### Fixed
