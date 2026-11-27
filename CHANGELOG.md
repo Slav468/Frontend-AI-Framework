@@ -4,6 +4,16 @@
 
 ### Fixed
 
+- `scripts/route-task.js`, `scripts/context-quality.js` — routing does not
+  fire keyword signals inside NEGATED task phrases («Не меняй … документацию…»
+  no longer pulls the context trigger and its `documents/*` skills), and the
+  context optimizer trims the include to the SOFT budget when the estimate
+  exceeds it (skills beyond a preserved core of 4, then standards/rules;
+  personas/policies are never trimmed). Found by the EVAL-17 re-run:
+  route include lost `documents/*`, engine context 14795 ≤ 18000 tokens
+  (was 19228 over the 18000 soft budget with zero task-term coverage).
+  Guarded by `scripts/test/modules/context-pipeline.test.js` (6 tests).
+
 - `docs/evals/results/` — полный перегон каталога eval-ов после релиза 1.9.1: все 21 eval с реальными прогонами (vitest/tsc/verification.js/route-task/context-engine/version-resolver, scratch-проекты вне репозитория). 20 из 21 выше порога 80%; EVAL-17 (negative — лишний контекст) честно 3/4: route-task затягивает `documents/*` по слову в негативной фразе и context-engine держит 19228 > preferred 18000 при taskTermCoverage 0 — записано как GAP-20261127-001, гейт `evals:ci` красный до фикса конвейера.
 
 - `scripts/shared/frontmatter.js` (new), `scripts/export-to-zcode.js`,
