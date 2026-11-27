@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Marketing & product skills pack (30 skills, adapted from an external
+  marketing-ops skill pack):
+  - Replaced with deeper versions: `marketing/ab-testing`, `marketing/analytics`,
+    `marketing/copywriting`, `marketing/cro`, `seo/ai-seo`, `seo/seo-audit`,
+    `seo/schema`, `seo/site-architecture`, `seo/programmatic-seo`,
+    `social/social`.
+  - New in `skills/marketing/`: `product-marketing`, `pricing`, `popups`,
+    `paywalls`, `free-tools`, `content-strategy`, `research-to-content-brief`,
+    `copy-editing`, `launch`, `marketing-psychology`, `churn-prevention`,
+    `experiment-results-interpreter`.
+  - New category `skills/product/`: `customer-research`,
+    `competitor-profiling`, `jobs-to-be-done-extractor`,
+    `user-persona-synthesizer`, `user-feedback-synthesizer`.
+  - New in `skills/documents/`: `feature-announcement-writer`,
+    `release-notes-generator`, `changelog-narrator`.
+- `context/marketing.md` — project positioning/ICP/customer-language facts;
+  owned by `marketing/product-marketing`, read by the marketing skills.
+- `triggers/marketing.yaml` — RU/EN keywords routing to the new kit; `context`
+  is now a known include section in `scripts/refscheck.js`.
+- `personas/growth-strategist.md` — lens for marketing, product growth and
+  release-communication work.
+
 ## 1.9.2 (2026-11-27)
 
 ### Fixed

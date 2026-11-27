@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 177    |
-| total lines                               | 31 519 |
+| total lines                               | 31 522 |
 | npm entry points                          | 92     |
 | libraries (used via `require`, no entry)  | 85     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1286,7 +1286,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 21901 lines
+### Core and validators — 97 modules, 21904 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1320,7 +1320,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `health.js`                    | 359   | entry   | health                    |
 | `repo-intel.js`                | 326   | entry   | repo-intel                |
 | `policy-index.js`              | 184   | library | —                         |
-| `refscheck.js`                 | 226   | entry   | validate                  |
+| `refscheck.js`                 | 229   | entry   | validate                  |
 | `rework-loop.js`               | 261   | entry   | verify:loop               |
 | `workspace-check.js`           | 155   | entry   | validate                  |
 | `release-readiness.js`         | 156   | entry   | release:readiness         |

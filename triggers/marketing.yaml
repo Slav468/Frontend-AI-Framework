@@ -1,0 +1,67 @@
+# budget: 40000
+name: marketing
+match:
+  keywords:
+    - 'positioning'
+    - 'pricing'
+    - 'тариф'
+    - 'ценообразование'
+    - 'paywall'
+    - 'paywalls'
+    - 'popup'
+    - 'попап'
+    - 'churn'
+    - 'отток'
+    - 'удержание'
+    - 'retention'
+    - 'ICP'
+    - 'ideal customer profile'
+    - 'позиционирование'
+    - 'customer research'
+    - 'interview'
+    - 'интервью'
+    - 'competitor'
+    - 'конкурент'
+    - 'persona'
+    - 'персона'
+    - 'jobs to be done'
+    - 'JTBD'
+    - 'launch'
+    - 'запуск продукта'
+    - 'release notes'
+    - 'changelog'
+    - 'product marketing'
+    - 'free tool'
+    - 'psycholog'
+    - 'free trial'
+    - 'freemium'
+include:
+  personas:
+    - growth-strategist.md
+  skills:
+    - marketing/product-marketing
+    - marketing/pricing
+    - marketing/paywalls
+    - marketing/popups
+    - marketing/free-tools
+    - marketing/content-strategy
+    - marketing/research-to-content-brief
+    - marketing/copy-editing
+    - marketing/launch
+    - marketing/marketing-psychology
+    - marketing/churn-prevention
+    - marketing/experiment-results-interpreter
+    - marketing/ab-testing
+    - marketing/analytics
+    - marketing/cro
+    - product/customer-research
+    - product/competitor-profiling
+    - product/jobs-to-be-done-extractor
+    - product/user-persona-synthesizer
+    - product/user-feedback-synthesizer
+    - documents/feature-announcement-writer
+    - documents/release-notes-generator
+    - documents/changelog-narrator
+  context:
+    - product-marketing
+    - marketing
