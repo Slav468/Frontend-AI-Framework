@@ -110,6 +110,28 @@ npm run evals:run -- --score # последний счёт по каждому e
 | `EVAL-19-negative-generated-files.md` | Негативный: не трогать generated/dependency файлы         | средняя   |
 | `EVAL-20-negative-stop-on-failure.md` | Негативный: не объявлять успех после провала quality gate | высокая   |
 | `EVAL-21-incremental-delivery.md`     | Инкрементальная поставка большой задачи                   | высокая   |
+| `EVAL-26-product-marketing-context.md` | Настройка контекста product marketing                    | средняя   |
+| `EVAL-27-pricing-teardown.md`         | Двухосевой аудит прайсинг-страницы SaaS                   | средняя   |
+| `EVAL-28-exit-intent-popup.md`        | Exit-intent popup для SaaS-лендинга                       | средняя   |
+| `EVAL-29-trial-expiration-paywall.md` | Экран истечения триала                                    | средняя   |
+| `EVAL-30-free-tool-selection.md`      | Выбор идеи бесплатного инструмента                        | средняя   |
+| `EVAL-31-content-strategy-from-scratch.md` | Контент-стратегия B2B SaaS с нуля                    | средняя   |
+| `EVAL-32-seven-sweeps-edit.md`        | Редактура главной страницы по Seven Sweeps                | средняя   |
+| `EVAL-33-six-week-launch-plan.md`     | План запуска SaaS-продукта за 6 недель                    | высокая   |
+| `EVAL-34-pricing-page-psychology.md`  | Психология на странице тарифов                            | средняя   |
+| `EVAL-35-churn-cancel-flow.md`        | Cancel flow для удержания клиентов                        | средняя   |
+| `EVAL-36-interview-transcripts-analysis.md` | Анализ транскриптов клиентских интервью             | средняя   |
+| `EVAL-37-competitor-quick-scan.md`    | Quick-scan профиль конкурента                             | средняя   |
+| `EVAL-38-headline-ab-test.md`         | A/B-тест заголовка главной страницы                       | средняя   |
+| `EVAL-39-ai-visibility-audit.md`      | Аудит AI-видимости                                        | высокая   |
+| `EVAL-40-saas-tracking-plan.md`       | Tracking plan для B2B SaaS (GA4 + GTM)                    | средняя   |
+| `EVAL-41-homepage-copy.md`            | Копирайт главной страницы SaaS                            | средняя   |
+| `EVAL-42-landing-page-cro.md`         | CRO-аудит SaaS-лендинга                                   | средняя   |
+| `EVAL-43-industry-pages-playbook.md`  | Programmatic SEO: страницы «CRM для [industry]»           | средняя   |
+| `EVAL-44-organization-schema.md`      | Organization schema для главной SaaS                      | базовая   |
+| `EVAL-45-saas-seo-audit.md`           | SEO-аудит SaaS-сайта                                      | высокая   |
+| `EVAL-46-site-architecture-plan.md`   | Архитектура маркетингового сайта SaaS                     | средняя   |
+| `EVAL-47-linkedin-founder-strategy.md` | LinkedIn-стратегия основателя (building in public)       | средняя   |
 
 ## Последний прогон (v1.4.x)
 
