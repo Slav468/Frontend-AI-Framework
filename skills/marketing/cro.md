@@ -1,6 +1,6 @@
 ---
 name: Conversion Rate Optimization (CRO)
-description: Systematically improve conversion rates through heuristic evaluation, friction mapping, hypothesis prioritization, and structured experimentation — without sacrificing SEO or accessibility.
+description: Audit marketing pages and forms for conversion problems across seven impact-ranked dimensions — value proposition, headlines, CTAs, visual hierarchy, trust signals, objections, friction — and deliver quick wins, high-impact changes, and test hypotheses.
 tier: extended
 tags:
   - marketing
@@ -15,97 +15,115 @@ globs:
   - '**/*.{md,txt,ts,tsx,jsx,js,html,css,scss}'
 alwaysApply: false
 anti-patterns:
-  - "Do NOT optimize conversion at the expense of accessibility — excluding users never helps long-term."
-  - "Do NOT make changes without measuring their impact — use A/B tests or at minimum before/after analytics."
-  - "Do NOT focus only on the highest-traffic pages — optimize the highest-impact opportunities first."
-  - "Do NOT ship a redesigned checkout without QA on mobile and multiple payment providers."
+  - "Do NOT optimize at the expense of accessibility or SEO — removing content or excluding users to lift conversion is a net loss."
+  - "Do NOT assume — recommendations come from the 7-dimension audit and qualitative data (heatmaps, recordings, tickets); what you'd change is a hypothesis, not a fact."
+  - "Do NOT default to opinion-based changes — structure every recommendation as a quick win, a high-impact change, or a hypothesis worth A/B testing."
+  - "Do NOT audit only the highest-traffic page — a 'this page isn't converting' request with just a URL still starts from the full framework."
 examples:
-  - label: 'Improve e-commerce checkout conversion'
-    input: 'Checkout conversion rate is 2.3%, industry benchmark is 3.2%'
-    output: 'Heuristic audit identifies 5 friction points: guest checkout hidden, redundant form fields, unclear shipping costs, missing trust signals, mobile keyboard
-    issues. Prioritized backlog with 1.26x potential lift.'
+  - label: 'Improve checkout conversion'
+    input: 'Checkout conversion is 2.3%, benchmark 3.2% — what is wrong?'
+    output: 'Audit finds: guest checkout hidden, redundant fields, unclear shipping costs, missing trust signals, mobile keyboard issues. Delivered as 3 quick wins, 2 high-impact changes, and 4 ICE-ranked test hypotheses.'
 ---
 
 # Conversion Rate Optimization (CRO)
 
-CRO is the systematic process of removing friction and clarifying value so that more visitors complete a desired action. It combines qualitative insight (heatmaps, user
-testing, support tickets) with quantitative data (analytics, funnel analysis, A/B tests) to build and validate hypotheses — always with both conversion and user
-experience in mind.
+CRO is the systematic removal of friction and clarification of value so more
+visitors complete the desired action. When someone shares a page — even just a
+URL asking "why isn't this converting?" — run the framework below in order of
+impact. Check `context/product-marketing.md` first for positioning, audience, and
+known objections.
 
 ## When To Use
 
-- Conversion rate is below benchmark or trending downward despite healthy traffic.
-- Before a redesign or checkout flow change, to catch UX regressions.
-- When you need to prioritize which optimization opportunities will move the needle most.
-- After an A/B test to feed learnings back into the CRO backlog.
+- "This page isn't converting", form abandonment, low conversion rate, or a
+  general request for feedback on a marketing page.
+- Before a redesign or checkout change, to catch UX regressions early.
+- Prioritizing which optimization opportunities will move the needle most.
+- Feeding the experimentation backlog — output should include test hypotheses.
 
 ## When NOT To Use
 
-- Building the initial funnel or first conversion path — use `skills/nextjs/app-router-patterns.md` and `skills/nextjs/metadata.md`.
-- SEO on stable sites — use `skills/seo/technical.md`.
-- Running experiments — use `skills/marketing/ab-testing.md`.
-- Measuring performance — use `skills/marketing/analytics.md`.
+- Designing the test itself (sample size, endpoint, stats) — use
+  `skills/marketing/ab-testing.md`.
+- The signup/registration flow or post-signup activation as such — audit them
+  with this framework, then hand implementation to
+  `skills/nextjs/app-router-patterns.md`.
+- Popups and modals strategy — use `skills/marketing/popups.md`.
+- Measuring and instrumenting the funnel — use `skills/marketing/analytics.md`.
 
 ## Method
 
-1. **Heuristic evaluation.** Audit the page or funnel against established CRO principles: clarity of value proposition, visual hierarchy, form length, trust signals,
-   mobile friction, and loading performance. Use checklists like the ones from Baymard Institute or Nielsen Norman Group.
-2. **Friction mapping.** Walk the conversion path from a first-time visitor's perspective. Identify every point where the user hesitates, abandons, or is asked for
-   information that doesn't serve them. Use heatmaps (Hotjar, FullStory), session recordings, and exit-intent data to validate hypotheses.
-3. **Data-driven prioritization.** For each friction point, estimate the impact: (traffic % × conversion rate uplift × value per conversion). Use an ICE or RICE scoring
-   model to rank. Focus first on high-traffic, high-impact, low-effort opportunities.
-4. **Hypothesis generation.** Frame each change as an if-then statement tied to a specific metric: "If we reduce the checkout form from 9 to 5 fields, then form
-   completion will increase by at least 8%."
-5. **Experimentation.** Run A/B tests (use `skills/marketing/ab-testing.md`) on the highest-priority hypotheses. For low-traffic pages, consider sequential testing or
-   qualitative-only changes.
-6. **Implement and monitor.** Ship winning variants, but continue monitoring the page for regressions in other metrics. Conversion gains can be temporary due to external
-   factors (seasonality, competition).
+Audit across seven dimensions, in order of impact:
 
-### CRO checklist
+1. **Value proposition clarity (highest impact).** Can a visitor understand what
+   this is and why they should care within 5 seconds? Is the benefit specific,
+   differentiated, and written in the customer's language — not company jargon?
+   Common failures: feature-focused instead of benefit-focused, too clever,
+   trying to say everything instead of the most important thing.
+2. **Headline effectiveness.** Communicates the core value? Specific enough to
+   matter? Matches the traffic source's messaging? Strong patterns: "Get
+   [outcome] without [pain point]", numbers and timeframes, "Join 10,000+ teams…".
+3. **CTA placement, copy, hierarchy.** One clear primary action, visible without
+   scrolling, copy that states value ("Start Free Trial", "Get My Report", "See
+   Pricing") rather than a bare verb. Logical primary vs secondary structure;
+   CTAs repeated at key decision points.
+4. **Visual hierarchy and scannability.** A scanner gets the main message; the
+   most important element is visually dominant; white space present; images
+   support rather than distract.
+5. **Trust signals and social proof.** Customer logos (recognizable ones),
+   attributed testimonials with photos, case-study numbers, review scores,
+   security badges where relevant. Placed near CTAs and after benefit claims.
+6. **Objection handling.** Price/value concerns, "will it work for my
+   situation?", implementation difficulty, "what if it doesn't work?" — answered
+   through FAQ, guarantees, comparisons, process transparency.
+7. **Friction points.** Too many form fields, unclear next steps, confusing
+   navigation, needlessly required information, mobile issues, slow loads.
 
-| Area             | Checks                                                    |
-| ---------------- | --------------------------------------------------------- |
-| Value prop       | Clear, above-the-fold, matched to traffic source intent   |
-| Visual hierarchy | Primary CTA is the most visually prominent element        |
-| Forms            | Minimal fields, inline validation, clear error states     |
-| Trust signals    | Security badges, testimonials, guarantees, contact info   |
-| Mobile           | Tap targets ≥44px, no horizontal scroll, fast input types |
-| Social proof     | Reviews, live visitor counts, recent activity             |
-| Urgency/scarcity | Inventory, time-limited offers, only shown when true      |
+### Page-specific priorities
 
-### Page-Specific considerations
-
-| Page type    | Priority areas                                             |
+| Page type    | Focus first                                                |
 | ------------ | ---------------------------------------------------------- |
-| Landing page | Value prop, CTA above fold, no navigation distractions     |
-| Product page | Images (zoom, 360), reviews, stock urgency, CTA contrast   |
-| Checkout     | Guest option, progress indicator, auto-fill, payment trust |
-| Signup form  | Progressive profiling, social login, inline validation     |
-| FAQ          | Accordion UX, searchability, featured snippets             |
-| Blog post    | Related posts, email capture, clear CTA to next step       |
+| Homepage     | Positioning for cold visitors, path to commonest conversion |
+| Landing page | Message match with source, single CTA, no nav distractions  |
+| Pricing      | Plan comparison, obvious recommendation, choice anxiety     |
+| Product      | Feature→benefit connection, use cases, path to try/buy      |
+| Blog post    | Contextual CTAs matching the topic, inline at stopping points |
+
+### Form optimization checks
+
+Minimal fields with inline validation, multi-step where the form is long, clear
+error states, mobile input types (`type="email"`, `inputmode="numeric"`),
+progressive profiling, and social login where appropriate. Test form changes as
+dedicated experiments — forms are the highest-abandonment surface.
+
+**Deliver in three tiers:** Quick Wins (easy, likely immediate impact) →
+High-Impact Changes (more effort, bigger lift) → Test Ideas (hypotheses worth an
+A/B test rather than assumptions), plus 2–3 copy alternatives for headlines and
+CTAs. Rank hypotheses with ICE and pass them to `skills/marketing/ab-testing.md`.
 
 ## Checkpoints
 
-- [ ] Heuristic evaluation completed against CRO checklist (value prop, visual hierarchy, trust signals, forms, mobile).
-- [ ] Friction points identified using heatmaps, session recordings, or user testing data.
-- [ ] Opportunities prioritized using ICE or RICE scoring model.
-- [ ] Hypotheses framed as if-then statements tied to specific metrics.
-- [ ] A/B tests designed for the highest-priority hypotheses before shipping.
-- [ ] Page-Specific considerations applied (checkout, signup, product page, etc.).
-- [ ] Changes do not degrade accessibility or SEO (no content removal for space).
-- [ ] Winning variants shipped with monitoring for regression in guardrail metrics.
+- [ ] Page type, primary conversion goal, and traffic source identified.
+- [ ] All seven dimensions audited in impact order.
+- [ ] Findings grounded in evidence — heatmaps, recordings, tickets, or the page itself.
+- [ ] Recommendations split into Quick Wins / High-Impact / Test Ideas.
+- [ ] Test hypotheses framed as if-then statements tied to specific metrics.
+- [ ] Copy alternatives (2–3, with rationale) provided for headlines and CTAs.
+- [ ] Changes checked against accessibility (`skills/accessibility/testing.md`)
+      and SEO — no content removed for space.
+- [ ] Forms reviewed for field count, validation, and mobile input behavior.
 
 ## Done-when
 
-- A heuristic audit identifies friction points on the target page(s).
-- Friction points are prioritized by impact and effort using a scoring model.
-- A testable hypothesis is defined for the top opportunity.
-- If A/B tested: the test is properly designed with sample size, guardrails, and fixed duration.
-- Changes are shipped only if they improve or maintain both conversion and user experience.
+- The audit is delivered with the three-tier structure and evidence per finding.
+- Every recommendation is either implemented as a quick win, planned as a
+  high-impact change, or converted into an experiment hypothesis.
+- The page keeps its accessibility and SEO integrity after changes ship.
 
 ## See also
 
-- `skills/marketing/ab-testing.md` — experiment design for CRO hypotheses.
-- `skills/marketing/analytics.md` — funnel analysis and insight validation.
-- `skills/seo/technical.md` — technical health that affects conversion.
-- `skills/accessibility/testing.md` — ensuring CRO changes don't harm accessibility.
+- `skills/marketing/ab-testing.md` — running the hypotheses this audit produces.
+- `skills/marketing/analytics.md` — funnel data and insight validation.
+- `skills/marketing/popups.md` — popup and modal conversions.
+- `skills/marketing/marketing-psychology.md` — why the persuasion levers work.
+- `skills/nextjs/app-router-patterns.md` — building the funnel structure itself.

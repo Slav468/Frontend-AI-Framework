@@ -1,11 +1,12 @@
 ---
 name: Marketing Analytics
-description: Instrument, query, and interpret marketing performance data across SEO, content, social, email, and paid — producing dashboards, growth insights, and experiment-ready metrics.
+description: Set up, audit, and interpret marketing tracking — GA4/GTM events, UTM conventions, event naming — then turn validated data into decisions with segmentation, guardrail metrics, and anomaly alerts.
 tier: extended
 tags:
   - marketing
   - analytics
   - data
+  - ga4
 category: marketing
 allowed-tools: [browser-use, cline]
 composes: [rules/*/general.yml]
@@ -14,93 +15,110 @@ globs:
   - '**/*.{md,txt,ts,tsx,jsx,js,json}'
 alwaysApply: false
 anti-patterns:
-  - "Do NOT report vanity metrics (impressions, followers, pageviews) without tying them to a business outcome."
-  - "Do NOT mix attribution windows — keep UTM, channel, and time-window consistent across the analysis."
-  - "Do NOT trust last-click attribution for budget decisions — segment by channel and device to correct bias."
-  - "Do NOT ship a dashboard without validation steps — always show the query logic so findings can be reproduced."
+  - "Do NOT track for data's sake — every event must inform a decision; quality of events beats quantity."
+  - "Do NOT ship events without validation — verify firing, properties, and conversion counting in DebugView or GTM Preview before trusting reports."
+  - "Do NOT put PII in event properties or skip consent handling — cookie consent is required in EU/UK/CA and data quality dies with leaks."
+  - "Do NOT mix UTM, event-name, or attribution conventions mid-stream — inconsistent naming makes historical data unusable."
 examples:
   - label: 'Diagnose flat conversion rate'
     input: 'Conversions are flat despite rising traffic — investigate with GA4'
-    output: 'Segment shows mobile drop-off at checkout step 2; hypothesis: payment field rendering issue on iOS Safari.'
+    output: 'Segment shows mobile drop-off at checkout step 2; DebugView confirms signup_completed fires twice on iOS Safari (duplicate container); fix removes the second trigger.'
 ---
 
 # Marketing Analytics
 
-Data without direction is noise. Analytics is a tool for making better product and marketing decisions — not for producing reports nobody reads. Start with the business
-question, trace it to measurable signals, validate the data, then iterate.
+Tracking exists to answer questions and support decisions — start with the
+decision, work backwards to the events, and validate the implementation before
+trusting any number it produces.
 
 ## When To Use
 
-- Measuring SEO performance (rankings, organic traffic, CTR).
-- Evaluating content performance and identifying top-performing pages or topics.
-- Tracking campaign KPIs: traffic, conversion rate, CAC, LTV, ROAS.
-- Building or debugging dashboards in GA4, Mixpanel, Amplitude, or Looker.
-- Investigating traffic drops, conversion drops, or unusual patterns.
-- Preparing data for A/B test hypothesis generation.
+- Setting up or auditing tracking for a marketing site or product (GA4, GTM,
+  Mixpanel, Amplitude, PostHog, Segment).
+- Defining a tracking plan: events, properties, naming conventions, conversions.
+- Investigating traffic drops, conversion drops, or suspicious data patterns.
+- Building focused dashboards and anomaly alerts for North Star metrics.
 
 ## When NOT To Use
 
-- SEO technical issues — use `skills/seo/technical.md` or `skills/seo/technical.md`.
-- Setting up GA4 / GTM instrumentation from scratch — use `skills/nextjs/seo.md` and `skills/nextjs/metadata.md`.
-- Creating content for social — use `skills/social/social.md`.
-- Running experiments and experiments — use `skills/marketing/ab-testing.md`.
-- Conversion rate optimization — use `skills/marketing/cro.md`.
+- Choosing attribution models or reconciling numbers across tools — keep windows
+  consistent first, then escalate to a dedicated attribution analysis.
+- Designing and running experiments — use `skills/marketing/ab-testing.md`.
+- Fixing what the funnel should be — use `skills/marketing/cro.md`.
+- Content or social publishing decisions — use `skills/seo/content.md` and
+  `skills/social/social.md` for what to make; come back here to measure it.
 
 ## Method
 
-1. **Define the North Star and guardrail metrics.** What single metric captures progress toward the business goal (e.g. sign-ups, revenue)? What guardrail protects
-   against regressions (e.g. bounce rate, churn)?
-2. **Trace the data path.** For each metric: source system → collection method → processing → visualization. Document UTM conventions, event taxonomy, and attribution
-   window.
-3. **Query with validation.** Write the query, then sanity-check it: does the total match the platform UI? Are there obvious outliers or data-gaps (e.g. sampling in GA4,
-   ad-blocked sessions)?
-4. **Segment before you conclude.** Break down by device, channel, geography, and user cohort. Flat aggregate metrics hide device-specific or channel-specific
-   regressions.
-5. **Build a focused dashboard.** Include only the 3–5 metrics that directly measure the North Star and guardrails. Add drill-down views for each segment.
-6. **Translate to action.** Each metric that misses its target should map to a hypothesis and an owner. Analytics without actionability is just reporting.
-7. **Set up alerts for anomalies** so the next drop is caught in hours, not weeks.
+1. **Start from the decisions.** What will change based on this data? Define the
+   North Star metric and the guardrail metrics that protect against regressions.
+2. **Write the tracking plan** before implementing:
 
-### Validation checklist
+   ```text
+   Event name | Category | Properties | Trigger | Notes
+   ```
 
-| Step                 | Check                                                          |
-| -------------------- | -------------------------------------------------------------- |
-| 1. Metric definition | Can you explain it in one sentence without jargon?             |
-| 2. Data source       | Is the source reliable and the processing documented?          |
-| 3. Query logic       | Can another person reproduce the number from raw data?         |
-| 4. Sanity bounds     | Does the value fall within historical min/max ±3σ?             |
-| 5. Segment check     | Does the segment behave similarly to the aggregate?            |
-| 6. Attribution       | Are campaign parameters consistent across the analysis window? |
+   Event types: pageviews (automatic, enhanced), user actions (clicks, form
+   submissions), system events (signup completed, purchase, subscription
+   changed), custom conversions (funnel stages).
+3. **Name things consistently.** Object-action format, lowercase with underscores:
+   `signup_completed`, `cta_hero_clicked`, `checkout_payment_completed`. Be
+   specific in the name, put context in properties (`button_text`, `location`),
+   avoid spaces and special characters, document every decision.
+4. **Standardize UTM parameters** — lowercase everything, use one separator style,
+   be specific but concise (`blog_footer_cta`, not `cta1`), keep all UTMs in a
+   shared registry:
 
-### Core principles
+   | Parameter     | Purpose             | Example       |
+   | ------------- | ------------------- | ------------- |
+   | utm_source    | Traffic source      | google        |
+   | utm_medium    | Marketing medium    | cpc, email    |
+   | utm_campaign  | Campaign name       | spring_sale   |
+   | utm_content   | Version identifier  | hero_cta      |
+   | utm_term      | Paid search keyword | running+shoes |
 
-- **Trust before insight.** If you can't reproduce the number, you can't act on it. Always validate queries against the source UI at least once.
-- **Segment everything.** An aggregate metric that's flat may hide a device-specific regression or a rising star channel.
-- **Tie metrics to outcomes.** "SEO organic traffic +15%" matters; "impressions +15%" does not, unless tied to clicks, conversions, or revenue.
-- **Guardrails are sacred.** A change that improves your North Star but degrades a guardrail metric must be evaluated holistically — ship only if net positive.
-- **Alerts beat reports.** Automated anomaly detection on key segments catches problems in hours, not weeks.
+5. **Implement GA4/GTM correctly.** GA4: property + data stream → gtag.js or GTM
+   → enhanced measurement → custom events → mark conversions in Admin. GTM:
+   tags execute, triggers decide when, variables supply dynamic values; push a
+   structured `dataLayer` (`event`, `form_name`, `form_location`). In Next.js,
+   wire scripts and metadata via `skills/nextjs/seo.md` and
+   `skills/nextjs/metadata.md`.
+6. **Validate the implementation.** GA4 DebugView for real-time events, GTM
+   Preview Mode before publishing, browser extensions (Tag Assistant,
+   dataLayer Inspector). Check: events fire on correct triggers, properties
+   populate, no duplicates, works across browsers and mobile, conversions counted
+   once per session, no PII leaking.
+7. **Respect privacy.** Consent mode in EU/UK/CA, IP anonymization, retention
+   settings, user deletion capability — collect only what a decision needs.
+8. **Segment before you conclude.** Device, channel, geography, cohort. Flat
+   aggregates hide device-specific regressions. Tie every reported metric to a
+   business outcome — impressions without clicks or revenue is not insight.
+9. **Alert on anomalies** so the next drop is caught in hours, not weeks.
 
 ## Checkpoints
 
-- [ ] North Star and guardrail metrics defined with business outcome alignment.
-- [ ] Data path documented (source → collection → processing → visualization).
-- [ ] UTM conventions and event taxonomy standardized.
-- [ ] Queries validated against source UI — numbers reproducible by another person.
-- [ ] Metrics segmented by device, channel, geography, and key user cohort.
-- [ ] Dashboard includes only 3–5 core metrics plus drill-down views.
-- [ ] Each metric maps to a hypothesis and an owner.
+- [ ] North Star and guardrail metrics defined with the decisions they inform.
+- [ ] Tracking plan written before implementation (event, properties, trigger).
+- [ ] Event names follow object-action, lowercase-underscore convention.
+- [ ] UTM parameters standardized and documented in a shared registry.
+- [ ] Implementation validated in DebugView / GTM Preview — no duplicate events.
+- [ ] Conversions marked with explicit counting (once per session vs every event).
+- [ ] No PII in properties; consent mode configured where required.
+- [ ] Queries reproducible: totals match the platform UI; segments checked.
 - [ ] Anomaly alerts configured for key segments.
 
 ## Done-when
 
-- A validated analytics setup exists with clearly defined North Star and guardrail metrics.
-- A focused dashboard is in place showing segmented performance.
-- Anomalies are detected via automated alerts, not manual report review.
-- Actionable insights are produced, each with a hypothesis, owner, and next step.
+- A validated tracking plan is live: events, naming, UTMs, and conversions all
+  consistent and verified in preview/debug tooling.
+- A focused dashboard exists (3–5 core metrics plus drill-downs) with segmented
+  views and automated anomaly alerts.
+- Every insight produced maps to a hypothesis and an owner — no report without a
+  next action.
 
 ## See also
 
-- `skills/seo/technical.md` — measuring SEO technical health.
-- `skills/seo/content.md` — content performance analysis.
-- `skills/social/social.md` — social media performance measurement.
-- `skills/marketing/ab-testing.md` — experiment analysis.
-- `skills/marketing/cro.md` — conversion optimization insights.
+- `skills/marketing/ab-testing.md` — measuring experiments.
+- `skills/marketing/cro.md` — conversion optimization that consumes this data.
+- `skills/seo/seo-audit.md` — organic traffic diagnosis.
+- `skills/nextjs/seo.md` — Next.js-side implementation of tags and metadata.

@@ -1,6 +1,6 @@
 ---
 name: copywriting
-description: Write persuasive, conversion-focused marketing copy for landing pages, emails, ads, and product pages — benefits-led, scannable, and tuned to the audience.
+description: Write persuasive, conversion-focused marketing copy for landing pages, homepages, pricing and feature pages — benefits-led, specific, in the customer's language, with a page structure framework and CTA copy rules.
 tier: extended
 tags:
   - marketing
@@ -15,159 +15,109 @@ globs:
   - '**/*.{md,txt,tsx,jsx,html,css,scss}'
 alwaysApply: false
 anti-patterns:
-  - 'Do NOT write feature-led copy — lead with benefits, not specs.'
-  - "Do NOT use jargon or corporate speak — write in the customer's language."
-  - 'Do NOT ignore the traffic source — match copy to where visitors come from.'
-  - 'Do NOT skip the CTA — every page needs a clear next step.'
+  - "Do NOT sacrifice clarity for cleverness — a line the reader must decode is a line that loses the conversion; clear copy is associated with +81% conversions."
+  - "Do NOT lead with features — features are what it does, benefits are what it means for the customer; sell the transformation."
+  - "Do NOT write vague filler ('streamline', 'optimize', 'innovative') — use specifics: 'Cut your weekly reporting from 4 hours to 15 minutes'."
+  - "Do NOT fabricate statistics or testimonials — invented proof erodes trust and creates legal liability."
 examples:
   - label: 'Landing page rewrite'
-      input: 'Our API platform helps developers integrate payments'
-      output: "Headline: 'Accept payments in minutes, not months.' Subhead: 'The developer-friendly payment API with built-in fraud protection, global checkout, and no-code setup.' CTA: 'Start accepting payments →'"
+    input: 'Our API platform helps developers integrate payments'
+    output: "Headline: 'Accept payments in minutes, not months.' Subheadline: 'The developer-friendly payment API with built-in fraud protection.' CTA: 'Start accepting payments →' — with 2–3 headline alternatives and rationale."
 ---
 
 # Copywriting
 
-Write persuasive, conversion-focused marketing copy for landing pages, emails, ads, and product pages.
-Benefits-led, scannable, and tuned to the audience — never feature-dump or corporate-speak.
+Conversion copy that is clear, compelling, and drives one action per page.
+Check `context/product-marketing.md` first when it exists — positioning, ICP,
+objections, and verbatim customer language live there; do not re-interview the
+user for what the context document already answers.
 
 ## When To Use
 
-- Writing landing page, homepage, or pricing page copy
-- Drafting marketing emails, newsletters, or drip campaigns
-- Creating ad copy for Google, Meta, LinkedIn, or other platforms
-- Writing product descriptions, feature announcements, or release notes
-- Any customer-facing text that needs to persuade or convert
+- Writing or rewriting homepage, landing page, pricing, feature, about, or
+  product page copy.
+- Drafting ad copy, hero sections, taglines, or subheadlines.
+- Turning feature lists into benefit-led narratives.
+- Producing headline and CTA alternatives with rationale for A/B testing.
 
 ## When NOT To Use
 
-- Technical documentation — use `documents/technical-writing.md`
-- Error messages or UI microcopy — use `ui/microcopy.md`
-- Code comments — follow `rules/general/documentation.md`
+- Polishing an existing draft line by line — use
+  `skills/marketing/copy-editing.md` after your draft.
+- The offer underneath the copy (bonuses, guarantees, value framing) — see
+  `skills/marketing/pricing.md` and the offers material in
+  `context/product-marketing.md`.
+- Popup and modal copy — use `skills/marketing/popups.md`.
+- SEO content optimization — use `skills/seo/content.md`.
 
 ## Method
 
-### Step 1: Understand the Audience
+1. **Gather context before writing:** page type and its ONE primary action; who
+   the ideal customer is and what problem they describe in their own words;
+   what makes the product different and what proof exists (numbers, testimonials);
+   where traffic comes from and what visitors already know on arrival.
+2. **Apply the core principles:**
 
-Before writing a word, answer:
+   - Clarity over cleverness — "Use" not "utilize", "help" not "facilitate".
+   - Specificity over vagueness — numbers and timeframes beat adjectives.
+   - Customer language over company language — mirror voice-of-customer from
+     reviews, interviews, and support tickets.
+   - One idea per section — each section advances one argument down the page.
+   - Active voice, confident tone: remove "almost", "very", "really".
 
-- **Who is this for?** (role, company size, technical level)
-- **What do they already know?** (context, prior exposure)
-- **What do they care about?** (goals, fears, objections)
-- **Where are they coming from?** (traffic source sets expectations)
+3. **Structure the page as a transformation:** current discomfort → better
+   vision → path to action. Run every headline through the "Now you can" test.
+4. **Build the above-the-fold block:**
 
-### Step 2: Define the Primary Goal
+   | Element    | Rule                                                            |
+   | ---------- | --------------------------------------------------------------- |
+   | Headline   | Core value, specific, < 8 words; use proven formulas             |
+   | Subheadline | Expands with specificity, 1–2 sentences max                     |
+   | Primary CTA | Communicates what they get: "Start Free Trial" > "Sign Up"      |
 
-Every piece of copy has ONE job:
-
-- Sign up for a free trial
-- Request a demo
-- Download a resource
-- Buy a product
-- Subscribe to a newsletter
-
-If everything is important, nothing is important. Pick one primary action per page.
-
-### Step 3: Lead with Benefits, Not Features
-
-**Feature-led:** "Our API has 99.99% uptime, REST endpoints, and webhook support."
-
-**Benefit-led:** "Accept payments in minutes, not months. No infrastructure to manage. No uptime worries."
-
-The customer doesn't buy your API — they buy shipping faster, selling sooner, sleeping better.
-
-### Step 4: Structure for Scanners
-
-Most visitors scan, they don't read:
-
-- **Headline** — communicates value in < 8 words
-- **Subheadline** — supports the headline with specificity
-- **Bullet points** — scannable benefit chunks
-- **CTA** — clear, action-oriented button text
-- **Social proof** — testimonials, logos, numbers near the CTA
-
-### Step 5: Write the Headline
-
-Strong headline patterns:
-
-- **Outcome-focused:** "Get [desired outcome] without [pain point]"
-- **Specificity:** Include numbers, timeframes, concrete details
-- **Social proof:** "Join 10,000+ teams who..."
-- **Contrast:** "The [category] for [audience] who [differentiator]"
-
-Avoid: vague claims ("best-in-class"), jargon ("leverage synergies"), all-caps labels.
-
-### Step 6: Write the CTA
-
-Weak: "Submit," "Sign Up," "Learn More"
-
-Strong: "Start Free Trial," "Get My Report," "See Pricing," "Talk to Sales"
-
-The CTA should communicate what happens when clicked, not just the action.
-
-### Step 7: Handle Objections
-
-Address the top 3-5 objections before they become blockers:
-
-- Price/value concerns — show ROI or comparison
-- "Will this work for my situation?" — use cases, examples
-- Implementation difficulty — "setup in 10 minutes," "no code required"
-- "What if it doesn't work?" — guarantee, free trial, cancel anytime
-
-### Step 8: Review Against Checklist
-
-- [ ] One clear primary goal per page
-- [ ] Headline communicates value in < 8 words
-- [ ] Benefits lead, features support
-- [ ] Scannable structure (headlines, bullets, short paragraphs)
-- [ ] CTA is action-oriented, not generic
-- [ ] Top objections addressed
-- [ ] Social proof near CTAs
-- [ ] No jargon, corporate speak, or vague claims
-
-## Page-Specific Guidance
-
-### Homepage
-
-Clear positioning for cold visitors. Quick path to most common conversion. Handle both "ready to buy" and "still researching."
-
-### Landing Page
-
-Message match with traffic source. Single CTA (remove navigation if possible). Complete argument on one page.
-
-### Pricing Page
-
-Clear plan comparison. Recommended plan indication. Address "which plan is right for me?" anxiety.
-
-### Product Page
-
-Connect feature to benefit. Use cases and examples. Clear path to try/buy.
-
-### Blog Post
-
-Contextual CTAs matching content topic. Inline CTAs at natural stopping points.
+   Headline formulas: "{Achieve outcome} without {pain point}"; "The {category}
+   for {audience}"; "Never {unpleasant event} again"; "{Question naming the pain}".
+5. **Lay out core sections in order:** social proof (logos, stats) → problem/pain
+   → solution/benefits (3–5 key benefits) → how it works (3–4 steps) → objection
+   handling (FAQ, comparisons, guarantees) → final CTA with risk reversal.
+6. **Write CTAs with the formula** [Action Verb] + [What They Get] + [Qualifier]:
+   "Start My Free Trial", "Get the Complete Checklist", "See Pricing for My Team".
+   Weak set to avoid: Submit, Sign Up, Learn More, Click Here, Get Started.
+7. **Tune per page type.** Homepage: broadest value prop, paths for both
+   ready-to-buy and researching visitors. Landing page: message match with the
+   traffic source, single CTA, complete argument on one page. Pricing page: make
+   the recommended plan obvious, defuse "which is right for me?" anxiety. Feature
+   page: feature → benefit → outcome with use cases. About page: why you exist,
+   still ending in a CTA.
+8. **Deliver with annotations and alternatives:** copy organized by section, the
+   principle behind each key choice, 2–3 headline/CTA options with rationale, and
+   meta title + description where relevant. For thorough line review afterwards,
+   use `skills/marketing/copy-editing.md`.
 
 ## Checkpoints
 
-- [ ] Audience and context defined before writing
-- [ ] Primary goal identified for each page
-- [ ] Benefits-led, not feature-dump
-- [ ] Scannable structure with clear hierarchy
-- [ ] Headline under 8 words, value-communicating
-- [ ] CTA action-oriented and clear
-- [ ] Top objections addressed
-- [ ] No jargon or corporate speak
+- [ ] `context/product-marketing.md` checked (or noted as absent) before writing.
+- [ ] ONE primary action defined for the page.
+- [ ] Benefits lead; features support the argument.
+- [ ] Specifics present — numbers, timeframes, concrete outcomes.
+- [ ] Customer's own language used; no jargon, buzzwords, exclamation points.
+- [ ] Headline passes the "Now you can" test and matches traffic-source messaging.
+- [ ] CTA follows the action-verb + what-they-get formula.
+- [ ] Top 3–5 objections addressed (FAQ, guarantee, comparison, process transparency).
+- [ ] Social proof near CTAs and after benefit claims.
+- [ ] 2–3 alternatives delivered for headlines and CTAs.
 
 ## Done-when
 
-- Copy is written for the target audience with clear benefits
-- Headline communicates value quickly
-- CTA is clear and action-oriented
-- Objections are addressed
-- Copy is scannable and jargon-free
+- Page copy is delivered by section with headline, subheadline, CTAs, and body
+  copy — benefit-led, specific, and in the customer's language.
+- Alternatives with rationale exist for the key convertible elements, ready to
+  test via `skills/marketing/ab-testing.md`.
+- Objections are handled on the page rather than left for the reader to wonder.
 
 ## See also
 
-- `marketing/cro.md` — conversion rate optimization context
-- `marketing/analytics.md` — measuring copy performance
-- `seo/content.md` — SEO-optimized content writing
-- `ui/microcopy.md` — UI text and error messages
+- `skills/marketing/copy-editing.md` — line-by-line polish after the draft.
+- `skills/marketing/cro.md` — when page structure, not just copy, needs work.
+- `skills/marketing/ab-testing.md` — testing the variants you produce.
+- `skills/marketing/research-to-content-brief.md` — briefs from customer research.

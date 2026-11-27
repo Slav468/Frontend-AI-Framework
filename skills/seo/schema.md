@@ -1,6 +1,6 @@
 ---
 name: schema
-description: Implement structured data (schema.org JSON-LD) for rich results — articles, products, FAQs, how-tos, local business, events, and more. Never report missing schema from static fetches.
+description: Implement schema.org JSON-LD structured data for rich results — required vs recommended properties per type, @graph for combining types, validation with JS-rendering tools, and per-stack implementation (static, Next.js, CMS).
 tier: extended
 tags:
   - seo
@@ -16,126 +16,113 @@ globs:
   - '**/*.{ts,tsx,jsx,js,html,json}'
 alwaysApply: false
 anti-patterns:
-  - "Do NOT report 'no schema found' based on web_fetch or curl — JS-injected JSON-LD is invisible."
-  - "Do NOT use schema that doesn't match visible content — misleading markup."
-  - 'Do NOT ignore validation — invalid schema is ignored by search engines.'
-  - 'Do NOT use multiple conflicting schemas on one page.'
+  - "Do NOT report 'no schema found' from web_fetch or curl — many CMS plugins inject JSON-LD via JavaScript that static fetches strip; use the browser tool or Rich Results Test."
+  - "Do NOT mark up content that is not visible on the page — prices, ratings, and availability in schema must match what users see."
+  - "Do NOT skip validation — invalid values (non-ISO dates, unqualified URLs, wrong enumerations) make Google ignore the markup."
+  - "Do NOT leave stale schema behind — markup must be updated when the page content changes."
 examples:
   - label: 'Product schema'
-      input: 'Add structured data to product pages'
-      output: 'Implemented Product schema with name, price, availability, review ratings, and offers. Validated with Rich Results Test. Verified via browser tool DOM inspection.'
+    input: 'Add structured data to product pages'
+    output: 'JSON-LD with name, image, offers (price + availability), sku, brand, aggregateRating; combined with Organization and BreadcrumbList via @graph; validated in Rich Results Test and confirmed via browser DOM inspection.'
 ---
 
 # Schema Markup (Structured Data)
 
-Implement structured data (schema.org JSON-LD) for rich results — articles, products, FAQs, how-tos, local business, events, and more.
-Never report missing schema based on static fetches — JS-injected JSON-LD is invisible to curl and web_fetch.
+schema.org JSON-LD that helps search engines and AI systems understand content
+and unlock rich results. JSON-LD in the `<head>` or at the end of `<body>` is
+the Google-recommended format — easier to implement and maintain than
+microdata or RDFa.
 
 ## When To Use
 
-- Adding structured data to pages for rich results
-- Products, articles, recipes, events, local business
-- FAQ pages, how-to guides, breadcrumb navigation
-- Organization, person, review, rating markup
-- Any content that benefits from enhanced search appearance
+- Adding or fixing markup for articles, products, FAQs, how-tos, local business,
+  events, breadcrumbs, organizations.
+- Targeting a specific rich result (stars, FAQ accordion, price, knowledge panel).
+- Auditing existing schema errors reported in Search Console Enhancements.
 
 ## When NOT To Use
 
-- Detecting whether schema exists — use the browser tool or Rich Results Test
-- Content that doesn't match any schema type
-- Pages that shouldn't appear in search results (noindex pages)
-- Replacing actual content — schema supplements, doesn't substitute
+- Detecting whether schema already exists on a live page — that is a rendering
+  question, see the validation step below.
+- Content that matches no schema type — forcing markup misleads crawlers.
+- noindex pages — schema there serves nothing.
+- Broad on-page audit work — use `skills/seo/seo-audit.md`.
 
 ## Method
 
-### Step 1: Choose the Right Schema Types
+1. **Pick the right types and know required vs recommended:**
 
-Common schema types:
+   | Type                | Use for              | Required                                   | Recommended                       |
+   | ------------------- | -------------------- | ------------------------------------------ | --------------------------------- |
+   | `Organization`      | Company pages        | name, url                                  | logo, sameAs, contactPoint        |
+   | `WebSite`           | Homepage             | name, url                                  | (search box eligibility)          |
+   | `Article`           | Blog/news            | headline, image, datePublished, author     | dateModified, publisher, description |
+   | `Product`           | Product pages        | name, image, offers                        | sku, brand, aggregateRating, review |
+   | `SoftwareApplication`| SaaS/app pages      | name, offers                               | aggregateRating                   |
+   | `FAQPage`           | Q&A content          | mainEntity (Question/Answer array)         | —                                 |
+   | `HowTo`             | Tutorials            | name, step (HowToStep)                     | image, total time                 |
+   | `BreadcrumbList`    | Any breadcrumbs      | itemListElement (position, name, item)     | —                                 |
+   | `LocalBusiness`     | Local pages          | name, address                              | phone, openingHours, geo          |
+   | `Event`             | Events, webinars     | name, startDate, location                  | organizer, offers                 |
 
-| Type             | Use For               | Required Properties                  |
-| ---------------- | --------------------- | ------------------------------------ |
-| `Article`        | Blog posts, news      | headline, author, datePublished      |
-| `Product`        | E-commerce items      | name, image, description, offers     |
-| `FAQPage`        | Question/answer pages | mainEntity (Question/Answer pairs)   |
-| `HowTo`          | Step-by-step guides   | name, step (HowToStep items)         |
-| `LocalBusiness`  | Physical locations    | name, address, phone, openingHours   |
-| `Organization`   | Companies             | name, logo, url, sameAs              |
-| `BreadcrumbList` | Navigation hierarchy  | itemListElement                      |
-| `Review`         | Ratings and reviews   | reviewRating, author, itemReviewed   |
-| `Event`          | Events, webinars      | name, startDate, location, organizer |
+2. **Combine multiple types on one page with `@graph`** instead of separate
+   conflicting blocks:
 
-### Step 2: Implement JSON-LD
+   ```json
+   {
+     "@context": "https://schema.org",
+     "@graph": [
+       { "@type": "Organization" },
+       { "@type": "WebSite" },
+       { "@type": "BreadcrumbList" }
+     ]
+   }
+   ```
 
-Add schema in the `<head>` or body:
+3. **Match implementation to the stack.** Static sites: JSON-LD directly in the
+   template via reusable partials. React/Next.js: a schema component that
+   serializes data to JSON-LD and renders server-side (see
+   `skills/nextjs/seo.md` and `skills/nextjs/metadata.md`). CMS: plugin output
+   (Yoast, Rank Math, Schema Pro) or custom fields mapped to markup.
+4. **Keep values valid:** ISO 8601 dates, fully qualified URLs, exact
+   enumeration values (e.g. `https://schema.org/InStock`).
+5. **Validate with JS-rendering tools — never a static fetch:**
 
-```html
-<script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": "Product Name",
-    "image": "https://example.com/product.jpg",
-    "description": "Product description",
-    "brand": {
-      "@type": "Brand",
-      "name": "Brand Name"
-    },
-    "offers": {
-      "@type": "Offer",
-      "price": "29.99",
-      "priceCurrency": "USD",
-      "availability": "https://schema.org/InStock"
-    }
-  }
-</script>
-```
+   1. Browser tool: run
+      `document.querySelectorAll('script[type="application/ld+json"]')` on the
+      rendered page.
+   2. Google Rich Results Test (renders JavaScript):
+      `<https://search.google.com/test/rich-results>`
+   3. Schema.org validator: `<https://validator.schema.org/>`
 
-### Step 3: Validate Schema
-
-**Never** use `web_fetch` or `curl` to check for schema — they strip `<script>` tags:
-
-1. **Browser tool** — run `document.querySelectorAll('script[type="application/ld+json"]')`
-2. **Google Rich Results Test** [Google Rich Results Test](https://search.google.com/test/rich-results)
-3. **Schema Validator** [Schema Validator](https://validator.schema.org/)
-
-### Step 4: Match Schema to Content
-
-Schema must match what's visible on the page:
-
-- Don't mark up content that isn't visible to users
-- Prices in schema must match displayed prices
-- Review ratings must reflect actual reviews
-- Don't use `Product` schema on a blog post
-
-### Step 5: Monitor Rich Results
-
-Track schema performance:
-
-- **Search Console** — Enhancements report shows valid/invalid schema
-- **Rich results** — monitor appearance in search results
-- **Click-through rates** — rich results typically improve CTR
-- **Errors** — fix validation errors promptly
+   Plugins like AIOSEO, Yoast, and RankMath often inject JSON-LD client-side —
+   `web_fetch`/`curl` output strips `<script>` tags and cannot see it. Reporting
+   "no schema found" from a static fetch is a false audit finding.
+6. **Monitor rich results:** Search Console Enhancements reports for valid/invalid
+   counts, fix errors promptly, and track CTR impact of earned rich results.
 
 ## Checkpoints
 
-- [ ] Schema type matches the content on the page
-- [ ] Required properties are present for each schema type
-- [ ] Schema validated with Rich Results Test or Schema Validator
-- [ ] No misleading or false information in schema
-- [ ] Prices, ratings, availability match visible content
-- [ ] Browser tool confirms schema is present (not web_fetch/curl)
+- [ ] Schema types match the actual page content — nothing marked up that is invisible.
+- [ ] Required properties present for every type used; recommended ones added where data exists.
+- [ ] Dates ISO 8601, URLs fully qualified, enumerations exact.
+- [ ] Multiple types combined via `@graph`, no conflicting duplicates.
+- [ ] Validated in Rich Results Test or Schema Validator — zero errors.
+- [ ] Presence confirmed via browser DOM inspection, not web_fetch/curl.
+- [ ] Prices, ratings, availability match visible page content.
+- [ ] Search Console Enhancements monitored; errors fixed promptly.
 
 ## Done-when
 
-- Schema markup implemented for all relevant content types
-- Schema validated with no errors
-- Rich results appearing in search (where applicable)
-- Schema data matches visible page content
+- Markup for all relevant content types is implemented, validated error-free, and
+  verified on the rendered page.
+- Rich results appear in search where eligible, and Enhancements reports show no
+  regressions.
+- Schema data stays in sync with visible content on every change.
 
 ## See also
 
-- `seo/seo-audit.md` — audit existing schema
-- `seo/ai-seo.md` — AI search optimization (schema is critical for AI)
-- `seo/technical.md` — technical SEO foundation
-- `seo/content.md` — content that schema describes
-- `nextjs/metadata.md` — Next.js metadata and structured data
+- `skills/seo/seo-audit.md` — auditing existing schema site-wide.
+- `skills/seo/ai-seo.md` — schema is the biggest lever for AI citations.
+- `skills/seo/technical.md` — technical SEO foundation.
+- `skills/nextjs/seo.md` — implementing structured data in Next.js.

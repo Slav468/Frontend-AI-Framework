@@ -28,6 +28,7 @@ const layouts = {
     workflows: ['workflows'],
     playbooks: ['playbooks'],
     commands: ['commands'],
+    context: ['context'],
   },
   cline: {
     // Cline layout tolerates both the repo root layout (policies/, commands/)
@@ -42,6 +43,7 @@ const layouts = {
     workflows: ['workflows'],
     playbooks: ['playbooks', 'rules/playbooks'],
     commands: ['prompts/commands', 'commands'],
+    context: ['context'],
   },
   cursor: {
     // Cursor layout: policies land under rules/policies and commands under
@@ -57,6 +59,7 @@ const layouts = {
     workflows: ['workflows'],
     playbooks: ['playbooks'],
     commands: ['commands'],
+    context: ['context'],
   },
 };
 
