@@ -6,7 +6,7 @@ how to navigate, change, and validate the framework.
 
 ## What this project is
 
-FAIF (Frontend AI Framework) v1.8.0 is an **agent-agnostic engineering
+FAIF (Frontend AI Framework) v1.9.1 is an **agent-agnostic engineering
 framework** for coding agents. It ships versioned rules, standards, skills,
 personas, policies, triggers, commands, workflows, playbooks and a deterministic
 runtime that routes a task, assembles relevant context, runs the agent and
@@ -14,7 +14,7 @@ verifies the result.
 
 - Zero runtime dependencies (Node.js ≥22.13 only for the repo's own gates).
 - Distributed as a framework repo, not a library.
-- Serves Cline, GitHub Copilot, Cursor, Claude Code, Codex and Gemini.
+- Serves Cline, GitHub Copilot, Cursor, Claude Code, Codex, Gemini and ZCode.
 - Agent-specific behaviour lives in `adapters/`; shared knowledge is
   agent-agnostic.
 
@@ -22,19 +22,19 @@ verifies the result.
 
 | Path | Purpose |
 |------|---------|
-| `rules/` | Always-on guidance and verifiable quality bars (56) |
+| `rules/` | Always-on guidance and verifiable quality bars (57) |
 | `standards/` | Quality bars (14) |
-| `skills/` | Capability deltas over `skills/CONTRACT.md` (274) |
+| `skills/` | Capability deltas over `skills/CONTRACT.md` (276) |
 | `personas/` | Reviewer lenses (20) |
 | `commands/` | `/`-style entry points with Done-when gates (23) |
-| `triggers/` | Routing: `match` → token-budgeted `include` set (25 YAML) |
+| `triggers/` | Routing: `match` → token-budgeted `include` set (32 YAML) |
 | `policies/` | Non-negotiable constraints (27) |
 | `context/` | Project facts: stack, decisions, conventions, health (13) |
 | `workflows/` | Canonical processes (51) |
 | `playbooks/` | End-to-end scenarios (31) |
 | `templates/`, `snippets/`, `checklists/`, `examples/`, `prompts/` | Scaffolding and support layers |
-| `adapters/` | Platform bridges: cline, claude, cursor, codex, gemini (5) |
-| `docs/` | Authoring guides, install contracts, ADRs, audits, evals (217) |
+| `adapters/` | Platform bridges: cline, claude, cursor, codex, gemini, zcode (6) |
+| `docs/` | Authoring guides, install contracts, ADRs, audits, evals (233) |
 | `scripts/` | Zero-dependency validators and generators |
 | `config/` | Installation and resource configuration |
 | `memory/` | Project memory artifacts |
@@ -47,7 +47,7 @@ Counts come from `MANIFEST.json` (regenerate with `npm run manifest`).
 
 | File | Purpose |
 |------|---------|
-| `package.json` | Single source of truth for version (1.8.0) and all npm scripts |
+| `package.json` | Single source of truth for version (1.9.1) and all npm scripts |
 | `README.md` | Project overview, quick start, layer inventory |
 | `USAGE.md` / `USAGE.en.md` | Full usage guide (RU / EN) |
 | `CONTRIBUTING.md` | Where a change belongs, branch/commit/release rules |
@@ -91,7 +91,7 @@ and a "Done-when" gate. Examples:
 # Full release gate (runs all validators)
 npm run validate
 
-# Fast gate (pre-commit hook runs this)
+# Fast gate (same validators, content-hashed cache — local iteration)
 npm run validate:fast
 
 # Tests
