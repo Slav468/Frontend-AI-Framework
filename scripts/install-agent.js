@@ -435,13 +435,14 @@ function main() {
       const source = path.join(srcDir, rel);
       writeOwned(target, source, ownershipManifest.layers?.[layer]?.[rel]);
 
-      // If this file was user-edited, preserve the user's version
+      // If this file was user-edited, preserve the user's version. writeOwned
+      // has already recorded it as PRESERVED (and kept the user's content), so
+      // pushing again would count one edit twice under two path spellings.
       if (layerPreserved.includes(rel)) {
         const userSource = path.join(destRoot, layer, rel);
         if (fs.existsSync(userSource)) {
           fs.mkdirSync(path.dirname(target), { recursive: true });
           fs.copyFileSync(userSource, target);
-          preservedFiles.push(path.join(layer, rel));
           // Record the user's hash, not the framework's
           ownershipNext[layer] = ownershipNext[layer] || {};
           ownershipNext[layer][rel] = ownership.hashFile(source);

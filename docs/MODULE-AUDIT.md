@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 177    |
-| total lines                               | 31 518 |
+| total lines                               | 31 519 |
 | npm entry points                          | 92     |
 | libraries (used via `require`, no entry)  | 85     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1286,11 +1286,11 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 21900 lines
+### Core and validators — 97 modules, 21901 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
-| `install-agent.js`             | 894   | entry   | install:agent             |
+| `install-agent.js`             | 895   | entry   | install:agent             |
 | `route-task.js`                | 815   | entry   | route-task                |
 | `runtime.js`                   | 1464  | entry   | runtime                   |
 | `detect-context.js`            | 451   | library | —                         |
