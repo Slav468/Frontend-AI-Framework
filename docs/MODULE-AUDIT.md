@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 177    |
-| total lines                               | 31 481 |
+| total lines                               | 31 492 |
 | npm entry points                          | 92     |
 | libraries (used via `require`, no entry)  | 85     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1110,7 +1110,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
      below are judgement and are hand-kept. Refresh with --sync. -->
 <!-- regenerate: node scripts/module-inventory.js --sync -->
 
-### Agent layer — registry, detection, readiness, execution adapters — 39 modules, 5176 lines
+### Agent layer — registry, detection, readiness, execution adapters — 39 modules, 5187 lines
 
 | module                                | lines | role    | npm entry       |
 | ------------------------------------- | ----- | ------- | --------------- |
@@ -1134,7 +1134,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `agent-config-probe.js`               | 49    | library | —               |
 | `agent-readiness-registry.js`         | 73    | library | —               |
 | `agent-adapter-registry.js`           | 63    | library | —               |
-| `agent-preflight.js`                  | 39    | entry   | agent:preflight |
+| `agent-preflight.js`                  | 50    | entry   | agent:preflight |
 | `agent-adapter-copilot.js`            | 2     | library | —               |
 | `agent-readiness-provider-cline.js`   | 2     | library | —               |
 | `agent-adapter-cursor.js`             | 2     | library | —               |

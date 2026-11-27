@@ -117,7 +117,8 @@ test('reinstall preserves a locally edited layer file', () => {
 
   const again = install();
   assert.equal(again.status, 0, `${again.stdout}\n${again.stderr}`);
-  assert.match(again.stdout, /content: kept 1 locally modified file/);
+  assert.match(again.stdout, /content: kept \d+ locally modified file/);
+  assert.match(again.stdout, /code-quality.md/);
   assert.match(fs.readFileSync(edited, 'utf8'), /LOCAL EDIT/);
 });
 

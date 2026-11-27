@@ -14,6 +14,7 @@ const SCRIPTS = path.join(ROOT, 'scripts');
 const node = process.execPath;
 
 const agentContract = require(path.join(SCRIPTS, 'agent-contract.js'));
+const providers = require(path.join(SCRIPTS, 'agent-providers.js'));
 const adapterContract = require(path.join(SCRIPTS, 'agent-adapter-contract.js'));
 const detection = require(path.join(SCRIPTS, 'agent-detection.js'));
 const detectorRegistry = require(path.join(SCRIPTS, 'agent-detector-registry.js'));
@@ -265,13 +266,20 @@ test('normalizeDetectionResult derives deterministic statuses and sources', () =
 test('detector registry resolves built-in and generic detectors deterministically', () => {
   const registry = detectorRegistry.createRegistry();
   assert.deepEqual(registry.ids(), [...detectorRegistry.BUILTIN_DETECTOR_IDS]);
-  assert.deepEqual(detectorRegistry.BUILTIN_DETECTOR_IDS, [
-    'executable:cline',
-    'copilot-cli',
-    'executable:codex',
-    'executable:claude',
-    'executable:gemini',
-    'executable:cursor',
+  // Cross-check the registry catalog against scripts/agent-config.json via
+  // agent-providers (set equality — the registry owns the order): one
+  // detector per adapter, ids as the built objects declare them.
+  const sorted = (ids) => [...ids].sort();
+  assert.deepEqual(
+    sorted([...detectorRegistry.BUILTIN_DETECTOR_IDS]),
+    sorted(providers.AGENT_IDS.map((id) => providers.detectors[id].detectorId)),
+  );
+  // The copilot CLI detector keeps its dedicated id and candidates.
+  assert.equal(registry.resolve('copilot-cli').agentId, 'copilot');
+  assert.deepEqual(registry.resolve('copilot-cli').candidates, [
+    'copilot',
+    'copilot.cmd',
+    'copilot.exe',
   ]);
 
   const generic = registry.resolve('executable:future-agent');
@@ -484,15 +492,17 @@ test('readiness check normalization and status precedence are deterministic', ()
 test('readiness registry resolves built-in providers through descriptor.health.readinessId', () => {
   const registry = readinessRegistry.createRegistry();
   assert.deepEqual(registry.ids(), [...readinessRegistry.BUILTIN_READINESS_IDS]);
-  assert.deepEqual(readinessRegistry.BUILTIN_READINESS_IDS, [
-    'agent-readiness',
-    'cline-readiness',
-    'copilot-readiness',
-    'codex-readiness',
-    'claude-readiness',
-    'gemini-readiness',
-    'cursor-readiness',
-  ]);
+  // Cross-check the registry catalog against scripts/agent-config.json via
+  // providers (set equality — the registry owns the order); the generic '*'
+  // provider is part of the catalog.
+  const sorted = (ids) => [...ids].sort();
+  assert.deepEqual(
+    sorted([...readinessRegistry.BUILTIN_READINESS_IDS]),
+    sorted([
+      'agent-readiness',
+      ...providers.AGENT_IDS.map((id) => providers.readinessProviders[id].readinessId),
+    ]),
+  );
   assert.equal(registry.resolve('agent-readiness').agentId, '*');
   assert.equal(registry.forDescriptor(descriptor()).readinessId, 'agent-readiness');
   assert.equal(
@@ -1012,6 +1022,7 @@ test('readiness CLI reports a DRY_RUN BLOCKED result and never invokes the agent
 });
 
 test('legacy preflight delegates executable lookup to the Detection Contract', () => {
+  const agentPreflight = require(path.join(SCRIPTS, 'agent-preflight.js'));
   const r = spawnSync(node, [path.join(SCRIPTS, 'agent-preflight.js')], {
     cwd: ROOT,
     encoding: 'utf8',
@@ -1022,9 +1033,16 @@ test('legacy preflight delegates executable lookup to the Detection Contract', (
   assert.equal(report.schemaVersion, 1);
   assert.equal(report.configuredHostCommand, false);
   assert.equal(report.hostCommand, null);
+  // The probed list derives from scripts/agent-config.json via providers —
+  // one candidate per adapter, the executable candidates' head.
+  const expectedNames = providers.AGENT_IDS.map((id) => providers.detectors[id].candidates[0]);
   assert.deepEqual(
     report.candidates.map((entry) => entry.id),
-    ['codex', 'claude', 'cline', 'cursor-agent', 'gemini', 'copilot'],
+    expectedNames,
+  );
+  assert.deepEqual(
+    report.candidates.map((entry) => entry.id),
+    agentPreflight.names,
   );
   assert.ok(
     report.candidates.every((entry) => entry.available === false && entry.command === null),
@@ -1033,7 +1051,8 @@ test('legacy preflight delegates executable lookup to the Detection Contract', (
   const preflight = require(path.join(SCRIPTS, 'agent-preflight.js'));
   assert.equal(preflight.executable('node'), true);
   assert.equal(preflight.executable('definitely-missing-preflight-agent'), false);
-  assert.equal(preflight.names.length, 6);
+  // One probe per adapter — the count follows the catalog, never a literal.
+  assert.equal(preflight.names.length, providers.AGENT_IDS.length);
   assert.ok(
     preflight.names.includes('copilot'),
     'preflight must be able to report Copilot as available',

@@ -43,3 +43,9 @@ No versions are pinned in this policy. The process:
 Never upgrade on your own initiative — but **notice the drift**. After a task that changes dependencies, run `npm outdated` and report anything several majors behind as a fact (with concrete cost), not as a suggestion to upgrade. An unmentioned drift is indistinguishable from a finding never made.
 
 A deliberately held-back version carries its reason (peer range, runtime floor, blocking bug) next to it — in an ADR or the host context's version-policy line. An undocumented pin is neglect.
+
+Detailed rules: `rules/general/tech-versions.md`.
+
+## Boundaries
+
+This policy governs choices; it does not implement version resolution — the resolver (`scripts/version-resolver.js`) does, deterministically from manifest and lockfile. The policy tells the agent what to prefer; the resolver tells it what is installed.

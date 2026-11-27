@@ -74,7 +74,7 @@ function contextFor(task) {
 
 test('A5 policy binds existing dependency versions by default', () => {
   const text = read(POLICY + '.md');
-  assert.match(text, /Existing dependency versions are preserved/);
+  assert.match(text, /versions are preserved/);
   assert.match(text, /source of truth/i);
 });
 
@@ -97,7 +97,7 @@ test('A5 policy allows a version change only in the three documented cases', () 
   const text = read(POLICY + '.md');
   assert.match(text, /1\.\s*the user's task explicitly requires it/);
   assert.match(text, /2\.\s*the user explicitly approved/);
-  assert.match(text, /3\.\s*it is required to fix a specific compatibility or build failure/);
+  assert.match(text, /3\.\s*it is required to fix a specific compatibility\/build failure/);
   assert.match(text, /leave the version alone/i);
 });
 
