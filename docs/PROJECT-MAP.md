@@ -8,18 +8,18 @@ edges). Regenerate after content changes; this file is a snapshot.
 
 | Measure | Value |
 | --- | --- |
-| triggers | 31 |
-| skills | 274 (core 0 / extended 0) |
+| triggers | 32 |
+| skills | 294 (core 0 / extended 0) |
 | command nodes | 23 |
 | config nodes | 1 |
-| context nodes | 13 |
-| persona nodes | 20 |
+| context nodes | 15 |
+| persona nodes | 21 |
 | playbook nodes | 31 |
 | policy nodes | 22 |
 | rule nodes | 36 |
 | standard nodes | 12 |
 | workflow nodes | 51 |
-| edges | 456 |
+| edges | 482 |
 
 ## Triggers
 
@@ -54,6 +54,7 @@ edges). Regenerate after content changes; this file is a snapshot.
 | build | 9 | 0 |
 | clean-code | 10 | 0 |
 | dependencies | 13 | 0 |
+| marketing | 33 | 0 |
 | planning | 5 | 0 |
 | prompting | 6 | 0 |
 
@@ -61,7 +62,7 @@ edges). Regenerate after content changes; this file is a snapshot.
 
 | Category | Count | Tiers |
 | --- | --- | --- |
-| undefined | 274 | undefined:274 |
+| undefined | 294 | undefined:294 |
 
 ## Wiring overview
 
@@ -84,6 +85,7 @@ flowchart LR
   "trigger:html"[html]
   "trigger:javascript"[javascript]
   "trigger:markdown"[markdown]
+  "trigger:marketing"[marketing]
   "trigger:nextjs"[nextjs]
   "trigger:performance"[performance]
   "trigger:planning"[planning]
@@ -99,6 +101,7 @@ flowchart LR
   "trigger:typescript"[typescript]
   "trigger:ui"[ui]
   COMMANDS[commands]
+  CONTEXT[context]
   PERSONAS[personas]
   PLAYBOOKS[playbooks]
   POLICIES[policies]
@@ -166,6 +169,9 @@ flowchart LR
   "trigger:markdown" -->|1| RULES
   "trigger:markdown" -->|3| SKILLS
   "trigger:markdown" -->|1| WORKFLOWS
+  "trigger:marketing" -->|2| CONTEXT
+  "trigger:marketing" -->|1| PERSONAS
+  "trigger:marketing" -->|23| SKILLS
   "trigger:nextjs" -->|1| PERSONAS
   "trigger:nextjs" -->|4| PLAYBOOKS
   "trigger:nextjs" -->|2| RULES

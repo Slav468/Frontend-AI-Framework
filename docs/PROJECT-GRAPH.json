@@ -1,30 +1,31 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-19T19:53:26.266Z",
+  "generatedAt": "2026-12-04T08:45:24.910Z",
   "counts": {
-    "nodes": 514,
-    "edges": 456,
+    "nodes": 538,
+    "edges": 482,
     "byType": {
       "command": 23,
       "config": 1,
-      "context": 13,
-      "persona": 20,
+      "context": 15,
+      "persona": 21,
       "playbook": 31,
       "policy": 22,
       "rule": 36,
-      "skill": 274,
+      "skill": 294,
       "standard": 12,
-      "trigger": 31,
+      "trigger": 32,
       "workflow": 51
     },
     "byEdgeType": {
       "always-on": 12,
       "includes-commands": 9,
-      "includes-personas": 25,
+      "includes-context": 2,
+      "includes-personas": 26,
       "includes-playbooks": 37,
       "includes-policies": 11,
       "includes-rules": 41,
-      "includes-skills": 293,
+      "includes-skills": 316,
       "includes-standards": 18,
       "includes-workflows": 10
     }
@@ -192,6 +193,16 @@
       "file": "context/lessons.md"
     },
     {
+      "id": "context:marketing",
+      "type": "context",
+      "file": "context/marketing.md"
+    },
+    {
+      "id": "context:product-marketing",
+      "type": "context",
+      "file": "context/product-marketing.md"
+    },
+    {
       "id": "context:project-context",
       "type": "context",
       "file": "context/project-context.md"
@@ -255,6 +266,11 @@
       "id": "persona:frontend-mentor",
       "type": "persona",
       "file": "personas/frontend-mentor.md"
+    },
+    {
+      "id": "persona:growth-strategist",
+      "type": "persona",
+      "file": "personas/growth-strategist.md"
     },
     {
       "id": "persona:javascript-expert",
@@ -1213,6 +1229,11 @@
       "file": "skills/design/web-design-guidelines.md"
     },
     {
+      "id": "skill:documents/changelog-narrator",
+      "type": "skill",
+      "file": "skills/documents/changelog-narrator.md"
+    },
+    {
       "id": "skill:documents/doc-coauthoring",
       "type": "skill",
       "file": "skills/documents/doc-coauthoring.md"
@@ -1223,6 +1244,11 @@
       "file": "skills/documents/docx.md"
     },
     {
+      "id": "skill:documents/feature-announcement-writer",
+      "type": "skill",
+      "file": "skills/documents/feature-announcement-writer.md"
+    },
+    {
       "id": "skill:documents/pdf",
       "type": "skill",
       "file": "skills/documents/pdf.md"
@@ -1231,6 +1257,11 @@
       "id": "skill:documents/pptx",
       "type": "skill",
       "file": "skills/documents/pptx.md"
+    },
+    {
+      "id": "skill:documents/release-notes-generator",
+      "type": "skill",
+      "file": "skills/documents/release-notes-generator.md"
     },
     {
       "id": "skill:documents/xlsx",
@@ -1383,6 +1414,21 @@
       "file": "skills/marketing/analytics.md"
     },
     {
+      "id": "skill:marketing/churn-prevention",
+      "type": "skill",
+      "file": "skills/marketing/churn-prevention.md"
+    },
+    {
+      "id": "skill:marketing/content-strategy",
+      "type": "skill",
+      "file": "skills/marketing/content-strategy.md"
+    },
+    {
+      "id": "skill:marketing/copy-editing",
+      "type": "skill",
+      "file": "skills/marketing/copy-editing.md"
+    },
+    {
       "id": "skill:marketing/copywriting",
       "type": "skill",
       "file": "skills/marketing/copywriting.md"
@@ -1391,6 +1437,51 @@
       "id": "skill:marketing/cro",
       "type": "skill",
       "file": "skills/marketing/cro.md"
+    },
+    {
+      "id": "skill:marketing/experiment-results-interpreter",
+      "type": "skill",
+      "file": "skills/marketing/experiment-results-interpreter.md"
+    },
+    {
+      "id": "skill:marketing/free-tools",
+      "type": "skill",
+      "file": "skills/marketing/free-tools.md"
+    },
+    {
+      "id": "skill:marketing/launch",
+      "type": "skill",
+      "file": "skills/marketing/launch.md"
+    },
+    {
+      "id": "skill:marketing/marketing-psychology",
+      "type": "skill",
+      "file": "skills/marketing/marketing-psychology.md"
+    },
+    {
+      "id": "skill:marketing/paywalls",
+      "type": "skill",
+      "file": "skills/marketing/paywalls.md"
+    },
+    {
+      "id": "skill:marketing/popups",
+      "type": "skill",
+      "file": "skills/marketing/popups.md"
+    },
+    {
+      "id": "skill:marketing/pricing",
+      "type": "skill",
+      "file": "skills/marketing/pricing.md"
+    },
+    {
+      "id": "skill:marketing/product-marketing",
+      "type": "skill",
+      "file": "skills/marketing/product-marketing.md"
+    },
+    {
+      "id": "skill:marketing/research-to-content-brief",
+      "type": "skill",
+      "file": "skills/marketing/research-to-content-brief.md"
     },
     {
       "id": "skill:nextjs/app-router-patterns",
@@ -1546,6 +1637,31 @@
       "id": "skill:popups/modals",
       "type": "skill",
       "file": "skills/popups/modals.md"
+    },
+    {
+      "id": "skill:product/competitor-profiling",
+      "type": "skill",
+      "file": "skills/product/competitor-profiling.md"
+    },
+    {
+      "id": "skill:product/customer-research",
+      "type": "skill",
+      "file": "skills/product/customer-research.md"
+    },
+    {
+      "id": "skill:product/jobs-to-be-done-extractor",
+      "type": "skill",
+      "file": "skills/product/jobs-to-be-done-extractor.md"
+    },
+    {
+      "id": "skill:product/user-feedback-synthesizer",
+      "type": "skill",
+      "file": "skills/product/user-feedback-synthesizer.md"
+    },
+    {
+      "id": "skill:product/user-persona-synthesizer",
+      "type": "skill",
+      "file": "skills/product/user-persona-synthesizer.md"
     },
     {
       "id": "skill:prompting/llm-streaming",
@@ -2305,6 +2421,12 @@
       "priority": 30
     },
     {
+      "id": "trigger:marketing",
+      "type": "trigger",
+      "keywords": 33,
+      "priority": 0
+    },
+    {
       "id": "trigger:nextjs",
       "type": "trigger",
       "keywords": 6,
@@ -2751,6 +2873,16 @@
       "type": "includes-commands"
     },
     {
+      "from": "trigger:marketing",
+      "to": "context:marketing",
+      "type": "includes-context"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "context:product-marketing",
+      "type": "includes-context"
+    },
+    {
       "from": "trigger:accessibility",
       "to": "persona:accessibility-expert",
       "type": "includes-personas"
@@ -2798,6 +2930,11 @@
     {
       "from": "trigger:javascript",
       "to": "persona:javascript-expert",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "persona:growth-strategist",
       "type": "includes-personas"
     },
     {
@@ -3913,6 +4050,121 @@
     {
       "from": "trigger:markdown",
       "to": "skill:markdown/structure",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:documents/changelog-narrator",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:documents/feature-announcement-writer",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:documents/release-notes-generator",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/ab-testing",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/analytics",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/churn-prevention",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/content-strategy",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/copy-editing",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/cro",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/experiment-results-interpreter",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/free-tools",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/launch",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/marketing-psychology",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/paywalls",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/popups",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/pricing",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/product-marketing",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/research-to-content-brief",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:product/competitor-profiling",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:product/customer-research",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:product/jobs-to-be-done-extractor",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:product/user-feedback-synthesizer",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:product/user-persona-synthesizer",
       "type": "includes-skills"
     },
     {
