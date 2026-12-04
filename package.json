@@ -1,6 +1,6 @@
 {
   "name": "frontend-ai-framework",
-  "version": "1.9.2",
+  "version": "1.10.0",
   "private": true,
   "description": "Canonical frontend engineering rules, standards, skills and workflows for AI coding agents (agent-agnostic).",
   "bin": {

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.10.0 (2026-12-04)
+
 ### Added
 
 - Knowledge-vault import pack, wave 2 (15 skills, adapted from

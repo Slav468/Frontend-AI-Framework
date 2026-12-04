@@ -1,6 +1,6 @@
 # Frontend AI Framework — Skills
 
-Version 1.9.2
+Version 1.10.0
 
 This release contains 332 focused skills across 37 layers:
 
