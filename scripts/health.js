@@ -7,7 +7,8 @@
 //   1. npm-scripts integrity — every "node scripts/X.js" referenced in
 //      package.json exists on disk;
 //   2. version drift — package.json vs MANIFEST.json vs CHANGELOG topmost
-//      heading vs "vX.Y.Z" mentions in README.md / USAGE.md / USAGE.en.md;
+//      heading vs "vX.Y.Z" mentions in README.md / USAGE.md / USAGE.en.md /
+//      AGENTS.md;
 //   3. tag drift — a "vX.Y.Z" release tag pointing at HEAD must match
 //      package.json (catches a manual tag that skipped release.js; skipped
 //      when HEAD carries no release tag or the root is not a git repo);
@@ -20,7 +21,10 @@
 //      or when count.js is absent, e.g. in test fixtures);
 //   5. tracked artifacts — no gitignore'd build artifacts (e.g.
 //      docs/coverage-report.html) are tracked by git;
-//   6. docs sync — runs docs-sync.js (skipped when the script is absent).
+//   6. docs sync — runs docs-sync.js (skipped when the script is absent);
+//   9. AGENTS.md inventory drift — layer counts AGENTS.md prints inline
+//      (e.g. "skills/ ... (334)") must match MANIFEST.json; a stale number
+//      there misleads every agent that reads the file as its map of the repo.
 //
 // Exit 0 when healthy (skipped checks don't fail), 1 otherwise.
 // Honors FAIF_ROOT env override so tests can point it at a fixture.
@@ -100,7 +104,7 @@ function checkVersions() {
     }
   }
 
-  for (const doc of ['README.md', 'USAGE.md', 'USAGE.en.md']) {
+  for (const doc of ['README.md', 'USAGE.md', 'USAGE.en.md', 'AGENTS.md']) {
     const p = path.join(root, doc);
     if (!fs.existsSync(p)) continue;
     const mentions = [...fs.readFileSync(p, 'utf8').matchAll(/v(\d+\.\d+\.\d+)/g)].map((m) => m[1]);
@@ -202,6 +206,43 @@ function checkCounts() {
   );
 }
 
+// --- 9. AGENTS.md inventory drift ------------------------------------------
+// AGENTS.md is the file coding agents read first as their map of the repo,
+// but the layer counts it prints inline (e.g. "skills/ ... (334)") were
+// covered by no validator and silently lagged MANIFEST.json across releases.
+// Every count AGENTS.md chooses to enumerate must match MANIFEST.json; rows
+// without a number (the grouped scaffolding row) carry no claim to check.
+function checkAgentsMdCounts() {
+  const agentsPath = path.join(root, 'AGENTS.md');
+  const manifestPath = path.join(root, 'MANIFEST.json');
+  if (!fs.existsSync(agentsPath) || !fs.existsSync(manifestPath))
+    return notes.push('AGENTS.md or MANIFEST.json absent — AGENTS.md counts check skipped');
+  let counts;
+  try {
+    counts = JSON.parse(fs.readFileSync(manifestPath, 'utf8')).content || {};
+  } catch {
+    return notes.push('MANIFEST.json unparseable — AGENTS.md counts check skipped');
+  }
+  const text = fs.readFileSync(agentsPath, 'utf8');
+  const problems = [];
+  let checked = 0;
+  for (const [layer, n] of Object.entries(counts)) {
+    if (layer === 'root_files') continue;
+    // Match an inventory row whose first cell is exactly `<layer>/`; a layer
+    // not enumerated in AGENTS.md (or grouped without a number) is not a claim.
+    const m = new RegExp(`^\\|\\s*\`${layer}/\`\\s*\\|.*?(\\d+)`, 'm').exec(text);
+    if (!m) continue;
+    checked += 1;
+    if (Number(m[1]) !== n) problems.push(`AGENTS.md ${layer}/ (${m[1]}) != MANIFEST.json (${n})`);
+  }
+  if (checked === 0) return notes.push('no layer counts found in AGENTS.md — counts check skipped');
+  report(
+    'agents-md-counts',
+    problems.length === 0,
+    problems.join('; ') || `AGENTS.md counts match MANIFEST.json (${checked} layer(s))`,
+  );
+}
+
 // --- 5. tracked build artifacts -------------------------------------------
 function checkArtifacts() {
   const gitRoot = spawnSync('git', ['rev-parse', '--git-dir'], { cwd: root, encoding: 'utf8' });
@@ -223,6 +264,7 @@ checkVersions();
 checkTagDrift();
 checkReleaseDrift();
 if (!quick) checkCounts();
+if (!quick) checkAgentsMdCounts();
 checkArtifacts();
 checkAlwaysOnBudget();
 
