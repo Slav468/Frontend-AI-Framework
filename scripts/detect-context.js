@@ -160,7 +160,7 @@ if (!contextDir) {
   console.log(`No context/ directory found at ${root}.`);
   console.log('Looked in: ' + CONTEXT_CANDIDATES.join(', '));
   console.log(
-    'Install the framework first (npm run install:cline -- <dir>) or create context/ manually.',
+    'Install the framework first (npm run install:global -- <dir>) or create context/ manually.',
   );
   process.exit(1);
 }

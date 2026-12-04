@@ -229,7 +229,7 @@ These documents explicitly preserve the host-owned boundary for real coding-agen
 | `npm run onboard`                           | interactive interview → fills `context/stack.md` + deep detect |
 | `npm run coverage:html`                     | HTML coverage dashboard → `docs/coverage-report.html`          |
 | `npm run adr "<Title>"`                     | create a numbered ADR in `docs/adr/`                           |
-| `npm run context:detect`                    | auto-fill `context/stack.md` from the project's `package.json` |
+| `node scripts/detect-context.js [--deep]`   | auto-fill `context/stack.md` from the project's `package.json` |
 | `npm run release -- --changelog <section>`  | move conventional commits into a CHANGELOG section             |
 | `npm run export:cline-skills`               | convert skills to the Cline UI format (`--tier core\|all`)     |
 

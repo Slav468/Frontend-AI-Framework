@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 178    |
-| total lines                               | 31 553 |
+| total lines                               | 31 554 |
 | npm entry points                          | 92     |
 | libraries (used via `require`, no entry)  | 86     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1241,7 +1241,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | module                | lines | role    | npm entry       |
 | --------------------- | ----- | ------- | --------------- |
 | `context-metrics.js`  | 244   | entry   | context:metrics |
-| `context-engine.js`   | 370   | entry   | context:detect  |
+| `context-engine.js`   | 370   | entry   | context:engine  |
 | `context-quality.js`  | 213   | library | —               |
 | `context-feedback.js` | 63    | library | —               |
 
@@ -1286,11 +1286,11 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 21927 lines
+### Core and validators — 97 modules, 21928 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
-| `install-agent.js`             | 895   | entry   | install:agent             |
+| `install-agent.js`             | 896   | entry   | install:agent             |
 | `route-task.js`                | 796   | entry   | route-task                |
 | `runtime.js`                   | 1464  | entry   | runtime                   |
 | `detect-context.js`            | 451   | library | —                         |

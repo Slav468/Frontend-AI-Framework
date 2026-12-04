@@ -134,8 +134,8 @@ npm run doctor /путь/к/вашему/проекту/.cline
 ### Режимы: per-project и global
 
 ```bash
-npm run install:cline                  # слои → <проект>/.cline/ (изолированно)
-npm run install:cline -- --global      # слои → ~/.cline/ (одна копия на все проекты)
+npm run install:agent -- cline         # слои → <проект>/.cline/ (изолированно)
+npm run install:global                 # слои → ~/.cline/ (одна копия на все проекты)
 npm run install:cursor                 # слои → <проект>/.cursor/ + скиллы → <проект>/.cursor/skills/
 npm run install:cursor -- --global     # слои → $CURSOR_HOME, скиллы → ~/.cursor/skills/ (core)
 ```
@@ -160,10 +160,10 @@ npm run install:cursor -- --global     # слои → $CURSOR_HOME, скиллы
 ### Экспорт скиллов в UI Cline
 
 Интерфейс Cline читает скиллы только из `~/.cline/skills/<имя>/SKILL.md`,
-поэтому `install:cline` после копирования слоёв автоматически запускает
-`export-to-cline.js --global --prune` (всегда в глобальный home — и при
-`--global`, и при per-project установке; устаревшие каталоги скиллов
-вычищаются). 161 скилл фреймворка конвертируется в формат Cline UI.
+поэтому `install:global` после копирования слоёв автоматически запускает
+`export-to-cline.js --global --prune` (в глобальный home; per-project
+установка глобальный каталог скиллов не трогает; устаревшие каталоги
+скиллов вычищаются). 161 скилл фреймворка конвертируется в формат Cline UI.
 Ручной запуск и опции:
 
 ```bash
@@ -468,11 +468,11 @@ npm run verify:dependencies   # гейт: менялись ли зависимо
 | `npm run validate:cline`                   | refscheck для cline-раскладки                                                                |
 | `npm run validate:cursor`                  | refscheck для cursor-раскладки                                                               |
 | `npm run install:agent -- <adapter> [dir]` | установить фреймворк в проект агента                                                         |
-| `npm run install:cline [-- --global]`      | установка для Cline (+ автоэкспорт core в глобальный home; `--global` — плюс слои в home)    |
+| `npm run install:global`                   | установка Cline в home `~/.cline` (+ автоэкспорт core-скиллов в глобальный home)             |
 | `npm run install:cursor [-- --global]`     | установка для Cursor (+ автоэкспорт скиллов в формате Agent Skills; global — core-тир)       |
 | `npm run export:cline-skills`              | конвертация скиллов в формат Cline UI (`--dry-run`, `--stats`, `--tier core\|extended\|all`) |
 | `npm run export:cursor-skills`             | конвертация скиллов в формат Agent Skills (`--dry-run`, `--stats`, `--tier`, `--prune`)      |
-| `npm run context:detect`                   | авто-заполнение `context/stack.md` из `package.json` проекта                                 |
+| `node scripts/detect-context.js [--deep]`  | авто-заполнение `context/stack.md` из `package.json` проекта                                 |
 | `npm run context:engine -- "<task>"`       | минимальный срез контекста под задачу (`--path <file>`, `--json`)                            |
 | `npm run report-gap`                       | интерактивно зафиксировать пробел скилла/правила в `docs/gaps.md`                            |
 | `npm run onboard`                          | интервью по стеку нового проекта → `context/stack.md` (`detect-context --deep` после)        |
