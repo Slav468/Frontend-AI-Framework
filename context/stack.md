@@ -9,6 +9,7 @@ Record the canonical framework, language, styling, testing, validation, package 
 | Framework          | e.g. Next.js App Router / Vite + React / vanilla       | confirmed from: `package.json`                                                                 |
 | Language           | e.g. TypeScript (strict)                               | confirmed from: `tsconfig.json`                                                                |
 | Styling            | e.g. Tailwind / CSS Modules + SCSS                     | confirmed from: `package.json`+config                                                          |
+| Styling units      | e.g. rem-only / px-legacy (new blocks: rem / px)       | confirmed from: unit patterns in styles; legacy px → ask per `rules/styling/css.md` "Units in existing codebases" |
 | Naming methodology | e.g. BEM / ITCSS / CSS Modules / utility-first         | confirmed from: class patterns in code; else ask human (`rules/styling/naming-methodology.md`) |
 | State              | e.g. TanStack Query + Zustand                          | confirmed from: `package.json`                                                                 |
 | Forms / validation | e.g. react-hook-form + zod                             | confirmed from: `package.json`                                                                 |

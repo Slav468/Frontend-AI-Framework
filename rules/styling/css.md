@@ -36,6 +36,29 @@ Baseline CSS conventions, framework-independent.
 - Responsive by capability, not only width: container queries for component-level adaptation, `clamp()` for fluid type/spacing, `:has()` for parent-responds-to-child
   state — with a graceful fallback where the target browsers require it.
 
+### Units in existing codebases
+
+The rem rule is the default bar, not a license to silently diverge from the
+codebase. When working in a project you did not start, resolve units by the
+same protocol as naming (`rules/styling/naming-methodology.md`):
+
+1. **Detect** — what the codebase actually uses: `rem`-based (apply the rule
+   above, no question), `px`-legacy, or a mix; and whether
+   `context/stack.md` already records a "Styling units" decision (recorded →
+   follow it, no re-asking).
+2. **Ask** — if the project is `px`-legacy and no decision is recorded, do
+   not pick silently: ask the owner whether new blocks follow the rem rule
+   (consistent with this framework, inconsistent with the legacy code,
+   migration becomes a separate task) or match legacy `px` (consistent
+   codebase, framework rule explicitly overridden).
+3. **Record** — write the decision into `context/stack.md`, row
+   "Styling units" (e.g. `px-legacy (new blocks: rem)`), with the source
+   marker. Later agents read it and don't re-ask.
+
+An explicit user instruction in the current chat overrides this rule for that
+task — mark the deviation in code (`/* unit-override: <reason> */`) rather
+than editing the rule silently (`policies/behavior/ask-when-blocked.md`).
+
 ## Naming
 
 - Follow the project's methodology — chosen by the protocol in `rules/styling/naming-methodology.md` (detect → ask → record). Don't mix conventions within one codebase;

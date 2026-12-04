@@ -15,6 +15,10 @@
   (touch targets ≥ 1.5rem / prefer 2.75rem),
   `skills/scss/responsive-layout.md`, `skills/scss/create-component-styles.md`,
   `skills/scss/grid-layout.md`.
+- Units in existing codebases: `rules/styling/css.md` gains the
+  detect → ask → record protocol for `px`-legacy projects (decision recorded
+  in `context/stack.md`, new row "Styling units"); explicit user instruction
+  overrides per-task with a `/* unit-override: <reason> */` code marker.
 
 ### Added
 
