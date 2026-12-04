@@ -13,6 +13,18 @@
   added it to the `version-drift` doc scan, and added a new
   `agents-md-counts` health check comparing every layer count AGENTS.md
   prints against MANIFEST.json.
+- **Russian trigger keywords now match any word form.** A keyword stored as
+  a full word form («утечку памяти» in `triggers/debugging.yaml`) never
+  matched other inflections («утечка памяти», «утечки памяти»): the
+  Cyrillic prefix match in `wordMatch` tolerates trailing inflection only
+  when the keyword itself is a stem («размонтир»), so word-form keywords
+  were dead for the very tasks they describe. `wordMatch` in
+  `scripts/route-task.js` now stems Cyrillic keyword tokens of five or more
+  letters by dropping the final open vowel / ь / й (deterministic, no NLP);
+  short tokens («не», «баг»), consonant-final stems and all Latin keywords
+  behave exactly as before. Covered by
+  `scripts/test/modules/routing-keyword-stem.test.js`; `evals:ci` and the
+  routing-golden suite pass unchanged.
 
 ## 1.10.0 (2026-12-04)
 
