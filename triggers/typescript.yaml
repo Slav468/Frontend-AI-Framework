@@ -9,6 +9,9 @@ match:
     - 'interface'
     - 'decorator'
     - 'декоратор'
+    - 'conditional type'
+    - 'infer'
+    - 'template literal type'
 include:
   persona:
     - typescript-expert
@@ -32,3 +35,4 @@ include:
     - typescript/security
     - typescript/configure-path-aliases
     - typescript/decorators
+    - typescript/conditional-types

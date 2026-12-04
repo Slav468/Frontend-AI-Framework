@@ -33,6 +33,19 @@ match:
     - 'Zustand'
     - 'Redux'
     - 'MobX'
+    - 'ESM'
+    - 'модул'
+    - 'бандлер'
+    - 'паттерн проектирования'
+    - 'функциональн'
+    - 'генератор'
+    - 'итератор'
+    - 'Proxy'
+    - 'Reflect'
+    - 'метапрограммирование'
+    - 'прототип'
+    - 'утечка памяти'
+    - 'сборщик мусора'
 include:
   persona:
     - javascript-expert
@@ -58,5 +71,13 @@ include:
     - javascript/streams
     - javascript/pwa
     - javascript/client-storage
+    - javascript/modules
+    - javascript/build-tooling
+    - javascript/design-patterns
+    - javascript/functional-patterns
+    - javascript/iterators-generators
+    - javascript/proxy-reflect
+    - javascript/memory-management
+    - javascript/prototypes
   standards:
     - javascript/javascript.md

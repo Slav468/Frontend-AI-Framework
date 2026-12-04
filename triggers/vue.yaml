@@ -18,6 +18,9 @@ match:
     - 'defineProps'
     - 'defineEmits'
     - 'SFC'
+    - 'директив'
+    - 'v-model'
+    - 'vee-validate'
 include:
   persona:
     - vue-engineer
@@ -30,6 +33,9 @@ include:
     - vue/component-basics
     - vue/state-management
     - vue/ssr-nuxt
+    - vue/directives
+    - vue/forms
+    - vue/performance
     - typescript/api-contracts
     - javascript/race-conditions
   standards:
