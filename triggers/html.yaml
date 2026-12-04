@@ -8,6 +8,10 @@ match:
     - 'markup'
     - 'разметка'
     - 'layout'
+    - 'таблица'
+    - 'мультимедиа'
+    - 'audio'
+    - 'video'
 include:
   rules:
     - ui/html.md
@@ -18,6 +22,7 @@ include:
     - html/native-interactive
     - html/accessibility
     - html/security
+    - html/tables-and-media
   standards:
     - ui/ui.md
     - accessibility/accessibility.md

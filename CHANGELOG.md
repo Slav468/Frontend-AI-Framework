@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Added
+
+- Knowledge-vault import pack, wave 2 (15 skills, adapted from
+  [nik1138/Frontend-knowledge-vault-ru](https://github.com/nik1138/Frontend-knowledge-vault-ru),
+  MIT — deeper pass over sections verified per-subfolder):
+  - New in `skills/javascript/`: `modules`, `build-tooling`,
+    `design-patterns`, `functional-patterns`, `iterators-generators`.
+  - New in `skills/typescript/`: `conditional-types`.
+  - New in `skills/optimization/`: `css-performance`.
+  - New in `skills/scss/`: `selectors-craft`, `tables`, `typography`.
+  - New in `skills/vue/`: `directives`, `forms`, `performance`.
+  - New in `skills/html/`: `tables-and-media`.
+  - New in `skills/architecture/`: `micro-frontends`.
+- Triggers extended: javascript/typescript/scss/performance/html/
+  architecture/vue — new skills routed, keywords added (ESM, bundler,
+  селектор, типографика, директива, v-model, микро-фронтенд, module
+  federation, conditional/infer, таблица, мультимедиа).
+
 ### Changed
 
 - **Units policy: all CSS lengths in `rem`.** `rules/styling/css.md` now

@@ -19,6 +19,10 @@ match:
     - 'верстк'
     - 'theme'
     - 'design system'
+    - 'селектор'
+    - 'типографик'
+    - 'шрифт'
+    - 'таблиц'
 include:
   persona:
     - css-engineer
@@ -46,6 +50,9 @@ include:
     - scss/style-debug
     - scss/theme-system
     - scss/modern-css
+    - scss/selectors-craft
+    - scss/tables
+    - scss/typography
   standards:
     - scss/scss.md
   playbooks:

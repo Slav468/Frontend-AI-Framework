@@ -20,5 +20,7 @@ include:
     - frontend/vite.md
   skills:
     - javascript/browser-apis
+    - javascript/build-tooling
+    - javascript/modules
   standards:
     - javascript/javascript.md
