@@ -65,6 +65,7 @@ const ALLOWLIST = new Set([
   'skills/quality/security-review.md',
   'skills/react/jsx-security.md',
   'skills/security/dom-and-js-hardening.md',
+  'skills/security/http-security-headers.md',
   'standards/security/security.md',
   'rules/frontend/react.md',
   'rules/frontend/security.md',

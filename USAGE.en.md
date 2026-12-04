@@ -276,13 +276,13 @@ flowchart LR
 | Layer         | Purpose                                                 | Files |
 | ------------- | ------------------------------------------------------- | ----- |
 | `policies/`   | always-on, non-negotiable constraints                   | 27    |
-| `triggers/`   | topic routing (paths/keywords) + INDEX                  | 33    |
+| `triggers/`   | topic routing (paths/keywords) + INDEX                  | 36    |
 | `context/`    | project facts (fill-in templates + sourcing markers)    | 15    |
 | `commands/`   | slash commands — task entry points                      | 23    |
 | `rules/`      | coding & process rules (enriched library)               | 57    |
 | `standards/`  | verifiable quality standards                            | 14    |
-| `personas/`   | expert-reviewer perspectives                            | 21    |
-| `skills/`     | focused capability guides (delta over CONTRACT)         | 296   |
+| `personas/`   | expert-reviewer perspectives                            | 22    |
+| `skills/`     | focused capability guides (delta over CONTRACT)         | 316   |
 | `workflows/`  | repeatable processes                                    | 51    |
 | `playbooks/`  | end-to-end scenario playbooks                           | 31    |
 | `templates/`  | scaffolding templates for new content                   | 43    |
