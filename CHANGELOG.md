@@ -33,6 +33,17 @@
   behave exactly as before. Covered by
   `scripts/test/modules/routing-keyword-stem.test.js`; `evals:ci` and the
   routing-golden suite pass unchanged.
+- **On-demand skill activation matches keywords by word boundary.** The
+  on-demand matcher in `context-engine.js` used a bare substring hit, so
+  "perf" inside "perfect" activated `optimization/performance-audit` for a
+  "pixel perfect вёрстка" design task. The matcher now uses the shared
+  `wordMatch` (word boundaries + Cyrillic keyword stemming), extracted into
+  a dependency-free `scripts/keyword-match.js` used by both routers —
+  trigger routing and on-demand activation can no longer drift apart.
+  `resolveSkills` also uses its `task` parameter now instead of the
+  CLI-parsed module global it silently read before (correct inside the
+  CLI, wrong for any programmatic caller). Covered by
+  `scripts/test/modules/on-demand-keywords.test.js`.
 
 ## 1.10.0 (2026-12-04)
 
