@@ -1,0 +1,24 @@
+name: regexp
+match:
+  keywords:
+    - 'regex'
+    - 'regexp'
+    - 'регулярк'
+    - 'регулярное'
+    - 'паттерн валидац'
+    - 'ReDoS'
+    - 'lookahead'
+    - 'lookbehind'
+    - 'маска ввода'
+include:
+  persona:
+    - javascript-expert
+  rules:
+    - frontend/javascript.md
+    - frontend/security.md
+  skills:
+    - regexp/patterns
+    - regexp/safety
+    - forms/validation
+  standards:
+    - security/security

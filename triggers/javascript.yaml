@@ -15,6 +15,24 @@ match:
     - 'jquery'
     - 'jQuery'
     - 'обработчик событий'
+    - 'worker'
+    - 'воркер'
+    - 'webassembly'
+    - 'wasm'
+    - 'observable'
+    - 'RxJS'
+    - 'стрим'
+    - 'stream'
+    - 'backpressure'
+    - 'canvas'
+    - 'WebGL'
+    - 'PWA'
+    - 'service worker'
+    - 'офлайн'
+    - 'IndexedDB'
+    - 'Zustand'
+    - 'Redux'
+    - 'MobX'
 include:
   persona:
     - javascript-expert
@@ -32,5 +50,13 @@ include:
     - javascript/race-conditions
     - javascript/algorithmic-art
     - javascript/jquery-legacy
+    - javascript/web-workers
+    - javascript/webassembly
+    - javascript/observables
+    - javascript/state-libs
+    - javascript/canvas
+    - javascript/streams
+    - javascript/pwa
+    - javascript/client-storage
   standards:
     - javascript/javascript.md

@@ -1,0 +1,39 @@
+name: vue
+match:
+  paths:
+    - '**/*.vue'
+  keywords:
+    - 'Vue'
+    - 'vue'
+    - 'Nuxt'
+    - 'nuxt'
+    - 'Pinia'
+    - 'pinia'
+    - 'Vuex'
+    - 'composable'
+    - 'композабл'
+    - 'реактивность'
+    - 'ref/reactive'
+    - 'watchEffect'
+    - 'defineProps'
+    - 'defineEmits'
+    - 'SFC'
+include:
+  persona:
+    - vue-engineer
+  rules:
+    - frontend/javascript.md
+    - frontend/error-handling.md
+  skills:
+    - vue/reactivity
+    - vue/composables
+    - vue/component-basics
+    - vue/state-management
+    - vue/ssr-nuxt
+    - typescript/api-contracts
+    - javascript/race-conditions
+  standards:
+    - javascript/javascript.md
+  workflows:
+    - development/component-development
+    - development/state-management
