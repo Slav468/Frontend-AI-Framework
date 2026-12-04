@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 178    |
-| total lines                               | 31 577 |
+| total lines                               | 31 574 |
 | npm entry points                          | 93     |
 | libraries (used via `require`, no entry)  | 85     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1286,18 +1286,18 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 21951 lines
+### Core and validators — 97 modules, 21948 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
-| `install-agent.js`             | 896   | entry   | install:agent             |
+| `install-agent.js`             | 892   | entry   | install:agent             |
 | `route-task.js`                | 798   | entry   | route-task                |
 | `runtime.js`                   | 1464  | entry   | runtime                   |
 | `detect-context.js`            | 451   | library | —                         |
 | `scenarioify-data.js`          | 337   | library | —                         |
 | `report-gap.js`                | 415   | entry   | report-gap                |
 | `version-resolver.js`          | 360   | entry   | resolve:versions          |
-| `release.js`                   | 332   | entry   | release                   |
+| `release.js`                   | 333   | entry   | release                   |
 | `build-coverage.js`            | 329   | entry   | coverage:html             |
 | `doctor.js`                    | 363   | entry   | doctor                    |
 | `coverage.js`                  | 505   | entry   | validate                  |
@@ -1390,7 +1390,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:start -->
 
-- `install-agent.js` — For Cline: never copy skills per-project (Cline reads only ~/.cline/skills/).) Skills with pack: in frontmatter are only installe…
+- `install-agent.js` — install-agent.js — install the framework into an agent adapter layout. Usage: node scripts/install-agent.js <cline|cursor|codex|c…
 - `route-task.js` — route-task.js — deterministic FAIF v2 routing diagnostic. Usage:
 - `runtime.js` — FAIF Agent Runtime v2 — execution contract for coding-agent integrations. Orchestrates: Task -> Context -> Route -> Implementatio…
 - `detect-context.js` — scripts/detect-context.js — auto-detect project stack from code/config files and populate context/stack.md + context/dependencies…
