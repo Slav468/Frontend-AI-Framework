@@ -22,10 +22,10 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
-| modules under `scripts/`                  | 177    |
-| total lines                               | 31 588 |
+| modules under `scripts/`                  | 178    |
+| total lines                               | 31 553 |
 | npm entry points                          | 92     |
-| libraries (used via `require`, no entry)  | 85     |
+| libraries (used via `require`, no entry)  | 86     |
 | orphans (no entry, referenced by nothing) | 0      |
 | test suites                               | 36     |
 
@@ -1236,12 +1236,12 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Context — engine, metrics, feedback hints — 4 modules, 882 lines
+### Context — engine, metrics, feedback hints — 4 modules, 890 lines
 
 | module                | lines | role    | npm entry       |
 | --------------------- | ----- | ------- | --------------- |
 | `context-metrics.js`  | 244   | entry   | context:metrics |
-| `context-engine.js`   | 362   | entry   | context:detect  |
+| `context-engine.js`   | 370   | entry   | context:detect  |
 | `context-quality.js`  | 213   | library | —               |
 | `context-feedback.js` | 63    | library | —               |
 
@@ -1286,12 +1286,12 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 21970 lines
+### Core and validators — 97 modules, 21927 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
 | `install-agent.js`             | 895   | entry   | install:agent             |
-| `route-task.js`                | 839   | entry   | route-task                |
+| `route-task.js`                | 796   | entry   | route-task                |
 | `runtime.js`                   | 1464  | entry   | runtime                   |
 | `detect-context.js`            | 451   | library | —                         |
 | `scenarioify-data.js`          | 337   | library | —                         |

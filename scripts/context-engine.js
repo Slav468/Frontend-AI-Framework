@@ -8,6 +8,7 @@ const path = require('path');
 const versionResolver = require('./version-resolver');
 const agentPaths = require('./agent-paths');
 const { spawnSync } = require('child_process');
+const { wordMatch } = require('./keyword-match');
 const { calculateMetrics } = require('./context-metrics');
 const contextFeedback = require('./context-feedback');
 const policyIndex = require('./policy-index');
@@ -38,7 +39,11 @@ function loadAgentSkillsConfig(projectRoot) {
 // Skill names are canonical cat/name (matching route-task.skillGroups).
 // hostBuiltins + profile.host are host-agent skills (not repo files), always
 // present in the host, so they are unioned in unconditionally.
-function resolveSkills(skillsConfig, _task, profile = 'react-agent', _taskType = 'create') {
+// `task` is the parameter, not the CLI-parsed module global: this function
+// must route on the task it is given (the underscore alias used to ignore
+// the argument and read whatever the CLI had parsed — correct only by
+// accident inside the CLI flow).
+function resolveSkills(skillsConfig, task, profile = 'react-agent', _taskType = 'create') {
   const core = skillsConfig.core || [];
   const profileNames = skillsConfig.compose?.[profile] || [];
   const profiles = skillsConfig.profiles || {};
@@ -68,6 +73,9 @@ function resolveSkills(skillsConfig, _task, profile = 'react-agent', _taskType =
 
   // Add on-demand skills that match task keywords (config key is "on-demand";
   // "onDemand" kept as a tolerated alias). Keyword keys are canonical cat/name.
+  // Matching goes through the shared wordMatch: a bare substring hit fired on
+  // "perf" inside "perfect" ("pixel perfect вёрстка") and pulled in the
+  // performance audit for a design task.
   const onDemandSkills =
     skillsConfig.activation?.['on-demand'] || skillsConfig.activation?.onDemand || [];
   const taskLower = task.toLowerCase();
@@ -87,7 +95,7 @@ function resolveSkills(skillsConfig, _task, profile = 'react-agent', _taskType =
       'react/debug-react': ['debug react', 'react devtools', 'component tree'],
       'debugging/root-cause-analysis': ['root cause', '5 whys', 'why', 'причин', 'rca'],
     };
-    return keywords[skill]?.some((kw) => taskLower.includes(kw)) ?? false;
+    return keywords[skill]?.some((kw) => wordMatch(taskLower, kw)) ?? false;
   });
 
   const allSkills = [
