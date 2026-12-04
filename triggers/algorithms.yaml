@@ -1,0 +1,30 @@
+name: algorithms
+match:
+  keywords:
+    - 'алгоритм'
+    - 'сложность'
+    - 'Big-O'
+    - 'O(n'
+    - 'бинарный поиск'
+    - 'сортировка'
+    - 'структура данных'
+    - 'дерев'
+    - 'граф'
+    - 'DFS'
+    - 'BFS'
+    - 'динамическое программирование'
+    - 'мемоизац'
+    - 'алгоритмичес'
+    - 'algorithm'
+    - 'data structure'
+include:
+  persona:
+    - senior-frontend-engineer
+  rules:
+    - general/code-quality.md
+  skills:
+    - algorithms/complexity-structures
+    - algorithms/searching-sorting
+    - javascript/race-conditions
+  standards:
+    - javascript/javascript.md

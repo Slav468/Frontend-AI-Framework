@@ -1,6 +1,6 @@
 ---
 name: Modern CSS
-description: Modern CSS capabilities done right — OKLCH color, anchor positioning, Popover API, scroll-driven animations, color-mix, :has() — with progressive enhancement and fallbacks.
+description: Modern CSS capabilities done right — OKLCH color, anchor positioning, Popover API, scroll-driven animations, view transitions, subgrid, color-mix, :has() — with progressive enhancement and fallbacks.
 tags:
   - scss
   - css
@@ -101,6 +101,36 @@ reference the classic path until the target browsers support the modern one.
 - `container-type: inline-size` + `@container` for component-level
   responsiveness (see `skills/scss/responsive-layout` for the full pattern).
 
+### Subgrid
+
+- `grid-template-columns: subgrid` (or `rows`) lets a nested grid inherit the
+  parent's track sizing — card rows with aligned footers across variable
+  content, form label/control columns aligned across sections.
+- Fallback: plain nested grid with independent tracks — layout degrades to
+  misaligned tracks, never broken content; feature-detect with
+  `@supports (grid-template-columns: subgrid)`.
+
+```css
+.card {
+  display: grid;
+  grid-row: span 3; /* occupy the parent tracks the card aligns to */
+  grid-template-rows: subgrid;
+}
+```
+
+### View transitions
+
+- Same-document: `document.startViewTransition(() => domUpdate())` +
+  `::view-transition-old/new` animate route/tab/state changes on the
+  compositor — replaces hand-rolled FLIP code for element morphs
+  (`view-transition-name` on both snapshots).
+- Keep names unique per snapshot and scope them — an accidentally shared name
+  animates unrelated elements together.
+- Fallback: the callback runs synchronously without animation — structure
+  code so the DOM update is the same path with or without the API.
+- Respect `prefers-reduced-motion: reduce` (disable transitions) like any
+  animation (`skills/scss/animations`).
+
 ## Guardrails
 
 - **Modern ≠ default**: each feature gets a working fallback until target
@@ -108,7 +138,7 @@ reference the classic path until the target browsers support the modern one.
 - **No "modern CSS only"**: don't block a page feel on one modern feature
   with no fallback path.
 - Respect `prefers-reduced-motion` and accessibility rules for all animated
-  and popover content.
+  and popover content, including view transitions.
 - Component styles still consume semantic tokens with fallbacks
   (`var(--x, <fallback>)`) — modern CSS features do not bypass the token
   layer.

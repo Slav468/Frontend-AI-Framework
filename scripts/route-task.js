@@ -80,7 +80,7 @@ function parseTrigger(file) {
       continue;
     }
     m = line.match(
-      /^\s{2}(persona|personas|policies|rules|skills|standards|workflows|commands|playbooks):\s*$/,
+      /^\s{2}(persona|personas|policies|rules|skills|standards|workflows|commands|playbooks|context):\s*$/,
     );
     if (m) {
       subsection = m[1];

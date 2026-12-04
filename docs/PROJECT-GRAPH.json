@@ -1,32 +1,33 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-19T19:53:26.266Z",
+  "generatedAt": "2026-12-04T08:07:06.236Z",
   "counts": {
-    "nodes": 514,
-    "edges": 456,
+    "nodes": 562,
+    "edges": 519,
     "byType": {
       "command": 23,
       "config": 1,
-      "context": 13,
-      "persona": 20,
+      "context": 15,
+      "persona": 22,
       "playbook": 31,
       "policy": 22,
       "rule": 36,
-      "skill": 274,
+      "skill": 314,
       "standard": 12,
-      "trigger": 31,
+      "trigger": 35,
       "workflow": 51
     },
     "byEdgeType": {
       "always-on": 12,
       "includes-commands": 9,
-      "includes-personas": 25,
+      "includes-context": 2,
+      "includes-personas": 29,
       "includes-playbooks": 37,
       "includes-policies": 11,
-      "includes-rules": 41,
-      "includes-skills": 293,
-      "includes-standards": 18,
-      "includes-workflows": 10
+      "includes-rules": 46,
+      "includes-skills": 340,
+      "includes-standards": 21,
+      "includes-workflows": 12
     }
   },
   "nodes": [
@@ -192,6 +193,16 @@
       "file": "context/lessons.md"
     },
     {
+      "id": "context:marketing",
+      "type": "context",
+      "file": "context/marketing.md"
+    },
+    {
+      "id": "context:product-marketing",
+      "type": "context",
+      "file": "context/product-marketing.md"
+    },
+    {
       "id": "context:project-context",
       "type": "context",
       "file": "context/project-context.md"
@@ -257,6 +268,11 @@
       "file": "personas/frontend-mentor.md"
     },
     {
+      "id": "persona:growth-strategist",
+      "type": "persona",
+      "file": "personas/growth-strategist.md"
+    },
+    {
       "id": "persona:javascript-expert",
       "type": "persona",
       "file": "personas/javascript-expert.md"
@@ -315,6 +331,11 @@
       "id": "persona:ui-engineer",
       "type": "persona",
       "file": "personas/ui-engineer.md"
+    },
+    {
+      "id": "persona:vue-engineer",
+      "type": "persona",
+      "file": "personas/vue-engineer.md"
     },
     {
       "id": "playbook:activity-feed",
@@ -788,6 +809,16 @@
       "file": "skills/accessibility/testing.md"
     },
     {
+      "id": "skill:algorithms/complexity-structures",
+      "type": "skill",
+      "file": "skills/algorithms/complexity-structures.md"
+    },
+    {
+      "id": "skill:algorithms/searching-sorting",
+      "type": "skill",
+      "file": "skills/algorithms/searching-sorting.md"
+    },
+    {
       "id": "skill:animation/gsap-core",
       "type": "skill",
       "file": "skills/animation/gsap-core.md"
@@ -1213,6 +1244,11 @@
       "file": "skills/design/web-design-guidelines.md"
     },
     {
+      "id": "skill:documents/changelog-narrator",
+      "type": "skill",
+      "file": "skills/documents/changelog-narrator.md"
+    },
+    {
       "id": "skill:documents/doc-coauthoring",
       "type": "skill",
       "file": "skills/documents/doc-coauthoring.md"
@@ -1223,6 +1259,11 @@
       "file": "skills/documents/docx.md"
     },
     {
+      "id": "skill:documents/feature-announcement-writer",
+      "type": "skill",
+      "file": "skills/documents/feature-announcement-writer.md"
+    },
+    {
       "id": "skill:documents/pdf",
       "type": "skill",
       "file": "skills/documents/pdf.md"
@@ -1231,6 +1272,11 @@
       "id": "skill:documents/pptx",
       "type": "skill",
       "file": "skills/documents/pptx.md"
+    },
+    {
+      "id": "skill:documents/release-notes-generator",
+      "type": "skill",
+      "file": "skills/documents/release-notes-generator.md"
     },
     {
       "id": "skill:documents/xlsx",
@@ -1323,6 +1369,16 @@
       "file": "skills/javascript/browser-apis.md"
     },
     {
+      "id": "skill:javascript/canvas",
+      "type": "skill",
+      "file": "skills/javascript/canvas.md"
+    },
+    {
+      "id": "skill:javascript/client-storage",
+      "type": "skill",
+      "file": "skills/javascript/client-storage.md"
+    },
+    {
       "id": "skill:javascript/dom-performance",
       "type": "skill",
       "file": "skills/javascript/dom-performance.md"
@@ -1338,6 +1394,16 @@
       "file": "skills/javascript/jquery-legacy.md"
     },
     {
+      "id": "skill:javascript/observables",
+      "type": "skill",
+      "file": "skills/javascript/observables.md"
+    },
+    {
+      "id": "skill:javascript/pwa",
+      "type": "skill",
+      "file": "skills/javascript/pwa.md"
+    },
+    {
       "id": "skill:javascript/race-conditions",
       "type": "skill",
       "file": "skills/javascript/race-conditions.md"
@@ -1348,6 +1414,16 @@
       "file": "skills/javascript/security.md"
     },
     {
+      "id": "skill:javascript/state-libs",
+      "type": "skill",
+      "file": "skills/javascript/state-libs.md"
+    },
+    {
+      "id": "skill:javascript/streams",
+      "type": "skill",
+      "file": "skills/javascript/streams.md"
+    },
+    {
       "id": "skill:javascript/testing",
       "type": "skill",
       "file": "skills/javascript/testing.md"
@@ -1356,6 +1432,16 @@
       "id": "skill:javascript/vanilla-patterns",
       "type": "skill",
       "file": "skills/javascript/vanilla-patterns.md"
+    },
+    {
+      "id": "skill:javascript/web-workers",
+      "type": "skill",
+      "file": "skills/javascript/web-workers.md"
+    },
+    {
+      "id": "skill:javascript/webassembly",
+      "type": "skill",
+      "file": "skills/javascript/webassembly.md"
     },
     {
       "id": "skill:markdown/docs",
@@ -1383,6 +1469,21 @@
       "file": "skills/marketing/analytics.md"
     },
     {
+      "id": "skill:marketing/churn-prevention",
+      "type": "skill",
+      "file": "skills/marketing/churn-prevention.md"
+    },
+    {
+      "id": "skill:marketing/content-strategy",
+      "type": "skill",
+      "file": "skills/marketing/content-strategy.md"
+    },
+    {
+      "id": "skill:marketing/copy-editing",
+      "type": "skill",
+      "file": "skills/marketing/copy-editing.md"
+    },
+    {
       "id": "skill:marketing/copywriting",
       "type": "skill",
       "file": "skills/marketing/copywriting.md"
@@ -1391,6 +1492,51 @@
       "id": "skill:marketing/cro",
       "type": "skill",
       "file": "skills/marketing/cro.md"
+    },
+    {
+      "id": "skill:marketing/experiment-results-interpreter",
+      "type": "skill",
+      "file": "skills/marketing/experiment-results-interpreter.md"
+    },
+    {
+      "id": "skill:marketing/free-tools",
+      "type": "skill",
+      "file": "skills/marketing/free-tools.md"
+    },
+    {
+      "id": "skill:marketing/launch",
+      "type": "skill",
+      "file": "skills/marketing/launch.md"
+    },
+    {
+      "id": "skill:marketing/marketing-psychology",
+      "type": "skill",
+      "file": "skills/marketing/marketing-psychology.md"
+    },
+    {
+      "id": "skill:marketing/paywalls",
+      "type": "skill",
+      "file": "skills/marketing/paywalls.md"
+    },
+    {
+      "id": "skill:marketing/popups",
+      "type": "skill",
+      "file": "skills/marketing/popups.md"
+    },
+    {
+      "id": "skill:marketing/pricing",
+      "type": "skill",
+      "file": "skills/marketing/pricing.md"
+    },
+    {
+      "id": "skill:marketing/product-marketing",
+      "type": "skill",
+      "file": "skills/marketing/product-marketing.md"
+    },
+    {
+      "id": "skill:marketing/research-to-content-brief",
+      "type": "skill",
+      "file": "skills/marketing/research-to-content-brief.md"
     },
     {
       "id": "skill:nextjs/app-router-patterns",
@@ -1546,6 +1692,31 @@
       "id": "skill:popups/modals",
       "type": "skill",
       "file": "skills/popups/modals.md"
+    },
+    {
+      "id": "skill:product/competitor-profiling",
+      "type": "skill",
+      "file": "skills/product/competitor-profiling.md"
+    },
+    {
+      "id": "skill:product/customer-research",
+      "type": "skill",
+      "file": "skills/product/customer-research.md"
+    },
+    {
+      "id": "skill:product/jobs-to-be-done-extractor",
+      "type": "skill",
+      "file": "skills/product/jobs-to-be-done-extractor.md"
+    },
+    {
+      "id": "skill:product/user-feedback-synthesizer",
+      "type": "skill",
+      "file": "skills/product/user-feedback-synthesizer.md"
+    },
+    {
+      "id": "skill:product/user-persona-synthesizer",
+      "type": "skill",
+      "file": "skills/product/user-persona-synthesizer.md"
     },
     {
       "id": "skill:prompting/llm-streaming",
@@ -1733,6 +1904,16 @@
       "file": "skills/react/tsx-jsx-editing.md"
     },
     {
+      "id": "skill:regexp/patterns",
+      "type": "skill",
+      "file": "skills/regexp/patterns.md"
+    },
+    {
+      "id": "skill:regexp/safety",
+      "type": "skill",
+      "file": "skills/regexp/safety.md"
+    },
+    {
       "id": "skill:scss/animations",
       "type": "skill",
       "file": "skills/scss/animations.md"
@@ -1813,6 +1994,11 @@
       "file": "skills/scss/theme-system.md"
     },
     {
+      "id": "skill:security/client-data-protection",
+      "type": "skill",
+      "file": "skills/security/client-data-protection.md"
+    },
+    {
       "id": "skill:security/client-side-logic",
       "type": "skill",
       "file": "skills/security/client-side-logic.md"
@@ -1826,6 +2012,11 @@
       "id": "skill:security/dom-and-js-hardening",
       "type": "skill",
       "file": "skills/security/dom-and-js-hardening.md"
+    },
+    {
+      "id": "skill:security/http-security-headers",
+      "type": "skill",
+      "file": "skills/security/http-security-headers.md"
     },
     {
       "id": "skill:security/oauth-oidc",
@@ -1961,6 +2152,11 @@
       "id": "skill:typescript/create-types",
       "type": "skill",
       "file": "skills/typescript/create-types.md"
+    },
+    {
+      "id": "skill:typescript/decorators",
+      "type": "skill",
+      "file": "skills/typescript/decorators.md"
     },
     {
       "id": "skill:typescript/design-generics",
@@ -2143,6 +2339,31 @@
       "file": "skills/ui/web-artifacts-builder.md"
     },
     {
+      "id": "skill:vue/component-basics",
+      "type": "skill",
+      "file": "skills/vue/component-basics.md"
+    },
+    {
+      "id": "skill:vue/composables",
+      "type": "skill",
+      "file": "skills/vue/composables.md"
+    },
+    {
+      "id": "skill:vue/reactivity",
+      "type": "skill",
+      "file": "skills/vue/reactivity.md"
+    },
+    {
+      "id": "skill:vue/ssr-nuxt",
+      "type": "skill",
+      "file": "skills/vue/ssr-nuxt.md"
+    },
+    {
+      "id": "skill:vue/state-management",
+      "type": "skill",
+      "file": "skills/vue/state-management.md"
+    },
+    {
       "id": "standard:accessibility/accessibility",
       "type": "standard",
       "file": "standards/accessibility/accessibility.md"
@@ -2207,6 +2428,12 @@
       "type": "trigger",
       "keywords": 16,
       "priority": 86
+    },
+    {
+      "id": "trigger:algorithms",
+      "type": "trigger",
+      "keywords": 16,
+      "priority": 0
     },
     {
       "id": "trigger:animation",
@@ -2295,7 +2522,7 @@
     {
       "id": "trigger:javascript",
       "type": "trigger",
-      "keywords": 11,
+      "keywords": 29,
       "priority": 70
     },
     {
@@ -2303,6 +2530,12 @@
       "type": "trigger",
       "keywords": 4,
       "priority": 30
+    },
+    {
+      "id": "trigger:marketing",
+      "type": "trigger",
+      "keywords": 33,
+      "priority": 0
     },
     {
       "id": "trigger:nextjs",
@@ -2341,6 +2574,12 @@
       "priority": 81
     },
     {
+      "id": "trigger:regexp",
+      "type": "trigger",
+      "keywords": 9,
+      "priority": 0
+    },
+    {
       "id": "trigger:review",
       "type": "trigger",
       "keywords": 6,
@@ -2355,7 +2594,7 @@
     {
       "id": "trigger:security",
       "type": "trigger",
-      "keywords": 15,
+      "keywords": 24,
       "priority": 76
     },
     {
@@ -2379,7 +2618,7 @@
     {
       "id": "trigger:typescript",
       "type": "trigger",
-      "keywords": 3,
+      "keywords": 5,
       "priority": 90
     },
     {
@@ -2387,6 +2626,12 @@
       "type": "trigger",
       "keywords": 17,
       "priority": 90
+    },
+    {
+      "id": "trigger:vue",
+      "type": "trigger",
+      "keywords": 15,
+      "priority": 0
     },
     {
       "id": "workflow:analysis/accessibility-baseline",
@@ -2751,8 +2996,23 @@
       "type": "includes-commands"
     },
     {
+      "from": "trigger:marketing",
+      "to": "context:marketing",
+      "type": "includes-context"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "context:product-marketing",
+      "type": "includes-context"
+    },
+    {
       "from": "trigger:accessibility",
       "to": "persona:accessibility-expert",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:algorithms",
+      "to": "persona:senior-frontend-engineer",
       "type": "includes-personas"
     },
     {
@@ -2801,6 +3061,11 @@
       "type": "includes-personas"
     },
     {
+      "from": "trigger:marketing",
+      "to": "persona:growth-strategist",
+      "type": "includes-personas"
+    },
+    {
       "from": "trigger:nextjs",
       "to": "persona:nextjs-engineer",
       "type": "includes-personas"
@@ -2828,6 +3093,11 @@
     {
       "from": "trigger:refactoring",
       "to": "persona:refactoring-specialist",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:regexp",
+      "to": "persona:javascript-expert",
       "type": "includes-personas"
     },
     {
@@ -2873,6 +3143,11 @@
     {
       "from": "trigger:ui",
       "to": "persona:ui-engineer",
+      "type": "includes-personas"
+    },
+    {
+      "from": "trigger:vue",
+      "to": "persona:vue-engineer",
       "type": "includes-personas"
     },
     {
@@ -3121,6 +3396,11 @@
       "type": "includes-rules"
     },
     {
+      "from": "trigger:algorithms",
+      "to": "rule:general/code-quality",
+      "type": "includes-rules"
+    },
+    {
       "from": "trigger:animation",
       "to": "rule:styling/animations",
       "type": "includes-rules"
@@ -3261,6 +3541,16 @@
       "type": "includes-rules"
     },
     {
+      "from": "trigger:regexp",
+      "to": "rule:frontend/javascript",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:regexp",
+      "to": "rule:frontend/security",
+      "type": "includes-rules"
+    },
+    {
       "from": "trigger:scss",
       "to": "rule:styling/css",
       "type": "includes-rules"
@@ -3321,6 +3611,16 @@
       "type": "includes-rules"
     },
     {
+      "from": "trigger:vue",
+      "to": "rule:frontend/error-handling",
+      "type": "includes-rules"
+    },
+    {
+      "from": "trigger:vue",
+      "to": "rule:frontend/javascript",
+      "type": "includes-rules"
+    },
+    {
       "from": "trigger:accessibility",
       "to": "skill:accessibility/implementation",
       "type": "includes-skills"
@@ -3338,6 +3638,21 @@
     {
       "from": "trigger:accessibility",
       "to": "skill:quality/accessibility-review",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:algorithms",
+      "to": "skill:algorithms/complexity-structures",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:algorithms",
+      "to": "skill:algorithms/searching-sorting",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:algorithms",
+      "to": "skill:javascript/race-conditions",
       "type": "includes-skills"
     },
     {
@@ -3867,6 +4182,16 @@
     },
     {
       "from": "trigger:javascript",
+      "to": "skill:javascript/canvas",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:javascript",
+      "to": "skill:javascript/client-storage",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:javascript",
       "to": "skill:javascript/dom-performance",
       "type": "includes-skills"
     },
@@ -3882,6 +4207,16 @@
     },
     {
       "from": "trigger:javascript",
+      "to": "skill:javascript/observables",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:javascript",
+      "to": "skill:javascript/pwa",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:javascript",
       "to": "skill:javascript/race-conditions",
       "type": "includes-skills"
     },
@@ -3892,12 +4227,32 @@
     },
     {
       "from": "trigger:javascript",
+      "to": "skill:javascript/state-libs",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:javascript",
+      "to": "skill:javascript/streams",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:javascript",
       "to": "skill:javascript/testing",
       "type": "includes-skills"
     },
     {
       "from": "trigger:javascript",
       "to": "skill:javascript/vanilla-patterns",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:javascript",
+      "to": "skill:javascript/web-workers",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:javascript",
+      "to": "skill:javascript/webassembly",
       "type": "includes-skills"
     },
     {
@@ -3913,6 +4268,121 @@
     {
       "from": "trigger:markdown",
       "to": "skill:markdown/structure",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:documents/changelog-narrator",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:documents/feature-announcement-writer",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:documents/release-notes-generator",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/ab-testing",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/analytics",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/churn-prevention",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/content-strategy",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/copy-editing",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/cro",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/experiment-results-interpreter",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/free-tools",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/launch",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/marketing-psychology",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/paywalls",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/popups",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/pricing",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/product-marketing",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:marketing/research-to-content-brief",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:product/competitor-profiling",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:product/customer-research",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:product/jobs-to-be-done-extractor",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:product/user-feedback-synthesizer",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:marketing",
+      "to": "skill:product/user-persona-synthesizer",
       "type": "includes-skills"
     },
     {
@@ -4276,6 +4746,21 @@
       "type": "includes-skills"
     },
     {
+      "from": "trigger:regexp",
+      "to": "skill:forms/validation",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:regexp",
+      "to": "skill:regexp/patterns",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:regexp",
+      "to": "skill:regexp/safety",
+      "type": "includes-skills"
+    },
+    {
       "from": "trigger:review",
       "to": "skill:architecture/architecture-review",
       "type": "includes-skills"
@@ -4442,6 +4927,11 @@
     },
     {
       "from": "trigger:security",
+      "to": "skill:security/client-data-protection",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:security",
       "to": "skill:security/client-side-logic",
       "type": "includes-skills"
     },
@@ -4453,6 +4943,11 @@
     {
       "from": "trigger:security",
       "to": "skill:security/dom-and-js-hardening",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:security",
+      "to": "skill:security/http-security-headers",
       "type": "includes-skills"
     },
     {
@@ -4578,6 +5073,11 @@
     {
       "from": "trigger:typescript",
       "to": "skill:typescript/create-types",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:typescript",
+      "to": "skill:typescript/decorators",
       "type": "includes-skills"
     },
     {
@@ -4786,8 +5286,48 @@
       "type": "includes-skills"
     },
     {
+      "from": "trigger:vue",
+      "to": "skill:javascript/race-conditions",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:vue",
+      "to": "skill:typescript/api-contracts",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:vue",
+      "to": "skill:vue/component-basics",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:vue",
+      "to": "skill:vue/composables",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:vue",
+      "to": "skill:vue/reactivity",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:vue",
+      "to": "skill:vue/ssr-nuxt",
+      "type": "includes-skills"
+    },
+    {
+      "from": "trigger:vue",
+      "to": "skill:vue/state-management",
+      "type": "includes-skills"
+    },
+    {
       "from": "trigger:accessibility",
       "to": "standard:accessibility/accessibility",
+      "type": "includes-standards"
+    },
+    {
+      "from": "trigger:algorithms",
+      "to": "standard:javascript/javascript",
       "type": "includes-standards"
     },
     {
@@ -4861,6 +5401,11 @@
       "type": "includes-standards"
     },
     {
+      "from": "trigger:regexp",
+      "to": "standard:security/security",
+      "type": "includes-standards"
+    },
+    {
       "from": "trigger:scss",
       "to": "standard:scss/scss",
       "type": "includes-standards"
@@ -4873,6 +5418,11 @@
     {
       "from": "trigger:seo",
       "to": "standard:seo/seo",
+      "type": "includes-standards"
+    },
+    {
+      "from": "trigger:vue",
+      "to": "standard:javascript/javascript",
       "type": "includes-standards"
     },
     {
@@ -4923,6 +5473,16 @@
     {
       "from": "trigger:teaching",
       "to": "workflow:development/teaching",
+      "type": "includes-workflows"
+    },
+    {
+      "from": "trigger:vue",
+      "to": "workflow:development/component-development",
+      "type": "includes-workflows"
+    },
+    {
+      "from": "trigger:vue",
+      "to": "workflow:development/state-management",
       "type": "includes-workflows"
     }
   ]

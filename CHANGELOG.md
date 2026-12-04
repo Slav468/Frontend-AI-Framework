@@ -4,6 +4,27 @@
 
 ### Added
 
+- Frontend knowledge-vault import pack (20 skills, adapted from
+  [nik1138/Frontend-knowledge-vault-ru](https://github.com/nik1138/Frontend-knowledge-vault-ru),
+  MIT):
+  - New category `skills/vue/`: `reactivity`, `composables`,
+    `component-basics`, `state-management`, `ssr-nuxt`.
+  - New in `skills/javascript/`: `web-workers`, `webassembly`, `observables`,
+    `state-libs`, `canvas`, `streams`, `pwa`, `client-storage`.
+  - New category `skills/regexp/`: `patterns`, `safety` (validation catalog +
+    ReDoS/injection discipline).
+  - New category `skills/algorithms/`: `complexity-structures`,
+    `searching-sorting`.
+  - New in `skills/security/`: `http-security-headers`,
+    `client-data-protection`.
+  - New in `skills/typescript/`: `decorators`.
+  - `skills/scss/modern-css` extended: subgrid and view transitions.
+- `triggers/vue.yaml`, `triggers/regexp.yaml`, `triggers/algorithms.yaml` —
+  routing for the new topics; `triggers/javascript.yaml` and
+  `triggers/security.yaml` extended with the new skills and keywords;
+  `triggers/INDEX.md` rows added.
+- `personas/vue-engineer.md` — Vue 3 / Pinia / Nuxt lens with its kit
+  bindings.
 - Marketing & product skills pack (30 skills, adapted from an external
   marketing-ops skill pack):
   - Replaced with deeper versions: `marketing/ab-testing`, `marketing/analytics`,

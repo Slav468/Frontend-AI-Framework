@@ -8,18 +8,18 @@ edges). Regenerate after content changes; this file is a snapshot.
 
 | Measure | Value |
 | --- | --- |
-| triggers | 31 |
-| skills | 274 (core 0 / extended 0) |
+| triggers | 35 |
+| skills | 314 (core 0 / extended 0) |
 | command nodes | 23 |
 | config nodes | 1 |
-| context nodes | 13 |
-| persona nodes | 20 |
+| context nodes | 15 |
+| persona nodes | 22 |
 | playbook nodes | 31 |
 | policy nodes | 22 |
 | rule nodes | 36 |
 | standard nodes | 12 |
 | workflow nodes | 51 |
-| edges | 456 |
+| edges | 519 |
 
 ## Triggers
 
@@ -28,7 +28,7 @@ edges). Regenerate after content changes; this file is a snapshot.
 | nextjs | 6 | 100 |
 | react | 20 | 95 |
 | scss | 14 | 90 |
-| typescript | 3 | 90 |
+| typescript | 5 | 90 |
 | ui | 17 | 90 |
 | api | 6 | 88 |
 | teaching | 9 | 87 |
@@ -39,35 +39,40 @@ edges). Regenerate after content changes; this file is a snapshot.
 | refactoring | 8 | 81 |
 | architecture | 10 | 80 |
 | performance | 13 | 76 |
-| security | 15 | 76 |
+| security | 24 | 76 |
 | seo | 8 | 74 |
 | content | 11 | 70 |
-| javascript | 11 | 70 |
+| javascript | 29 | 70 |
 | review | 6 | 66 |
 | html | 5 | 65 |
 | git | 9 | 50 |
 | context | 9 | 45 |
 | behavior | 18 | 40 |
 | markdown | 4 | 30 |
+| algorithms | 16 | 0 |
 | animation | 13 | 0 |
 | automation | 10 | 0 |
 | build | 9 | 0 |
 | clean-code | 10 | 0 |
 | dependencies | 13 | 0 |
+| marketing | 33 | 0 |
 | planning | 5 | 0 |
 | prompting | 6 | 0 |
+| regexp | 9 | 0 |
+| vue | 15 | 0 |
 
 ## Skills by category
 
 | Category | Count | Tiers |
 | --- | --- | --- |
-| undefined | 274 | undefined:274 |
+| undefined | 314 | undefined:314 |
 
 ## Wiring overview
 
 ```mermaid
 flowchart LR
   "trigger:accessibility"[accessibility]
+  "trigger:algorithms"[algorithms]
   "trigger:animation"[animation]
   "trigger:api"[api]
   "trigger:architecture"[architecture]
@@ -84,12 +89,14 @@ flowchart LR
   "trigger:html"[html]
   "trigger:javascript"[javascript]
   "trigger:markdown"[markdown]
+  "trigger:marketing"[marketing]
   "trigger:nextjs"[nextjs]
   "trigger:performance"[performance]
   "trigger:planning"[planning]
   "trigger:prompting"[prompting]
   "trigger:react"[react]
   "trigger:refactoring"[refactoring]
+  "trigger:regexp"[regexp]
   "trigger:review"[review]
   "trigger:scss"[scss]
   "trigger:security"[security]
@@ -98,7 +105,9 @@ flowchart LR
   "trigger:testing"[testing]
   "trigger:typescript"[typescript]
   "trigger:ui"[ui]
+  "trigger:vue"[vue]
   COMMANDS[commands]
+  CONTEXT[context]
   PERSONAS[personas]
   PLAYBOOKS[playbooks]
   POLICIES[policies]
@@ -110,6 +119,10 @@ flowchart LR
   "trigger:accessibility" -->|1| RULES
   "trigger:accessibility" -->|4| SKILLS
   "trigger:accessibility" -->|1| STANDARDS
+  "trigger:algorithms" -->|1| PERSONAS
+  "trigger:algorithms" -->|1| RULES
+  "trigger:algorithms" -->|3| SKILLS
+  "trigger:algorithms" -->|1| STANDARDS
   "trigger:animation" -->|1| PERSONAS
   "trigger:animation" -->|1| RULES
   "trigger:animation" -->|3| SKILLS
@@ -159,13 +172,16 @@ flowchart LR
   "trigger:html" -->|2| STANDARDS
   "trigger:javascript" -->|1| PERSONAS
   "trigger:javascript" -->|2| RULES
-  "trigger:javascript" -->|10| SKILLS
+  "trigger:javascript" -->|18| SKILLS
   "trigger:javascript" -->|1| STANDARDS
   "trigger:markdown" -->|1| COMMANDS
   "trigger:markdown" -->|1| POLICIES
   "trigger:markdown" -->|1| RULES
   "trigger:markdown" -->|3| SKILLS
   "trigger:markdown" -->|1| WORKFLOWS
+  "trigger:marketing" -->|2| CONTEXT
+  "trigger:marketing" -->|1| PERSONAS
+  "trigger:marketing" -->|23| SKILLS
   "trigger:nextjs" -->|1| PERSONAS
   "trigger:nextjs" -->|4| PLAYBOOKS
   "trigger:nextjs" -->|2| RULES
@@ -187,6 +203,10 @@ flowchart LR
   "trigger:refactoring" -->|1| RULES
   "trigger:refactoring" -->|6| SKILLS
   "trigger:refactoring" -->|1| WORKFLOWS
+  "trigger:regexp" -->|1| PERSONAS
+  "trigger:regexp" -->|2| RULES
+  "trigger:regexp" -->|3| SKILLS
+  "trigger:regexp" -->|1| STANDARDS
   "trigger:review" -->|1| PERSONAS
   "trigger:review" -->|16| SKILLS
   "trigger:review" -->|1| WORKFLOWS
@@ -199,7 +219,7 @@ flowchart LR
   "trigger:security" -->|3| PLAYBOOKS
   "trigger:security" -->|2| POLICIES
   "trigger:security" -->|1| RULES
-  "trigger:security" -->|10| SKILLS
+  "trigger:security" -->|12| SKILLS
   "trigger:security" -->|1| STANDARDS
   "trigger:seo" -->|2| PLAYBOOKS
   "trigger:seo" -->|1| RULES
@@ -214,11 +234,16 @@ flowchart LR
   "trigger:testing" -->|7| SKILLS
   "trigger:typescript" -->|1| PERSONAS
   "trigger:typescript" -->|1| RULES
-  "trigger:typescript" -->|16| SKILLS
+  "trigger:typescript" -->|17| SKILLS
   "trigger:ui" -->|2| PERSONAS
   "trigger:ui" -->|10| PLAYBOOKS
   "trigger:ui" -->|3| RULES
   "trigger:ui" -->|29| SKILLS
+  "trigger:vue" -->|1| PERSONAS
+  "trigger:vue" -->|2| RULES
+  "trigger:vue" -->|7| SKILLS
+  "trigger:vue" -->|1| STANDARDS
+  "trigger:vue" -->|2| WORKFLOWS
 ```
 
 The per-file wiring (which trigger loads which policy/skill/persona/workflow/command/rule/standard/playbook, and which skill references which rule) lives in `docs/PROJECT-GRAPH.json`: `nodes[]` carry type and attributes, `edges[]` carry `includes-<section>`, `always-on` and `rule-ref` relations.

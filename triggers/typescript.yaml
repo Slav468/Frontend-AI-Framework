@@ -7,6 +7,8 @@ match:
     - 'TypeScript'
     - 'type'
     - 'interface'
+    - 'decorator'
+    - 'декоратор'
 include:
   persona:
     - typescript-expert
@@ -29,3 +31,4 @@ include:
     - typescript/testing
     - typescript/security
     - typescript/configure-path-aliases
+    - typescript/decorators
