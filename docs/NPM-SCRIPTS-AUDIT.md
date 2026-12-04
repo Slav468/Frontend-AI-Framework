@@ -1,5 +1,12 @@
 # NPM Scripts Audit — FAIF 1.5.1
 
+> **Update 2026-12-04:** the **P0** below (5 names, 1 target, divergent
+> behaviour) is resolved in PR #120: the byte-identical duplicate
+> `install:cline` (bound to `--global` while docs described per-project) is
+> removed; `install:global` / `install:project` / `install:both` remain as
+> distinct-flag entry points, and all docs point at the canonical commands.
+> This document is preserved as the 1.5.1 snapshot it was written against.
+
 **Audit date:** 2026-09-29
 **Commit:** `99056e2` (main, == origin/main)
 **Environment:** Windows (MINGW64 bash), Node v24.18.0, npm 11.18.0, warm FS cache

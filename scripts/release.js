@@ -15,7 +15,8 @@
 //   2. stamps every unreleased section with today's date (batch release);
 //   3. bumps package.json to the topmost section's version;
 //   4. syncs MANIFEST.json and updates "vX.Y.Z" mentions in README.md,
-//      USAGE.md and USAGE.en.md so docs can't drift behind the release;
+//      USAGE.md, USAGE.en.md and AGENTS.md so docs can't drift behind the
+//      release (health's version-drift scans all four);
 //   5. commits all touched files and tags `vX.Y.Z` (skipped outside a git repo).
 
 const fs = require('fs');
@@ -293,7 +294,7 @@ function main() {
   // Keep "vX.Y.Z" mentions in docs in sync so they can't drift behind a release.
   // Guarded per file: fixtures and partial checkouts may not ship them.
   const bumpedDocs = [];
-  for (const doc of ['README.md', 'USAGE.md', 'USAGE.en.md']) {
+  for (const doc of ['README.md', 'USAGE.md', 'USAGE.en.md', 'AGENTS.md']) {
     const docPath = path.join(ROOT, doc);
     if (!fs.existsSync(docPath)) continue;
     const text = fs.readFileSync(docPath, 'utf8');
