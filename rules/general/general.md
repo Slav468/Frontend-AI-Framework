@@ -10,6 +10,24 @@ Baseline rules that apply to every task, in any language or framework. These are
 - Every change should leave the codebase in a working, buildable state.
 - Match the existing style of the file/project before applying rules from this repo — consistency with the surrounding code wins over personal preference.
 
+## Rule Precedence
+
+- An explicit user instruction for the current task overrides an always-on
+  rule — the task is the top of the precedence chain
+  (`framework < agent-defaults < project < project-agent < task`,
+  `docs/AGENT-INSTALLATION-CONTRACT.md`). Never silently: flag the conflict
+  (`policies/behavior/ask-when-blocked.md`, "request conflicts with
+  evidence"), comply with the instruction, and mark the deviation in code
+  (`/* <rule>-override: <reason> */`) or in the task report.
+- `policies/*` are non-negotiable and are **not** overridden by a chat
+  instruction — they define their own confirmation procedure (e.g. deploy
+  gates require an explicit human "yes" in the current chat).
+- A rule vs legacy-codebase conflict (framework bar vs project consistency)
+  resolves by that concern's own protocol when one exists (e.g.
+  `rules/styling/css.md` "Units in existing codebases",
+  `rules/styling/naming-methodology.md`); when it does not, use the same
+  detect → ask → record shape and write the decision into `context/stack.md`.
+
 ## Language Agnosticism
 
 - These rules apply whether the project is React/Next/TypeScript or plain HTML/CSS/JS — only load the framework-specific rule files that match the project's actual stack.

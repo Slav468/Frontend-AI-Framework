@@ -4,6 +4,25 @@
 
 ### Changed
 
+<<<<<<< HEAD
+- **Rule precedence made explicit** in `rules/general/general.md`: an explicit
+  user instruction for the current task overrides an always-on rule (never
+  silently — flag per `policies/behavior/ask-when-blocked.md` and mark the
+  deviation in code); `policies/*` stay non-negotiable with their own
+  confirmation procedures; rule-vs-legacy-codebase conflicts resolve by the
+  concern's own protocol (detect → ask → record).
+- `context/stack.md` template widened: Framework examples now include
+  Nuxt 3 / Vite + Vue 3 (matches the Vue kit), State/Forms examples include
+  the Vue stack (Pinia, vee-validate), and a new "UI library version" row
+  records react ^18/^19 / vue ^3 + React Compiler gate for the version-gated
+  rules.
+- `triggers/marketing.yaml` budget raised 40000 → 45000: the pack was at 95%
+  of budget, one more skill would fail `npm run validate`.
+- Shared fixes (same as feat/knowledge-vault-import and feat/rem-units-policy,
+  needed on main too): `scripts/route-task.js` parseTrigger knows the
+  `context:` include section; persona-bindings test assertion made
+  count-agnostic; `docs/PROJECT-GRAPH`, MANIFEST regenerated.
+=======
 - **Units policy: all CSS lengths in `rem`.** `rules/styling/css.md` now
   mandates `rem` for every length — sizes, spacing, radii, shadows, hairlines
   (`0.0625rem`) and media-query breakpoints (`48rem`, not `768px`) — so the
@@ -19,6 +38,7 @@
   detect → ask → record protocol for `px`-legacy projects (decision recorded
   in `context/stack.md`, new row "Styling units"); explicit user instruction
   overrides per-task with a `/* unit-override: <reason> */` code marker.
+>>>>>>> origin/main
 
 ### Added
 
