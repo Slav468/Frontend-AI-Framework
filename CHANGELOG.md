@@ -53,6 +53,15 @@
   CLI-parsed module global it silently read before (correct inside the
   CLI, wrong for any programmatic caller). Covered by
   `scripts/test/modules/on-demand-keywords.test.js`.
+- **`health` no longer rewrites the file it checks.** The
+  `module-inventory-sync` check ran `module-inventory.js --sync`, which
+  writes `docs/MODULE-AUDIT.md`; on drift a single stale line count came
+  out as two failures in sequence — `module-inventory-sync`, then
+  `manifest-sync` on the next run against the rewritten doc's new content
+  hash — each fix re-breaking the other. The check now uses a new
+  `--check` mode (report drift, exit 1, never write), verified by a
+  negative test: a broken row survives both `--check` and `health`
+  byte-for-byte until a deliberate `--sync` repairs it.
 
 ## 1.10.0 (2026-12-04)
 

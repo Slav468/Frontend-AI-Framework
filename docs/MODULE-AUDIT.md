@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 178    |
-| total lines                               | 31 554 |
+| total lines                               | 31 567 |
 | npm entry points                          | 92     |
 | libraries (used via `require`, no entry)  | 86     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1286,7 +1286,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 21928 lines
+### Core and validators — 97 modules, 21941 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1317,7 +1317,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `onboard.js`                   | 212   | entry   | onboard                   |
 | `linkcheck.js`                 | 257   | entry   | validate                  |
 | `count.js`                     | 427   | entry   | validate                  |
-| `health.js`                    | 401   | entry   | health                    |
+| `health.js`                    | 402   | entry   | health                    |
 | `repo-intel.js`                | 326   | entry   | repo-intel                |
 | `policy-index.js`              | 184   | library | —                         |
 | `refscheck.js`                 | 229   | entry   | validate                  |
@@ -1325,7 +1325,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `workspace-check.js`           | 155   | entry   | validate                  |
 | `release-readiness.js`         | 156   | entry   | release:readiness         |
 | `config-adapter-contract.js`   | 172   | library | —                         |
-| `module-inventory.js`          | 498   | library | —                         |
+| `module-inventory.js`          | 510   | library | —                         |
 | `experiment.js`                | 770   | entry   | experiment                |
 | `lib.js`                       | 131   | library | —                         |
 | `project-content.js`           | 151   | library | —                         |
