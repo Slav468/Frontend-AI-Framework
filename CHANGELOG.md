@@ -8,7 +8,10 @@
   [nik1138/Frontend-knowledge-vault-ru](https://github.com/nik1138/Frontend-knowledge-vault-ru),
   MIT — deeper pass over sections verified per-subfolder):
   - New in `skills/javascript/`: `modules`, `build-tooling`,
-    `design-patterns`, `functional-patterns`, `iterators-generators`.
+    `design-patterns`, `functional-patterns`, `iterators-generators`,
+    `proxy-reflect`, `memory-management`, `prototypes` (from the
+    `js/advanced/` third-level folders: Proxy/Reflect metaprogramming,
+    GC-aware ownership design, prototype chain).
   - New in `skills/typescript/`: `conditional-types`.
   - New in `skills/optimization/`: `css-performance`.
   - New in `skills/scss/`: `selectors-craft`, `tables`, `typography`.

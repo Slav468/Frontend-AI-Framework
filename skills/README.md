@@ -2,7 +2,7 @@
 
 Version 1.9.2
 
-This release contains 329 focused skills across 37 layers:
+This release contains 332 focused skills across 37 layers:
 
 - **accessibility** (3) — Implementation, mobile, testing
 - **algorithms** (2) — Complexity and data structures, searching/sorting patterns
@@ -20,7 +20,7 @@ This release contains 329 focused skills across 37 layers:
 - **git** (5) — Git workflow, sync, worktrees, merge conflicts
 - **html** (6) — Semantic layout, forms, native interactive, tables and media
 - **image** (1) — Image-to-code
-- **javascript** (23) — Async, browser-apis, dom-performance, security, testing, vanilla-patterns, web-workers, webassembly, observables, state-libs, canvas, streams, pwa, client-storage, modules, build-tooling, design-patterns, functional-patterns, iterators-generators
+- **javascript** (23) — Async, browser-apis, dom-performance, security, testing, vanilla-patterns, web-workers, webassembly, observables, state-libs, canvas, streams, pwa, client-storage, modules, build-tooling, design-patterns, functional-patterns, iterators-generators, proxy-reflect, memory-management, prototypes
 - **markdown** (3) — Docs, format, structure
 - **marketing** (16) — Ab-testing, analytics, copywriting, cro, product-marketing, pricing, popups, paywalls, free-tools, content-strategy, research-to-content-brief, copy-editing, launch, marketing-psychology, churn-prevention, experiment-results-interpreter
 - **nextjs** (11) — Create-page/route, data-fetching, metadata, seo, server-actions

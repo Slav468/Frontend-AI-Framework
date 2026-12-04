@@ -40,6 +40,12 @@ match:
     - 'функциональн'
     - 'генератор'
     - 'итератор'
+    - 'Proxy'
+    - 'Reflect'
+    - 'метапрограммирование'
+    - 'прототип'
+    - 'утечка памяти'
+    - 'сборщик мусора'
 include:
   persona:
     - javascript-expert
@@ -70,5 +76,8 @@ include:
     - javascript/design-patterns
     - javascript/functional-patterns
     - javascript/iterators-generators
+    - javascript/proxy-reflect
+    - javascript/memory-management
+    - javascript/prototypes
   standards:
     - javascript/javascript.md
