@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 178    |
-| total lines                               | 31 567 |
+| total lines                               | 31 573 |
 | npm entry points                          | 92     |
 | libraries (used via `require`, no entry)  | 86     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1286,12 +1286,12 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 21941 lines
+### Core and validators — 97 modules, 21947 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
 | `install-agent.js`             | 896   | entry   | install:agent             |
-| `route-task.js`                | 796   | entry   | route-task                |
+| `route-task.js`                | 798   | entry   | route-task                |
 | `runtime.js`                   | 1464  | entry   | runtime                   |
 | `detect-context.js`            | 451   | library | —                         |
 | `scenarioify-data.js`          | 337   | library | —                         |
@@ -1357,7 +1357,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `adr.js`                       | 53    | entry   | adr                       |
 | `self-review.js`               | 94    | entry   | self-review               |
 | `config-adapter-copilot.js`    | 45    | library | —                         |
-| `risk.js`                      | 90    | entry   | risk                      |
+| `risk.js`                      | 94    | entry   | risk                      |
 | `config-adapter-registry.js`   | 81    | library | —                         |
 | `security-audit.js`            | 86    | entry   | security:audit            |
 | `dependency-intel.js`          | 189   | entry   | dependencies:intel        |
