@@ -25,7 +25,7 @@
     "examples": 46,
     "prompts": 9,
     "adapters": 6,
-    "docs": 255,
+    "docs": 277,
     "root_files": 3
   },
   "layer_versions": {
@@ -44,7 +44,7 @@
     "checklists": "fb76fa9bb844ed8dd2ce25ab4d959e1fabcf12bb67bfd1249818bbe53b8735cd",
     "examples": "546860be6e2ac3f8624030165eceb778892ceb7116b95e67db9d83233cc16a20",
     "prompts": "df9e33d101193b626277826f7b76783668a52965a992491f1fbc8cd3a59085e3",
-    "docs": "3c154f3a0c33313f75ecfce28b4e046b2ea856d9e2ab4a7558bbb94da7233c41",
+    "docs": "2a68404967f8f34bb298236adeefe8c6e62580b1faeeefbbf3ecc7f0735ded9f",
     "adapters": "eca12610930dcc0b2b10e050e81740504197d8099df2514766015390e0c045b7"
   }
 }

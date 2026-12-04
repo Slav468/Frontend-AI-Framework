@@ -4,7 +4,21 @@
 
 ### Changed
 
-<<<<<<< HEAD
+- **Units policy: all CSS lengths in `rem`.** `rules/styling/css.md` now
+  mandates `rem` for every length — sizes, spacing, radii, shadows, hairlines
+  (`0.0625rem`) and media-query breakpoints (`48rem`, not `768px`) — so the
+  whole layout scales with the user's root font-size. `px` is no longer a
+  stylesheet unit; the only px left is device-width test gates (≥ 320px
+  viewport). Examples and gates aligned in: `rules/styling/scss.md`
+  (breakpoints, local constants, mixin defaults), `rules/styling/design-tokens.md`,
+  `standards/ui/ui.md` and `standards/accessibility/accessibility.md`
+  (touch targets ≥ 1.5rem / prefer 2.75rem),
+  `skills/scss/responsive-layout.md`, `skills/scss/create-component-styles.md`,
+  `skills/scss/grid-layout.md`.
+- Units in existing codebases: `rules/styling/css.md` gains the
+  detect → ask → record protocol for `px`-legacy projects (decision recorded
+  in `context/stack.md`, new row "Styling units"); explicit user instruction
+  overrides per-task with a `/* unit-override: <reason> */` code marker.
 - **Rule precedence made explicit** in `rules/general/general.md`: an explicit
   user instruction for the current task overrides an always-on rule (never
   silently — flag per `policies/behavior/ask-when-blocked.md` and mark the
@@ -22,26 +36,16 @@
   needed on main too): `scripts/route-task.js` parseTrigger knows the
   `context:` include section; persona-bindings test assertion made
   count-agnostic; `docs/PROJECT-GRAPH`, MANIFEST regenerated.
-=======
-- **Units policy: all CSS lengths in `rem`.** `rules/styling/css.md` now
-  mandates `rem` for every length — sizes, spacing, radii, shadows, hairlines
-  (`0.0625rem`) and media-query breakpoints (`48rem`, not `768px`) — so the
-  whole layout scales with the user's root font-size. `px` is no longer a
-  stylesheet unit; the only px left is device-width test gates (≥ 320px
-  viewport). Examples and gates aligned in: `rules/styling/scss.md`
-  (breakpoints, local constants, mixin defaults), `rules/styling/design-tokens.md`,
-  `standards/ui/ui.md` and `standards/accessibility/accessibility.md`
-  (touch targets ≥ 1.5rem / prefer 2.75rem),
-  `skills/scss/responsive-layout.md`, `skills/scss/create-component-styles.md`,
-  `skills/scss/grid-layout.md`.
-- Units in existing codebases: `rules/styling/css.md` gains the
-  detect → ask → record protocol for `px`-legacy projects (decision recorded
-  in `context/stack.md`, new row "Styling units"); explicit user instruction
-  overrides per-task with a `/* unit-override: <reason> */` code marker.
->>>>>>> origin/main
 
 ### Added
 
+- Eval results for EVAL-26..47 (22 files in `docs/evals/results/`): the
+  marketing pack shipped eval definitions without runs, which kept the CI
+  evals gate red since #109. Each eval executed against its checklist by the
+  ZCode agent in a scratch directory (no repo artifacts), self-judged with
+  full provenance frontmatter (commit/agent/model/validated_by); simulated
+  inputs are explicitly marked. All 43 evals now pass `evals-staleness
+  --strict` and `evals-ci`.
 - Frontend knowledge-vault import pack (20 skills, adapted from
   [nik1138/Frontend-knowledge-vault-ru](https://github.com/nik1138/Frontend-knowledge-vault-ru),
   MIT):
