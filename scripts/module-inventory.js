@@ -391,7 +391,11 @@ function refreshSummaryRows(text, report, bump) {
       (m, head, current, tail) => {
         if (Number(current.replace(/ /g, '')) === value) return m;
         bump();
-        return head + value + tail;
+        // Keep the column padded to the width the old value occupied
+        // (left-aligned, the table's canonical look): a bare
+        // `head + value + tail` collapses the Shape table on every width
+        // change, and the next --check then fights its own last output.
+        return head + String(value).padEnd(current.length) + tail;
       },
     );
   }

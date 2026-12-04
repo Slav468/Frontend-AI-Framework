@@ -9,6 +9,12 @@
   under `scripts/`/`docs/` — including formatting — requires
   `module-inventory.js --sync` + `npm run manifest` before commit; only
   `npm run health` catches this drift, the 24 validators do not.
+- One-command resync: `npm run resync` runs
+  `module-inventory.js --sync` (docs/MODULE-AUDIT.md line counts, roles,
+  entry points) followed by `count.js` (MANIFEST.json hashes, README
+  inventory) — the two-step from the AGENTS.md how-to collapses into the
+  single command, in the right order (sync first, manifest second, or the
+  doc hash goes stale).
 
 ### Changed
 

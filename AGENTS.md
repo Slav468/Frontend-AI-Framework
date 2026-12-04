@@ -118,8 +118,7 @@ committing, then run `npm run health` (the 24 validators of
 `validate`/`validate:fast` do not catch this drift, only `health` does):
 
 ```bash
-node scripts/module-inventory.js --sync   # docs/MODULE-AUDIT.md tracks script line counts
-npm run manifest                          # MANIFEST.json tracks per-layer content hashes
+npm run resync   # module-inventory --sync (docs/MODULE-AUDIT.md) + manifest (MANIFEST.json)
 ```
 
 Formatting a `scripts/` file (e.g. `npm run format:fix`) counts as an

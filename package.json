@@ -30,6 +30,7 @@
     "validate:cline": "node scripts/refscheck.js . cline",
     "validate:cursor": "node scripts/refscheck.js cursor",
     "manifest": "node scripts/count.js",
+    "resync": "node scripts/module-inventory.js --sync && node scripts/count.js",
     "project:graph": "node scripts/project-graph.js",
     "skillify": "node scripts/skillify.js",
     "scenarioify": "node scripts/scenarioify.js",
