@@ -15,6 +15,8 @@
   the Vue stack (Pinia, vee-validate), and a new "UI library version" row
   records react ^18/^19 / vue ^3 + React Compiler gate for the version-gated
   rules.
+- `triggers/marketing.yaml` budget raised 40000 → 45000: the pack was at 95%
+  of budget, one more skill would fail `npm run validate`.
 - Shared fixes (same as feat/knowledge-vault-import and feat/rem-units-policy,
   needed on main too): `scripts/route-task.js` parseTrigger knows the
   `context:` include section; persona-bindings test assertion made
