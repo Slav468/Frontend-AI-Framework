@@ -25,37 +25,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const TRIGGER_DIR = path.join(ROOT, 'triggers');
 
-const { parseInclude, fileTokens } = require('./shared/layout-parse');
 const { parseTrigger } = require('./route-task');
-
-// Layer directory map shared by the include resolvers. Mirrors the section
-// names used in trigger `include:` blocks and the roots they resolve to.
-const LAYERS = {
-  policies: 'policies',
-  rules: 'rules',
-  skills: 'skills',
-  standards: 'standards',
-  personas: 'personas',
-  workflows: 'workflows',
-  playbooks: 'playbooks',
-  commands: 'commands',
-  context: 'context',
-};
-
-const LAYER_DIRS = Object.fromEntries(
-  Object.entries(LAYERS).map(([section, dir]) => [section, path.join(ROOT, dir)]),
-);
-
-// Include sections that resolve against a layer directory, in resolver order.
-const SECTION_ROOTS = {
-  policies: 'policies',
-  rules: 'rules',
-  skills: 'skills',
-  standards: 'standards',
-  personas: 'personas',
-  workflows: 'workflows',
-  commands: 'commands',
-};
 
 function listFiles(dir, ext, acc = []) {
   if (!fs.existsSync(dir)) return acc;
