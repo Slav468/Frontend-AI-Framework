@@ -30,7 +30,8 @@ semantic structure, keyboard support, visible focus and forms.
    `assertive` sparingly) and `role="status"` for async updates.
 8. **Reduced motion.** Respect `prefers-reduced-motion` — disable or scale down
    non-essential animation.
-9. **Touch targets ≥ 24×24 CSS px** (prefer 44×44), with sufficient spacing.
+9. **Touch targets ≥ 1.5×1.5rem** (24 CSS px; prefer 2.75×2.75rem = 44px), with
+   sufficient spacing.
 
 ## Verification
 

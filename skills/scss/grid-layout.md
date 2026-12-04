@@ -19,7 +19,7 @@ with aligned labels. Define tracks by intent, not by pixel archaeology.
 
 ## Method
 
-1. **Track patterns over magic numbers**: `repeat(auto-fill, minmax(240px,
+1. **Track patterns over magic numbers**: `repeat(auto-fill, minmax(15rem,
    1fr))` for responsive card grids (no media queries needed), explicit
    `grid-template-columns` for fixed shells, `minmax()` for sidebar/content
    splits (`snippets/scss/container.scss` for page frames).
@@ -40,7 +40,8 @@ with aligned labels. Define tracks by intent, not by pixel archaeology.
 
 ## Checkpoints
 
-- Tracks/areas declarative (no magic px in item styles); gaps via `gap`.
+- Tracks/areas declarative (no magic hard-coded lengths in item styles); gaps
+  via `gap`.
 - Card grids verified at 2, 5, and 50 items; shell verified at all
   supported widths.
 - All `var()` calls have appropriate fallbacks; SCSS token variables use `!default`.

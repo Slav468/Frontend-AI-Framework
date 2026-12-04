@@ -30,9 +30,9 @@ This split is canonical; the styling rules that appear to say otherwise are wron
 | Concern                                      | Use                                              | Why                                     |
 | -------------------------------------------- | ------------------------------------------------ | --------------------------------------- |
 | Runtime / design-system tokens: colors, type | **CSS custom property** — `var(--color-primary)` | resolvable at runtime, themeable        |
-| Media-query breakpoints                      | **Sass variable** — `$breakpoint-md: 768px;`     | not allowed in media-query conditions   |
+| Media-query breakpoints                      | **Sass variable** — `$breakpoint-md: 48rem;`     | not allowed in media-query conditions   |
 | Grid maths, mixin defaults, build-time maps  | **Sass variable** — `$grid-columns: 12;`         | compile-time, never read by the browser |
-| A component's own build-time constant        | **Sass variable, local** — `$avatar-size: 36px;` | scoped and named for the component      |
+| A component's own build-time constant        | **Sass variable, local** — `$avatar-size: 2.25rem;` | scoped and named for the component      |
 
 A Sass variable is **not** a substitute for a runtime custom property: if the
 value must be switchable by theme or runtime state, it belongs in the token layer
@@ -40,9 +40,9 @@ as a custom property.
 
 ### Token ownership
 
-- **Do not create a local `$color-*`, `$spacing-*`, `$font-*` (or a raw hex/px
-  value) when the project already provides that token** — reuse it, even if the
-  local name reads nicer.
+- **Do not create a local `$color-*`, `$spacing-*`, `$font-*` (or a raw hex/
+  length value) when the project already provides that token** — reuse it, even
+  if the local name reads nicer.
 - **Do not duplicate a token's value** in a component: two sources of truth
   drift, and the fallback chain stops matching the runtime value.
 - A value the project does not tokenize yet becomes a token first (add to the
@@ -89,11 +89,11 @@ name. (The same applies to any custom property fed from a variable or function.)
 
 - Extract repeated patterns (media queries, common layouts) into mixins — but avoid mixins for single-use styles.
 - **Avoid mixins for applying styles** — prefer `@extend` with `%` placeholder selectors or utility classes for shared styles.
-- **Always add default values to mixin arguments**: `@mixin card($padding: 10px)` — makes mixins usable without arguments.
+- **Always add default values to mixin arguments**: `@mixin card($padding: 0.625rem)` — makes mixins usable without arguments.
 - **Use dash notation for mixin names**: `card-generator`, not `cardGenerator`.
 - **Prefer pure functions (`@function`) over mixins** when the goal is computing a
-  value, not emitting styles: `padding: padding-generator(4, 10px)` instead of
-  `@include padding-generator(4, 10px)`.
+  value, not emitting styles: `padding: padding-generator(4, 0.625rem)` instead of
+  `@include padding-generator(4, 0.625rem)`.
 
 ## Extending
 
