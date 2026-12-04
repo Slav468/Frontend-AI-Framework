@@ -37,6 +37,15 @@
   `context:` include section; persona-bindings test assertion made
   count-agnostic; `docs/PROJECT-GRAPH`, MANIFEST regenerated.
 
+### Fixed
+
+- `scripts/project-graph.js` — removed dead code (`parseInclude`,
+  `fileTokens`, `LAYER_DIRS`, `SECTION_ROOTS`, `LAYERS`): unused since the
+  `SECTION_DIRS` resolver map took over; silences the `no-unused-vars`
+  warnings in CI lint.
+- CHANGELOG.md — resolved merge-conflict markers that slipped into `main`
+  with the #112 merge (both PR bullet sets kept).
+
 ### Added
 
 - Eval results for EVAL-26..47 (22 files in `docs/evals/results/`): the
