@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Fixed
+
+- **AGENTS.md drift is now caught by gates.** `AGENTS.md` — the first file
+  coding agents read as their repo map — still said v1.9.1 and pre-release
+  layer counts (skills 276, personas 20, triggers 32, context 13, docs 233)
+  while the repo was at 1.10.0 (skills 334, personas 22, triggers 36,
+  context 15, docs 277); no validator covered it, so `health` reported
+  "all version sources in sync" over a stale source. Resynced AGENTS.md,
+  added it to the `version-drift` doc scan, and added a new
+  `agents-md-counts` health check comparing every layer count AGENTS.md
+  prints against MANIFEST.json.
+
 ## 1.10.0 (2026-12-04)
 
 ### Added

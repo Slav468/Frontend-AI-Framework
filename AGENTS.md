@@ -6,7 +6,7 @@ how to navigate, change, and validate the framework.
 
 ## What this project is
 
-FAIF (Frontend AI Framework) v1.9.1 is an **agent-agnostic engineering
+FAIF (Frontend AI Framework) v1.10.0 is an **agent-agnostic engineering
 framework** for coding agents. It ships versioned rules, standards, skills,
 personas, policies, triggers, commands, workflows, playbooks and a deterministic
 runtime that routes a task, assembles relevant context, runs the agent and
@@ -24,17 +24,17 @@ verifies the result.
 |------|---------|
 | `rules/` | Always-on guidance and verifiable quality bars (57) |
 | `standards/` | Quality bars (14) |
-| `skills/` | Capability deltas over `skills/CONTRACT.md` (276) |
-| `personas/` | Reviewer lenses (20) |
+| `skills/` | Capability deltas over `skills/CONTRACT.md` (334) |
+| `personas/` | Reviewer lenses (22) |
 | `commands/` | `/`-style entry points with Done-when gates (23) |
-| `triggers/` | Routing: `match` → token-budgeted `include` set (32 YAML) |
+| `triggers/` | Routing: `match` → token-budgeted `include` set (36 YAML) |
 | `policies/` | Non-negotiable constraints (27) |
-| `context/` | Project facts: stack, decisions, conventions, health (13) |
+| `context/` | Project facts: stack, decisions, conventions, health (15) |
 | `workflows/` | Canonical processes (51) |
 | `playbooks/` | End-to-end scenarios (31) |
 | `templates/`, `snippets/`, `checklists/`, `examples/`, `prompts/` | Scaffolding and support layers |
 | `adapters/` | Platform bridges: cline, claude, cursor, codex, gemini, zcode (6) |
-| `docs/` | Authoring guides, install contracts, ADRs, audits, evals (233) |
+| `docs/` | Authoring guides, install contracts, ADRs, audits, evals (277) |
 | `scripts/` | Zero-dependency validators and generators |
 | `config/` | Installation and resource configuration |
 | `memory/` | Project memory artifacts |
