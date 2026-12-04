@@ -16,6 +16,15 @@ match:
     - 'санитизац'
     - 'защита'
     - 'принцип минимальн'
+    - 'CSRF'
+    - 'CSP'
+    - 'Content-Security-Policy'
+    - 'security headers'
+    - 'HSTS'
+    - 'SRI'
+    - 'clickjacking'
+    - 'кликджекинг'
+    - 'заголовки безопасности'
 include:
   persona:
     - security-reviewer
@@ -35,6 +44,8 @@ include:
     - security/client-side-logic
     - security/dom-and-js-hardening
     - security/session-lifecycle
+    - security/http-security-headers
+    - security/client-data-protection
   standards:
     - security/security
   playbooks:
