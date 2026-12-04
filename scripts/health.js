@@ -269,32 +269,33 @@ checkArtifacts();
 checkAlwaysOnBudget();
 
 // --- 8. module-inventory sync -------------------------------------------
-// docs/MODULE-AUDIT.md must match the actual scripts/ inventory. Running
-// --sync must not produce a diff.
+// docs/MODULE-AUDIT.md must match the actual scripts/ inventory. Checked via
+// module-inventory.js --check, which reports drift without writing: the old
+// before/after --sync comparison REWROTE the doc on every health run, and a
+// rewritten docs/ file invalidates the MANIFEST content hash — one stale line
+// count came out as two failures (module-inventory-sync, then manifest-sync
+// on the next run), each pointing at a fix that re-broke the other.
 function checkModuleInventorySync() {
   const checker = path.join(root, 'scripts', 'module-inventory.js');
   if (!fs.existsSync(checker)) return notes.push('module-inventory.js absent — sync check skipped');
-  const before = fs.readFileSync(path.join(root, 'docs', 'MODULE-AUDIT.md'), 'utf8');
-  const sync = spawnSync(process.execPath, [checker, '--sync'], {
+  const check = spawnSync(process.execPath, [checker, '--check'], {
     cwd: root,
     encoding: 'utf8',
   });
-  if (sync.status !== 0) {
-    // module-inventory reports on stdout (orphan lists, sync counts) and only
-    // exits non-zero to gate — e.g. orphan modules make every mode, --sync
-    // included, exit 1 with an empty stderr. Printing stderr alone therefore
-    // produced "module-inventory.js --sync failed: " with the actual reason
-    // invisible; tail stdout first, stderr second.
-    const detail = ((sync.stdout || '') + '\n' + (sync.stderr || '')).trim().slice(-200);
-    return notes.push(`module-inventory.js --sync exited ${sync.status}: ${detail}`);
+  if (check.status !== 0 && !/drifted/.test((check.stderr || '') + (check.stdout || ''))) {
+    // An exit that is not the drift gate itself (missing docs/ dir, crash):
+    // module-inventory reports on stdout and only exits non-zero to gate, so
+    // tail stdout first, stderr second — stderr alone hid the reason.
+    const detail = ((check.stdout || '') + '\n' + (check.stderr || '')).trim().slice(-200);
+    return notes.push(`module-inventory.js --check exited ${check.status}: ${detail}`);
   }
-  const after = fs.readFileSync(path.join(root, 'docs', 'MODULE-AUDIT.md'), 'utf8');
+  const drifted = check.status !== 0;
   report(
     'module-inventory-sync',
-    before === after,
-    before === after
-      ? 'docs/MODULE-AUDIT.md in sync with scripts/'
-      : 'docs/MODULE-AUDIT.md drifted — run node scripts/module-inventory.js --sync',
+    !drifted,
+    drifted
+      ? 'docs/MODULE-AUDIT.md drifted — run node scripts/module-inventory.js --sync'
+      : 'docs/MODULE-AUDIT.md in sync with scripts/',
   );
 }
 // --- 7. faif-cli routes integrity -----------------------------------------

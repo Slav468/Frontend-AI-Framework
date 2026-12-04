@@ -12,6 +12,8 @@
 //   node scripts/module-inventory.js            # human table
 //   node scripts/module-inventory.js --json     # machine-readable
 //   node scripts/module-inventory.js --orphans  # modules nothing references
+//   node scripts/module-inventory.js --check    # exit 1 on drift, never writes
+//   node scripts/module-inventory.js --sync     # rewrite docs/MODULE-AUDIT.md
 'use strict';
 
 const fs = require('fs');
@@ -241,7 +243,7 @@ function purposeList(mods) {
  * than fact, so it stays hand-written. Everything inside a row is not, which
  * is why this updates the cell instead of regenerating the section.
  */
-function syncDoc(file) {
+function syncDoc(file, write = true) {
   const report = build();
   const byName = new Map(report.modules.map((m) => [m.name, m]));
   const lines = fs.readFileSync(file, 'utf8').split('\n');
@@ -354,15 +356,18 @@ function syncDoc(file) {
   // summing the old ones and correcting them afterwards leaves the two disagree
   // by exactly the drift this run just repaired.
   const doc = refreshHeadings(out.join('\n'), () => updated);
-  fs.writeFileSync(
-    file,
-    refreshSummaryRows(
-      refreshShapeTotal(doc, () => updated),
-      report,
-      () => updated,
-    ),
+  const next = refreshSummaryRows(
+    refreshShapeTotal(doc, () => updated),
+    report,
+    () => updated,
   );
-  return updated;
+  const before = lines.join('\n');
+  if (write) fs.writeFileSync(file, next);
+  // "changed" compares against what was on disk when the run started, so a
+  // --check can report drift without ever writing the file — health runs this
+  // mode, and a check that rewrites the doc it verifies invalidates the
+  // MANIFEST hash of docs/ and turns one failure into a second one.
+  return { updated, changed: next !== before };
 }
 
 /**
@@ -469,8 +474,15 @@ function main() {
     const file = path.join(ROOT, 'docs', 'MODULE-AUDIT.md');
     const n = syncDoc(file);
     console.log(
-      `synced ${n} cells/headings in docs/MODULE-AUDIT.md (line counts, role, entry point, purpose, family totals)`,
+      `synced ${n.updated} cells/headings in docs/MODULE-AUDIT.md (line counts, role, entry point, purpose, family totals)`,
     );
+  } else if (args.includes('--check')) {
+    const file = path.join(ROOT, 'docs', 'MODULE-AUDIT.md');
+    if (syncDoc(file, false).changed) {
+      console.error('docs/MODULE-AUDIT.md drifted — run node scripts/module-inventory.js --sync');
+      process.exit(1);
+    }
+    console.log('OK: docs/MODULE-AUDIT.md in sync with scripts/.');
   } else {
     console.log(`scripts/: ${report.moduleCount} modules, ${report.totalLines} lines`);
     console.log(
