@@ -6,7 +6,7 @@ how to navigate, change, and validate the framework.
 
 ## What this project is
 
-FAIF (Frontend AI Framework) v1.10.0 is an **agent-agnostic engineering
+FAIF (Frontend AI Framework) v1.11.0 is an **agent-agnostic engineering
 framework** for coding agents. It ships versioned rules, standards, skills,
 personas, policies, triggers, commands, workflows, playbooks and a deterministic
 runtime that routes a task, assembles relevant context, runs the agent and

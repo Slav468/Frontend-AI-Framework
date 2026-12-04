@@ -1,4 +1,4 @@
-# Frontend AI Framework v1.10.0
+# Frontend AI Framework v1.11.0
 
 Language: English
 
