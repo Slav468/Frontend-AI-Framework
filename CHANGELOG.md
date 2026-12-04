@@ -48,6 +48,13 @@
 
 ### Added
 
+- Eval results for EVAL-26..47 (22 files in `docs/evals/results/`): the
+  marketing pack shipped eval definitions without runs, which kept the CI
+  evals gate red since #109. Each eval executed against its checklist by the
+  ZCode agent in a scratch directory (no repo artifacts), self-judged with
+  full provenance frontmatter (commit/agent/model/validated_by); simulated
+  inputs are explicitly marked. All 43 evals now pass `evals-staleness
+  --strict` and `evals-ci`.
 - Frontend knowledge-vault import pack (20 skills, adapted from
   [nik1138/Frontend-knowledge-vault-ru](https://github.com/nik1138/Frontend-knowledge-vault-ru),
   MIT):
