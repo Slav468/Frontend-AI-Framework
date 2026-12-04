@@ -45,7 +45,10 @@ function retrieveMemory(task) {
     const body = text.slice(end + 4);
     const hay = text.toLowerCase();
     let score = 0;
-    for (const word of words) if (hay.includes(word)) score += 4;
+    // wordMatch instead of a bare substring: a task word like "api" must not
+    // score against "apiary" in a memory record, while Cyrillic tokens keep
+    // their inflection tolerance ("утечки" here meets "утечка" there).
+    for (const word of words) if (wordMatch(hay, word)) score += 4;
     if (hay.includes('scope: project')) score += 2;
     if (hay.includes('confidence: high')) score += 2;
     if (hay.includes('priority: critical')) score += 3;
@@ -130,8 +133,7 @@ function classifyTask(task) {
   const scores = {};
   for (const [type, words] of Object.entries(CONFIG.taskTypes)) {
     scores[type] = words.reduce(
-      (n, w) =>
-        n + (lower.includes(w.toLowerCase()) ? (w.includes(' ') || w.length > 8 ? 2 : 1) : 0),
+      (n, w) => n + (wordMatch(lower, w) ? (w.includes(' ') || w.length > 8 ? 2 : 1) : 0),
       0,
     );
   }

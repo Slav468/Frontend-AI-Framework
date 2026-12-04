@@ -2,6 +2,7 @@
 // FAIF Risk Engine v2.7. Scores task + changed paths + impact evidence.
 const fs = require('fs');
 const path = require('path');
+const { wordMatch } = require('./keyword-match');
 const CONFIG = JSON.parse(
   fs.readFileSync(path.join(__dirname, '..', 'config', 'risk-v2.json'), 'utf8'),
 );
@@ -14,7 +15,10 @@ function scoreTask(task) {
   const hits = [];
   for (const level of ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'])
     for (const k of CONFIG.keywords[level] || [])
-      if (lower.includes(k.toLowerCase())) hits.push({ level, evidence: `task:${k}` });
+      // Shared matcher: a keyword is a whole word ("api" must not fire inside
+      // "rapid"); risk-v2.json carries the plural forms word-boundary matching
+      // needs, since Latin keywords are deliberately never stemmed.
+      if (wordMatch(lower, k)) hits.push({ level, evidence: `task:${k}` });
   return hits;
 }
 function scorePaths(files) {

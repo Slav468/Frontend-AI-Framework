@@ -62,6 +62,18 @@
   `--check` mode (report drift, exit 1, never write), verified by a
   negative test: a broken row survives both `--check` and `health`
   byte-for-byte until a deliberate `--sync` repairs it.
+- **Sibling matchers moved onto the shared keyword matcher.** Risk scoring
+  (`risk.js`), memory retrieval and task classification (`route-task.js`)
+  matched keywords with bare `includes`: "api" scored a risk hit inside
+  "rapid", and Russian word forms («исправить ошибку») missed their own
+  keywords («исправь», «ошибка») during classification. All three now use
+  `wordMatch` from `scripts/keyword-match.js`. Because Latin keywords are
+  deliberately never stemmed, `risk-v2.json` now carries the plural forms
+  explicitly (including CRITICAL `credentials`, whose singular-substring
+  coverage the old matcher silently provided — caught by the new boundary
+  tests, not by review). Pinned by
+  `scripts/test/modules/risk-classify-boundary.test.js`; the routing-golden
+  suite and `evals:ci` pass unchanged.
 
 ## 1.10.0 (2026-12-04)
 

@@ -7,6 +7,7 @@
       "production config",
       "secrets",
       "credential",
+      "credentials",
       "encryption key"
     ],
     "HIGH": [
@@ -14,38 +15,55 @@
       "authentication",
       "authorization",
       "permission",
+      "permissions",
       "routing",
       "middleware",
       "payment",
+      "payments",
       "security",
       "session",
-      "cookie"
+      "sessions",
+      "cookie",
+      "cookies"
     ],
     "MEDIUM": [
       "api",
       "fetch",
       "query",
+      "queries",
       "hook",
+      "hooks",
       "state",
+      "states",
       "context",
       "form",
+      "forms",
       "validation",
+      "validations",
       "component",
+      "components",
       "refactor",
-      "test"
+      "test",
+      "tests"
     ],
     "LOW": [
       "css",
       "scss",
       "sass",
       "style",
+      "styles",
       "margin",
+      "margins",
       "padding",
+      "paddings",
       "color",
+      "colors",
       "font",
+      "fonts",
       "spacing",
       "copy",
-      "text"
+      "text",
+      "texts"
     ]
   },
   "pathPatterns": {
