@@ -4,7 +4,7 @@ Tokens (colors, spacing, typography, radii, shadows) are the single source of tr
 
 ## Usage
 
-- Reference tokens via CSS variables or theme functions, never hard-coded hex/px values in components.
+- Reference tokens via CSS variables or theme functions, never hard-coded raw values (hex colors, px/rem lengths) in components.
 - New visual values (a new color, a new spacing step) get added as a token first, then consumed — not inlined ad hoc.
 - A "temporary" hard-coded value in a component is how token sets rot; if truly unavoidable, mark it `TODO(token)` so it is greppable and owned.
 
@@ -21,7 +21,7 @@ include a fallback") and the SCSS mechanics in `rules/styling/scss.md`
 
 ## Architecture (3 Layers)
 
-1. **Primitive tokens** — raw, context-free values (e.g. `blue-500 = #0066dd`, `space-lg = 1rem`). The canonical source for hex/px values. Never referenced by components
+1. **Primitive tokens** — raw, context-free values (e.g. `blue-500 = #0066dd`, `space-lg = 1rem`). The canonical source for colors and lengths. Never referenced by components
    directly.
 
 2. **Semantic tokens (alias layer)** — map primitives to roles (e.g. `--color-primary = blue-500`, `--space-card-padding = space-lg`). These are usually CSS custom

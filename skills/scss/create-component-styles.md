@@ -23,7 +23,7 @@ the token scale — so the component survives theme changes and redesigns.
    `scss/naming-methodology`), placed in the layer the architecture
    prescribes (`rules/styling/scss-architecture.md`) — not into globals.
 2. **Tokens before values**: colors, spacing, radii, shadows, motion from
-   the token scale (`rules/styling/design-tokens.md`); a raw `#hex`/`13px`
+   the token scale (`rules/styling/design-tokens.md`); a raw `#hex`/`0.8125rem`
    is a one-off that breaks the next theme pass. New token → justified and
    registered, not invented inline. **Every `var()` must include a fallback**
    (`var(--color-text, #1a1a1a)`, `var(--space-md, 1rem)`) — the fallback is

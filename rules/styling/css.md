@@ -27,7 +27,12 @@ Baseline CSS conventions, framework-independent.
 ## Layout
 
 - Use Flexbox/Grid for layout instead of floats or manual positioning hacks.
-- Prefer relative units (`rem`, `%`, `fr`) over hard-coded `px` for anything that should scale.
+- **All lengths in `rem`** — sizes, spacing, radii, shadows, hairlines
+  (`0.0625rem` for a 1px line) and media-query breakpoints (`48rem`, not
+  `768px`): everything scales with the user's root font-size, which is the
+  accessibility win. `%`/`fr` where the reference is the container, not the
+  root. **No `px` in stylesheets** — the browser's default 16px root is a
+  device/browser fact, not a value components may write.
 - Responsive by capability, not only width: container queries for component-level adaptation, `clamp()` for fluid type/spacing, `:has()` for parent-responds-to-child
   state — with a graceful fallback where the target browsers require it.
 

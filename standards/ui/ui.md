@@ -25,8 +25,9 @@ responsiveness, visual quality.
    color and states (hover/active/focus/disabled/error). If the design lacks a
    needed state, flag it instead of guessing. Deviations are intentional and
    documented.
-4. **Responsive behavior.** Mobile-first; no horizontal scroll at ≥ 320px; touch
-   targets ≥ 44px for primary actions; tables/forms degrade gracefully.
+4. **Responsive behavior.** Mobile-first; no horizontal scroll at ≥ 320px
+   viewport (a device test width, not a stylesheet value); touch
+   targets ≥ 2.75rem for primary actions; tables/forms degrade gracefully.
 5. **Visual consistency.** Consistent alignment, spacing rhythm
    (token scale), type hierarchy, and interaction feedback across pages. No
    one-off shadows/borders that fight the system.
