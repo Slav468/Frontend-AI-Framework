@@ -30,8 +30,8 @@
 //     override default agent home (used with --global)
 //
 // Examples:
-//   npm run install:cline                  # per-project: ./cline/ (skills → ~/.cline/skills/)
-//   npm run install:cline -- --global      # global: ~/.cline/ (skills → ~/.cline/skills/)
+//   npm run install:global                  # cline to agent HOME (~/.cline/, skills → ~/.cline/skills/)
+//   npm run install:agent -- cline [dir]    # cline per-project: <project>/.cline/
 //   npm run install:cursor                 # per-project: <project>/.cursor/ (skills → <project>/.cursor/skills/)
 //   npm run install:cursor -- --global     # global: $CURSOR_HOME (skills → ~/.cursor/skills/)
 //   npm run install:codex /project        # per-project codex
@@ -69,7 +69,8 @@ const ADAPTER_OVERRIDES = new Proxy(
 );
 
 // For Cline: never copy skills per-project (Cline reads only ~/.cline/skills/).
-// Skills always go to global ~/.cline/skills/ via runExportSkills().
+// Skills go to global ~/.cline/skills/ via runExportSkills() — global installs
+// only; project installs never touch the global catalog.
 const SKIP_LAYERS_PER_PROJECT = new Proxy(
   {},
   {

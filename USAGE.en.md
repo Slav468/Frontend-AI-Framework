@@ -139,8 +139,8 @@ current directory.
 ### Install modes: per-project and global
 
 ```bash
-npm run install:cline                  # layers → <project>/.cline/ (isolated)
-npm run install:cline -- --global      # layers → ~/.cline/ (one copy for all projects)
+npm run install:agent -- cline         # layers → <project>/.cline/ (isolated)
+npm run install:global                 # layers → ~/.cline/ (one copy for all projects)
 npm run install:cursor                 # layers → <project>/.cursor/ + skills → <project>/.cursor/skills/
 npm run install:cursor -- --global     # layers → $CURSOR_HOME, skills → ~/.cursor/skills/ (core)
 ```
@@ -165,10 +165,10 @@ platform default. Environment variables: `CLINE_HOME`, `CLAUDE_HOME`,
 ### Exporting skills to the Cline UI
 
 The Cline UI reads skills only from `~/.cline/skills/<name>/SKILL.md`, so
-`install:cline` automatically runs `export-to-cline.js --global --prune`
-after copying layers (always to the global home — both for `--global` and
-per-project installs; stale skill dirs are pruned). The framework's 161
-skills are converted to the Cline UI format. Manual run and options:
+`install:global` automatically runs `export-to-cline.js --global --prune`
+after copying layers (to the global home; a per-project install never
+touches the global catalog; stale skill dirs are pruned). The framework's
+161 skills are converted to the Cline UI format. Manual run and options:
 
 ```bash
 npm run export:cline-skills              # export to the global Cline home
@@ -464,11 +464,11 @@ but not every task deserves the same model:
 | `npm run validate:cline`                   | refscheck for the cline layout                                                                       |
 | `npm run validate:cursor`                  | refscheck for the cursor layout                                                                      |
 | `npm run install:agent -- <adapter> [dir]` | install the framework into an agent's project                                                        |
-| `npm run install:cline [-- --global]`      | Cline install (+ automatic export; `--global` exports the core tier only)                            |
+| `npm run install:global`                   | Cline install to `~/.cline` (+ automatic core-skill export to the global home)                       |
 | `npm run install:cursor [-- --global]`     | Cursor install (+ automatic export in the Agent Skills format; global exports the core tier)         |
 | `npm run export:cline-skills`              | convert skills to the Cline UI format (`--dry-run`, `--stats`, `--tier core\|extended\|all`)         |
 | `npm run export:cursor-skills`             | convert skills to the Agent Skills format (`--dry-run`, `--stats`, `--tier`, `--prune`)              |
-| `npm run context:detect`                   | auto-fill `context/stack.md` from the project's `package.json`                                       |
+| `node scripts/detect-context.js [--deep]`  | auto-fill `context/stack.md` from the project's `package.json`                                       |
 | `npm run context:engine -- "<task>"`       | minimal context slice for the task (`--path <file>`, `--json`)                                       |
 | `npm run report-gap`                       | interactively record a skill/rule gap into `docs/gaps.md`                                            |
 | `npm run onboard`                          | stack interview for a new project → `context/stack.md` (then `detect-context --deep`)                |

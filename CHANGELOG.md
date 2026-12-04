@@ -10,6 +10,15 @@
   `module-inventory.js --sync` + `npm run manifest` before commit; only
   `npm run health` catches this drift, the 24 validators do not.
 
+### Changed
+
+- Removed three npm script aliases that duplicated other entries byte for
+  byte: `test:unit` (= `test`), `install:cline` (= `install:global`, the
+  documented spelling), `context:detect` (= `context:engine`, the spelling
+  used by USAGE and every adapter README). References updated in
+  `scripts/detect-context.js` (user message) and `scripts/install-agent.js`
+  (usage examples).
+
 ### Fixed
 
 - **AGENTS.md drift is now caught by gates.** `AGENTS.md` — the first file
