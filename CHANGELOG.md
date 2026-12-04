@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- Documented the generated-artifact resync chain (AGENTS.md "How to
+  validate changes" + `context/lessons.md`): editing contents of files
+  under `scripts/`/`docs/` — including formatting — requires
+  `module-inventory.js --sync` + `npm run manifest` before commit; only
+  `npm run health` catches this drift, the 24 validators do not.
+
 ### Fixed
 
 - **AGENTS.md drift is now caught by gates.** `AGENTS.md` — the first file
