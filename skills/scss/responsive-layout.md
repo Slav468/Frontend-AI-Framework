@@ -17,15 +17,16 @@ components, and no horizontal scroll at any width.
 ## When To Use
 
 - Building cards/widgets that must work in different containers or viewports.
-- Reviewing layouts with growing media-query stacks or fixed `px` widths.
+- Reviewing layouts with growing media-query stacks or fixed pixel widths.
 
 ## Method
 
 1. **Mobile-first breakpoint layering**: base styles target the narrowest
    viewport; layer `@media (min-width: …)` upward using the project's
-   breakpoint scale (e.g. 480 / 768 / 1024 / 1280 / 1536) — never invent
-   scales. Layout-critical sizes in relative units (`rem`, `%`, `fr`, flex),
-   `px` only for hairlines and truly fixed art.
+   breakpoint scale in `rem` (e.g. 30 / 48 / 64 / 80 / 96 — `rules/styling/css.md`
+   "All lengths in `rem`") — never invent scales. All lengths in `rem`
+   (`%`/`fr`/flex where the reference is the container); hairlines are
+   `0.0625rem`, not `1px`.
 2. **Container queries for component-level adaptation**: mark the wrapper
    with `container-type: inline-size`, then adapt with
    `@container (min-width: …)` — the component responds to where it is placed
