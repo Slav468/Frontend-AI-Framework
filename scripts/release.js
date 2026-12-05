@@ -14,14 +14,17 @@
 //      lead the file, newest first, strictly descending, no duplicates);
 //   2. stamps every unreleased section with today's date (batch release);
 //   3. bumps package.json to the topmost section's version;
-//   4. syncs MANIFEST.json and updates "vX.Y.Z" mentions in README.md,
-//      USAGE.md, USAGE.en.md and AGENTS.md so docs can't drift behind the
-//      release (health's version-drift scans all four);
+//   4. syncs MANIFEST.json and updates version mentions in the documents
+//      listed by scripts/shared/version-sources.js (README.md, USAGE.md,
+//      USAGE.en.md, AGENTS.md, llms.txt, llms-full.txt, context/task-state.md)
+//      so docs can't drift behind the release; health's version-drift reads
+//      the same list;
 //   5. commits all touched files and tags `vX.Y.Z` (skipped outside a git repo).
 
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { VERSION_SOURCES, replaceVersion } = require('./shared/version-sources');
 
 const ROOT = path.resolve(__dirname, '..');
 const HEADING = /^## (\d+\.\d+\.\d+)\s*(\(unreleased\))?.*$/;
@@ -291,17 +294,20 @@ function main() {
     }
   }
 
-  // Keep "vX.Y.Z" mentions in docs in sync so they can't drift behind a release.
+  // Keep version mentions in docs in sync so they can't drift behind a
+  // release. The file list is shared with health.js: a document one reader
+  // checked and the other skipped is how llms*.txt stayed on 1.8.0. Both
+  // spellings — "(1.9.1)" and "v1.9.1" alike — become the canonical "vX.Y.Z".
   // Guarded per file: fixtures and partial checkouts may not ship them.
   const bumpedDocs = [];
-  for (const doc of ['README.md', 'USAGE.md', 'USAGE.en.md', 'AGENTS.md']) {
+  for (const doc of VERSION_SOURCES) {
     const docPath = path.join(ROOT, doc);
     if (!fs.existsSync(docPath)) continue;
     const text = fs.readFileSync(docPath, 'utf8');
-    if (text.includes(`v${prevVersion}`)) {
-      fs.writeFileSync(docPath, text.split(`v${prevVersion}`).join(`v${target}`));
-      bumpedDocs.push(doc);
-    }
+    const next = replaceVersion(text, prevVersion, target);
+    if (next === text) continue;
+    fs.writeFileSync(docPath, next);
+    bumpedDocs.push(doc);
   }
   console.log(
     'CHANGELOG.md stamped, package.json and MANIFEST.json bumped' +

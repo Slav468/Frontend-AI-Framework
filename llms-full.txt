@@ -1,7 +1,7 @@
 # Frontend AI Framework (FAIF) — full documentation index
 Agent-agnostic engineering framework for coding agents. Zero runtime dependencies.
-Serves Cline, Copilot, Cursor, Claude Code, Codex, Gemini.
-Version: 1.8.0
+Serves Cline, Copilot, Cursor, Claude Code, Codex, Gemini, ZCode.
+Version: v1.11.0
 
 This file expands `llms.txt` with every major document and directory in the
 repository. Prefer `llms.txt` for a quick start; use this file when you need the
@@ -15,7 +15,7 @@ complete surface.
 - [CONTRIBUTING.md](./CONTRIBUTING.md) — where a change belongs, branch/commit/release rules.
 - [CHANGELOG.md](./CHANGELOG.md) — release history.
 - [MANIFEST.json](./MANIFEST.json) — layer inventory counts.
-- [package.json](./package.json) — version (1.8.0) and all npm scripts.
+- [package.json](./package.json) — version (v1.11.0) and all npm scripts.
 - [.gitignore](./.gitignore) — ignored paths.
 - [.prettierrc.json](./.prettierrc.json) — Prettier config.
 - [.prettierignore](./.prettierignore) — Prettier ignore list.
@@ -29,7 +29,7 @@ complete surface.
 - [docs/markdown-style.md](./docs/markdown-style.md) — house style for markdown.
 - [docs/markdown-basics.md](./docs/markdown-basics.md) — markdown syntax.
 - [docs/markdown-reference.md](./docs/markdown-reference.md) — markdown quick reference.
-- [docs/markdownlint-tech-debt-task.md](./docs/markdownlint-tech-debt-task.md) — tracked tech-debt task.
+- [docs/archive/markdownlint-tech-debt-task.md](./docs/archive/markdownlint-tech-debt-task.md) — tracked tech-debt task.
 - [docs/testing-strategy.md](./docs/testing-strategy.md) — test pyramid for validators and runtime.
 - [docs/FAIF-CLI.md](./docs/FAIF-CLI.md) — the `faif` dispatcher and its routes.
 - [docs/gaps.md](./docs/gaps.md) — framework gaps from real usage.
@@ -40,8 +40,8 @@ complete surface.
 - [docs/ARCHITECTURE-REFERENCE-P9.md](./docs/ARCHITECTURE-REFERENCE-P9.md) — architecture reference.
 - [docs/DEVELOPER-EXPERIENCE-P8.md](./docs/DEVELOPER-EXPERIENCE-P8.md) — developer experience.
 - [docs/EXTENSION-API-P9.md](./docs/EXTENSION-API-P9.md) — extension API.
-- [docs/EVIDENCE-EXPORT-P6.md](./docs/EVIDENCE-EXPORT-P6.md) — evidence export.
-- [docs/EVIDENCE-SCHEMA-P6.md](./docs/EVIDENCE-SCHEMA-P6.md) — evidence schema.
+- [docs/archive/EVIDENCE-EXPORT-P6.md](./docs/archive/EVIDENCE-EXPORT-P6.md) — evidence export.
+- [docs/archive/EVIDENCE-SCHEMA-P6.md](./docs/archive/EVIDENCE-SCHEMA-P6.md) — evidence schema.
 
 ## Contracts and architecture
 - [docs/AGENT-INSTALLATION-CONTRACT.md](./docs/AGENT-INSTALLATION-CONTRACT.md) — global vs project install, path resolution.
@@ -56,7 +56,7 @@ complete surface.
 - [docs/CONTEXT-QUALITY-P2.md](./docs/CONTEXT-QUALITY-P2.md) — context quality.
 - [docs/CONTEXT-QUALITY-METRICS-D6.md](./docs/CONTEXT-QUALITY-METRICS-D6.md) — context quality metrics.
 - [docs/COPILOT-INSTALLATION.md](./docs/COPILOT-INSTALLATION.md) — Copilot placement (native-config-only).
-- [ARCHITECTURE-FULL-AUDIT.md](./ARCHITECTURE-FULL-AUDIT.md) — full architecture audit.
+- [docs/archive/ARCHITECTURE-FULL-AUDIT.md](./docs/archive/ARCHITECTURE-FULL-AUDIT.md) — full architecture audit.
 - [docs/ARCHITECTURE-AUDIT-V3.md](./docs/ARCHITECTURE-AUDIT-V3.md) — architecture audit v3.
 - [docs/FAIF-V2-AUDIT.md](./docs/FAIF-V2-AUDIT.md) — FAIF v2 audit.
 - [docs/FINAL-RUNTIME-AUDIT.md](./docs/FINAL-RUNTIME-AUDIT.md) — final runtime audit.
@@ -73,6 +73,7 @@ complete surface.
 - [adapters/cursor/README.md](./adapters/cursor/README.md) — Cursor adapter.
 - [adapters/codex/README.md](./adapters/codex/README.md) — Codex adapter.
 - [adapters/gemini/README.md](./adapters/gemini/README.md) — Gemini adapter.
+- [adapters/zcode/README.md](./adapters/zcode/README.md) — ZCode adapter.
 
 ## Context layer
 - [context/README.md](./context/README.md) — one fact, one place, source in line.
@@ -117,29 +118,40 @@ complete surface.
 ## Triggers
 - [triggers/INDEX.md](./triggers/INDEX.md) — routing match → include set.
 - [triggers/accessibility.yaml](./triggers/accessibility.yaml)
+- [triggers/algorithms.yaml](./triggers/algorithms.yaml)
+- [triggers/animation.yaml](./triggers/animation.yaml)
 - [triggers/api.yaml](./triggers/api.yaml)
 - [triggers/architecture.yaml](./triggers/architecture.yaml)
+- [triggers/automation.yaml](./triggers/automation.yaml)
 - [triggers/behavior.yaml](./triggers/behavior.yaml)
+- [triggers/build.yaml](./triggers/build.yaml)
 - [triggers/clean-code.yaml](./triggers/clean-code.yaml)
+- [triggers/content.yaml](./triggers/content.yaml)
 - [triggers/context.yaml](./triggers/context.yaml)
 - [triggers/debugging.yaml](./triggers/debugging.yaml)
+- [triggers/dependencies.yaml](./triggers/dependencies.yaml)
 - [triggers/forms.yaml](./triggers/forms.yaml)
 - [triggers/git.yaml](./triggers/git.yaml)
 - [triggers/html.yaml](./triggers/html.yaml)
 - [triggers/javascript.yaml](./triggers/javascript.yaml)
+- [triggers/marketing.yaml](./triggers/marketing.yaml)
 - [triggers/markdown.yaml](./triggers/markdown.yaml)
 - [triggers/nextjs.yaml](./triggers/nextjs.yaml)
 - [triggers/performance.yaml](./triggers/performance.yaml)
 - [triggers/planning.yaml](./triggers/planning.yaml)
+- [triggers/prompting.yaml](./triggers/prompting.yaml)
 - [triggers/react.yaml](./triggers/react.yaml)
 - [triggers/refactoring.yaml](./triggers/refactoring.yaml)
+- [triggers/regexp.yaml](./triggers/regexp.yaml)
 - [triggers/review.yaml](./triggers/review.yaml)
 - [triggers/scss.yaml](./triggers/scss.yaml)
 - [triggers/security.yaml](./triggers/security.yaml)
 - [triggers/seo.yaml](./triggers/seo.yaml)
+- [triggers/teaching.yaml](./triggers/teaching.yaml)
 - [triggers/testing.yaml](./triggers/testing.yaml)
 - [triggers/typescript.yaml](./triggers/typescript.yaml)
 - [triggers/ui.yaml](./triggers/ui.yaml)
+- [triggers/vue.yaml](./triggers/vue.yaml)
 
 ## Personas
 - [personas/README.md](./personas/README.md) — reviewer lenses.
@@ -151,6 +163,7 @@ complete surface.
 - [personas/figma-implementation-specialist.md](./personas/figma-implementation-specialist.md)
 - [personas/frontend-architect.md](./personas/frontend-architect.md)
 - [personas/frontend-mentor.md](./personas/frontend-mentor.md)
+- [personas/growth-strategist.md](./personas/growth-strategist.md)
 - [personas/javascript-expert.md](./personas/javascript-expert.md)
 - [personas/nextjs-engineer.md](./personas/nextjs-engineer.md)
 - [personas/performance-engineer.md](./personas/performance-engineer.md)
@@ -162,6 +175,7 @@ complete surface.
 - [personas/test-engineer.md](./personas/test-engineer.md)
 - [personas/typescript-expert.md](./personas/typescript-expert.md)
 - [personas/ui-engineer.md](./personas/ui-engineer.md)
+- [personas/vue-engineer.md](./personas/vue-engineer.md)
 
 ## Skills
 - [skills/CONTRACT.md](./skills/CONTRACT.md) — capability contract for skills.

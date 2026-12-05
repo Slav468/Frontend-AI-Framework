@@ -16,7 +16,8 @@
 
 - [ ] `npm run validate` — exit 0
 - [ ] `npm test` — зелёный
-- [ ] `npm run health` — 4/4 OK
+- [ ] `npm run test:integration` — зелёный
+- [ ] `npm run health` — все проверки OK
 - [ ] `npm run manifest` — счётчики синхронны (если меняли контент/скрипты)
 - [ ] Evals-стэлнесс: результат EVAL-XX обновлён, если меняли поведение скилла/политики
 

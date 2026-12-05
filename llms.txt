@@ -1,5 +1,5 @@
 # Frontend AI Framework (FAIF)
-Agent-agnostic engineering framework for coding agents: rules, skills, personas, policies, triggers, commands, workflows and a deterministic runtime. Zero runtime dependencies. Serves Cline, Copilot, Cursor, Claude Code, Codex, Gemini.
+Agent-agnostic engineering framework for coding agents: rules, skills, personas, policies, triggers, commands, workflows and a deterministic runtime. Zero runtime dependencies. Serves Cline, Copilot, Cursor, Claude Code, Codex, Gemini, ZCode.
 
 ## Core
 - [AGENTS.md](./AGENTS.md) — how AI agents navigate, change and validate this repository.
@@ -9,7 +9,7 @@ Agent-agnostic engineering framework for coding agents: rules, skills, personas,
 - [CONTRIBUTING.md](./CONTRIBUTING.md) — where a change belongs, branch/commit/release rules.
 - [CHANGELOG.md](./CHANGELOG.md) — release history.
 - [MANIFEST.json](./MANIFEST.json) — layer inventory counts.
-- [package.json](./package.json) — version (1.8.0) and all npm scripts.
+- [package.json](./package.json) — version (v1.11.0) and all npm scripts.
 
 ## Documentation index
 - [docs/README.md](./docs/README.md) — documentation index; separates current guidance from historical snapshots.
@@ -28,6 +28,7 @@ Agent-agnostic engineering framework for coding agents: rules, skills, personas,
 - [docs/AGENT-DETECTION-READINESS.md](./docs/AGENT-DETECTION-READINESS.md) — adapter id vs executable, readiness.
 - [docs/COPILOT-INSTALLATION.md](./docs/COPILOT-INSTALLATION.md) — Copilot placement (native-config-only).
 - [adapters/cline/README.md](./adapters/cline/README.md) — Cline adapter v2.
+- [adapters/zcode/README.md](./adapters/zcode/README.md) — ZCode adapter.
 
 ## Context layer
 - [context/README.md](./context/README.md) — one fact, one place, source in line.
@@ -54,20 +55,20 @@ Agent-agnostic engineering framework for coding agents: rules, skills, personas,
 - [commands/report-gap.md](./commands/report-gap.md)
 
 ## Architecture and audit
-- [ARCHITECTURE-FULL-AUDIT.md](./ARCHITECTURE-FULL-AUDIT.md) — full architecture audit.
+- [docs/archive/ARCHITECTURE-FULL-AUDIT.md](./docs/archive/ARCHITECTURE-FULL-AUDIT.md) — full architecture audit.
 - [docs/AGENT-RUNTIME-V2.md](./docs/AGENT-RUNTIME-V2.md) — the execution layer contract.
 - [docs/AGENT-EXECUTION-V2.md](./docs/AGENT-EXECUTION-V2.md) — execution layer contract v2.
 - [docs/CONFIGURATION-LAYER.md](./docs/CONFIGURATION-LAYER.md) — how project configuration is resolved.
 - [docs/REAL-AGENT-READINESS.md](./docs/REAL-AGENT-READINESS.md) — host-side real-agent boundary.
 
 ## Personas, skills, triggers
-- [personas/README.md](./personas/README.md) — reviewer lenses (20).
+- [personas/README.md](./personas/README.md) — reviewer lenses (22).
 - [skills/CONTRACT.md](./skills/CONTRACT.md) — capability contract for skills.
-- [skills/README.md](./skills/README.md) — skills index (274).
-- [triggers/INDEX.md](./triggers/INDEX.md) — routing match → include set (25 YAML).
+- [skills/README.md](./skills/README.md) — skills index (334).
+- [triggers/INDEX.md](./triggers/INDEX.md) — routing match → include set (36).
 
 ## Other layers
-- [rules/README.md](./rules/README.md) — always-on guidance (56).
+- [rules/README.md](./rules/README.md) — always-on guidance (57).
 - [standards/README.md](./standards/README.md) — quality bars (14).
 - [workflows/README.md](./workflows/README.md) — canonical processes (51).
 - [playbooks/README.md](./playbooks/README.md) — end-to-end scenarios (31).

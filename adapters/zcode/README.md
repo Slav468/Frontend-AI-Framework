@@ -72,7 +72,15 @@ node scripts/export-to-zcode.js --global --prune  # also drop stale FAIF exports
   marker decides ownership); `--prune` deletes only FAIF-marked dirs.
 - Layer files are hash-manifested (`agent-ownership.json`): a file you edited
   on disk is preserved on reinstall.
-- `doctor` verifies layer counts against the stamp and reports drift.
+- `doctor` verifies layer counts against the stamp, reports drift, and compares
+  the skills export with the framework's catalog by name: a catalog skill the
+  export is missing, or an exported skill the framework no longer has, is
+  drift (exit 1). The stamp records the export (`skillsTarget`,
+  `skillsExported`, `skillsMarked`). A skill of yours in the same root is left
+  out of the comparison — only `faif-export:`-marked units are the
+  framework's.
+- `doctor` also names the skills that a global ZCode export shadows in this
+  project (informational; see the precedence warning above).
 
 ## v2 runtime requirement
 

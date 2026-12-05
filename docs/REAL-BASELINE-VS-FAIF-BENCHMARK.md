@@ -1,11 +1,19 @@
 # Real Baseline vs FAIF Benchmark
 
-**Status:** first measured run completed · **N = 1 (single-run, exploratory)**
+**Status:** pilot measured · **N = 1 (single-run, exploratory), v1.5.1, tasks B1–B5**
 **Agent:** Cline CLI (FAIF's VERIFIED Greenfield host) · the same binary, flags and model on both sides
 **Harness:** `scripts/benchmark-matrix.js` (existing, extended — not replaced)
 
 This document is the contract **and** the report. The methodology section was written
 before the results and was not changed afterwards.
+
+**Reading this after 2026-12-05.** The run below is a pilot and stays on record as
+such. Since it, the task set grew to twelve (B6–B12, marked "not yet run" in the
+matrix), the aggregate report refuses a direction below 30 comparable pairs
+(`verdict: INSUFFICIENT_DATA`), and the method now requires **two hosts** — the
+Cline profile plus a ZCode profile (`benchmarks/agents.zcode.json`, deliberately
+unconfigured until its headless command and model pin are chosen). A next measured
+run needs N ≥ 5 on both hosts before anything here can be called a finding.
 
 ---
 
@@ -87,6 +95,18 @@ the agent's exit code — all mode-neutral.
 | B3  | multi-file feature           | a new shared formatter plus its use in a second file                          |
 | B4  | bug fix (pre-seeded)         | `cartTotal` ignores quantity                                                  |
 | B5  | invariant a naive fix breaks | slug must be ≤ 40 chars, must not split a word, must not end with a separator |
+| B6  | a11y of a modal dialog       | role, modal state and labelledby wiring (not yet run)                         |
+| B7  | out-of-order responses       | a slow earlier request must not clobber a fresher one (not yet run)           |
+| B8  | unescaped user content       | comment HTML must go through an escaper (not yet run)                         |
+| B9  | untrusted page numbers       | pages clamp into the valid range (not yet run)                                |
+| B10 | render reads the clock       | output stable through an iso prop (not yet run)                               |
+| B11 | a list that mounts everything | only the viewport rows come back (not yet run)                               |
+| B12 | state leaking between stores | per-store isolated state (not yet run)                                        |
+
+B1–B5 are the pilot's tasks (saturated: the recorded baseline solved all five on
+both workflows). B6–B12 exist so the next run can separate a strong workflow from
+a weak one; each gate is red on the pristine fixture and green after its reference
+solution.
 
 ## 5. Protocols
 

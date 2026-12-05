@@ -51,6 +51,13 @@ test('global Cline install exports only core skills and stamps global scope', ()
   const stamp = JSON.parse(fs.readFileSync(path.join(tmp, '.cline', 'agent-version.json'), 'utf8'));
   assert.equal(stamp.installationScope, 'global');
   assert.equal(stamp.globalSkillTier, 'core');
+  // The skills arrived by export, not as a layer: the stamp says so and
+  // records the directory relative to the stamp (it sits under the Cline
+  // home), and marks the export as unmarked (see doctor).
+  assert.equal(stamp.skillsInstalled, true);
+  assert.equal(stamp.skillsMarked, false);
+  assert.equal(stamp.skillsTarget, 'skills');
+  assert.equal(stamp.skillsExported, null);
 });
 
 test('project Cline install never mutates the global skill catalog', () => {
@@ -304,7 +311,10 @@ test('stateOf separates an absent file from a present but unstamped one', () => 
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test('faif install and faif agent commands form the documented project flow', () => {
+// The three subtests go through `await t.test`: a parent that returns before its
+// subtests finish has them cancelled ("test did not finish before its parent"),
+// which Node 22 did — Node 24 only let them win the race against this body.
+test('faif install and faif agent commands form the documented project flow', async (t) => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faif-install-cli-'));
   const project = path.join(tmp, 'project');
 
@@ -315,7 +325,7 @@ test('faif install and faif agent commands form the documented project flow', ()
 
   const RUNTIME_RULE = (host) => path.join(host, '.cline', 'rules', 'general', 'general.md');
 
-  test('an edit inside the agent directory survives repeated reinstalls', () => {
+  await t.test('an edit inside the agent directory survives repeated reinstalls', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faif-own-keep-'));
     const project = path.join(tmp, 'project');
     fs.mkdirSync(project, { recursive: true });
@@ -341,7 +351,7 @@ test('faif install and faif agent commands form the documented project flow', ()
     fs.rmSync(tmp, { recursive: true, force: true });
   });
 
-  test('the manifest records the FRAMEWORK hash, so a project edit stays visible', () => {
+  await t.test('the manifest records the FRAMEWORK hash, so a project edit stays visible', () => {
     // Regression: stamping the hash of whatever is ON DISK makes a preserved edit
     // look unchanged on the very next run, and the protection goes blind exactly
     // one reinstall after it first saved the file.
@@ -377,7 +387,7 @@ test('faif install and faif agent commands form the documented project flow', ()
     fs.rmSync(tmp, { recursive: true, force: true });
   });
 
-  test('doctor names the project edits and still passes', () => {
+  await t.test('doctor names the project edits and still passes', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faif-own-doc-'));
     const project = path.join(tmp, 'project');
     fs.mkdirSync(project, { recursive: true });

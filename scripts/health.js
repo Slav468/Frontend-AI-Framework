@@ -7,8 +7,9 @@
 //   1. npm-scripts integrity — every "node scripts/X.js" referenced in
 //      package.json exists on disk;
 //   2. version drift — package.json vs MANIFEST.json vs CHANGELOG topmost
-//      heading vs "vX.Y.Z" mentions in README.md / USAGE.md / USAGE.en.md /
-//      AGENTS.md;
+//      heading vs every version mention in the documents listed in
+//      scripts/shared/version-sources.js (README.md, USAGE.md, USAGE.en.md,
+//      AGENTS.md, llms.txt, llms-full.txt, context/task-state.md);
 //   3. tag drift — a "vX.Y.Z" release tag pointing at HEAD must match
 //      package.json (catches a manual tag that skipped release.js; skipped
 //      when HEAD carries no release tag or the root is not a git repo);
@@ -24,7 +25,13 @@
 //   6. docs sync — runs docs-sync.js (skipped when the script is absent);
 //   9. AGENTS.md inventory drift — layer counts AGENTS.md prints inline
 //      (e.g. "skills/ ... (334)") must match MANIFEST.json; a stale number
-//      there misleads every agent that reads the file as its map of the repo.
+//      there misleads every agent that reads the file as its map of the repo;
+//   10. eval trend sync — docs/evals/TREND.md must equal what
+//       `evals-staleness.js --trend` renders now (skipped with --quick);
+//   11. docs index — a document at the root of docs/ must be linked from
+//       docs/README.md or named as a historical snapshot (skipped with --quick);
+//   12. LLM index counts — layer sizes quoted in llms.txt / llms-full.txt must
+//       match MANIFEST.json (skipped with --quick).
 //
 // Exit 0 when healthy (skipped checks don't fail), 1 otherwise.
 // Honors FAIF_ROOT env override so tests can point it at a fixture.
@@ -32,6 +39,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { VERSION_SOURCES, staleMentions } = require('./shared/version-sources');
 
 const root = path.resolve(process.env.FAIF_ROOT || path.join(__dirname, '..'));
 const quick = process.argv.includes('--quick');
@@ -104,15 +112,17 @@ function checkVersions() {
     }
   }
 
-  for (const doc of ['README.md', 'USAGE.md', 'USAGE.en.md', 'AGENTS.md']) {
+  for (const doc of VERSION_SOURCES) {
     const p = path.join(root, doc);
     if (!fs.existsSync(p)) continue;
-    const mentions = [...fs.readFileSync(p, 'utf8').matchAll(/v(\d+\.\d+\.\d+)/g)].map((m) => m[1]);
-    const stale = [...new Set(mentions.filter((v) => v !== pkgVersion))];
-    if (stale.length)
+    const stale = staleMentions(fs.readFileSync(p, 'utf8'), pkgVersion);
+    if (stale.length) {
+      const versions = [...new Set(stale.map((s) => s.version))].join(', ');
+      const lines = [...new Set(stale.map((s) => s.line))].join(', ');
       problems.push(
-        `${doc} mentions stale version(s): ${stale.join(', ')} (expected v${pkgVersion})`,
+        `${doc} mentions stale version(s): ${versions} on line(s) ${lines} (expected v${pkgVersion})`,
       );
+    }
   }
 
   report(
@@ -298,6 +308,93 @@ function checkModuleInventorySync() {
       : 'docs/MODULE-AUDIT.md in sync with scripts/',
   );
 }
+// --- 10. eval trend sync ---------------------------------------------
+// docs/evals/TREND.md is rendered by `evals-staleness.js --trend` and then
+// lives as a committed file. Nothing re-rendered it, so it stopped at
+// 2026-10-19 with 21 of 47 evals while every gate stayed green. Compare the
+// committed table with what the generator renders now — without writing.
+function checkTrendSync() {
+  const generator = path.join(root, 'scripts', 'evals-staleness.js');
+  const trendPath = path.join(root, 'docs', 'evals', 'TREND.md');
+  if (!fs.existsSync(generator) || !fs.existsSync(trendPath))
+    return notes.push('evals-staleness.js or TREND.md absent — trend sync check skipped');
+  let expected;
+  try {
+    const gen = require(generator);
+    expected = gen.renderTrend(root, gen.analyze(root)).replace(/\r\n/g, '\n') + '\n';
+  } catch (e) {
+    return notes.push(`trend generator failed — trend sync check skipped: ${e.message}`);
+  }
+  const actual = fs.readFileSync(trendPath, 'utf8').replace(/\r\n/g, '\n');
+  const ok = actual === expected;
+  report(
+    'trend-sync',
+    ok,
+    ok
+      ? 'docs/evals/TREND.md matches the generator'
+      : 'docs/evals/TREND.md is stale — run node scripts/evals-staleness.js --trend',
+  );
+}
+
+// --- 11. docs index ---------------------------------------------------
+// docs/README.md sorts the folder into current guidance and historical
+// snapshots and says "the name tells you which is which". A document at the
+// root of docs/ that is neither linked from the index nor named as a snapshot
+// is unclassifiable: a reader — or an agent — has no path to it.
+const SNAPSHOT_NAME =
+  /(-P\d+(\.\d+)?\.md$)|(-V2(-\d+)?\.md$)|(AUDIT)|(-REPORT\.md$)|^(IMPROVEMENT-PLAN|AUDIT-PLAN-REMAINING|markdownlint-tech-debt-task)\.md$/;
+function checkDocsIndex() {
+  const docsDir = path.join(root, 'docs');
+  const indexPath = path.join(docsDir, 'README.md');
+  if (!fs.existsSync(indexPath))
+    return notes.push('docs/README.md absent — docs index check skipped');
+  const index = fs.readFileSync(indexPath, 'utf8');
+  const orphans = fs
+    .readdirSync(docsDir)
+    .filter((f) => f.endsWith('.md') && f !== 'README.md')
+    .filter((f) => !index.includes(`(${f})`) && !SNAPSHOT_NAME.test(f));
+  report(
+    'docs-index',
+    orphans.length === 0,
+    orphans.length === 0
+      ? 'every current document at the root of docs/ is linked from docs/README.md'
+      : `neither linked from docs/README.md nor named as a snapshot: ${orphans.join(', ')}`,
+  );
+}
+
+// --- 12. LLM index counts ---------------------------------------------
+// llms.txt and llms-full.txt repeat layer sizes in parentheses
+// ("[skills/README.md](…) — skills index (274)") for readers who cannot run
+// `npm run manifest`. Hand-copied, they drifted to 274/25/56 against 334/35/57.
+function checkLlmsCounts() {
+  const manifestPath = path.join(root, 'MANIFEST.json');
+  if (!fs.existsSync(manifestPath))
+    return notes.push('MANIFEST.json absent — LLM index counts check skipped');
+  const counts = JSON.parse(fs.readFileSync(manifestPath, 'utf8')).content || {};
+  const problems = [];
+  let checked = 0;
+  for (const doc of ['llms.txt', 'llms-full.txt']) {
+    const p = path.join(root, doc);
+    if (!fs.existsSync(p)) continue;
+    for (const line of fs.readFileSync(p, 'utf8').split(/\r?\n/)) {
+      // "- [<layer>/…](…) — description (N…)" — the count closes the line.
+      const m = line.match(/^-\s*\[([a-z-]+)\/[^\]]*\]\([^)]*\).*\((\d+)[^)]*\)\s*\.?\s*$/);
+      if (!m) continue;
+      const expected = counts[m[1]];
+      if (expected == null) continue;
+      checked += 1;
+      if (Number(m[2]) !== expected)
+        problems.push(`${doc}: ${m[1]}/ (${m[2]}) != MANIFEST.json (${expected})`);
+    }
+  }
+  if (checked === 0)
+    return notes.push('no layer counts found in llms*.txt — LLM index counts check skipped');
+  report(
+    'llms-counts',
+    problems.length === 0,
+    problems.join('; ') || `llms*.txt layer counts match MANIFEST.json (${checked} claim(s))`,
+  );
+}
 // --- 7. faif-cli routes integrity -----------------------------------------
 // Every route in scripts/faif-cli.js must point to an existing script file.
 // Catches stale routes like the removed `init: 'init-agent.js'`.
@@ -388,6 +485,9 @@ function checkDocsSync() {
 checkDocsSync();
 checkFaifRoutes();
 checkModuleInventorySync();
+if (!quick) checkTrendSync();
+if (!quick) checkDocsIndex();
+if (!quick) checkLlmsCounts();
 
 for (const n of notes) console.log(`health: skipped — ${n}`);
 for (const r of results) console.log(`health: ${r.ok ? 'OK ' : 'FAIL'} [${r.name}] ${r.detail}`);

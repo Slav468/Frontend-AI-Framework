@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 178    |
-| total lines                               | 31 574 |
+| total lines                               | 31 936 |
 | npm entry points                          | 93     |
 | libraries (used via `require`, no entry)  | 85     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1254,14 +1254,14 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Eval harness and staleness — 4 modules, 613 lines
+### Eval harness and staleness — 4 modules, 650 lines
 
 | module               | lines | role    | npm entry   |
 | -------------------- | ----- | ------- | ----------- |
 | `evals-staleness.js` | 225   | entry   | validate    |
 | `evals-check.js`     | 75    | entry   | validate    |
-| `evals-ci.js`        | 205   | entry   | evals:ci    |
-| `docs-sync.js`       | 108   | library | —           |
+| `evals-ci.js`        | 218   | entry   | evals:ci    |
+| `docs-sync.js`       | 132   | library | —           |
 
 <!-- purpose:start -->
 
@@ -1272,11 +1272,11 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Benchmark plan and matrix — 2 modules, 580 lines
+### Benchmark plan and matrix — 2 modules, 637 lines
 
 | module                | lines | role  | npm entry        |
 | --------------------- | ----- | ----- | ---------------- |
-| `benchmark-matrix.js` | 398   | entry | benchmark:matrix |
+| `benchmark-matrix.js` | 455   | entry | benchmark:matrix |
 | `benchmark.js`        | 182   | entry | benchmark        |
 
 <!-- purpose:start -->
@@ -1286,24 +1286,24 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 21948 lines
+### Core and validators — 97 modules, 22216 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
-| `install-agent.js`             | 892   | entry   | install:agent             |
+| `install-agent.js`             | 935   | entry   | install:agent             |
 | `route-task.js`                | 798   | entry   | route-task                |
 | `runtime.js`                   | 1464  | entry   | runtime                   |
 | `detect-context.js`            | 451   | library | —                         |
 | `scenarioify-data.js`          | 337   | library | —                         |
 | `report-gap.js`                | 415   | entry   | report-gap                |
 | `version-resolver.js`          | 360   | entry   | resolve:versions          |
-| `release.js`                   | 333   | entry   | release                   |
+| `release.js`                   | 339   | entry   | release                   |
 | `build-coverage.js`            | 329   | entry   | coverage:html             |
-| `doctor.js`                    | 363   | entry   | doctor                    |
+| `doctor.js`                    | 442   | entry   | doctor                    |
 | `coverage.js`                  | 505   | entry   | validate                  |
 | `regression.js`                | 489   | entry   | validate                  |
 | `stylecheck.js`                | 388   | entry   | validate                  |
-| `export-to-cline.js`           | 297   | library | —                         |
+| `export-to-cline.js`           | 321   | library | —                         |
 | `export-to-cursor.js`          | 407   | library | —                         |
 | `dependency-guardrail.js`      | 286   | entry   | validate                  |
 | `adapter-registry.js`          | 312   | library | —                         |
@@ -1315,9 +1315,9 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `evidence.js`                  | 967   | entry   | evidence                  |
 | `skillify-data.js`             | 169   | library | —                         |
 | `onboard.js`                   | 212   | entry   | onboard                   |
-| `linkcheck.js`                 | 257   | entry   | validate                  |
+| `linkcheck.js`                 | 270   | entry   | validate                  |
 | `count.js`                     | 427   | entry   | validate                  |
-| `health.js`                    | 402   | entry   | health                    |
+| `health.js`                    | 502   | entry   | health                    |
 | `repo-intel.js`                | 326   | entry   | repo-intel                |
 | `policy-index.js`              | 184   | library | —                         |
 | `refscheck.js`                 | 229   | entry   | validate                  |
@@ -1375,7 +1375,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `usage-sync-check.js`          | 32    | entry   | validate                  |
 | `event-schema.js`              | 63    | library | —                         |
 | `yamlcheck.js`                 | 23    | entry   | validate                  |
-| `integration-suite.js`         | 21    | entry   | integration               |
+| `integration-suite.js`         | 24    | entry   | integration               |
 | `architecture-audit.js`        | 47    | entry   | architecture:audit        |
 | `remediation-plan.js`          | 40    | library | —                         |
 | `reproducibility-compare.js`   | 106   | library | —                         |
@@ -1475,7 +1475,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 - `usage-sync-check.js` — usage-sync-check — verify RU/EN Usage docs have the same heading hierarchy. Translation may differ; hierarchy/order must not drif…
 - `event-schema.js` — FAIF Event Schema v1 — validates persisted runtime event contracts.
 - `yamlcheck.js` — —
-- `integration-suite.js` — P10 integration suite. Runs the canonical regression and fast validation gates. npm is resolved shell-free (see scripts/package-m…
+- `integration-suite.js` — P10 integration suite. Runs both test sets and the fast validation gate. npm is resolved shell-free (see scripts/package-manager.…
 - `architecture-audit.js` — —
 - `remediation-plan.js` — Deterministic remediation planner. It proposes bounded next actions; it never edits source code.
 - `reproducibility-compare.js` — FAIF Reproducibility Comparison v1 — read-only cross-run drift analysis.

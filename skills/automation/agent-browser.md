@@ -3,7 +3,7 @@ name: agent-browser
 description: Browser automation using agents — deterministic browser control for repetitive tasks, data extraction, and workflow execution.
 tier: extended
 source: browser-use/browser-use
-license: unknown - verify
+license: MIT
 modified: 2026-10-31
 tags:
   - automation

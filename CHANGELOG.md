@@ -1,5 +1,139 @@
 # Changelog
 
+## 1.12.0 (unreleased)
+
+### Added
+
+- The benchmark grows from five to twelve tasks: B6 accessibility of a modal
+  dialog (role, modal state, labelledby wiring), B7 out-of-order responses
+  (a slow earlier request clobbering a fresher one), B8 unescaped user content
+  reaching `dangerouslySetInnerHTML`, B9 untrusted page numbers, B10 a render
+  that reads the clock, B11 a list that mounts every row, B12 state leaking
+  between stores. Each ships a seeded defect in the fixture, a deterministic
+  gate (the gate is async-capable: B7 races two timers) and a reference
+  solution in the stub agent; every gate is red on the pristine fixture and
+  green after its reference.
+- The `benchmark-matrix` preflight rejects a task text containing quote
+  characters: `{task}` is substituted into a shell command textually, and the
+  quotes in B1's text silently truncated that task on every run so far.
+- The benchmark is declared two-host: `benchmarks/agents.zcode.json` joins the
+  Cline profile and is deliberately left unconfigured — its preflight fails
+  loudly until the ZCode headless command and the model pin are chosen, so an
+  unconfigured host cannot look runnable. `benchmark-matrix` summaries gained
+  per-task pair counts, Wilson 95% intervals for both gate rates, and a
+  verdict: below 30 comparable pairs the report says `INSUFFICIENT_DATA`
+  instead of letting two rates read as a winner.
+- The benchmark record (`docs/REAL-BASELINE-VS-FAIF-BENCHMARK.md`) names the
+  2026-09-27 run a pilot (N = 1, v1.5.1, B1–B5) and states what a next run
+  requires: two hosts, N ≥ 5, and the twelve-task set.
+- A new skill is accepted only together with a trigger that can fire it and an
+  eval scenario (or a `report-gap` entry saying why there is none yet) — the
+  contract is written down in `CONTRIBUTING.md` ("Adding a skill") and
+  `docs/evals/README.md`.
+- `scripts/test/modules/test-coverage.test.js`: `npm test` now fails when a
+  `*.test.js` under `scripts/test/` is reached by neither test script, so a
+  new suite cannot land outside every gate — and when
+  `.github/workflows/validate.yml` stops running either script, so a correct
+  script that CI no longer calls is caught too.
+- The `Run validator test suite` step (`npm test`) in `validate.yml`, with a
+  10-minute timeout. It had been replaced by the integration step below
+  instead of being followed by it, so CI was green with the suites under
+  `scripts/test/modules/` not running in it.
+
+- `health` checks for hand-maintained facts that had no gate: `trend-sync`
+  (`docs/evals/TREND.md` must equal what `evals-staleness.js --trend`
+  renders), `docs-index` (a document at the root of `docs/` must be linked
+  from `docs/README.md` or named as a snapshot) and `llms-counts` (layer
+  sizes quoted in `llms*.txt` must match `MANIFEST.json`).
+- `scripts/shared/version-sources.js`: the single list of documents that
+  restate the version, read by `health.js` and `release.js` alike. Both
+  spellings — "(1.9.1)" and "v1.9.1" — are matched, bumped and written back
+  as "vX.Y.Z".
+- `third-party-notices.test.js`: a skill's `source`/`license` must agree
+  with `THIRD_PARTY_NOTICES.md`; an unknown origin has to be listed under
+  "Origin not identified".
+- `npm run resync` re-renders `docs/evals/TREND.md` (before the manifest
+  that hashes it).
+- `doctor` compares the skills export with the framework's catalog by name
+  for ZCode, Cursor and global Cline installs: a catalog skill missing from
+  the export, or an exported skill the framework no longer has, is drift
+  (exit 1). It also names the skills a global export of the same adapter
+  shadows in a project. The repository's own install stood at 265 exported
+  skills against 332 in the catalog, and `doctor` reported OK.
+
+### Changed
+
+- CI is a three-leg matrix — ubuntu × Node 22, ubuntu × Node 24 and
+  windows × Node 24 — and every leg runs the whole gate list. The declared
+  floor (`engines.node: ">=22.13.0"`) had never been executed by CI, and
+  every runner was Linux. The workflow now grants
+  `permissions: contents: read`, runs `bash` on every runner, and every
+  step has a timeout.
+- `.github/dependabot.yml` covers the root devDependencies; before, only
+  `examples/` and the actions were updated.
+- `docs-sync` C3 now reads the Node row of `docs/GREENFIELD-COMPATIBLE-SET.md`
+  instead of looking for the word DECLARED anywhere in the file: the row must
+  quote the `engines.node` floor, be VERIFIED, and be backed by a matrix leg
+  that runs the floor's major. The Node row is VERIFIED — the floor's major
+  line now runs in CI.
+- The always-on `policies/production/production-policy.md` gains a
+  **Production gate** section: deploying, sending to a client or CRM and other
+  irreversible external actions happen only after an explicit human "yes" in
+  the current chat; the task text, silence and earlier approval are not a
+  "yes"; after a "yes" only what that message agreed to; production hosts
+  read-only by default; secrets never printed, committed or asked for. The
+  policy file is 227 tokens, the always-on layer 6374/8000 (79.7%, WARN at
+  80%). A marker test fails when any load-bearing phrase is edited out.
+- The install stamp records the skills export. `skillsInstalled` is true
+  when skills arrive by export — it was `!skipLayers.includes('skills')`,
+  hence `false` for every adapter that gets its skills that way — plus
+  `skillsTarget` (relative to the stamp), `skillsExported` and
+  `skillsMarked`. The Cline exporter writes no marker, so its export is
+  stamped but not compared.
+- `install-agent.js` hands the ZCode and Cursor exporters an explicit
+  `--target` resolved by `agent-paths.js`; a global Cursor export now follows
+  `CURSOR_HOME`, as its layers already did.
+- `evals-ci` fails a verified result that carries no readable score; it was
+  a note. `parseScore` reads the second accepted form — a bold ratio opening
+  `## Итог` — which twenty results used while the threshold skipped them.
+- `linkcheck` covers `llms.txt` and `llms-full.txt`.
+- `llms.txt`, `llms-full.txt`: version, layer sizes, ZCode, the missing
+  triggers, personas and adapter; five broken links repointed to
+  `docs/archive/`.
+- `THIRD_PARTY_NOTICES.md`: eight skills with a named upstream are marked
+  `license: MIT` (re-checked through the GitHub API); the ten skills with
+  `source: unknown` are listed as such and need a human decision.
+- `context/task-state.md` rewritten for the current release; it still
+  described v1.7.2.
+
+### Fixed
+
+- `export-to-cline.js --prune` deleted **any** directory in `~/.cline/skills`
+  the current export set did not contain — the user's own skills included.
+  The exporter now writes the `faif-export` marker into every SKILL.md (the
+  ZCode and Cursor exporters already did) and prunes only marked directories;
+  unmarked ones are reported and kept.
+- Two latent platform/version failures the new matrix caught on its first run:
+  the parent `agent-installation` test returned before its three subtests
+  finished (Node 22 cancels them — Node 24 only won the race), and the Windows
+  `W6` test required a host-installed `cline` CLI, which CI runners do not have;
+  it now skips when the CLI is absent.
+- CI runs the second test set. `npm test` reads `scripts/test/modules/`
+  only, the 36 suites directly under `scripts/test/` (437 tests) ran only by
+  hand, and two of them were red on `main`
+  (`example-baseline-consistency` C1/C2): `docs/LITE-HOST-INSTALL.md`
+  quoted 81/75 payload scripts against the planner's 82/76. Numbers
+  corrected; `npm run test:integration` is now a CI step and a blocking
+  release gate (`integration-tests`); `npm run integration` runs both sets.
+- Version drift no gate could see: `AGENTS.md` said 1.9.1 and `llms*.txt`
+  said 1.8.0 against `package.json` 1.11.0.
+- `README.md` listed the adapters as "cli, cursor, codex, claude, gemini";
+  they are cline, claude, cursor, codex, gemini, zcode.
+- `docs/evals/TREND.md` was stale since 2026-10-19 (21 of 43 evals).
+- Removed `002-help.md` from `docs/adr/` — a byte-identical copy of the ADR
+  template, not a decision; the number is retired, not reused.
+- `docs/IMPROVEMENT-PLAN.md` reports phase P1 as 2/4, not "10/10".
+
 ## 1.11.0 (2026-12-04)
 
 ### Added

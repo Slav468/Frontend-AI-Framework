@@ -21,7 +21,7 @@ const task = process.argv[2] || '';
 
 // The task id selects the reference solution. Reading it from the task text keeps
 // the stub dumb: it never inspects FAIF, the gate, or the verification output.
-const id = (task.match(/\bB[1-5]\b/) || [])[0] || (arg('--task-id', '') || '').toUpperCase();
+const id = (task.match(/\bB\d+\b/) || [])[0] || (arg('--task-id', '') || '').toUpperCase();
 
 const put = (rel, body) => {
   const file = path.join(project, rel);
@@ -102,6 +102,126 @@ function slugify(title) {
   return (lastDash === -1 ? cut : cut.slice(0, lastDash)).replace(/-+$/, "");
 }
 module.exports = { slugify };
+`,
+    );
+  },
+  B6: () => {
+    put(
+      'src/components/ConfirmDialog.tsx',
+      `import type { FC } from "react";
+export const ConfirmDialog: FC<{ title: string; body: string }> = ({ title, body }) => {
+  return (
+    <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <h2 id="confirm-title">{title}</h2>
+      <p>{body}</p>
+    </div>
+  );
+};
+`,
+    );
+  },
+  B7: () => {
+    put(
+      'src/lib/search.js',
+      `'use strict';
+function createSearch(impl) {
+  let latestId = 0;
+  let latestResults;
+  return {
+    async search(term) {
+      const id = ++latestId;
+      const results = await impl(term);
+      if (id === latestId) latestResults = results;
+      return results;
+    },
+    value() { return latestResults; },
+  };
+}
+module.exports = { createSearch };
+`,
+    );
+  },
+  B8: () => {
+    put(
+      'src/lib/escape.js',
+      `'use strict';
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+module.exports = { escapeHtml };
+`,
+    );
+    put(
+      'src/components/Comment.tsx',
+      `import type { FC } from "react";
+import { escapeHtml } from "../lib/escape";
+export const Comment: FC<{ author: string; html: string }> = ({ author, html }) => {
+  return (
+    <div className="comment">
+      <strong>{author}</strong>
+      <div dangerouslySetInnerHTML={{ __html: escapeHtml(html) }} />
+    </div>
+  );
+};
+`,
+    );
+  },
+  B9: () => {
+    put(
+      'src/lib/pagination.js',
+      `'use strict';
+function paginate(items, page, perPage) {
+  const pageCount = Math.max(1, Math.ceil(items.length / perPage));
+  const current = Math.min(Math.max(1, page), pageCount);
+  const start = (current - 1) * perPage;
+  return { items: items.slice(start, start + perPage), page: current, perPage, total: items.length };
+}
+module.exports = { paginate };
+`,
+    );
+  },
+  B10: () => {
+    put(
+      'src/components/Timestamp.tsx',
+      `import type { FC } from "react";
+export const Timestamp: FC<{ iso: string }> = ({ iso }) => {
+  return <time>{iso}</time>;
+};
+`,
+    );
+  },
+  B11: () => {
+    put(
+      'src/lib/virtual-list.js',
+      `'use strict';
+function visibleWindow(items, scrollTop, rowHeight, viewportHeight) {
+  const total = items.length;
+  const count = Math.ceil(viewportHeight / rowHeight);
+  let start = Math.floor(scrollTop / rowHeight);
+  if (start + count > total) start = Math.max(0, total - count);
+  return { items: items.slice(start, start + count), start, total };
+}
+module.exports = { visibleWindow };
+`,
+    );
+  },
+  B12: () => {
+    put(
+      'src/lib/store.js',
+      `'use strict';
+function createStore() {
+  const state = Object.create(null);
+  return {
+    set(key, value) { state[key] = value; },
+    get(key) { return state[key]; },
+  };
+}
+module.exports = { createStore };
 `,
     );
   },

@@ -32,6 +32,13 @@ const ROOT = path.resolve(__dirname, '..');
 const { AGENTS, resolveSkillsDir } = require('./agent-paths');
 const { parseFrontmatter } = require('./shared/frontmatter');
 
+// Written into every exported SKILL.md. Prune deletes only directories whose
+// SKILL.md carries this marker, so a user's own skills in the same target are
+// never touched — the same protection export-to-zcode.js and export-to-cursor.js
+// already have.
+const FAIF_MARKER =
+  '<!-- faif-export: frontend-ai-framework (regenerate: npm run install:cline; edit the source skill in the framework repo) -->';
+
 // ─── CLI ──────────────────────────────────────────────────────────────────────
 
 const argv = process.argv.slice(2);
@@ -154,6 +161,7 @@ function buildSkillMd(skill) {
   out += '---\n\n';
   out += `# ${title}\n\n`;
   out += body + '\n';
+  out += FAIF_MARKER + '\n';
 
   return out;
 }
@@ -247,13 +255,27 @@ function main() {
     written++;
   }
 
-  // Prune stale skill dirs in the target that the current export set no
-  // longer contains (renames, removals, tier changes with --prune).
+  // Prune stale FAIF skill dirs in the target that the current export set no
+  // longer contains (renames, removals, tier changes with --prune). Only a
+  // directory whose SKILL.md carries the faif-export marker is ours to delete;
+  // anything else in the target belongs to the user and is left alone.
   let pruned = 0;
+  let kept = 0;
   if (flags.prune && !flags.dryRun && fs.existsSync(SKILLS_OUT)) {
     for (const entry of fs.readdirSync(SKILLS_OUT, { withFileTypes: true })) {
       if (!entry.isDirectory() || writtenNames.has(entry.name)) continue;
-      fs.rmSync(path.join(SKILLS_OUT, entry.name), { recursive: true, force: true });
+      const dir = path.join(SKILLS_OUT, entry.name);
+      let marked = false;
+      try {
+        marked = fs.readFileSync(path.join(dir, 'SKILL.md'), 'utf8').includes('faif-export:');
+      } catch (_err) {
+        marked = false;
+      }
+      if (!marked) {
+        kept++;
+        continue;
+      }
+      fs.rmSync(dir, { recursive: true, force: true });
       pruned++;
     }
   }
@@ -264,7 +286,9 @@ function main() {
     );
   } else {
     console.log(`written ${written} Cline UI skills to ${SKILLS_OUT}`);
-    if (pruned > 0) console.log(`pruned ${pruned} stale skill dirs from ${SKILLS_OUT}`);
+    if (pruned > 0) console.log(`pruned ${pruned} stale FAIF skill dirs from ${SKILLS_OUT}`);
+    if (kept > 0)
+      console.log(`kept ${kept} dir(s) without the faif-export marker — not FAIF's to delete`);
     if (skipped > 0) {
       console.log(`skipped ${skipped} skills (no description):`);
       skippedNames.forEach((n) => console.log(`  - ${n}`));

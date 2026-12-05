@@ -51,17 +51,30 @@ const SCAN_DIRS = [
 // mdcheck.js: a hardcoded list is how CONTRIBUTING, CODE_OF_CONDUCT, USAGE and
 // the audit reports ended up unchecked — none of them are inside SCAN_DIRS.
 // The same fallback applies: this gate must work outside a git repository.
+// The LLM index files are listed by name: they are .txt, so `git ls-files
+// '*.md'` never reached them, and five links in them rotted unnoticed.
 let ROOT_FILES = [];
 try {
-  ROOT_FILES = execFileSync('git', ['ls-files', '-z', '--', '*.md'], {
-    cwd: root,
-    encoding: 'utf8',
-    maxBuffer: 8 << 20,
-  })
-    .split('\0')
-    .filter((f) => f && !f.includes('/'));
+  ROOT_FILES = [
+    ...execFileSync('git', ['ls-files', '-z', '--', '*.md'], {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 8 << 20,
+    })
+      .split('\0')
+      .filter((f) => f && !f.includes('/')),
+    'llms.txt',
+    'llms-full.txt',
+  ];
 } catch {
-  ROOT_FILES = ['README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md'];
+  ROOT_FILES = [
+    'README.md',
+    'CHANGELOG.md',
+    'CONTRIBUTING.md',
+    'CODE_OF_CONDUCT.md',
+    'llms.txt',
+    'llms-full.txt',
+  ];
 }
 const SKIP_SUBTREE = path.join('docs', 'foundation');
 

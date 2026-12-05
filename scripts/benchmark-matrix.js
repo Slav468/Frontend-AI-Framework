@@ -85,6 +85,26 @@ function median(xs) {
   return v.length % 2 ? v[m] : Number(((v[m - 1] + v[m]) / 2).toFixed(2));
 }
 
+// Wilson score interval for a pass rate. A rate without an interval invites
+// exactly the misreading this benchmark refuses: "5 of 6" reads as a winner
+// when its 95% interval still covers half the board.
+function wilson(passed, total, z = 1.96) {
+  if (!total) return null;
+  const p = passed / total;
+  const denom = 1 + (z * z) / total;
+  const center = p + (z * z) / (2 * total);
+  const half = z * Math.sqrt((p * (1 - p) + (z * z) / (4 * total)) / total);
+  return {
+    low: Number(Math.max(0, (center - half) / denom).toFixed(3)),
+    high: Number(Math.min(1, (center + half) / denom).toFixed(3)),
+  };
+}
+
+// Below this many comparable pairs the summary refuses to hint at a direction.
+// Twelve tasks at the pilot's N=1 give 12 pairs — enough to prove plumbing,
+// not enough to compare workflows.
+const MIN_PAIRS_FOR_VERDICT = 30;
+
 // ── Mode-neutral workspace metrics ────────────────────────────────────────
 // A baseline run produces no FAIF state, so comparing the two variants requires
 // measurements that come from the workspace itself rather than from the runtime.
@@ -258,6 +278,17 @@ function main() {
         if (!command.includes(placeholder))
           missing.push(`${variant}: command must include ${placeholder}`);
   }
+  // {task} is substituted into a shell command textually and tokenised by
+  // secure-command.js. A quote character inside the task text ends the quoted
+  // argument early — the run dies with UNSAFE_COMMAND_SYNTAX or, worse, the
+  // text crosses into the next flag. Task texts stay quote-free; the preflight
+  // makes that contract explicit instead of leaving it as folklore.
+  for (const task of manifest.tasks || []) {
+    if (/["']/.test(task.task || ''))
+      missing.push(
+        `${task.id}: task text contains a quote character — rephrase it, the text is substituted into a shell command`,
+      );
+  }
   if (checkOnly) {
     if (missing.length) {
       console.error(
@@ -385,6 +416,32 @@ function main() {
     comparablePairs: comparable.length,
     baseline: summarize('b'),
     faif: summarize('f'),
+  };
+  // Per-task counts over all repetitions, so a reviewer sees which tasks drive
+  // the aggregate instead of a single blended rate.
+  report.summary.perTask = {};
+  for (const task of manifest.tasks || []) {
+    const pairs = comparable.filter((x) => x.taskId === task.id);
+    report.summary.perTask[task.id] = {
+      pairs: pairs.length,
+      baselinePassed: pairs.filter((x) => x.b.gate.passed).length,
+      faifPassed: pairs.filter((x) => x.f.gate.passed).length,
+    };
+  }
+  // A verdict is a claim about a direction; below MIN_PAIRS_FOR_VERDICT the data
+  // cannot carry one, so the report says so instead of letting a 0.83 vs 0.75
+  // pair of rates read as a winner.
+  const bPass = comparable.filter((x) => x.b.gate.passed).length;
+  const fPass = comparable.filter((x) => x.f.gate.passed).length;
+  report.summary.verdict = {
+    status: comparable.length < MIN_PAIRS_FOR_VERDICT ? 'INSUFFICIENT_DATA' : 'MEASURED',
+    minPairsRecommended: MIN_PAIRS_FOR_VERDICT,
+    baselineGateRate95: wilson(bPass, comparable.length),
+    faifGateRate95: wilson(fPass, comparable.length),
+    note:
+      comparable.length < MIN_PAIRS_FOR_VERDICT
+        ? `${comparable.length} comparable pair(s) — below the recommended ${MIN_PAIRS_FOR_VERDICT}. No direction is claimed; run more repetitions before comparing the variants.`
+        : `${comparable.length} comparable pair(s).`,
   };
   report.finishedAt = new Date().toISOString();
   fs.writeFileSync(path.join(out, 'matrix-report.json'), JSON.stringify(report, null, 2) + '\n');

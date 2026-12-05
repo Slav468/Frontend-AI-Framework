@@ -9,7 +9,8 @@
 // The gate fails when:
 //   1. the eval catalog (docs/evals/) is invalid — node scripts/evals-check.js;
 //   2. reports are stale or unverified — node scripts/evals-staleness.js --strict;
-//   3. the latest verified score of an eval is below the threshold.
+//   3. the latest verified score of an eval is below the threshold, or a
+//      verified result carries no readable score.
 // Unverified reports are ignored by step 3 unless --ignore-unverified is used.
 
 const fs = require('node:fs');
@@ -157,8 +158,16 @@ function buildReport(opts) {
           `${id}: ${r.score.have}/${r.score.total} above ${Math.round(opts.threshold * 100)}% (${r.file})`,
         );
       }
-    } else if (r.valid) {
-      notes.push(`${id}: no score recorded (${r.file})`);
+    } else {
+      // A verified result with no readable score is not a pass: the threshold
+      // below has nothing to compare, and this used to be a note — twenty
+      // results sat here unseen while the gate reported green.
+      failures.push({
+        gate: 'score',
+        eval: id,
+        file: r.file,
+        kind: 'no-score',
+      });
     }
   }
   if (rows.length === 0)
@@ -195,6 +204,10 @@ function main() {
     if (f.reason) console.error(`    reason: ${f.reason}`);
     if (f.kind === 'below-threshold')
       console.error(`    score: ${f.score} below threshold ${f.threshold}`);
+    if (f.kind === 'no-score')
+      console.error(
+        '    no readable score — write `- **Счёт**: N/M` or a bold `N/M` under `## Итог`',
+      );
   }
   for (const n of report.notes) console.log(`  - ${n}`);
   process.exit(1);
