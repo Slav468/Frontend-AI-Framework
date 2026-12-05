@@ -6,7 +6,13 @@
 
 - `scripts/test/modules/test-coverage.test.js`: `npm test` now fails when a
   `*.test.js` under `scripts/test/` is reached by neither test script, so a
-  new suite cannot land outside every gate.
+  new suite cannot land outside every gate — and when
+  `.github/workflows/validate.yml` stops running either script, so a correct
+  script that CI no longer calls is caught too.
+- The `Run validator test suite` step (`npm test`) in `validate.yml`, with a
+  10-minute timeout. It had been replaced by the integration step below
+  instead of being followed by it, so CI was green with the suites under
+  `scripts/test/modules/` not running in it.
 
 ### Fixed
 

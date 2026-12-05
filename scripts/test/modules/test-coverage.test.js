@@ -68,3 +68,36 @@ test('the two npm scripts still point at those two sets', () => {
     'run-tests.js must read scripts/test/modules/',
   );
 });
+
+// Correct npm scripts are not enough: the workflow has to call them. The unit
+// step was once replaced — not followed — by the integration step, and CI
+// stayed green with the unit suite no longer running in it: this file only
+// checks that a script exists for every suite, not that CI executes it.
+const WORKFLOW = path.join(ROOT, '.github', 'workflows', 'validate.yml');
+
+// One { command, cwd } per `run:` line; cwd is the step's working-directory.
+function ciCommands(workflow) {
+  const commands = [];
+  let cwd = null;
+  for (const line of workflow.split(/\r?\n/)) {
+    if (/^\s*- (name|uses):/.test(line)) cwd = null;
+    const dir = /^\s*working-directory:\s*(\S+)/.exec(line);
+    if (dir) cwd = dir[1];
+    const run = /^\s*run:\s*(.+?)\s*$/.exec(line);
+    if (run) commands.push({ command: run[1].replace(/^['"]|['"]$/g, ''), cwd });
+  }
+  return commands;
+}
+
+test('the CI workflow runs both npm scripts', () => {
+  const commands = ciCommands(fs.readFileSync(WORKFLOW, 'utf8'));
+  for (const script of ['test', 'test:integration']) {
+    const invocation = script === 'test' ? 'npm test' : `npm run ${script}`;
+    const inRoot = commands.filter((c) => c.command === invocation && !c.cwd);
+    assert.ok(
+      inRoot.length > 0,
+      `no step of .github/workflows/validate.yml runs "${invocation}" in the repository ` +
+        'root: the suites exist, but CI never executes them',
+    );
+  }
+});

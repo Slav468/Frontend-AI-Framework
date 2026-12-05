@@ -75,6 +75,12 @@ jobs:
       - name: Evals CI gate
         run: npm run evals:ci
 
+      # Two test sets, two steps. scripts/test/modules/test-coverage.test.js
+      # fails when this workflow stops calling either script.
+      - name: Run validator test suite
+        timeout-minutes: 10
+        run: npm test
+
       # `npm test` covers scripts/test/modules/ only. The suites directly under
       # scripts/test/ (adapter installation, installed-host E2E, rework
       # lifecycle, benchmark harness) are a second `node --test` set that no
