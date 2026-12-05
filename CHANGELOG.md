@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.12.0 (unreleased)
+
+### Added
+
+- `scripts/test/modules/test-coverage.test.js`: `npm test` now fails when a
+  `*.test.js` under `scripts/test/` is reached by neither test script, so a
+  new suite cannot land outside every gate.
+
+### Fixed
+
+- CI runs the second test set. `npm test` reads `scripts/test/modules/`
+  only, the 36 suites directly under `scripts/test/` (437 tests) ran only by
+  hand, and two of them were red on `main`
+  (`example-baseline-consistency` C1/C2): `docs/LITE-HOST-INSTALL.md`
+  quoted 81/75 payload scripts against the planner's 82/76. Numbers
+  corrected; `npm run test:integration` is now a CI step and a blocking
+  release gate (`integration-tests`); `npm run integration` runs both sets.
+
 ## 1.11.0 (2026-12-04)
 
 ### Added

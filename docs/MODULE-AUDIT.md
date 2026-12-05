@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 178    |
-| total lines                               | 31 574 |
+| total lines                               | 31 577 |
 | npm entry points                          | 93     |
 | libraries (used via `require`, no entry)  | 85     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1286,7 +1286,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 21948 lines
+### Core and validators — 97 modules, 21951 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1375,7 +1375,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `usage-sync-check.js`          | 32    | entry   | validate                  |
 | `event-schema.js`              | 63    | library | —                         |
 | `yamlcheck.js`                 | 23    | entry   | validate                  |
-| `integration-suite.js`         | 21    | entry   | integration               |
+| `integration-suite.js`         | 24    | entry   | integration               |
 | `architecture-audit.js`        | 47    | entry   | architecture:audit        |
 | `remediation-plan.js`          | 40    | library | —                         |
 | `reproducibility-compare.js`   | 106   | library | —                         |
@@ -1475,7 +1475,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 - `usage-sync-check.js` — usage-sync-check — verify RU/EN Usage docs have the same heading hierarchy. Translation may differ; hierarchy/order must not drif…
 - `event-schema.js` — FAIF Event Schema v1 — validates persisted runtime event contracts.
 - `yamlcheck.js` — —
-- `integration-suite.js` — P10 integration suite. Runs the canonical regression and fast validation gates. npm is resolved shell-free (see scripts/package-m…
+- `integration-suite.js` — P10 integration suite. Runs both test sets and the fast validation gate. npm is resolved shell-free (see scripts/package-manager.…
 - `architecture-audit.js` — —
 - `remediation-plan.js` — Deterministic remediation planner. It proposes bounded next actions; it never edits source code.
 - `reproducibility-compare.js` — FAIF Reproducibility Comparison v1 — read-only cross-run drift analysis.

@@ -68,7 +68,8 @@ npm ci                # root devDependencies: markdownlint, ESLint, Stylelint, P
 npm run manifest      # resync MANIFEST.json + README layer-inventory counts
 npm run validate      # content, format and consistency gates (package.json "validate")
 npm run validate:fast # release gate: adds linkcheck, stylecheck, coverage, evals, count
-npm test              # validator test suite (fixtures + real-repo invariants)
+npm test              # test set 1: scripts/test/modules/ (fixtures + real-repo invariants)
+npm run test:integration # test set 2: suites directly under scripts/test/ (adapters, E2E)
 npm run health        # npm-script refs, version drift, release drift, manifest sync, tag drift
 ```
 
@@ -116,11 +117,16 @@ the rules in play for the changed files. A failing gate blocks the commit.
 `npm run validate:fast` is the same gate with a content-hashed cache for
 local iteration.
 
+Both test sets are mandatory. `npm test` reads `scripts/test/modules/`
+only; the suites directly under `scripts/test/` (adapter installation,
+installed-host E2E, rework lifecycle, benchmark harness) run only through
+`npm run test:integration`. Neither file named "real-agent" calls an agent.
+
 Beyond the local gates, CI additionally enforces `npm run evals:ci` (every
 eval result must carry usable provenance — agent + commit — be fresher than
 30 days behind the latest release, and score at or above the threshold),
-`npm run health`, the `examples/` type-check and tests on the CI Node
-version, and a MANIFEST-freshness diff.
+`npm run test:integration`, `npm run health`, the `examples/` type-check and
+tests on the CI Node version, and a MANIFEST-freshness diff.
 
 Content-authoring recipes: [docs/AUTHORING.md](docs/AUTHORING.md). Test
 pyramid: [docs/testing-strategy.md](docs/testing-strategy.md). Markdown

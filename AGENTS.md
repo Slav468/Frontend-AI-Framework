@@ -94,8 +94,9 @@ npm run validate
 # Fast gate (same validators, content-hashed cache — local iteration)
 npm run validate:fast
 
-# Tests
-npm test
+# Tests — two sets, both required (CI runs both)
+npm test                 # scripts/test/modules/
+npm run test:integration # scripts/test/*.test.js (adapters, installed-host E2E, rework)
 
 # Health check (version drift, manifest sync)
 npm run health

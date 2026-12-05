@@ -9,6 +9,11 @@
       "blocking": true
     },
     {
+      "id": "integration-tests",
+      "command": "npm run test:integration",
+      "blocking": true
+    },
+    {
       "id": "validation",
       "command": "npm run validate:fast",
       "blocking": true

@@ -75,8 +75,15 @@ jobs:
       - name: Evals CI gate
         run: npm run evals:ci
 
-      - name: Run validator test suite
-        run: npm test
+      # `npm test` covers scripts/test/modules/ only. The suites directly under
+      # scripts/test/ (adapter installation, installed-host E2E, rework
+      # lifecycle, benchmark harness) are a second `node --test` set that no
+      # other step runs — they used to leave the gate only by hand.
+      # Neither file named "real-agent" calls an agent: both spawn `node` and
+      # `git` only, so the whole set is safe to run here.
+      - name: Run integration test suite
+        timeout-minutes: 10
+        run: npm run test:integration
 
       # Catches version drift, manifest/README desync, broken npm-script refs and
       # tracked build artifacts on every PR — not just locally (npm run health).
