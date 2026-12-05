@@ -108,6 +108,11 @@
 
 ### Fixed
 
+- `export-to-cline.js --prune` deleted **any** directory in `~/.cline/skills`
+  the current export set did not contain — the user's own skills included.
+  The exporter now writes the `faif-export` marker into every SKILL.md (the
+  ZCode and Cursor exporters already did) and prunes only marked directories;
+  unmarked ones are reported and kept.
 - Two latent platform/version failures the new matrix caught on its first run:
   the parent `agent-installation` test returned before its three subtests
   finished (Node 22 cancels them — Node 24 only won the race), and the Windows
