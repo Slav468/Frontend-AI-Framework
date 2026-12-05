@@ -40,6 +40,7 @@ const ROOT = path.resolve(__dirname, '..');
 const {
   AGENTS,
   resolveAgentHome,
+  resolveSkillsDir,
   parseArgs,
   writeFrameworkLocation,
   relativeFrameworkLocator,
@@ -50,6 +51,20 @@ const { install: installRuntimeBootstrap } = require('./adapter-runtime');
 const runtimePayload = require('./runtime-payload');
 const { getAgentPlan, provisionProjectAgent } = require('./agent-installation');
 const { ensureGitignore } = require('./gitignore-ensure');
+const skillsCatalog = require('./shared/skills-catalog');
+
+// Where this adapter's skill export lands, or null when it gets none. Cline's
+// skills root is global by design, so a project install exports nothing; ZCode
+// and Cursor export to the project's adapter root or to the agent home. The
+// same path is handed to the exporter as `--target` and stamped for doctor:
+// one source, so the stamp cannot describe a directory nobody wrote to.
+function skillsExportTarget(adapter, args, destRoot) {
+  const globalTarget = () => resolveSkillsDir(adapter, { global: true });
+  if (adapter === 'cline') return args.global ? globalTarget() : null;
+  if (adapter === 'cursor' || adapter === 'zcode')
+    return args.global ? globalTarget() : path.join(destRoot, 'skills');
+  return null;
+}
 
 // Adapter layer overrides and per-project skips live in `adapter-registry.js`.
 // `commands` maps to the canonical `commands/` layer; it used to point at
@@ -175,12 +190,14 @@ function runExportSkills(_args) {
 // for project skills); global → the documented global root ~/.cursor/skills
 // with the core tier. FAIF_EXPORT_TIER overrides both, as for Cline.
 function runExportCursorSkills(args, destRoot) {
-  const exportArgs = [path.join(__dirname, 'export-to-cursor.js'), '--prune'];
-  if (args.global) {
-    exportArgs.push('--global');
-  } else {
-    exportArgs.push('--target', path.join(destRoot, 'skills'));
-  }
+  const exportArgs = [
+    path.join(__dirname, 'export-to-cursor.js'),
+    '--prune',
+    '--target',
+    skillsExportTarget('cursor', args, destRoot),
+  ];
+  // --global keeps the exporter's core-tier default; the path is explicit.
+  if (args.global) exportArgs.push('--global');
   const tier = process.env.FAIF_EXPORT_TIER;
   if (tier && ['core', 'extended', 'all'].includes(tier)) {
     exportArgs.push('--tier', tier);
@@ -205,12 +222,14 @@ function runExportCursorSkills(args, destRoot) {
 // for workspace skills); global → the documented global root ~/.zcode/skills
 // with the core tier. FAIF_EXPORT_TIER overrides both, as for Cline/Cursor.
 function runExportZcodeSkills(args, destRoot) {
-  const exportArgs = [path.join(__dirname, 'export-to-zcode.js'), '--prune'];
-  if (args.global) {
-    exportArgs.push('--global');
-  } else {
-    exportArgs.push('--target', path.join(destRoot, 'skills'));
-  }
+  const exportArgs = [
+    path.join(__dirname, 'export-to-zcode.js'),
+    '--prune',
+    '--target',
+    skillsExportTarget('zcode', args, destRoot),
+  ];
+  // --global keeps the exporter's core-tier default; the path is explicit.
+  if (args.global) exportArgs.push('--global');
   const tier = process.env.FAIF_EXPORT_TIER;
   if (tier && ['core', 'extended', 'all'].includes(tier)) {
     exportArgs.push('--tier', tier);
@@ -872,6 +891,30 @@ function main() {
     runExportCursorSkills(args, destRoot);
   } else if (adapter === 'zcode') {
     runExportZcodeSkills(args, destRoot);
+  }
+
+  // Stamp what the export produced. The stamp above was written before the
+  // export ran, so for every adapter whose skills arrive by export it read
+  // `skillsInstalled: false` next to a full skills directory, and doctor had
+  // nothing to compare the framework's catalog with.
+  const skillsTarget = skillsExportTarget(adapter, args, destRoot);
+  if (skillsTarget) {
+    const stampPath = path.join(destRoot, 'agent-version.json');
+    const stamp = JSON.parse(fs.readFileSync(stampPath, 'utf8'));
+    const marked = skillsCatalog.MARKED_EXPORT[adapter] === true;
+    // An unmarked export cannot be counted from its files; "installed" then
+    // rests on the exporter having produced the directory.
+    const exported = marked ? skillsCatalog.listExportedSkills(skillsTarget).length : null;
+    // Relative to the stamp when the export sits under it (a project install):
+    // a stamp may be committed with the project and must not carry a machine
+    // path. A global export lies outside the adapter root and stays absolute.
+    const rel = path.relative(destRoot, skillsTarget);
+    const inside = rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
+    stamp.skillsInstalled = stamp.skillsInstalled === true || fs.existsSync(skillsTarget);
+    stamp.skillsExported = exported;
+    stamp.skillsTarget = inside ? rel.split(path.sep).join('/') : skillsTarget;
+    stamp.skillsMarked = marked;
+    fs.writeFileSync(stampPath, JSON.stringify(stamp, null, 2) + '\n');
   }
 }
 

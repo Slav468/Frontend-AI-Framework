@@ -51,6 +51,13 @@ test('global Cline install exports only core skills and stamps global scope', ()
   const stamp = JSON.parse(fs.readFileSync(path.join(tmp, '.cline', 'agent-version.json'), 'utf8'));
   assert.equal(stamp.installationScope, 'global');
   assert.equal(stamp.globalSkillTier, 'core');
+  // The skills arrived by export, not as a layer: the stamp says so and
+  // records the directory relative to the stamp (it sits under the Cline
+  // home), and marks the export as unmarked (see doctor).
+  assert.equal(stamp.skillsInstalled, true);
+  assert.equal(stamp.skillsMarked, false);
+  assert.equal(stamp.skillsTarget, 'skills');
+  assert.equal(stamp.skillsExported, null);
 });
 
 test('project Cline install never mutates the global skill catalog', () => {

@@ -16,6 +16,11 @@
 //   4. feedback capability (A9): local store present, report-gap script
 //     shipped, export capability shipped, framework feedback target —
 //     informational only, NEVER a blocker; "NOT CONFIGURED" is valid.
+//   5. skills export — for an adapter whose skills arrive by export (ZCode,
+//     Cursor, global Cline), the stamped skills directory is compared with the
+//     framework's catalog by name: a skill the install should export but does
+//     not is "missing", an exported unit that matches no catalog skill is
+//     "stale". Both mean the install fell behind the skills layer.
 //
 // Exit 0 = healthy, exit 1 = stale/broken (reinstall: npm run install:agent).
 
@@ -26,6 +31,8 @@ const { spawnSync } = require('child_process');
 const SCRIPTS = __dirname;
 
 const adapterRegistry = require('./adapter-registry');
+const skillsCatalog = require('./shared/skills-catalog');
+const { resolveSkillsDir } = require('./agent-paths');
 
 // Derived from the canonical registry: the first segment of every adapter root,
 // so a new adapter is discoverable here without editing this file.
@@ -79,6 +86,67 @@ function checkLocalEdits(stampDir) {
   return ['local edits: ' + edited.length + ' file(s) kept as yours — ' + shown];
 }
 
+// Skills that arrive by export are not a layer: the per-layer counts never see
+// them. The stamp records the directory the export wrote to; compare it with
+// the catalog the framework ships now. Without this the repository's own
+// install sat at 265 exported skills against 332 in the catalog and doctor
+// reported OK.
+function checkSkillsExport(stamp, stampDir) {
+  if (!stamp.skillsTarget) {
+    console.log('skills export: not recorded by this install — reinstall to have it checked');
+    return [];
+  }
+  // A project install records the export relative to the stamp; a global one
+  // records an absolute path, which resolve() keeps as is.
+  const skillsTarget = path.resolve(stampDir, stamp.skillsTarget);
+  const tier =
+    stamp.installationScope === 'global' ? stamp.globalSkillTier : stamp.projectSkillTier;
+  if (!stamp.skillsMarked) {
+    // An export without the marker cannot be told from the user's own skills
+    // in the same root; comparing by name would report theirs as "stale".
+    console.log(
+      `skills export: ${skillsTarget} — this exporter writes no marker, the catalog is not compared (reinstall to refresh)`,
+    );
+    return [];
+  }
+  const catalog = skillsCatalog.listCanonicalSkills(path.join(SCRIPTS, '..'));
+  const exported = skillsCatalog.listExportedSkills(skillsTarget);
+  const { missing, stale } = skillsCatalog.compareSkills(catalog, tier || 'all', exported);
+  console.log(
+    `skills export: ${exported.length} unit(s) in ${skillsTarget} (tier: ${tier || 'all'}) — ` +
+      `${missing.length} missing, ${stale.length} stale`,
+  );
+
+  // The same adapter can carry a user-scope export next to this project one.
+  // A user-scope skill shadows a workspace skill of the same name, so a copy
+  // that is behind makes the older text win. Reported, never a blocker: the
+  // two installs are valid on their own.
+  if (stamp.installationScope === 'project') {
+    const globalRoot = resolveSkillsDir(stamp.adapter, { global: true });
+    if (path.resolve(globalRoot) !== path.resolve(skillsTarget)) {
+      const globalNames = new Set(skillsCatalog.listExportedSkills(globalRoot).map((s) => s.name));
+      const both = exported.filter((s) => globalNames.has(s.name));
+      if (both.length > 0)
+        console.log(
+          `skills also installed globally: ${both.length} skill(s) exist in both ${skillsTarget} and ${globalRoot} — the global copy shadows the project one`,
+        );
+    }
+  }
+
+  const problems = [];
+  const preview = (items) =>
+    items.length ? ' (' + items.slice(0, 5).join(', ') + (items.length > 5 ? ', …' : '') + ')' : '';
+  if (missing.length > 0)
+    problems.push(
+      `skills export: ${missing.length} skill(s) of the catalog are not exported${preview(missing)} — reinstall`,
+    );
+  if (stale.length > 0)
+    problems.push(
+      `skills export: ${stale.length} exported skill(s) are no longer in the framework${preview(stale)} — reinstall prunes them`,
+    );
+  return problems;
+}
+
 function main() {
   const base = path.resolve(process.argv[2] || process.cwd());
   const stampDir = findStampDir(base);
@@ -120,6 +188,14 @@ function main() {
   }
 
   for (const line of checkLocalEdits(stampDir)) console.log(line);
+
+  // resolveSkillsDir throws for an adapter the registry does not know; a stamp
+  // naming one is itself drift, reported through the problems list.
+  try {
+    problems.push(...checkSkillsExport(stamp, stampDir));
+  } catch (err) {
+    problems.push(`skills export: ${err.message}`);
+  }
 
   // The host-native bootstrap lives inside the adapter layout but is excluded
   // from layer counts (host integration file, not canonical content). It is
@@ -197,10 +273,13 @@ function main() {
     );
   }
 
-  // refscheck: only when skills are installed locally in the checked directory.
-  // For Cline per-project, skills live in ~/.cline/skills/ (checked separately),
-  // not in the per-project .cline/ directory.
-  if (stamp.adapter === 'cline' && stamp.skillsInstalled !== false) {
+  // refscheck: only when the skills layer itself was copied into the checked
+  // directory (`skills/` is one of its stamped layers). An export — Cline's
+  // global ~/.cline/skills — is checked against the catalog above instead.
+  const skillsLayerCopied = Object.entries(stamp.layers || {}).some(
+    ([rel, n]) => /(^|\/)skills$/.test(rel) && n > 0,
+  );
+  if (stamp.adapter === 'cline' && skillsLayerCopied) {
     const r = spawnSync(process.execPath, [path.join(SCRIPTS, 'refscheck.js'), stampDir, 'cline'], {
       encoding: 'utf8',
     });

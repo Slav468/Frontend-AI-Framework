@@ -49,10 +49,15 @@ test('install-agent installs a zcode copy with a stamp, doctor passes on it', ()
   const stampJson = JSON.parse(fs.readFileSync(stamp, 'utf8'));
   assert.equal(stampJson.adapter, 'zcode');
   assert.equal(stampJson.installationScope, 'project');
-  // Skills are delivered as a native export, not a raw layer copy —
-  // the stamp records the skipped raw layer the same way cursor's does.
-  assert.equal(stampJson.skillsInstalled, false);
+  // Skills are delivered as a native export, not a raw layer copy. The stamp
+  // used to say `skillsInstalled: false` here — next to a full skills
+  // directory — because it only asked whether the raw layer was skipped.
   const skillsDir = path.join(tmp, '.zcode', 'skills');
+  assert.equal(stampJson.skillsInstalled, true);
+  assert.equal(stampJson.skillsMarked, true);
+  // Relative to the stamp: a project stamp may be committed with the project.
+  assert.equal(stampJson.skillsTarget, 'skills');
+  assert.ok(stampJson.skillsExported > 0, 'the stamp must count the exported skills');
   assert.ok(fs.existsSync(skillsDir), '.zcode/skills not exported');
   const skillDirs = fs
     .readdirSync(skillsDir)
@@ -60,9 +65,98 @@ test('install-agent installs a zcode copy with a stamp, doctor passes on it', ()
   assert.ok(skillDirs.length > 0, 'expected exported skills');
   // The bootstrap lands at the project root and is created when absent.
   assert.ok(fs.existsSync(path.join(tmp, 'AGENTS.md')), 'AGENTS.md bootstrap not written');
-  const doctor = run('doctor.js', [path.join(tmp, '.zcode')]);
+  const doctor = run('doctor.js', [path.join(tmp, '.zcode')], { env: isolatedHomeEnv(tmp) });
   assert.equal(doctor.status, 0, doctor.stdout + doctor.stderr);
   assert.match(doctor.stdout, /OK: install matches/);
+  assert.match(
+    doctor.stdout,
+    /skills export: \d+ unit\(s\) in .*\.zcode[\\/]skills \(tier: all\) — 0 missing, 0 stale/,
+  );
+});
+
+// --- the skills export against the catalog --------------------------------
+
+function installZcodeProject(tmp) {
+  const project = path.join(tmp, 'project');
+  fs.mkdirSync(project, { recursive: true });
+  const r = run('install-agent.js', ['zcode', project], { env: isolatedHomeEnv(tmp) });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  return { project, adapterDir: path.join(project, '.zcode') };
+}
+
+function addMarkedSkill(skillsDir, name) {
+  fs.mkdirSync(path.join(skillsDir, name), { recursive: true });
+  fs.writeFileSync(
+    path.join(skillsDir, name, 'SKILL.md'),
+    '---\nname: ' +
+      name +
+      '\ndescription: "fixture"\n---\n\n<!-- faif-export: fixture -->\n# fixture\n',
+  );
+}
+
+test('doctor reports a catalog skill that the export is missing', () => {
+  const tmp = makeTmp();
+  const { adapterDir } = installZcodeProject(tmp);
+  // error-handling is a core skill of the catalog; its export unit is a plain directory.
+  fs.rmSync(path.join(adapterDir, 'skills', 'error-handling'), { recursive: true, force: true });
+  const doctor = run('doctor.js', [adapterDir], { env: isolatedHomeEnv(tmp) });
+  assert.equal(doctor.status, 1, doctor.stdout + doctor.stderr);
+  assert.match(doctor.stdout, /— 1 missing, 0 stale/);
+  assert.match(
+    doctor.stdout,
+    /skills export: 1 skill\(s\) of the catalog are not exported \(javascript\/error-handling\) — reinstall/,
+  );
+});
+
+test('doctor reports an exported skill the framework no longer has', () => {
+  const tmp = makeTmp();
+  const { adapterDir } = installZcodeProject(tmp);
+  addMarkedSkill(path.join(adapterDir, 'skills'), 'zzz-removed-skill');
+  const doctor = run('doctor.js', [adapterDir], { env: isolatedHomeEnv(tmp) });
+  assert.equal(doctor.status, 1, doctor.stdout + doctor.stderr);
+  assert.match(doctor.stdout, /— 0 missing, 1 stale/);
+  assert.match(
+    doctor.stdout,
+    /1 exported skill\(s\) are no longer in the framework \(zzz-removed-skill\)/,
+  );
+});
+
+test('doctor leaves a user-authored skill in the export root out of the comparison', () => {
+  const tmp = makeTmp();
+  const { adapterDir } = installZcodeProject(tmp);
+  // Same shape as an exported skill, but not marked: the user's own.
+  fs.mkdirSync(path.join(adapterDir, 'skills', 'my-own-skill'), { recursive: true });
+  fs.writeFileSync(path.join(adapterDir, 'skills', 'my-own-skill', 'SKILL.md'), '# mine\n');
+  const doctor = run('doctor.js', [adapterDir], { env: isolatedHomeEnv(tmp) });
+  assert.equal(doctor.status, 0, doctor.stdout + doctor.stderr);
+  assert.match(doctor.stdout, /0 missing, 0 stale/);
+});
+
+test('doctor names the skills a global export of the same adapter shadows', () => {
+  const tmp = makeTmp();
+  const global = run('install-agent.js', ['zcode', '--global'], { env: isolatedHomeEnv(tmp) });
+  assert.equal(global.status, 0, global.stdout + global.stderr);
+  const { adapterDir } = installZcodeProject(tmp);
+  const doctor = run('doctor.js', [adapterDir], { env: isolatedHomeEnv(tmp) });
+  // Informational: two valid installs, one of them simply repeated.
+  assert.equal(doctor.status, 0, doctor.stdout + doctor.stderr);
+  assert.match(doctor.stdout, /skills also installed globally: \d+ skill\(s\) exist in both/);
+});
+
+test('a Cline global export is stamped but not compared — it carries no marker', () => {
+  const tmp = makeTmp();
+  const r = spawnSync(node, [path.join(SCRIPTS, 'install-agent.js'), 'cline', '--global'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    env: { ...process.env, CLINE_HOME: tmp },
+  });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const stamp = JSON.parse(fs.readFileSync(path.join(tmp, 'agent-version.json'), 'utf8'));
+  assert.equal(stamp.skillsInstalled, true);
+  assert.equal(stamp.skillsMarked, false);
+  const doctor = run('doctor.js', [tmp]);
+  assert.equal(doctor.status, 0, doctor.stdout + doctor.stderr);
+  assert.match(doctor.stdout, /this exporter writes no marker, the catalog is not compared/);
 });
 
 test('zcode install never overwrites a pre-existing AGENTS.md', () => {

@@ -233,9 +233,12 @@ npm run doctor                   # auto-detect .cline/.claude/.cursor/.gemini/.a
 ```
 
 `doctor` compares on-disk file counts against the stamp and, for the Cline
-layout, checks that all trigger include refs still resolve. Exit code 1 means
-the install is stale or broken → reinstall with the same `install:agent`
-command.
+layout, checks that all trigger include refs still resolve. For adapters whose
+skills arrive by export (ZCode, Cursor, global Cline) the stamp records the
+export directory, and `doctor` compares it with the framework's skill catalog
+by name: a catalog skill missing from the export, or an exported skill the
+framework no longer has, is drift. Exit code 1 means the install is stale or
+broken → reinstall with the same `install:agent` command.
 
 ## How it works at task time
 

@@ -28,9 +28,24 @@
   "Origin not identified".
 - `npm run resync` re-renders `docs/evals/TREND.md` (before the manifest
   that hashes it).
+- `doctor` compares the skills export with the framework's catalog by name
+  for ZCode, Cursor and global Cline installs: a catalog skill missing from
+  the export, or an exported skill the framework no longer has, is drift
+  (exit 1). It also names the skills a global export of the same adapter
+  shadows in a project. The repository's own install stood at 265 exported
+  skills against 332 in the catalog, and `doctor` reported OK.
 
 ### Changed
 
+- The install stamp records the skills export. `skillsInstalled` is true
+  when skills arrive by export — it was `!skipLayers.includes('skills')`,
+  hence `false` for every adapter that gets its skills that way — plus
+  `skillsTarget` (relative to the stamp), `skillsExported` and
+  `skillsMarked`. The Cline exporter writes no marker, so its export is
+  stamped but not compared.
+- `install-agent.js` hands the ZCode and Cursor exporters an explicit
+  `--target` resolved by `agent-paths.js`; a global Cursor export now follows
+  `CURSOR_HOME`, as its layers already did.
 - `evals-ci` fails a verified result that carries no readable score; it was
   a note. `parseScore` reads the second accepted form — a bold ratio opening
   `## Итог` — which twenty results used while the threshold skipped them.
@@ -53,7 +68,6 @@
   quoted 81/75 payload scripts against the planner's 82/76. Numbers
   corrected; `npm run test:integration` is now a CI step and a blocking
   release gate (`integration-tests`); `npm run integration` runs both sets.
-
 - Version drift no gate could see: `AGENTS.md` said 1.9.1 and `llms*.txt`
   said 1.8.0 against `package.json` 1.11.0.
 - `README.md` listed the adapters as "cli, cursor, codex, claude, gemini";

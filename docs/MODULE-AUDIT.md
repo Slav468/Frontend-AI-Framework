@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 178    |
-| total lines                               | 31 709 |
+| total lines                               | 31 831 |
 | npm entry points                          | 93     |
 | libraries (used via `require`, no entry)  | 85     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1286,11 +1286,11 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 22070 lines
+### Core and validators — 97 modules, 22192 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
-| `install-agent.js`             | 892   | entry   | install:agent             |
+| `install-agent.js`             | 935   | entry   | install:agent             |
 | `route-task.js`                | 798   | entry   | route-task                |
 | `runtime.js`                   | 1464  | entry   | runtime                   |
 | `detect-context.js`            | 451   | library | —                         |
@@ -1299,7 +1299,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `version-resolver.js`          | 360   | entry   | resolve:versions          |
 | `release.js`                   | 339   | entry   | release                   |
 | `build-coverage.js`            | 329   | entry   | coverage:html             |
-| `doctor.js`                    | 363   | entry   | doctor                    |
+| `doctor.js`                    | 442   | entry   | doctor                    |
 | `coverage.js`                  | 505   | entry   | validate                  |
 | `regression.js`                | 489   | entry   | validate                  |
 | `stylecheck.js`                | 388   | entry   | validate                  |
