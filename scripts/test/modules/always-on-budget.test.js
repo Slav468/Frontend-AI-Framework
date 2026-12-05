@@ -40,3 +40,26 @@ test('always-on-budget: total within budget', () => {
     `always-on layer uses ${totalTokens} tokens, exceeds budget of ${budget}`,
   );
 });
+
+// The production gate is the one always-on rule whose loss is silent: an agent
+// that no longer requires an explicit human "yes" still passes every gate. The
+// markers below are the load-bearing phrases — editing them out must fail here.
+test('the production policy keeps its production-gate markers', () => {
+  const fs = require('fs');
+  const body = fs.readFileSync(
+    path.join(ROOT, 'policies', 'production', 'production-policy.md'),
+    'utf8',
+  );
+  const markers = [
+    [/## Production gate/, 'the Production gate section'],
+    [/only after an explicit human "yes" in the current chat/, 'the confirmation rule'],
+    [/earlier approval are not a/, 'the non-confirmations (task text, silence, past approval)'],
+    [/do only what that message agreed to/, 'the scope-after-yes rule'],
+    [/changed target or\s*\nhost means asking again/, 'the re-ask rule'],
+    [/read-only by default/, 'the read-only default'],
+    [/Never\s*\nprint, commit, or ask in chat for secrets/, 'the secrets rule'],
+  ];
+  for (const [re, what] of markers) {
+    assert.ok(re.test(body), `policies/production/production-policy.md lost ${what}`);
+  }
+});

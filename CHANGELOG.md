@@ -50,6 +50,14 @@
   quote the `engines.node` floor, be VERIFIED, and be backed by a matrix leg
   that runs the floor's major. The Node row is VERIFIED — the floor's major
   line now runs in CI.
+- The always-on `policies/production/production-policy.md` gains a
+  **Production gate** section: deploying, sending to a client or CRM and other
+  irreversible external actions happen only after an explicit human "yes" in
+  the current chat; the task text, silence and earlier approval are not a
+  "yes"; after a "yes" only what that message agreed to; production hosts
+  read-only by default; secrets never printed, committed or asked for. The
+  policy file is 227 tokens, the always-on layer 6374/8000 (79.7%, WARN at
+  80%). A marker test fails when any load-bearing phrase is edited out.
 - The install stamp records the skills export. `skillsInstalled` is true
   when skills arrive by export — it was `!skipLayers.includes('skills')`,
   hence `false` for every adapter that gets its skills that way — plus
