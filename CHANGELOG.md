@@ -16,6 +16,16 @@
 - The `benchmark-matrix` preflight rejects a task text containing quote
   characters: `{task}` is substituted into a shell command textually, and the
   quotes in B1's text silently truncated that task on every run so far.
+- The benchmark is declared two-host: `benchmarks/agents.zcode.json` joins the
+  Cline profile and is deliberately left unconfigured — its preflight fails
+  loudly until the ZCode headless command and the model pin are chosen, so an
+  unconfigured host cannot look runnable. `benchmark-matrix` summaries gained
+  per-task pair counts, Wilson 95% intervals for both gate rates, and a
+  verdict: below 30 comparable pairs the report says `INSUFFICIENT_DATA`
+  instead of letting two rates read as a winner.
+- The benchmark record (`docs/REAL-BASELINE-VS-FAIF-BENCHMARK.md`) names the
+  2026-09-27 run a pilot (N = 1, v1.5.1, B1–B5) and states what a next run
+  requires: two hosts, N ≥ 5, and the twelve-task set.
 - `scripts/test/modules/test-coverage.test.js`: `npm test` now fails when a
   `*.test.js` under `scripts/test/` is reached by neither test script, so a
   new suite cannot land outside every gate — and when

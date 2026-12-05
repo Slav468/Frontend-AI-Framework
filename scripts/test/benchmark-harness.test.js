@@ -16,6 +16,8 @@
 //   BM6  the baseline variant has no FAIF state, so comparison uses the gate
 //   BM7  the summary refuses to compare a run whose gate never ran
 //   BM8  the fixture gate is unsatisfied before a task and reachable after
+//   BM9  the task text carries no hint of the framework under test
+//   BM10 the aggregate refuses a direction until enough comparable pairs exist
 //
 // Run: node --test scripts/test/benchmark-harness.test.js
 
@@ -94,6 +96,27 @@ test('BM2: a plan-only run measures nothing', () => {
   for (const row of report.runs) assert.equal(row.status, 'NOT_RUN');
 });
 
+test('BM10: the aggregate refuses a direction until enough comparable pairs exist', () => {
+  const out = tmpOut('verdict');
+  const r = runHarness(out);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const report = JSON.parse(fs.readFileSync(path.join(out, 'matrix-report.json'), 'utf8'));
+  assert.equal(
+    report.summary.verdict.status,
+    'INSUFFICIENT_DATA',
+    'a run below the recommended pair count must not read as a verdict',
+  );
+  assert.match(report.summary.verdict.note, /below the recommended/);
+  // every task carries its own pair count, so a reviewer sees what drives the aggregate
+  for (const task of manifest.tasks) {
+    const per = report.summary.perTask[task.id];
+    assert.ok(per, `perTask must have an entry for ${task.id}`);
+    assert.equal(per.pairs, 0, 'a plan-only run pairs nothing');
+    assert.equal(per.baselinePassed, 0);
+    assert.equal(per.faifPassed, 0);
+  }
+});
+
 test('BM3/BM4/BM5: both variants run the same task, and only agent work is measured', () => {
   const out = tmpOut('exec');
   const r = runHarness(out, ['--execute']);
@@ -127,6 +150,24 @@ test('BM3/BM4/BM5: both variants run the same task, and only agent work is measu
       installed,
       [],
       `FAIF installation leaked into the measured diff: ${installed.join(', ')}`,
+    );
+    // Twelve pairs at N=1 are plumbing evidence, not a comparison: the report
+    // must refuse to hint at a direction at this sample size.
+    assert.equal(
+      report.summary.verdict.status,
+      'INSUFFICIENT_DATA',
+      'a run below the recommended pair count must not read as a verdict',
+    );
+    const per = report.summary.perTask[task.id];
+    assert.ok(per, `perTask must have an entry for ${task.id}`);
+    assert.equal(per.pairs, 1, `${task.id} must count exactly one comparable pair at N=1`);
+    assert.ok(
+      per.baselinePassed >= 0 && per.baselinePassed <= per.pairs,
+      `${task.id}: baseline pass count out of range`,
+    );
+    assert.ok(
+      per.faifPassed >= 0 && per.faifPassed <= per.pairs,
+      `${task.id}: faif pass count out of range`,
     );
   }
 });

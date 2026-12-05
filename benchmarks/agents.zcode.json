@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "zcode",
+  "description": "Command profile for the second benchmark host, ZCode. NOT CONFIGURED YET: the preflight (benchmark-matrix --check --agents=benchmarks/agents.zcode.json) fails loudly until both commands below are replaced, on purpose — an unconfigured host must not look runnable. Two decisions belong to the human before any paid run: (1) the headless invocation that starts ZCode non-interactively on a project with a task argument, in the same shape as the Cline profile (same binary and flags on the baseline and FAIF sides, the FAIF variant differing only by the FAIF wrapper); (2) the model pin, recorded in this description once chosen so both variants provably share it. Auto-approval must be enabled on both sides so neither variant blocks on permissions.",
+  "repetitions": 3,
+  "agents": {
+    "baseline": {
+      "command": "YOUR_ZCODE_BASELINE_COMMAND \"{task}\" --project={project}"
+    },
+    "faif": {
+      "command": "node {root}/benchmarks/faif-run.js \"{task}\" --project={project} --agent-command-argv='[\"YOUR_ZCODE_BASELINE_BINARY\",\"__FAIF_TASK__\"]'"
+    }
+  }
+}
