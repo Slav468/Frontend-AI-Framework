@@ -45,6 +45,11 @@
   step has a timeout.
 - `.github/dependabot.yml` covers the root devDependencies; before, only
   `examples/` and the actions were updated.
+- `docs-sync` C3 now reads the Node row of `docs/GREENFIELD-COMPATIBLE-SET.md`
+  instead of looking for the word DECLARED anywhere in the file: the row must
+  quote the `engines.node` floor, be VERIFIED, and be backed by a matrix leg
+  that runs the floor's major. The Node row is VERIFIED — the floor's major
+  line now runs in CI.
 - The install stamp records the skills export. `skillsInstalled` is true
   when skills arrive by export — it was `!skipLayers.includes('skills')`,
   hence `false` for every adapter that gets its skills that way — plus
@@ -69,6 +74,11 @@
 
 ### Fixed
 
+- Two latent platform/version failures the new matrix caught on its first run:
+  the parent `agent-installation` test returned before its three subtests
+  finished (Node 22 cancels them — Node 24 only won the race), and the Windows
+  `W6` test required a host-installed `cline` CLI, which CI runners do not have;
+  it now skips when the CLI is absent.
 - CI runs the second test set. `npm test` reads `scripts/test/modules/`
   only, the 36 suites directly under `scripts/test/` (437 tests) ran only by
   hand, and two of them were red on `main`

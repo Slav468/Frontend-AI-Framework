@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 178    |
-| total lines                               | 31 831 |
+| total lines                               | 31 855 |
 | npm entry points                          | 93     |
 | libraries (used via `require`, no entry)  | 85     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1254,14 +1254,14 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Eval harness and staleness — 4 modules, 626 lines
+### Eval harness and staleness — 4 modules, 650 lines
 
 | module               | lines | role    | npm entry   |
 | -------------------- | ----- | ------- | ----------- |
 | `evals-staleness.js` | 225   | entry   | validate    |
 | `evals-check.js`     | 75    | entry   | validate    |
 | `evals-ci.js`        | 218   | entry   | evals:ci    |
-| `docs-sync.js`       | 108   | library | —           |
+| `docs-sync.js`       | 132   | library | —           |
 
 <!-- purpose:start -->
 

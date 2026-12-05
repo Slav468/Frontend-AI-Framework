@@ -6,8 +6,9 @@
 // Checks:
 //   C1  eval catalog is non-empty (docs/evals has eval files besides README.md/TREND.md);
 //   C2  the `evals:ci` gate is documented in docs/evals/README.md;
-//   C3  Node.js >=22.13.0 contract in docs/GREENFIELD-COMPATIBLE-SET.md is DECLARED
-//       and matches engines.node in package.json (>=22.13.0);
+//   C3  the Node.js row of docs/GREENFIELD-COMPATIBLE-SET.md quotes the engines.node
+//       floor of package.json (>=22.13.0), is marked VERIFIED, and the CI matrix
+//       still runs that major line — so the level stays backed by a run;
 //   C4  docs/IMPROVEMENT-PLAN.md contains the P1..P4 recommended sections.
 
 const fs = require('node:fs');
@@ -70,11 +71,6 @@ const gf = readFile(
   path.join(root, 'docs', 'GREENFIELD-COMPATIBLE-SET.md'),
   'docs/GREENFIELD-COMPATIBLE-SET.md',
 );
-check(
-  'greenfield-node-declared',
-  /\| Node\.js[\s\S]{0,40}>=22\.13\.0/.test(gf) && /DECLARED/.test(gf),
-  'GREENFIELD node row is DECLARED for Node.js >=22.13.0',
-);
 
 let pkg = {};
 try {
@@ -86,6 +82,34 @@ check(
   'engines-node-floor',
   pkg.engines && typeof pkg.engines.node === 'string' && /^>=?22\.13\.0/.test(pkg.engines.node),
   `package.json engines.node = ${(pkg.engines && pkg.engines.node) || 'missing'}`,
+);
+
+// The Node row is a claim about runs, so three things have to agree: the floor
+// it quotes, the level it gives, and the CI that backs the level. The check
+// used to look for the word DECLARED anywhere in the file, which the legend
+// alone satisfied — it could not see the row change at all.
+const floor = /^\s*>=\s*(\d+\.\d+\.\d+)\s*$/.exec((pkg.engines && pkg.engines.node) || '');
+const nodeRow = gf.split(/\r?\n/).find((line) => /^\|\s*Node\.js\b/.test(line)) || '';
+const nodeLevel = (nodeRow.split('|')[2] || '').trim();
+check(
+  'greenfield-node-row-floor',
+  floor !== null && nodeRow.includes(`>=${floor[1]}`),
+  `GREENFIELD node row quotes the engines.node floor (>=${floor ? floor[1] : 'missing'})`,
+);
+check(
+  'greenfield-node-row-level',
+  /^VERIFIED\b/.test(nodeLevel),
+  `GREENFIELD node row level is VERIFIED (found: ${nodeLevel || 'no Node.js row'})`,
+);
+const workflow = readFile(
+  path.join(root, '.github', 'workflows', 'validate.yml'),
+  '.github/workflows/validate.yml',
+);
+check(
+  'greenfield-node-row-backing',
+  floor !== null &&
+    new RegExp(`^\\s*node-version:\\s*${floor[1].split('.')[0]}\\s*$`, 'm').test(workflow),
+  `.github/workflows/validate.yml runs Node ${floor ? floor[1].split('.')[0] : '?'} — the major line of the floor`,
 );
 
 const imp = readFile(path.join(root, 'docs', 'IMPROVEMENT-PLAN.md'), 'docs/IMPROVEMENT-PLAN.md');

@@ -129,9 +129,9 @@ A1 → A2 → A3 → B2 → B1 → C2 → **C1** → D1 → D2 → P1 benchmark
 - P2 ✅ — реализовано в этом сеансе: `scripts/docs-sync.js` + вызов в
   `scripts/health.js`; гейт `docs-sync` вызывается в `npm run health`.
 - P3 ✅ — реализовано в этом сеансе: Node.js `>=22.13.0` в `GREENFIELD-COMPATIBLE-SET.md`
-  — DECLARED (не VERIFIED); `package.json` `engines.node` — источник истины;
+  — VERIFIED; `package.json` `engines.node` — источник истины;
   регрессия G9 в `scripts/test/greenfield-compatible-set.test.js` утверждает пол;
-  CI-базовая версия Node 24.18.0 (выше пола).
+  CI-матрица исполняет саму линию пола (ubuntu × Node 22) и Node 24 на ubuntu и windows.
 - P4 ─ — контент готовится: `javascript`, `seo`, `security`, `markdown`,
   `context-engine` и `docs/foundation/*` требуют заполнения реальными
   расширениями (движок контекста V2, экспортные скиллы и т.д.). Гейт на стадии:
@@ -174,14 +174,16 @@ EVAL-01…21, 2026-12-04 — EVAL-26…47). Фреймворк не подста
   `scripts/health.js` (пункт 6).
 - Проверки: каталог evals не пуст; `evals:ci` задокументирован в
   `docs/evals/README.md`; Node-контракт в `GREENFIELD-COMPATIBLE-SET.md` —
-  DECLARED; `IMPROVEMENT-PLAN.md` содержит разделы P1–P4.
+  VERIFIED; `IMPROVEMENT-PLAN.md` содержит разделы P1–P4.
 
 ## P3 — Node 22 как контракт зелёного поля
 
-- `docs/GREENFIELD-COMPATIBLE-SET.md` §3/§4: Node.js `>=22.13.0` = DECLARED, не VERIFIED.
+- `docs/GREENFIELD-COMPATIBLE-SET.md` §3/§4: Node.js `>=22.13.0` = VERIFIED.
 - `package.json`: `engines.node >= 22.13.0` (источник истины).
 - Регрессия: `scripts/test/greenfield-compatible-set.test.js` (G9).
-- CI: базовая версия Node 24.18.0 (проверено); появление Node 22 в CI запланировано.
+- CI: матрица ubuntu × Node 22, ubuntu × Node 24, windows × Node 24 — линия
+  пола исполняется, а не только заявлена (`docs-sync` следит, что строка
+  Node в GREENFIELD остаётся VERIFIED и подкреплённой ногой матрицы).
 
 ## P4 — Тонкие темы и `docs/foundation/`
 

@@ -53,7 +53,7 @@ an assumption.
 
 | Area                                                           | Level                 | Evidence                                                                                                                       |
 | -------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Node.js `>=22.13.0`                                            | DECLARED              | `package.json` `engines`; floor asserted by `scripts/test/greenfield-compatible-set.test.js` (G9); CI baseline is Node 24.18.0 |
+| Node.js `>=22.13.0`                                            | VERIFIED              | `package.json` `engines`; floor asserted by `scripts/test/greenfield-compatible-set.test.js` (G9); CI runs the floor's major line (Node 22 on ubuntu) plus Node 24 on ubuntu and windows |
 | npm (package-lock)                                             | VERIFIED              | greenfield E2E + VR 10: `packageManager=npm`, `overall=RESOLVED`                                                               |
 | pnpm (pnpm-lock)                                               | VERIFIED              | lock detection probe: `packageManager=pnpm`, `overall=RESOLVED`                                                                |
 | yarn (yarn.lock)                                               | COMPATIBLE            | probe: detected as `yarn` and routes correctly, but `resolved` is empty → `DECLARED-ONLY`                                      |
@@ -74,7 +74,7 @@ The combinations below are `VERIFIED` end to end (new project → install → de
 resolve → lifecycle PASS). They are the official baseline for the next stage.
 
 ```text
-Runtime     Node.js >= 22.13.0 (declared floor; floor asserted by test G9; runs verified on v24)
+Runtime     Node.js >= 22.13.0 (declared floor; floor asserted by test G9; CI runs Node 22 and Node 24)
 Toolchain   npm or pnpm with a lockfile  (yarn works, but reports declared-only)
 Framework   React 18
 Language    TypeScript 5
@@ -82,8 +82,10 @@ Host        Cline, any install profile (full or lite)
 ```
 
 The Node.js floor is enforced by `package.json` `engines` and by the G9 regression
-test in `scripts/test/greenfield-compatible-set.test.js`; CI baseline is Node 24.18.0, which
-is above the floor and therefore guarantees the contract unconditionally.
+test in `scripts/test/greenfield-compatible-set.test.js`; the CI matrix in
+`.github/workflows/validate.yml` executes the floor's major line itself (Node 22 on
+ubuntu) alongside Node 24 on ubuntu and windows, so the contract is run, not just
+declared.
 
 For that set the following are established, not assumed:
 

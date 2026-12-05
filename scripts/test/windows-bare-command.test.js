@@ -162,12 +162,18 @@ test('W5: resolution does not weaken the metacharacter rules', () => {
 test(
   'W6: the installed real agent CLI now starts through the spawn layer',
   { skip: process.platform !== 'win32' },
-  () => {
+  (t) => {
     // Live proof on this host. Before the fix this call was ENOENT: the CLI was
-    // installed and working, and the runtime still could not start it.
+    // installed and working, and the runtime still could not start it. The name
+    // says "installed": when this host has no cline CLI (a CI runner, a clean
+    // machine), the test skips instead of failing on a missing precondition.
     const plan = resolveSpawn('cline', ['--version']);
+    if (!plan.args[2]) {
+      t.skip('the cline CLI is not installed on this host — nothing live to start');
+      return;
+    }
     assert.equal(
-      path.basename(plan.args[2] || '').toLowerCase(),
+      path.basename(plan.args[2]).toLowerCase(),
       'cline.cmd',
       `a bare registered command must resolve to its shim, got ${JSON.stringify(plan)}`,
     );
