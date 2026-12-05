@@ -37,6 +37,14 @@
 
 ### Changed
 
+- CI is a three-leg matrix — ubuntu × Node 22, ubuntu × Node 24 and
+  windows × Node 24 — and every leg runs the whole gate list. The declared
+  floor (`engines.node: ">=22.13.0"`) had never been executed by CI, and
+  every runner was Linux. The workflow now grants
+  `permissions: contents: read`, runs `bash` on every runner, and every
+  step has a timeout.
+- `.github/dependabot.yml` covers the root devDependencies; before, only
+  `examples/` and the actions were updated.
 - The install stamp records the skills export. `skillsInstalled` is true
   when skills arrive by export — it was `!skipLayers.includes('skills')`,
   hence `false` for every adapter that gets its skills that way — plus

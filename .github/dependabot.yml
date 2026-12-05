@@ -1,7 +1,19 @@
 version: 2
 updates:
+  # Repository root: the devDependencies the validators run on (ESLint, Stylelint,
+  # Prettier, markdownlint). There are no runtime dependencies. Without this
+  # entry these were updated only by hand.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - 'minor'
+          - 'patch'
   # Examples workspace: keep the showcase stack current (this is where the
-  # pinned dependency set lives; the repo root stays zero-dependency).
+  # pinned dependency set lives; the root has devDependencies only).
   - package-ecosystem: npm
     directory: /examples
     schedule:

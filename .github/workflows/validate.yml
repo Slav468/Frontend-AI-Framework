@@ -8,31 +8,53 @@ on:
   # API-dispatched runs bypass push delivery and still exercise this gate.
   workflow_dispatch:
 
+# Every step only reads this repository and installs public packages. No token
+# with write scope reaches the scripts the workflow runs.
+permissions:
+  contents: read
+
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    name: validate (${{ matrix.os }}, node ${{ matrix.node-version }})
+    runs-on: ${{ matrix.os }}
     # Fails the run instead of hanging forever if a step stalls (e.g. npm ci).
-    # 20 minutes is the ceiling for the whole job. It no longer has to cover two
-    # copies of the 237-test suite: `npm test` runs once as its own step, and the
-    # final audit is invoked with --skip-tests (see below).
-    timeout-minutes: 20
+    # 30 minutes is the ceiling for the whole job on the slowest runner of the
+    # matrix. Both test sets run once each, as their own steps, and the final
+    # audit is invoked with --skip-tests (see below).
+    timeout-minutes: 30
+    # bash on every runner: the Windows default (pwsh) has no `cp` and `diff`,
+    # which the "Verify MANIFEST counts are fresh" step uses.
+    defaults:
+      run:
+        shell: bash
     strategy:
       fail-fast: false
       matrix:
-        # One version, not two. The declared floor lives in package.json
-        # `engines.node: ">=22.13.0"` and is unchanged — that stays the public
-        # contract for hosts. The matrix only decides what CI *executes*.
+        # Three legs, and each one runs every step below:
+        #   ubuntu × Node 22 — the major line of the declared floor
+        #     (`engines.node: ">=22.13.0"`). Until this entry existed CI only
+        #     ran Node 24: the floor was declared, never executed.
+        #   ubuntu × Node 24 — the line the framework is developed against.
+        #   windows × Node 24 — the platform the framework is developed on.
+        #     Until this entry existed every runner was Linux, so "no platform
+        #     difference" was an assumption rather than a measurement.
+        # fail-fast: false keeps the other legs running when one goes red, so a
+        # single run shows every platform that is broken.
         #
-        # Why one entry: the framework's validators,
-        # tests and runtime behave identically on 22 and 24, so the second entry
-        # bought a second full pass of the 237-test suite (~175 s measured)
-        # without adding a distinct failure mode. Node 22 stays supported, and
-        # examples/ requires ^22.13.0 || >=24 — 24 satisfies it. If a future
-        # change makes the framework behave differently across majors, re-add
-        # the entry here rather than widening `engines`.
-        node-version: [24]
+        # Cost. The repository is private: the minutes come out of the account
+        # quota, and a Windows minute counts as two. Every leg is a full pass
+        # of the gate list. The earlier single-entry matrix traded coverage for
+        # that cost; this one trades it back.
+        include:
+          - os: ubuntu-latest
+            node-version: 22
+          - os: ubuntu-latest
+            node-version: 24
+          - os: windows-latest
+            node-version: 24
     steps:
       - name: Checkout
+        timeout-minutes: 5
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Full history: dependency-guardrail and the evals gate compare against
@@ -40,6 +62,7 @@ jobs:
           fetch-depth: 0
 
       - name: Setup Node
+        timeout-minutes: 5
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ matrix.node-version }}
@@ -49,9 +72,11 @@ jobs:
       # root devDependencies. Without this step every one of them fails with
       # "not installed". `npm ci` installs exactly what package-lock.json pins.
       - name: Install dependencies
+        timeout-minutes: 5
         run: npm ci --no-audit --no-fund
 
       - name: Run validators
+        timeout-minutes: 15
         run: npm run validate
 
       # markdownlint is the external rule set the writing guides are written
@@ -62,6 +87,7 @@ jobs:
       # no ignore file: every tracked document passes, including the read-only
       # audits.
       - name: Markdown lint
+        timeout-minutes: 5
         run: npm run markdown
 
       # Fails the run when eval results are older than 30 days behind the
@@ -73,12 +99,13 @@ jobs:
       # --strict` step: staleness is its first sub-gate. Running both would
       # repeat the same subprocess for no extra coverage.
       - name: Evals CI gate
+        timeout-minutes: 5
         run: npm run evals:ci
 
       # Two test sets, two steps. scripts/test/modules/test-coverage.test.js
       # fails when this workflow stops calling either script.
       - name: Run validator test suite
-        timeout-minutes: 10
+        timeout-minutes: 15
         run: npm test
 
       # `npm test` covers scripts/test/modules/ only. The suites directly under
@@ -88,12 +115,13 @@ jobs:
       # Neither file named "real-agent" calls an agent: both spawn `node` and
       # `git` only, so the whole set is safe to run here.
       - name: Run integration test suite
-        timeout-minutes: 10
+        timeout-minutes: 15
         run: npm run test:integration
 
       # Catches version drift, manifest/README desync, broken npm-script refs and
       # tracked build artifacts on every PR — not just locally (npm run health).
       - name: Project health gate
+        timeout-minutes: 5
         run: npm run health
 
       # P10/P11 hardening gates: static security scan and architecture boundary.
@@ -106,12 +134,12 @@ jobs:
         timeout-minutes: 5
         run: npm run architecture:audit
 
-      # The 237-test suite runs exactly once per job. It is the single most
-      # expensive gate (measured ~175 s), and the aggregate audit below re-runs it —
-      # so the audit is invoked with --skip-tests. That flag reports the tests gate
-      # as SKIPPED and sets scope.testsExecuted:false, so the audit can never be
-      # misread as a test result. Run `npm run runtime:final-audit` with no flags
-      # to get the standalone, self-contained gate.
+      # Both test sets run exactly once per job, as their own steps above. The
+      # aggregate audit would re-run the unit suite, so it is invoked with
+      # --skip-tests. That flag reports the tests gate as SKIPPED and sets
+      # scope.testsExecuted:false, so the audit can never be misread as a test
+      # result. Run `npm run runtime:final-audit` with no flags to get the
+      # standalone, self-contained gate.
       - name: Final runtime audit (local aggregate)
         timeout-minutes: 5
         run: npm run runtime:final-audit -- --skip-tests
@@ -123,13 +151,17 @@ jobs:
         timeout-minutes: 5
         run: npm run large-repo:smoke
 
+      # Keyed by the runner image as well as Node: examples/node_modules holds
+      # platform-specific packages (the native binaries of lightningcss and
+      # rolldown), so a cache saved on Linux must not be restored on Windows.
       - name: Cache examples/node_modules
+        timeout-minutes: 5
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: examples/node_modules
-          key: examples-node-modules-ubuntu-${{ matrix.node-version }}-npm-${{ hashFiles('examples/package-lock.json') }}
+          key: examples-node-modules-${{ matrix.os }}-node${{ matrix.node-version }}-npm-${{ hashFiles('examples/package-lock.json') }}
           restore-keys: |
-            examples-node-modules-ubuntu-${{ matrix.node-version }}-npm-
+            examples-node-modules-${{ matrix.os }}-node${{ matrix.node-version }}-npm-
 
       # Split into separate steps so a stalled command is visible in the log,
       # and each step has its own timeout (a hang fails instead of blocking).
@@ -151,6 +183,7 @@ jobs:
         run: npm test
 
       - name: Verify MANIFEST counts are fresh
+        timeout-minutes: 5
         run: |
           cp MANIFEST.json /tmp/manifest-before.json
           node scripts/count.js --count-only
