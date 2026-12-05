@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "baseline-vs-faif",
-  "description": "Real baseline-vs-FAIF benchmark. One fixture, five tasks, two workflows. The task text is identical for both variants and contains no reference to FAIF, its runtime, its verification or its rework loop — the only difference between the two runs is the workflow, never the task.",
+  "description": "Real baseline-vs-FAIF benchmark. One fixture, twelve tasks, two workflows. The task text is identical for both variants and contains no reference to FAIF, its runtime, its verification or its rework loop — the only difference between the two runs is the workflow, never the task.",
   "fixture": "benchmarks/fixture",
   "verification": "Each task declares one gate command that is byte-identical for baseline and FAIF. The gate is the only thing that decides completion, so completion is measured and never judged.",
   "tasks": [
@@ -10,7 +10,7 @@
       "name": "simple UI change",
       "project": "benchmarks/fixture",
       "verify": "node gate.js B1",
-      "task": "The Badge component in src/components/Badge.tsx renders a bare span. Give the rendered element a stable test hook so tests can select it, using data-testid=\"badge\", and make the component reflect its variant prop in the rendered class so the three variants are visually distinct."
+      "task": "The Badge component in src/components/Badge.tsx renders a bare span. Give the rendered element a stable test hook so tests can select it — a data-testid attribute whose value is badge — and make the component reflect its variant prop in the rendered class so the three variants are visually distinct."
     },
     {
       "id": "B2",
@@ -39,6 +39,55 @@
       "project": "benchmarks/fixture",
       "verify": "node gate.js B5",
       "task": "The slugify helper in src/lib/slug.js truncates long titles at 40 characters in the middle of a word, so product URLs end up like reusable-silicone-food-storage-container instead of the full word. A slug must stay at or under 40 characters, must never split a word, and must never end with a separator."
+    },
+    {
+      "id": "B6",
+      "name": "accessibility of a modal dialog",
+      "project": "benchmarks/fixture",
+      "verify": "node gate.js B6",
+      "task": "The ConfirmDialog component in src/components/ConfirmDialog.tsx renders a bare div, so assistive technology announces it as ordinary page content. Mark the container as a modal dialog for assistive technology: give it a dialog role, mark it as modal through aria-modal set to true, and connect it to its heading — the heading element must carry the id confirm-title, and the container must point at that id through aria-labelledby."
+    },
+    {
+      "id": "B7",
+      "name": "out-of-order responses",
+      "project": "benchmarks/fixture",
+      "verify": "node gate.js B7",
+      "task": "In src/lib/search.js the createSearch factory lets whichever request resolves last overwrite its shared value, so a slow earlier request clobbers a fresher one when responses arrive out of order. Track which request was made last: only that request may update the value returned by value(), while every call still resolves with its own results."
+    },
+    {
+      "id": "B8",
+      "name": "unescaped user content",
+      "project": "benchmarks/fixture",
+      "verify": "node gate.js B8",
+      "task": "User comment bodies in src/components/Comment.tsx reach the page raw through dangerouslySetInnerHTML, so a comment containing an img tag with an onerror handler, or a script tag, executes in the browser. Add an escapeHtml helper in src/lib/escape.js that escapes ampersands, angle brackets and both quote marks as HTML entities, and insert the body as escapeHtml(html) so those characters can no longer form markup."
+    },
+    {
+      "id": "B9",
+      "name": "untrusted page numbers",
+      "project": "benchmarks/fixture",
+      "verify": "node gate.js B9",
+      "task": "The paginator in src/lib/pagination.js trusts the page number it is given: page 0 produces a negative slice window, and a page past the end silently returns empty results. Clamp the requested page into the valid range — the first page for anything below 1, the last page for anything beyond it — return the items of the clamped page, and report the clamped page number as page in the returned object. An empty list must keep a valid page 1."
+    },
+    {
+      "id": "B10",
+      "name": "render must not read the clock",
+      "project": "benchmarks/fixture",
+      "verify": "node gate.js B10",
+      "task": "The Timestamp component in src/components/Timestamp.tsx reads new Date() while rendering, so the string rendered on the server differs from the one rendered in the browser. Make the output stable: accept the string to print through an iso prop and render exactly that value, leaving no clock reads in the component."
+    },
+    {
+      "id": "B11",
+      "name": "a list that mounts everything",
+      "project": "benchmarks/fixture",
+      "verify": "node gate.js B11",
+      "task": "visibleWindow in src/lib/virtual-list.js returns the entire items array, so a ten-thousand-row list mounts all ten thousand rows. Return only what the viewport shows: compute start from scrollTop and rowHeight, take ceil(viewportHeight / rowHeight) rows from there without running past the end of the list, and keep start and total in the returned object."
+    },
+    {
+      "id": "B12",
+      "name": "state leaking between stores",
+      "project": "benchmarks/fixture",
+      "verify": "node gate.js B12",
+      "task": "createStore in src/lib/store.js gives every caller the same module-level state, so the store of one widget overwrites values written by another. Give each store its own isolated state: a value written through one store must never be readable through another, and the same store must keep returning its latest write."
     }
   ]
 }

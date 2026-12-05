@@ -4,6 +4,18 @@
 
 ### Added
 
+- The benchmark grows from five to twelve tasks: B6 accessibility of a modal
+  dialog (role, modal state, labelledby wiring), B7 out-of-order responses
+  (a slow earlier request clobbering a fresher one), B8 unescaped user content
+  reaching `dangerouslySetInnerHTML`, B9 untrusted page numbers, B10 a render
+  that reads the clock, B11 a list that mounts every row, B12 state leaking
+  between stores. Each ships a seeded defect in the fixture, a deterministic
+  gate (the gate is async-capable: B7 races two timers) and a reference
+  solution in the stub agent; every gate is red on the pristine fixture and
+  green after its reference.
+- The `benchmark-matrix` preflight rejects a task text containing quote
+  characters: `{task}` is substituted into a shell command textually, and the
+  quotes in B1's text silently truncated that task on every run so far.
 - `scripts/test/modules/test-coverage.test.js`: `npm test` now fails when a
   `*.test.js` under `scripts/test/` is reached by neither test script, so a
   new suite cannot land outside every gate — and when

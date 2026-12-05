@@ -258,6 +258,17 @@ function main() {
         if (!command.includes(placeholder))
           missing.push(`${variant}: command must include ${placeholder}`);
   }
+  // {task} is substituted into a shell command textually and tokenised by
+  // secure-command.js. A quote character inside the task text ends the quoted
+  // argument early — the run dies with UNSAFE_COMMAND_SYNTAX or, worse, the
+  // text crosses into the next flag. Task texts stay quote-free; the preflight
+  // makes that contract explicit instead of leaving it as folklore.
+  for (const task of manifest.tasks || []) {
+    if (/["']/.test(task.task || ''))
+      missing.push(
+        `${task.id}: task text contains a quote character — rephrase it, the text is substituted into a shell command`,
+      );
+  }
   if (checkOnly) {
     if (missing.length) {
       console.error(
