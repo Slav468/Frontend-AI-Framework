@@ -3,7 +3,7 @@ name: improve-codebase-architecture
 description: Analyze codebase structure to identify coupling, fragile modules, and architectural debt — provides actionable refactoring guidance before major changes.
 tier: extended
 source: obra/superpowers
-license: unknown - verify
+license: MIT
 modified: 2026-10-31
 tags: [architecture, refactoring, coupling, analysis]
 categories: [architecture, development]

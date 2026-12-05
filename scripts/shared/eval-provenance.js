@@ -36,20 +36,34 @@ function parseProvenance(text) {
 }
 
 /**
- * The score line of an eval result: `- **Счёт**: 7/7`.
+ * The score of an eval result, in either accepted form:
  *
- * The line must start with the score marker; trailing text after the ratio is
- * allowed (an annotation must not hide the score). A line that does not match
- * is a missing score, never a guessed one.
+ *   1. `- **Счёт**: 7/7` — a list item that starts with the score marker;
+ *      trailing text after the ratio is allowed (an annotation must not hide
+ *      the score).
+ *   2. `**7/7 (100%)** — …` — a bold ratio opening the `## Итог` section.
+ *
+ * Form 2 is anchored to its heading on purpose: a result can quote another
+ * ratio in bold before the summary (EVAL-30 has "аудит **29/40 = strong**").
+ * Twenty results were written in form 2 while only form 1 was read, so the
+ * CI threshold — computed from this number — silently skipped them.
+ *
+ * A text that matches neither form has no score, never a guessed one.
  *
  * @param {string} text  raw markdown of an eval result file
  * @returns {{have: number, total: number}|null}
  */
 function parseScore(text) {
   const t = text.replace(/\r\n/g, '\n');
-  const m = t.match(/^-\s*\*\*Счёт\*\*:\s*(\d+)\/(\d+)/m);
-  if (!m) return null;
-  return { have: Number(m[1]), total: Number(m[2]) };
+  const line = t.match(/^-\s*\*\*Счёт\*\*:\s*(\d+)\/(\d+)/m);
+  if (line) return { have: Number(line[1]), total: Number(line[2]) };
+  const summary = t.match(/^## Итог[^\n]*$/m);
+  if (!summary) return null;
+  const rest = t.slice(summary.index + summary[0].length);
+  const end = rest.search(/^## /m);
+  const body = end === -1 ? rest : rest.slice(0, end);
+  const bold = body.match(/\*\*\s*(\d+)\s*\/\s*(\d+)(?![\d.])/);
+  return bold ? { have: Number(bold[1]), total: Number(bold[2]) } : null;
 }
 
 module.exports = { parseProvenance, parseScore };

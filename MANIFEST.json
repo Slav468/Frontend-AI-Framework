@@ -25,18 +25,18 @@
     "examples": 46,
     "prompts": 9,
     "adapters": 6,
-    "docs": 277,
+    "docs": 276,
     "root_files": 3
   },
   "layer_versions": {
     "policies": "81c6648d4042afa3b96e2bae0034940e674536e1248cf9b5d26cfff421716e3d",
     "triggers": "7aa052d925a9622c43abf8b613c60e9753244b7e580c7994937af56bf019399d",
-    "context": "d9f877d8c83676e75cf90c199b5b14c078738cb7baa100f0228841956663858d",
+    "context": "17a196e68bc16525d8ce48be9a994f5e0e45ad61807f9433600ebb79f30241d5",
     "commands": "fcb2f122eacd28fb82e1c4460d4a56ef3c608b7f5d27297a9a6ad6ef05ae5188",
     "rules": "2f0e86aaa3c7321eac3531aacf136816e08c48ba16a491bddde9c3411a30aecb",
     "standards": "c02112d8b73b7767a8a6bb4db8f202bb261ab098086a4f21c9463f1c6549df5c",
     "personas": "b27c1c89b4d161c331f3a66380f394e5da77fed47d087a95c425c666be98efa6",
-    "skills": "a61473b9ad468d4a1b548fbd61bad1ec768e8595aacc03f58de27fe954ba8f44",
+    "skills": "b1cc7fefe45432b4702f434f852892551b8191536a332d6ca6cf3d495b7cf227",
     "workflows": "2abc0da2bf171433060898abcaf603f37cd6d901ddbc40aded73c73c6a61012a",
     "playbooks": "dfef3956988145c53cdf09bfd26d103bf1ed00f0f90f9e195ccd5a4b84dfa338",
     "templates": "0691c446c49bf787d3e93a225aaaf505fc0ae3b0b78e5dbef9e11a9fa71213b7",
@@ -44,7 +44,7 @@
     "checklists": "fb76fa9bb844ed8dd2ce25ab4d959e1fabcf12bb67bfd1249818bbe53b8735cd",
     "examples": "546860be6e2ac3f8624030165eceb778892ceb7116b95e67db9d83233cc16a20",
     "prompts": "df9e33d101193b626277826f7b76783668a52965a992491f1fbc8cd3a59085e3",
-    "docs": "06270ebe9bfb780eab6463b14bf8de154f54eebc8f875d46bd5753898b8614d5",
+    "docs": "10b790e4d0fbb40163518dd22c7b5969178124b8203e0c029c92aae04f0de417",
     "adapters": "eca12610930dcc0b2b10e050e81740504197d8099df2514766015390e0c045b7"
   }
 }

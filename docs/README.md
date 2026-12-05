@@ -59,6 +59,7 @@ snapshots are deliberately left as history rather than rewritten.
 | [LITE-HOST-INSTALL.md](LITE-HOST-INSTALL.md)                                                                              | minimal host footprint                 |
 | [AGENT-HOOKS.md](AGENT-HOOKS.md)                                                                                          | wiring the pre-commit hook             |
 | [REAL-AGENT-READINESS.md](REAL-AGENT-READINESS.md)                                                                        | the host-side real-agent boundary      |
+| [LONG-RUNNING-RUNTIME.md](LONG-RUNNING-RUNTIME.md)                                                                        | long-running runtime harness           |
 | [SECURITY-REVIEW-CHECKLIST.md](SECURITY-REVIEW-CHECKLIST.md)                                                              | what a human security reviewer checks  |
 | [SECURITY-REVIEW-PREFLIGHT.md](SECURITY-REVIEW-PREFLIGHT.md)                                                              | `npm run security:review-preflight`    |
 | [BENCHMARKING.md](BENCHMARKING.md) · [REAL-BASELINE-VS-FAIF-BENCHMARK.md](REAL-BASELINE-VS-FAIF-BENCHMARK.md)              | how runs are compared                  |
@@ -87,6 +88,10 @@ These are records, not guidance. The name tells you which is which:
 A snapshot may mention npm scripts that no longer exist, a directory layout that
 has since changed, or numbers from the release it describes. Read it as history,
 and take the executable surface from `package.json`.
+
+A document at the root of `docs/` must be either linked from this file or
+named as a snapshot by one of the patterns above. `npm run health`
+(`docs-index`) fails on a file that is neither — it has no path to a reader.
 
 ## Subdirectories
 

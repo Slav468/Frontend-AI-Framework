@@ -14,6 +14,36 @@
   instead of being followed by it, so CI was green with the suites under
   `scripts/test/modules/` not running in it.
 
+- `health` checks for hand-maintained facts that had no gate: `trend-sync`
+  (`docs/evals/TREND.md` must equal what `evals-staleness.js --trend`
+  renders), `docs-index` (a document at the root of `docs/` must be linked
+  from `docs/README.md` or named as a snapshot) and `llms-counts` (layer
+  sizes quoted in `llms*.txt` must match `MANIFEST.json`).
+- `scripts/shared/version-sources.js`: the single list of documents that
+  restate the version, read by `health.js` and `release.js` alike. Both
+  spellings — "(1.9.1)" and "v1.9.1" — are matched, bumped and written back
+  as "vX.Y.Z".
+- `third-party-notices.test.js`: a skill's `source`/`license` must agree
+  with `THIRD_PARTY_NOTICES.md`; an unknown origin has to be listed under
+  "Origin not identified".
+- `npm run resync` re-renders `docs/evals/TREND.md` (before the manifest
+  that hashes it).
+
+### Changed
+
+- `evals-ci` fails a verified result that carries no readable score; it was
+  a note. `parseScore` reads the second accepted form — a bold ratio opening
+  `## Итог` — which twenty results used while the threshold skipped them.
+- `linkcheck` covers `llms.txt` and `llms-full.txt`.
+- `llms.txt`, `llms-full.txt`: version, layer sizes, ZCode, the missing
+  triggers, personas and adapter; five broken links repointed to
+  `docs/archive/`.
+- `THIRD_PARTY_NOTICES.md`: eight skills with a named upstream are marked
+  `license: MIT` (re-checked through the GitHub API); the ten skills with
+  `source: unknown` are listed as such and need a human decision.
+- `context/task-state.md` rewritten for the current release; it still
+  described v1.7.2.
+
 ### Fixed
 
 - CI runs the second test set. `npm test` reads `scripts/test/modules/`
@@ -23,6 +53,15 @@
   quoted 81/75 payload scripts against the planner's 82/76. Numbers
   corrected; `npm run test:integration` is now a CI step and a blocking
   release gate (`integration-tests`); `npm run integration` runs both sets.
+
+- Version drift no gate could see: `AGENTS.md` said 1.9.1 and `llms*.txt`
+  said 1.8.0 against `package.json` 1.11.0.
+- `README.md` listed the adapters as "cli, cursor, codex, claude, gemini";
+  they are cline, claude, cursor, codex, gemini, zcode.
+- `docs/evals/TREND.md` was stale since 2026-10-19 (21 of 43 evals).
+- Removed `002-help.md` from `docs/adr/` — a byte-identical copy of the ADR
+  template, not a decision; the number is retired, not reused.
+- `docs/IMPROVEMENT-PLAN.md` reports phase P1 as 2/4, not "10/10".
 
 ## 1.11.0 (2026-12-04)
 

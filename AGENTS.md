@@ -34,7 +34,7 @@ verifies the result.
 | `playbooks/` | End-to-end scenarios (31) |
 | `templates/`, `snippets/`, `checklists/`, `examples/`, `prompts/` | Scaffolding and support layers |
 | `adapters/` | Platform bridges: cline, claude, cursor, codex, gemini, zcode (6) |
-| `docs/` | Authoring guides, install contracts, ADRs, audits, evals (277) |
+| `docs/` | Authoring guides, install contracts, ADRs, audits, evals (276) |
 | `scripts/` | Zero-dependency validators and generators |
 | `config/` | Installation and resource configuration |
 | `memory/` | Project memory artifacts |
@@ -47,7 +47,7 @@ Counts come from `MANIFEST.json` (regenerate with `npm run manifest`).
 
 | File | Purpose |
 |------|---------|
-| `package.json` | Single source of truth for version (1.9.1) and all npm scripts |
+| `package.json` | Single source of truth for version (v1.11.0) and all npm scripts |
 | `README.md` | Project overview, quick start, layer inventory |
 | `USAGE.md` / `USAGE.en.md` | Full usage guide (RU / EN) |
 | `CONTRIBUTING.md` | Where a change belongs, branch/commit/release rules |
@@ -119,8 +119,15 @@ committing, then run `npm run health` (the 24 validators of
 `validate`/`validate:fast` do not catch this drift, only `health` does):
 
 ```bash
-npm run resync   # module-inventory --sync (docs/MODULE-AUDIT.md) + manifest (MANIFEST.json)
+npm run resync   # module-inventory --sync (docs/MODULE-AUDIT.md) + evals trend (docs/evals/TREND.md) + manifest (MANIFEST.json)
 ```
+
+The trend step re-renders `docs/evals/TREND.md` and must run before `manifest`,
+which hashes it. `npm run health` also fails on a hand-copied fact that went
+stale — a version in a document that is not `package.json`, a layer size in
+`llms*.txt` that differs from `MANIFEST.json`, an unindexed document in
+`docs/` — and `scripts/shared/version-sources.js` lists the documents that
+restate the version: add a file there, never edit the list in two places.
 
 Formatting a `scripts/` file (e.g. `npm run format:fix`) counts as an
 edit — resync after it too.

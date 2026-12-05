@@ -23,7 +23,7 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
 | modules under `scripts/`                  | 178    |
-| total lines                               | 31 577 |
+| total lines                               | 31 709 |
 | npm entry points                          | 93     |
 | libraries (used via `require`, no entry)  | 85     |
 | orphans (no entry, referenced by nothing) | 0      |
@@ -1254,13 +1254,13 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Eval harness and staleness — 4 modules, 613 lines
+### Eval harness and staleness — 4 modules, 626 lines
 
 | module               | lines | role    | npm entry   |
 | -------------------- | ----- | ------- | ----------- |
 | `evals-staleness.js` | 225   | entry   | validate    |
 | `evals-check.js`     | 75    | entry   | validate    |
-| `evals-ci.js`        | 205   | entry   | evals:ci    |
+| `evals-ci.js`        | 218   | entry   | evals:ci    |
 | `docs-sync.js`       | 108   | library | —           |
 
 <!-- purpose:start -->
@@ -1286,7 +1286,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 21951 lines
+### Core and validators — 97 modules, 22070 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
@@ -1297,7 +1297,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `scenarioify-data.js`          | 337   | library | —                         |
 | `report-gap.js`                | 415   | entry   | report-gap                |
 | `version-resolver.js`          | 360   | entry   | resolve:versions          |
-| `release.js`                   | 333   | entry   | release                   |
+| `release.js`                   | 339   | entry   | release                   |
 | `build-coverage.js`            | 329   | entry   | coverage:html             |
 | `doctor.js`                    | 363   | entry   | doctor                    |
 | `coverage.js`                  | 505   | entry   | validate                  |
@@ -1315,9 +1315,9 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `evidence.js`                  | 967   | entry   | evidence                  |
 | `skillify-data.js`             | 169   | library | —                         |
 | `onboard.js`                   | 212   | entry   | onboard                   |
-| `linkcheck.js`                 | 257   | entry   | validate                  |
+| `linkcheck.js`                 | 270   | entry   | validate                  |
 | `count.js`                     | 427   | entry   | validate                  |
-| `health.js`                    | 402   | entry   | health                    |
+| `health.js`                    | 502   | entry   | health                    |
 | `repo-intel.js`                | 326   | entry   | repo-intel                |
 | `policy-index.js`              | 184   | library | —                         |
 | `refscheck.js`                 | 229   | entry   | validate                  |
