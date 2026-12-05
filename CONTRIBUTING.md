@@ -36,6 +36,21 @@ consistent and every gate green.
 Layer counts in README's "Layer inventory" are generated — never edit them by
 hand, run `npm run manifest` (`scripts/count.js`).
 
+## Adding a skill
+
+A skill that only exists in `skills/` is dead weight: routing never selects it,
+and nothing measures whether it helps. A new skill is accepted together with
+both of these, in the same change:
+
+1. **A trigger that can fire it** — a `triggers/*.yaml` match (or an existing
+   trigger's include set) that actually routes a realistic task to the skill.
+2. **A way to know it works** — an eval scenario under `docs/evals/` that
+   exercises the skill, or a `npm run report-gap` entry stating why no eval is
+   written yet (and what scenario would look like).
+
+A skill without either lands as unproven weight; the PR is asked to add the
+missing piece or the reason it cannot yet.
+
 ## Branches
 
 `main` is not a working branch: never commit a feature, a fix or a refactor

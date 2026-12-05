@@ -26,6 +26,10 @@
 - The benchmark record (`docs/REAL-BASELINE-VS-FAIF-BENCHMARK.md`) names the
   2026-09-27 run a pilot (N = 1, v1.5.1, B1–B5) and states what a next run
   requires: two hosts, N ≥ 5, and the twelve-task set.
+- A new skill is accepted only together with a trigger that can fire it and an
+  eval scenario (or a `report-gap` entry saying why there is none yet) — the
+  contract is written down in `CONTRIBUTING.md` ("Adding a skill") and
+  `docs/evals/README.md`.
 - `scripts/test/modules/test-coverage.test.js`: `npm test` now fails when a
   `*.test.js` under `scripts/test/` is reached by neither test script, so a
   new suite cannot land outside every gate — and when
