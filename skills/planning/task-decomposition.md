@@ -11,6 +11,10 @@ anti-patterns:
   - Do NOT split by file or layer — split by outcome, each subtask with its own verification
   - Do NOT pick personas by taste — route each subtask through triggers/INDEX.md
   - Do NOT keep two subtasks that always change together — they are one subtask
+  - Do NOT decompose to a fixed depth — recurse until each leaf is directly executable, stop there
+  - Do NOT plan failure handling as main-line subtasks — recovery runs when a failure actually happens
+  - Do NOT push through a stale map — re-decompose when execution disproves the plan
+  - Do NOT create subtasks that share inputs, acceptance and owner — separate state is what makes a subtask, not a separate agent
 ---
 
 # Task Decomposition
@@ -21,6 +25,8 @@ Turn one large task into an ordered set of subtasks, each with a done-state, a
 verification and a routed persona. The decomposition **is** the plan:
 implementation then proceeds subtask by subtask, each under the lens that owns
 its domain, and a subtask is not left before its own verification passes.
+A subtask needs **separate state** — distinct inputs, its own acceptance
+check, its own failure path — not necessarily a separate agent or session.
 
 **Announce at start:** "I'm using the task-decomposition skill to split this
 into routed subtasks."
@@ -47,24 +53,41 @@ into routed subtasks."
    stop and ask (`policies/behavior/ask-when-blocked.md`) — decomposing an
    unclear task invents scope.
 2. **Split by outcome**: each subtask = what becomes true when it is done +
-   how that is verified. Dependency-ordered: a subtask consumes only what
-   earlier subtasks deliver. Subtasks that always change together are one
-   subtask.
+   how that is verified. Split where one part can fail without invalidating
+   the rest. Dependency-ordered: a subtask consumes only what earlier
+   subtasks deliver. Granularity test per leaf: "could I execute this
+   directly, in one go, without further planning?" — recurse only while the
+   answer is no, stop as soon as it is yes (guide: 3–7 top-level subtasks;
+   too fine is coordination overhead).
 3. **Route each subtask**: match it in `triggers/INDEX.md` (paths win, then
    keywords) → persona + include set; merge and deduplicate include sets when
    a subtask spans topics; no match → default persona
    (`personas/senior-frontend-engineer.md`).
-4. **Present the map, then execute** (extends step 8 Report): a table —
-   subtask, done-when, verification, persona — then implement in order,
-   running each subtask's verification before starting the next.
+4. **Order and present the map** (extends step 8 Report): the subtask most
+   likely to invalidate the plan runs first (unknowns and riskiest parts
+   before polish). Present a table — subtask, done-when, verification,
+   persona — and mark which subtasks are parallelizable (no dependency
+   between them): those are the candidates
+   `automation/subagent-driven-development.md` can run concurrently. Then
+   implement in order, running each subtask's verification before starting
+   the next.
+5. **Re-decompose when reality disagrees** (extends step 6 Validate): if a
+   subtask fails its verification twice, or work reveals hidden coupling or
+   missing scope that the map got wrong — stop, update the map, state what
+   changed and why, then continue on the new map. A plan that survives
+   contact with the code unexamined is not a plan (`policies/behavior/
+   escape-the-loop.md`).
 
 ## Checkpoints
 
 - [ ] The whole task's done-state is stated before splitting
+- [ ] Every leaf passes the granularity test — directly executable, no fixed depth
 - [ ] Each subtask has a done-when and its own verification
 - [ ] Subtasks are dependency-ordered; no pair depends on each other
+- [ ] Parallelizable subtasks are marked
 - [ ] Every subtask has a routed persona (trigger match or documented default)
 - [ ] The persona choice is stated per subtask in the report/handoff
+- [ ] The map was updated when execution disproved it, with the change stated
 
 ## Done-when
 

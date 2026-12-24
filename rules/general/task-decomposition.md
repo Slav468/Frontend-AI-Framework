@@ -14,10 +14,16 @@ subtask to the persona that owns its domain.
 
 - Split by outcome, not by file: each subtask states what will be true when it
   is done and how that is verified.
+- Split where one part can fail without invalidating the rest.
+- Recurse only until each subtask is directly executable, then stop — further
+  splitting is coordination overhead, not rigor.
 - Keep the dependency order explicit: a subtask may only consume what an
   earlier subtask delivers.
 - Name the smallest subtask set that covers the requirement; if two subtasks
   always change together, they are one subtask.
+- If execution disproves the decomposition — a subtask keeps failing its
+  verification or reveals hidden coupling — re-split and say what changed
+  instead of pushing through a stale plan.
 
 ## Persona per subtask
 
