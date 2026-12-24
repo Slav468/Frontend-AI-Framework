@@ -21,10 +21,13 @@ match:
     - 'large feature'
 include:
   policies:
-    # The other behavior policies (anti-sycophancy, ask-when-blocked,
+    # The safety behavior policies (anti-sycophancy, ask-when-blocked,
     # complexity-minimalism, escape-the-loop, verification-before-completion,
-    # workspace-cleanliness, test-driven) are always-on in routing-v2.json —
-    # listing them here again only inflated this trigger's token budget.
+    # workspace-cleanliness) are always-on in routing-v2.json — listing them
+    # here again only inflated this trigger's token budget. test-driven is
+    # trigger-scoped since the always-on budget prune: not every task is a
+    # test-first task.
+    - behavior/test-driven
     - behavior/read-context-before-work
     - behavior/task-checkpoint
     - behavior/incremental-delivery
