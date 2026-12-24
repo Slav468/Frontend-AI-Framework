@@ -48,7 +48,7 @@ commands. Load only the relevant slice — not the whole framework.
 | `ui.yaml`            | —                                            | Figma, UI, UX, responsive                                                                 | `ui/*` rules, ui/figma/frontend-design skills                                                                                                                                |
 | `marketing.yaml`     | —                                            | pricing, paywall, churn, ICP, positioning, JTBD, launch, competitor, тариф, отток         | growth-strategist persona, `marketing/*` skills (positioning, pricing, retention), `product/*` skills, documents release writers                                                 |
 
-| `planning.yaml` | `--` | plan, architecture, scaffold, dependency, wayfinder | `planning/*` rules, planning skills (wayfinder, writing-plans), `planner` persona |
+| `planning.yaml` | `--` | plan, architecture, scaffold, dependency, wayfinder, decompose, subtasks, разбить, подзадачи | `planning/*` rules, planning skills (wayfinder, writing-plans, task-decomposition), `planner` persona |
 | `vue.yaml` | `*.vue` | Vue, Nuxt, Pinia, composable, реактивность | vue-engineer persona, `vue/*` skills (reactivity, composables, component-basics, state-management, ssr-nuxt), component/state workflows |
 | `regexp.yaml` | `--` | regex, regexp, регулярки, ReDoS, lookahead, маска ввода | `regexp/patterns`, `regexp/safety`, `forms/validation`, javascript-expert |
 | `algorithms.yaml` | `--` | алгоритм, Big-O, бинарный поиск, сортировка, структура данных, DFS/BFS | `algorithms/*` skills (complexity-structures, searching-sorting), senior-frontend-engineer |
