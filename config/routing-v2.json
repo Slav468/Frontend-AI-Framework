@@ -12,7 +12,6 @@
     "policies/behavior/escape-the-loop",
     "policies/behavior/verification-before-completion",
     "policies/behavior/workspace-cleanliness",
-    "policies/behavior/test-driven",
     "policies/context/context-truthfulness",
     "policies/dependencies/dependency-policy",
     "policies/dependencies/version-policy",

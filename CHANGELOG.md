@@ -2,6 +2,20 @@
 
 ## 1.12.0 (unreleased)
 
+### Changed
+
+- The always-on layer is pruned from 13 to 11 files (6775 → ~5250 tokens of
+  the 8000 budget): `policies/behavior/test-driven` moved to the `behavior`
+  trigger — test-first discipline is not needed on every task, and it stays
+  reachable where it is; `workspace-cleanliness`, `escape-the-loop` and
+  `ask-when-blocked` were tightened in place (redundant sections folded,
+  stale repository anecdotes dropped) without changing a single rule. The
+  version policy was a deliberate non-candidate: an integration test pins it
+  always-on, and routing a dependency task through a winning `react` trigger
+  showed the exact failure the invariant prevents — unprompted version bumps
+  must bind on every task, not only on dependency-routed ones. The freed
+  budget is the headroom for the next behavioral rule.
+
 ### Added
 
 - The benchmark grows from five to twelve tasks: B6 accessibility of a modal
