@@ -17,7 +17,8 @@
     "policies/dependencies/dependency-policy",
     "policies/dependencies/version-policy",
     "policies/production/production-policy",
-    "policies/behavior/persona-routing"
+    "policies/behavior/persona-routing",
+    "rules/general/task-decomposition"
   ],
   "taskTypes": {
     "create": [
