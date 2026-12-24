@@ -64,11 +64,11 @@ Agent-agnostic engineering framework for coding agents: rules, skills, personas,
 ## Personas, skills, triggers
 - [personas/README.md](./personas/README.md) — reviewer lenses (22).
 - [skills/CONTRACT.md](./skills/CONTRACT.md) — capability contract for skills.
-- [skills/README.md](./skills/README.md) — skills index (334).
+- [skills/README.md](./skills/README.md) — skills index (335).
 - [triggers/INDEX.md](./triggers/INDEX.md) — routing match → include set (36).
 
 ## Other layers
-- [rules/README.md](./rules/README.md) — always-on guidance (57).
+- [rules/README.md](./rules/README.md) — always-on guidance (58).
 - [standards/README.md](./standards/README.md) — quality bars (14).
 - [workflows/README.md](./workflows/README.md) — canonical processes (51).
 - [playbooks/README.md](./playbooks/README.md) — end-to-end scenarios (31).

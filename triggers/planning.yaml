@@ -6,12 +6,17 @@ match:
     - 'scaffold'
     - 'dependency'
     - 'wayfinder'
+    - 'decompose'
+    - 'subtasks'
+    - 'разбить'
+    - 'подзадачи'
 include:
   persona:
     - planner
   skills:
     - planning/wayfinder
     - planning/writing-plans
+    - planning/task-decomposition
     - planning/finishing-a-development-branch
     - context/find-skills
     - context/grill-with-docs

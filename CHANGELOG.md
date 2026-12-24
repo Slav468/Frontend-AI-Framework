@@ -4,6 +4,15 @@
 
 ### Added
 
+- Task decomposition as an always-on rule (`rules/general/task-decomposition.md`)
+  and a skill (`skills/planning/task-decomposition.md`): a non-trivial task —
+  multiple files, several domains, or more than one verification cycle — is
+  split into dependency-ordered subtasks before code, each subtask with a
+  done-state, its own verification and a persona routed through
+  `triggers/INDEX.md`; a trivial task stays direct. The planning trigger now
+  fires the skill (new keywords: decompose, subtasks, разбить, подзадачи), and
+  `docs/evals/EVAL-48-task-decomposition.md` measures the behavior.
+
 - The benchmark grows from five to twelve tasks: B6 accessibility of a modal
   dialog (role, modal state, labelledby wiring), B7 out-of-order responses
   (a slow earlier request clobbering a fresher one), B8 unescaped user content

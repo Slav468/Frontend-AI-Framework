@@ -22,9 +22,9 @@ verifies the result.
 
 | Path | Purpose |
 |------|---------|
-| `rules/` | Always-on guidance and verifiable quality bars (57) |
+| `rules/` | Always-on guidance and verifiable quality bars (58) |
 | `standards/` | Quality bars (14) |
-| `skills/` | Capability deltas over `skills/CONTRACT.md` (334) |
+| `skills/` | Capability deltas over `skills/CONTRACT.md` (335) |
 | `personas/` | Reviewer lenses (22) |
 | `commands/` | `/`-style entry points with Done-when gates (23) |
 | `triggers/` | Routing: `match` → token-budgeted `include` set (36 YAML) |
@@ -34,7 +34,7 @@ verifies the result.
 | `playbooks/` | End-to-end scenarios (31) |
 | `templates/`, `snippets/`, `checklists/`, `examples/`, `prompts/` | Scaffolding and support layers |
 | `adapters/` | Platform bridges: cline, claude, cursor, codex, gemini, zcode (6) |
-| `docs/` | Authoring guides, install contracts, ADRs, audits, evals (276) |
+| `docs/` | Authoring guides, install contracts, ADRs, audits, evals (277) |
 | `scripts/` | Zero-dependency validators and generators |
 | `config/` | Installation and resource configuration |
 | `memory/` | Project memory artifacts |
