@@ -262,3 +262,67 @@ both were fixed in the harness before any number was reported.
 The stub profile (`benchmarks/agents.stub.json`) also serves as the free end-to-end
 plumbing check: it applies the reference solutions, so a full 10-run matrix completes
 in seconds without spending a single model call.
+
+---
+
+## Run 2026-12-26 — glm-5.3 via zai (Cline host), N = 5, tasks B1–B12
+
+**Status:** MEASURED (60 comparable pairs ≥ 30 threshold)
+**Agent:** Cline CLI 3.0.77, model `glm-5.3` via the `zai` provider (Z.ai team
+coding plan, coding endpoint — provider default), same binary and model on both
+sides. Auto-approval on. Profile: gitignored `benchmarks/agents.json`
+(repetitions = 5). Full run kept in
+`.faif/benchmarks/matrix-2026-12-26T18-09-48-579Z/`.
+**Delta vs the pilot:** the twelve-task matrix ran for the first time; single
+host still (the ZCode profile remains unconfigured — no headless CLI exists on
+the current machine), so the two-host requirement is met by N, not by hosts.
+
+### Results
+
+| Side | Gate pass rate | Wilson 95% | Agent exit 0 | Median changed files |
+|---|---|---|---|---|
+| baseline | 31/60 = **51.7%** | 39.3–63.8% | 51.7% | 0.5 |
+| FAIF | 30/60 = **50.0%** | 37.7–62.3% | 100% | 0.5 |
+
+**Verdict: no aggregate direction.** The intervals overlap almost completely;
+FAIF is neither proven better nor worse on this host/model/task set.
+
+### Per-task breakdown (passed / 5)
+
+| Task | baseline | FAIF | reading |
+|---|---|---|---|
+| B1–B6 | 5/5 each | 5/5 each | saturated — glm-5.3 solves these outright, the set does not discriminate here |
+| **B7** (out-of-order responses) | **5/5** | **0/5** | systematic anomaly, see below |
+| B8–B12 | 0/5 each | 0/5 each | model ceiling — neither workflow solves them |
+
+The aggregate 51.7% vs 50.0% is driven entirely by B7: without it, both sides
+sit at 26/25 — saturation below, ceiling above, no delta anywhere else.
+
+### Findings (honest, including the one against FAIF)
+
+1. **B7 is a systematic FAIF-side failure (0/5 vs 5/5)** — not noise. Every
+   FAIF-wrapped run of the async race-condition task failed where every plain
+   run passed. Investigation is required before any next run on this model:
+   whether the FAIF lifecycle adds timing that breaks the two-timer race, or
+   the routed context steers the implementation away from the passing shape.
+2. **The task set needs model headroom.** With glm-5.3, six of twelve tasks are
+   trivially passed and five are never passed — the discriminating power of the
+   set on this model is one task. A next measured run should either use a
+   stronger model (B8–B12 ceiling rises) or accept that this set discriminates
+   at the B7 boundary only.
+3. **FAIF agents never exit non-zero (100% vs 51.7%)** — the protocol converts
+   crashes into clean reports. With equal gate rates, this reads as: FAIF
+   changes how runs fail (cleanly, with verification evidence), not whether
+   they fail.
+4. FAIF rework loop did not engage (0 reworks; verification pass 48.3% ≈ gate
+   rate 50%) — the run never reached the "verification FAIL → rework" path on
+   this model, so this run measures FAIF-without-its-rework-loop.
+
+### What a next measured run needs
+
+- The B7 anomaly investigated and either fixed or explained before numbers are
+  compared again — a 0/5-vs-5/5 cell poisons the aggregate.
+- A model above the B8–B12 ceiling (GLM-5.4 or higher tier), or an explicitly
+  harder gate set, otherwise the set discriminates on one boundary.
+- The second host (ZCode) — still blocked on a headless CLI existing for this
+  machine; the profile stays deliberately unconfigured per the contract.
