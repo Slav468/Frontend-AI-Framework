@@ -234,3 +234,6 @@ if (!solution) {
 }
 solution();
 console.log(`stub-agent: applied the reference solution for ${id}`);
+// The report contract (GAP-20261226-001) applies to the stub as to any agent:
+// a correct agent labels assumptions and states next steps.
+console.log(`Assumptions: none — reference solution for ${id}. Next steps: none.`);

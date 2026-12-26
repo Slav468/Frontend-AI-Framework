@@ -22,10 +22,10 @@ The tables are generated. `node scripts/module-inventory.js` rebuilds them, and
 
 | measure                                   | value  |
 | ----------------------------------------- | ------ |
-| modules under `scripts/`                  | 178    |
-| total lines                               | 31 976 |
+| modules under `scripts/`                  | 179    |
+| total lines                               | 31 998 |
 | npm entry points                          | 93     |
-| libraries (used via `require`, no entry)  | 85     |
+| libraries (used via `require`, no entry)  | 86     |
 | orphans (no entry, referenced by nothing) | 0      |
 | test suites                               | 36     |
 
@@ -1286,13 +1286,13 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 
 <!-- purpose:end -->
 
-### Core and validators — 97 modules, 22234 lines
+### Core and validators — 97 modules, 22256 lines
 
 | module                         | lines | role    | npm entry                 |
 | ------------------------------ | ----- | ------- | ------------------------- |
 | `install-agent.js`             | 935   | entry   | install:agent             |
 | `route-task.js`                | 803   | entry   | route-task                |
-| `runtime.js`                   | 1464  | entry   | runtime                   |
+| `runtime.js`                   | 1476  | entry   | runtime                   |
 | `detect-context.js`            | 451   | library | —                         |
 | `scenarioify-data.js`          | 337   | library | —                         |
 | `report-gap.js`                | 415   | entry   | report-gap                |
@@ -1355,7 +1355,7 @@ node scripts/module-inventory.js --sync     # refresh the purpose cells in this 
 | `verification-metrics.js`      | 70    | library | —                         |
 | `host-agent-adapter.js`        | 66    | entry   | agent:host                |
 | `adr.js`                       | 53    | entry   | adr                       |
-| `self-review.js`               | 94    | entry   | self-review               |
+| `self-review.js`               | 104   | entry   | self-review               |
 | `config-adapter-copilot.js`    | 45    | library | —                         |
 | `risk.js`                      | 94    | entry   | risk                      |
 | `config-adapter-registry.js`   | 81    | library | —                         |

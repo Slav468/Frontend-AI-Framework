@@ -215,6 +215,7 @@ const AGENT_SOURCE = `'use strict';
 const fs = require('fs');
 fs.mkdirSync('src', { recursive: true });
 fs.writeFileSync('src/artifact.ts', 'PASS\\n');
+console.log('Assumptions: none — deterministic stand-in. Next steps: none.');
 `;
 
 const VERIFY_FIXTURE = `'use strict';
