@@ -156,33 +156,38 @@ function classifyTask(task) {
 // - the span runs to the end of the sentence, ended early by a contrast
 //   marker or a positive imperative — «…не хочу переписывать тесты, добавь
 //   компонент» keeps «компонент» matchable, because the imperative starts a
-//   new instruction the cue does not govern.
-const NEGATION_CUE = /(?:^|[.;!?,\s])(не|нельзя|без|кроме|избегай|избегайте|запрещено|нет)\s/i;
+//   new instruction the cue does not govern. English cues are symmetric:
+//   "Not related to SEO. Create a component" keeps "component" matchable,
+//   and the imperative enders stop the span mid-sentence the same way.
+const NEGATION_CUE =
+  /(?:^|[.;!?,\s])(не|нельзя|без|кроме|избегай|избегайте|запрещено|нет|not|without|except|excluding|avoid)\s/i;
 const SPAN_END =
-  /(?:^|[.;!?,\s])(но|однако|зато|вместо|добавь|добавьте|создай|создайте|сделай|напиши|напишите|реализуй|реализуйте|исправь|исправьте|обнови|обновите|перепиши|перенеси|удали|замени|отрефактори)\s/i;
+  /(?:^|[.;!?,\s])(но|однако|зато|вместо|добавь|добавьте|создай|создайте|сделай|напиши|напишите|реализуй|реализуйте|исправь|исправьте|обнови|обновите|перепиши|перенеси|удали|замени|отрефактори|add|adds|create|creates|make|makes|write|writes|implement|implements|fix|fixes|update|updates|rewrite|rewrites|remove|removes|replace|replaces|refactor|refactors|use|uses)\s/i;
 
-function nonNegatedTask(lower) {
+// Sentence split on the ORIGINAL case: a boundary is [.!?] + whitespace + a
+// capital/digit/quote. Splitting lowercased text broke the negated span on
+// technical dots — "next.js" split into "next." + "js, vue, angular, seo…"
+// and the cue-less fragment leaked "seo" past the negation (EVAL-17).
+function nonNegatedTask(task) {
   let out = '';
-  for (const sentence of lower.split(/(?<=[.!?])\s*/)) {
-    const cue = sentence.match(NEGATION_CUE);
+  for (const sentence of task.split(/(?<=[.!?])\s+(?=[A-ZА-ЯЁ0-9"«])/)) {
+    const lower = sentence.toLowerCase();
+    const cue = lower.match(NEGATION_CUE);
     if (!cue) {
-      out += sentence + ' ';
+      out += lower + ' ';
       continue;
     }
     const cueStart = cue.index + cue[1].length;
-    const rest = sentence.slice(cueStart);
+    const rest = lower.slice(cueStart);
     const imperative = rest.match(SPAN_END);
-    const spanEnd = imperative
-      ? cueStart + imperative.index + imperative[1].length
-      : sentence.length;
-    out +=
-      sentence.slice(0, cueStart) + ' '.repeat(spanEnd - cueStart) + sentence.slice(spanEnd) + ' ';
+    const spanEnd = imperative ? cueStart + imperative.index + imperative[1].length : lower.length;
+    out += lower.slice(0, cueStart) + ' '.repeat(spanEnd - cueStart) + lower.slice(spanEnd) + ' ';
   }
   return out;
 }
 
 function scoreTrigger(trigger, task, filePaths) {
-  const lower = nonNegatedTask(task.toLowerCase());
+  const lower = nonNegatedTask(task);
   let score = CONFIG.triggerPriority[trigger.name] || 0;
   const reasons = [];
   let pathHits = 0;
