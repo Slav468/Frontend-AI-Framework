@@ -275,3 +275,74 @@ test('BM9: the task text carries no hint of the framework under test', () => {
     assert.ok(task.verify, `task ${task.id} must declare a gate`);
   }
 });
+
+test('BM11: a quota-rejected run whose agent never executed is not comparable', () => {
+  // Found the hard way in the 2026-12-26 run: the team-plan quota ran out
+  // mid-matrix, every later agent call was rejected with "Insufficient balance",
+  // the gates still produced verdicts, and 30 rejected runs counted as 0/5
+  // passes — poisoning the aggregate. A run the agent never executed must be
+  // excluded from comparison, not reported as a loss.
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faif-bm-'));
+  const failScript = path.join(tmp, 'quota-fail.cjs');
+  fs.writeFileSync(
+    failScript,
+    "console.error('Insufficient balance or no resource package. Please recharge.'); process.exit(1);",
+    'utf8',
+  );
+  const oneExit = path.join(tmp, 'exit-one.cjs');
+  fs.writeFileSync(oneExit, 'process.exit(1);', 'utf8');
+  const profile = path.join(tmp, 'agents.json');
+  fs.writeFileSync(
+    profile,
+    JSON.stringify({
+      schemaVersion: 1,
+      id: 'quota-test',
+      description: 'test-only: both arms are rejected before any model call',
+      repetitions: 1,
+      agents: {
+        baseline: { command: `node ${JSON.stringify(failScript)}` },
+        faif: {
+          command: `node ${JSON.stringify(path.join(ROOT, 'benchmarks', 'faif-run.js'))} "{task}" --project={project} --agent-command-argv='["node",${JSON.stringify(oneExit)}]'`,
+        },
+      },
+    }),
+    'utf8',
+  );
+  const manifestFile = path.join(tmp, 'tasks.json');
+  const stripped = JSON.parse(JSON.stringify(manifest));
+  stripped.tasks = [
+    {
+      id: 'B4',
+      name: 'quota test',
+      project: 'benchmarks/fixture',
+      task: 'fix cartTotal',
+      verify: 'node gate.js B4',
+    },
+  ];
+  fs.writeFileSync(manifestFile, JSON.stringify(stripped), 'utf8');
+  const out = tmpOut('quota');
+  const r = spawnSync(
+    node,
+    [
+      MATRIX,
+      `--manifest=${manifestFile}`,
+      `--agents=${profile}`,
+      '--repetitions=1',
+      '--execute',
+      `--output=${out}`,
+    ],
+    { cwd: ROOT, encoding: 'utf8', timeout: 10 * 60 * 1000 },
+  );
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const report = JSON.parse(fs.readFileSync(path.join(out, 'matrix-report.json'), 'utf8'));
+  assert.equal(report.runs.length, 2, 'both arms ran');
+  for (const run of report.runs) {
+    assert.equal(
+      run.agentNeverRan,
+      true,
+      `run ${run.variant} was quota-rejected and must be flagged`,
+    );
+  }
+  assert.equal(report.summary.comparablePairs, 0, 'rejected runs must not form pairs');
+  assert.equal(report.summary.agentNeverRan, 2, 'the summary must report the exclusion count');
+});

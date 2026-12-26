@@ -14,6 +14,10 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { tokenize, resolveSpawn } = require('./secure-command');
 const ROOT = path.resolve(__dirname, '..');
+// The agent-side auth/quota rejections that mean "no model call happened":
+// a run rejected this way measures nothing and must not be counted as a pair.
+const QUOTA_REJECT_RE =
+  /Insufficient balance|no resource package|Please recharge|Daily free limit|Unauthorized|rate limit/i;
 const RUNTIME_CONFIG = load(path.join(ROOT, 'config/runtime-v2.json'));
 function flag(name) {
   return process.argv.includes(name);
@@ -217,6 +221,7 @@ function metrics(resultPath) {
     const contextMetrics = s.context?.metrics || s.contextMetrics || null;
     return {
       status: s.status || 'UNKNOWN',
+      implementation: s.implementation?.status || 'UNKNOWN',
       verification: a.verification?.status || 'UNKNOWN',
       selfReview: a.selfReview?.status || 'UNKNOWN',
       attempts: s.attempts?.length || 0,
@@ -365,6 +370,20 @@ function main() {
         row.workspace = workspaceMetrics(dir);
         row.gate = runGate(dir, task.verify);
         row.agentDurationMs = r.durationMs;
+        // A run whose agent never actually executed is not a measurement of either
+        // workflow. Found the hard way in the 2026-12-26 run: the team-plan quota ran
+        // out mid-matrix, every later agent call was rejected ("Insufficient balance
+        // or no resource package"), gates still produced verdicts, and 30 rejected
+        // runs silently counted as 0/5 passes — poisoning the aggregate in both arms.
+        // Baseline: the quota/auth rejection shows in the captured stderr. FAIF: the
+        // lifecycle record shows implementation FAIL with zero attempts — the runtime
+        // marked the step failed without a single agent attempt behind it.
+        row.agentNeverRan =
+          QUOTA_REJECT_RE.test(r.stderr || '') ||
+          (row.metrics &&
+            row.metrics.status === 'FAIL' &&
+            row.metrics.implementation === 'FAIL' &&
+            row.metrics.attempts === 0);
         report.runs.push(row);
       }
   // Comparable = both variants produced an actual gate verdict. A baseline run has
@@ -372,8 +391,10 @@ function main() {
   // are the only surface on which the two workflows can honestly be compared.
   // `passed !== undefined` is the test for a verdict that really ran: a task with no
   // `verify` command yields a NO_GATE placeholder, and counting that as a comparison
-  // would report a pass rate for a task nobody measured.
-  const measured = (row) => row && row.gate && row.gate.passed !== undefined;
+  // would report a pass rate for a task nobody measured. A run whose agent never
+  // ran (quota/auth rejection) also produces a gate verdict — an equally dishonest
+  // comparison, so it is excluded the same way.
+  const measured = (row) => row && row.gate && row.gate.passed !== undefined && !row.agentNeverRan;
   const comparable = [];
   for (const task of manifest.tasks || [])
     for (let rep = 1; rep <= reps; rep++) {
@@ -414,6 +435,7 @@ function main() {
   report.summary = {
     totalRuns: report.runs.length,
     comparablePairs: comparable.length,
+    agentNeverRan: report.runs.filter((x) => x.agentNeverRan).length,
     baseline: summarize('b'),
     faif: summarize('f'),
   };

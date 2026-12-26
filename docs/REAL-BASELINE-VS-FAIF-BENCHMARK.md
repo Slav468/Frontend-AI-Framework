@@ -326,3 +326,31 @@ sit at 26/25 — saturation below, ceiling above, no delta anywhere else.
   harder gate set, otherwise the set discriminates on one boundary.
 - The second host (ZCode) — still blocked on a headless CLI existing for this
   machine; the profile stays deliberately unconfigured per the contract.
+
+### Correction 2026-12-27: the run is partial — quota exhausted mid-matrix
+
+Post-run investigation of the per-run lifecycle records and captured stderr
+changed the reading above:
+
+- **From 20:10 the team-plan quota was exhausted.** Every run from B7 onward
+  was rejected in ~25 seconds with `Insufficient balance or no resource
+  package. Please recharge.` — the FAIF arm's lifecycle record shows
+  `implementation: FAIL, attempts: 0` (the coding agent never executed), and
+  the baseline arm's stderr carries the same rejection.
+- **The B7 "anomaly" is retracted**: baseline B7 (5/5) ran in the last live
+  minutes and its fixes are real; the FAIF side never ran B7 at all. There is
+  no evidence FAIF hurts this task — there is no FAIF data for it.
+- **The B8–B12 "model ceiling" is retracted for both arms**: neither workflow
+  ran those tasks; the 0/5 cells are rejected-run artifacts, not a ceiling.
+- **Valid measured residue: B1–B6, both arms 5/5** (30 pairs, saturated) —
+  plus baseline B7 5/5, which has no comparable FAIF cell.
+- The aggregate `50.0% vs 51.7%` above counted rejected runs as 0/5 passes and
+  is **not a valid aggregate**; it stays printed above only as the raw record
+  of what the harness reported before the correction.
+
+The harness now detects this class of failure: a run whose agent never
+executed (quota/auth rejection in stderr, or a FAIF lifecycle `implementation:
+FAIL` with zero attempts) is flagged `agentNeverRan` and excluded from
+comparable pairs (`BM11` in `scripts/test/benchmark-harness.test.js`). The
+B7–B12 tasks remain legitimately unmeasured and are the first candidates for
+a rerun once the plan quota is renewed.
