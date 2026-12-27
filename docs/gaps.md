@@ -204,3 +204,13 @@ _(пусто — первые записи появятся после выпо�
 - **Status**: resolved
 - **Reported**: 20261127
 - **Resolved**: Два фикса: (1) `scripts/route-task.js` — negation-aware keyword matching (`nonNegatedTask`): keyword внутри негативного спэна (от кью «не/без/кроме/…» до конца предложения, обрезанного контраст-маркером или позитивным императивом) не является сигналом — context trigger перестал грузиться на «Не меняй … документацию …»; (2) `scripts/context-quality.js` — `optimize` при estimatedTokens > preferred триммит include до soft budget (`trim-to-soft-budget`: skills сверх ядра из 4, затем standards/rules; personas/policies не трогаются), движок пересчитывает метрики после трима. Верификация: `context-pipeline.test.js` 6/6; npm test 302/302; повторный EVAL-17 — route без documents/*, engine 22 элемента / 14795 ≤ 18000, статус within-preferred; evals:ci зелёный.
+
+## GAP-20261226-001 — Отчётный гейт: немеханические пункты (метка допущения, next steps) не доезжают до Cline-хостов даже через бутстрап-прозу
+
+- **Missing**: `scripts/adapter-runtime.js` (секция Final report gate) + CONTRACT шаг 8: на независимом хосте Cline CLI 3.0.77 / glm-5.3 маркеры допущения (`assumed`/`needs human`) и блок next steps отсутствуют в финальном отчёте, хотя re-read диффа и запись уроков в `context/lessons.md` секция починила. Механические пункты гейта садятся бутстрап-прозой, немеханические — нет.
+- **Context**: EVAL-15, четыре независимых прогона 2026-12-26 (транскрипты в E:/AI/TEMP/eval-transcripts/, протокол EVAL-15-2026-12-26.md): nemotron 3/6 → glm-5.3 без секции 3/6 → glm-5.3 с секцией 4/6 → glm-5.3 с секцией (повтор) 3/6. Бизнес-правило стека «скидка×промокод» во всех прогонах реализовано молча, без `assumed`-метки, при том что из кода/контекста оно не выводимо.
+- **Expected**: runtime-side enforcement — verification/self-review проверяют отчёт на `assumed`-маркеры при невыводимых решениях и на блок next steps, rework-loop возвращает задачу на доработку отчёта; либо форматирование секции бутстрапа как жёсткого чек-листа с обязательными полями. До закрытия: EVAL-15 на Cline-хостах остаётся ниже порога.
+- **Status**: resolved
+- **Reported**: 20261226
+- **Resolved**: Enforcement в main (модуль report-contract + проводка self-review/runtime, commit 9b6410f1 через #142). Эмпирика на живом хосте (Cline CLI 3.0.77 / glm-5.3, фикстура EVAL-15, faif-run, 2026-12-27): попытка 1 — selfReview FAIL, reportContract FAIL по обоим пунктам → rework передал агенту тексты-ремедиации → попытка 2 — reportContract PASS (assumptions ✓, nextSteps ✓), итог PASS, attempts 2. Артефакты: C:/AI/TEMP/faif-eval15-enf/.faif/runtime-state.json. Контроль: EVAL-15 rerun на живой квоте — ожидание ≥4/6 с обеими метками.
+0
