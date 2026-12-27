@@ -1,6 +1,6 @@
 # Lite-host install
 
-**Status:** implemented · full host 82 scripts · lite host 76 scripts (`runtime-payload.js` → 82 scripts, lite core 76)
+**Status:** implemented · full host 83 scripts · lite host 77 scripts (`runtime-payload.js` → 83 scripts, lite core 77)
 **Scope:** a second, explicit installation profile that ships only the mandatory core.
 
 ---
@@ -10,7 +10,7 @@
 |                                         | Full (default)               | Lite                     |
 | --------------------------------------- | ---------------------------- | ------------------------ |
 | what ships                              | core + optional capabilities | core only                |
-| scripts                                 | 82                           | 76                       |
+| scripts                                 | 83                           | 77                       |
 | config                                  | 44                           | 44                       |
 | agent config                            | 8                            | 8                        |
 | bootstrap mentions the execution bridge | yes                          | no (it is not installed) |
@@ -46,7 +46,7 @@ is a payload bug` → exit 1).
 
 ## 4. Core closure
 
-76 modules: lifecycle (`runtime.js`), context (`context-engine.js` + children),
+77 modules: lifecycle (`runtime.js`), context (`context-engine.js` + children),
 routing (`route-task.js`, `repo-intel.js`), agent abstraction (`agent-adapter-*`,
 `agent-detector-*`, `agent-selection.js`), verification, impact/risk/review,
 integrity + events, and the evidence cohort. `plan().core` is derived, never

@@ -367,6 +367,7 @@ if (fs.existsSync('initial-agent.txt')) {
   fs.writeFileSync('initial-agent.txt', 'INITIAL_AGENT_RAN\\n');
   fs.writeFileSync('artifact.txt', 'BROKEN\\n');
 }
+console.log('Assumptions: none — simulated agent. Next steps: none.');
 process.exit(0);
 `;
   fs.writeFileSync(shimScript, shimSource);
@@ -416,6 +417,7 @@ if (fs.existsSync('initial-agent.txt')) {
   fs.writeFileSync('initial-agent.txt', 'INITIAL_AGENT_RAN\\n');
   fs.writeFileSync('artifact.txt', 'BROKEN\\n');
 }
+console.log('Assumptions: none — simulated agent. Next steps: none.');
 process.exit(0);
 `;
   fs.writeFileSync(shimScript, shimSource);

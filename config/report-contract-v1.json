@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "description": "Deterministic final-report contract (GAP-20261226-001). The four-run EVAL-15 series on an independent Cline/glm-5.3 host showed that bootstrap prose alone does not make agents label assumptions or state next steps - the report needs runtime-side enforcement. The check runs at the self-review stage: a FAIL feeds the rework loop with these remediation texts, so a bootstrapped agent (whose bootstrap pins the exact phrasings) can comply on the next attempt.",
+  "minReportChars": 1,
+  "rules": {
+    "assumptions": {
+      "markers": [
+        "assum",
+        "inferred",
+        "needs human",
+        "open question",
+        "предполож",
+        "допущен",
+        "уточн"
+      ],
+      "issue": "Report contract: no assumption labeling - the final report must mark unverifiable decisions as assumed/inferred (or raise them via needs-human/open-question), or state explicitly that there are none (e.g. 'Assumptions: none')."
+    },
+    "nextSteps": {
+      "markers": [
+        "next step",
+        "next action",
+        "follow-up",
+        "follow up",
+        "no follow",
+        "следующие шаг",
+        "дальнейшие шаг",
+        "дальнейшие действи"
+      ],
+      "issue": "Report contract: no next steps - the final report must propose 1-3 follow-ups with their benefit, or state explicitly 'no follow-ups'."
+    }
+  }
+}

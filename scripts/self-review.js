@@ -9,6 +9,7 @@ const CONFIG = JSON.parse(
 );
 const { build: buildConstraints, protectedPath } = require('./constraints');
 const { buildReport } = require('./verification');
+const { check: reportContractCheck } = require('./report-contract');
 
 function git(root, args) {
   const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
@@ -53,6 +54,14 @@ function review(task, root, opts = {}) {
     issues.push('Deterministic verification reports FAIL.');
   if (constraints.review.required && !verification)
     warnings.push('Verification evidence was not supplied for a required review.');
+  // Final-report contract (GAP-20261226-001): the report is part of the
+  // implementation's evidence, so its contract belongs in the review. Only the
+  // runtime knows the agent's report text (implementation/rework stdout), so it
+  // arrives via opts; without reportText there is nothing to hold to the
+  // contract and the check reports SKIP rather than inventing a failure.
+  const reportContract =
+    opts.reportText != null ? reportContractCheck(task, opts.reportText) : null;
+  if (reportContract && reportContract.status === 'FAIL') issues.push(...reportContract.issues);
   const status = issues.length ? 'FAIL' : warnings.length ? 'WARN' : 'PASS';
   return {
     schemaVersion: 1,
@@ -70,6 +79,7 @@ function review(task, root, opts = {}) {
     verification: verification
       ? { status: verification.status, checks: verification.checks }
       : null,
+    reportContract,
     diff: { chars: diff(root).length, bounded: true, maxChars: CONFIG.maxDiffChars },
     evidence: { deterministic: true, changedFiles: files.length },
   };

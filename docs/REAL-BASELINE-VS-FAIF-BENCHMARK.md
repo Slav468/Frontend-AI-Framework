@@ -354,3 +354,31 @@ FAIL` with zero attempts) is flagged `agentNeverRan` and excluded from
 comparable pairs (`BM11` in `scripts/test/benchmark-harness.test.js`). The
 B7–B12 tasks remain legitimately unmeasured and are the first candidates for
 a rerun once the plan quota is renewed.
+
+### Rerun 2026-12-27: B7–B12 after quota renewal — both arms 100%
+
+**Status:** MEASURED (30 comparable pairs, `agentNeverRan: 0`)
+**Setup:** same profile, fresh key (`faif-benchmark`) created in the Team
+Coding Plan key section (the 2026-12-26 failure was a standard-API key without
+the plan package); manifest narrowed to the six unmeasured tasks
+(`benchmarks/tasks-b7-12.json`, repetitions = 5). Artifacts:
+`.faif/benchmarks/matrix-2026-12-27T07-29-07-574Z/`.
+
+| Task | baseline | FAIF |
+|---|---|---|
+| B7–B12 (each) | 5/5 | 5/5 |
+
+**Aggregate: baseline 30/30 = 100% (CI 88.6–100), FAIF 30/30 = 100% (CI
+88.6–100). Complete parity; the retracted claims stay retracted — B7 was never
+a FAIF weakness, and B8–B12 are solvable by both workflows outright.**
+
+Two quantified observations replace them:
+
+1. **The rework loop engaged on every FAIF run** (rework rate 1.0, median 2
+   attempts): first-attempt verification failures were caught by the
+   deterministic gate and repaired inside the lifecycle, ending green. On this
+   model the loop is load-bearing — it is how the FAIF arm reaches the same
+   100% the plain agent reaches on a clean first pass.
+2. **The twelve-task set is fully saturated for glm-5.3**: 12/12 tasks, both
+   arms, 100%. The set no longer discriminates on this model at all; a next
+   discriminating run needs a stronger model or a harder gate set.
