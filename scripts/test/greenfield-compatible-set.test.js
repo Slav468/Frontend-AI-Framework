@@ -115,7 +115,7 @@ test('G1: the guaranteed set completes a real greenfield lifecycle', async () =>
   // A deterministic stand-in agent, reached only through the documented host bridge.
   fs.writeFileSync(
     path.join(host, 'agent.js'),
-    "'use strict';\nconst fs = require('fs');\nfs.mkdirSync('src', { recursive: true });\nfs.writeFileSync('src/artifact.ts', 'PASS\\n');\n",
+    "'use strict';\nconst fs = require('fs');\nfs.mkdirSync('src', { recursive: true });\nfs.writeFileSync('src/artifact.ts', 'PASS\\n');\nconsole.log('Assumptions: none — deterministic stand-in. Next steps: none.');\n",
     'utf8',
   );
   fs.writeFileSync(path.join(host, '.gitignore'), '.faif/\n.cline/\nnode_modules/\n', 'utf8');

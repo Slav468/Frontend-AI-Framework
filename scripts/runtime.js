@@ -912,9 +912,21 @@ async function run(root, task, opts = {}) {
       });
       const row = { attempt, verification };
       row.verificationMetrics = verificationMetrics.calculate(verification, null, null, null);
+      // The report-contract check holds the agent's LATEST report to the
+      // contract: attempt 1 reviews the implementation stdout, later attempts
+      // review the rework stdout that produced the current workspace state.
+      // (A rework whose command failed never loops — the run is terminal there
+      // — so the last attempt's rework stdout is always the freshest report.)
+      const latestReport =
+        (state.attempts.at(-1) &&
+          state.attempts.at(-1).rework &&
+          state.attempts.at(-1).rework.stdout) ||
+        state.implementation?.stdout ||
+        null;
       row.selfReview = selfReview(task, root, {
         noVerify: true,
         maxFiles: Number(opts.maxFiles || 12),
+        reportText: latestReport,
       });
       writeEvent(root, {
         type: 'runtime.self-review',

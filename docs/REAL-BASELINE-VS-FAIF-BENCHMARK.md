@@ -262,3 +262,123 @@ both were fixed in the harness before any number was reported.
 The stub profile (`benchmarks/agents.stub.json`) also serves as the free end-to-end
 plumbing check: it applies the reference solutions, so a full 10-run matrix completes
 in seconds without spending a single model call.
+
+---
+
+## Run 2026-12-26 — glm-5.3 via zai (Cline host), N = 5, tasks B1–B12
+
+**Status:** MEASURED (60 comparable pairs ≥ 30 threshold)
+**Agent:** Cline CLI 3.0.77, model `glm-5.3` via the `zai` provider (Z.ai team
+coding plan, coding endpoint — provider default), same binary and model on both
+sides. Auto-approval on. Profile: gitignored `benchmarks/agents.json`
+(repetitions = 5). Full run kept in
+`.faif/benchmarks/matrix-2026-12-26T18-09-48-579Z/`.
+**Delta vs the pilot:** the twelve-task matrix ran for the first time; single
+host still (the ZCode profile remains unconfigured — no headless CLI exists on
+the current machine), so the two-host requirement is met by N, not by hosts.
+
+### Results
+
+| Side | Gate pass rate | Wilson 95% | Agent exit 0 | Median changed files |
+|---|---|---|---|---|
+| baseline | 31/60 = **51.7%** | 39.3–63.8% | 51.7% | 0.5 |
+| FAIF | 30/60 = **50.0%** | 37.7–62.3% | 100% | 0.5 |
+
+**Verdict: no aggregate direction.** The intervals overlap almost completely;
+FAIF is neither proven better nor worse on this host/model/task set.
+
+### Per-task breakdown (passed / 5)
+
+| Task | baseline | FAIF | reading |
+|---|---|---|---|
+| B1–B6 | 5/5 each | 5/5 each | saturated — glm-5.3 solves these outright, the set does not discriminate here |
+| **B7** (out-of-order responses) | **5/5** | **0/5** | systematic anomaly, see below |
+| B8–B12 | 0/5 each | 0/5 each | model ceiling — neither workflow solves them |
+
+The aggregate 51.7% vs 50.0% is driven entirely by B7: without it, both sides
+sit at 26/25 — saturation below, ceiling above, no delta anywhere else.
+
+### Findings (honest, including the one against FAIF)
+
+1. **B7 is a systematic FAIF-side failure (0/5 vs 5/5)** — not noise. Every
+   FAIF-wrapped run of the async race-condition task failed where every plain
+   run passed. Investigation is required before any next run on this model:
+   whether the FAIF lifecycle adds timing that breaks the two-timer race, or
+   the routed context steers the implementation away from the passing shape.
+2. **The task set needs model headroom.** With glm-5.3, six of twelve tasks are
+   trivially passed and five are never passed — the discriminating power of the
+   set on this model is one task. A next measured run should either use a
+   stronger model (B8–B12 ceiling rises) or accept that this set discriminates
+   at the B7 boundary only.
+3. **FAIF agents never exit non-zero (100% vs 51.7%)** — the protocol converts
+   crashes into clean reports. With equal gate rates, this reads as: FAIF
+   changes how runs fail (cleanly, with verification evidence), not whether
+   they fail.
+4. FAIF rework loop did not engage (0 reworks; verification pass 48.3% ≈ gate
+   rate 50%) — the run never reached the "verification FAIL → rework" path on
+   this model, so this run measures FAIF-without-its-rework-loop.
+
+### What a next measured run needs
+
+- The B7 anomaly investigated and either fixed or explained before numbers are
+  compared again — a 0/5-vs-5/5 cell poisons the aggregate.
+- A model above the B8–B12 ceiling (GLM-5.4 or higher tier), or an explicitly
+  harder gate set, otherwise the set discriminates on one boundary.
+- The second host (ZCode) — still blocked on a headless CLI existing for this
+  machine; the profile stays deliberately unconfigured per the contract.
+
+### Correction 2026-12-27: the run is partial — quota exhausted mid-matrix
+
+Post-run investigation of the per-run lifecycle records and captured stderr
+changed the reading above:
+
+- **From 20:10 the team-plan quota was exhausted.** Every run from B7 onward
+  was rejected in ~25 seconds with `Insufficient balance or no resource
+  package. Please recharge.` — the FAIF arm's lifecycle record shows
+  `implementation: FAIL, attempts: 0` (the coding agent never executed), and
+  the baseline arm's stderr carries the same rejection.
+- **The B7 "anomaly" is retracted**: baseline B7 (5/5) ran in the last live
+  minutes and its fixes are real; the FAIF side never ran B7 at all. There is
+  no evidence FAIF hurts this task — there is no FAIF data for it.
+- **The B8–B12 "model ceiling" is retracted for both arms**: neither workflow
+  ran those tasks; the 0/5 cells are rejected-run artifacts, not a ceiling.
+- **Valid measured residue: B1–B6, both arms 5/5** (30 pairs, saturated) —
+  plus baseline B7 5/5, which has no comparable FAIF cell.
+- The aggregate `50.0% vs 51.7%` above counted rejected runs as 0/5 passes and
+  is **not a valid aggregate**; it stays printed above only as the raw record
+  of what the harness reported before the correction.
+
+The harness now detects this class of failure: a run whose agent never
+executed (quota/auth rejection in stderr, or a FAIF lifecycle `implementation:
+FAIL` with zero attempts) is flagged `agentNeverRan` and excluded from
+comparable pairs (`BM11` in `scripts/test/benchmark-harness.test.js`). The
+B7–B12 tasks remain legitimately unmeasured and are the first candidates for
+a rerun once the plan quota is renewed.
+
+### Rerun 2026-12-27: B7–B12 after quota renewal — both arms 100%
+
+**Status:** MEASURED (30 comparable pairs, `agentNeverRan: 0`)
+**Setup:** same profile, fresh key (`faif-benchmark`) created in the Team
+Coding Plan key section (the 2026-12-26 failure was a standard-API key without
+the plan package); manifest narrowed to the six unmeasured tasks
+(`benchmarks/tasks-b7-12.json`, repetitions = 5). Artifacts:
+`.faif/benchmarks/matrix-2026-12-27T07-29-07-574Z/`.
+
+| Task | baseline | FAIF |
+|---|---|---|
+| B7–B12 (each) | 5/5 | 5/5 |
+
+**Aggregate: baseline 30/30 = 100% (CI 88.6–100), FAIF 30/30 = 100% (CI
+88.6–100). Complete parity; the retracted claims stay retracted — B7 was never
+a FAIF weakness, and B8–B12 are solvable by both workflows outright.**
+
+Two quantified observations replace them:
+
+1. **The rework loop engaged on every FAIF run** (rework rate 1.0, median 2
+   attempts): first-attempt verification failures were caught by the
+   deterministic gate and repaired inside the lifecycle, ending green. On this
+   model the loop is load-bearing — it is how the FAIF arm reaches the same
+   100% the plain agent reaches on a clean first pass.
+2. **The twelve-task set is fully saturated for glm-5.3**: 12/12 tasks, both
+   arms, 100%. The set no longer discriminates on this model at all; a next
+   discriminating run needs a stronger model or a harder gate set.

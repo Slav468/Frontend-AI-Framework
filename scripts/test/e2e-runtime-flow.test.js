@@ -66,6 +66,10 @@ const log = '.faif/agent-invocations.log';
 fs.mkdirSync('.faif', { recursive: true });
 const invocations = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\\n').filter(Boolean).length : 0;
 fs.appendFileSync(log, JSON.stringify({ invocation: invocations + 1, behavior, task: arg('--task') }) + '\\n');
+// Every behavior emits a final report satisfying the report contract
+// (GAP-20261226-001): a correct FAIF-bootstrapped agent labels its
+// assumptions and states its next steps, so the stand-in does too.
+console.log('Assumptions: none — deterministic stand-in. Next steps: none.');
 const isRework = fs.existsSync('initial-agent.txt');
 if (behavior === 'pass') {
   fs.writeFileSync('src/artifact.ts', 'PASS\\n');
